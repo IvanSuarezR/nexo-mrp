@@ -1,0 +1,92 @@
+# NexoMRP
+
+Sistema web para la planificación de requerimientos de materiales y producción en empresas manufactureras. Este repositorio contiene la base compartida del proyecto del Grupo 8: seguridad, usuarios, frontend, API, persistencia y automatización.
+
+## Tecnologías
+
+- Java 25 y Spring Boot 4.1.1
+- Angular 22.1 y TypeScript 6
+- Node.js 24.21 LTS
+- PostgreSQL 18.6
+- H2 para ejecución local sin Docker
+- Maven Wrapper, Docker Compose y GitHub Actions
+
+## Abrir y probar en Visual Studio Code
+
+1. Abre esta carpeta en VS Code.
+2. Instala las extensiones recomendadas cuando VS Code las solicite.
+3. Presiona `Ctrl+Shift+P`, ejecuta **Tasks: Run Task** y selecciona `NexoMRP: Preparar entorno`.
+4. Ejecuta las tareas `Backend: Ejecutar local` y `Frontend: Ejecutar` en terminales separadas.
+5. Abre <http://localhost:4200>.
+
+Credenciales locales iniciales:
+
+- Correo: `admin@nexomrp.local`
+- Contraseña: `Admin123!`
+
+El perfil local usa una base H2 guardada en `backend/data/`, por lo que no necesitas instalar PostgreSQL ni Docker para la primera prueba. Cambia la contraseña inicial antes de utilizar el sistema fuera del equipo de desarrollo.
+
+## Ejecución manual
+
+Backend:
+
+```powershell
+cd backend
+.\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=local
+```
+
+Frontend, en otra terminal:
+
+```powershell
+.\scripts\run-frontend.ps1
+```
+
+La API se publica en <http://localhost:8080>, la aplicación en <http://localhost:4200> y la consola H2 local en <http://localhost:8080/h2-console>.
+
+## Ejecución con PostgreSQL y Docker
+
+1. Instala Docker Desktop.
+2. Copia `.env.example` como `.env` y cambia las contraseñas.
+3. Ejecuta:
+
+```powershell
+docker compose up --build
+```
+
+El frontend quedará disponible en <http://localhost:4200>. PostgreSQL se inicializa mediante Flyway y el backend valida el esquema al arrancar.
+
+Para levantar solamente PostgreSQL y desarrollar las aplicaciones desde VS Code:
+
+```powershell
+docker compose up -d postgres
+cd backend
+.\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=postgres
+```
+
+## Pruebas
+
+Ejecuta todas las verificaciones con:
+
+```powershell
+.\scripts\test-all.ps1
+```
+
+La comprobación ejecuta las pruebas de Spring, las pruebas de Angular y la compilación de producción del frontend.
+
+## Organización del repositorio
+
+```text
+nexo-mrp/
+├── backend/              API Spring Boot y migraciones
+├── frontend/             Aplicación Angular
+├── docs/                 Arquitectura y contratos de la API
+├── scripts/              Preparación y ejecución local
+├── .github/workflows/    Integración continua
+├── .vscode/              Tareas y extensiones del equipo
+└── compose.yaml          PostgreSQL y aplicación completa
+```
+
+La arquitectura comienza como un monolito modular. Cada área funcional se implementa en su propio paquete y puede evolucionar sin añadir la complejidad operativa de microservicios durante los primeros sprints.
+
+Consulta [la arquitectura](docs/architecture.md), [la API inicial](docs/api.md) y [las reglas de contribución](CONTRIBUTING.md) antes de agregar un módulo.
+

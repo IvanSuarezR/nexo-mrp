@@ -1,0 +1,21 @@
+<main class="login-page">
+  <section class="intro">
+    <div class="logo">N</div>
+    <p class="eyebrow">Planificación de materiales y producción</p>
+    <h1>Conecta la demanda con cada decisión de fábrica.</h1>
+    <p class="description">NexoMRP reúne inventario, listas de materiales, compras y producción en una sola fuente de información.</p>
+    <div class="flow" aria-label="Flujo principal del sistema"><span>Demanda</span><i></i><span>Materiales</span><i></i><span>Producción</span></div>
+  </section>
+  <section class="panel">
+    <form (ngSubmit)="submit()" [formGroup]="form">
+      <p class="eyebrow">Acceso seguro</p>
+      <h2>Inicia sesión</h2>
+      <p>Usa tu cuenta asignada para entrar al entorno de trabajo.</p>
+      <label>Correo electrónico<input type="email" formControlName="email" autocomplete="username" /></label>
+      <label>Contraseña<input type="password" formControlName="password" autocomplete="current-password" /></label>
+      @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+      <button type="submit" [disabled]="loading()">{{ loading() ? 'Ingresando…' : 'Ingresar a NexoMRP' }}</button>
+      <small>Cuenta local inicial: admin@nexomrp.local / Admin123!</small>
+    </form>
+  </section>
+</main>

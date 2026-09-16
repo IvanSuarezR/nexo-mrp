@@ -1,0 +1,22 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Backend NexoMRP local",
+      "request": "launch",
+      "mainClass": "bo.edu.uagrm.nexomrp.NexoMrpBackendApplication",
+      "projectName": "nexomrp-backend",
+      "cwd": "${workspaceFolder}/backend",
+      "vmArgs": "-Dspring.profiles.active=local"
+    },
+    {
+      "type": "chrome",
+      "name": "Frontend NexoMRP",
+      "request": "launch",
+      "url": "http://localhost:4200",
+      "webRoot": "${workspaceFolder}/frontend"
+    }
+  ]
+}
+

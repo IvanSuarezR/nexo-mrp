@@ -1,0 +1,15 @@
+<header class="page-header">
+  <div><p>Centro de operaciones</p><h1>Buenos días, {{ auth.currentUser()?.fullName || 'equipo' }}</h1></div>
+  <span class="status"><i></i> Sistema operativo</span>
+</header>
+<section class="hero">
+  <div><p class="eyebrow">Sprint 1</p><h2>Base del sistema y datos maestros</h2><p>La plataforma está preparada para seguridad, usuarios, artículos, BOM e inventarios.</p></div>
+  <div class="progress"><strong>Arquitectura inicial</strong><span>Backend, frontend y base de datos conectados</span><div><i></i></div></div>
+</section>
+<section class="cards" aria-label="Módulos principales">
+  <article><span>01</span><h3>Seguridad</h3><p>JWT, BCrypt y control por roles.</p></article>
+  <article><span>02</span><h3>Usuarios</h3><p>Alta, consulta y administración de cuentas.</p></article>
+  <article><span>03</span><h3>Materiales</h3><p>Estructura preparada para artículos y BOM.</p></article>
+  <article><span>04</span><h3>Inventario</h3><p>Base lista para almacenes y movimientos.</p></article>
+</section>
+<section class="next"><div><p class="eyebrow">Siguiente integración</p><h2>Catálogo de artículos</h2></div><p>El equipo puede agregar cada módulo como paquete de dominio sin romper las capas existentes.</p></section>

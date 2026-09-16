@@ -1,0 +1,36 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "NexoMRP: Preparar entorno",
+      "type": "shell",
+      "command": "powershell",
+      "args": ["-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\scripts\\bootstrap.ps1"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Backend: Ejecutar local",
+      "type": "shell",
+      "command": "powershell",
+      "args": ["-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\scripts\\run-backend.ps1"],
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Frontend: Ejecutar",
+      "type": "shell",
+      "command": "powershell",
+      "args": ["-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\scripts\\run-frontend.ps1"],
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "NexoMRP: Probar todo",
+      "type": "shell",
+      "command": "powershell",
+      "args": ["-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\scripts\\test-all.ps1"],
+      "problemMatcher": []
+    }
+  ]
+}
+

@@ -40,6 +40,9 @@ public class Usuario {
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
+    @Column(name = "credencial_inicial", nullable = false)
+    private boolean credencialInicial;
+
     @Column(name = "activo", nullable = false)
     private boolean activo = true;
 
@@ -123,6 +126,14 @@ public class Usuario {
 
     public void setPasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
+    }
+
+    public boolean isCredencialInicial() {
+        return credencialInicial;
+    }
+
+    public void setCredencialInicial(boolean credencialInicial) {
+        this.credencialInicial = credencialInicial;
     }
 
     public boolean isActivo() {

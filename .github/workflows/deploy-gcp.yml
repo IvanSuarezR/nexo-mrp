@@ -166,9 +166,5 @@ jobs:
           curl "${CURL_OPTIONS[@]}" "${BACKEND_URL}/actuator/health" | grep -q '"status":"UP"'
           curl "${CURL_OPTIONS[@]}" "${FRONTEND_URL}/" | grep -qi '<app-root'
           curl "${CURL_OPTIONS[@]}" "${FRONTEND_URL}/actuator/health" | grep -q '"status":"UP"'
-          ADMIN_PASSWORD="$(gcloud secrets versions access latest --secret=nexomrp-admin-password)"
-          LOGIN_PAYLOAD="$(jq -nc --arg email 'admin@nexomrp.local' --arg password "$ADMIN_PASSWORD" '{email: $email, password: $password}')"
-          LOGIN_RESPONSE="$(curl "${CURL_OPTIONS[@]}" --header 'Content-Type: application/json' --data "$LOGIN_PAYLOAD" "${FRONTEND_URL}/api/auth/login")"
-          jq -e '.accessToken and (.user.roles | index("ADMINISTRADOR"))' <<< "$LOGIN_RESPONSE" >/dev/null
           echo "Frontend: ${FRONTEND_URL}"
           echo "Backend: ${BACKEND_URL}"

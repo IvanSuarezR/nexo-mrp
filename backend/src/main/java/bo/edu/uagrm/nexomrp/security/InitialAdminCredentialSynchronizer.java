@@ -37,9 +37,15 @@ public class InitialAdminCredentialSynchronizer implements ApplicationRunner {
             return;
         }
 
-        Usuario admin = usuarioRepository.findByEmailIgnoreCase(adminEmail)
-            .orElseThrow(() -> new IllegalStateException(
-                "No se encontro la cuenta administrativa inicial: " + adminEmail));
+        Usuario admin = usuarioRepository.findByEmailIgnoreCase(adminEmail).orElse(null);
+        if (admin == null) {
+            LOGGER.info("La cuenta administrativa inicial ya no usa el correo configurado; se omite la sincronizacion");
+            return;
+        }
+
+        if (!admin.isCredencialInicial()) {
+            return;
+        }
 
         if (!passwordEncoder.matches(adminPassword, admin.getPasswordHash())) {
             admin.setPasswordHash(passwordEncoder.encode(adminPassword));

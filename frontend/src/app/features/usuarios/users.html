@@ -234,17 +234,23 @@
               <input [(ngModel)]="formApellido" name="apellido" required class="w-full border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500" />
             </div>
           </div>
-          @if (!isEditing()) {
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Email *</label>
+            <input type="email" [(ngModel)]="formEmail" name="email" required class="w-full border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block font-semibold text-slate-700 mb-1">Email *</label>
-              <input type="email" [(ngModel)]="formEmail" name="email" required class="w-full border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500" />
+              <label class="block font-semibold text-slate-700 mb-1">{{ isEditing() ? 'Nueva contraseña' : 'Contraseña *' }}</label>
+              <input type="password" [(ngModel)]="formPassword" name="password" [required]="!isEditing()" minlength="8" autocomplete="new-password" class="w-full border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500" />
             </div>
             <div>
-              <label class="block font-semibold text-slate-700 mb-1">Contraseña *</label>
-              <input type="password" [(ngModel)]="formPassword" name="password" required minlength="8" class="w-full border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500" />
-              <p class="text-[10px] text-slate-400 mt-1">Mínimo 8 caracteres</p>
+              <label class="block font-semibold text-slate-700 mb-1">{{ isEditing() ? 'Confirmar contraseña' : 'Confirmar *' }}</label>
+              <input type="password" [(ngModel)]="formPasswordConfirmation" name="passwordConfirmation" [required]="!isEditing()" minlength="8" autocomplete="new-password" class="w-full border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500" />
             </div>
-          }
+          </div>
+          <p class="text-[10px] text-slate-400 -mt-1">
+            Mínimo 8 caracteres{{ isEditing() ? '; déjala vacía para conservar la contraseña actual.' : ' y ambos campos deben coincidir.' }}
+          </p>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Teléfono</label>
             <input type="tel" [(ngModel)]="formTelefono" name="telefono" maxlength="30" class="w-full border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500" />

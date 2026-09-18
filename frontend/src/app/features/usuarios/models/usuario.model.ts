@@ -20,13 +20,17 @@ export interface CreateUsuarioRequest {
   email: string;
   telefono?: string;
   password: string;
+  passwordConfirmation: string;
   rolIds: number[];
 }
 
 export interface UpdateUsuarioRequest {
   nombre: string;
   apellido: string;
+  email: string;
   telefono?: string;
+  password?: string;
+  passwordConfirmation?: string;
   activo: boolean;
   rolIds: number[];
 }

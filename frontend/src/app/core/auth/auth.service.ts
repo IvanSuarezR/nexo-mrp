@@ -116,15 +116,14 @@ export class AuthService {
   }
 
   logout(): void {
-    const hadToken = Boolean(this.tokenState());
-    if (hadToken) {
-      this.http.post<void>(`${this.baseUrl}/logout`, {}).subscribe({
-        error: () => this.clearSession(),
-        complete: () => this.clearSession(),
-      });
+    const token = this.tokenState();
+    this.clearSession();
+    if (token) {
+      this.http.post<void>(`${this.baseUrl}/logout`, {}, {
+        headers: { Authorization: `Bearer ${token}` },
+      }).subscribe({ error: () => undefined });
       return;
     }
-    this.clearSession();
   }
 
   private clearSession(): void {

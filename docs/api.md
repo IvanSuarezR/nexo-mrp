@@ -1,28 +1,5 @@
-# API inicial
+# API NexoMRP
 
-Base local: `http://localhost:8080`
+La documentación completa y actualizada de los endpoints del Sprint 1 está en **[`api-sprint1.md`](api-sprint1.md)** (incluye autenticación JWT, seguridad/usuarios, configuración y parámetros, catálogo y ABC, BOM con explosión/implosión, e inventario, saldos y kardex).
 
-## Endpoints públicos
-
-- `POST /api/auth/login`: recibe correo y contraseña, devuelve JWT y usuario.
-- `GET /api/system/info`: comprueba que la API está disponible.
-- `GET /actuator/health`: estado técnico para contenedores y monitoreo.
-
-Ejemplo de inicio de sesión:
-
-```json
-{
-  "email": "admin@nexomrp.local",
-  "password": "Admin123!"
-}
-```
-
-## Endpoints autenticados
-
-- `GET /api/auth/me`: datos del usuario del token.
-- `GET /api/users`: lista de usuarios, solo administrador.
-- `POST /api/users`: crea un usuario, solo administrador.
-- `PUT /api/users/{id}`: cambia nombre, rol y estado, solo administrador.
-
-Los endpoints protegidos reciben `Authorization: Bearer <token>`.
-
+> `api.md` queda como redirección para mantener la referencia. No duplicar endpoints aquí: editar `api-sprint1.md` como fuente única.

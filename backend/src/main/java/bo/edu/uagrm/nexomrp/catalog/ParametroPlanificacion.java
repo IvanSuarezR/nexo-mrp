@@ -1,0 +1,108 @@
+package bo.edu.uagrm.nexomrp.catalog;
+
+import java.math.BigDecimal;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "parametro_planificacion")
+public class ParametroPlanificacion {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_parametro")
+    private Long id;
+
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "id_articulo", nullable = false, unique = true)
+    private Articulo articulo;
+
+    @Column(name = "stock_seguridad", nullable = false, precision = 14, scale = 4)
+    private BigDecimal stockSeguridad = BigDecimal.ZERO;
+
+    @Column(name = "punto_reorden", nullable = false, precision = 14, scale = 4)
+    private BigDecimal puntoReorden = BigDecimal.ZERO;
+
+    @Column(name = "lote_minimo", nullable = false, precision = 14, scale = 4)
+    private BigDecimal loteMinimo = BigDecimal.ONE;
+
+    @Column(name = "lote_multiplo", nullable = false, precision = 14, scale = 4)
+    private BigDecimal loteMultiplo = BigDecimal.ONE;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "politica_lote", nullable = false, length = 30)
+    private PoliticaLote politicaLote = PoliticaLote.LOTE_A_LOTE;
+
+    public ParametroPlanificacion() {
+    }
+
+    public ParametroPlanificacion(Articulo articulo) {
+        this.articulo = articulo;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public Articulo getArticulo() {
+        return articulo;
+    }
+
+    public void setArticulo(Articulo articulo) {
+        this.articulo = articulo;
+    }
+
+    public BigDecimal getStockSeguridad() {
+        return stockSeguridad;
+    }
+
+    public void setStockSeguridad(BigDecimal stockSeguridad) {
+        this.stockSeguridad = stockSeguridad;
+    }
+
+    public BigDecimal getPuntoReorden() {
+        return puntoReorden;
+    }
+
+    public void setPuntoReorden(BigDecimal puntoReorden) {
+        this.puntoReorden = puntoReorden;
+    }
+
+    public BigDecimal getLoteMinimo() {
+        return loteMinimo;
+    }
+
+    public void setLoteMinimo(BigDecimal loteMinimo) {
+        this.loteMinimo = loteMinimo;
+    }
+
+    public BigDecimal getLoteMultiplo() {
+        return loteMultiplo;
+    }
+
+    public void setLoteMultiplo(BigDecimal loteMultiplo) {
+        this.loteMultiplo = loteMultiplo;
+    }
+
+    public PoliticaLote getPoliticaLote() {
+        return politicaLote;
+    }
+
+    public void setPoliticaLote(PoliticaLote politicaLote) {
+        this.politicaLote = politicaLote;
+    }
+}

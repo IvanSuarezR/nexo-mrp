@@ -1,7 +1,9 @@
 package bo.edu.uagrm.nexomrp.auth;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
@@ -11,7 +13,9 @@ import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.stereotype.Service;
 
 import bo.edu.uagrm.nexomrp.config.AppProperties;
-import bo.edu.uagrm.nexomrp.user.UserAccount;
+import bo.edu.uagrm.nexomrp.security.Permiso;
+import bo.edu.uagrm.nexomrp.security.Rol;
+import bo.edu.uagrm.nexomrp.security.Usuario;
 
 @Service
 public class JwtTokenService {
@@ -24,16 +28,34 @@ public class JwtTokenService {
         this.properties = properties;
     }
 
-    public IssuedToken issue(UserAccount user) {
+    public IssuedToken issue(Usuario user) {
         Instant issuedAt = Instant.now();
         Instant expiresAt = issuedAt.plus(properties.jwt().expiration());
+
+        List<String> roleNames = new ArrayList<>();
+        List<String> permissionNames = new ArrayList<>();
+
+        for (Rol rol : user.getRoles()) {
+            roleNames.add(rol.getNombre());
+            if (rol.getPermisos() != null) {
+                for (Permiso p : rol.getPermisos()) {
+                    String permCode = p.getModulo() + "_" + p.getAccion();
+                    if (!permissionNames.contains(permCode)) {
+                        permissionNames.add(permCode);
+                    }
+                }
+            }
+        }
+
         JwtClaimsSet claims = JwtClaimsSet.builder()
+                .id(UUID.randomUUID().toString())
                 .issuer(properties.jwt().issuer())
                 .issuedAt(issuedAt)
                 .expiresAt(expiresAt)
                 .subject(user.getEmail())
                 .claim("name", user.getFullName())
-                .claim("roles", List.of(user.getRole().name()))
+                .claim("roles", roleNames)
+                .claim("permisos", permissionNames)
                 .build();
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
         String value = encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
@@ -43,4 +65,3 @@ public class JwtTokenService {
     public record IssuedToken(String value, Instant expiresAt) {
     }
 }
-

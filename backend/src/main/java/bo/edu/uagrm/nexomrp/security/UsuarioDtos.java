@@ -1,0 +1,57 @@
+package bo.edu.uagrm.nexomrp.security;
+
+import java.time.Instant;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+public final class UsuarioDtos {
+
+    private UsuarioDtos() {
+    }
+
+    public record CreateUsuarioRequest(
+        @NotBlank @Size(max = 100) String nombre,
+        @NotBlank @Size(max = 100) String apellido,
+        @NotBlank @Email @Size(max = 150) String email,
+        @NotBlank @Size(min = 8, max = 100) String password,
+        Set<Long> rolIds
+    ) {
+    }
+
+    public record UpdateUsuarioRequest(
+        @NotBlank @Size(max = 100) String nombre,
+        @NotBlank @Size(max = 100) String apellido,
+        Boolean activo,
+        Set<Long> rolIds
+    ) {
+    }
+
+    public record UsuarioResponse(
+        Long id,
+        String nombre,
+        String apellido,
+        String email,
+        boolean activo,
+        Set<String> roles,
+        Instant creadoEn
+    ) {
+        public static UsuarioResponse from(Usuario usuario) {
+            Set<String> roleNames = usuario.getRoles().stream()
+                .map(Rol::getNombre)
+                .collect(Collectors.toSet());
+            return new UsuarioResponse(
+                usuario.getId(),
+                usuario.getNombre(),
+                usuario.getApellido(),
+                usuario.getEmail(),
+                usuario.isActivo(),
+                roleNames,
+                usuario.getCreadoEn()
+            );
+        }
+    }
+}

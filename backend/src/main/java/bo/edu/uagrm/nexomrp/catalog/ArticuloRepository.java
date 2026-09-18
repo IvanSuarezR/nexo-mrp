@@ -1,0 +1,27 @@
+package bo.edu.uagrm.nexomrp.catalog;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface ArticuloRepository extends JpaRepository<Articulo, Long> {
+
+    @Query("SELECT a FROM Articulo a JOIN FETCH a.unidadMedida WHERE a.id = :id")
+    Optional<Articulo> findWithUnidadById(@Param("id") Long id);
+
+    @Query("SELECT a FROM Articulo a JOIN FETCH a.unidadMedida WHERE LOWER(a.codigo) = LOWER(:codigo)")
+    Optional<Articulo> findWithUnidadByCodigoIgnoreCase(@Param("codigo") String codigo);
+
+    @Query("SELECT a FROM Articulo a JOIN FETCH a.unidadMedida ORDER BY a.codigo")
+    List<Articulo> findAllWithUnidad();
+
+    boolean existsByCodigoIgnoreCase(String codigo);
+
+    boolean existsByCodigoIgnoreCaseAndIdNot(String codigo, Long id);
+
+    @Query("SELECT a FROM Articulo a WHERE a.activo = true AND a.abcManual = false ORDER BY a.consumoAnual DESC")
+    List<Articulo> findActivosForAbcRecalculation();
+}

@@ -24,3 +24,7 @@ Thumbs.db
 backend/data/
 postgres-data/
 
+# Material de referencia local (no versionar)
+proyecto_si2_grupo8.docx (1).pdf
+sprin1.sql.txt
+

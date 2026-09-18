@@ -1,6 +1,7 @@
 package bo.edu.uagrm.nexomrp.auth;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -248,6 +249,98 @@ class AuthFlowIntegrationTest {
     }
 
     @Test
+    void adminCanCreateAndEditRoleWithoutLosingAssignmentsOrOtherRolePermissions() throws Exception {
+        String adminToken = loginAdmin();
+        Long articuloPermissionId = permisoRepository.findAll().stream()
+                .filter(permission -> "ARTICULOS".equals(permission.getModulo()))
+                .findFirst().orElseThrow().getId();
+        Long inventarioPermissionId = permisoRepository.findAll().stream()
+                .filter(permission -> "INVENTARIO".equals(permission.getModulo()))
+                .findFirst().orElseThrow().getId();
+
+        mockMvc.perform(get("/api/roles/permisos")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(3));
+
+        MvcResult created = mockMvc.perform(post("/api/roles")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nombre":"Supervisor inventario","permisoIds":[%d,%d]}
+                                """.formatted(articuloPermissionId, inventarioPermissionId)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.nombre").value("SUPERVISOR_INVENTARIO"))
+                .andExpect(jsonPath("$.permisos.length()").value(2))
+                .andReturn();
+        Long customRoleId = ((Number) JsonPath.read(created.getResponse().getContentAsString(), "$.id")).longValue();
+
+        Long planificadorId = usuarioRepository.findByEmailIgnoreCase("planificador@nexomrp.test")
+                .orElseThrow().getId();
+        mockMvc.perform(put("/api/users/" + planificadorId + "/roles")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"rolIds\":[%d]}".formatted(customRoleId)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.roles[0]").value("SUPERVISOR_INVENTARIO"));
+
+        mockMvc.perform(put("/api/roles/" + customRoleId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nombre":"Supervisor inventario","permisoIds":[%d]}
+                                """.formatted(inventarioPermissionId)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.permisos.length()").value(1))
+                .andExpect(jsonPath("$.permisos[0].authority").value("PERMISO_INVENTARIO_EDITAR"));
+
+        mockMvc.perform(get("/api/users/" + planificadorId)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.roles[0]").value("SUPERVISOR_INVENTARIO"));
+
+        Jwt customRoleJwt = jwtDecoder.decode(login("planificador@nexomrp.test", "Plan123!"));
+        assertTrue(customRoleJwt.getClaimAsStringList("permisos").contains("INVENTARIO_EDITAR"));
+        assertFalse(customRoleJwt.getClaimAsStringList("permisos").contains("ARTICULOS_CONSULTAR"));
+
+        Rol planificador = rolRepository.findAllWithPermisos().stream()
+                .filter(role -> "PLANIFICADOR".equals(role.getNombre()))
+                .findFirst().orElseThrow();
+        assertEquals(1, planificador.getPermisos().size(), "Editar otro rol no debe alterar PLANIFICADOR");
+
+        mockMvc.perform(put("/api/roles/" + planificador.getId())
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nombre":"PLANIFICADOR","permisoIds":[]}
+                                """))
+                .andExpect(status().isBadRequest());
+        Rol unchangedPlanificador = rolRepository.findAllWithPermisos().stream()
+                .filter(role -> "PLANIFICADOR".equals(role.getNombre()))
+                .findFirst().orElseThrow();
+        assertEquals(1, unchangedPlanificador.getPermisos().size(),
+                "Una solicitud inválida no debe dejar el rol sin permisos");
+
+        Long adminRoleId = rolRepository.findByNombre("ADMINISTRADOR").orElseThrow().getId();
+        mockMvc.perform(put("/api/roles/" + adminRoleId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nombre":"ADMINISTRADOR","permisoIds":[%d]}
+                                """.formatted(articuloPermissionId)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.permisos.length()").value(3));
+
+        mockMvc.perform(post("/api/roles")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nombre":"Supervisor inventario","permisoIds":[%d]}
+                                """.formatted(articuloPermissionId)))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
     void loginRejectsInactiveUser() throws Exception {
         Usuario inactive = new Usuario(
                 "Inactivo",
@@ -407,6 +500,7 @@ class AuthFlowIntegrationTest {
                 "/api/auth/me",
                 "/api/users",
                 "/api/roles",
+                "/api/roles/permisos",
                 "/api/articulos",
                 "/api/almacenes",
                 "/api/saldos",

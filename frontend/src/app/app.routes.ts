@@ -20,6 +20,14 @@ export const routes: Routes = [
         path: 'users',
         loadComponent: () => import('./pages/users/users').then((m) => m.Users),
       },
+      {
+        path: 'inventory',
+        loadComponent: () => import('./pages/inventory/inventory').then((m) => m.Inventory),
+      },
+      {
+        path: 'planning',
+        loadComponent: () => import('./pages/inventory/inventory-planning').then((m) => m.InventoryPlanning),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

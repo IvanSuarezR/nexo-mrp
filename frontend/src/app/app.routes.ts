@@ -254,6 +254,10 @@ export const routes: Routes = [
         path: 'planning',
         loadComponent: () => import('./pages/inventory/inventory-planning').then((m) => m.InventoryPlanning),
       },
+      {
+        path: 'articles',
+        loadComponent: () => import('./pages/articles/articles').then((m) => m.Articles),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

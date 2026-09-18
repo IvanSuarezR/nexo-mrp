@@ -27,6 +27,7 @@ import com.jayway.jsonpath.JsonPath;
 import bo.edu.uagrm.nexomrp.bom.BomRepository;
 import bo.edu.uagrm.nexomrp.catalog.Articulo;
 import bo.edu.uagrm.nexomrp.catalog.ArticuloRepository;
+import bo.edu.uagrm.nexomrp.catalog.ClasificacionAbc;
 import bo.edu.uagrm.nexomrp.catalog.OrigenArticulo;
 import bo.edu.uagrm.nexomrp.catalog.ParametroPlanificacionRepository;
 import bo.edu.uagrm.nexomrp.catalog.TipoArticulo;
@@ -299,6 +300,17 @@ class Sprint1BusinessFlowIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.clasificacionAbc").value("A"))
                 .andExpect(jsonPath("$.abcManual").value(true));
+
+        mockMvc.perform(get("/api/articulos/" + idProdC)
+                        .header("Authorization", "Bearer " + planificadorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.clasificacionAbc").value("A"))
+                .andExpect(jsonPath("$.abcManual").value(true));
+
+        Articulo persisted = articuloRepository.findById(idProdC).orElseThrow();
+        org.assertj.core.api.Assertions.assertThat(persisted.getClasificacionAbc())
+                .isEqualTo(ClasificacionAbc.A);
+        org.assertj.core.api.Assertions.assertThat(persisted.isAbcManual()).isTrue();
     }
 
     @Test

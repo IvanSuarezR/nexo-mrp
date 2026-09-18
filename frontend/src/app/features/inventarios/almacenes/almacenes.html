@@ -1,0 +1,482 @@
+<div class="flex h-[calc(100vh-64px)] w-full overflow-hidden bg-slate-50 relative select-none">
+
+  <!-- ========================================================================= -->
+  <!-- COLUMNA PRINCIPAL: KPIS, FILTROS Y TABLA -->
+  <!-- ========================================================================= -->
+  <div class="flex-1 flex flex-col min-w-0 p-6 overflow-y-auto space-y-5">
+
+    <!-- 1. Cabecera y Navegación Breadcrumb -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+      <div>
+        <nav class="flex items-center gap-1.5 text-xs text-slate-400 font-medium mb-1">
+          <a routerLink="/dashboard" class="hover:text-blue-600 transition">Inicio</a>
+          <span>/</span>
+          <span class="text-slate-500 font-medium">Almacén</span>
+          <span>/</span>
+          <span class="text-blue-600 font-semibold">Almacenes</span>
+        </nav>
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 shadow-xs">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
+              Almacenes
+              <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                {{ totalAlmacenes() }} registrados
+              </span>
+            </h1>
+            <p class="text-xs text-slate-500">Gestión de depósitos y almacenes operativos del sistema.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Acciones de Cabecera -->
+      <div class="flex items-center gap-2.5 self-start sm:self-auto">
+        <button
+          type="button"
+          (click)="cargarAlmacenes()"
+          class="p-2 bg-white border border-slate-200 text-slate-500 hover:text-blue-600 hover:bg-slate-50 rounded-lg shadow-xs transition"
+          title="Recargar catálogo de almacenes">
+          <svg class="w-4 h-4" [class.animate-spin]="loading()" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          (click)="abrirModalCrear()"
+          class="inline-flex items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 active:scale-98 text-white rounded-lg text-xs font-semibold shadow-sm shadow-blue-500/20 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+          Nuevo almacén
+        </button>
+      </div>
+    </div>
+
+    <!-- 2. Tarjetas de Métricas Superiores (3 KPIs Reales) -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      
+      <!-- KPI 1: Total Almacenes -->
+      <div class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+        <div class="space-y-1">
+          <span class="text-xs font-medium text-slate-500">Total almacenes</span>
+          <div class="text-2xl font-bold text-slate-900 font-mono">{{ totalAlmacenes() }}</div>
+          <span class="text-[11px] text-slate-400">Centros registrados</span>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- KPI 2: Activos -->
+      <div class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+        <div class="space-y-1">
+          <span class="text-xs font-medium text-slate-500">Almacenes activos</span>
+          <div class="text-2xl font-bold text-emerald-600 font-mono">{{ activos() }}</div>
+          <span class="text-[11px] text-emerald-600 font-medium">Habilitados para operar</span>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- KPI 3: Inactivos -->
+      <div class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+        <div class="space-y-1">
+          <span class="text-xs font-medium text-slate-500">Almacenes inactivos</span>
+          <div class="text-2xl font-bold text-slate-700 font-mono">{{ inactivos() }}</div>
+          <span class="text-[11px] text-slate-400">Bloqueados temporalmente</span>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+          </svg>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 3. Barra de Filtros Reactiva -->
+    <div class="flex flex-wrap items-center gap-2.5 bg-white p-3 rounded-xl border border-slate-200/80 shadow-xs text-xs">
+      
+      <!-- Input de Búsqueda -->
+      <div class="relative flex-1 min-w-[220px]">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input
+          type="text"
+          [ngModel]="searchTerm()"
+          (ngModelChange)="searchTerm.set($event)"
+          placeholder="Buscar por ID o nombre de almacén..."
+          class="w-full pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:bg-white text-slate-700 placeholder-slate-400 transition"
+        />
+      </div>
+
+      <!-- Filtro Estado -->
+      <select
+        [ngModel]="filterEstado()"
+        (ngModelChange)="filterEstado.set($event)"
+        class="bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-600 focus:outline-none focus:border-blue-500">
+        <option value="">Todos los estados</option>
+        <option value="ACTIVO">Activos</option>
+        <option value="INACTIVO">Inactivos</option>
+      </select>
+
+      <!-- Botón Limpiar Filtros -->
+      @if (searchTerm() || filterEstado()) {
+        <button
+          type="button"
+          (click)="limpiarFiltros()"
+          class="text-slate-500 hover:text-blue-600 flex items-center gap-1 font-medium px-2 py-1 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+          Limpiar
+        </button>
+      }
+    </div>
+
+    <!-- 4. Tabla de Almacenes -->
+    <div class="bg-white border border-slate-200/80 rounded-xl shadow-xs overflow-hidden flex flex-col flex-1">
+      <div class="overflow-x-auto flex-1">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+              <th class="py-3 px-4 w-20 text-center">ID</th>
+              <th class="py-3 px-4">Nombre del Almacén</th>
+              <th class="py-3 px-4 text-center w-36">Estado</th>
+              <th class="py-3 px-4 text-center w-32">Acciones</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-xs text-slate-700">
+            @if (loading()) {
+              <tr>
+                <td colspan="4" class="py-16 text-center text-slate-400">
+                  <div class="inline-flex items-center gap-2 text-slate-500">
+                    <div class="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+                    <span>Cargando almacenes del sistema...</span>
+                  </div>
+                </td>
+              </tr>
+            } @else {
+              @for (item of almacenesFiltrados(); track item.id) {
+                <tr
+                  (click)="selectAlmacen(item)"
+                  class="hover:bg-slate-50/80 transition cursor-pointer group"
+                  [class.bg-blue-50/60]="selectedAlmacen()?.id === item.id">
+                  
+                  <td class="py-3 px-4 text-center font-mono font-bold text-slate-600">
+                    #{{ item.id }}
+                  </td>
+
+                  <td class="py-3 px-4">
+                    <div class="font-semibold text-slate-900 leading-snug">{{ item.nombre }}</div>
+                  </td>
+
+                  <!-- Estado -->
+                  <td class="py-3 px-4 text-center">
+                    <span
+                      class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border"
+                      [class.bg-emerald-50]="item.activo"
+                      [class.text-emerald-700]="item.activo"
+                      [class.border-emerald-200]="item.activo"
+                      [class.bg-slate-100]="!item.activo"
+                      [class.text-slate-500]="!item.activo"
+                      [class.border-slate-200]="!item.activo">
+                      <span class="w-1.5 h-1.5 rounded-full mr-1.5" [class.bg-emerald-500]="item.activo" [class.bg-slate-400]="!item.activo"></span>
+                      {{ item.activo ? 'Activo' : 'Inactivo' }}
+                    </span>
+                  </td>
+
+                  <!-- Acciones -->
+                  <td class="py-3 px-4 text-center text-slate-400" (click)="$event.stopPropagation()">
+                    <div class="flex items-center justify-center gap-1.5">
+                      <button
+                        type="button"
+                        (click)="abrirModalEditar(item)"
+                        class="hover:text-blue-600 hover:bg-blue-50 p-1.5 rounded-lg transition"
+                        title="Editar almacén">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                        </svg>
+                      </button>
+
+                      <button
+                        type="button"
+                        (click)="toggleEstadoAlmacen(item)"
+                        class="p-1.5 rounded-lg transition"
+                        [class.hover:text-red-600]="item.activo"
+                        [class.hover:bg-red-50]="item.activo"
+                        [class.hover:text-emerald-600]="!item.activo"
+                        [class.hover:bg-emerald-50]="!item.activo"
+                        [title]="item.activo ? 'Desactivar almacén' : 'Activar almacén'">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          @if (item.activo) {
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                          } @else {
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          }
+                        </svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="4" class="py-14 text-center text-slate-400">
+                    <svg class="w-10 h-10 mx-auto text-slate-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                    </svg>
+                    <p class="font-medium text-slate-600 mb-1">No se encontraron almacenes</p>
+                    <p class="text-xs text-slate-400 mb-3">Intenta cambiar los filtros o registra un nuevo almacén.</p>
+                    <button
+                      type="button"
+                      (click)="abrirModalCrear()"
+                      class="px-3 py-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg text-xs font-semibold transition">
+                      + Crear almacén
+                    </button>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pie de tabla -->
+      <div class="flex items-center justify-between px-4 py-3 border-t border-slate-200 text-xs text-slate-500 bg-white">
+        <span>Mostrando <strong>{{ almacenesFiltrados().length }}</strong> de <strong>{{ totalAlmacenes() }}</strong> almacenes</span>
+        <div class="flex items-center gap-1.5 text-xs text-slate-400">
+          <span>Contrato oficial backend: GET /api/almacenes</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- PANEL LATERAL DERECHO: DETALLE DEL ALMACÉN -->
+  <!-- ========================================================================= -->
+  @if (selectedAlmacen(); as alm) {
+    <aside class="w-80 md:w-[380px] bg-white border-l border-slate-200 flex flex-col h-full shadow-xl z-20 transition-all shrink-0">
+      
+      <!-- Cabecera del Panel -->
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h2 class="font-bold text-sm text-slate-900 tracking-tight">Detalle del almacén</h2>
+        <button
+          type="button"
+          (click)="closeDetalle()"
+          class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-50 transition"
+          title="Cerrar panel">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Contenido Scrolleable -->
+      <div class="p-5 flex-1 overflow-y-auto space-y-5 text-xs">
+
+        <!-- Card de Resumen Superior -->
+        <div class="flex items-start gap-3.5 bg-slate-50 p-4 rounded-xl border border-slate-100">
+          <div class="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-blue-600 shadow-xs shrink-0 font-bold font-mono text-base">
+            #{{ alm.id }}
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-mono text-xs font-semibold text-slate-400">ID: {{ alm.id }}</span>
+              <span
+                class="px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0"
+                [class.bg-emerald-50]="alm.activo"
+                [class.text-emerald-700]="alm.activo"
+                [class.border-emerald-200]="alm.activo"
+                [class.bg-slate-100]="!alm.activo"
+                [class.text-slate-500]="!alm.activo"
+                [class.border-slate-200]="!alm.activo">
+                {{ alm.activo ? 'Activo' : 'Inactivo' }}
+              </span>
+            </div>
+            <h3 class="font-bold text-slate-900 text-sm mt-1 leading-snug break-words">
+              {{ alm.nombre }}
+            </h3>
+          </div>
+        </div>
+
+        <!-- Grilla de Datos Técnicos Reales -->
+        <div class="space-y-2.5 text-slate-700 bg-slate-50/50 p-4 rounded-xl border border-slate-100">
+          <div class="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100">
+            <span class="text-slate-400">ID Almacén</span>
+            <span class="col-span-2 font-mono font-bold text-slate-900">{{ alm.id }}</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100">
+            <span class="text-slate-400">Nombre</span>
+            <span class="col-span-2 font-semibold text-slate-800">{{ alm.nombre }}</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 py-1.5">
+            <span class="text-slate-400">Estado</span>
+            <span class="col-span-2 font-medium" [class.text-emerald-600]="alm.activo" [class.text-slate-500]="!alm.activo">
+              {{ alm.activo ? 'Habilitado (Activo)' : 'Deshabilitado (Inactivo)' }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Accesos rápidos relacionados -->
+        <div class="p-3.5 bg-blue-50/60 border border-blue-100 rounded-xl text-blue-900 space-y-2.5">
+          <div class="flex items-center gap-1.5 font-semibold text-xs text-blue-800">
+            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            </svg>
+            Operaciones del almacén
+          </div>
+          <div class="flex flex-col gap-1.5 pt-1">
+            <a
+              routerLink="/ubicaciones"
+              class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-800">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              Administrar ubicaciones internas →
+            </a>
+            <a
+              routerLink="/inventario"
+              class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-800">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+              Ver saldos de inventario →
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Barra Inferior de Acciones del Panel -->
+      <div class="p-4 border-t border-slate-100 bg-slate-50/75 flex items-center gap-2">
+        <button
+          type="button"
+          (click)="abrirModalEditar(alm)"
+          class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-xs transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+          </svg>
+          Editar almacén
+        </button>
+
+        <button
+          type="button"
+          (click)="toggleEstadoAlmacen(alm)"
+          class="p-2 border rounded-lg text-xs font-semibold transition"
+          [class.text-red-600]="alm.activo"
+          [class.border-red-200]="alm.activo"
+          [class.hover:bg-red-50]="alm.activo"
+          [class.text-emerald-600]="!alm.activo"
+          [class.border-emerald-200]="!alm.activo"
+          [class.hover:bg-emerald-50]="!alm.activo"
+          [title]="alm.activo ? 'Desactivar almacén' : 'Activar almacén'">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            @if (alm.activo) {
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+            } @else {
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            }
+          </svg>
+        </button>
+      </div>
+
+    </aside>
+  }
+
+  <!-- ========================================================================= -->
+  <!-- MODAL REACTIVO: NUEVO / EDITAR ALMACÉN -->
+  <!-- ========================================================================= -->
+  @if (showModal()) {
+    <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150">
+      <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-150">
+        
+        <!-- Header Modal -->
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+          <div>
+            <h2 class="font-bold text-slate-900 text-base">
+              {{ isEditing() ? 'Editar almacén: ' + formNombre : 'Registrar nuevo almacén' }}
+            </h2>
+            <p class="text-xs text-slate-400">
+              {{ isEditing() ? 'Actualiza los datos del almacén' : 'Registra un nuevo centro de acopio o almacén' }}
+            </p>
+          </div>
+          <button
+            type="button"
+            (click)="cerrarModal()"
+            class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-50 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Formulario Conforme al Contrato Real de Spring Boot -->
+        <form (ngSubmit)="guardarAlmacen()" class="p-6 space-y-4 text-xs">
+          
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Nombre del almacén *</label>
+            <input
+              type="text"
+              [(ngModel)]="formNombre"
+              name="formNombre"
+              required
+              maxlength="100"
+              placeholder="Ej: Almacén Central de Materias Primas"
+              class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900 font-medium"
+            />
+          </div>
+
+          @if (isEditing()) {
+            <div class="pt-2 flex items-center gap-2">
+              <input
+                type="checkbox"
+                id="formActivo"
+                [(ngModel)]="formActivo"
+                name="formActivo"
+                class="rounded border-slate-300 text-blue-600 focus:ring-0 w-4 h-4"
+              />
+              <label for="formActivo" class="text-xs font-semibold text-slate-700 cursor-pointer">
+                Almacén activo para operaciones
+              </label>
+            </div>
+          }
+
+          <!-- Botones Footer Modal -->
+          <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-2.5">
+            <button
+              type="button"
+              (click)="cerrarModal()"
+              class="px-4 py-2 border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-50 font-medium transition">
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              [disabled]="saving()"
+              class="px-4 py-2 bg-blue-600 hover:bg-blue-700 active:scale-98 text-white rounded-lg font-semibold transition disabled:opacity-50 flex items-center gap-2 shadow-xs">
+              @if (saving()) {
+                <div class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+              }
+              {{ isEditing() ? 'Guardar cambios' : 'Registrar almacén' }}
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+    </div>
+  }
+
+</div>

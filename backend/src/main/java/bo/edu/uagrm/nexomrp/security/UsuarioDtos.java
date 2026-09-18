@@ -17,6 +17,7 @@ public final class UsuarioDtos {
         @NotBlank @Size(max = 100) String nombre,
         @NotBlank @Size(max = 100) String apellido,
         @NotBlank @Email @Size(max = 150) String email,
+        @Size(max = 30) String telefono,
         @NotBlank @Size(min = 8, max = 100) String password,
         Set<Long> rolIds
     ) {
@@ -25,6 +26,7 @@ public final class UsuarioDtos {
     public record UpdateUsuarioRequest(
         @NotBlank @Size(max = 100) String nombre,
         @NotBlank @Size(max = 100) String apellido,
+        @Size(max = 30) String telefono,
         Boolean activo,
         Set<Long> rolIds
     ) {
@@ -35,6 +37,7 @@ public final class UsuarioDtos {
         String nombre,
         String apellido,
         String email,
+        String telefono,
         boolean activo,
         Set<String> roles,
         Instant creadoEn
@@ -48,6 +51,7 @@ public final class UsuarioDtos {
                 usuario.getNombre(),
                 usuario.getApellido(),
                 usuario.getEmail(),
+                usuario.getTelefono(),
                 usuario.isActivo(),
                 roleNames,
                 usuario.getCreadoEn()

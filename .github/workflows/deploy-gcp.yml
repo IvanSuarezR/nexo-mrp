@@ -73,10 +73,10 @@ jobs:
         run: |
           set -euo pipefail
           if ! gcloud secrets describe nexomrp-db-password >/dev/null 2>&1; then
-            openssl rand -base64 32 | gcloud secrets create nexomrp-db-password --replication-policy=automatic --data-file=-
+            openssl rand -base64 32 | tr -d '\n' | gcloud secrets create nexomrp-db-password --replication-policy=automatic --data-file=-
           fi
           if ! gcloud secrets describe nexomrp-jwt-secret >/dev/null 2>&1; then
-            openssl rand -base64 48 | gcloud secrets create nexomrp-jwt-secret --replication-policy=automatic --data-file=-
+            openssl rand -base64 48 | tr -d '\n' | gcloud secrets create nexomrp-jwt-secret --replication-policy=automatic --data-file=-
           fi
 
       - name: Crear PostgreSQL si no existe

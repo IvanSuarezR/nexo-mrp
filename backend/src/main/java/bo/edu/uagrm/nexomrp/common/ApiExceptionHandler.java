@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -42,6 +43,12 @@ public class ApiExceptionHandler {
     @ExceptionHandler(DisabledException.class)
     ResponseEntity<ApiError> disabled(HttpServletRequest request) {
         return response(HttpStatus.UNAUTHORIZED, "El usuario está desactivado: contacte al administrador", List.of(), request);
+    }
+
+    @ExceptionHandler(LockedException.class)
+    ResponseEntity<ApiError> locked(HttpServletRequest request) {
+        return response(HttpStatus.LOCKED,
+                "Acceso bloqueado temporalmente por demasiados intentos fallidos", List.of(), request);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

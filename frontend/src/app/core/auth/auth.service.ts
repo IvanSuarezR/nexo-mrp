@@ -116,6 +116,18 @@ export class AuthService {
   }
 
   logout(): void {
+    const hadToken = Boolean(this.tokenState());
+    if (hadToken) {
+      this.http.post<void>(`${this.baseUrl}/logout`, {}).subscribe({
+        error: () => this.clearSession(),
+        complete: () => this.clearSession(),
+      });
+      return;
+    }
+    this.clearSession();
+  }
+
+  private clearSession(): void {
     sessionStorage.removeItem(TOKEN_KEY);
     sessionStorage.removeItem(USER_KEY);
     this.tokenState.set(null);

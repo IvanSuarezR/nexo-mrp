@@ -57,8 +57,12 @@ class AuthFlowIntegrationTest {
     @Autowired
     private JwtDecoder jwtDecoder;
 
+    @Autowired
+    private TokenRevocadoRepository tokenRevocadoRepository;
+
     @BeforeEach
     void setUp() {
+        tokenRevocadoRepository.deleteAll();
         usuarioRepository.deleteAll();
         rolRepository.deleteAll();
         permisoRepository.deleteAll();
@@ -121,6 +125,40 @@ class AuthFlowIntegrationTest {
                                 """))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").value("Correo o contraseña incorrectos"));
+    }
+
+    @Test
+    void loginIsTemporarilyLockedAfterFiveFailedAttempts() throws Exception {
+        for (int attempt = 0; attempt < 5; attempt++) {
+            mockMvc.perform(post("/api/auth/login")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"email":"admin@nexomrp.test","password":"incorrecta"}
+                                    """))
+                    .andExpect(status().isUnauthorized());
+        }
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"admin@nexomrp.test","password":"Admin123!"}
+                                """))
+                .andExpect(status().isLocked())
+                .andExpect(jsonPath("$.message")
+                        .value("Acceso bloqueado temporalmente por demasiados intentos fallidos"));
+    }
+
+    @Test
+    void logoutRevokesIssuedToken() throws Exception {
+        String token = loginAdmin();
+
+        mockMvc.perform(post("/api/auth/logout")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/auth/me")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test

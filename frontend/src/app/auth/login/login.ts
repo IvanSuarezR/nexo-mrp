@@ -1,7 +1,9 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
+import { ApiError } from '../../core/auth/auth.models';
 import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
@@ -22,9 +24,9 @@ export class Login {
       nonNullable: true,
       validators: [Validators.required, Validators.email],
     }),
-    password: new FormControl('123456', {
+    password: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.minLength(6)],
+      validators: [Validators.required, Validators.minLength(8)],
     }),
   });
 
@@ -49,9 +51,9 @@ export class Login {
         next: () => {
           void this.router.navigate(['/dashboard']);
         },
-        error: (err: unknown) => {
-          const message = err instanceof Error ? err.message : 'Credenciales inválidas';
-          this.error.set(message);
+        error: (err: HttpErrorResponse) => {
+          const apiError = err.error as ApiError | undefined;
+          this.error.set(apiError?.message || 'Correo o contraseña incorrectos');
         },
       });
   }

@@ -26,6 +26,8 @@ export class Users implements OnInit {
   readonly errorMessage = signal<string | null>(null);
   readonly successMessage = signal<string | null>(null);
   readonly searchTerm = signal('');
+  readonly roleFilter = signal('');
+  readonly statusFilter = signal<'TODOS' | 'ACTIVOS' | 'INACTIVOS'>('TODOS');
 
   readonly showModal = signal(false);
   readonly isEditing = signal(false);
@@ -36,20 +38,28 @@ export class Users implements OnInit {
   formNombre = '';
   formApellido = '';
   formEmail = '';
+  formTelefono = '';
   formPassword = '';
   formActivo = true;
   formRolId: number = 2;
 
   readonly filtrados = computed(() => {
     const q = this.searchTerm().toLowerCase().trim();
-    if (!q) return this.usuarios();
-    return this.usuarios().filter(
-      (u) =>
+    const role = this.roleFilter();
+    const status = this.statusFilter();
+    return this.usuarios().filter((u) => {
+      const matchesSearch = !q ||
         u.nombre.toLowerCase().includes(q) ||
         u.apellido.toLowerCase().includes(q) ||
         u.email.toLowerCase().includes(q) ||
-        (u.roles || []).some((r) => r.toLowerCase().includes(q)),
-    );
+        (u.telefono ?? '').toLowerCase().includes(q) ||
+        (u.roles || []).some((r) => r.toLowerCase().includes(q));
+      const matchesRole = !role || (u.roles || []).includes(role);
+      const matchesStatus = status === 'TODOS' ||
+        (status === 'ACTIVOS' && u.activo) ||
+        (status === 'INACTIVOS' && !u.activo);
+      return matchesSearch && matchesRole && matchesStatus;
+    });
   });
 
   ngOnInit(): void {
@@ -94,6 +104,7 @@ export class Users implements OnInit {
     this.formNombre = '';
     this.formApellido = '';
     this.formEmail = '';
+    this.formTelefono = '';
     this.formPassword = '';
     this.formActivo = true;
     this.formRolId = 2;
@@ -106,6 +117,7 @@ export class Users implements OnInit {
     this.formNombre = user.nombre;
     this.formApellido = user.apellido;
     this.formEmail = user.email;
+    this.formTelefono = user.telefono ?? '';
     this.formPassword = '';
     this.formActivo = user.activo;
     const primerRol = user.roles?.[0];
@@ -130,6 +142,7 @@ export class Users implements OnInit {
       const payload: UpdateUsuarioRequest = {
         nombre: this.formNombre.trim(),
         apellido: this.formApellido.trim(),
+        telefono: this.formTelefono.trim() || undefined,
         activo: this.formActivo,
         rolIds: [Number(this.formRolId)],
       };
@@ -160,6 +173,7 @@ export class Users implements OnInit {
       nombre: this.formNombre.trim(),
       apellido: this.formApellido.trim(),
       email: this.formEmail.trim(),
+      telefono: this.formTelefono.trim() || undefined,
       password: this.formPassword,
       rolIds: [Number(this.formRolId)],
     };

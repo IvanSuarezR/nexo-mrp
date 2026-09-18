@@ -246,18 +246,6 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/placeholder/placeholder').then((m) => m.PlaceholderFeature),
       },
-      {
-        path: 'inventory',
-        loadComponent: () => import('./pages/inventory/inventory').then((m) => m.Inventory),
-      },
-      {
-        path: 'planning',
-        loadComponent: () => import('./pages/inventory/inventory-planning').then((m) => m.InventoryPlanning),
-      },
-      {
-        path: 'articles',
-        loadComponent: () => import('./pages/articles/articles').then((m) => m.Articles),
-      },
     ],
   },
   { path: '**', redirectTo: '' },

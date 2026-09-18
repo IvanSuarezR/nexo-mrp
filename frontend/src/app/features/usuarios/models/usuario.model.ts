@@ -8,6 +8,7 @@ export interface UsuarioResponse {
   nombre: string;
   apellido: string;
   email: string;
+  telefono?: string | null;
   activo: boolean;
   roles: string[];
   creadoEn?: string;
@@ -17,6 +18,7 @@ export interface CreateUsuarioRequest {
   nombre: string;
   apellido: string;
   email: string;
+  telefono?: string;
   password: string;
   rolIds: number[];
 }
@@ -24,6 +26,7 @@ export interface CreateUsuarioRequest {
 export interface UpdateUsuarioRequest {
   nombre: string;
   apellido: string;
+  telefono?: string;
   activo: boolean;
   rolIds: number[];
 }

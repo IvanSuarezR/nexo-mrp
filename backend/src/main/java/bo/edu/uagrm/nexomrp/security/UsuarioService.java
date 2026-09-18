@@ -1,5 +1,7 @@
 package bo.edu.uagrm.nexomrp.security;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -14,6 +16,9 @@ import bo.edu.uagrm.nexomrp.common.NotFoundException;
 @Service
 @Transactional
 public class UsuarioService {
+
+    private static final int MAX_FAILED_ATTEMPTS = 5;
+    private static final Duration LOCK_DURATION = Duration.ofMinutes(15);
 
     private final UsuarioRepository usuarioRepository;
     private final RolRepository rolRepository;
@@ -62,6 +67,7 @@ public class UsuarioService {
             emailClean,
             passwordEncoder.encode(request.password())
         );
+        usuario.setTelefono(cleanOptional(request.telefono()));
 
         assignRolesByIds(usuario, request.rolIds());
 
@@ -80,6 +86,7 @@ public class UsuarioService {
 
         usuario.setNombre(request.nombre().trim());
         usuario.setApellido(request.apellido().trim());
+        usuario.setTelefono(cleanOptional(request.telefono()));
 
         if (request.activo() != null) {
             usuario.setActivo(request.activo());
@@ -114,6 +121,47 @@ public class UsuarioService {
 
     private boolean esAdmin(Set<Rol> roles) {
         return roles.stream().anyMatch(rol -> "ADMINISTRADOR".equals(rol.getNombre()));
+    }
+
+    public boolean isLoginBlocked(String email) {
+        return usuarioRepository.findByEmailIgnoreCase(email).map(usuario -> {
+            Instant blockedUntil = usuario.getBloqueadoHasta();
+            if (blockedUntil == null) {
+                return false;
+            }
+            if (blockedUntil.isAfter(Instant.now())) {
+                return true;
+            }
+            usuario.setIntentosFallidos(0);
+            usuario.setBloqueadoHasta(null);
+            usuarioRepository.save(usuario);
+            return false;
+        }).orElse(false);
+    }
+
+    public void recordFailedLogin(String email) {
+        usuarioRepository.findByEmailIgnoreCase(email).ifPresent(usuario -> {
+            int attempts = usuario.getIntentosFallidos() + 1;
+            usuario.setIntentosFallidos(attempts);
+            if (attempts >= MAX_FAILED_ATTEMPTS) {
+                usuario.setBloqueadoHasta(Instant.now().plus(LOCK_DURATION));
+            }
+            usuarioRepository.save(usuario);
+        });
+    }
+
+    public void resetFailedLogins(String email) {
+        usuarioRepository.findByEmailIgnoreCase(email).ifPresent(usuario -> {
+            if (usuario.getIntentosFallidos() != 0 || usuario.getBloqueadoHasta() != null) {
+                usuario.setIntentosFallidos(0);
+                usuario.setBloqueadoHasta(null);
+                usuarioRepository.save(usuario);
+            }
+        });
+    }
+
+    private String cleanOptional(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 
     private void assignRolesByIds(Usuario usuario, Set<Long> rolIds) {

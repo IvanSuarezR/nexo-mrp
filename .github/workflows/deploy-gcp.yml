@@ -101,9 +101,23 @@ jobs:
             gcloud sql users set-password "$SQL_USER" --instance="$SQL_INSTANCE" --password="$DB_PASSWORD"
 
       - name: Construir imagen backend
+        shell: bash
         run: |
-          gcloud builds submit backend \
-            --tag "${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/backend:${GITHUB_SHA}"
+          set -euo pipefail
+          BUILD_ID="$(gcloud builds submit backend \
+            --tag "${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/backend:${GITHUB_SHA}" \
+            --async --format='value(id)')"
+          while true; do
+            STATUS="$(gcloud builds describe "$BUILD_ID" --format='value(status)')"
+            case "$STATUS" in
+              SUCCESS) break ;;
+              FAILURE|INTERNAL_ERROR|TIMEOUT|CANCELLED|EXPIRED)
+                echo "Cloud Build failed with status $STATUS" >&2
+                exit 1
+                ;;
+            esac
+            sleep 10
+          done
 
       - name: Desplegar backend
         shell: bash
@@ -122,9 +136,23 @@ jobs:
           echo "BACKEND_URL=$(gcloud run services describe nexomrp-backend --region "$REGION" --format='value(status.url)')" >> "$GITHUB_ENV"
 
       - name: Construir imagen frontend
+        shell: bash
         run: |
-          gcloud builds submit frontend \
-            --tag "${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/frontend:${GITHUB_SHA}"
+          set -euo pipefail
+          BUILD_ID="$(gcloud builds submit frontend \
+            --tag "${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/frontend:${GITHUB_SHA}" \
+            --async --format='value(id)')"
+          while true; do
+            STATUS="$(gcloud builds describe "$BUILD_ID" --format='value(status)')"
+            case "$STATUS" in
+              SUCCESS) break ;;
+              FAILURE|INTERNAL_ERROR|TIMEOUT|CANCELLED|EXPIRED)
+                echo "Cloud Build failed with status $STATUS" >&2
+                exit 1
+                ;;
+            esac
+            sleep 10
+          done
 
       - name: Desplegar frontend
         run: |

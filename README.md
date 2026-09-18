@@ -43,6 +43,8 @@ Frontend, en otra terminal:
 
 La API se publica en <http://localhost:8080>, la aplicación en <http://localhost:4200> y la consola H2 local en <http://localhost:8080/h2-console>.
 
+El despliegue automatico a Google Cloud y sus requisitos estan documentados en [docs/deploy-gcp.md](docs/deploy-gcp.md).
+
 ## Ejecución con PostgreSQL y Docker
 
 1. Instala Docker Desktop.

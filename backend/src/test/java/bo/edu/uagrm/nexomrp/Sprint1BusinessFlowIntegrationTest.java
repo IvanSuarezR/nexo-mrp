@@ -42,6 +42,7 @@ import bo.edu.uagrm.nexomrp.security.Rol;
 import bo.edu.uagrm.nexomrp.security.RolRepository;
 import bo.edu.uagrm.nexomrp.security.Usuario;
 import bo.edu.uagrm.nexomrp.security.UsuarioRepository;
+import bo.edu.uagrm.nexomrp.settings.CalendarioFabricaRepository;
 import bo.edu.uagrm.nexomrp.settings.ParametroSistema;
 import bo.edu.uagrm.nexomrp.settings.ParametroSistemaRepository;
 import bo.edu.uagrm.nexomrp.settings.UnidadMedida;
@@ -69,6 +70,9 @@ class Sprint1BusinessFlowIntegrationTest {
 
     @Autowired
     private ParametroSistemaRepository parametroSistemaRepository;
+
+    @Autowired
+    private CalendarioFabricaRepository calendarioFabricaRepository;
 
     @Autowired
     private UnidadMedidaRepository unidadMedidaRepository;
@@ -111,6 +115,7 @@ class Sprint1BusinessFlowIntegrationTest {
         almacenRepository.deleteAll();
         unidadMedidaRepository.deleteAll();
         parametroSistemaRepository.deleteAll();
+        calendarioFabricaRepository.deleteAll();
         usuarioRepository.deleteAll();
         rolRepository.deleteAll();
         permisoRepository.deleteAll();
@@ -829,6 +834,267 @@ class Sprint1BusinessFlowIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].codigo").value("AB-A"));
+    }
+
+    @Test
+    void testSettingsCalendarioAndUnidadesMedidaCrud() throws Exception {
+        // --- Calendario: crear, duplicado y validación de motivo ---
+        MvcResult creado = mockMvc.perform(post("/api/configuracion/calendario")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"fecha\":\"2026-11-02\",\"esLaborable\":false,\"motivoNoLaborable\":\"Día de Difuntos\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.fecha").value("2026-11-02"))
+                .andExpect(jsonPath("$.esLaborable").value(false))
+                .andExpect(jsonPath("$.motivoNoLaborable").value("Día de Difuntos"))
+                .andReturn();
+        Long calendarioId = ((Number) JsonPath.read(creado.getResponse().getContentAsString(), "$.id")).longValue();
+
+        mockMvc.perform(post("/api/configuracion/calendario")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"fecha\":\"2026-11-02\",\"esLaborable\":true}"))
+                .andExpect(status().isConflict());
+
+        mockMvc.perform(post("/api/configuracion/calendario")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"fecha\":\"2026-11-03\",\"esLaborable\":false}"))
+                .andExpect(status().isBadRequest());
+
+        // --- Calendario: listar con filtro de rango ---
+        mockMvc.perform(get("/api/configuracion/calendario?desde=2026-11-02&hasta=2026-11-02")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(calendarioId))
+                .andExpect(jsonPath("$[0].motivoNoLaborable").value("Día de Difuntos"));
+
+        mockMvc.perform(get("/api/configuracion/calendario?desde=2026-11-05&hasta=2026-11-01")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isBadRequest());
+
+        // --- Calendario: actualizar y eliminar ---
+        mockMvc.perform(put("/api/configuracion/calendario/" + calendarioId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"esLaborable\":true}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.esLaborable").value(true));
+
+        mockMvc.perform(delete("/api/configuracion/calendario/" + calendarioId)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/configuracion/calendario?desde=2026-11-02&hasta=2026-11-02")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+
+        mockMvc.perform(delete("/api/configuracion/calendario/" + calendarioId)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isNotFound());
+
+        // --- Unidades de medida: listar y actualizar ---
+        UnidadMedida metro = unidadMedidaRepository.save(new UnidadMedida("Metro", "m"));
+
+        mockMvc.perform(get("/api/unidades-medida")
+                        .header("Authorization", "Bearer " + planificadorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.simbolo == 'm')].nombre").value("Metro"));
+
+        mockMvc.perform(put("/api/unidades-medida/" + metro.getId())
+                        .header("Authorization", "Bearer " + planificadorToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nombre\":\"Metro lineal\",\"simbolo\":\"ml\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nombre").value("Metro lineal"))
+                .andExpect(jsonPath("$.simbolo").value("ml"));
+
+        mockMvc.perform(put("/api/unidades-medida/999999")
+                        .header("Authorization", "Bearer " + planificadorToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nombre\":\"Inexistente\",\"simbolo\":\"inex\"}"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void testArticuloUpdateAndDisableCoverage() throws Exception {
+        UnidadMedida und = unidadMedidaRepository.save(new UnidadMedida("Unidad Catálogo", "ucat"));
+        Long articuloId = crearArticulo("CAT-01", "Artículo editable", und.getId(), new BigDecimal("100.0"));
+
+        // PUT con permiso ARTICULOS_EDITAR
+        mockMvc.perform(put("/api/articulos/" + articuloId)
+                        .header("Authorization", "Bearer " + planificadorToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(String.format("""
+                                {
+                                  "idUnidad": %d,
+                                  "codigo": "CAT-01B",
+                                  "descripcion": "Artículo editado",
+                                  "tipo": "COMPONENTE",
+                                  "origen": "COMPRADO",
+                                  "leadTime": 5,
+                                  "consumoAnual": 250.0
+                                }
+                                """, und.getId())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.codigo").value("CAT-01B"))
+                .andExpect(jsonPath("$.descripcion").value("Artículo editado"))
+                .andExpect(jsonPath("$.tipo").value("COMPONENTE"))
+                .andExpect(jsonPath("$.leadTime").value(5));
+
+        // Desactivar vía PUT sin permiso ARTICULOS_DESACTIVAR -> 403
+        mockMvc.perform(put("/api/articulos/" + articuloId)
+                        .header("Authorization", "Bearer " + planificadorToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(String.format("""
+                                {"idUnidad": %d, "codigo": "CAT-01B", "descripcion": "Artículo editado",
+                                 "tipo": "COMPONENTE", "leadTime": 5, "activo": false}
+                                """, und.getId())))
+                .andExpect(status().isForbidden());
+
+        // Jefe de producción sí tiene ARTICULOS_DESACTIVAR
+        mockMvc.perform(put("/api/articulos/" + articuloId)
+                        .header("Authorization", "Bearer " + jefeProduccionToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(String.format("""
+                                {"idUnidad": %d, "codigo": "CAT-01B", "descripcion": "Artículo editado",
+                                 "tipo": "COMPONENTE", "leadTime": 5, "activo": false}
+                                """, und.getId())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.activo").value(false));
+
+        // DELETE (soft delete) y verificación
+        mockMvc.perform(delete("/api/articulos/" + articuloId)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/articulos/" + articuloId)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.activo").value(false));
+
+        mockMvc.perform(get("/api/articulos/999999")
+                        .header("Authorization", "Bearer " + planificadorToken))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void testUbicacionesListingEndpoint() throws Exception {
+        MvcResult res = mockMvc.perform(post("/api/almacenes")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nombre\":\"Almacén Ubicaciones\"}"))
+                .andExpect(status().isCreated())
+                .andReturn();
+        Long almacenId = ((Number) JsonPath.read(res.getResponse().getContentAsString(), "$.id")).longValue();
+
+        mockMvc.perform(post("/api/almacenes/" + almacenId + "/ubicaciones")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nombre\":\"U-01\"}"))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/almacenes/" + almacenId + "/ubicaciones")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nombre\":\"U-02\"}"))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/almacenes/" + almacenId + "/ubicaciones")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[?(@.nombre == 'U-01')].nombreAlmacen").value("Almacén Ubicaciones"));
+
+        mockMvc.perform(get("/api/almacenes/999999/ubicaciones")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void testBomListGetUpdateAndDisableCoverage() throws Exception {
+        UnidadMedida und = unidadMedidaRepository.save(new UnidadMedida("Unidad BOM", "ubom"));
+        Articulo padre = articuloRepository.save(new Articulo(und, "BOM-PT", "Padre BOM", TipoArticulo.PRODUCTO_TERMINADO, OrigenArticulo.FABRICADO, 1, BigDecimal.ZERO));
+        Articulo componente1 = articuloRepository.save(new Articulo(und, "BOM-C1", "Componente 1", TipoArticulo.COMPONENTE, OrigenArticulo.COMPRADO, 1, BigDecimal.ZERO));
+        Articulo componente2 = articuloRepository.save(new Articulo(und, "BOM-C2", "Componente 2", TipoArticulo.COMPONENTE, OrigenArticulo.COMPRADO, 1, BigDecimal.ZERO));
+
+        MvcResult creado = mockMvc.perform(post("/api/boms")
+                        .header("Authorization", "Bearer " + planificadorToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(String.format("""
+                                {"idArticulo": %d, "componentes": [{"idComponente": %d, "cantidad": 2.0, "merma": 0.0}]}
+                                """, padre.getId(), componente1.getId())))
+                .andExpect(status().isCreated())
+                .andReturn();
+        Long bomId = ((Number) JsonPath.read(creado.getResponse().getContentAsString(), "$.id")).longValue();
+
+        // Listar colección completa y filtrada
+        mockMvc.perform(get("/api/boms")
+                        .header("Authorization", "Bearer " + planificadorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].codigoArticulo").value("BOM-PT"));
+
+        mockMvc.perform(get("/api/boms?articuloId=" + padre.getId())
+                        .header("Authorization", "Bearer " + planificadorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].componentes[0].codigoComponente").value("BOM-C1"));
+
+        // Consultar por id y 404 para inexistente
+        mockMvc.perform(get("/api/boms/" + bomId)
+                        .header("Authorization", "Bearer " + planificadorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(bomId))
+                .andExpect(jsonPath("$.componentes.length()").value(1));
+
+        mockMvc.perform(get("/api/boms/999999")
+                        .header("Authorization", "Bearer " + planificadorToken))
+                .andExpect(status().isNotFound());
+
+        // PUT reemplaza componentes (C1 -> C2)
+        mockMvc.perform(put("/api/boms/" + bomId)
+                        .header("Authorization", "Bearer " + planificadorToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(String.format("""
+                                {"componentes": [{"idComponente": %d, "cantidad": 3.0, "merma": 2.5}]}
+                                """, componente2.getId())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.componentes.length()").value(1))
+                .andExpect(jsonPath("$.componentes[0].codigoComponente").value("BOM-C2"))
+                .andExpect(jsonPath("$.componentes[0].cantidad").value(3.0))
+                .andExpect(jsonPath("$.componentes[0].merma").value(2.5));
+
+        // PUT que intenta desactivar sin permiso BOM_DESACTIVAR -> 403
+        mockMvc.perform(put("/api/boms/" + bomId)
+                        .header("Authorization", "Bearer " + planificadorToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(String.format("""
+                                {"estado": "INACTIVO", "componentes": [{"idComponente": %d, "cantidad": 3.0, "merma": 2.5}]}
+                                """, componente2.getId())))
+                .andExpect(status().isForbidden());
+
+        // DELETE (admin tiene BOM_DESACTIVAR) -> queda INACTIVO
+        mockMvc.perform(delete("/api/boms/" + bomId)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/boms/" + bomId)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("INACTIVO"));
+    }
+
+    @Test
+    void testSystemInfoPublicEndpoint() throws Exception {
+        mockMvc.perform(get("/api/system/info"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("NexoMRP"))
+                .andExpect(jsonPath("$.status").value("UP"))
+                .andExpect(jsonPath("$.architecture").value("modular-monolith"));
     }
 
     private void registrarMovimiento(Long articuloId, Long almacenId, String tipo, double cantidad, String token) throws Exception {

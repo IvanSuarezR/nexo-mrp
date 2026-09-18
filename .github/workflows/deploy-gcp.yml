@@ -100,24 +100,16 @@ jobs:
           gcloud sql users create "$SQL_USER" --instance="$SQL_INSTANCE" --password="$DB_PASSWORD" 2>/dev/null || \
             gcloud sql users set-password "$SQL_USER" --instance="$SQL_INSTANCE" --password="$DB_PASSWORD"
 
-      - name: Construir imagen backend
+      - name: Configurar Docker para Artifact Registry
+        run: gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
+
+      - name: Construir y publicar imagen backend
         shell: bash
         run: |
           set -euo pipefail
-          BUILD_ID="$(gcloud builds submit backend \
-            --tag "${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/backend:${GITHUB_SHA}" \
-            --async --format='value(id)')"
-          while true; do
-            STATUS="$(gcloud builds describe "$BUILD_ID" --format='value(status)')"
-            case "$STATUS" in
-              SUCCESS) break ;;
-              FAILURE|INTERNAL_ERROR|TIMEOUT|CANCELLED|EXPIRED)
-                echo "Cloud Build failed with status $STATUS" >&2
-                exit 1
-                ;;
-            esac
-            sleep 10
-          done
+          IMAGE="${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/backend:${GITHUB_SHA}"
+          docker build --tag "$IMAGE" backend
+          docker push "$IMAGE"
 
       - name: Desplegar backend
         shell: bash
@@ -135,24 +127,13 @@ jobs:
             --set-secrets "DB_PASSWORD=nexomrp-db-password:latest,JWT_SECRET=nexomrp-jwt-secret:latest"
           echo "BACKEND_URL=$(gcloud run services describe nexomrp-backend --region "$REGION" --format='value(status.url)')" >> "$GITHUB_ENV"
 
-      - name: Construir imagen frontend
+      - name: Construir y publicar imagen frontend
         shell: bash
         run: |
           set -euo pipefail
-          BUILD_ID="$(gcloud builds submit frontend \
-            --tag "${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/frontend:${GITHUB_SHA}" \
-            --async --format='value(id)')"
-          while true; do
-            STATUS="$(gcloud builds describe "$BUILD_ID" --format='value(status)')"
-            case "$STATUS" in
-              SUCCESS) break ;;
-              FAILURE|INTERNAL_ERROR|TIMEOUT|CANCELLED|EXPIRED)
-                echo "Cloud Build failed with status $STATUS" >&2
-                exit 1
-                ;;
-            esac
-            sleep 10
-          done
+          IMAGE="${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/frontend:${GITHUB_SHA}"
+          docker build --tag "$IMAGE" frontend
+          docker push "$IMAGE"
 
       - name: Desplegar frontend
         run: |

@@ -97,8 +97,11 @@ jobs:
               --quiet
           fi
           gcloud sql databases create "$SQL_DATABASE" --instance="$SQL_INSTANCE" 2>/dev/null || true
-          gcloud sql users create "$SQL_USER" --instance="$SQL_INSTANCE" --password="$DB_PASSWORD" 2>/dev/null || \
+          if ! gcloud sql users list --instance="$SQL_INSTANCE" --format='value(name)' | grep -Fxq "$SQL_USER"; then
+            gcloud sql users create "$SQL_USER" --instance="$SQL_INSTANCE" --password="$DB_PASSWORD"
+          else
             gcloud sql users set-password "$SQL_USER" --instance="$SQL_INSTANCE" --password="$DB_PASSWORD"
+          fi
 
       - name: Configurar Docker para Artifact Registry
         run: gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet

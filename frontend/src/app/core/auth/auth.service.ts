@@ -1,0 +1,147 @@
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { map, Observable, tap } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { AppRole, normalizeRole, normalizeRoles } from '../role.model';
+import { CurrentUser, LoginResponse } from './auth.models';
+
+const TOKEN_KEY = 'nexomrp.accessToken';
+const USER_KEY = 'nexomrp.currentUser';
+
+interface BackendUser {
+  id: number | string;
+  fullName: string;
+  email: string;
+  roles: string[];
+}
+
+interface BackendLoginResponse {
+  accessToken: string;
+  tokenType: string;
+  expiresAt: string;
+  user: BackendUser;
+}
+
+@Injectable({ providedIn: 'root' })
+export class AuthService {
+  private readonly http = inject(HttpClient);
+  private readonly baseUrl = `${environment.apiUrl}/api/auth`;
+
+  private readonly tokenState = signal<string | null>(sessionStorage.getItem(TOKEN_KEY));
+  private readonly userState = signal<CurrentUser | null>(this.readStoredUser());
+
+  readonly token = this.tokenState.asReadonly();
+  readonly currentUser = this.userState.asReadonly();
+  readonly userRoles = computed<AppRole[]>(() => this.userState()?.roles ?? []);
+  readonly currentRole = computed<AppRole | null>(() => {
+    const roles = this.userState()?.roles;
+    return roles && roles.length > 0 ? roles[0] : null;
+  });
+  readonly isAuthenticated = computed(() => Boolean(this.tokenState() && this.userState()));
+
+  /**
+   * Verifica si el usuario actual posee al menos uno de los roles solicitados.
+   * Si el usuario no tiene roles o no está autenticado, retorna false.
+   */
+  hasAnyRole(allowedRoles: (AppRole | string)[]): boolean {
+    const roles = this.userState()?.roles ?? [];
+    if (roles.length === 0 || !allowedRoles || allowedRoles.length === 0) {
+      return false;
+    }
+    const normalizedUserRoles = roles.map(normalizeRole);
+    return allowedRoles.some((allowed) => normalizedUserRoles.includes(normalizeRole(allowed)));
+  }
+
+  /**
+   * Petición real al backend: POST /api/auth/login
+   */
+  login(email: string, password: string): Observable<LoginResponse> {
+    const payload = { email: email.trim(), password };
+
+    return this.http.post<BackendLoginResponse>(`${this.baseUrl}/login`, payload).pipe(
+      map((res) => {
+        const roles = normalizeRoles(res.user.roles);
+        const initials = this.extractInitials(res.user.fullName);
+
+        const currentUser: CurrentUser = {
+          id: String(res.user.id),
+          fullName: res.user.fullName,
+          email: res.user.email,
+          roles,
+          role: roles[0],
+          initials,
+        };
+
+        const response: LoginResponse = {
+          accessToken: res.accessToken,
+          tokenType: res.tokenType,
+          expiresAt: res.expiresAt,
+          user: currentUser,
+        };
+
+        return response;
+      }),
+      tap((res) => {
+        sessionStorage.setItem(TOKEN_KEY, res.accessToken);
+        sessionStorage.setItem(USER_KEY, JSON.stringify(res.user));
+        this.tokenState.set(res.accessToken);
+        this.userState.set(res.user);
+      })
+    );
+  }
+
+  /**
+   * Valida la sesión actual: GET /api/auth/me
+   */
+  refreshCurrentUser(): Observable<CurrentUser> {
+    return this.http.get<BackendUser>(`${this.baseUrl}/me`).pipe(
+      map((user) => {
+        const roles = normalizeRoles(user.roles);
+        const initials = this.extractInitials(user.fullName);
+
+        return {
+          id: String(user.id),
+          fullName: user.fullName,
+          email: user.email,
+          roles,
+          role: roles[0],
+          initials,
+        } as CurrentUser;
+      }),
+      tap((u) => {
+        sessionStorage.setItem(USER_KEY, JSON.stringify(u));
+        this.userState.set(u);
+      })
+    );
+  }
+
+  logout(): void {
+    sessionStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(USER_KEY);
+    this.tokenState.set(null);
+    this.userState.set(null);
+  }
+
+  private readStoredUser(): CurrentUser | null {
+    const value = sessionStorage.getItem(USER_KEY);
+    if (!value) return null;
+    try {
+      const parsed = JSON.parse(value) as CurrentUser;
+      // Asegurar que roles sea un array válido
+      if (!parsed.roles || !Array.isArray(parsed.roles)) {
+        parsed.roles = parsed.role ? [parsed.role] : [];
+      }
+      return parsed;
+    } catch {
+      sessionStorage.removeItem(USER_KEY);
+      return null;
+    }
+  }
+
+  private extractInitials(fullName: string): string {
+    if (!fullName) return 'U';
+    const parts = fullName.trim().split(/\s+/);
+    if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+}

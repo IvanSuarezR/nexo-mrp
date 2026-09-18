@@ -1,0 +1,49 @@
+import { AppRole } from '../role.model';
+
+/** Re-exporta AppRole para uso directo desde auth.models */
+export type { AppRole };
+
+/** Alias de compatibilidad retroactiva */
+export type UserRole = AppRole;
+
+// ─── Interfaces de usuario ─────────────────────────────────────────────────
+
+export interface CurrentUser {
+  id: string;
+  fullName: string;
+  email: string;
+  roles: AppRole[];
+  role?: AppRole;
+  initials?: string;
+}
+
+// ─── Respuestas de la API de autenticación ────────────────────────────────
+
+export interface LoginResponse {
+  accessToken: string;
+  tokenType: string;
+  expiresAt: string;
+  user: CurrentUser;
+}
+
+// ─── Gestión de usuarios ──────────────────────────────────────────────────
+
+export interface UserAccount extends CurrentUser {
+  enabled: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateUserRequest {
+  fullName: string;
+  email: string;
+  password: string;
+  role: AppRole;
+}
+
+// ─── Errores de la API ────────────────────────────────────────────────────
+
+export interface ApiError {
+  message: string;
+  details?: string[];
+}

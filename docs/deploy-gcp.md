@@ -1,6 +1,6 @@
 # Despliegue automatico en Google Cloud
 
-El workflow `.github/workflows/deploy-gcp.yml` se ejecuta al hacer push a `main`. Prueba el backend y frontend, construye ambas imagenes en Cloud Build y despliega dos servicios Cloud Run.
+El workflow `.github/workflows/deploy-gcp.yml` se ejecuta al hacer push a `main`. Ejecuta las pruebas del backend y la compilacion del frontend, publica ambas imagenes en Artifact Registry y despliega dos servicios Cloud Run. Al final comprueba el backend, el frontend y el proxy del frontend hacia el backend; si alguna comprobacion falla, el despliegue queda marcado como fallido.
 
 La base PostgreSQL se crea una sola vez si no existe. En ejecuciones posteriores se reutiliza la instancia y se aplican las migraciones Flyway pendientes.
 

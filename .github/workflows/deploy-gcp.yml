@@ -20,7 +20,7 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Descargar repositorio
         uses: actions/checkout@v5
@@ -52,7 +52,7 @@ jobs:
 
       - name: Probar backend
         working-directory: backend
-        run: ./mvnw -B -ntp -DskipTests package
+        run: ./mvnw -B -ntp verify
 
       - name: Probar frontend
         working-directory: frontend
@@ -155,7 +155,13 @@ jobs:
             --region "$REGION" \
             --update-env-vars "CORS_ALLOWED_ORIGINS=${FRONTEND_URL}"
 
-      - name: Mostrar URLs
+      - name: Verificar despliegue publicado
+        shell: bash
         run: |
+          set -euo pipefail
+          CURL_OPTIONS=(--fail --silent --show-error --retry 12 --retry-delay 5 --retry-all-errors)
+          curl "${CURL_OPTIONS[@]}" "${BACKEND_URL}/actuator/health" | grep -q '"status":"UP"'
+          curl "${CURL_OPTIONS[@]}" "${FRONTEND_URL}/" | grep -qi '<app-root'
+          curl "${CURL_OPTIONS[@]}" "${FRONTEND_URL}/actuator/health" | grep -q '"status":"UP"'
           echo "Frontend: ${FRONTEND_URL}"
           echo "Backend: ${BACKEND_URL}"

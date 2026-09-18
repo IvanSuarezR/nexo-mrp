@@ -14,3 +14,7 @@ spring:
       ddl-auto: update
     show-sql: false
 
+app:
+  jwt:
+    secret: ${JWT_SECRET:nexomrp-desarrollo-secreto-local-cambiar-antes-de-produccion}
+

@@ -1,9 +1,16 @@
 package bo.edu.uagrm.nexomrp.auth;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,12 +19,20 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 
-import bo.edu.uagrm.nexomrp.user.UserAccount;
-import bo.edu.uagrm.nexomrp.user.UserRepository;
-import bo.edu.uagrm.nexomrp.user.UserRole;
+import com.jayway.jsonpath.JsonPath;
+
+import bo.edu.uagrm.nexomrp.security.Permiso;
+import bo.edu.uagrm.nexomrp.security.PermisoRepository;
+import bo.edu.uagrm.nexomrp.security.Rol;
+import bo.edu.uagrm.nexomrp.security.RolRepository;
+import bo.edu.uagrm.nexomrp.security.Usuario;
+import bo.edu.uagrm.nexomrp.security.UsuarioRepository;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -28,24 +43,59 @@ class AuthFlowIntegrationTest {
     private MockMvc mockMvc;
 
     @Autowired
-    private UserRepository repository;
+    private UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private RolRepository rolRepository;
+
+    @Autowired
+    private PermisoRepository permisoRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private JwtDecoder jwtDecoder;
+
     @BeforeEach
     void setUp() {
-        repository.deleteAll();
-        repository.save(new UserAccount(
-                "Administrador de prueba",
+        usuarioRepository.deleteAll();
+        rolRepository.deleteAll();
+        permisoRepository.deleteAll();
+
+        Permiso permisoSeguridad = permisoRepository.save(new Permiso("SEGURIDAD", "CONSULTAR"));
+        Permiso permisoArticulos = permisoRepository.save(new Permiso("ARTICULOS", "CONSULTAR"));
+
+        Rol adminRol = new Rol("ADMINISTRADOR");
+        adminRol.setPermisos(Set.of(permisoSeguridad, permisoArticulos));
+        adminRol = rolRepository.save(adminRol);
+
+        Rol planificadorRol = new Rol("PLANIFICADOR");
+        planificadorRol.setPermisos(Set.of(permisoArticulos));
+        planificadorRol = rolRepository.save(planificadorRol);
+
+        Usuario adminUser = new Usuario(
+                "Administrador",
+                "de prueba",
                 "admin@nexomrp.test",
-                passwordEncoder.encode("Admin123!"),
-                UserRole.ADMINISTRADOR));
+                passwordEncoder.encode("Admin123!")
+        );
+        adminUser.setRoles(Set.of(adminRol));
+        usuarioRepository.save(adminUser);
+
+        Usuario planificadorUser = new Usuario(
+                "Planificador",
+                "de prueba",
+                "planificador@nexomrp.test",
+                passwordEncoder.encode("Plan123!")
+        );
+        planificadorUser.setRoles(Set.of(planificadorRol));
+        usuarioRepository.save(planificadorUser);
     }
 
     @Test
     void loginReturnsJwtAndCurrentUser() throws Exception {
-        mockMvc.perform(post("/api/auth/login")
+        MvcResult result = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"email":"admin@nexomrp.test","password":"Admin123!"}
@@ -53,7 +103,13 @@ class AuthFlowIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.accessToken").isNotEmpty())
                 .andExpect(jsonPath("$.tokenType").value("Bearer"))
-                .andExpect(jsonPath("$.user.role").value("ADMINISTRADOR"));
+                .andExpect(jsonPath("$.user.roles[0]").value("ADMINISTRADOR"))
+                .andReturn();
+
+        String token = JsonPath.read(result.getResponse().getContentAsString(), "$.accessToken");
+        Jwt jwt = jwtDecoder.decode(token);
+        assertEquals("nexomrp", jwt.getClaimAsString("iss"));
+        assertNotNull(jwt.getId(), "El token debe incluir el claim jti");
     }
 
     @Test
@@ -71,5 +127,191 @@ class AuthFlowIntegrationTest {
     void usersEndpointRequiresAuthentication() throws Exception {
         mockMvc.perform(get("/api/users"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void usersEndpointAccessibleByAdmin() throws Exception {
+        MvcResult loginResult = mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"admin@nexomrp.test","password":"Admin123!"}
+                                """))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String token = JsonPath.read(loginResult.getResponse().getContentAsString(), "$.accessToken");
+
+        mockMvc.perform(get("/api/users")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray());
+    }
+
+    @Test
+    void usersEndpointForbiddenForNonAdmin() throws Exception {
+        MvcResult loginResult = mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"planificador@nexomrp.test","password":"Plan123!"}
+                                """))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String token = JsonPath.read(loginResult.getResponse().getContentAsString(), "$.accessToken");
+
+        mockMvc.perform(get("/api/users")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void loginRejectsInactiveUser() throws Exception {
+        Usuario inactive = new Usuario(
+                "Inactivo",
+                "de prueba",
+                "inactivo@nexomrp.test",
+                passwordEncoder.encode("Inact123!")
+        );
+        inactive.setActivo(false);
+        usuarioRepository.save(inactive);
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"inactivo@nexomrp.test","password":"Inact123!"}
+                                """))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("El usuario está desactivado: contacte al administrador"));
+    }
+
+    @Test
+    void usersCrudFlow() throws Exception {
+        String token = loginAdmin();
+        Long planificadorRolId = rolRepository.findByNombre("PLANIFICADOR").orElseThrow().getId();
+
+        MvcResult created = mockMvc.perform(post("/api/users")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(String.format("""
+                                {"nombre":"Nuevo","apellido":"Usuario","email":"nuevo@nexomrp.test",
+                                 "password":"Nuevo123!","rolIds":[%d]}
+                                """, planificadorRolId)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.roles[0]").value("PLANIFICADOR"))
+                .andReturn();
+        Long nuevoId = ((Number) JsonPath.read(created.getResponse().getContentAsString(), "$.id")).longValue();
+
+        mockMvc.perform(post("/api/users")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(String.format("""
+                                {"nombre":"Otro","apellido":"Usuario","email":"nuevo@nexomrp.test",
+                                 "password":"Nuevo123!","rolIds":[%d]}
+                                """, planificadorRolId)))
+                .andExpect(status().isConflict());
+
+        mockMvc.perform(put("/api/users/" + nuevoId)
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nombre":"Nuevo2","apellido":"Usuario","activo":true,"rolIds":[]}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nombre").value("Nuevo2"));
+
+        mockMvc.perform(delete("/api/users/" + nuevoId)
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/users/" + nuevoId)
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.activo").value(false));
+    }
+
+    @Test
+    void adminCannotDeactivateSelf() throws Exception {
+        MvcResult login = mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"admin@nexomrp.test","password":"Admin123!"}
+                                """))
+                .andExpect(status().isOk())
+                .andReturn();
+        String token = JsonPath.read(login.getResponse().getContentAsString(), "$.accessToken");
+        Long adminId = ((Number) JsonPath.read(login.getResponse().getContentAsString(), "$.user.id")).longValue();
+
+        mockMvc.perform(put("/api/users/" + adminId)
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nombre":"Administrador","apellido":"de prueba","activo":false,"rolIds":[]}
+                                """))
+                .andExpect(status().isConflict());
+
+        mockMvc.perform(delete("/api/users/" + adminId)
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isConflict());
+
+        mockMvc.perform(get("/api/users/" + adminId)
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.activo").value(true));
+    }
+
+    @Test
+    void privateEndpointsRequireAuthentication() throws Exception {
+        List<String> endpoints = List.of(
+                "/api/auth/me",
+                "/api/users",
+                "/api/articulos",
+                "/api/almacenes",
+                "/api/saldos",
+                "/api/movimientos",
+                "/api/boms",
+                "/api/configuracion");
+
+        for (String endpoint : endpoints) {
+            mockMvc.perform(get(endpoint))
+                    .andExpect(status().isUnauthorized());
+        }
+    }
+
+    @Test
+    void tokenIsRejectedAfterUserDeactivated() throws Exception {
+        MvcResult login = mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"planificador@nexomrp.test","password":"Plan123!"}
+                                """))
+                .andExpect(status().isOk())
+                .andReturn();
+        String planificadorToken = JsonPath.read(login.getResponse().getContentAsString(), "$.accessToken");
+        Long planificadorId = ((Number) JsonPath.read(login.getResponse().getContentAsString(), "$.user.id")).longValue();
+
+        mockMvc.perform(get("/api/auth/me")
+                        .header("Authorization", "Bearer " + planificadorToken))
+                .andExpect(status().isOk());
+
+        String adminToken = loginAdmin();
+        mockMvc.perform(delete("/api/users/" + planificadorId)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/auth/me")
+                        .header("Authorization", "Bearer " + planificadorToken))
+                .andExpect(status().isUnauthorized());
+    }
+
+    private String loginAdmin() throws Exception {
+        MvcResult login = mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"admin@nexomrp.test","password":"Admin123!"}
+                                """))
+                .andExpect(status().isOk())
+                .andReturn();
+        return JsonPath.read(login.getResponse().getContentAsString(), "$.accessToken");
     }
 }

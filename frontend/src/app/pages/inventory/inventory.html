@@ -1,0 +1,102 @@
+<header class="page-header">
+  <div>
+    <p>Inventario</p>
+    <h1>Consulta de saldo y kardex</h1>
+  </div>
+</header>
+
+<form class="filters" [formGroup]="form" (ngSubmit)="refresh()">
+  <mat-form-field appearance="outline">
+    <mat-label>Artículo</mat-label>
+    <select matNativeControl formControlName="articleId">
+      <option value="">Selecciona un artículo</option>
+      @for (article of articles(); track article.id) {
+        <option [value]="article.id">{{ article.sku }} - {{ article.name }}</option>
+      }
+    </select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Almacén</mat-label>
+    <select matNativeControl formControlName="warehouseId">
+      <option value="">Selecciona un almacén</option>
+      @for (warehouse of warehouses(); track warehouse.id) {
+        <option [value]="warehouse.id">{{ warehouse.code }} - {{ warehouse.name }}</option>
+      }
+    </select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Desde</mat-label>
+    <input matInput type="date" formControlName="from" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Hasta</mat-label>
+    <input matInput type="date" formControlName="to" />
+  </mat-form-field>
+
+  <button mat-flat-button color="primary" type="submit">Consultar</button>
+</form>
+
+@if (balance()) {
+  <mat-card class="balance-card">
+    <div class="balance-label">Saldo disponible</div>
+    <div class="balance-value">{{ formatAmount(balance()!.availableQuantity) }} {{ balance()!.unit || 'unidad(es)' }}</div>
+    <div class="balance-meta">{{ balance()!.articleName }} · {{ balance()!.warehouseName }}</div>
+  </mat-card>
+}
+
+<mat-card>
+  <div class="section-title">
+    <h2>Kardex</h2>
+    <p>Movimiento de existencias por artículo y almacén.</p>
+  </div>
+
+  @if (loading()) {
+    <p class="empty-state">Consultando movimientos…</p>
+  } @else if (entries().length === 0) {
+    <p class="empty-state">No se encontraron movimientos para el rango indicado.</p>
+  } @else {
+    <div class="table-wrap">
+      <table mat-table [dataSource]="entries()" class="kardex-table">
+        <ng-container matColumnDef="movementDate">
+          <th mat-header-cell *matHeaderCellDef>Fecha</th>
+          <td mat-cell *matCellDef="let entry">{{ formatDateValue(entry.movementDate) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="referenceCode">
+          <th mat-header-cell *matHeaderCellDef>Referencia</th>
+          <td mat-cell *matCellDef="let entry">{{ entry.referenceCode || '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="movementType">
+          <th mat-header-cell *matHeaderCellDef>Tipo</th>
+          <td mat-cell *matCellDef="let entry">
+            <span class="type-badge" [class.out]="entry.movementType === 'OUTPUT'" [class.in]="entry.movementType === 'ENTRY'">
+              {{ formatType(entry.movementType) }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="quantity">
+          <th mat-header-cell *matHeaderCellDef>Cantidad</th>
+          <td mat-cell *matCellDef="let entry">{{ formatAmount(entry.quantity) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="balanceAfterMovement">
+          <th mat-header-cell *matHeaderCellDef>Saldo resultante</th>
+          <td mat-cell *matCellDef="let entry">{{ formatAmount(entry.balanceAfterMovement) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="notes">
+          <th mat-header-cell *matHeaderCellDef>Detalle</th>
+          <td mat-cell *matCellDef="let entry">{{ entry.notes || '—' }}</td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+    </div>
+  }
+</mat-card>

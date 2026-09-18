@@ -31,6 +31,9 @@ info:
     description: Sistema de planificación de requerimientos de materiales y producción
 
 app:
+  initial-admin:
+    email: ${NEXO_ADMIN_EMAIL:admin@nexomrp.local}
+    password: ${NEXO_ADMIN_PASSWORD:}
   jwt:
     issuer: nexomrp
     secret: ${JWT_SECRET:}

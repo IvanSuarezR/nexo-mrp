@@ -20,7 +20,15 @@ Configura solo estos secretos en **Settings > Secrets and variables > Actions**:
 - `GCP_WORKLOAD_IDENTITY_PROVIDER`: `projects/354900214948/locations/global/workloadIdentityPools/github/providers/github-provider`
 - `GCP_SERVICE_ACCOUNT`: `github-deployer@grupo8-mrp.iam.gserviceaccount.com`
 
-Las contrasenas de PostgreSQL y JWT se generan y almacenan en Google Secret Manager por el workflow. No subas `.env`, claves JSON ni contrasenas al repositorio.
+Las contrasenas de PostgreSQL y de la cuenta administrativa, junto con el secreto JWT, se generan y almacenan en Google Secret Manager por el workflow. No subas `.env`, claves JSON ni contrasenas al repositorio.
+
+Para obtener la contrasena administrativa desde una terminal autenticada con acceso al proyecto:
+
+```powershell
+gcloud secrets versions access latest --secret=nexomrp-admin-password --project=grupo8-mrp
+```
+
+El usuario inicial es `admin@nexomrp.local`. El backend sincroniza esta cuenta con el secreto al iniciar, y el pipeline comprueba el login real a traves del frontend sin mostrar la contrasena ni el token.
 
 La cuenta de servicio necesita permisos para Cloud Run Admin, Cloud SQL Admin, Artifact Registry Writer, Secret Manager Admin/Accessor, Cloud Build Editor y Service Account User. Workload Identity Federation es preferible a una clave JSON permanente.
 

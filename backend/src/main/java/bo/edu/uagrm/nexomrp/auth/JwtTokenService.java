@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 
 import bo.edu.uagrm.nexomrp.config.AppProperties;
 import bo.edu.uagrm.nexomrp.security.Permiso;
+import bo.edu.uagrm.nexomrp.security.PermisoRepository;
 import bo.edu.uagrm.nexomrp.security.Rol;
 import bo.edu.uagrm.nexomrp.security.Usuario;
 
@@ -22,10 +23,12 @@ public class JwtTokenService {
 
     private final JwtEncoder encoder;
     private final AppProperties properties;
+    private final PermisoRepository permisoRepository;
 
-    public JwtTokenService(JwtEncoder encoder, AppProperties properties) {
+    public JwtTokenService(JwtEncoder encoder, AppProperties properties, PermisoRepository permisoRepository) {
         this.encoder = encoder;
         this.properties = properties;
+        this.permisoRepository = permisoRepository;
     }
 
     public IssuedToken issue(Usuario user) {
@@ -35,6 +38,9 @@ public class JwtTokenService {
         List<String> roleNames = new ArrayList<>();
         List<String> permissionNames = new ArrayList<>();
 
+        boolean isAdmin = user.getRoles().stream()
+                .anyMatch(rol -> "ADMINISTRADOR".equals(rol.getNombre()));
+
         for (Rol rol : user.getRoles()) {
             roleNames.add(rol.getNombre());
             if (rol.getPermisos() != null) {
@@ -43,6 +49,15 @@ public class JwtTokenService {
                     if (!permissionNames.contains(permCode)) {
                         permissionNames.add(permCode);
                     }
+                }
+            }
+        }
+
+        if (isAdmin) {
+            for (Permiso permiso : permisoRepository.findAll()) {
+                String permissionCode = permiso.getModulo() + "_" + permiso.getAccion();
+                if (!permissionNames.contains(permissionCode)) {
+                    permissionNames.add(permissionCode);
                 }
             }
         }

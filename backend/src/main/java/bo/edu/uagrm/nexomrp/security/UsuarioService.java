@@ -140,6 +140,20 @@ public class UsuarioService {
         usuarioRepository.save(usuario);
     }
 
+    public UsuarioDtos.UsuarioResponse updateRoles(Long id, Set<Long> rolIds) {
+        Usuario usuario = getUsuarioWithRolesOrThrow(id);
+        boolean eraAdminActivo = usuario.isActivo() && esAdmin(usuario.getRoles());
+
+        assignRolesByIds(usuario, rolIds);
+
+        boolean esAdminActivo = usuario.isActivo() && esAdmin(usuario.getRoles());
+        if (eraAdminActivo && !esAdminActivo && usuarioRepository.countOtrosAdminsActivos(id) == 0) {
+            throw new ConflictException("Debe existir al menos un administrador activo.");
+        }
+
+        return UsuarioDtos.UsuarioResponse.from(usuarioRepository.save(usuario));
+    }
+
     private boolean esAdmin(Set<Rol> roles) {
         return roles.stream().anyMatch(rol -> "ADMINISTRADOR".equals(rol.getNombre()));
     }

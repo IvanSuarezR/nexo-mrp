@@ -2,6 +2,7 @@ package bo.edu.uagrm.nexomrp.auth;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -69,6 +70,7 @@ class AuthFlowIntegrationTest {
 
         Permiso permisoSeguridad = permisoRepository.save(new Permiso("SEGURIDAD", "CONSULTAR"));
         Permiso permisoArticulos = permisoRepository.save(new Permiso("ARTICULOS", "CONSULTAR"));
+        permisoRepository.save(new Permiso("INVENTARIO", "EDITAR"));
 
         Rol adminRol = new Rol("ADMINISTRADOR");
         adminRol.setPermisos(Set.of(permisoSeguridad, permisoArticulos));
@@ -114,6 +116,8 @@ class AuthFlowIntegrationTest {
         Jwt jwt = jwtDecoder.decode(token);
         assertEquals("nexomrp", jwt.getClaimAsString("iss"));
         assertNotNull(jwt.getId(), "El token debe incluir el claim jti");
+        assertTrue(jwt.getClaimAsStringList("permisos").contains("INVENTARIO_EDITAR"),
+                "El administrador debe recibir todos los permisos registrados");
     }
 
     @Test
@@ -200,6 +204,47 @@ class AuthFlowIntegrationTest {
         mockMvc.perform(get("/api/users")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void adminCanListRolesAndAssignMultipleRoles() throws Exception {
+        String planToken = login("planificador@nexomrp.test", "Plan123!");
+        mockMvc.perform(get("/api/roles")
+                        .header("Authorization", "Bearer " + planToken))
+                .andExpect(status().isForbidden());
+
+        String adminToken = loginAdmin();
+        mockMvc.perform(get("/api/roles")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$[0].permisos").isArray());
+
+        Long planificadorId = usuarioRepository.findByEmailIgnoreCase("planificador@nexomrp.test")
+                .orElseThrow().getId();
+        Long planificadorRolId = rolRepository.findByNombre("PLANIFICADOR").orElseThrow().getId();
+        Long adminRolId = rolRepository.findByNombre("ADMINISTRADOR").orElseThrow().getId();
+
+        mockMvc.perform(put("/api/users/" + planificadorId + "/roles")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(String.format("{\"rolIds\":[%d,%d]}", planificadorRolId, adminRolId)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.roles.length()").value(2));
+
+        MvcResult relogin = mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"planificador@nexomrp.test","password":"Plan123!"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.user.roles.length()").value(2))
+                .andReturn();
+        String promotedToken = JsonPath.read(relogin.getResponse().getContentAsString(), "$.accessToken");
+
+        mockMvc.perform(get("/api/users")
+                        .header("Authorization", "Bearer " + promotedToken))
+                .andExpect(status().isOk());
     }
 
     @Test
@@ -361,6 +406,7 @@ class AuthFlowIntegrationTest {
         List<String> endpoints = List.of(
                 "/api/auth/me",
                 "/api/users",
+                "/api/roles",
                 "/api/articulos",
                 "/api/almacenes",
                 "/api/saldos",
@@ -401,11 +447,13 @@ class AuthFlowIntegrationTest {
     }
 
     private String loginAdmin() throws Exception {
+        return login("admin@nexomrp.test", "Admin123!");
+    }
+
+    private String login(String email, String password) throws Exception {
         MvcResult login = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"email":"admin@nexomrp.test","password":"Admin123!"}
-                                """))
+                        .content(String.format("{\"email\":\"%s\",\"password\":\"%s\"}", email, password)))
                 .andExpect(status().isOk())
                 .andReturn();
         return JsonPath.read(login.getResponse().getContentAsString(), "$.accessToken");

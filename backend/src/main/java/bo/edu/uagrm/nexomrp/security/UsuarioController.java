@@ -64,4 +64,11 @@ public class UsuarioController {
         usuarioService.disable(id, principal.getName());
         return ResponseEntity.noContent().build();
     }
+
+    @PutMapping("/{id}/roles")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    public UsuarioDtos.UsuarioResponse updateRoles(@PathVariable Long id,
+            @Valid @RequestBody UsuarioDtos.UpdateRolesRequest request) {
+        return usuarioService.updateRoles(id, request.rolIds());
+    }
 }

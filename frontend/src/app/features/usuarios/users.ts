@@ -45,7 +45,7 @@ export class Users implements OnInit {
   formPassword = '';
   formPasswordConfirmation = '';
   formActivo = true;
-  formRolId: number = 2;
+  formRolIds: number[] = [2];
 
   readonly filtrados = computed(() => {
     const q = this.searchTerm().toLowerCase().trim();
@@ -112,7 +112,7 @@ export class Users implements OnInit {
     this.formPassword = '';
     this.formPasswordConfirmation = '';
     this.formActivo = true;
-    this.formRolId = 2;
+    this.formRolIds = [2];
     this.showModal.set(true);
   }
 
@@ -126,9 +126,9 @@ export class Users implements OnInit {
     this.formPassword = '';
     this.formPasswordConfirmation = '';
     this.formActivo = user.activo;
-    const primerRol = user.roles?.[0];
-    const match = this.rolesCatalogo.find((r) => r.nombre === primerRol);
-    this.formRolId = match?.id ?? 2;
+    this.formRolIds = this.rolesCatalogo
+      .filter((role) => user.roles?.includes(role.nombre))
+      .map((role) => role.id);
     this.showModal.set(true);
   }
 
@@ -156,6 +156,10 @@ export class Users implements OnInit {
       alert('La contraseña y su confirmación no coinciden.');
       return;
     }
+    if (this.formRolIds.length === 0) {
+      alert('Selecciona al menos un rol.');
+      return;
+    }
 
     this.saving.set(true);
 
@@ -170,7 +174,7 @@ export class Users implements OnInit {
           passwordConfirmation: this.formPasswordConfirmation,
         } : {}),
         activo: this.formActivo,
-        rolIds: [Number(this.formRolId)],
+        rolIds: this.formRolIds,
       };
 
       this.usuariosService.updateUsuario(this.editingId()!, payload).subscribe({
@@ -202,7 +206,7 @@ export class Users implements OnInit {
       telefono: this.formTelefono.trim() || undefined,
       password: this.formPassword,
       passwordConfirmation: this.formPasswordConfirmation,
-      rolIds: [Number(this.formRolId)],
+      rolIds: this.formRolIds,
     };
 
     this.usuariosService.createUsuario(createPayload).subscribe({
@@ -239,5 +243,15 @@ export class Users implements OnInit {
     return roles
       .map((r) => this.rolesCatalogo.find((c) => c.nombre === r)?.label ?? r)
       .join(', ');
+  }
+
+  isFormRoleSelected(roleId: number): boolean {
+    return this.formRolIds.includes(roleId);
+  }
+
+  toggleFormRole(roleId: number, checked: boolean): void {
+    const roles = new Set(this.formRolIds);
+    checked ? roles.add(roleId) : roles.delete(roleId);
+    this.formRolIds = [...roles];
   }
 }

@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
 
 public final class UsuarioDtos {
@@ -34,6 +35,9 @@ public final class UsuarioDtos {
         Boolean activo,
         Set<Long> rolIds
     ) {
+    }
+
+    public record UpdateRolesRequest(@NotEmpty Set<Long> rolIds) {
     }
 
     public record UsuarioResponse(

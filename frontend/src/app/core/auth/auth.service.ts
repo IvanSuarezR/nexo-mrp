@@ -49,6 +49,9 @@ export class AuthService {
       return false;
     }
     const normalizedUserRoles = roles.map(normalizeRole);
+    if (normalizedUserRoles.includes('ADMINISTRADOR')) {
+      return true;
+    }
     return allowedRoles.some((allowed) => normalizedUserRoles.includes(normalizeRole(allowed)));
   }
 

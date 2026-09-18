@@ -33,6 +33,10 @@ export class UsuariosService {
     return this.http.put<UsuarioResponse>(`${this.baseUrl}/${id}`, request);
   }
 
+  updateRoles(id: number, rolIds: number[]): Observable<UsuarioResponse> {
+    return this.http.put<UsuarioResponse>(`${this.baseUrl}/${id}/roles`, { rolIds });
+  }
+
   /** DELETE /api/users/{id} — desactivación lógica */
   disableUsuario(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);

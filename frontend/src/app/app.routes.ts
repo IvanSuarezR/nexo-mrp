@@ -42,13 +42,9 @@ export const routes: Routes = [
       {
         path: 'roles-permisos',
         canActivate: [roleGuard],
-        data: {
-          roles: ['ADMINISTRADOR'] as AppRole[],
-          title: 'Roles y Permisos',
-          description: 'Definición de roles, perfiles y políticas de acceso.',
-        },
+        data: { roles: ['ADMINISTRADOR'] as AppRole[] },
         loadComponent: () =>
-          import('./features/placeholder/placeholder').then((m) => m.PlaceholderFeature),
+          import('./features/roles-permisos/roles-permisos').then((m) => m.RolesPermisos),
       },
       {
         path: 'auditoria',

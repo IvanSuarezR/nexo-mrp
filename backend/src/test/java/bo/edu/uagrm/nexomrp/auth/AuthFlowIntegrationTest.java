@@ -232,7 +232,7 @@ class AuthFlowIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(String.format("""
                                 {"nombre":"Nuevo","apellido":"Usuario","email":"nuevo@nexomrp.test",
-                                 "password":"Nuevo123!","rolIds":[%d]}
+                                 "password":"Nuevo123!","passwordConfirmation":"Nuevo123!","rolIds":[%d]}
                                 """, planificadorRolId)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").isNumber())
@@ -245,7 +245,7 @@ class AuthFlowIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(String.format("""
                                 {"nombre":"Otro","apellido":"Usuario","email":"nuevo@nexomrp.test",
-                                 "password":"Nuevo123!","rolIds":[%d]}
+                                 "password":"Nuevo123!","passwordConfirmation":"Nuevo123!","rolIds":[%d]}
                                 """, planificadorRolId)))
                 .andExpect(status().isConflict());
 
@@ -253,10 +253,32 @@ class AuthFlowIntegrationTest {
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"nombre":"Nuevo2","apellido":"Usuario","activo":true,"rolIds":[]}
-                                """))
+                                {"nombre":"Nuevo2","apellido":"Actualizado","email":"nuevo2@nexomrp.test",
+                                 "telefono":"70000000","password":"Simple12","passwordConfirmation":"Simple12",
+                                 "activo":true,"rolIds":[%d]}
+                                """.formatted(planificadorRolId)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.nombre").value("Nuevo2"));
+                .andExpect(jsonPath("$.nombre").value("Nuevo2"))
+                .andExpect(jsonPath("$.apellido").value("Actualizado"))
+                .andExpect(jsonPath("$.email").value("nuevo2@nexomrp.test"))
+                .andExpect(jsonPath("$.telefono").value("70000000"));
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"nuevo2@nexomrp.test","password":"Simple12"}
+                                """))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(put("/api/users/" + nuevoId)
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(String.format("""
+                                {"nombre":"Nuevo2","apellido":"Actualizado","email":"nuevo2@nexomrp.test",
+                                 "password":"Otra123","passwordConfirmation":"Distinta1",
+                                 "activo":true,"rolIds":[%d]}
+                                """, planificadorRolId)))
+                .andExpect(status().isBadRequest());
 
         mockMvc.perform(delete("/api/users/" + nuevoId)
                         .header("Authorization", "Bearer " + token))
@@ -284,7 +306,8 @@ class AuthFlowIntegrationTest {
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"nombre":"Administrador","apellido":"de prueba","activo":false,"rolIds":[]}
+                                {"nombre":"Administrador","apellido":"de prueba","email":"admin@nexomrp.test",
+                                 "activo":false,"rolIds":[]}
                                 """))
                 .andExpect(status().isConflict());
 
@@ -296,6 +319,41 @@ class AuthFlowIntegrationTest {
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.activo").value(true));
+    }
+
+    @Test
+    void adminCanEditOwnEmailAndPassword() throws Exception {
+        String token = loginAdmin();
+        Long adminId = usuarioRepository.findByEmailIgnoreCase("admin@nexomrp.test").orElseThrow().getId();
+        Long adminRolId = rolRepository.findByNombre("ADMINISTRADOR").orElseThrow().getId();
+
+        mockMvc.perform(put("/api/users/" + adminId)
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(String.format("""
+                                {"nombre":"Ivan","apellido":"Administrador","email":"ivan.admin@nexomrp.test",
+                                 "telefono":"71111111","password":"Simple12","passwordConfirmation":"Simple12",
+                                 "activo":true,"rolIds":[%d]}
+                                """, adminRolId)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nombre").value("Ivan"))
+                .andExpect(jsonPath("$.email").value("ivan.admin@nexomrp.test"))
+                .andExpect(jsonPath("$.telefono").value("71111111"));
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"admin@nexomrp.test","password":"Admin123!"}
+                                """))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"ivan.admin@nexomrp.test","password":"Simple12"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.user.roles[0]").value("ADMINISTRADOR"));
     }
 
     @Test

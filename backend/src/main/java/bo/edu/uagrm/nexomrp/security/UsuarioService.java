@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import bo.edu.uagrm.nexomrp.common.ConflictException;
+import bo.edu.uagrm.nexomrp.common.BadRequestException;
 import bo.edu.uagrm.nexomrp.common.NotFoundException;
 
 @Service
@@ -56,6 +57,7 @@ public class UsuarioService {
     }
 
     public UsuarioDtos.UsuarioResponse create(UsuarioDtos.CreateUsuarioRequest request) {
+        validatePasswordsMatch(request.password(), request.passwordConfirmation());
         String emailClean = request.email().trim().toLowerCase();
         if (usuarioRepository.existsByEmailIgnoreCase(emailClean)) {
             throw new ConflictException("Ya existe un usuario con el correo " + request.email());
@@ -83,10 +85,29 @@ public class UsuarioService {
         }
 
         boolean eraAdminActivo = usuario.isActivo() && esAdmin(usuario.getRoles());
+        String emailClean = request.email().trim().toLowerCase();
+
+        boolean emailChanged = !usuario.getEmail().equalsIgnoreCase(emailClean);
+        if (emailChanged
+                && usuarioRepository.existsByEmailIgnoreCase(emailClean)) {
+            throw new ConflictException("Ya existe un usuario con el correo " + request.email());
+        }
 
         usuario.setNombre(request.nombre().trim());
         usuario.setApellido(request.apellido().trim());
+        usuario.setEmail(emailClean);
         usuario.setTelefono(cleanOptional(request.telefono()));
+        if (emailChanged) {
+            usuario.setCredencialInicial(false);
+        }
+
+        if (request.password() != null || request.passwordConfirmation() != null) {
+            validatePasswordsMatch(request.password(), request.passwordConfirmation());
+            usuario.setPasswordHash(passwordEncoder.encode(request.password()));
+            usuario.setCredencialInicial(false);
+            usuario.setIntentosFallidos(0);
+            usuario.setBloqueadoHasta(null);
+        }
 
         if (request.activo() != null) {
             usuario.setActivo(request.activo());
@@ -162,6 +183,12 @@ public class UsuarioService {
 
     private String cleanOptional(String value) {
         return value == null || value.isBlank() ? null : value.trim();
+    }
+
+    private void validatePasswordsMatch(String password, String confirmation) {
+        if (password == null || confirmation == null || !password.equals(confirmation)) {
+            throw new BadRequestException("La contraseña y su confirmación deben coincidir.");
+        }
     }
 
     private void assignRolesByIds(Usuario usuario, Set<Long> rolIds) {

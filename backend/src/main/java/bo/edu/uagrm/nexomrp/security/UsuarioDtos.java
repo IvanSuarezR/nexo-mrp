@@ -19,6 +19,7 @@ public final class UsuarioDtos {
         @NotBlank @Email @Size(max = 150) String email,
         @Size(max = 30) String telefono,
         @NotBlank @Size(min = 8, max = 100) String password,
+        @NotBlank @Size(min = 8, max = 100) String passwordConfirmation,
         Set<Long> rolIds
     ) {
     }
@@ -26,7 +27,10 @@ public final class UsuarioDtos {
     public record UpdateUsuarioRequest(
         @NotBlank @Size(max = 100) String nombre,
         @NotBlank @Size(max = 100) String apellido,
+        @NotBlank @Email @Size(max = 150) String email,
         @Size(max = 30) String telefono,
+        @Size(min = 8, max = 100) String password,
+        @Size(min = 8, max = 100) String passwordConfirmation,
         Boolean activo,
         Set<Long> rolIds
     ) {

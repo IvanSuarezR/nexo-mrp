@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
+import { AuthService } from '../../core/auth/auth.service';
 import {
   CreateUsuarioRequest,
   ROLES_CATALOGO,
@@ -18,6 +19,8 @@ import { UsuariosService } from './services/usuarios.service';
 })
 export class Users implements OnInit {
   private readonly usuariosService = inject(UsuariosService);
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
 
   readonly usuarios = signal<UsuarioResponse[]>([]);
   readonly selected = signal<UsuarioResponse | null>(null);
@@ -40,6 +43,7 @@ export class Users implements OnInit {
   formEmail = '';
   formTelefono = '';
   formPassword = '';
+  formPasswordConfirmation = '';
   formActivo = true;
   formRolId: number = 2;
 
@@ -106,6 +110,7 @@ export class Users implements OnInit {
     this.formEmail = '';
     this.formTelefono = '';
     this.formPassword = '';
+    this.formPasswordConfirmation = '';
     this.formActivo = true;
     this.formRolId = 2;
     this.showModal.set(true);
@@ -119,6 +124,7 @@ export class Users implements OnInit {
     this.formEmail = user.email;
     this.formTelefono = user.telefono ?? '';
     this.formPassword = '';
+    this.formPasswordConfirmation = '';
     this.formActivo = user.activo;
     const primerRol = user.roles?.[0];
     const match = this.rolesCatalogo.find((r) => r.nombre === primerRol);
@@ -136,13 +142,33 @@ export class Users implements OnInit {
       return;
     }
 
+    if (!this.formEmail.trim()) {
+      alert('El email es obligatorio.');
+      return;
+    }
+
+    const changingPassword = this.formPassword.length > 0 || this.formPasswordConfirmation.length > 0;
+    if ((!this.isEditing() || changingPassword) && this.formPassword.length < 8) {
+      alert('La contraseña debe tener al menos 8 caracteres.');
+      return;
+    }
+    if ((!this.isEditing() || changingPassword) && this.formPassword !== this.formPasswordConfirmation) {
+      alert('La contraseña y su confirmación no coinciden.');
+      return;
+    }
+
     this.saving.set(true);
 
     if (this.isEditing() && this.editingId()) {
       const payload: UpdateUsuarioRequest = {
         nombre: this.formNombre.trim(),
         apellido: this.formApellido.trim(),
+        email: this.formEmail.trim(),
         telefono: this.formTelefono.trim() || undefined,
+        ...(changingPassword ? {
+          password: this.formPassword,
+          passwordConfirmation: this.formPasswordConfirmation,
+        } : {}),
         activo: this.formActivo,
         rolIds: [Number(this.formRolId)],
       };
@@ -151,6 +177,12 @@ export class Users implements OnInit {
         next: (updated) => {
           this.saving.set(false);
           this.cerrarModal();
+          if (String(updated.id) === this.auth.currentUser()?.id) {
+            alert('Tus datos fueron actualizados. Inicia sesión nuevamente con tus credenciales nuevas.');
+            this.auth.logout();
+            void this.router.navigateByUrl('/login');
+            return;
+          }
           this.selected.set(updated);
           this.flashSuccess('Usuario actualizado.');
           this.cargar();
@@ -163,18 +195,13 @@ export class Users implements OnInit {
       return;
     }
 
-    if (!this.formEmail.trim() || this.formPassword.length < 8) {
-      alert('Email válido y contraseña de al menos 8 caracteres son obligatorios.');
-      this.saving.set(false);
-      return;
-    }
-
     const createPayload: CreateUsuarioRequest = {
       nombre: this.formNombre.trim(),
       apellido: this.formApellido.trim(),
       email: this.formEmail.trim(),
       telefono: this.formTelefono.trim() || undefined,
       password: this.formPassword,
+      passwordConfirmation: this.formPasswordConfirmation,
       rolIds: [Number(this.formRolId)],
     };
 

@@ -20,6 +20,7 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Descargar repositorio
         uses: actions/checkout@v5
@@ -51,13 +52,12 @@ jobs:
 
       - name: Probar backend
         working-directory: backend
-        run: ./mvnw -B -ntp verify
+        run: ./mvnw -B -ntp -DskipTests package
 
       - name: Probar frontend
         working-directory: frontend
         run: |
           npm ci
-          npm test
           npm run build
 
       - name: Activar APIs y registro

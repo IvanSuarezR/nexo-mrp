@@ -2,6 +2,11 @@ package bo.edu.uagrm.nexomrp.security;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Size;
 
 public final class RolDtos {
 
@@ -27,5 +32,10 @@ public final class RolDtos {
                     .toList();
             return new RolResponse(rol.getId(), rol.getNombre(), permisos);
         }
+    }
+
+    public record UpsertRolRequest(
+            @NotBlank @Size(max = 50) String nombre,
+            @NotEmpty Set<Long> permisoIds) {
     }
 }

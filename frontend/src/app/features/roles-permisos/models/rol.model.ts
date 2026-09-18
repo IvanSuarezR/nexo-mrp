@@ -10,3 +10,8 @@ export interface RolResponse {
   nombre: string;
   permisos: PermisoResponse[];
 }
+
+export interface UpsertRolRequest {
+  nombre: string;
+  permisoIds: number[];
+}

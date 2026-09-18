@@ -3,6 +3,7 @@ package bo.edu.uagrm.nexomrp.catalog;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -63,11 +64,19 @@ public class CatalogController {
         catalogService.disableArticulo(id);
     }
 
-    @PostMapping("/calcular-abc")
-    @ResponseStatus(HttpStatus.OK)
+    @PutMapping("/{id}/activar")
     @PreAuthorize("hasAuthority('PERMISO_ARTICULOS_EDITAR')")
-    public void calcularAbc() {
-        catalogService.calcularClasificacionAbc();
+    public CatalogDtos.ArticuloResponse activateArticulo(@PathVariable Long id) {
+        return catalogService.activateArticulo(id);
+    }
+
+    @PostMapping("/calcular-abc")
+    @PreAuthorize("hasAuthority('PERMISO_ARTICULOS_EDITAR')")
+    public ResponseEntity<List<CatalogDtos.ArticuloResponse>> calcularAbc() {
+        CatalogService.AbcCalculationResult result = catalogService.calcularClasificacionAbc();
+        return ResponseEntity.ok()
+                .header("X-ABC-Processed-Count", Integer.toString(result.processedCount()))
+                .body(result.articles());
     }
 
     @PutMapping("/{id}/clase-abc")

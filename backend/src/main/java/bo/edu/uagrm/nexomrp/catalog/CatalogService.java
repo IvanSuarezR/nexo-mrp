@@ -20,6 +20,7 @@ public class CatalogService {
     private final ArticuloRepository articuloRepository;
     private final UnidadMedidaRepository unidadMedidaRepository;
     private final ParametroPlanificacionRepository parametroPlanificacionRepository;
+    private final AbcClassificationCalculator abcClassificationCalculator = new AbcClassificationCalculator();
 
     public CatalogService(
             ArticuloRepository articuloRepository,
@@ -109,51 +110,44 @@ public class CatalogService {
         articuloRepository.save(articulo);
     }
 
+    public CatalogDtos.ArticuloResponse activateArticulo(Long id) {
+        Articulo articulo = getArticuloOrThrow(id);
+        articulo.setActivo(true);
+        return CatalogDtos.ArticuloResponse.from(articuloRepository.saveAndFlush(articulo));
+    }
+
     public CatalogDtos.ArticuloResponse updateClaseAbcManual(Long id, ClasificacionAbc clase) {
         Articulo articulo = getArticuloOrThrow(id);
         articulo.setClasificacionAbc(clase);
         articulo.setAbcManual(true);
-        return CatalogDtos.ArticuloResponse.from(articuloRepository.save(articulo));
+        return CatalogDtos.ArticuloResponse.from(articuloRepository.saveAndFlush(articulo));
     }
 
-    public void calcularClasificacionAbc() {
+    public AbcCalculationResult calcularClasificacionAbc() {
         List<Articulo> articulos = articuloRepository.findActivosForAbcRecalculation();
-        if (articulos.isEmpty()) {
-            return;
-        }
-
-        BigDecimal totalConsumo = articulos.stream()
+        BigDecimal totalConsumption = articulos.stream()
                 .map(Articulo::getConsumoAnual)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        if (totalConsumo.compareTo(BigDecimal.ZERO) <= 0) {
-            for (Articulo a : articulos) {
-                a.setClasificacionAbc(ClasificacionAbc.C);
-            }
-            articuloRepository.saveAll(articulos);
-            return;
+        if (articulos.isEmpty()) {
+            throw new BadRequestException(
+                    "No se puede realizar la clasificación ABC. No existen artículos activos y elegibles para realizar el cálculo.");
+        }
+        if (totalConsumption.signum() <= 0) {
+            throw new BadRequestException(
+                    "No se puede realizar la clasificación ABC. No existen datos de consumo registrados para realizar el cálculo.");
         }
 
-        BigDecimal acumulado = BigDecimal.ZERO;
-        BigDecimal cien = new BigDecimal("100.0");
-        BigDecimal ochenta = new BigDecimal("80.0");
-        BigDecimal noventaYCinco = new BigDecimal("95.0");
+        abcClassificationCalculator.calculate(articulos)
+                .forEach((id, classification) -> articulos.stream()
+                        .filter(article -> article.getId().equals(id))
+                        .findFirst()
+                        .ifPresent(article -> article.setClasificacionAbc(classification)));
 
-        for (Articulo a : articulos) {
-            BigDecimal previo = acumulado;
-            acumulado = acumulado.add(a.getConsumoAnual());
-            BigDecimal pctPrevio = previo.multiply(cien).divide(totalConsumo, 4, RoundingMode.HALF_UP);
+        articuloRepository.saveAllAndFlush(articulos);
+        return new AbcCalculationResult(listArticulos(null, null, null), articulos.size());
+    }
 
-            if (pctPrevio.compareTo(ochenta) < 0) {
-                a.setClasificacionAbc(ClasificacionAbc.A);
-            } else if (pctPrevio.compareTo(noventaYCinco) < 0) {
-                a.setClasificacionAbc(ClasificacionAbc.B);
-            } else {
-                a.setClasificacionAbc(ClasificacionAbc.C);
-            }
-        }
-
-        articuloRepository.saveAll(articulos);
+    public record AbcCalculationResult(List<CatalogDtos.ArticuloResponse> articles, int processedCount) {
     }
 
     // --- Parámetros de Planificación ---

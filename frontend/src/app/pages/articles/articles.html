@@ -1,0 +1,72 @@
+<header class="page-header">
+  <div><p>Catálogo</p><h1>Artículos</h1></div>
+  <span>{{ visibleArticles().length }} artículos</span>
+</header>
+
+<div class="workspace">
+  <section class="list">
+    <div class="section-title">
+      <div class="section-heading"><div><h2>Catálogo de artículos</h2><p>Consulta y administra los artículos utilizados por el MRP.</p></div><div class="section-actions"><button type="button" (click)="openCreate()" [disabled]="saving()">+ Nuevo artículo</button><button type="button" class="secondary" (click)="calculateAbc()" [disabled]="saving()">Calcular ABC</button></div></div>
+      @if (notice() && !formOpen()) { <p class="notice notification" role="status">{{ notice() }}</p> }
+      @if (error() && !formOpen()) { <p class="error notification" role="alert">{{ error() }}</p> }
+      <div class="filters">
+        <input [formControl]="search" type="search" placeholder="Buscar por código o descripción" aria-label="Buscar artículos" />
+        <select [formControl]="typeFilter" aria-label="Filtrar por tipo">
+          <option value="">Todos los tipos</option>
+          @for (type of types; track type) { <option [value]="type">{{ typeLabel(type) }}</option> }
+        </select>
+      </div>
+    </div>
+
+    @if (loading()) { <p class="state">Cargando artículos…</p> }
+    @else if (visibleArticles().length === 0) { <p class="state">No hay artículos que coincidan con los filtros.</p> }
+    @else {
+      <div class="table-wrap"><table>
+        <thead><tr><th>Código</th><th>Descripción</th><th>Tipo</th><th>Unidad</th><th>Origen</th><th>Lead time</th><th>ABC</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody>@for (article of visibleArticles(); track article.id) {
+          <tr>
+            <td><strong>{{ article.codigo }}</strong></td>
+            <td>{{ article.descripcion }}</td>
+            <td>{{ typeLabel(article.tipo) }}</td>
+            <td>{{ article.simboloUnidad }}</td>
+            <td>{{ article.origen }}</td>
+            <td>{{ article.leadTime }}</td>
+            <td>
+              <select [ngModel]="article.clasificacionAbc" (ngModelChange)="updateAbc(article, $event)" [attr.aria-label]="'Clasificación ABC de ' + article.codigo">
+                @for (clase of abcClasses; track clase) { <option [value]="clase">{{ clase }}</option> }
+              </select>
+              @if (article.abcManual) { <small>Manual</small> }
+            </td>
+            <td><span [class.inactive]="!article.activo" class="status">{{ article.activo ? 'Activo' : 'Inactivo' }}</span></td>
+            <td class="actions">
+              <button type="button" class="secondary" (click)="edit(article)">Editar</button>
+              @if (article.activo) { <button type="button" class="danger" (click)="disable(article)">Desactivar</button> }
+              @else { <button type="button" class="secondary" (click)="activate(article)">Activar</button> }
+            </td>
+          </tr>
+        }</tbody>
+      </table></div>
+    }
+  </section>
+</div>
+
+@if (formOpen()) {
+  <div class="modal-backdrop" role="presentation" (click)="resetForm()">
+    <section class="create-card modal-card" role="dialog" aria-modal="true" aria-labelledby="article-form-title" (click)="$event.stopPropagation()">
+    <div class="modal-header"><div><h2 id="article-form-title">{{ editingId() === null ? 'Nuevo artículo' : 'Editar artículo' }}</h2><p>Completa los datos maestros del artículo.</p></div><button type="button" class="close-button" aria-label="Cerrar" (click)="resetForm()">×</button></div>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <label>Código<input formControlName="codigo" maxlength="50" />@if (hasError(form.controls.codigo, 'required')) { <small class="field-error">El código es obligatorio.</small> }</label>
+      <label>Descripción<input formControlName="descripcion" maxlength="255" />@if (hasError(form.controls.descripcion, 'required')) { <small class="field-error">La descripción es obligatoria.</small> }</label>
+      <label>Tipo<select formControlName="tipo"><option [ngValue]="null">Selecciona un tipo</option>@for (type of types; track type) { <option [value]="type">{{ typeLabel(type) }}</option> }</select>@if (hasError(form.controls.tipo, 'required')) { <small class="field-error">El tipo es obligatorio.</small> }</label>
+      <label>Unidad de medida<select formControlName="idUnidad"><option [ngValue]="null">Selecciona una unidad</option>@for (unit of units(); track unit.id) { <option [value]="unit.id">{{ unit.nombre }} ({{ unit.simbolo }})</option> }</select>@if (hasError(form.controls.idUnidad, 'required')) { <small class="field-error">La unidad de medida es obligatoria.</small> }</label>
+      <label>Origen<select formControlName="origen">@for (origin of origins; track origin) { <option [value]="origin">{{ origin }}</option> }</select></label>
+      <label>Lead time<input formControlName="leadTime" type="number" min="0" />@if (hasError(form.controls.leadTime, 'required')) { <small class="field-error">El lead time es obligatorio.</small> } @if (hasError(form.controls.leadTime, 'min')) { <small class="field-error">El lead time debe ser mayor o igual a 0.</small> }</label>
+      @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+      <div class="form-actions">
+        <button type="submit" [disabled]="saving()">{{ saving() ? 'Guardando…' : 'Guardar' }}</button>
+        <button type="button" class="secondary" (click)="resetForm()">Cancelar</button>
+      </div>
+    </form>
+    </section>
+  </div>
+}

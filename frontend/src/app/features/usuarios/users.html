@@ -1,27 +1,247 @@
-<header class="page-header">
-  <div><p>Administración</p><h1>Usuarios del sistema</h1></div><span>{{ users().length }} cuentas</span>
-</header>
-<div class="workspace">
-  <section class="list">
-    <div class="section-title"><h2>Equipo</h2><p>Cuentas habilitadas para operar NexoMRP.</p></div>
-    @if (loading()) { <p>Cargando usuarios…</p> } @else {
-      <div class="table-wrap"><table>
-        <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th></tr></thead>
-        <tbody>@for (user of users(); track user.id) {
-          <tr><td><strong>{{ user.fullName }}</strong></td><td>{{ user.email }}</td><td><span class="role">{{ user.role }}</span></td><td><span class="enabled">{{ user.enabled ? 'Activo' : 'Inactivo' }}</span></td></tr>
-        }</tbody>
-      </table></div>
+<div class="flex h-[calc(100vh-64px)] w-full overflow-hidden bg-slate-50 relative select-none">
+
+  <div class="flex-1 flex flex-col min-w-0 p-6 overflow-y-auto space-y-4">
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+      <div>
+        <nav class="flex items-center gap-1.5 text-xs text-slate-400 font-medium mb-1">
+          <a routerLink="/dashboard" class="hover:text-blue-600 transition">Inicio</a>
+          <span>/</span>
+          <span class="text-slate-500 font-medium">Administración</span>
+          <span>/</span>
+          <span class="text-blue-600 font-semibold">Usuarios</span>
+        </nav>
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 shadow-xs">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
+              Usuarios
+              <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                {{ usuarios().length }}
+              </span>
+            </h1>
+            <p class="text-xs text-slate-500">Administración de cuentas y asignación de roles del sistema.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button type="button" (click)="cargar()" class="p-2 bg-white border border-slate-200 text-slate-500 hover:text-blue-600 rounded-lg shadow-xs transition" title="Recargar">
+          <svg class="w-4 h-4" [class.animate-spin]="loading()" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+        <button type="button" (click)="abrirCrear()" class="inline-flex items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+          Nuevo usuario
+        </button>
+      </div>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="flex items-center justify-between gap-3 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-2.5 text-xs">
+        <span>{{ errorMessage() }}</span>
+        <button type="button" (click)="cargar()" class="font-semibold underline">Reintentar</button>
+      </div>
     }
-  </section>
-  <aside class="create-card">
-    <div class="section-title"><h2>Nueva cuenta</h2><p>Asigna un rol inicial al integrante.</p></div>
-    <form [formGroup]="form" (ngSubmit)="create()">
-      <label>Nombre completo<input formControlName="fullName" /></label>
-      <label>Correo<input type="email" formControlName="email" /></label>
-      <label>Contraseña temporal<input type="password" formControlName="password" /></label>
-      <label>Rol<select formControlName="role">@for (role of roles; track role) { <option [value]="role">{{ role }}</option> }</select></label>
-      @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
-      <button type="submit" [disabled]="saving()">{{ saving() ? 'Guardando…' : 'Crear usuario' }}</button>
-    </form>
-  </aside>
+    @if (successMessage()) {
+      <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl px-4 py-2.5 text-xs font-medium">{{ successMessage() }}</div>
+    }
+
+    <div class="bg-white p-3 rounded-xl border border-slate-200/80 shadow-xs">
+      <div class="relative">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input
+          type="text"
+          [ngModel]="searchTerm()"
+          (ngModelChange)="searchTerm.set($event)"
+          placeholder="Buscar por nombre, email o rol..."
+          class="w-full pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-blue-500"
+        />
+      </div>
+    </div>
+
+    <div class="bg-white border border-slate-200/80 rounded-xl shadow-xs overflow-hidden flex-1">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+              <th class="py-3 px-4">Nombre</th>
+              <th class="py-3 px-3">Email</th>
+              <th class="py-3 px-3">Roles</th>
+              <th class="py-3 px-3 text-center">Estado</th>
+              <th class="py-3 px-3 text-center">Acciones</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            @if (loading()) {
+              <tr>
+                <td colspan="5" class="py-16 text-center text-slate-400">
+                  <div class="inline-flex items-center gap-2">
+                    <div class="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+                    Cargando usuarios…
+                  </div>
+                </td>
+              </tr>
+            } @else {
+              @for (u of filtrados(); track u.id) {
+                <tr
+                  (click)="select(u)"
+                  class="hover:bg-slate-50/80 cursor-pointer"
+                  [class.bg-blue-50/60]="selected()?.id === u.id">
+                  <td class="py-3 px-4 font-semibold text-slate-900">{{ u.nombre }} {{ u.apellido }}</td>
+                  <td class="py-3 px-3 text-slate-600">{{ u.email }}</td>
+                  <td class="py-3 px-3 text-slate-700">{{ formatRoles(u.roles) }}</td>
+                  <td class="py-3 px-3 text-center">
+                    <span
+                      class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border"
+                      [class.bg-emerald-50]="u.activo"
+                      [class.text-emerald-700]="u.activo"
+                      [class.border-emerald-200]="u.activo"
+                      [class.bg-slate-100]="!u.activo"
+                      [class.text-slate-500]="!u.activo"
+                      [class.border-slate-200]="!u.activo">
+                      {{ u.activo ? 'Activo' : 'Inactivo' }}
+                    </span>
+                  </td>
+                  <td class="py-3 px-3 text-center" (click)="$event.stopPropagation()">
+                    <div class="flex items-center justify-center gap-1">
+                      <button type="button" (click)="abrirEditar(u)" class="p-1 rounded-md hover:text-blue-600 hover:bg-blue-50" title="Editar">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                        </svg>
+                      </button>
+                      @if (u.activo) {
+                        <button type="button" (click)="desactivar(u)" class="p-1 rounded-md hover:text-red-600 hover:bg-red-50" title="Desactivar">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                          </svg>
+                        </button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="5" class="py-14 text-center text-slate-400">
+                    <p class="font-medium text-slate-600 mb-1">No hay usuarios</p>
+                    <button type="button" (click)="abrirCrear()" class="px-3 py-1.5 bg-blue-50 text-blue-600 rounded-lg text-xs font-semibold">+ Crear usuario</button>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  @if (selected(); as u) {
+    <aside class="w-80 md:w-[360px] bg-white border-l border-slate-200 flex flex-col h-full shadow-xl z-20 shrink-0">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h2 class="font-bold text-sm text-slate-900">Detalle del usuario</h2>
+        <button type="button" (click)="closeDetalle()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-50">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 flex-1 overflow-y-auto space-y-3 text-xs text-slate-700">
+        <div class="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-50">
+          <span class="text-slate-400">Nombre</span>
+          <span class="col-span-2 font-semibold">{{ u.nombre }} {{ u.apellido }}</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-50">
+          <span class="text-slate-400">Email</span>
+          <span class="col-span-2">{{ u.email }}</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-50">
+          <span class="text-slate-400">Roles</span>
+          <span class="col-span-2">{{ formatRoles(u.roles) }}</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-50">
+          <span class="text-slate-400">Estado</span>
+          <span class="col-span-2">{{ u.activo ? 'Activo' : 'Inactivo' }}</span>
+        </div>
+        @if (u.creadoEn) {
+          <div class="grid grid-cols-3 gap-2 py-1.5">
+            <span class="text-slate-400">Creado</span>
+            <span class="col-span-2 font-mono text-[11px]">{{ u.creadoEn | date:'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+        }
+      </div>
+      <div class="p-4 border-t border-slate-100 bg-slate-50/75 flex gap-2">
+        <button type="button" (click)="abrirEditar(u)" class="flex-1 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold">Editar</button>
+        @if (u.activo) {
+          <button type="button" (click)="desactivar(u)" class="px-3 py-2 border border-red-200 text-red-600 hover:bg-red-50 rounded-lg text-xs font-semibold">Desactivar</button>
+        }
+      </div>
+    </aside>
+  }
+
+  @if (showModal()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+      <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+          <h2 class="font-bold text-slate-900 text-sm">{{ isEditing() ? 'Editar usuario' : 'Nuevo usuario' }}</h2>
+          <button type="button" (click)="cerrarModal()" class="text-slate-400 hover:text-slate-600 p-1">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <form (ngSubmit)="guardar()" class="p-5 space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Nombre *</label>
+              <input [(ngModel)]="formNombre" name="nombre" required class="w-full border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Apellido *</label>
+              <input [(ngModel)]="formApellido" name="apellido" required class="w-full border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500" />
+            </div>
+          </div>
+          @if (!isEditing()) {
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Email *</label>
+              <input type="email" [(ngModel)]="formEmail" name="email" required class="w-full border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Contraseña *</label>
+              <input type="password" [(ngModel)]="formPassword" name="password" required minlength="8" class="w-full border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500" />
+              <p class="text-[10px] text-slate-400 mt-1">Mínimo 8 caracteres</p>
+            </div>
+          }
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Rol *</label>
+            <select [(ngModel)]="formRolId" name="rolId" class="w-full border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500">
+              @for (rol of rolesCatalogo; track rol.id) {
+                <option [ngValue]="rol.id">{{ rol.label }}</option>
+              }
+            </select>
+          </div>
+          @if (isEditing()) {
+            <label class="flex items-center gap-2 text-slate-700">
+              <input type="checkbox" [(ngModel)]="formActivo" name="activo" class="rounded border-slate-300 text-blue-600" />
+              Usuario activo
+            </label>
+          }
+          <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+            <button type="button" (click)="cerrarModal()" class="px-4 py-2 border border-slate-200 rounded-lg text-slate-600 font-medium">Cancelar</button>
+            <button type="submit" [disabled]="saving()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold disabled:opacity-50">
+              {{ saving() ? 'Guardando…' : 'Guardar' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
 </div>

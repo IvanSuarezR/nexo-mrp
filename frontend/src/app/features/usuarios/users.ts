@@ -1,87 +1,202 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { finalize } from 'rxjs';
-import { ApiError, CreateUserRequest, UserAccount, UserRole } from '../../core/auth/auth.models';
+import { CommonModule } from '@angular/common';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
+import {
+  CreateUsuarioRequest,
+  ROLES_CATALOGO,
+  UpdateUsuarioRequest,
+  UsuarioResponse,
+} from './models/usuario.model';
+import { UsuariosService } from './services/usuarios.service';
 
 @Component({
   selector: 'app-users',
-  imports: [ReactiveFormsModule],
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './users.html',
-  styleUrl: './users.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Users {
-  private readonly http = inject(HttpClient);
-  protected readonly users = signal<UserAccount[]>([]);
-  protected readonly loading = signal(true);
-  protected readonly saving = signal(false);
-  protected readonly error = signal('');
+export class Users implements OnInit {
+  private readonly usuariosService = inject(UsuariosService);
 
-  /** Los 6 roles exactos del sistema */
-  protected readonly roles: UserRole[] = [
-    'ADMINISTRADOR',
-    'PLANIFICADOR',
-    'COMPRADOR',
-    'ALMACENERO',
-    'JEFE_PRODUCCION',
-    'OPERADOR_DE_PLANTA',
-  ];
+  readonly usuarios = signal<UsuarioResponse[]>([]);
+  readonly selected = signal<UsuarioResponse | null>(null);
+  readonly loading = signal(false);
+  readonly saving = signal(false);
+  readonly errorMessage = signal<string | null>(null);
+  readonly successMessage = signal<string | null>(null);
+  readonly searchTerm = signal('');
 
-  protected readonly form = new FormGroup({
-    fullName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    email: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.email],
-    }),
-    password: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.minLength(8)],
-    }),
-    role: new FormControl<UserRole>('PLANIFICADOR', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
+  readonly showModal = signal(false);
+  readonly isEditing = signal(false);
+  readonly editingId = signal<number | null>(null);
+
+  readonly rolesCatalogo = ROLES_CATALOGO;
+
+  formNombre = '';
+  formApellido = '';
+  formEmail = '';
+  formPassword = '';
+  formActivo = true;
+  formRolId: number = 2;
+
+  readonly filtrados = computed(() => {
+    const q = this.searchTerm().toLowerCase().trim();
+    if (!q) return this.usuarios();
+    return this.usuarios().filter(
+      (u) =>
+        u.nombre.toLowerCase().includes(q) ||
+        u.apellido.toLowerCase().includes(q) ||
+        u.email.toLowerCase().includes(q) ||
+        (u.roles || []).some((r) => r.toLowerCase().includes(q)),
+    );
   });
 
-  constructor() {
-    this.load();
+  ngOnInit(): void {
+    this.cargar();
   }
 
-  protected create(): void {
-    if (this.form.invalid || this.saving()) {
-      this.form.markAllAsTouched();
+  flashSuccess(msg: string): void {
+    this.successMessage.set(msg);
+    setTimeout(() => this.successMessage.set(null), 3500);
+  }
+
+  cargar(): void {
+    this.loading.set(true);
+    this.errorMessage.set(null);
+    this.usuariosService.getUsuarios().subscribe({
+      next: (data) => {
+        this.usuarios.set(data ?? []);
+        const sel = this.selected();
+        if (sel) {
+          this.selected.set(data.find((u) => u.id === sel.id) ?? null);
+        }
+        this.loading.set(false);
+      },
+      error: (err) => {
+        this.errorMessage.set(err.error?.message || 'No se pudo cargar el listado de usuarios.');
+        this.loading.set(false);
+      },
+    });
+  }
+
+  select(user: UsuarioResponse): void {
+    this.selected.set(user);
+  }
+
+  closeDetalle(): void {
+    this.selected.set(null);
+  }
+
+  abrirCrear(): void {
+    this.isEditing.set(false);
+    this.editingId.set(null);
+    this.formNombre = '';
+    this.formApellido = '';
+    this.formEmail = '';
+    this.formPassword = '';
+    this.formActivo = true;
+    this.formRolId = 2;
+    this.showModal.set(true);
+  }
+
+  abrirEditar(user: UsuarioResponse): void {
+    this.isEditing.set(true);
+    this.editingId.set(user.id);
+    this.formNombre = user.nombre;
+    this.formApellido = user.apellido;
+    this.formEmail = user.email;
+    this.formPassword = '';
+    this.formActivo = user.activo;
+    const primerRol = user.roles?.[0];
+    const match = this.rolesCatalogo.find((r) => r.nombre === primerRol);
+    this.formRolId = match?.id ?? 2;
+    this.showModal.set(true);
+  }
+
+  cerrarModal(): void {
+    this.showModal.set(false);
+  }
+
+  guardar(): void {
+    if (!this.formNombre.trim() || !this.formApellido.trim()) {
+      alert('Nombre y apellido son obligatorios.');
       return;
     }
+
     this.saving.set(true);
-    this.error.set('');
-    const request: CreateUserRequest = this.form.getRawValue();
-    this.http
-      .post<UserAccount>('/api/users', request)
-      .pipe(finalize(() => this.saving.set(false)))
-      .subscribe({
-        next: (created) => {
-          this.users.update((current) =>
-            [...current, created].sort((a, b) => a.fullName.localeCompare(b.fullName)),
-          );
-          this.form.reset({ fullName: '', email: '', password: '', role: 'PLANIFICADOR' });
+
+    if (this.isEditing() && this.editingId()) {
+      const payload: UpdateUsuarioRequest = {
+        nombre: this.formNombre.trim(),
+        apellido: this.formApellido.trim(),
+        activo: this.formActivo,
+        rolIds: [Number(this.formRolId)],
+      };
+
+      this.usuariosService.updateUsuario(this.editingId()!, payload).subscribe({
+        next: (updated) => {
+          this.saving.set(false);
+          this.cerrarModal();
+          this.selected.set(updated);
+          this.flashSuccess('Usuario actualizado.');
+          this.cargar();
         },
-        error: (response: HttpErrorResponse) => this.showError(response),
+        error: (err) => {
+          alert(err.error?.message || 'No se pudo actualizar el usuario.');
+          this.saving.set(false);
+        },
       });
+      return;
+    }
+
+    if (!this.formEmail.trim() || this.formPassword.length < 8) {
+      alert('Email válido y contraseña de al menos 8 caracteres son obligatorios.');
+      this.saving.set(false);
+      return;
+    }
+
+    const createPayload: CreateUsuarioRequest = {
+      nombre: this.formNombre.trim(),
+      apellido: this.formApellido.trim(),
+      email: this.formEmail.trim(),
+      password: this.formPassword,
+      rolIds: [Number(this.formRolId)],
+    };
+
+    this.usuariosService.createUsuario(createPayload).subscribe({
+      next: (created) => {
+        this.saving.set(false);
+        this.cerrarModal();
+        this.selected.set(created);
+        this.flashSuccess('Usuario creado.');
+        this.cargar();
+      },
+      error: (err) => {
+        alert(err.error?.message || 'No se pudo crear el usuario.');
+        this.saving.set(false);
+      },
+    });
   }
 
-  private load(): void {
-    this.http
-      .get<UserAccount[]>('/api/users')
-      .pipe(finalize(() => this.loading.set(false)))
-      .subscribe({
-        next: (users) => this.users.set(users),
-        error: (response: HttpErrorResponse) => this.showError(response),
-      });
+  desactivar(user: UsuarioResponse): void {
+    if (!confirm(`¿Desactivar al usuario ${user.email}?`)) return;
+
+    this.usuariosService.disableUsuario(user.id).subscribe({
+      next: () => {
+        this.flashSuccess(`Usuario ${user.email} desactivado.`);
+        this.cargar();
+      },
+      error: (err) => {
+        alert(err.error?.message || 'No se pudo desactivar el usuario.');
+      },
+    });
   }
 
-  private showError(response: HttpErrorResponse): void {
-    const apiError = response.error as ApiError | undefined;
-    this.error.set(apiError?.message || 'No fue posible completar la operación');
+  formatRoles(roles: string[] | undefined): string {
+    if (!roles?.length) return '—';
+    return roles
+      .map((r) => this.rolesCatalogo.find((c) => c.nombre === r)?.label ?? r)
+      .join(', ');
   }
 }

@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { ActivatedRouteSnapshot, CanActivateFn, Router } from '@angular/router';
-import { AppRole, normalizeRole } from '../models/role.model';
+import { AppRole, normalizeRole } from '../role.model';
 import { AuthService } from './auth.service';
 
 /**
@@ -12,14 +12,26 @@ export const roleGuard: CanActivateFn = (route: ActivatedRouteSnapshot) => {
   const auth = inject(AuthService);
   const router = inject(Router);
 
-  const allowedRoles = route.data['roles'] as AppRole[] | undefined;
-  const currentRole = auth.currentRole();
-  const currentNorm = normalizeRole(currentRole);
+  const allowedRoles = route.data['roles'] as (AppRole | string)[] | undefined;
 
-  if (allowedRoles && allowedRoles.some((r) => normalizeRole(r) === currentNorm)) {
+  // Si la ruta no requiere roles específicos, permite el paso
+  if (!allowedRoles || allowedRoles.length === 0) {
     return true;
   }
 
+  // Valida contra todos los roles que posee el usuario (soporta múltiples roles)
+  if (auth.hasAnyRole(allowedRoles)) {
+    return true;
+  }
+
+  // Si no tiene permisos para /dashboard (o no tiene roles asignados), desloguear a /login
+  if (route.routeConfig?.path === 'dashboard') {
+    auth.logout();
+    void router.navigate(['/login']);
+    return false;
+  }
+
+  // Redirige al dashboard si no tiene permiso para la ruta actual
   void router.navigate(['/dashboard']);
   return false;
 };

@@ -1,5 +1,5 @@
 import { Directive, Input, TemplateRef, ViewContainerRef, inject, effect } from '@angular/core';
-import { AppRole, normalizeRole } from '../../core/models/role.model';
+import { AppRole, normalizeRole } from '../../core/role.model';
 import { AuthService } from '../../core/auth/auth.service';
 
 /**
@@ -18,24 +18,23 @@ export class HasRoleDirective {
   private readonly templateRef = inject(TemplateRef<unknown>);
   private readonly viewContainer = inject(ViewContainerRef);
 
-  private allowedRoles: AppRole[] = [];
+  private allowedRoles: (AppRole | string)[] = [];
 
   constructor() {
-    // Reacciona reactivamente a cada cambio de rol
     effect(() => {
-      const currentRole = this.auth.currentRole();
-      this.updateView(currentRole);
+      // Reacciona reactivamente a cada cambio en la lista de roles del usuario
+      this.auth.userRoles();
+      this.updateView();
     });
   }
 
-  @Input() set appHasRole(roles: AppRole[]) {
-    this.allowedRoles = roles;
-    this.updateView(this.auth.currentRole());
+  @Input() set appHasRole(roles: (AppRole | string)[]) {
+    this.allowedRoles = roles || [];
+    this.updateView();
   }
 
-  private updateView(role: AppRole): void {
-    const currentNorm = normalizeRole(role);
-    const hasAccess = this.allowedRoles.some((r) => normalizeRole(r) === currentNorm);
+  private updateView(): void {
+    const hasAccess = this.auth.hasAnyRole(this.allowedRoles);
 
     if (hasAccess) {
       if (this.viewContainer.length === 0) {

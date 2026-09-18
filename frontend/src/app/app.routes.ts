@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
 import { roleGuard } from './core/auth/role.guard';
-import { AppRole } from './core/models/role.model';
+import { AppRole } from './core/role.model';
 
 const ALL_ROLES: AppRole[] = [
   'ADMINISTRADOR',
@@ -85,7 +85,7 @@ export const routes: Routes = [
         path: 'mps',
         canActivate: [roleGuard],
         data: {
-          roles: ['PLANIFICADOR', 'JEFE_PRODUCCION', 'JEFE_DE_PRODUCCION'] as AppRole[],
+          roles: ['PLANIFICADOR', 'JEFE_PRODUCCION'] as AppRole[],
           title: 'MPS (Plan Maestro de Producción)',
           description: 'Programación maestra de productos terminados.',
         },
@@ -146,24 +146,21 @@ export const routes: Routes = [
       {
         path: 'ubicaciones',
         canActivate: [roleGuard],
-        data: {
-          roles: ['ALMACENERO'] as AppRole[],
-          title: 'Ubicaciones de Almacén',
-          description: 'Configuración física de bodegas, estantes y pasillos.',
-        },
+        data: { roles: ['ALMACENERO'] as AppRole[] },
         loadComponent: () =>
-          import('./features/placeholder/placeholder').then((m) => m.PlaceholderFeature),
+          import('./features/inventarios/ubicaciones/ubicaciones').then((m) => m.Ubicaciones),
       },
       {
         path: 'inventario',
         canActivate: [roleGuard],
-        data: {
-          roles: ['ALMACENERO'] as AppRole[],
-          title: 'Inventario de Materiales',
-          description: 'Existencias en tiempo real, lotes y niveles de stock.',
-        },
+        data: { roles: ['ALMACENERO'] as AppRole[] },
         loadComponent: () =>
-          import('./features/placeholder/placeholder').then((m) => m.PlaceholderFeature),
+          import('./features/inventarios/saldos/saldos').then((m) => m.Saldos),
+      },
+      {
+        path: 'saldos',
+        redirectTo: 'inventario',
+        pathMatch: 'full',
       },
       {
         path: 'movimientos',
@@ -173,18 +170,23 @@ export const routes: Routes = [
           import('./features/inventarios/movimientos/movimientos').then((m) => m.Movimientos),
       },
       {
+        path: 'almacen/movimientos',
+        redirectTo: 'movimientos',
+        pathMatch: 'full',
+      },
+      {
         path: 'kardex',
         canActivate: [roleGuard],
         data: { roles: ['ALMACENERO'] as AppRole[] },
         loadComponent: () => import('./features/inventarios/kardex/kardex').then((m) => m.Kardex),
       },
 
-      // 6. Módulo JEFE_DE_PRODUCCION
+      // 6. Módulo JEFE_PRODUCCION
       {
         path: 'pedidos-clientes',
         canActivate: [roleGuard],
         data: {
-          roles: ['JEFE_PRODUCCION', 'JEFE_DE_PRODUCCION'] as AppRole[],
+          roles: ['JEFE_PRODUCCION'] as AppRole[],
           title: 'Pedidos de Clientes',
           description: 'Revisión de pedidos comerciales comprometidos.',
         },
@@ -195,7 +197,7 @@ export const routes: Routes = [
         path: 'atp',
         canActivate: [roleGuard],
         data: {
-          roles: ['JEFE_PRODUCCION', 'JEFE_DE_PRODUCCION'] as AppRole[],
+          roles: ['JEFE_PRODUCCION'] as AppRole[],
           title: 'ATP (Capacidad de Promesa)',
           description: 'Disponibilidad real para prometer entregas a clientes.',
         },
@@ -206,12 +208,7 @@ export const routes: Routes = [
         path: 'ordenes-produccion',
         canActivate: [roleGuard],
         data: {
-          roles: [
-            'JEFE_PRODUCCION',
-            'JEFE_DE_PRODUCCION',
-            'OPERADOR_DE_PLANTA',
-            'OPERADOR_PLANTA',
-          ] as AppRole[],
+          roles: ['JEFE_PRODUCCION', 'OPERADOR_DE_PLANTA'] as AppRole[],
           title: 'Órdenes de Producción',
           description: 'Control de órdenes, asignación de líneas y seguimiento de avance.',
         },
@@ -219,12 +216,12 @@ export const routes: Routes = [
           import('./features/placeholder/placeholder').then((m) => m.PlaceholderFeature),
       },
 
-      // 7. Módulo OPERADOR_PLANTA
+      // 7. Módulo OPERADOR_DE_PLANTA
       {
         path: 'registrar-consumo',
         canActivate: [roleGuard],
         data: {
-          roles: ['OPERADOR_DE_PLANTA', 'OPERADOR_PLANTA'] as AppRole[],
+          roles: ['OPERADOR_DE_PLANTA'] as AppRole[],
           title: 'Registrar Consumo',
           description: 'Reporte de materiales utilizados y unidades producidas por turno.',
         },
@@ -242,7 +239,6 @@ export const routes: Routes = [
             'PLANIFICADOR',
             'COMPRADOR',
             'JEFE_PRODUCCION',
-            'JEFE_DE_PRODUCCION',
           ] as AppRole[],
           title: 'Reportes y Analítica',
           description: 'Métricas clave, eficiencia de planta e informes de rendimiento.',

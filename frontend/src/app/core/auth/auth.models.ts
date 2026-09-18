@@ -1,4 +1,4 @@
-import { AppRole } from '../models/role.model';
+import { AppRole } from '../role.model';
 
 /** Re-exporta AppRole para uso directo desde auth.models */
 export type { AppRole };
@@ -12,7 +12,8 @@ export interface CurrentUser {
   id: string;
   fullName: string;
   email: string;
-  role: AppRole;
+  roles: AppRole[];
+  role?: AppRole;
   initials?: string;
 }
 

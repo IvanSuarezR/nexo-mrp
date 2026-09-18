@@ -260,7 +260,7 @@
           }
         </a>
         <a
-          *appHasRole="['PLANIFICADOR', 'JEFE_DE_PRODUCCION']"
+          *appHasRole="['PLANIFICADOR', 'JEFE_PRODUCCION']"
           routerLink="/mps"
           routerLinkActive="!bg-blue-600 !text-white shadow-lg shadow-blue-500/30 font-semibold"
           [title]="'MPS (Plan Maestro)'"
@@ -524,8 +524,8 @@
         </a>
       </div>
 
-      <!-- 6. MÓDULO JEFE_DE_PRODUCCION -->
-      <div *appHasRole="['JEFE_DE_PRODUCCION']" class="space-y-3">
+      <!-- 6. MÓDULO JEFE_PRODUCCION -->
+      <div *appHasRole="['JEFE_PRODUCCION']" class="space-y-3">
         @if (!isCollapsed()) {
           <div class="px-3 pt-2 pb-0.5 text-[10px] font-bold text-gray-400 uppercase tracking-wider">
             Producción
@@ -534,7 +534,7 @@
           <div class="text-gray-300 text-xs text-center py-1 select-none tracking-widest font-black">···</div>
         }
         <a
-          *appHasRole="['JEFE_DE_PRODUCCION']"
+          *appHasRole="['JEFE_PRODUCCION']"
           routerLink="/pedidos-clientes"
           routerLinkActive="!bg-blue-600 !text-white shadow-lg shadow-blue-500/30 font-semibold"
           [title]="'Pedidos de clientes'"
@@ -558,7 +558,7 @@
           }
         </a>
         <a
-          *appHasRole="['PLANIFICADOR', 'JEFE_DE_PRODUCCION']"
+          *appHasRole="['PLANIFICADOR', 'JEFE_PRODUCCION']"
           routerLink="/mps"
           routerLinkActive="!bg-blue-600 !text-white shadow-lg shadow-blue-500/30 font-semibold"
           [title]="'MPS (Plan Maestro)'"
@@ -582,7 +582,7 @@
           }
         </a>
         <a
-          *appHasRole="['JEFE_DE_PRODUCCION']"
+          *appHasRole="['JEFE_PRODUCCION']"
           routerLink="/atp"
           routerLinkActive="!bg-blue-600 !text-white shadow-lg shadow-blue-500/30 font-semibold"
           [title]="'ATP (Capacidad de Promesa)'"
@@ -606,7 +606,7 @@
           }
         </a>
         <a
-          *appHasRole="['JEFE_DE_PRODUCCION', 'OPERADOR_PLANTA']"
+          *appHasRole="['JEFE_PRODUCCION', 'OPERADOR_DE_PLANTA']"
           routerLink="/ordenes-produccion"
           routerLinkActive="!bg-blue-600 !text-white shadow-lg shadow-blue-500/30 font-semibold"
           [title]="'Órdenes de producción'"
@@ -631,8 +631,8 @@
         </a>
       </div>
 
-      <!-- 7. MÓDULO OPERADOR_PLANTA -->
-      <div *appHasRole="['OPERADOR_PLANTA']" class="space-y-3">
+      <!-- 7. MÓDULO OPERADOR_DE_PLANTA -->
+      <div *appHasRole="['OPERADOR_DE_PLANTA']" class="space-y-3">
         @if (!isCollapsed()) {
           <div class="px-3 pt-2 pb-0.5 text-[10px] font-bold text-gray-400 uppercase tracking-wider">
             Operación Planta
@@ -641,7 +641,7 @@
           <div class="text-gray-300 text-xs text-center py-1 select-none tracking-widest font-black">···</div>
         }
         <a
-          *appHasRole="['JEFE_DE_PRODUCCION', 'OPERADOR_PLANTA']"
+          *appHasRole="['JEFE_PRODUCCION', 'OPERADOR_DE_PLANTA']"
           routerLink="/ordenes-produccion"
           routerLinkActive="!bg-blue-600 !text-white shadow-lg shadow-blue-500/30 font-semibold"
           [title]="'Órdenes de producción'"
@@ -665,7 +665,7 @@
           }
         </a>
         <a
-          *appHasRole="['OPERADOR_PLANTA']"
+          *appHasRole="['OPERADOR_DE_PLANTA']"
           routerLink="/registrar-consumo"
           routerLinkActive="!bg-blue-600 !text-white shadow-lg shadow-blue-500/30 font-semibold"
           [title]="'Registrar consumo'"
@@ -691,7 +691,7 @@
       </div>
 
       <!-- 8. REPORTES -->
-      <div *appHasRole="['ADMINISTRADOR', 'PLANIFICADOR', 'COMPRADOR', 'JEFE_DE_PRODUCCION']" class="space-y-3">
+      <div *appHasRole="['ADMINISTRADOR', 'PLANIFICADOR', 'COMPRADOR', 'JEFE_PRODUCCION']" class="space-y-3">
         @if (!isCollapsed()) {
           <div class="px-3 pt-2 pb-0.5 text-[10px] font-bold text-gray-400 uppercase tracking-wider">
             Reportes
@@ -741,7 +741,7 @@
                 {{ auth.currentUser()?.fullName ?? 'Usuario' }}
               </div>
               <div class="text-[10px] text-blue-600 truncate font-medium">
-                {{ auth.currentUser()?.role ?? 'Sin rol' }}
+                {{ auth.currentUser()?.roles?.join(', ') || auth.currentUser()?.role || 'Sin rol' }}
               </div>
             </div>
           </div>

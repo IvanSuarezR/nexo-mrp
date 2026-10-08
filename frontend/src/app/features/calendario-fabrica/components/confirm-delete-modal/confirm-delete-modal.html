@@ -1,0 +1,50 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 select-none animate-in fade-in duration-150">
+  <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm overflow-hidden border border-slate-200/80">
+    <!-- Header modal -->
+    <div class="p-5 flex items-start gap-3.5">
+      <div class="w-10 h-10 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center text-red-600 shrink-0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </svg>
+      </div>
+
+      <div class="flex-1">
+        <h3 class="text-sm font-bold text-slate-900">¿Eliminar registro del calendario?</h3>
+        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+          Se eliminará la configuración del día
+          <span class="font-semibold text-slate-900">{{ getFechaFormateada() }}</span>
+          @if (item().motivoNoLaborable) {
+            ({{ item().motivoNoLaborable }})
+          }.
+          Esta acción no se puede deshacer.
+        </p>
+      </div>
+    </div>
+
+    <!-- Acciones -->
+    <div class="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2.5">
+      <button
+        type="button"
+        (click)="cancel.emit()"
+        [disabled]="isDeleting()"
+        class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 hover:bg-slate-50 transition disabled:opacity-40"
+      >
+        Cancelar
+      </button>
+
+      <button
+        type="button"
+        (click)="confirm.emit()"
+        [disabled]="isDeleting()"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-red-600 hover:bg-red-700 shadow-sm shadow-red-500/20 transition disabled:opacity-40"
+      >
+        @if (isDeleting()) {
+          <div class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+          <span>Eliminando…</span>
+        } @else {
+          <span>Eliminar registro</span>
+        }
+      </button>
+    </div>
+  </div>
+</div>

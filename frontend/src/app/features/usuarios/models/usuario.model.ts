@@ -35,16 +35,11 @@ export interface UpdateUsuarioRequest {
   rolIds: number[];
 }
 
-/**
- * Catálogo único de roles para formularios de usuarios.
- *
- * Fuente verificable: backend/src/main/resources/db/migration/V2__seguridad_seeds.sql
- * INSERT INTO rol (nombre) en orden IDENTITY → ids 1..5.
- * No existe GET /api/roles en api-sprint1.md; no inventar otros IDs.
- */
+import { AppRole } from '../../../core/permissions/role.model';
+
 export interface RolCatalogo {
   id: number;
-  nombre: string;
+  nombre: AppRole;
   label: string;
 }
 
@@ -55,3 +50,4 @@ export const ROLES_CATALOGO: RolCatalogo[] = [
   { id: 4, nombre: 'ALMACENERO', label: 'Almacenero' },
   { id: 5, nombre: 'JEFE_PRODUCCION', label: 'Jefe de producción' },
 ];
+

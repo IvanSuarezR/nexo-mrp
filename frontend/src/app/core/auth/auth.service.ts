@@ -2,7 +2,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { AppRole, normalizeRole, normalizeRoles } from '../role.model';
+import { AppRole, normalizeRole, normalizeRoles } from '../permissions/role.model';
 import { CurrentUser, LoginResponse } from './auth.models';
 
 const TOKEN_KEY = 'nexomrp.accessToken';
@@ -38,6 +38,27 @@ export class AuthService {
     return roles && roles.length > 0 ? roles[0] : null;
   });
   readonly isAuthenticated = computed(() => Boolean(this.tokenState() && this.userState()));
+  /** Permisos del claim "permisos" del JWT (fuente de verdad), con respaldo en el usuario almacenado. */
+  readonly userPermissions = computed<string[]>(() => {
+    const token = this.tokenState();
+    const fromToken = token ? this.extractPermissions(token) : null;
+    return fromToken ?? this.userState()?.permissions ?? [];
+  });
+
+  /**
+   * Verifica si el usuario posee un permiso (formato MODULO_ACCION, ej. 'ARTICULOS_CREAR').
+   * ADMINISTRADOR siempre tiene acceso. Sin usuario autenticado retorna false.
+   */
+  hasPermission(permission: string): boolean {
+    const user = this.userState();
+    if (!user || !permission) {
+      return false;
+    }
+    if (user.roles.map(normalizeRole).includes('ADMINISTRADOR')) {
+      return true;
+    }
+    return this.userPermissions().includes(permission);
+  }
 
   /**
    * Verifica si el usuario actual posee al menos uno de los roles solicitados.
@@ -73,6 +94,7 @@ export class AuthService {
           roles,
           role: roles[0],
           initials,
+          permissions: this.extractPermissions(res.accessToken) ?? [],
         };
 
         const response: LoginResponse = {
@@ -109,6 +131,7 @@ export class AuthService {
           roles,
           role: roles[0],
           initials,
+          permissions: this.userPermissions(),
         } as CurrentUser;
       }),
       tap((u) => {
@@ -148,6 +171,22 @@ export class AuthService {
       return parsed;
     } catch {
       sessionStorage.removeItem(USER_KEY);
+      return null;
+    }
+  }
+
+  /** Lee el claim "permisos" del payload del JWT; null si el token es inválido o no lo trae. */
+  private extractPermissions(token: string): string[] | null {
+    try {
+      const payload = token.split('.')[1];
+      if (!payload) return null;
+      const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+      const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+      const claims = JSON.parse(new TextDecoder().decode(bytes)) as { permisos?: unknown };
+      return Array.isArray(claims.permisos)
+        ? claims.permisos.filter((p): p is string => typeof p === 'string')
+        : null;
+    } catch {
       return null;
     }
   }

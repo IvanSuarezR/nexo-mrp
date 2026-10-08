@@ -1,5 +1,5 @@
 import { Directive, Input, TemplateRef, ViewContainerRef, inject, effect } from '@angular/core';
-import { AppRole, normalizeRole } from '../../core/role.model';
+import { AppRole, normalizeRole } from '../../core/permissions/role.model';
 import { AuthService } from '../../core/auth/auth.service';
 
 /**

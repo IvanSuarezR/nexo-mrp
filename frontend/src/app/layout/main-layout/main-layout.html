@@ -1,11 +1,14 @@
-<div class="min-h-screen bg-[#f4f7fb] font-sans antialiased text-slate-800 xl:flex">
-  <!-- Sidebar (Drawer en móvil con backdrop propio, barra estática en desktop xl:) -->
-  <app-sidebar></app-sidebar>
+<div class="h-screen h-[100dvh] w-full bg-[#f8fafc] font-sans antialiased text-slate-800 flex overflow-hidden">
+  <!-- Sidebar fijo a la izquierda (drawer en móvil, fijo en desktop) -->
+  <app-sidebar class="h-full shrink-0 z-30"></app-sidebar>
 
-  <!-- Contenedor de Contenido Fluido -->
-  <div class="flex-1 flex flex-col min-h-screen transition-all duration-300 ease-in-out min-w-0">
-    <app-navbar></app-navbar>
-    <main class="flex-1 px-4 sm:px-6 py-4">
+  <!-- Columna derecha flexible: Header fijo + Contenedor de contenido scrollable -->
+  <div class="flex-1 flex flex-col h-full min-w-0 overflow-hidden">
+    <!-- Header fijo arriba (~60px) -->
+    <app-navbar class="shrink-0 z-20"></app-navbar>
+
+    <!-- Área de contenido dinámico (única zona con scroll) -->
+    <main class="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-6">
       <router-outlet></router-outlet>
     </main>
   </div>

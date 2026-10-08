@@ -1,4 +1,4 @@
-import { AppRole } from '../role.model';
+import { AppRole } from '../permissions/role.model';
 
 /** Re-exporta AppRole para uso directo desde auth.models */
 export type { AppRole };
@@ -15,6 +15,8 @@ export interface CurrentUser {
   roles: AppRole[];
   role?: AppRole;
   initials?: string;
+  /** Permisos granulares (claim "permisos" del JWT), formato MODULO_ACCION. */
+  permissions?: string[];
 }
 
 // ─── Respuestas de la API de autenticación ────────────────────────────────

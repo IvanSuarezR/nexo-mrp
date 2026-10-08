@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './core/auth/auth.guard';
-import { roleGuard } from './core/auth/role.guard';
-import { AppRole } from './core/role.model';
+import { authGuard } from './core/guards/auth.guard';
+import { roleGuard } from './core/guards/role.guard';
+import { AppRole } from './core/permissions/role.model';
 
 const ALL_ROLES: AppRole[] = [
   'ADMINISTRADOR',
@@ -15,7 +15,7 @@ const ALL_ROLES: AppRole[] = [
 export const routes: Routes = [
   {
     path: 'login',
-    loadComponent: () => import('./auth/login/login').then((m) => m.Login),
+    loadComponent: () => import('./features/auth/pages/login').then((m) => m.Login),
   },
   {
     path: '',
@@ -29,7 +29,8 @@ export const routes: Routes = [
         path: 'dashboard',
         canActivate: [roleGuard],
         data: { roles: ALL_ROLES },
-        loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
+        loadComponent: () =>
+          import('./features/dashboard/pages/dashboard').then((m) => m.Dashboard),
       },
 
       // 2. Módulo ADMINISTRADOR
@@ -37,31 +38,30 @@ export const routes: Routes = [
         path: 'users',
         canActivate: [roleGuard],
         data: { roles: ['ADMINISTRADOR'] as AppRole[] },
-        loadComponent: () => import('./features/usuarios/users').then((m) => m.Users),
+        loadComponent: () => import('./features/usuarios/pages/users').then((m) => m.Users),
       },
       {
         path: 'roles-permisos',
         canActivate: [roleGuard],
         data: { roles: ['ADMINISTRADOR'] as AppRole[] },
         loadComponent: () =>
-          import('./features/roles-permisos/roles-permisos').then((m) => m.RolesPermisos),
-      },
-      {
-        path: 'auditoria',
-        canActivate: [roleGuard],
-        data: {
-          roles: ['ADMINISTRADOR'] as AppRole[],
-          title: 'Auditoría del Sistema',
-          description: 'Registro de trazabilidad, eventos y logs de seguridad.',
-        },
-        loadComponent: () =>
-          import('./features/placeholder/placeholder').then((m) => m.PlaceholderFeature),
+          import('./features/usuarios/pages/roles-permisos').then((m) => m.RolesPermisos),
       },
       {
         path: 'parametros',
         canActivate: [roleGuard],
         data: { roles: ['ADMINISTRADOR'] as AppRole[] },
-        loadComponent: () => import('./features/parametros/parametros').then((m) => m.Parametros),
+        loadComponent: () =>
+          import('./features/parametros/pages/parametros').then((m) => m.Parametros),
+      },
+      {
+        path: 'calendario-fabrica',
+        canActivate: [roleGuard],
+        data: { roles: ['ADMINISTRADOR'] as AppRole[] },
+        loadChildren: () =>
+          import('./features/calendario-fabrica/calendario-fabrica.routes').then(
+            (m) => m.CALENDARIO_FABRICA_ROUTES
+          ),
       },
 
       // 3. Módulo PLANIFICADOR
@@ -69,13 +69,14 @@ export const routes: Routes = [
         path: 'articulos',
         canActivate: [roleGuard],
         data: { roles: ['PLANIFICADOR'] as AppRole[] },
-        loadComponent: () => import('./features/articulos/articulos').then((m) => m.Articulos),
+        loadComponent: () =>
+          import('./features/articulos/pages/articulos').then((m) => m.Articulos),
       },
       {
         path: 'bom',
         canActivate: [roleGuard],
         data: { roles: ['PLANIFICADOR'] as AppRole[] },
-        loadComponent: () => import('./features/bom/bom').then((m) => m.Bom),
+        loadComponent: () => import('./features/bom/pages/bom').then((m) => m.Bom),
       },
       {
         path: 'mps',
@@ -86,14 +87,14 @@ export const routes: Routes = [
           description: 'Programación maestra de productos terminados.',
         },
         loadComponent: () =>
-          import('./features/placeholder/placeholder').then((m) => m.PlaceholderFeature),
+          import('./shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
       },
       {
         path: 'planificacion',
         canActivate: [roleGuard],
         data: { roles: ['PLANIFICADOR'] as AppRole[] },
         loadComponent: () =>
-          import('./features/planificacion/planificacion').then((m) => m.Planificacion),
+          import('./features/planificacion/pages/planificacion').then((m) => m.Planificacion),
       },
 
       // 4. Módulo COMPRADOR
@@ -106,7 +107,7 @@ export const routes: Routes = [
           description: 'Gestión de proveedores, cotizaciones y condiciones de compra.',
         },
         loadComponent: () =>
-          import('./features/placeholder/placeholder').then((m) => m.PlaceholderFeature),
+          import('./shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
       },
       {
         path: 'solicitudes-compra',
@@ -117,7 +118,7 @@ export const routes: Routes = [
           description: 'Requerimientos generados por inventarios y necesidades MRP.',
         },
         loadComponent: () =>
-          import('./features/placeholder/placeholder').then((m) => m.PlaceholderFeature),
+          import('./shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
       },
       {
         path: 'ordenes-compra',
@@ -128,7 +129,7 @@ export const routes: Routes = [
           description: 'Emisión, seguimiento y recepción de pedidos de compra.',
         },
         loadComponent: () =>
-          import('./features/placeholder/placeholder').then((m) => m.PlaceholderFeature),
+          import('./shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
       },
 
       // 5. Módulo ALMACENERO
@@ -137,21 +138,21 @@ export const routes: Routes = [
         canActivate: [roleGuard],
         data: { roles: ['ALMACENERO'] as AppRole[] },
         loadComponent: () =>
-          import('./features/inventarios/almacenes/almacenes').then((m) => m.Almacenes),
+          import('./features/almacenes/pages/almacenes').then((m) => m.Almacenes),
       },
       {
         path: 'ubicaciones',
         canActivate: [roleGuard],
         data: { roles: ['ALMACENERO'] as AppRole[] },
         loadComponent: () =>
-          import('./features/inventarios/ubicaciones/ubicaciones').then((m) => m.Ubicaciones),
+          import('./features/ubicaciones/pages/ubicaciones').then((m) => m.Ubicaciones),
       },
       {
         path: 'inventario',
         canActivate: [roleGuard],
         data: { roles: ['ALMACENERO'] as AppRole[] },
         loadComponent: () =>
-          import('./features/inventarios/saldos/saldos').then((m) => m.Saldos),
+          import('./features/inventario/pages/saldos').then((m) => m.Saldos),
       },
       {
         path: 'saldos',
@@ -163,7 +164,7 @@ export const routes: Routes = [
         canActivate: [roleGuard],
         data: { roles: ['ALMACENERO'] as AppRole[] },
         loadComponent: () =>
-          import('./features/inventarios/movimientos/movimientos').then((m) => m.Movimientos),
+          import('./features/movimientos/pages/movimientos').then((m) => m.Movimientos),
       },
       {
         path: 'almacen/movimientos',
@@ -174,7 +175,8 @@ export const routes: Routes = [
         path: 'kardex',
         canActivate: [roleGuard],
         data: { roles: ['ALMACENERO'] as AppRole[] },
-        loadComponent: () => import('./features/inventarios/kardex/kardex').then((m) => m.Kardex),
+        loadComponent: () =>
+          import('./features/movimientos/pages/kardex').then((m) => m.Kardex),
       },
 
       // 6. Módulo JEFE_PRODUCCION
@@ -187,7 +189,7 @@ export const routes: Routes = [
           description: 'Revisión de pedidos comerciales comprometidos.',
         },
         loadComponent: () =>
-          import('./features/placeholder/placeholder').then((m) => m.PlaceholderFeature),
+          import('./shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
       },
       {
         path: 'atp',
@@ -198,7 +200,7 @@ export const routes: Routes = [
           description: 'Disponibilidad real para prometer entregas a clientes.',
         },
         loadComponent: () =>
-          import('./features/placeholder/placeholder').then((m) => m.PlaceholderFeature),
+          import('./shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
       },
       {
         path: 'ordenes-produccion',
@@ -209,7 +211,7 @@ export const routes: Routes = [
           description: 'Control de órdenes, asignación de líneas y seguimiento de avance.',
         },
         loadComponent: () =>
-          import('./features/placeholder/placeholder').then((m) => m.PlaceholderFeature),
+          import('./shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
       },
 
       // 7. Módulo OPERADOR_DE_PLANTA
@@ -222,7 +224,7 @@ export const routes: Routes = [
           description: 'Reporte de materiales utilizados y unidades producidas por turno.',
         },
         loadComponent: () =>
-          import('./features/placeholder/placeholder').then((m) => m.PlaceholderFeature),
+          import('./shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
       },
 
       // 8. Reportes
@@ -240,11 +242,9 @@ export const routes: Routes = [
           description: 'Métricas clave, eficiencia de planta e informes de rendimiento.',
         },
         loadComponent: () =>
-          import('./features/placeholder/placeholder').then((m) => m.PlaceholderFeature),
+          import('./shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
       },
     ],
   },
   { path: '**', redirectTo: '' },
 ];
-
-

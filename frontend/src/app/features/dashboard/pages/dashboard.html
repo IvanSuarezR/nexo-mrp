@@ -1,0 +1,146 @@
+<div class="max-w-7xl mx-auto space-y-6">
+  <!-- 1. ENCABEZADO: Título "Tablero" + Botón "Actualizar" -->
+  <div class="flex items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-black text-slate-900 tracking-tight">Tablero</h1>
+      <p class="text-xs text-slate-400 mt-0.5">
+        Resumen operativo y métricas en tiempo real de NexoMRP
+      </p>
+    </div>
+
+    <!-- Botón Actualizar -->
+    <button
+      type="button"
+      (click)="refreshData()"
+      [disabled]="isRefreshing()"
+      class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-200/90 rounded-lg shadow-2xs transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+      title="Recargar datos del tablero"
+    >
+      <svg
+        class="w-3.5 h-3.5 text-slate-500 transition-transform"
+        [class.animate-spin]="isRefreshing()"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+        />
+      </svg>
+      <span>Actualizar</span>
+    </button>
+  </div>
+
+  <!-- 2. FILA DE 4 TARJETAS KPI -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+    <!-- KPI 1: USUARIOS ACTIVOS (Azul) -->
+    @if (isAdmin()) {
+      <app-kpi-card
+        label="USUARIOS ACTIVOS"
+        [value]="usuariosActivos()"
+        [subtext]="usuariosSubtext()"
+        [subtextClass]="usuariosSubtextClass()"
+        icon="users"
+        variant="blue"
+        [loading]="loadingUsuarios()"
+        [error]="errorUsuarios()"
+      ></app-kpi-card>
+    } @else {
+      <app-kpi-card
+        label="PERFIL DE USUARIO"
+        [value]="auth.currentRole() ?? 'USUARIO'"
+        subtext="Sesión activa"
+        subtextClass="text-emerald-600"
+        icon="users"
+        variant="blue"
+        [loading]="false"
+        [error]="false"
+      ></app-kpi-card>
+    }
+
+    <!-- KPI 2: ARTÍCULOS REGISTRADOS (Verde) -->
+    <app-kpi-card
+      label="ARTÍCULOS REGISTRADOS"
+      [value]="articulosTotal()"
+      [subtext]="articulosSubtext()"
+      subtextClass="text-emerald-600 font-medium"
+      icon="box"
+      variant="emerald"
+      [loading]="loadingArticulos()"
+      [error]="errorArticulos()"
+    ></app-kpi-card>
+
+    <!-- KPI 3: BAJO PUNTO DE REORDEN (Naranja) -->
+    <app-kpi-card
+      label="BAJO PUNTO DE REORDEN"
+      [value]="bajoPuntoReordenCount()"
+      subtext="Requieren reposición"
+      subtextClass="text-amber-600 font-medium"
+      icon="alert"
+      variant="amber"
+      [loading]="loadingSaldos() || loadingArticulos()"
+      [error]="errorSaldos() || errorArticulos()"
+    ></app-kpi-card>
+
+    <!-- KPI 4: MOVIMIENTOS DEL MES (Morado) -->
+    <app-kpi-card
+      label="MOVIMIENTOS DEL MES"
+      [value]="movimientosMesActual()"
+      [subtext]="movimientosSubtext()"
+      subtextClass="text-purple-600 font-medium"
+      icon="arrows"
+      variant="purple"
+      [loading]="loadingMovimientos()"
+      [error]="errorMovimientos()"
+    ></app-kpi-card>
+  </div>
+
+  <!-- 3. FILA DE 2 TARJETAS (Gráfico de Movimientos + Usuarios por rol) -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+    <!-- Izquierda (Más ancha): Movimientos de inventario por día -->
+    <div [ngClass]="isAdmin() ? 'lg:col-span-7 xl:col-span-8' : 'lg:col-span-12'">
+      <app-movimientos-chart
+        [movimientos]="movimientos()"
+        [loading]="loadingMovimientos()"
+        [error]="errorMovimientos()"
+      ></app-movimientos-chart>
+    </div>
+
+    <!-- Derecha: Usuarios por rol (solo ADMINISTRADOR) -->
+    @if (isAdmin()) {
+      <div class="lg:col-span-5 xl:col-span-4">
+        <app-roles-chart
+          [usuarios]="usuarios()"
+          [loading]="loadingUsuarios()"
+          [error]="errorUsuarios()"
+        ></app-roles-chart>
+      </div>
+    }
+  </div>
+
+  <!-- 4. FILA DE 2 TARJETAS (Usuarios recientes + Actividad reciente) -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+    <!-- Izquierda: Usuarios recientes (solo ADMINISTRADOR) -->
+    @if (isAdmin()) {
+      <div class="lg:col-span-7 xl:col-span-8">
+        <app-recent-users
+          [usuarios]="usuarios()"
+          [loading]="loadingUsuarios()"
+          [error]="errorUsuarios()"
+        ></app-recent-users>
+      </div>
+    }
+
+    <!-- Derecha: Actividad reciente del sistema (Movimientos) -->
+    <div [ngClass]="isAdmin() ? 'lg:col-span-5 xl:col-span-4' : 'lg:col-span-12'">
+      <app-recent-activity
+        [movimientos]="movimientos()"
+        [loading]="loadingMovimientos()"
+        [error]="errorMovimientos()"
+      ></app-recent-activity>
+    </div>
+  </div>
+</div>

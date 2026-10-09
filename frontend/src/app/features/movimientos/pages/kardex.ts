@@ -8,9 +8,9 @@ import {
   KardexFiltros,
   TipoMovimiento,
 } from '../models/kardex.model';
-import { Movimiento } from '../models/movimiento.model';
-import { AlmacenesService } from '../../../core/services/almacenes.service';
-import { ArticulosService } from '../../../core/services/articulos.service';
+import { Movimiento } from '../../../shared/models/movimiento.model';
+import { AlmacenesService } from '../../almacenes/services/almacenes.service';
+import { ArticulosService } from '../../articulos/services/articulos.service';
 import { MovimientosService } from '../services/movimientos.service';
 
 @Component({

@@ -1,0 +1,175 @@
+<div class="min-h-[calc(100vh-64px)] w-full bg-app-bg p-4 sm:p-5 lg:p-6 space-y-4">
+  
+  <!-- Notificaciones Toast -->
+  <p-toast position="top-right" />
+
+  <!-- ========================================================================= -->
+  <!-- ENCABEZADO DE PÁGINA -->
+  <!-- ========================================================================= -->
+  <div>
+    <!-- Título, contador real y botones de acción -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-lg sm:text-xl font-bold text-[#0F172A] tracking-tight">
+            Saldos de inventario
+          </h1>
+          <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-[#64748B] border border-slate-200 font-mono">
+            {{ store.totalFiltrados() }}
+          </span>
+        </div>
+        <p class="text-xs text-[#64748B] mt-0.5">
+          Existencias disponibles y reservadas por artículo, almacén y ubicación.
+        </p>
+      </div>
+
+      <!-- Botones de Acción Superiores -->
+      <div class="flex items-center gap-2">
+        <!-- Refrescar -->
+        <button
+          type="button"
+          (click)="recargar()"
+          pTooltip="Recargar saldos"
+          tooltipPosition="bottom"
+          aria-label="Recargar saldos"
+          class="inline-flex items-center justify-center w-8 h-8 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer shrink-0">
+          <i class="pi pi-refresh text-xs" [class.animate-spin]="store.loading()"></i>
+        </button>
+
+        <!-- Nuevo movimiento (con INVENTARIO_CREAR) -->
+        @if (canCrear()) {
+          <button
+            type="button"
+            (click)="abrirNuevoMovimiento()"
+            class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0">
+            <i class="pi pi-plus text-xs"></i>
+            <span>Registrar nuevo movimiento</span>
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Mensaje de error general con opción de reintentar -->
+  @if (store.error(); as err) {
+    <div class="flex items-center justify-between gap-3 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-2.5 text-xs shadow-2xs">
+      <div class="flex items-center gap-2">
+        <i class="pi pi-exclamation-circle text-red-600 text-sm"></i>
+        <span>{{ err }}</span>
+      </div>
+      <button
+        type="button"
+        (click)="recargar()"
+        class="font-semibold underline hover:text-red-900 cursor-pointer">
+        Reintentar
+      </button>
+    </div>
+  }
+
+  <!-- ========================================================================= -->
+  <!-- TARJETA DE FILTROS -->
+  <!-- ========================================================================= -->
+  <div class="bg-white rounded-xl border border-[#E2E8F0] p-3 shadow-xs">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+      
+      <!-- Filtrar por Almacén -->
+      <div class="lg:col-span-4 space-y-1">
+        <label class="block text-[11px] font-semibold text-[#0F172A]">
+          Filtrar por almacén
+        </label>
+        <p-select
+          [options]="almacenes()"
+          [ngModel]="store.almacenId()"
+          (ngModelChange)="onAlmacenFiltroChange($event)"
+          optionLabel="nombre"
+          optionValue="id"
+          [showClear]="true"
+          placeholder="Todos los almacenes"
+          styleClass="w-full !h-9 text-xs flex items-center"
+          size="small"
+        />
+      </div>
+
+      <!-- Buscar por código o descripción -->
+      <div class="lg:col-span-6 space-y-1">
+        <label class="block text-[11px] font-semibold text-[#0F172A]">
+          Buscar
+        </label>
+        <div class="relative">
+          <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input
+            type="text"
+            [ngModel]="searchInput()"
+            (ngModelChange)="onSearchChange($event)"
+            placeholder="Buscar por código o descripción..."
+            class="w-full h-9 pl-8 pr-3 bg-slate-50 border border-[#E2E8F0] rounded-lg text-xs text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] focus:bg-white transition-all"
+          />
+        </div>
+      </div>
+
+      <!-- Botón Limpiar filtros (si hay filtros activos) -->
+      <div class="lg:col-span-2 flex items-center justify-start lg:justify-end pb-0.5">
+        @if (store.hayFiltrosActivos()) {
+          <button
+            type="button"
+            (click)="limpiarFiltros()"
+            class="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:bg-blue-50 border border-blue-200 rounded-lg transition-all cursor-pointer">
+            <i class="pi pi-filter-slash text-xs"></i>
+            <span>Limpiar filtros</span>
+          </button>
+        }
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- TABLA DE SALDOS DE INVENTARIO -->
+  <!-- ========================================================================= -->
+  <app-saldos-inventario-tabla
+    [saldos]="store.paginados()"
+    [loading]="store.loading()"
+    [highlightedIds]="store.highlightedIds()"
+    [sortField]="store.sortField()"
+    [sortOrder]="store.sortOrder()"
+    [page]="store.page()"
+    [pageSize]="store.pageSize()"
+    [totalRecords]="store.totalFiltrados()"
+    [canCrear]="canCrear()"
+    [canConsultar]="canConsultar()"
+    [mostrarColumnaUbicacion]="mostrarColumnaUbicacion()"
+    (registrarMovimiento)="abrirMovimientoParaFila($event)"
+    (verKardex)="abrirKardex($event)"
+    (sortChange)="onSortChange($event)"
+    (pageChange)="onPageChange($event)"
+    (limpiarFiltros)="limpiarFiltros()"
+    (crearNuevo)="abrirNuevoMovimiento()"
+  />
+
+  <!-- ========================================================================= -->
+  <!-- MODALES FLOTANTES -->
+  <!-- ========================================================================= -->
+
+  <!-- 1. Modal Registrar Movimiento -->
+  <app-movimiento-form-dialog
+    [visible]="showMovimientoModal()"
+    (visibleChange)="showMovimientoModal.set($event)"
+    [saldoInicial]="saldoSeleccionado()"
+    [articulos]="articulos()"
+    [almacenes]="almacenes()"
+    [canConsultarArticulos]="canConsultarArticulos()"
+    [canConsultarAlmacenes]="canConsultarAlmacenes()"
+    (guardadoExitoso)="onMovimientoGuardado($event)"
+  />
+
+  <!-- 2. Modal Kardex del Artículo -->
+  <app-kardex-dialog
+    [visible]="showKardexModal()"
+    (visibleChange)="showKardexModal.set($event)"
+    [itemSaldo]="saldoSeleccionado()"
+    [almacenes]="almacenes()"
+    [canCrear]="canCrear()"
+    (abrirRegistrarMovimiento)="abrirMovimientoParaFila($event)"
+  />
+
+</div>

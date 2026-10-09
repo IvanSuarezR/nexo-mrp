@@ -1,14 +1,16 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { SkeletonModule } from 'primeng/skeleton';
+import { BlockError } from '../block-error/block-error';
 import { RouterLink } from '@angular/router';
-import { UsuarioResponse } from '../../../usuarios/models/usuario.model';
+import { UsuarioResponse } from '../../../../shared/models/usuario.model';
 
 @Component({
   selector: 'app-recent-users',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, SkeletonModule, BlockError],
   template: `
-    <div class="bg-white border border-slate-200/90 rounded-xl p-5 shadow-xs flex flex-col justify-between h-full">
+    <div class="bg-white border border-line rounded-lg p-5 shadow-card flex flex-col justify-between h-full">
       <!-- Header -->
       <div class="flex items-center justify-between gap-4 mb-4">
         <div>
@@ -28,24 +30,22 @@ import { UsuarioResponse } from '../../../usuarios/models/usuario.model';
 
       <!-- Tabla / Lista -->
       @if (loading()) {
-        <div class="space-y-3 animate-pulse py-2">
+        <div class="space-y-3 py-2">
           @for (i of [1, 2, 3, 4]; track i) {
             <div class="flex items-center justify-between gap-3">
               <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-full bg-slate-100"></div>
+                <p-skeleton shape="circle" size="2rem" />
                 <div class="space-y-1">
-                  <div class="h-3 w-28 bg-slate-100 rounded"></div>
-                  <div class="h-2 w-36 bg-slate-100 rounded"></div>
+                  <p-skeleton width="7rem" height="0.75rem" />
+                  <p-skeleton width="9rem" height="0.5rem" />
                 </div>
               </div>
-              <div class="h-5 w-16 bg-slate-100 rounded"></div>
+              <p-skeleton width="4rem" height="1.25rem" />
             </div>
           }
         </div>
       } @else if (error()) {
-        <div class="h-44 flex items-center justify-center text-xs text-red-500">
-          No se pudieron cargar los usuarios.
-        </div>
+        <app-block-error [message]="error()!" (retry)="retry.emit()" />
       } @else if (recentUsers().length === 0) {
         <div class="h-44 flex items-center justify-center text-xs text-slate-400">
           No hay usuarios registrados.
@@ -126,7 +126,8 @@ import { UsuarioResponse } from '../../../usuarios/models/usuario.model';
 export class RecentUsers {
   readonly usuarios = input<UsuarioResponse[]>([]);
   readonly loading = input<boolean>(false);
-  readonly error = input<boolean>(false);
+  readonly error = input<string | null>(null);
+  readonly retry = output<void>();
 
   readonly recentUsers = computed(() => {
     const list = [...this.usuarios()];

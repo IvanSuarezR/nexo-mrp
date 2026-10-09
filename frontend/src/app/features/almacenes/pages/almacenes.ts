@@ -1,201 +1,230 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
 import {
-  Almacen,
-  CreateAlmacenRequest,
-  UpdateAlmacenRequest,
-} from '../../../shared/models/almacen.model';
-import { AlmacenesService } from '../../../core/services/almacenes.service';
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { Title } from '@angular/platform-browser';
+import { RouterModule } from '@angular/router';
+import { MessageService } from 'primeng/api';
+import { SelectModule } from 'primeng/select';
+import { ToastModule } from 'primeng/toast';
+import { TooltipModule } from 'primeng/tooltip';
+import { Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { AuthService } from '../../../core/auth/auth.service';
+import { Almacen } from '../../../shared/models/almacen.model';
+import {
+  AlmacenFormDialog,
+  AlmacenesTabla,
+  DesactivarAlmacenDialog,
+  ModoConfirmacionAlmacen,
+  UbicacionesDialog,
+} from '../components';
+import {
+  AlmacenesStore,
+  CampoOrdenacionAlmacenes,
+  EstadoFiltroAlmacenes,
+} from '../services/almacenes.store';
 
 @Component({
-  selector: 'app-almacenes',
+  selector: 'app-almacenes-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterModule,
+    SelectModule,
+    ToastModule,
+    TooltipModule,
+    AlmacenesTabla,
+    AlmacenFormDialog,
+    UbicacionesDialog,
+    DesactivarAlmacenDialog,
+  ],
+  providers: [AlmacenesStore, MessageService],
   templateUrl: './almacenes.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Almacenes implements OnInit {
-  private readonly almacenesService = inject(AlmacenesService);
+export class AlmacenesPage implements OnInit {
+  readonly store = inject(AlmacenesStore);
+  private readonly auth = inject(AuthService);
+  private readonly titleService = inject(Title);
+  private readonly messageService = inject(MessageService);
+  private readonly destroyRef = inject(DestroyRef);
 
-  // Estados reactivos principales (datos 100% reales del backend)
-  readonly almacenes = signal<Almacen[]>([]);
-  readonly selectedAlmacen = signal<Almacen | null>(null);
-  readonly loading = signal<boolean>(false);
-  readonly saving = signal<boolean>(false);
-  readonly errorMessage = signal<string | null>(null);
+  // Permisos granulares
+  readonly canConsultar = signal<boolean>(false);
+  readonly canCrear = signal<boolean>(false);
+  readonly canEditar = signal<boolean>(false);
+  readonly canDesactivar = signal<boolean>(false);
+  readonly canConsultarInventario = signal<boolean>(false);
 
-  // Filtros reactivos
-  readonly searchTerm = signal<string>('');
-  readonly filterEstado = signal<string>('');
+  // Opciones del selector de estado
+  readonly opcionesEstado: { label: string; value: EstadoFiltroAlmacenes }[] = [
+    { label: 'Todos los estados', value: 'TODOS' },
+    { label: 'Activo', value: 'ACTIVO' },
+    { label: 'Inactivo', value: 'INACTIVO' },
+  ];
 
-  // Control del modal
-  readonly showModal = signal<boolean>(false);
-  readonly isEditing = signal<boolean>(false);
-  readonly editingId = signal<number | null>(null);
+  // Buscador con debounce de 300 ms
+  readonly searchInput = signal<string>('');
+  private readonly searchSubject$ = new Subject<string>();
 
-  // Formulario alineado al contrato del backend (nombre y activo)
-  formNombre = '';
-  formActivo = true;
+  // Modales
+  readonly showFormModal = signal<boolean>(false);
+  readonly showUbicacionesModal = signal<boolean>(false);
+  readonly showDesactivarModal = signal<boolean>(false);
 
-  // --- KPIs COMPUTADOS DESDE DATOS REALES ---
-  readonly totalAlmacenes = computed(() => this.almacenes().length);
-  readonly activos = computed(() => this.almacenes().filter((a) => a.activo).length);
-  readonly inactivos = computed(() => this.almacenes().filter((a) => !a.activo).length);
-
-  // Lista filtrada en tiempo real
-  readonly almacenesFiltrados = computed(() => {
-    const search = this.searchTerm().toLowerCase().trim();
-    const estado = this.filterEstado();
-
-    return this.almacenes().filter((a) => {
-      const matchSearch =
-        !search ||
-        a.nombre.toLowerCase().includes(search) ||
-        String(a.id).includes(search);
-
-      const matchEstado =
-        !estado ||
-        (estado === 'ACTIVO' && a.activo) ||
-        (estado === 'INACTIVO' && !a.activo);
-
-      return matchSearch && matchEstado;
-    });
-  });
+  readonly almacenSeleccionado = signal<Almacen | null>(null);
+  readonly modoDesactivar = signal<ModoConfirmacionAlmacen>('DESACTIVAR');
 
   ngOnInit(): void {
-    this.cargarAlmacenes();
+    this.titleService.setTitle('Almacenes | NexoMRP');
+    this.evaluarPermisos();
+    this.configurarDebounceBusqueda();
+    this.store.cargar();
   }
 
-  cargarAlmacenes(): void {
-    this.loading.set(true);
-    this.errorMessage.set(null);
-
-    this.almacenesService.getAlmacenes().subscribe({
-      next: (data) => {
-        this.almacenes.set(data);
-
-        // Mantener o seleccionar primer almacén
-        const current = this.selectedAlmacen();
-        if (current) {
-          const match = data.find((x) => x.id === current.id);
-          this.selectedAlmacen.set(match ?? (data.length > 0 ? data[0] : null));
-        } else if (data.length > 0) {
-          this.selectedAlmacen.set(data[0]);
-        }
-
-        this.loading.set(false);
-      },
-      error: (err) => {
-        console.error('Error al cargar almacenes:', err);
-        this.errorMessage.set('No se pudo conectar con el servicio de almacenes.');
-        this.loading.set(false);
-      },
-    });
+  private evaluarPermisos(): void {
+    this.canConsultar.set(this.auth.hasPermission('ALMACENES_CONSULTAR'));
+    this.canCrear.set(this.auth.hasPermission('ALMACENES_CREAR'));
+    this.canEditar.set(this.auth.hasPermission('ALMACENES_EDITAR'));
+    this.canDesactivar.set(this.auth.hasPermission('ALMACENES_DESACTIVAR'));
+    this.canConsultarInventario.set(this.auth.hasPermission('INVENTARIO_CONSULTAR'));
   }
 
-  selectAlmacen(item: Almacen): void {
-    this.selectedAlmacen.set(item);
+  private configurarDebounceBusqueda(): void {
+    this.searchSubject$
+      .pipe(
+        debounceTime(300),
+        distinctUntilChanged(),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((term) => {
+        this.store.setSearch(term);
+      });
   }
 
-  closeDetalle(): void {
-    this.selectedAlmacen.set(null);
+  onSearchInput(value: string): void {
+    this.searchInput.set(value);
+    this.searchSubject$.next(value);
+  }
+
+  onEstadoChange(value: EstadoFiltroAlmacenes): void {
+    this.store.setEstado(value);
   }
 
   limpiarFiltros(): void {
-    this.searchTerm.set('');
-    this.filterEstado.set('');
+    this.searchInput.set('');
+    this.store.limpiarFiltros();
   }
 
-  // --- GESTIÓN DEL FORMULARIO Y MODAL ---
-
-  abrirModalCrear(): void {
-    this.isEditing.set(false);
-    this.editingId.set(null);
-    this.formNombre = '';
-    this.formActivo = true;
-    this.showModal.set(true);
+  recargar(): void {
+    this.store.cargar();
   }
 
-  abrirModalEditar(alm: Almacen): void {
-    this.isEditing.set(true);
-    this.editingId.set(alm.id);
-    this.formNombre = alm.nombre;
-    this.formActivo = alm.activo;
-    this.showModal.set(true);
+  onSortChange(field: CampoOrdenacionAlmacenes): void {
+    this.store.setSort(field);
   }
 
-  cerrarModal(): void {
-    this.showModal.set(false);
+  onPageChange(event: { page: number; pageSize: number }): void {
+    this.store.setPage(event.page);
+    this.store.setPageSize(event.pageSize);
   }
 
-  guardarAlmacen(): void {
-    const nombre = this.formNombre.trim();
-    if (!nombre) {
-      alert('Por favor ingrese el nombre del almacén.');
-      return;
-    }
+  // --- MODAL FORMULARIO (Crear / Editar) ---
+  abrirNuevoAlmacen(): void {
+    if (!this.canCrear()) return;
+    this.almacenSeleccionado.set(null);
+    this.showFormModal.set(true);
+  }
 
-    this.saving.set(true);
+  abrirEditarAlmacen(almacen: Almacen): void {
+    if (!this.canEditar()) return;
+    this.almacenSeleccionado.set(almacen);
+    this.showFormModal.set(true);
+  }
 
-    if (this.isEditing() && this.editingId()) {
-      const payload: UpdateAlmacenRequest = {
-        nombre,
-        activo: this.formActivo,
-      };
-
-      this.almacenesService.updateAlmacen(this.editingId()!, payload).subscribe({
-        next: (resp) => {
-          this.saving.set(false);
-          this.cerrarModal();
-          this.selectedAlmacen.set(resp);
-          this.cargarAlmacenes();
-        },
-        error: (err) => {
-          console.error('Error al actualizar almacén:', err);
-          alert('Error al actualizar almacén: ' + (err.error?.message || 'Error del servidor.'));
-          this.saving.set(false);
-        },
+  onAlmacenGuardado(event: { almacen: Almacen; esNuevo: boolean }): void {
+    if (event.esNuevo) {
+      this.store.agregarLocal(event.almacen);
+      this.messageService.add({
+        severity: 'success',
+        summary: 'Almacén creado',
+        detail: `Almacén "${event.almacen.nombre}" creado exitosamente`,
+        life: 4000,
       });
+
+      // Abrir inmediatamente el modal de ubicaciones para invitar a agregar posiciones
+      this.abrirUbicaciones(event.almacen);
     } else {
-      const payload: CreateAlmacenRequest = {
-        nombre,
-      };
-
-      this.almacenesService.createAlmacen(payload).subscribe({
-        next: (resp) => {
-          this.saving.set(false);
-          this.cerrarModal();
-          this.selectedAlmacen.set(resp);
-          this.cargarAlmacenes();
-        },
-        error: (err) => {
-          console.error('Error al registrar almacén:', err);
-          alert('Error al crear almacén: ' + (err.error?.message || 'Verifique los datos e intente nuevamente.'));
-          this.saving.set(false);
-        },
+      this.store.actualizarLocal(event.almacen);
+      this.messageService.add({
+        severity: 'success',
+        summary: 'Almacén actualizado',
+        detail: `Almacén "${event.almacen.nombre}" actualizado`,
+        life: 3000,
       });
     }
   }
 
-  toggleEstadoAlmacen(alm: Almacen): void {
-    const nuevoEstado = !alm.activo;
-    const accion = nuevoEstado ? 'activar' : 'desactivar';
+  // --- MODAL UBICACIONES ---
+  abrirUbicaciones(almacen: Almacen): void {
+    if (!this.canConsultar()) return;
+    this.almacenSeleccionado.set(almacen);
+    this.showUbicacionesModal.set(true);
+  }
 
-    if (!confirm(`¿Está seguro de que desea ${accion} el almacén "${alm.nombre}"?`)) {
-      return;
-    }
-
-    this.almacenesService.toggleEstadoAlmacen(alm.id, nuevoEstado, alm.nombre).subscribe({
-      next: () => {
-        const itemActualizado = { ...alm, activo: nuevoEstado };
-        this.selectedAlmacen.set(itemActualizado);
-        this.cargarAlmacenes();
-      },
-      error: (err) => {
-        console.error('Error al cambiar estado del almacén:', err);
-        alert('No se pudo cambiar el estado: ' + (err.error?.message || 'Error del servidor.'));
-      },
+  onToastMessage(msg: { severity: string; summary: string; detail: string }): void {
+    this.messageService.add({
+      severity: msg.severity,
+      summary: msg.summary,
+      detail: msg.detail,
+      life: 3000,
     });
   }
+
+  // --- MODAL DESACTIVAR / REACTIVAR ---
+  abrirDesactivar(almacen: Almacen): void {
+    if (!this.canDesactivar()) return;
+    this.almacenSeleccionado.set(almacen);
+    this.modoDesactivar.set('DESACTIVAR');
+    this.showDesactivarModal.set(true);
+  }
+
+  abrirReactivar(almacen: Almacen): void {
+    if (!this.canDesactivar()) return;
+    this.almacenSeleccionado.set(almacen);
+    this.modoDesactivar.set('REACTIVAR');
+    this.showDesactivarModal.set(true);
+  }
+
+  onAccionDesactivarReactivarCompletada(event: { id: number; modo: ModoConfirmacionAlmacen }): void {
+    if (event.modo === 'DESACTIVAR') {
+      this.store.desactivarLocal(event.id);
+      this.messageService.add({
+        severity: 'success',
+        summary: 'Almacén desactivado',
+        detail: 'El almacén ha sido desactivado correctamente',
+        life: 3000,
+      });
+    } else {
+      this.store.reactivarLocal(event.id);
+      this.messageService.add({
+        severity: 'success',
+        summary: 'Almacén reactivado',
+        detail: 'El almacén ha sido reactivado correctamente',
+        life: 3000,
+      });
+    }
+  }
 }
+
+// Alias retrocompatible
+export { AlmacenesPage as Almacenes };

@@ -1,43 +1,94 @@
-import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { DatePipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
+import { ConfirmationService, MessageService } from 'primeng/api';
+import { DialogModule } from 'primeng/dialog';
+import { PaginatorModule, PaginatorState } from 'primeng/paginator';
+import { SelectModule } from 'primeng/select';
+import { SkeletonModule } from 'primeng/skeleton';
+import { TooltipModule } from 'primeng/tooltip';
 import { AuthService } from '../../../core/auth/auth.service';
 import {
   CreateUsuarioRequest,
-  ROLES_CATALOGO,
   UpdateUsuarioRequest,
   UsuarioResponse,
-} from '../models/usuario.model';
+} from '../../../shared/models/usuario.model';
+import { RolResponse } from '../models/rol.model';
+import { RolesService } from '../services/roles.service';
 import { UsuariosService } from '../services/usuarios.service';
+import { getRoleBadgeClass, rolLabel } from '../utils/rol-labels';
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 @Component({
   selector: 'app-users',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [
+    DatePipe,
+    FormsModule,
+    RouterModule,
+    SelectModule,
+    DialogModule,
+    PaginatorModule,
+    TooltipModule,
+    SkeletonModule,
+  ],
   templateUrl: './users.html',
 })
 export class Users implements OnInit {
   private readonly usuariosService = inject(UsuariosService);
+  private readonly rolesService = inject(RolesService);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly messageService = inject(MessageService);
+  private readonly confirmationService = inject(ConfirmationService);
 
+  readonly pageSize = 10;
+
+  // Permisos granulares (ADMINISTRADOR siempre tiene permiso garantizado en hasPermission)
+  readonly canCrear = computed(() => this.auth.hasPermission('SEGURIDAD_CREAR'));
+  readonly canEditar = computed(() => this.auth.hasPermission('SEGURIDAD_EDITAR'));
+  readonly canDesactivar = computed(() => this.auth.hasPermission('SEGURIDAD_DESACTIVAR'));
+
+  // Estado reactivo con señales
   readonly usuarios = signal<UsuarioResponse[]>([]);
+  readonly roles = signal<RolResponse[]>([]);
   readonly selected = signal<UsuarioResponse | null>(null);
   readonly loading = signal(false);
   readonly saving = signal(false);
   readonly errorMessage = signal<string | null>(null);
-  readonly successMessage = signal<string | null>(null);
+
+  // Filtros
   readonly searchTerm = signal('');
   readonly roleFilter = signal('');
   readonly statusFilter = signal<'TODOS' | 'ACTIVOS' | 'INACTIVOS'>('TODOS');
+  readonly first = signal(0);
 
+  // Modales
   readonly showModal = signal(false);
+  readonly showDetalleModal = signal(false);
   readonly isEditing = signal(false);
   readonly editingId = signal<number | null>(null);
 
-  readonly rolesCatalogo = ROLES_CATALOGO;
+  // Opciones para filtros
+  readonly roleOptions = computed(() => [
+    { label: 'Todos los roles', value: '' },
+    ...this.roles().map((r) => ({ label: rolLabel(r.nombre), value: r.nombre })),
+  ]);
 
+  readonly formRoleOptions = computed(() =>
+    this.roles().map((r) => ({ label: rolLabel(r.nombre), value: r.id })),
+  );
+
+  readonly statusOptions = [
+    { label: 'Todos los estados', value: 'TODOS' },
+    { label: 'Activo', value: 'ACTIVOS' },
+    { label: 'Inactivo', value: 'INACTIVOS' },
+  ];
+
+  // Campos del formulario
   formNombre = '';
   formApellido = '';
   formEmail = '';
@@ -45,34 +96,64 @@ export class Users implements OnInit {
   formPassword = '';
   formPasswordConfirmation = '';
   formActivo = true;
-  formRolIds: number[] = [2];
+  formRolIds: number[] = [];
 
+  // Filtrado reactivo en el frontend (el backend entrega la lista completa)
   readonly filtrados = computed(() => {
     const q = this.searchTerm().toLowerCase().trim();
     const role = this.roleFilter();
     const status = this.statusFilter();
     return this.usuarios().filter((u) => {
-      const matchesSearch = !q ||
+      const matchesSearch =
+        !q ||
         u.nombre.toLowerCase().includes(q) ||
         u.apellido.toLowerCase().includes(q) ||
         u.email.toLowerCase().includes(q) ||
         (u.telefono ?? '').toLowerCase().includes(q) ||
         (u.roles || []).some((r) => r.toLowerCase().includes(q));
       const matchesRole = !role || (u.roles || []).includes(role);
-      const matchesStatus = status === 'TODOS' ||
+      const matchesStatus =
+        status === 'TODOS' ||
         (status === 'ACTIVOS' && u.activo) ||
         (status === 'INACTIVOS' && !u.activo);
       return matchesSearch && matchesRole && matchesStatus;
     });
   });
 
+  // Paginación reactiva en el frontend
+  readonly paginados = computed(() =>
+    this.filtrados().slice(this.first(), this.first() + this.pageSize),
+  );
+
   ngOnInit(): void {
+    this.cargarRoles();
     this.cargar();
   }
 
-  flashSuccess(msg: string): void {
-    this.successMessage.set(msg);
-    setTimeout(() => this.successMessage.set(null), 3500);
+  setSearch(value: string): void {
+    this.searchTerm.set(value);
+    this.first.set(0);
+  }
+
+  setRoleFilter(value: string): void {
+    this.roleFilter.set(value ?? '');
+    this.first.set(0);
+  }
+
+  setStatusFilter(value: 'TODOS' | 'ACTIVOS' | 'INACTIVOS'): void {
+    this.statusFilter.set(value ?? 'TODOS');
+    this.first.set(0);
+  }
+
+  onPageChange(event: PaginatorState): void {
+    this.first.set(event.first ?? 0);
+  }
+
+  cargarRoles(): void {
+    this.rolesService.getRoles().subscribe({
+      next: (data) => this.roles.set(data ?? []),
+      error: (err) => this.toastError('No se pudieron cargar los roles', err),
+    });
   }
 
   cargar(): void {
@@ -85,24 +166,46 @@ export class Users implements OnInit {
         if (sel) {
           this.selected.set(data.find((u) => u.id === sel.id) ?? null);
         }
+        if (this.first() >= this.filtrados().length) this.first.set(0);
         this.loading.set(false);
       },
       error: (err) => {
-        this.errorMessage.set(err.error?.message || 'No se pudo cargar el listado de usuarios.');
+        this.errorMessage.set(this.backendMessage(err, 'No se pudo cargar el listado de usuarios.'));
         this.loading.set(false);
       },
     });
   }
 
-  select(user: UsuarioResponse): void {
+  // Detalle flotante modal (Requisito 5b)
+  verDetalle(user: UsuarioResponse): void {
     this.selected.set(user);
+    this.showDetalleModal.set(true);
   }
 
-  closeDetalle(): void {
-    this.selected.set(null);
+  cerrarDetalleModal(): void {
+    this.showDetalleModal.set(false);
   }
 
+  editarDesdeDetalle(user: UsuarioResponse): void {
+    this.cerrarDetalleModal();
+    this.abrirEditar(user);
+  }
+
+  isRolSelected(rolId: number): boolean {
+    return this.formRolIds.includes(rolId);
+  }
+
+  toggleRol(rolId: number): void {
+    if (this.isRolSelected(rolId)) {
+      this.formRolIds = this.formRolIds.filter((id) => id !== rolId);
+    } else {
+      this.formRolIds = [...this.formRolIds, rolId];
+    }
+  }
+
+  // Modal de creación / edición
   abrirCrear(): void {
+    if (!this.canCrear()) return;
     this.isEditing.set(false);
     this.editingId.set(null);
     this.formNombre = '';
@@ -112,11 +215,13 @@ export class Users implements OnInit {
     this.formPassword = '';
     this.formPasswordConfirmation = '';
     this.formActivo = true;
-    this.formRolIds = [2];
+    const defaultRol = this.roles().find((r) => r.nombre === 'PLANIFICADOR') ?? this.roles()[0];
+    this.formRolIds = defaultRol ? [defaultRol.id] : [];
     this.showModal.set(true);
   }
 
   abrirEditar(user: UsuarioResponse): void {
+    if (!this.canEditar()) return;
     this.isEditing.set(true);
     this.editingId.set(user.id);
     this.formNombre = user.nombre;
@@ -126,7 +231,8 @@ export class Users implements OnInit {
     this.formPassword = '';
     this.formPasswordConfirmation = '';
     this.formActivo = user.activo;
-    this.formRolIds = this.rolesCatalogo
+    // Asignar todos los IDs de roles asociados al usuario
+    this.formRolIds = this.roles()
       .filter((role) => user.roles?.includes(role.nombre))
       .map((role) => role.id);
     this.showModal.set(true);
@@ -137,62 +243,53 @@ export class Users implements OnInit {
   }
 
   guardar(): void {
-    if (!this.formNombre.trim() || !this.formApellido.trim()) {
-      alert('Nombre y apellido son obligatorios.');
-      return;
-    }
+    if (this.saving()) return;
 
-    if (!this.formEmail.trim()) {
-      alert('El email es obligatorio.');
-      return;
-    }
-
-    const changingPassword = this.formPassword.length > 0 || this.formPasswordConfirmation.length > 0;
-    if ((!this.isEditing() || changingPassword) && this.formPassword.length < 8) {
-      alert('La contraseña debe tener al menos 8 caracteres.');
-      return;
-    }
-    if ((!this.isEditing() || changingPassword) && this.formPassword !== this.formPasswordConfirmation) {
-      alert('La contraseña y su confirmación no coinciden.');
-      return;
-    }
-    if (this.formRolIds.length === 0) {
-      alert('Selecciona al menos un rol.');
+    const invalid = this.validarFormulario();
+    if (invalid) {
+      this.messageService.add({ severity: 'warn', summary: 'Revisa el formulario', detail: invalid });
       return;
     }
 
     this.saving.set(true);
 
     if (this.isEditing() && this.editingId()) {
-      const payload: UpdateUsuarioRequest = {
+      // Regla de negocio: al actualizar por PUT /api/users/{id}, se excluyen explícitamente email y password
+      const rawUpdate: any = {
         nombre: this.formNombre.trim(),
         apellido: this.formApellido.trim(),
-        email: this.formEmail.trim(),
         telefono: this.formTelefono.trim() || undefined,
-        ...(changingPassword ? {
-          password: this.formPassword,
-          passwordConfirmation: this.formPasswordConfirmation,
-        } : {}),
         activo: this.formActivo,
-        rolIds: this.formRolIds,
+        rolIds: this.formRolIds, // arreglo numérico [1, 2]
       };
+      delete rawUpdate.email;
+      delete rawUpdate.password;
+      delete rawUpdate.passwordConfirmation;
+
+      const payload = rawUpdate as UpdateUsuarioRequest;
 
       this.usuariosService.updateUsuario(this.editingId()!, payload).subscribe({
         next: (updated) => {
           this.saving.set(false);
           this.cerrarModal();
-          if (String(updated.id) === this.auth.currentUser()?.id) {
-            alert('Tus datos fueron actualizados. Inicia sesión nuevamente con tus credenciales nuevas.');
-            this.auth.logout();
-            void this.router.navigateByUrl('/login');
-            return;
+          if (this.isCurrentUser(updated)) {
+            this.messageService.add({
+              severity: 'info',
+              summary: 'Sesión actualizada',
+              detail: 'Tus datos de cuenta fueron actualizados con éxito.',
+            });
+          } else {
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Usuario actualizado',
+              detail: `${updated.nombre} ${updated.apellido} (${updated.email})`,
+            });
           }
           this.selected.set(updated);
-          this.flashSuccess('Usuario actualizado.');
           this.cargar();
         },
         error: (err) => {
-          alert(err.error?.message || 'No se pudo actualizar el usuario.');
+          this.toastError('No se pudo actualizar el usuario', err);
           this.saving.set(false);
         },
       });
@@ -214,44 +311,181 @@ export class Users implements OnInit {
         this.saving.set(false);
         this.cerrarModal();
         this.selected.set(created);
-        this.flashSuccess('Usuario creado.');
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Usuario creado',
+          detail: `${created.nombre} ${created.apellido} (${created.email})`,
+        });
         this.cargar();
       },
       error: (err) => {
-        alert(err.error?.message || 'No se pudo crear el usuario.');
+        this.toastError('No se pudo crear el usuario', err);
         this.saving.set(false);
       },
     });
   }
 
+  // Desactivación lógica (DELETE /api/users/{id})
   desactivar(user: UsuarioResponse): void {
-    if (!confirm(`¿Desactivar al usuario ${user.email}?`)) return;
+    if (this.isCurrentUser(user)) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Acción no permitida',
+        detail: 'No puedes desactivar tu propia cuenta.',
+      });
+      return;
+    }
 
-    this.usuariosService.disableUsuario(user.id).subscribe({
-      next: () => {
-        this.flashSuccess(`Usuario ${user.email} desactivado.`);
-        this.cargar();
-      },
-      error: (err) => {
-        alert(err.error?.message || 'No se pudo desactivar el usuario.');
+    this.confirmationService.confirm({
+      header: 'Desactivar usuario',
+      message: `¿Estás seguro de desactivar a "${user.nombre} ${user.apellido}" (${user.email})? El usuario no podrá acceder al sistema.`,
+      icon: 'pi pi-exclamation-triangle',
+      acceptButtonProps: { label: 'Desactivar', severity: 'danger' },
+      rejectButtonProps: { label: 'Cancelar', severity: 'secondary', outlined: true },
+      accept: () => {
+        this.usuariosService.disableUsuario(user.id).subscribe({
+          next: () => {
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Usuario desactivado',
+              detail: user.email,
+            });
+            this.cargar();
+            if (this.selected()?.id === user.id) {
+              this.selected.update((curr) => (curr ? { ...curr, activo: false } : null));
+            }
+          },
+          error: (err) => this.toastError('No se pudo desactivar el usuario', err),
+        });
       },
     });
   }
 
-  formatRoles(roles: string[] | undefined): string {
-    if (!roles?.length) return '—';
-    return roles
-      .map((r) => this.rolesCatalogo.find((c) => c.nombre === r)?.label ?? r)
-      .join(', ');
+  // Reactivación (PUT /api/users/{id} con activo: true)
+  activar(user: UsuarioResponse): void {
+    this.confirmationService.confirm({
+      header: 'Activar usuario',
+      message: `¿Deseas activar nuevamente al usuario "${user.nombre} ${user.apellido}" (${user.email})? Recuperará el acceso al sistema.`,
+      icon: 'pi pi-check-circle',
+      acceptButtonProps: { label: 'Activar', severity: 'primary' },
+      rejectButtonProps: { label: 'Cancelar', severity: 'secondary', outlined: true },
+      accept: () => {
+        const rolIds = this.getRolIdsFromNames(user.roles || []);
+        const payload: UpdateUsuarioRequest = {
+          nombre: user.nombre,
+          apellido: user.apellido,
+          email: user.email,
+          telefono: user.telefono ?? undefined,
+          activo: true,
+          rolIds: rolIds.length ? rolIds : [this.roles().find((r) => r.nombre === 'PLANIFICADOR')?.id ?? 1],
+        };
+        this.usuariosService.updateUsuario(user.id, payload).subscribe({
+          next: (updated) => {
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Usuario activado',
+              detail: `Se reactivó la cuenta de ${updated.email}.`,
+            });
+            this.cargar();
+            if (this.selected()?.id === user.id) {
+              this.selected.set(updated);
+            }
+          },
+          error: (err) => this.toastError('No se pudo activar el usuario', err),
+        });
+      },
+    });
   }
 
-  isFormRoleSelected(roleId: number): boolean {
-    return this.formRolIds.includes(roleId);
+  // Utilidades de presentación
+  isCurrentUser(user: UsuarioResponse): boolean {
+    const current = this.auth.currentUser();
+    if (!current) return false;
+    return String(user.id) === current.id || user.email.toLowerCase() === current.email.toLowerCase();
   }
 
-  toggleFormRole(roleId: number, checked: boolean): void {
-    const roles = new Set(this.formRolIds);
-    checked ? roles.add(roleId) : roles.delete(roleId);
-    this.formRolIds = [...roles];
+  getAvatarInitials(nombre: string, apellido: string): string {
+    const n = (nombre || '').trim().charAt(0);
+    const a = (apellido || '').trim().charAt(0);
+    return (n + a).toUpperCase() || 'U';
+  }
+
+  getAvatarBg(nombre: string, apellido: string): string {
+    const full = `${nombre} ${apellido}`;
+    const colors = [
+      'bg-blue-100 text-blue-700 border-blue-200',
+      'bg-indigo-100 text-indigo-700 border-indigo-200',
+      'bg-purple-100 text-purple-700 border-purple-200',
+      'bg-pink-100 text-pink-700 border-pink-200',
+      'bg-emerald-100 text-emerald-700 border-emerald-200',
+      'bg-amber-100 text-amber-700 border-amber-200',
+      'bg-cyan-100 text-cyan-700 border-cyan-200',
+      'bg-teal-100 text-teal-700 border-teal-200',
+    ];
+    let hash = 0;
+    for (let i = 0; i < full.length; i++) {
+      hash = (hash << 5) - hash + full.charCodeAt(i);
+      hash |= 0;
+    }
+    const idx = Math.abs(hash) % colors.length;
+    return colors[idx];
+  }
+
+  getRoleClass(roleName: string): string {
+    return getRoleBadgeClass(roleName);
+  }
+
+  getRoleLabel(roleName: string): string {
+    return rolLabel(roleName);
+  }
+
+  private getRolIdsFromNames(roleNames: string[]): number[] {
+    return this.roles()
+      .filter((r) => roleNames.includes(r.nombre))
+      .map((r) => r.id);
+  }
+
+  private validarFormulario(): string | null {
+    if (!this.formNombre.trim() || !this.formApellido.trim()) {
+      return 'Nombre y apellido son obligatorios.';
+    }
+
+    if (!this.isEditing()) {
+      if (!this.formEmail.trim()) return 'El email es obligatorio.';
+      if (!EMAIL_REGEX.test(this.formEmail.trim())) return 'El email no tiene un formato válido.';
+      if (!this.formPassword || this.formPassword.length < 8) {
+        return 'La contraseña debe tener al menos 8 caracteres.';
+      }
+      if (this.formPassword !== this.formPasswordConfirmation) {
+        return 'La contraseña y su confirmación no coinciden.';
+      }
+    }
+
+    if (!this.formRolIds.length) {
+      return 'Debes seleccionar al menos un rol.';
+    }
+    return null;
+  }
+
+  private backendMessage(err: unknown, fallback: string): string {
+    const http = err as HttpErrorResponse;
+    if (http?.status === 0) return 'No se pudo conectar con el servidor.';
+    const body = http?.error as { message?: string; details?: string[] } | null;
+    const message = body?.message;
+    if (message) {
+      const details = body?.details?.length ? ` (${body.details.join('; ')})` : '';
+      return message + details;
+    }
+    if (http?.status === 403) return 'No tienes permisos para realizar esta acción.';
+    return fallback;
+  }
+
+  private toastError(summary: string, err: unknown): void {
+    this.messageService.add({
+      severity: 'error',
+      summary,
+      detail: this.backendMessage(err, 'Ocurrió un error inesperado.'),
+      life: 6000,
+    });
   }
 }

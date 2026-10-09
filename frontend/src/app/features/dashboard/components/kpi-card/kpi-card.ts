@@ -1,38 +1,39 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { SkeletonModule } from 'primeng/skeleton';
+import { BlockError } from '../block-error/block-error';
 
 export type KpiVariant = 'blue' | 'emerald' | 'amber' | 'purple';
 
 @Component({
   selector: 'app-kpi-card',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, SkeletonModule, BlockError],
   template: `
     <div
-      class="bg-white border border-slate-200/90 rounded-xl p-5 flex flex-col justify-between h-full shadow-xs hover:border-slate-300 transition-all duration-200"
+      class="bg-white p-5 flex flex-col justify-between h-full"
     >
       @if (loading()) {
-        <div class="animate-pulse space-y-4">
+        <div class="space-y-4">
           <div class="flex items-center justify-between">
-            <div class="w-10 h-10 bg-slate-100 rounded-lg"></div>
-            <div class="h-3 w-24 bg-slate-100 rounded"></div>
+            <p-skeleton width="2.5rem" height="2.5rem" borderRadius="0.5rem" />
+            <p-skeleton width="6rem" height="0.75rem" />
           </div>
-          <div class="h-8 w-20 bg-slate-100 rounded mt-2"></div>
-          <div class="h-3 w-32 bg-slate-100 rounded"></div>
+          <p-skeleton width="5rem" height="2rem" styleClass="mt-2" />
+          <p-skeleton width="8rem" height="0.75rem" />
         </div>
       } @else if (error()) {
         <div class="flex flex-col justify-between h-full text-slate-400">
           <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400">
             {{ label() }}
           </div>
-          <div class="text-xs text-red-500 py-3">Error al cargar datos</div>
-          <div class="text-[11px] text-slate-400">—</div>
+          <app-block-error [message]="error()!" (retry)="retry.emit()" />
         </div>
       } @else {
         <div>
           <!-- Header de la tarjeta con Icono y Etiqueta -->
           <div class="flex items-center justify-between gap-3">
-            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider truncate">
+            <span class="text-[13px] font-semibold text-muted truncate">
               {{ label() }}
             </span>
             <div
@@ -90,7 +91,7 @@ export type KpiVariant = 'blue' | 'emerald' | 'amber' | 'purple';
           </div>
 
           <!-- Valor principal -->
-          <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-2 mb-1">
+          <div class="text-2xl sm:text-3xl font-bold text-ink tracking-tight mt-2 mb-1">
             {{ value() }}
           </div>
         </div>
@@ -112,5 +113,6 @@ export class KpiCard {
   readonly icon = input<string>('box');
   readonly variant = input<KpiVariant>('blue');
   readonly loading = input<boolean>(false);
-  readonly error = input<boolean>(false);
+  readonly error = input<string | null>(null);
+  readonly retry = output<void>();
 }

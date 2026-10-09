@@ -6,7 +6,7 @@ import { Almacen } from '../../../shared/models/almacen.model';
 import {
   UbicacionResponse,
 } from '../models/ubicacion.model';
-import { AlmacenesService } from '../../../core/services/almacenes.service';
+import { AlmacenesService } from '../../almacenes/services/almacenes.service';
 import { UbicacionesService } from '../services/ubicaciones.service';
 
 @Component({

@@ -1,14 +1,16 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { SkeletonModule } from 'primeng/skeleton';
+import { BlockError } from '../block-error/block-error';
 import { RouterLink } from '@angular/router';
-import { Movimiento } from '../../../movimientos/models/movimiento.model';
+import { Movimiento } from '../../../../shared/models/movimiento.model';
 
 @Component({
   selector: 'app-recent-activity',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, SkeletonModule, BlockError],
   template: `
-    <div class="bg-white border border-slate-200/90 rounded-xl p-5 shadow-xs flex flex-col justify-between h-full">
+    <div class="bg-white border border-line rounded-lg p-5 shadow-card flex flex-col justify-between h-full">
       <!-- Header -->
       <div class="flex items-center justify-between gap-4 mb-4">
         <div>
@@ -28,21 +30,19 @@ import { Movimiento } from '../../../movimientos/models/movimiento.model';
 
       <!-- Lista de Actividades -->
       @if (loading()) {
-        <div class="space-y-3.5 animate-pulse py-2">
+        <div class="space-y-3.5 py-2">
           @for (i of [1, 2, 3, 4]; track i) {
             <div class="flex items-start gap-3">
-              <div class="w-8 h-8 rounded-lg bg-slate-100 shrink-0"></div>
+              <p-skeleton width="2rem" height="2rem" borderRadius="0.5rem" />
               <div class="flex-1 space-y-1.5">
-                <div class="h-3 w-48 bg-slate-100 rounded"></div>
-                <div class="h-2.5 w-32 bg-slate-100 rounded"></div>
+                <p-skeleton width="12rem" height="0.75rem" />
+                <p-skeleton width="8rem" height="0.625rem" />
               </div>
             </div>
           }
         </div>
       } @else if (error()) {
-        <div class="h-44 flex items-center justify-center text-xs text-red-500">
-          No se pudo cargar la actividad reciente.
-        </div>
+        <app-block-error [message]="error()!" (retry)="retry.emit()" />
       } @else if (recentMovimientos().length === 0) {
         <div class="h-44 flex items-center justify-center text-xs text-slate-400">
           No hay actividad registrada recientemente.
@@ -102,7 +102,8 @@ import { Movimiento } from '../../../movimientos/models/movimiento.model';
 export class RecentActivity {
   readonly movimientos = input<Movimiento[]>([]);
   readonly loading = input<boolean>(false);
-  readonly error = input<boolean>(false);
+  readonly error = input<string | null>(null);
+  readonly retry = output<void>();
 
   readonly recentMovimientos = computed(() => {
     const list = [...this.movimientos()];

@@ -6,16 +6,20 @@ import {
   inject,
   OnInit,
   signal,
+  WritableSignal,
 } from '@angular/core';
+import { MessageService } from 'primeng/api';
 import { AuthService } from '../../../core/auth/auth.service';
 import { UsuariosService } from '../../usuarios/services/usuarios.service';
-import { ArticulosService } from '../../../core/services/articulos.service';
+import { ArticulosService } from '../../articulos/services/articulos.service';
 import { MovimientosService } from '../../movimientos/services/movimientos.service';
 import { SaldosService } from '../../inventario/services/saldos.service';
-import { UsuarioResponse } from '../../usuarios/models/usuario.model';
+import { UsuarioResponse } from '../../../shared/models/usuario.model';
 import { ArticuloResponse } from '../../../shared/models/articulo.models';
-import { Movimiento } from '../../movimientos/models/movimiento.model';
-import { StockResponse } from '../../inventario/models/stock.model';
+import { Movimiento } from '../../../shared/models/movimiento.model';
+import { StockResponse } from '../../../shared/models/stock.model';
+import { of, switchMap } from 'rxjs';
+import { AlmacenesService } from '../../almacenes/services/almacenes.service';
 import { KpiCard } from '../components/kpi-card/kpi-card';
 import { MovimientosChart } from '../components/movimientos-chart/movimientos-chart';
 import { RolesChart } from '../components/roles-chart/roles-chart';
@@ -34,15 +38,16 @@ import { RecentActivity } from '../components/recent-activity/recent-activity';
     RecentActivity,
   ],
   templateUrl: './dashboard.html',
-  styleUrl: './dashboard.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Dashboard implements OnInit {
   protected readonly auth = inject(AuthService);
   private readonly usuariosService = inject(UsuariosService);
   private readonly articulosService = inject(ArticulosService);
+  private readonly almacenesService = inject(AlmacenesService);
   private readonly movimientosService = inject(MovimientosService);
   private readonly saldosService = inject(SaldosService);
+  private readonly messageService = inject(MessageService);
 
   // --- ESTADO DE DATOS ---
   readonly usuarios = signal<UsuarioResponse[]>([]);
@@ -53,16 +58,16 @@ export class Dashboard implements OnInit {
   // --- ESTADOS DE CARGA Y ERROR ---
   readonly isRefreshing = signal<boolean>(false);
   readonly loadingUsuarios = signal<boolean>(false);
-  readonly errorUsuarios = signal<boolean>(false);
+  readonly errorUsuarios = signal<string | null>(null);
 
   readonly loadingArticulos = signal<boolean>(false);
-  readonly errorArticulos = signal<boolean>(false);
+  readonly errorArticulos = signal<string | null>(null);
 
   readonly loadingMovimientos = signal<boolean>(false);
-  readonly errorMovimientos = signal<boolean>(false);
+  readonly errorMovimientos = signal<string | null>(null);
 
   readonly loadingSaldos = signal<boolean>(false);
-  readonly errorSaldos = signal<boolean>(false);
+  readonly errorSaldos = signal<string | null>(null);
 
   // --- ROLES Y PERMISOS ---
   readonly isAdmin = computed(() => this.auth.hasAnyRole(['ADMINISTRADOR']));
@@ -176,71 +181,102 @@ export class Dashboard implements OnInit {
 
   refreshData(): void {
     this.isRefreshing.set(true);
+    this.loadUsuarios();
+    this.loadArticulos();
+    this.loadMovimientos();
+    this.loadSaldos();
+    setTimeout(() => this.isRefreshing.set(false), 600);
+  }
 
-    // 1. Usuarios (solo para ADMINISTRADOR)
-    if (this.isAdmin()) {
-      this.loadingUsuarios.set(true);
-      this.errorUsuarios.set(false);
-      this.usuariosService.getUsuarios().subscribe({
-        next: (data) => {
-          this.usuarios.set(data);
-          this.loadingUsuarios.set(false);
-        },
-        error: () => {
-          this.errorUsuarios.set(true);
-          this.loadingUsuarios.set(false);
-        },
-      });
-    }
+  loadUsuarios(): void {
+    if (!this.isAdmin()) return;
+    this.loadingUsuarios.set(true);
+    this.errorUsuarios.set(null);
+    this.usuariosService.getUsuarios().subscribe({
+      next: (data) => {
+        this.usuarios.set(data);
+        this.loadingUsuarios.set(false);
+      },
+      error: (err) => this.fail(err, this.loadingUsuarios, this.errorUsuarios, 'usuarios'),
+    });
+  }
 
-    // 2. Artículos
-    if (this.canViewArticulos()) {
-      this.loadingArticulos.set(true);
-      this.errorArticulos.set(false);
-      this.articulosService.getArticulos().subscribe({
-        next: (data) => {
-          this.articulos.set(data);
-          this.loadingArticulos.set(false);
-        },
-        error: () => {
-          this.errorArticulos.set(true);
-          this.loadingArticulos.set(false);
-        },
-      });
-    }
+  loadArticulos(): void {
+    if (!this.canViewArticulos()) return;
+    this.loadingArticulos.set(true);
+    this.errorArticulos.set(null);
+    this.articulosService.getArticulos().subscribe({
+      next: (data) => {
+        this.articulos.set(data);
+        this.loadingArticulos.set(false);
+      },
+      error: (err) => this.fail(err, this.loadingArticulos, this.errorArticulos, 'artículos'),
+    });
+  }
 
-    // 3. Movimientos
-    if (this.canViewInventario()) {
-      this.loadingMovimientos.set(true);
-      this.errorMovimientos.set(false);
-      this.movimientosService.getMovimientos().subscribe({
+  loadMovimientos(): void {
+    if (!this.canViewInventario()) return;
+    this.loadingMovimientos.set(true);
+    this.errorMovimientos.set(null);
+
+    // Encadenamiento reactivo con switchMap para consultar movimientos del primer almacén
+    this.almacenesService
+      .getAlmacenes()
+      .pipe(
+        switchMap((almacenes) => {
+          if (!almacenes || almacenes.length === 0) {
+            return of([]);
+          }
+          const primerAlmacen = almacenes.find((a) => a.activo) ?? almacenes[0];
+          return this.movimientosService.getMovimientos({ almacenId: primerAlmacen.id });
+        })
+      )
+      .subscribe({
         next: (data) => {
           this.movimientos.set(data);
           this.loadingMovimientos.set(false);
         },
-        error: () => {
-          this.errorMovimientos.set(true);
-          this.loadingMovimientos.set(false);
-        },
+        error: (err) => this.fail(err, this.loadingMovimientos, this.errorMovimientos, 'movimientos'),
       });
+  }
 
-      // 4. Saldos de inventario
-      this.loadingSaldos.set(true);
-      this.errorSaldos.set(false);
-      this.saldosService.getSaldos().subscribe({
-        next: (data) => {
-          this.saldos.set(data);
-          this.loadingSaldos.set(false);
-        },
-        error: () => {
-          this.errorSaldos.set(true);
-          this.loadingSaldos.set(false);
-        },
-      });
+  loadSaldos(): void {
+    if (!this.canViewInventario()) return;
+    this.loadingSaldos.set(true);
+    this.errorSaldos.set(null);
+    this.saldosService.getSaldos().subscribe({
+      next: (data) => {
+        this.saldos.set(data);
+        this.loadingSaldos.set(false);
+      },
+      error: (err) => this.fail(err, this.loadingSaldos, this.errorSaldos, 'saldos'),
+    });
+  }
+
+  retryBajoReorden(): void {
+    if (this.errorArticulos()) this.loadArticulos();
+    if (this.errorSaldos()) this.loadSaldos();
+  }
+
+  private fail(
+    err: unknown,
+    loading: WritableSignal<boolean>,
+    error: WritableSignal<string | null>,
+    recurso: string,
+  ): void {
+    const e = err as { status?: number; error?: { message?: string } };
+    const sinConexion = e?.status === 0;
+    const message =
+      e?.error?.message ||
+      (sinConexion
+        ? 'No se pudo conectar con el servidor.'
+        : e?.status === 403
+          ? 'No tienes permiso para consultar este recurso.'
+          : `No se pudieron cargar los ${recurso}.`);
+    error.set(message);
+    loading.set(false);
+    if (sinConexion) {
+      this.messageService.add({ severity: 'error', summary: 'Error de red', detail: message });
     }
-
-    setTimeout(() => {
-      this.isRefreshing.set(false);
-    }, 600);
   }
 }

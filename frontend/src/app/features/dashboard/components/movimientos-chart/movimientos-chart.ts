@@ -4,9 +4,12 @@ import {
   Component,
   computed,
   input,
+  output,
   signal,
 } from '@angular/core';
-import { Movimiento } from '../../../movimientos/models/movimiento.model';
+import { SkeletonModule } from 'primeng/skeleton';
+import { BlockError } from '../block-error/block-error';
+import { Movimiento } from '../../../../shared/models/movimiento.model';
 
 interface DayPoint {
   date: Date;
@@ -23,9 +26,9 @@ interface DayPoint {
 @Component({
   selector: 'app-movimientos-chart',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, SkeletonModule, BlockError],
   template: `
-    <div class="bg-white border border-slate-200/90 rounded-xl p-5 shadow-xs flex flex-col justify-between h-full">
+    <div class="bg-white border border-line rounded-lg p-5 shadow-card flex flex-col justify-between h-full">
       <!-- Header de la tarjeta -->
       <div class="flex items-start justify-between gap-4 mb-4">
         <div>
@@ -40,16 +43,16 @@ interface DayPoint {
 
       <!-- Contenido del Gráfico -->
       @if (loading()) {
-        <div class="h-56 w-full animate-pulse flex items-end gap-2 px-4 pb-4">
-          <div class="h-24 flex-1 bg-slate-100 rounded-t"></div>
-          <div class="h-36 flex-1 bg-slate-100 rounded-t"></div>
-          <div class="h-20 flex-1 bg-slate-100 rounded-t"></div>
-          <div class="h-44 flex-1 bg-slate-100 rounded-t"></div>
-          <div class="h-32 flex-1 bg-slate-100 rounded-t"></div>
+        <div class="h-56 w-full flex items-end gap-2 px-4 pb-4">
+          <p-skeleton height="6rem" styleClass="flex-1" />
+          <p-skeleton height="9rem" styleClass="flex-1" />
+          <p-skeleton height="5rem" styleClass="flex-1" />
+          <p-skeleton height="11rem" styleClass="flex-1" />
+          <p-skeleton height="8rem" styleClass="flex-1" />
         </div>
       } @else if (error()) {
-        <div class="h-56 flex items-center justify-center text-xs text-red-500">
-          No se pudieron cargar los movimientos de inventario.
+        <div class="h-56 flex items-center">
+          <app-block-error [message]="error()!" (retry)="retry.emit()" />
         </div>
       } @else {
         <div class="relative w-full overflow-hidden">
@@ -62,14 +65,14 @@ interface DayPoint {
             <defs>
               <!-- Gradiente Entradas (Índigo) -->
               <linearGradient id="gradEntradas" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#4f46e5" stop-opacity="0.25" />
-                <stop offset="100%" stop-color="#4f46e5" stop-opacity="0.0" />
+                <stop offset="0%" stop-color="#2563EB" stop-opacity="0.25" />
+                <stop offset="100%" stop-color="#2563EB" stop-opacity="0.0" />
               </linearGradient>
 
               <!-- Gradiente Salidas (Rojo) -->
               <linearGradient id="gradSalidas" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#ef4444" stop-opacity="0.2" />
-                <stop offset="100%" stop-color="#ef4444" stop-opacity="0.0" />
+                <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.2" />
+                <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.0" />
               </linearGradient>
             </defs>
 
@@ -85,7 +88,7 @@ interface DayPoint {
               <path
                 [attr.d]="entradasLinePath()"
                 fill="none"
-                stroke="#4f46e5"
+                stroke="#2563EB"
                 stroke-width="2.5"
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -98,7 +101,7 @@ interface DayPoint {
               <path
                 [attr.d]="salidasLinePath()"
                 fill="none"
-                stroke="#ef4444"
+                stroke="#F59E0B"
                 stroke-width="2.5"
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -113,7 +116,7 @@ interface DayPoint {
                 [attr.cy]="pt.yEntradas"
                 r="3.5"
                 fill="#ffffff"
-                stroke="#4f46e5"
+                stroke="#2563EB"
                 stroke-width="2"
                 class="hover:r-5 transition-all cursor-pointer"
                 (mouseenter)="activePoint.set({ point: pt, type: 'entradas' })"
@@ -126,7 +129,7 @@ interface DayPoint {
                 [attr.cy]="pt.ySalidas"
                 r="3.5"
                 fill="#ffffff"
-                stroke="#ef4444"
+                stroke="#F59E0B"
                 stroke-width="2"
                 class="hover:r-5 transition-all cursor-pointer"
                 (mouseenter)="activePoint.set({ point: pt, type: 'salidas' })"
@@ -148,8 +151,8 @@ interface DayPoint {
               class="absolute top-2 right-4 bg-slate-900 text-white px-2.5 py-1.5 rounded-lg shadow-lg text-[11px] pointer-events-none z-10"
             >
               <span class="font-bold">{{ active.point.label }}:</span>
-              <span class="ml-1 text-indigo-300">Entradas: {{ active.point.entradas }}</span>
-              <span class="ml-2 text-rose-300">Salidas: {{ active.point.salidas }}</span>
+              <span class="ml-1 text-blue-300">Entradas: {{ active.point.entradas }}</span>
+              <span class="ml-2 text-amber-300">Salidas: {{ active.point.salidas }}</span>
             </div>
           }
         </div>
@@ -158,11 +161,11 @@ interface DayPoint {
       <!-- Leyenda inferior -->
       <div class="flex items-center justify-center gap-6 pt-3 mt-2 border-t border-slate-100 text-xs text-slate-600 font-medium select-none">
         <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-[#4f46e5]"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-[#2563EB]"></span>
           <span>Entradas de almacén</span>
         </div>
         <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-[#ef4444]"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-[#F59E0B]"></span>
           <span>Salidas de almacén</span>
         </div>
       </div>
@@ -173,7 +176,8 @@ interface DayPoint {
 export class MovimientosChart {
   readonly movimientos = input<Movimiento[]>([]);
   readonly loading = input<boolean>(false);
-  readonly error = input<boolean>(false);
+  readonly error = input<string | null>(null);
+  readonly retry = output<void>();
 
   readonly activePoint = signal<{ point: DayPoint; type: string } | null>(null);
 

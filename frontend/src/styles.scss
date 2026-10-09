@@ -1,14 +1,37 @@
 @use "tailwindcss";
+@use "primeicons/primeicons.css";
+@use "@fontsource/open-sans/400.css" as os400;
+@use "@fontsource/open-sans/500.css" as os500;
+@use "@fontsource/open-sans/600.css" as os600;
+@use "@fontsource/open-sans/700.css" as os700;
+
+@theme {
+  --font-sans: 'Open Sans', system-ui, sans-serif;
+  --color-brand: #2563eb;
+  --color-brand-hover: #1d4ed8;
+  --color-app-bg: #eef2f7;
+  --color-card: #ffffff;
+  --color-sidebar: #0f172a;
+  --color-ink: #0f172a;
+  --color-muted: #64748b;
+  --color-line: #e2e8f0;
+  --color-success: #16a34a;
+  --color-warning: #f59e0b;
+  --color-danger: #dc2626;
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
 
 html,
 body {
+  font-family: 'Open Sans', system-ui, sans-serif;
+  font-size: 14px;
   height: 100%;
   margin: 0;
   padding: 0;
   overflow: hidden;
 }
 
-/* Modal Detalle de Artículo - Top Layer Dialog */
+/* Modal de detalle de articulo - Top Layer Dialog */
 dialog#modal-detalle-articulo {
   border: 1px solid rgba(226, 232, 240, 0.9);
   padding: 0;
@@ -34,3 +57,53 @@ dialog#modal-detalle-articulo::backdrop {
   -webkit-backdrop-filter: blur(2px);
 }
 
+
+/* PrimeNG hereda la tipografía global (Open Sans), excluyendo iconos de PrimeIcons */
+.p-component,
+.p-component *:not(.pi):not([class*="pi-"]) {
+  font-family: inherit;
+}
+
+.pi {
+  font-family: "primeicons" !important;
+}
+
+/* Paginador compacto alineado a la derecha estilo referencia */
+.compact-paginator.p-paginator {
+  display: flex !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  gap: 0.25rem !important;
+  padding: 0.375rem 0.75rem !important;
+  font-size: 0.75rem !important;
+  background: transparent !important;
+  border: none !important;
+
+  .p-paginator-current {
+    font-size: 0.75rem !important;
+    color: #64748B !important;
+    margin-right: 0.5rem !important;
+  }
+
+  .p-paginator-page,
+  .p-paginator-first,
+  .p-paginator-prev,
+  .p-paginator-next,
+  .p-paginator-last {
+    min-width: 1.75rem !important;
+    height: 1.75rem !important;
+    font-size: 0.75rem !important;
+    border-radius: 9999px !important;
+  }
+
+  .p-paginator-page.p-paginator-page-selected {
+    background-color: #DBEAFE !important;
+    color: #2563EB !important;
+    font-weight: 700 !important;
+  }
+
+  .p-select {
+    height: 1.75rem !important;
+    font-size: 0.75rem !important;
+  }
+}

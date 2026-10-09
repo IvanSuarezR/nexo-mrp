@@ -1,16 +1,23 @@
 import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { AuthService } from '../../../core/auth/auth.service';
 import { CalendarioResponse } from '../models/calendario-fabrica.model';
 import { CalendarioFabricaService } from '../services/calendario-fabrica.service';
+import { CalendarioStore } from '../services/calendario.store';
 import { CalendarioFabrica } from './calendario-fabrica';
 
 describe('CalendarioFabrica Component', () => {
   let component: CalendarioFabrica;
+  let store: CalendarioStore;
   let mockCalService: any;
   let mockAuthService: any;
+  let confirmationService: ConfirmationService;
+  let messageService: MessageService;
 
   const mockDias: CalendarioResponse[] = [
     {
@@ -21,7 +28,7 @@ describe('CalendarioFabrica Component', () => {
     },
     {
       id: 11,
-      fecha: '2026-11-15',
+      fecha: '2026-11-14', // Sábado laborable especial
       esLaborable: true,
       motivoNoLaborable: null,
     },
@@ -31,18 +38,25 @@ describe('CalendarioFabrica Component', () => {
     mockCalService = {
       getCalendario: vi.fn().mockReturnValue(of(mockDias)),
       createDia: vi.fn().mockImplementation((req) => of({ id: 99, ...req })),
-      updateDia: vi.fn().mockImplementation((id, req) => of({ id, fecha: '2026-11-02', ...req })),
+      updateDia: vi.fn().mockImplementation((id, req) =>
+        of({ id, fecha: '2026-11-02', ...req })
+      ),
       deleteDia: vi.fn().mockReturnValue(of(undefined)),
     };
 
     mockAuthService = {
+      hasPermission: vi.fn().mockReturnValue(true),
       hasAnyRole: vi.fn().mockReturnValue(true),
     };
 
     await TestBed.configureTestingModule({
       imports: [CalendarioFabrica],
       providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
         provideRouter([]),
+        ConfirmationService,
+        MessageService,
         { provide: CalendarioFabricaService, useValue: mockCalService },
         { provide: AuthService, useValue: mockAuthService },
       ],
@@ -50,104 +64,126 @@ describe('CalendarioFabrica Component', () => {
 
     const fixture = TestBed.createComponent(CalendarioFabrica);
     component = fixture.componentInstance;
+    store = TestBed.inject(CalendarioStore);
+    confirmationService = TestBed.inject(ConfirmationService);
+    messageService = TestBed.inject(MessageService);
 
-    component.anioActual.set(2026);
-    component.mesActual.set(11);
+    // Fijar mes en noviembre 2026 para consistencia en las pruebas
+    store.fechaVisible.set(new Date(2026, 10, 1, 12, 0, 0));
   });
 
-  it('debe cargar los días del rango y computar la cuadrícula mensual', () => {
+  it('debe inicializarse y cargar excepciones del mes visible', () => {
     component.ngOnInit();
 
     expect(mockCalService.getCalendario).toHaveBeenCalled();
-    expect(component.registros()).toEqual(mockDias);
-    expect(component.isLoading()).toBe(false);
+    expect(store.excepciones().length).toBe(2);
+    expect(store.loading()).toBe(false);
+  });
 
-    const grid = component.diasGrid();
+  it('debe computar la cuadrícula mensual y el resumen del mes', () => {
+    component.ngOnInit();
+
+    const grid = store.diasMesGrid();
     expect(grid.length).toBeGreaterThanOrEqual(28);
 
     const diaFeriado = grid.find((d) => d.fechaIso === '2026-11-02');
     expect(diaFeriado).toBeDefined();
     expect(diaFeriado?.esLaborable).toBe(false);
     expect(diaFeriado?.motivo).toBe('Todos los Santos');
-    expect(diaFeriado?.tieneRegistro).toBe(true);
+    expect(diaFeriado?.tieneExcepcion).toBe(true);
 
-    const diaSinRegistro = grid.find((d) => d.fechaIso === '2026-11-03');
-    expect(diaSinRegistro).toBeDefined();
-    expect(diaSinRegistro?.esLaborable).toBe(true);
-    expect(diaSinRegistro?.tieneRegistro).toBe(false);
+    const resumen = store.resumenMes();
+    expect(resumen.diasNoLaborables).toBeGreaterThanOrEqual(1);
+    expect(resumen.diasLaborales).toBeGreaterThan(0);
   });
 
-  it('debe cambiar de mes y recargar datos', () => {
+  it('debe cambiar de vista (mes, semana, lista)', () => {
     component.ngOnInit();
-    component.cambiarMes(1);
 
-    expect(component.mesActual()).toBe(12);
-    expect(component.anioActual()).toBe(2026);
-    expect(mockCalService.getCalendario).toHaveBeenCalledTimes(2);
+    component.onVistaChange('semana');
+    expect(store.vistaActiva()).toBe('semana');
+    expect(store.diasSemanaGrid().length).toBe(7);
+
+    component.onVistaChange('lista');
+    expect(store.vistaActiva()).toBe('lista');
+    expect(store.excepcionesMesLista().length).toBe(2);
   });
 
-  it('debe seleccionar un día existente y habilitar modo edición', () => {
+  it('debe abrir modal de registro y guardar día especial', () => {
+    const toastSpy = vi.spyOn(messageService, 'add');
     component.ngOnInit();
-    const diaGrid = component.diasGrid().find((d) => d.fechaIso === '2026-11-02')!;
 
-    component.seleccionarDiaDesdeGrid(diaGrid);
+    component.abrirCrear('2026-11-20');
+    expect(component.showDialog()).toBe(true);
+    expect(component.fechaInicialModal()).toBe('2026-11-20');
 
-    expect(component.isEditing()).toBe(true);
-    expect(component.editingId()).toBe(10);
-    expect(component.formFecha()).toBe('2026-11-02');
-    expect(component.formEsLaborable()).toBe(false);
-    expect(component.formMotivo()).toBe('Todos los Santos');
-  });
-
-  it('debe registrar un nuevo día exitosamente', () => {
-    component.ngOnInit();
-    component.abrirCrearNuevo();
-    component.onFechaFormChange('2026-11-20');
-    component.onEsLaborableFormChange(false);
-    component.onMotivoFormChange('Día no laborable especial');
-
-    component.guardarDia();
-
-    expect(mockCalService.createDia).toHaveBeenCalledWith({
-      fecha: '2026-11-20',
-      esLaborable: false,
-      motivoNoLaborable: 'Día no laborable especial',
+    component.guardarDiaEspecial({
+      payload: {
+        fecha: '2026-11-20',
+        esLaborable: false,
+        motivoNoLaborable: 'Feriado adicional',
+      },
     });
-    expect(component.toastMessage()?.type).toBe('success');
+
+    expect(mockCalService.createDia).toHaveBeenCalled();
+    expect(toastSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        severity: 'success',
+        summary: 'Día especial registrado',
+      })
+    );
+    expect(component.showDialog()).toBe(false);
   });
 
-  it('debe manejar error 409 de fecha duplicada mostrando mensaje claro', () => {
+  it('debe abrir modal de edición y actualizar día especial', () => {
+    const toastSpy = vi.spyOn(messageService, 'add');
     component.ngOnInit();
-    component.abrirCrearNuevo();
-    component.onFechaFormChange('2026-11-02');
-    component.onEsLaborableFormChange(false);
-    component.onMotivoFormChange('Duplicado');
 
-    mockCalService.createDia.mockReturnValue(
-      throwError(() => ({
-        status: 409,
-        error: { message: 'Ya existe una entrada en el calendario para la fecha: 2026-11-02' },
-      }))
+    const item = mockDias[0];
+    component.abrirEditar(item);
+    expect(component.showDialog()).toBe(true);
+    expect(component.itemSeleccionado()).toEqual(item);
+
+    component.guardarDiaEspecial({
+      id: item.id,
+      payload: {
+        esLaborable: true,
+        motivoNoLaborable: null,
+      },
+    });
+
+    expect(mockCalService.updateDia).toHaveBeenCalledWith(10, {
+      esLaborable: true,
+      motivoNoLaborable: null,
+    });
+    expect(toastSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        severity: 'success',
+        summary: 'Día especial actualizado',
+      })
     );
-
-    component.guardarDia();
-
-    expect(component.errorFecha()).toBe(
-      'Ya existe una entrada en el calendario para la fecha: 2026-11-02'
-    );
-    expect(component.toastMessage()?.type).toBe('error');
   });
 
-  it('debe eliminar un día tras confirmación', () => {
+  it('debe confirmar y eliminar un día especial', () => {
+    const confirmSpy = vi
+      .spyOn(confirmationService, 'confirm')
+      .mockImplementation((opts: any) => {
+        opts.accept();
+        return confirmationService;
+      });
+    const toastSpy = vi.spyOn(messageService, 'add');
+
     component.ngOnInit();
     const item = mockDias[0];
-    component.solicitarEliminar(item);
-    expect(component.itemParaEliminar()).toEqual(item);
+    component.confirmarEliminar(item);
 
-    component.confirmarEliminar();
-
-    expect(mockCalService.deleteDia).toHaveBeenCalledWith(10);
-    expect(component.itemParaEliminar()).toBeNull();
-    expect(component.toastMessage()?.type).toBe('success');
+    expect(confirmSpy).toHaveBeenCalled();
+    expect(mockCalService.deleteDia).toHaveBeenCalledWith(item.id);
+    expect(toastSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        severity: 'success',
+        summary: 'Día especial eliminado',
+      })
+    );
   });
 });

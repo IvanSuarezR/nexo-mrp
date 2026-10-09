@@ -21,16 +21,47 @@ export const MESES_ES = [
   'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
 ];
 
+export const MESES_ES_CAPITALIZADOS = [
+  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+];
+
+export const MESES_ES_CORTO = [
+  'ene', 'feb', 'mar', 'abr', 'may', 'jun',
+  'jul', 'ago', 'sep', 'oct', 'nov', 'dic'
+];
+
 export const DIAS_SEMANA_CORTO = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+
+export const DIAS_SEMANA_COMPLETO = [
+  'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'
+];
 
 /**
  * Obtiene el nombre del día en español (ej: "Lun", "Mar") para una fecha ISO.
  */
 export function obtenerNombreDiaSemana(fechaIso: string): string {
   const d = parsearFechaIso(fechaIso);
-  // getDay(): 0 = Domingo, 1 = Lunes, ..., 6 = Sábado
   const dayIndex = (d.getDay() + 6) % 7; // 0 = Lunes, 6 = Domingo
   return DIAS_SEMANA_CORTO[dayIndex];
+}
+
+/**
+ * Obtiene el nombre completo del día en español (ej: "Lunes", "Martes").
+ */
+export function obtenerNombreDiaSemanaCompleto(fechaIso: string): string {
+  const d = parsearFechaIso(fechaIso);
+  const dayIndex = (d.getDay() + 6) % 7; // 0 = Lunes, 6 = Domingo
+  return DIAS_SEMANA_COMPLETO[dayIndex];
+}
+
+/**
+ * Formatea a día y mes abreviado (ej: "12 oct").
+ */
+export function formatearDiaMesCorto(fechaIso: string): string {
+  const [_, mes, dia] = fechaIso.split('-').map(Number);
+  const nombreMes = MESES_ES_CORTO[mes - 1] ?? '';
+  return `${dia} ${nombreMes}`;
 }
 
 /**

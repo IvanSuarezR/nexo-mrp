@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { roleGuard } from './core/guards/role.guard';
+import { permissionGuard } from './core/guards/permission.guard';
 import { AppRole } from './core/permissions/role.model';
 
 const ALL_ROLES: AppRole[] = [
@@ -24,13 +25,25 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
 
-      // 1. Inicio
+      // 1. Inicio y Perfil de Usuario
       {
         path: 'dashboard',
         canActivate: [roleGuard],
         data: { roles: ALL_ROLES },
         loadComponent: () =>
           import('./features/dashboard/pages/dashboard').then((m) => m.Dashboard),
+      },
+      {
+        path: 'perfil',
+        canActivate: [roleGuard],
+        data: { roles: ALL_ROLES },
+        loadComponent: () =>
+          import('./features/perfil/pages/profile').then((m) => m.ProfileComponent),
+      },
+      {
+        path: 'profile',
+        redirectTo: 'perfil',
+        pathMatch: 'full',
       },
 
       // 2. Módulo ADMINISTRADOR
@@ -55,22 +68,38 @@ export const routes: Routes = [
           import('./features/parametros/pages/parametros').then((m) => m.Parametros),
       },
       {
+        path: 'calendario',
+        canActivate: [permissionGuard],
+        data: { permission: 'PARAMETROS_SISTEMA_CONSULTAR' },
+        loadComponent: () =>
+          import('./features/calendario-fabrica/pages/calendario-fabrica').then(
+            (m) => m.CalendarioFabrica
+          ),
+      },
+      {
         path: 'calendario-fabrica',
-        canActivate: [roleGuard],
-        data: { roles: ['ADMINISTRADOR'] as AppRole[] },
-        loadChildren: () =>
-          import('./features/calendario-fabrica/calendario-fabrica.routes').then(
-            (m) => m.CALENDARIO_FABRICA_ROUTES
+        canActivate: [permissionGuard],
+        data: { permission: 'PARAMETROS_SISTEMA_CONSULTAR' },
+        loadComponent: () =>
+          import('./features/calendario-fabrica/pages/calendario-fabrica').then(
+            (m) => m.CalendarioFabrica
           ),
       },
 
       // 3. Módulo PLANIFICADOR
       {
-        path: 'articulos',
-        canActivate: [roleGuard],
-        data: { roles: ['PLANIFICADOR'] as AppRole[] },
+        path: 'productos/articulos',
+        canActivate: [permissionGuard],
+        data: { permission: 'ARTICULOS_CONSULTAR' },
         loadComponent: () =>
-          import('./features/articulos/pages/articulos').then((m) => m.Articulos),
+          import('./features/articulos/pages/articulos').then((m) => m.ArticulosPage),
+      },
+      {
+        path: 'articulos',
+        canActivate: [permissionGuard],
+        data: { permission: 'ARTICULOS_CONSULTAR' },
+        loadComponent: () =>
+          import('./features/articulos/pages/articulos').then((m) => m.ArticulosPage),
       },
       {
         path: 'bom',
@@ -89,13 +118,14 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
       },
-      {
-        path: 'planificacion',
-        canActivate: [roleGuard],
-        data: { roles: ['PLANIFICADOR'] as AppRole[] },
-        loadComponent: () =>
-          import('./features/planificacion/pages/planificacion').then((m) => m.Planificacion),
-      },
+      // Consolidado en pestaña de detalle de artículos (/productos/articulos):
+      // {
+      //   path: 'planificacion',
+      //   canActivate: [roleGuard],
+      //   data: { roles: ['PLANIFICADOR'] as AppRole[] },
+      //   loadComponent: () =>
+      //     import('./features/planificacion/pages/planificacion').then((m) => m.Planificacion),
+      // },
 
       // 4. Módulo COMPRADOR
       {
@@ -134,50 +164,62 @@ export const routes: Routes = [
 
       // 5. Módulo ALMACENERO
       {
-        path: 'almacenes',
-        canActivate: [roleGuard],
-        data: { roles: ['ALMACENERO'] as AppRole[] },
+        path: 'inventario/almacenes',
+        canActivate: [permissionGuard],
+        data: { permission: 'ALMACENES_CONSULTAR' },
         loadComponent: () =>
-          import('./features/almacenes/pages/almacenes').then((m) => m.Almacenes),
+          import('./features/almacenes/pages/almacenes').then((m) => m.AlmacenesPage),
       },
       {
-        path: 'ubicaciones',
-        canActivate: [roleGuard],
-        data: { roles: ['ALMACENERO'] as AppRole[] },
+        path: 'almacenes',
+        redirectTo: 'inventario/almacenes',
+        pathMatch: 'full',
+      },
+      // Consolidado en modal de ubicaciones dentro de Almacenes (/inventario/almacenes):
+      // {
+      //   path: 'ubicaciones',
+      //   canActivate: [roleGuard],
+      //   data: { roles: ['ALMACENERO'] as AppRole[] },
+      //   loadComponent: () =>
+      //     import('./features/ubicaciones/pages/ubicaciones').then((m) => m.Ubicaciones),
+      // },
+      {
+        path: 'inventario/saldos',
+        canActivate: [permissionGuard],
+        data: { permission: 'INVENTARIO_CONSULTAR' },
         loadComponent: () =>
-          import('./features/ubicaciones/pages/ubicaciones').then((m) => m.Ubicaciones),
+          import('./features/inventario/pages/saldos-inventario').then((m) => m.SaldosInventarioPage),
       },
       {
         path: 'inventario',
-        canActivate: [roleGuard],
-        data: { roles: ['ALMACENERO'] as AppRole[] },
-        loadComponent: () =>
-          import('./features/inventario/pages/saldos').then((m) => m.Saldos),
+        redirectTo: 'inventario/saldos',
+        pathMatch: 'full',
       },
       {
         path: 'saldos',
-        redirectTo: 'inventario',
+        redirectTo: 'inventario/saldos',
         pathMatch: 'full',
       },
-      {
-        path: 'movimientos',
-        canActivate: [roleGuard],
-        data: { roles: ['ALMACENERO'] as AppRole[] },
-        loadComponent: () =>
-          import('./features/movimientos/pages/movimientos').then((m) => m.Movimientos),
-      },
-      {
-        path: 'almacen/movimientos',
-        redirectTo: 'movimientos',
-        pathMatch: 'full',
-      },
-      {
-        path: 'kardex',
-        canActivate: [roleGuard],
-        data: { roles: ['ALMACENERO'] as AppRole[] },
-        loadComponent: () =>
-          import('./features/movimientos/pages/kardex').then((m) => m.Kardex),
-      },
+      // Consolidado dentro de Saldos de inventario (/inventario/saldos):
+      // {
+      //   path: 'movimientos',
+      //   canActivate: [roleGuard],
+      //   data: { roles: ['ALMACENERO'] as AppRole[] },
+      //   loadComponent: () =>
+      //     import('./features/movimientos/pages/movimientos').then((m) => m.Movimientos),
+      // },
+      // {
+      //   path: 'almacen/movimientos',
+      //   redirectTo: 'movimientos',
+      //   pathMatch: 'full',
+      // },
+      // {
+      //   path: 'kardex',
+      //   canActivate: [roleGuard],
+      //   data: { roles: ['ALMACENERO'] as AppRole[] },
+      //   loadComponent: () =>
+      //     import('./features/movimientos/pages/kardex').then((m) => m.Kardex),
+      // },
 
       // 6. Módulo JEFE_PRODUCCION
       {

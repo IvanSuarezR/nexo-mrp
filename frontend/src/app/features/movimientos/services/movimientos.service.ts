@@ -6,8 +6,8 @@ import {
   CreateMovimientoDto,
   Movimiento,
   MovimientoFiltros,
-} from '../models/movimiento.model';
-import { StockResponse } from '../../inventario/models/stock.model';
+} from '../../../shared/models/movimiento.model';
+import { StockResponse } from '../../../shared/models/stock.model';
 import { SaldosService } from '../../inventario/services/saldos.service';
 
 @Injectable({ providedIn: 'root' })

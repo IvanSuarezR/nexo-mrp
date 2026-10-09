@@ -6,7 +6,7 @@ import {
   CreateUsuarioRequest,
   UpdateUsuarioRequest,
   UsuarioResponse,
-} from '../models/usuario.model';
+} from '../../../shared/models/usuario.model';
 
 @Injectable({ providedIn: 'root' })
 export class UsuariosService {

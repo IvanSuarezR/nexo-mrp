@@ -65,29 +65,3 @@ export interface ImplosionItemResponse {
   merma: number;
   estadoBom: EstadoBom;
 }
-
-/** Modelo aplanado para renderizar la tabla con sangría visual */
-export interface BomFlatItem {
-  id: number;
-  nivel: number;
-  codigo: string;
-  descripcion: string;
-  cantidad: number;
-  cantidadAcumulada?: number;
-  unidad: string;
-  tipo: string;
-  merma?: number;
-  leadTime?: number;
-  expanded?: boolean;
-  hasChildren?: boolean;
-}
-
-export interface BomSummary {
-  codigoBom: string;
-  productoTerminado: string;
-  descripcion: string;
-  nivelesEstructura: number;
-  totalComponentes: number;
-  fechaActualizacion: string;
-  estado: EstadoBom;
-}

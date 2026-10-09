@@ -2,7 +2,7 @@ import {
   Movimiento,
   MovimientoFiltros,
   TipoMovimiento,
-} from './movimiento.model';
+} from '../../../shared/models/movimiento.model';
 
 export type KardexItem = Movimiento;
 export type KardexFiltros = MovimientoFiltros;

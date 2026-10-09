@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { HasRoleDirective } from '../../shared/directives/has-role.directive';
-import { LayoutService } from '../../core/services/layout.service';
+import { LayoutService } from '../layout.service';
+import { getInitials } from '../../shared/utils/initials.helper';
 
 @Component({
   selector: 'app-sidebar',
@@ -21,6 +22,9 @@ export class Sidebar {
   protected readonly auth = inject(AuthService);
   protected readonly sidebarService = inject(LayoutService);
   private readonly router = inject(Router);
+
+  /** Helper para iniciales de avatar circular (ej. 'Administrador Sistema' -> 'AS') */
+  readonly getInitials = getInitials;
 
   /**
    * Vista de botones colapsados (solo iconos):

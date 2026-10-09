@@ -12,7 +12,8 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { PermisoResponse, UpsertRolRequest } from '../models/rol.model';
-import { ModalBase } from '../../../shared/components/modal-base/modal-base';
+import { ButtonModule } from 'primeng/button';
+import { DialogModule } from 'primeng/dialog';
 
 interface ModulePermissionGroup {
   moduleKey: string;
@@ -23,35 +24,24 @@ interface ModulePermissionGroup {
 @Component({
   selector: 'app-nuevo-rol-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule, ModalBase],
+  imports: [CommonModule, FormsModule, ButtonModule, DialogModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-modal-base
-      [isOpen]="isOpen()"
-      title="Nuevo rol"
-      maxWidthClass="max-w-xl"
-      [hasUnsavedChanges]="hasInput()"
-      (close)="handleCancel()"
+    <p-dialog
+      header="Nuevo rol"
+      [modal]="true"
+      [visible]="isOpen()"
+      (visibleChange)="onVisibleChange($event)"
+      [closable]="!saving()"
+      [closeOnEscape]="!saving()"
+      [draggable]="false"
+      [style]="{ width: '36rem' }"
+      [breakpoints]="{ '640px': '95vw' }"
     >
-      <!-- HEADER -->
-      <div modal-header class="space-y-1">
-        <h2 class="text-base font-bold text-slate-900 tracking-tight">Nuevo rol</h2>
+      <div class="space-y-4">
         <p class="text-xs text-slate-500">
           Define el nombre y los permisos iniciales del nuevo perfil de acceso.
         </p>
-      </div>
-
-      <!-- BODY -->
-      <div modal-body class="space-y-4">
-        @if (errorMessage()) {
-          <div class="p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-xs flex items-center gap-2">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span>{{ errorMessage() }}</span>
-          </div>
-        }
-
         <!-- Campo Nombre -->
         <div>
           <label for="rol-nombre-input" class="block text-xs font-bold text-slate-700 mb-1">
@@ -147,38 +137,23 @@ interface ModulePermissionGroup {
         </div>
       </div>
 
-      <!-- FOOTER -->
-      <div modal-footer class="flex items-center justify-end gap-2">
-        <button
-          type="button"
-          (click)="handleCancel()"
-          class="px-4 py-2 border border-slate-200 bg-white rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"
-        >
-          Cancelar
-        </button>
-
-        <button
-          type="button"
-          (click)="handleSubmit()"
+      <ng-template #footer>
+        <p-button label="Cancelar" severity="secondary" [outlined]="true" [disabled]="saving()" (onClick)="handleCancel()" />
+        <p-button
+          label="Crear rol"
+          icon="pi pi-check"
+          [loading]="saving()"
           [disabled]="saving() || !isValid()"
-          class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold disabled:opacity-40 transition-colors inline-flex items-center gap-2 cursor-pointer shadow-xs shadow-blue-500/20"
-        >
-          @if (saving()) {
-            <div class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-            <span>Creando rol…</span>
-          } @else {
-            <span>Crear rol</span>
-          }
-        </button>
-      </div>
-    </app-modal-base>
+          (onClick)="handleSubmit()"
+        />
+      </ng-template>
+    </p-dialog>
   `,
 })
 export class NuevoRolModal {
   readonly isOpen = input<boolean>(false);
   readonly catalog = input<PermisoResponse[]>([]);
   readonly saving = input<boolean>(false);
-  readonly errorMessage = input<string | null>(null);
 
   readonly close = output<void>();
   readonly create = output<UpsertRolRequest>();
@@ -284,6 +259,10 @@ export class NuevoRolModal {
       nombre: this.nombre().trim(),
       permisoIds: this.selectedPermissionIds(),
     });
+  }
+
+  onVisibleChange(visible: boolean): void {
+    if (!visible && !this.saving()) this.close.emit();
   }
 
   handleCancel(): void {

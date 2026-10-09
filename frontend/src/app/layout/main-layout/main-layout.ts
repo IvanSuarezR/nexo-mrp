@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Sidebar } from '../sidebar/sidebar';
 import { Navbar } from '../header/navbar';
-import { LayoutService } from '../../core/services/layout.service';
+import { LayoutService } from '../layout.service';
 
 @Component({
   selector: 'app-main-layout',

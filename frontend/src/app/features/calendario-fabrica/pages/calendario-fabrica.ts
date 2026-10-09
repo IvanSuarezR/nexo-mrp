@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -7,357 +7,245 @@ import {
   OnInit,
   signal,
 } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { ConfirmationService, MessageService } from 'primeng/api';
+import { SelectButtonModule } from 'primeng/selectbutton';
+import { TooltipModule } from 'primeng/tooltip';
 import { AuthService } from '../../../core/auth/auth.service';
 import {
   CalendarioResponse,
   CreateCalendarioRequest,
-  DiaCalendarioGrid,
-  TipoFiltroCalendario,
+  DiaCalendarioCell,
   UpdateCalendarioRequest,
+  VistaCalendario,
 } from '../models/calendario-fabrica.model';
 import { CalendarioFabricaService } from '../services/calendario-fabrica.service';
-import {
-  formatearFechaIso,
-  parsearFechaIso,
-} from '../utils/date-utils';
+import { CalendarioStore } from '../services/calendario.store';
+import { formatearFechaVisual } from '../utils/date-utils';
 import { CalendarioGrid } from '../components/calendario-grid/calendario-grid';
-import { ConfirmDeleteModal } from '../components/confirm-delete-modal/confirm-delete-modal';
-import { DiaForm } from '../components/dia-form/dia-form';
-import { DiasEspecialesTabla } from '../components/dias-especiales-tabla/dias-especiales-tabla';
+import { CalendarioLista } from '../components/calendario-lista/calendario-lista';
+import { DiaEspecialDialog } from '../components/dia-especial-dialog/dia-especial-dialog';
+import { LeyendaCard } from '../components/leyenda-card/leyenda-card';
+import { ProximosDiasCard } from '../components/proximos-dias-card/proximos-dias-card';
+import { ResumenMesCard } from '../components/resumen-mes-card/resumen-mes-card';
 
 @Component({
   selector: 'app-calendario-fabrica',
   standalone: true,
   imports: [
-    CommonModule,
+    FormsModule,
     RouterModule,
+    SelectButtonModule,
+    TooltipModule,
     CalendarioGrid,
-    DiasEspecialesTabla,
-    DiaForm,
-    ConfirmDeleteModal,
+    CalendarioLista,
+    ResumenMesCard,
+    ProximosDiasCard,
+    LeyendaCard,
+    DiaEspecialDialog,
   ],
   templateUrl: './calendario-fabrica.html',
-  styleUrl: './calendario-fabrica.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CalendarioFabrica implements OnInit {
+  readonly store = inject(CalendarioStore);
   private readonly calendarioService = inject(CalendarioFabricaService);
   private readonly auth = inject(AuthService);
+  private readonly messageService = inject(MessageService);
+  private readonly confirmationService = inject(ConfirmationService);
 
-  readonly anioActual = signal<number>(new Date().getFullYear());
-  readonly mesActual = signal<number>(new Date().getMonth() + 1);
+  // Permisos granulares
+  readonly canConsultar = computed(() =>
+    this.auth.hasPermission('PARAMETROS_SISTEMA_CONSULTAR')
+  );
+  readonly canCrear = computed(() =>
+    this.auth.hasPermission('PARAMETROS_SISTEMA_CREAR')
+  );
+  readonly canEditar = computed(() =>
+    this.auth.hasPermission('PARAMETROS_SISTEMA_EDITAR')
+  );
+  readonly canEliminar = computed(() =>
+    this.auth.hasPermission('PARAMETROS_SISTEMA_EDITAR')
+  );
 
-  readonly registros = signal<CalendarioResponse[]>([]);
-  readonly isLoading = signal<boolean>(true);
-  readonly isSaving = signal<boolean>(false);
-  readonly isDeleting = signal<boolean>(false);
-  readonly errorMessage = signal<string | null>(null);
-  readonly toastMessage = signal<{ type: 'success' | 'error'; text: string } | null>(null);
+  // Opciones de vista para SelectButton
+  readonly opcionesVista = [
+    { label: 'Mes', value: 'mes' },
+    { label: 'Semana', value: 'semana' },
+    { label: 'Lista', value: 'lista' },
+  ];
 
-  readonly filtroActual = signal<TipoFiltroCalendario>('TODOS');
-  readonly diaSeleccionadoIso = signal<string | null>(null);
-
-  // Formulario en la columna derecha
-  readonly isEditing = signal<boolean>(false);
-  readonly editingId = signal<number | null>(null);
-  readonly formFecha = signal<string>(formatearFechaIso(new Date()));
-  readonly formEsLaborable = signal<boolean>(false);
-  readonly formMotivo = signal<string>('');
-  readonly errorFecha = signal<string | null>(null);
-
-  // Modal de confirmación para eliminar
-  readonly itemParaEliminar = signal<CalendarioResponse | null>(null);
-
-  // Permisos de administrador alineados con Spring Security
-  readonly canEdit = computed(() => this.auth.hasAnyRole(['ADMINISTRADOR']));
-
-  // Rango visible calculado (incluyendo días de relleno Lunes a Domingo)
-  readonly rangoVisible = computed(() => {
-    const anio = this.anioActual();
-    const mes = this.mesActual();
-
-    const primerDiaMes = new Date(anio, mes - 1, 1, 12, 0, 0);
-    const ultimoDiaMes = new Date(anio, mes, 0, 12, 0, 0);
-
-    // Ajustar a Lunes de la primera semana
-    const diaSemanaPrimerDia = (primerDiaMes.getDay() + 6) % 7; // 0=Lun, 6=Dom
-    const fechaInicio = new Date(primerDiaMes);
-    fechaInicio.setDate(primerDiaMes.getDate() - diaSemanaPrimerDia);
-
-    // Ajustar a Domingo de la última semana
-    const diaSemanaUltimoDia = (ultimoDiaMes.getDay() + 6) % 7;
-    const fechaFin = new Date(ultimoDiaMes);
-    fechaFin.setDate(ultimoDiaMes.getDate() + (6 - diaSemanaUltimoDia));
-
-    return {
-      desdeIso: formatearFechaIso(fechaInicio),
-      hastaIso: formatearFechaIso(fechaFin),
-      fechaInicio,
-      fechaFin,
-    };
-  });
-
-  // Matriz de días del calendario para el grid
-  readonly diasGrid = computed<DiaCalendarioGrid[]>(() => {
-    const { fechaInicio, fechaFin } = this.rangoVisible();
-    const anio = this.anioActual();
-    const mes = this.mesActual();
-    const hoyIso = formatearFechaIso(new Date());
-
-    const mapaRegistros = new Map<string, CalendarioResponse>();
-    for (const r of this.registros()) {
-      mapaRegistros.set(r.fecha, r);
-    }
-
-    const lista: DiaCalendarioGrid[] = [];
-    const actual = new Date(fechaInicio);
-
-    while (actual <= fechaFin) {
-      const iso = formatearFechaIso(actual);
-      const registro = mapaRegistros.get(iso);
-      const esDelMes = actual.getFullYear() === anio && actual.getMonth() + 1 === mes;
-
-      lista.push({
-        fechaIso: iso,
-        numeroDia: actual.getDate(),
-        esDelMes,
-        esHoy: iso === hoyIso,
-        // Si hay registro en backend, usa su esLaborable; si no, por defecto es laborable
-        esLaborable: registro ? registro.esLaborable : true,
-        motivo: registro ? registro.motivoNoLaborable : null,
-        registroId: registro ? registro.id : null,
-        tieneRegistro: Boolean(registro),
-      });
-
-      actual.setDate(actual.getDate() + 1);
-    }
-
-    return lista;
-  });
+  // Estado del modal de registro/edición
+  readonly showDialog = signal<boolean>(false);
+  readonly itemSeleccionado = signal<CalendarioResponse | null>(null);
+  readonly fechaInicialModal = signal<string | null>(null);
+  readonly saving = signal<boolean>(false);
 
   ngOnInit(): void {
-    this.cargarCalendario();
+    this.store.cargarDatos();
   }
 
-  cargarCalendario(): void {
-    this.isLoading.set(true);
-    this.errorMessage.set(null);
+  onVistaChange(vista: VistaCalendario): void {
+    if (vista) {
+      this.store.setVista(vista);
+    }
+  }
 
-    const { desdeIso, hastaIso } = this.rangoVisible();
+  // Manejo de clicks en el Grid
+  onDiaClick(dia: DiaCalendarioCell): void {
+    if (dia.tieneExcepcion && dia.registro) {
+      if (this.canEditar()) {
+        this.abrirEditar(dia.registro);
+      }
+    } else {
+      if (this.canCrear()) {
+        this.abrirCrear(dia.fechaIso);
+      }
+    }
+  }
 
-    this.calendarioService.getCalendario(desdeIso, hastaIso).subscribe({
-      next: (datos) => {
-        this.registros.set(datos ?? []);
-        this.isLoading.set(false);
+  abrirCrear(fechaIso?: string): void {
+    if (!this.canCrear()) return;
+    this.itemSeleccionado.set(null);
+    this.fechaInicialModal.set(fechaIso ?? null);
+    this.showDialog.set(true);
+  }
+
+  abrirEditar(item: CalendarioResponse): void {
+    if (!this.canEditar()) return;
+    this.itemSeleccionado.set(item);
+    this.fechaInicialModal.set(item.fecha);
+    this.showDialog.set(true);
+  }
+
+  cerrarDialog(): void {
+    this.showDialog.set(false);
+    this.itemSeleccionado.set(null);
+    this.fechaInicialModal.set(null);
+  }
+
+  guardarDiaEspecial(event: {
+    id?: number;
+    payload: CreateCalendarioRequest | UpdateCalendarioRequest;
+  }): void {
+    if (this.saving()) return;
+    this.saving.set(true);
+
+    if (event.id) {
+      // Edición: PUT /api/configuracion/calendario/{id}
+      this.calendarioService
+        .updateDia(event.id, event.payload as UpdateCalendarioRequest)
+        .subscribe({
+          next: (updated) => {
+            this.saving.set(false);
+            this.store.actualizarExcepcionLocal(updated);
+            this.cerrarDialog();
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Día especial actualizado',
+              detail: `Se actualizó la jornada del ${formatearFechaVisual(updated.fecha)}.`,
+            });
+          },
+          error: (err: HttpErrorResponse) => {
+            this.saving.set(false);
+            this.manejarErrorGuardado(err, 'No se pudo actualizar el día especial.');
+          },
+        });
+    } else {
+      // Creación: POST /api/configuracion/calendario
+      this.calendarioService
+        .createDia(event.payload as CreateCalendarioRequest)
+        .subscribe({
+          next: (created) => {
+            this.saving.set(false);
+            this.store.agregarExcepcionLocal(created);
+            this.cerrarDialog();
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Día especial registrado',
+              detail: `Se registró la jornada del ${formatearFechaVisual(created.fecha)}.`,
+            });
+          },
+          error: (err: HttpErrorResponse) => {
+            this.saving.set(false);
+            this.manejarErrorGuardado(err, 'No se pudo registrar el día especial.');
+          },
+        });
+    }
+  }
+
+  confirmarEliminar(item: CalendarioResponse): void {
+    if (!this.canEliminar()) return;
+
+    const fechaFormateada = formatearFechaVisual(item.fecha);
+    const motivoTexto = item.motivoNoLaborable || (item.esLaborable ? 'Laborable especial' : 'No laborable');
+
+    this.confirmationService.confirm({
+      header: 'Eliminar día especial',
+      message: `¿Eliminar el día especial del ${fechaFormateada} – ${motivoTexto}? Esta acción no se puede deshacer.`,
+      icon: 'pi pi-exclamation-triangle',
+      acceptButtonProps: {
+        label: 'Eliminar',
+        severity: 'danger',
       },
-      error: (err) => {
-        this.isLoading.set(false);
-        const msg =
-          err?.error?.message ||
-          (err?.status === 403
-            ? 'No tiene permisos para consultar el calendario de fábrica.'
-            : 'Error al cargar los datos del calendario.');
-        this.errorMessage.set(msg);
+      rejectButtonProps: {
+        label: 'Cancelar',
+        severity: 'secondary',
+        outlined: true,
+      },
+      accept: () => {
+        this.calendarioService.deleteDia(item.id).subscribe({
+          next: () => {
+            this.store.eliminarExcepcionLocal(item.id);
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Día especial eliminado',
+              detail: `Se eliminó la excepción del ${fechaFormateada}.`,
+            });
+          },
+          error: (err) => {
+            this.messageService.add({
+              severity: 'error',
+              summary: 'Error al eliminar',
+              detail: this.extraerMensajeBackend(err, 'No se pudo eliminar el día especial.'),
+            });
+          },
+        });
       },
     });
   }
 
-  cambiarMes(delta: -1 | 1): void {
-    let nuevoMes = this.mesActual() + delta;
-    let nuevoAnio = this.anioActual();
-
-    if (nuevoMes > 12) {
-      nuevoMes = 1;
-      nuevoAnio += 1;
-    } else if (nuevoMes < 1) {
-      nuevoMes = 12;
-      nuevoAnio -= 1;
-    }
-
-    this.anioActual.set(nuevoAnio);
-    this.mesActual.set(nuevoMes);
-    this.cargarCalendario();
-  }
-
-  cambiarFiltro(f: TipoFiltroCalendario): void {
-    this.filtroActual.set(f);
-  }
-
-  seleccionarDiaDesdeGrid(dia: DiaCalendarioGrid): void {
-    this.diaSeleccionadoIso.set(dia.fechaIso);
-    this.errorFecha.set(null);
-
-    if (dia.tieneRegistro && dia.registroId) {
-      // Cargar modo edición
-      this.isEditing.set(true);
-      this.editingId.set(dia.registroId);
-      this.formFecha.set(dia.fechaIso);
-      this.formEsLaborable.set(dia.esLaborable);
-      this.formMotivo.set(dia.motivo ?? '');
-    } else {
-      // Cargar modo creación con esa fecha
-      this.isEditing.set(false);
-      this.editingId.set(null);
-      this.formFecha.set(dia.fechaIso);
-      this.formEsLaborable.set(false); // Al registrar un día especial, suele ser no laborable
-      this.formMotivo.set('');
-    }
-  }
-
-  abrirCrearNuevo(): void {
-    this.isEditing.set(false);
-    this.editingId.set(null);
-    this.formFecha.set(formatearFechaIso(new Date()));
-    this.formEsLaborable.set(false);
-    this.formMotivo.set('');
-    this.errorFecha.set(null);
-    this.diaSeleccionadoIso.set(null);
-
-    // Scroll o foco en pantallas móviles
-    const inputFecha = document.getElementById('input-fecha-cal');
-    if (inputFecha) {
-      inputFecha.focus();
-    }
-  }
-
-  cargarRegistroParaEditar(item: CalendarioResponse): void {
-    this.isEditing.set(true);
-    this.editingId.set(item.id);
-    this.formFecha.set(item.fecha);
-    this.formEsLaborable.set(item.esLaborable);
-    this.formMotivo.set(item.motivoNoLaborable ?? '');
-    this.errorFecha.set(null);
-    this.diaSeleccionadoIso.set(item.fecha);
-  }
-
-  cancelarEdicion(): void {
-    this.abrirCrearNuevo();
-  }
-
-  onFechaFormChange(f: string): void {
-    this.formFecha.set(f);
-    this.errorFecha.set(null);
-  }
-
-  onEsLaborableFormChange(esLab: boolean): void {
-    this.formEsLaborable.set(esLab);
-  }
-
-  onMotivoFormChange(m: string): void {
-    this.formMotivo.set(m);
-  }
-
-  guardarDia(): void {
-    if (!this.canEdit()) {
-      this.mostrarToast('error', 'No tiene permisos para modificar el calendario.');
-      return;
-    }
-
-    this.errorFecha.set(null);
-    const fecha = this.formFecha();
-    const esLaborable = this.formEsLaborable();
-    const motivo = esLaborable ? null : this.formMotivo().trim() || null;
-
-    if (!fecha) {
-      this.errorFecha.set('La fecha es requerida.');
-      return;
-    }
-
-    if (!esLaborable && !motivo) {
-      this.mostrarToast('error', 'Un día no laborable requiere un motivo.');
-      return;
-    }
-
-    this.isSaving.set(true);
-
-    if (this.isEditing() && this.editingId()) {
-      const payload: UpdateCalendarioRequest = {
-        esLaborable,
-        motivoNoLaborable: motivo,
-      };
-
-      this.calendarioService.updateDia(this.editingId()!, payload).subscribe({
-        next: (actualizado) => {
-          this.isSaving.set(false);
-          this.mostrarToast('success', `Día ${actualizado.fecha} actualizado correctamente.`);
-          this.abrirCrearNuevo();
-          this.cargarCalendario();
-        },
-        error: (err) => {
-          this.isSaving.set(false);
-          const msg = err?.error?.message || 'Error al actualizar el día de calendario.';
-          this.mostrarToast('error', msg);
-        },
+  private manejarErrorGuardado(err: HttpErrorResponse, fallback: string): void {
+    if (err.status === 409) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Fecha ya registrada',
+        detail: this.extraerMensajeBackend(err, 'Ya existe un registro para esta fecha.'),
+        life: 5000,
       });
       return;
     }
-
-    // Creación
-    const createPayload: CreateCalendarioRequest = {
-      fecha,
-      esLaborable,
-      motivoNoLaborable: motivo,
-    };
-
-    this.calendarioService.createDia(createPayload).subscribe({
-      next: (creado) => {
-        this.isSaving.set(false);
-        this.mostrarToast('success', `Día ${creado.fecha} registrado en el calendario.`);
-        this.abrirCrearNuevo();
-        this.cargarCalendario();
-      },
-      error: (err) => {
-        this.isSaving.set(false);
-        if (err?.status === 409) {
-          const mensajeConflict =
-            err?.error?.message || `Ya existe una entrada en el calendario para la fecha: ${fecha}`;
-          this.errorFecha.set(mensajeConflict);
-          this.mostrarToast('error', mensajeConflict);
-        } else {
-          const msg = err?.error?.message || 'Error al registrar el día en el calendario.';
-          this.mostrarToast('error', msg);
-        }
-      },
+    if (err.status === 403) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Acceso denegado',
+        detail: 'No tienes permiso para esta acción.',
+      });
+      return;
+    }
+    this.messageService.add({
+      severity: 'error',
+      summary: 'Error',
+      detail: this.extraerMensajeBackend(err, fallback),
+      life: 5000,
     });
   }
 
-  solicitarEliminar(item: CalendarioResponse): void {
-    if (!this.canEdit()) return;
-    this.itemParaEliminar.set(item);
-  }
-
-  cancelarEliminar(): void {
-    this.itemParaEliminar.set(null);
-  }
-
-  confirmarEliminar(): void {
-    const item = this.itemParaEliminar();
-    if (!item) return;
-
-    this.isDeleting.set(true);
-    this.calendarioService.deleteDia(item.id).subscribe({
-      next: () => {
-        this.isDeleting.set(false);
-        this.itemParaEliminar.set(null);
-        this.mostrarToast('success', `Registro del día ${item.fecha} eliminado.`);
-        if (this.editingId() === item.id) {
-          this.abrirCrearNuevo();
-        }
-        this.cargarCalendario();
-      },
-      error: (err) => {
-        this.isDeleting.set(false);
-        const msg = err?.error?.message || 'No se pudo eliminar el registro del calendario.';
-        this.mostrarToast('error', msg);
-      },
-    });
-  }
-
-  mostrarToast(type: 'success' | 'error', text: string): void {
-    this.toastMessage.set({ type, text });
-    setTimeout(() => {
-      this.toastMessage.set(null);
-    }, 4500);
+  private extraerMensajeBackend(err: unknown, fallback: string): string {
+    const http = err as HttpErrorResponse;
+    if (http?.status === 0) return 'No se pudo conectar con el servidor.';
+    const body = http?.error as { message?: string } | null;
+    return body?.message || fallback;
   }
 }

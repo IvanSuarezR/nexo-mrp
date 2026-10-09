@@ -1,6 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { UsuarioResponse } from '../../../usuarios/models/usuario.model';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { SkeletonModule } from 'primeng/skeleton';
+import { BlockError } from '../block-error/block-error';
+import { UsuarioResponse } from '../../../../shared/models/usuario.model';
 import { ALL_ROLES, AppRole } from '../../../../core/permissions/role.model';
 
 interface RoleCount {
@@ -13,9 +15,9 @@ interface RoleCount {
 @Component({
   selector: 'app-roles-chart',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, SkeletonModule, BlockError],
   template: `
-    <div class="bg-white border border-slate-200/90 rounded-xl p-5 shadow-xs flex flex-col justify-between h-full">
+    <div class="bg-white border border-line rounded-lg p-5 shadow-card flex flex-col justify-between h-full">
       <!-- Header -->
       <div class="mb-4">
         <h3 class="text-sm font-bold text-slate-900 tracking-tight">Usuarios por rol</h3>
@@ -24,18 +26,16 @@ interface RoleCount {
 
       <!-- Contenido -->
       @if (loading()) {
-        <div class="space-y-3 animate-pulse py-2">
+        <div class="space-y-3 py-2">
           @for (i of [1, 2, 3, 4, 5]; track i) {
             <div class="space-y-1">
-              <div class="h-3 w-28 bg-slate-100 rounded"></div>
-              <div class="h-4 bg-slate-100 rounded"></div>
+              <p-skeleton width="7rem" height="0.75rem" />
+              <p-skeleton height="1rem" />
             </div>
           }
         </div>
       } @else if (error()) {
-        <div class="h-48 flex items-center justify-center text-xs text-red-500">
-          No se pudieron cargar los datos de roles.
-        </div>
+        <app-block-error [message]="error()!" (retry)="retry.emit()" />
       } @else {
         <div class="space-y-3.5 flex-1 flex flex-col justify-center">
           @for (item of roleCounts(); track item.role) {
@@ -46,7 +46,7 @@ interface RoleCount {
               </div>
               <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
                 <div
-                  class="bg-indigo-600 h-2 rounded-full transition-all duration-500"
+                  class="bg-brand h-2 rounded-full transition-all duration-500"
                   [style.width.%]="item.percentage"
                 ></div>
               </div>
@@ -65,7 +65,8 @@ interface RoleCount {
 export class RolesChart {
   readonly usuarios = input<UsuarioResponse[]>([]);
   readonly loading = input<boolean>(false);
-  readonly error = input<boolean>(false);
+  readonly error = input<string | null>(null);
+  readonly retry = output<void>();
 
   readonly totalUsers = computed(() => this.usuarios().length);
 

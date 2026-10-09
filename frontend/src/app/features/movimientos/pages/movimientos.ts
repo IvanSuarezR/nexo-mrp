@@ -9,9 +9,9 @@ import {
   MOTIVOS_DEFAULT,
   Movimiento,
   TipoMovimiento,
-} from '../models/movimiento.model';
-import { AlmacenesService } from '../../../core/services/almacenes.service';
-import { ArticulosService } from '../../../core/services/articulos.service';
+} from '../../../shared/models/movimiento.model';
+import { AlmacenesService } from '../../almacenes/services/almacenes.service';
+import { ArticulosService } from '../../articulos/services/articulos.service';
 import { MovimientosService } from '../services/movimientos.service';
 
 @Component({

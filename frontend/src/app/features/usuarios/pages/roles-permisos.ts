@@ -2,8 +2,9 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { MessageService } from 'primeng/api';
 import { PermisoResponse, RolResponse, UpsertRolRequest } from '../models/rol.model';
-import { UsuarioResponse } from '../models/usuario.model';
+import { UsuarioResponse } from '../../../shared/models/usuario.model';
 import { RolesService } from '../services/roles.service';
 import { UsuariosService } from '../services/usuarios.service';
 import { NuevoRolModal } from '../components/nuevo-rol-modal';
@@ -29,6 +30,7 @@ export interface RolTableItem {
 export class RolesPermisos implements OnInit {
   private readonly rolesService = inject(RolesService);
   private readonly usuariosService = inject(UsuariosService);
+  private readonly messageService = inject(MessageService);
 
   readonly roles = signal<RolResponse[]>([]);
   readonly permissionsCatalog = signal<PermisoResponse[]>([]);
@@ -40,7 +42,6 @@ export class RolesPermisos implements OnInit {
 
   readonly errorMessage = signal<string | null>(null);
   readonly modalErrorMessage = signal<string | null>(null);
-  readonly successToast = signal<string | null>(null);
 
   // Modales
   readonly isPermissionsModalOpen = signal(false);
@@ -49,7 +50,6 @@ export class RolesPermisos implements OnInit {
   readonly isNewRoleModalOpen = signal(false);
 
   // Menú contextual desplegable (3 puntos)
-  readonly activeMenuRoleId = signal<number | null>(null);
 
   private readonly systemRoleNames = new Set([
     'ADMINISTRADOR',
@@ -117,7 +117,6 @@ export class RolesPermisos implements OnInit {
     this.selectedRoleForPermissions.set(rawRole);
     this.modalErrorMessage.set(null);
     this.isPermissionsModalOpen.set(true);
-    this.activeMenuRoleId.set(null);
   }
 
   closePermissionsModal(): void {
@@ -151,7 +150,6 @@ export class RolesPermisos implements OnInit {
   openNewRole(): void {
     this.modalErrorMessage.set(null);
     this.isNewRoleModalOpen.set(true);
-    this.activeMenuRoleId.set(null);
   }
 
   closeNewRoleModal(): void {
@@ -172,19 +170,14 @@ export class RolesPermisos implements OnInit {
       },
       error: (err) => {
         this.creatingRole.set(false);
-        this.modalErrorMessage.set(this.extractErrorMessage(err, 'No se pudo crear el nuevo rol.'));
+        this.messageService.add({
+          severity: 'error',
+          summary: 'No se pudo crear el rol',
+          detail: this.extractErrorMessage(err, 'No se pudo crear el nuevo rol.'),
+          life: 6000,
+        });
       },
     });
-  }
-
-  // --- Menú 3 puntos ---
-  toggleMenu(roleId: number, event: MouseEvent): void {
-    event.stopPropagation();
-    this.activeMenuRoleId.update((id) => (id === roleId ? null : roleId));
-  }
-
-  closeMenu(): void {
-    this.activeMenuRoleId.set(null);
   }
 
   // --- Helpers ---
@@ -210,11 +203,8 @@ export class RolesPermisos implements OnInit {
     return fallback;
   }
 
-  private showSuccess(msg: string): void {
-    this.successToast.set(msg);
-    setTimeout(() => {
-      this.successToast.set(null);
-    }, 4000);
+  private showSuccess(detail: string): void {
+    this.messageService.add({ severity: 'success', summary: 'Éxito', detail, life: 4000 });
   }
 
   getRoleBadgeClass(name: string): string {

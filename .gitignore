@@ -28,3 +28,6 @@ postgres-data/
 proyecto_si2_grupo8.docx (1).pdf
 sprin1.sql.txt
 
+
+# Clave de licencia PrimeUI
+frontend/src/environments/license.ts

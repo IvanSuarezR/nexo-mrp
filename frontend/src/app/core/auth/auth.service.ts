@@ -1,9 +1,10 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { map, Observable, tap } from 'rxjs';
+import { catchError, map, Observable, of, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AppRole, normalizeRole, normalizeRoles } from '../permissions/role.model';
 import { CurrentUser, LoginResponse } from './auth.models';
+import { getInitials } from '../../shared/utils/initials.helper';
 
 const TOKEN_KEY = 'nexomrp.accessToken';
 const USER_KEY = 'nexomrp.currentUser';
@@ -29,9 +30,12 @@ export class AuthService {
 
   private readonly tokenState = signal<string | null>(sessionStorage.getItem(TOKEN_KEY));
   private readonly userState = signal<CurrentUser | null>(this.readStoredUser());
+  private readonly loadingUserState = signal<boolean>(false);
+  private hasLoadedUser = false;
 
   readonly token = this.tokenState.asReadonly();
   readonly currentUser = this.userState.asReadonly();
+  readonly isLoadingUser = this.loadingUserState.asReadonly();
   readonly userRoles = computed<AppRole[]>(() => this.userState()?.roles ?? []);
   readonly currentRole = computed<AppRole | null>(() => {
     const roles = this.userState()?.roles;
@@ -44,6 +48,59 @@ export class AuthService {
     const fromToken = token ? this.extractPermissions(token) : null;
     return fromToken ?? this.userState()?.permissions ?? [];
   });
+
+  constructor() {
+    // Si ya existe token almacenado al cargar la aplicación, carga los datos del usuario una sola vez
+    if (this.tokenState()) {
+      this.loadCurrentUserOnce().subscribe({ error: () => undefined });
+    }
+  }
+
+  /**
+   * Consume GET /api/auth/me una sola vez y almacena la respuesta en el estado global reactivo currentUser.
+   */
+  loadCurrentUserOnce(): Observable<CurrentUser | null> {
+    if (this.hasLoadedUser && this.userState()) {
+      return of(this.userState());
+    }
+
+    const token = this.tokenState();
+    if (!token) {
+      return of(null);
+    }
+
+    this.loadingUserState.set(true);
+    return this.http.get<BackendUser>(`${this.baseUrl}/me`).pipe(
+      map((user) => {
+        const roles = normalizeRoles(user.roles);
+        const initials = this.extractInitials(user.fullName);
+
+        const current: CurrentUser = {
+          id: String(user.id),
+          fullName: user.fullName,
+          email: user.email,
+          roles,
+          role: roles[0],
+          initials,
+          permissions: this.userPermissions(),
+        };
+        return current;
+      }),
+      tap((u) => {
+        sessionStorage.setItem(USER_KEY, JSON.stringify(u));
+        this.userState.set(u);
+        this.hasLoadedUser = true;
+        this.loadingUserState.set(false);
+      }),
+      catchError((err) => {
+        this.loadingUserState.set(false);
+        if (err.status === 401 || err.status === 403) {
+          this.clearSession();
+        }
+        return of(null);
+      })
+    );
+  }
 
   /**
    * Verifica si el usuario posee un permiso (formato MODULO_ACCION, ej. 'ARTICULOS_CREAR').
@@ -111,6 +168,7 @@ export class AuthService {
         sessionStorage.setItem(USER_KEY, JSON.stringify(res.user));
         this.tokenState.set(res.accessToken);
         this.userState.set(res.user);
+        this.hasLoadedUser = true;
       })
     );
   }
@@ -137,6 +195,7 @@ export class AuthService {
       tap((u) => {
         sessionStorage.setItem(USER_KEY, JSON.stringify(u));
         this.userState.set(u);
+        this.hasLoadedUser = true;
       })
     );
   }
@@ -157,6 +216,7 @@ export class AuthService {
     sessionStorage.removeItem(USER_KEY);
     this.tokenState.set(null);
     this.userState.set(null);
+    this.hasLoadedUser = false;
   }
 
   private readStoredUser(): CurrentUser | null {
@@ -191,10 +251,7 @@ export class AuthService {
     }
   }
 
-  private extractInitials(fullName: string): string {
-    if (!fullName) return 'U';
-    const parts = fullName.trim().split(/\s+/);
-    if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
-    return (parts[0][0] + parts[1][0]).toUpperCase();
+  extractInitials(fullName?: string | null): string {
+    return getInitials(fullName);
   }
 }

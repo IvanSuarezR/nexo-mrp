@@ -8,8 +8,8 @@ import {
   PoliticaLote,
   POLITICAS_LOTE,
   UpdateParametroPlanificacionRequest,
-} from '../models/planificacion.model';
-import { ArticulosService } from '../../../core/services/articulos.service';
+} from '../../../shared/models/planificacion.model';
+import { ArticulosService } from '../../articulos/services/articulos.service';
 
 /**
  * Vista de parámetros de planificación por artículo (HU-13).

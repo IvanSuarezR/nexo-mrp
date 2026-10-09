@@ -12,6 +12,11 @@ export interface CurrentUser {
   id: string;
   fullName: string;
   email: string;
+  nombre?: string;
+  apellido?: string;
+  telefono?: string | null;
+  activo?: boolean;
+  creadoEn?: string;
   roles: AppRole[];
   role?: AppRole;
   initials?: string;
@@ -26,6 +31,14 @@ export interface LoginResponse {
   tokenType: string;
   expiresAt: string;
   user: CurrentUser;
+}
+
+export interface UpdateProfileRequest {
+  nombre: string;
+  apellido: string;
+  telefono?: string;
+  password?: string;
+  passwordConfirmation?: string;
 }
 
 // ─── Gestión de usuarios ──────────────────────────────────────────────────

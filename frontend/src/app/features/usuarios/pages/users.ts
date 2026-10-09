@@ -254,25 +254,34 @@ export class Users implements OnInit {
     this.saving.set(true);
 
     if (this.isEditing() && this.editingId()) {
-      // Regla de negocio: al actualizar por PUT /api/users/{id}, se excluyen explícitamente email y password
-      const rawUpdate: any = {
+      const payload: UpdateUsuarioRequest = {
         nombre: this.formNombre.trim(),
         apellido: this.formApellido.trim(),
+        email: this.formEmail.trim(),
         telefono: this.formTelefono.trim() || undefined,
         activo: this.formActivo,
-        rolIds: this.formRolIds, // arreglo numérico [1, 2]
+        rolIds: this.formRolIds,
+        ...(this.formPassword
+          ? { password: this.formPassword, passwordConfirmation: this.formPasswordConfirmation }
+          : {}),
       };
-      delete rawUpdate.email;
-      delete rawUpdate.password;
-      delete rawUpdate.passwordConfirmation;
-
-      const payload = rawUpdate as UpdateUsuarioRequest;
 
       this.usuariosService.updateUsuario(this.editingId()!, payload).subscribe({
         next: (updated) => {
           this.saving.set(false);
           this.cerrarModal();
           if (this.isCurrentUser(updated)) {
+            const previousEmail = this.auth.currentUser()?.email;
+            if (previousEmail && previousEmail.toLowerCase() !== updated.email.toLowerCase()) {
+              this.messageService.add({
+                severity: 'info',
+                summary: 'Correo actualizado',
+                detail: 'Inicia sesión nuevamente con tu nuevo correo electrónico.',
+              });
+              this.auth.logout();
+              void this.router.navigateByUrl('/login');
+              return;
+            }
             this.messageService.add({
               severity: 'info',
               summary: 'Sesión actualizada',
@@ -456,9 +465,17 @@ export class Users implements OnInit {
       if (!this.formPassword || this.formPassword.length < 8) {
         return 'La contraseña debe tener al menos 8 caracteres.';
       }
+    } else if (this.formEmail.trim() && !EMAIL_REGEX.test(this.formEmail.trim())) {
+      return 'El email no tiene un formato válido.';
+    }
+
+    if (this.formPassword) {
+      if (this.formPassword.length < 8) return 'La contraseña debe tener al menos 8 caracteres.';
       if (this.formPassword !== this.formPasswordConfirmation) {
         return 'La contraseña y su confirmación no coinciden.';
       }
+    } else if (!this.isEditing() && !this.formPasswordConfirmation) {
+      return 'La contraseña es obligatoria.';
     }
 
     if (!this.formRolIds.length) {

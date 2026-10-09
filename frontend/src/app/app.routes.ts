@@ -62,8 +62,8 @@ export const routes: Routes = [
       },
       {
         path: 'parametros',
-        canActivate: [roleGuard],
-        data: { roles: ['ADMINISTRADOR'] as AppRole[] },
+        canActivate: [permissionGuard],
+        data: { permission: 'PARAMETROS_SISTEMA_CONSULTAR' },
         loadComponent: () =>
           import('./features/parametros/pages/parametros').then((m) => m.Parametros),
       },
@@ -103,20 +103,9 @@ export const routes: Routes = [
       },
       {
         path: 'bom',
-        canActivate: [roleGuard],
-        data: { roles: ['PLANIFICADOR'] as AppRole[] },
+        canActivate: [permissionGuard],
+        data: { permission: 'BOM_CONSULTAR' },
         loadComponent: () => import('./features/bom/pages/bom').then((m) => m.Bom),
-      },
-      {
-        path: 'mps',
-        canActivate: [roleGuard],
-        data: {
-          roles: ['PLANIFICADOR', 'JEFE_PRODUCCION'] as AppRole[],
-          title: 'MPS (Plan Maestro de Producción)',
-          description: 'Programación maestra de productos terminados.',
-        },
-        loadComponent: () =>
-          import('./shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
       },
       // Consolidado en pestaña de detalle de artículos (/productos/articulos):
       // {
@@ -127,42 +116,7 @@ export const routes: Routes = [
       //     import('./features/planificacion/pages/planificacion').then((m) => m.Planificacion),
       // },
 
-      // 4. Módulo COMPRADOR
-      {
-        path: 'proveedores',
-        canActivate: [roleGuard],
-        data: {
-          roles: ['COMPRADOR'] as AppRole[],
-          title: 'Proveedores',
-          description: 'Gestión de proveedores, cotizaciones y condiciones de compra.',
-        },
-        loadComponent: () =>
-          import('./shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
-      },
-      {
-        path: 'solicitudes-compra',
-        canActivate: [roleGuard],
-        data: {
-          roles: ['COMPRADOR'] as AppRole[],
-          title: 'Solicitudes de Compra',
-          description: 'Requerimientos generados por inventarios y necesidades MRP.',
-        },
-        loadComponent: () =>
-          import('./shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
-      },
-      {
-        path: 'ordenes-compra',
-        canActivate: [roleGuard],
-        data: {
-          roles: ['COMPRADOR'] as AppRole[],
-          title: 'Órdenes de Compra',
-          description: 'Emisión, seguimiento y recepción de pedidos de compra.',
-        },
-        loadComponent: () =>
-          import('./shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
-      },
-
-      // 5. Módulo ALMACENERO
+      // 4. Módulo de inventario
       {
         path: 'inventario/almacenes',
         canActivate: [permissionGuard],
@@ -221,71 +175,6 @@ export const routes: Routes = [
       //     import('./features/movimientos/pages/kardex').then((m) => m.Kardex),
       // },
 
-      // 6. Módulo JEFE_PRODUCCION
-      {
-        path: 'pedidos-clientes',
-        canActivate: [roleGuard],
-        data: {
-          roles: ['JEFE_PRODUCCION'] as AppRole[],
-          title: 'Pedidos de Clientes',
-          description: 'Revisión de pedidos comerciales comprometidos.',
-        },
-        loadComponent: () =>
-          import('./shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
-      },
-      {
-        path: 'atp',
-        canActivate: [roleGuard],
-        data: {
-          roles: ['JEFE_PRODUCCION'] as AppRole[],
-          title: 'ATP (Capacidad de Promesa)',
-          description: 'Disponibilidad real para prometer entregas a clientes.',
-        },
-        loadComponent: () =>
-          import('./shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
-      },
-      {
-        path: 'ordenes-produccion',
-        canActivate: [roleGuard],
-        data: {
-          roles: ['JEFE_PRODUCCION', 'OPERADOR_DE_PLANTA'] as AppRole[],
-          title: 'Órdenes de Producción',
-          description: 'Control de órdenes, asignación de líneas y seguimiento de avance.',
-        },
-        loadComponent: () =>
-          import('./shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
-      },
-
-      // 7. Módulo OPERADOR_DE_PLANTA
-      {
-        path: 'registrar-consumo',
-        canActivate: [roleGuard],
-        data: {
-          roles: ['OPERADOR_DE_PLANTA'] as AppRole[],
-          title: 'Registrar Consumo',
-          description: 'Reporte de materiales utilizados y unidades producidas por turno.',
-        },
-        loadComponent: () =>
-          import('./shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
-      },
-
-      // 8. Reportes
-      {
-        path: 'reportes',
-        canActivate: [roleGuard],
-        data: {
-          roles: [
-            'ADMINISTRADOR',
-            'PLANIFICADOR',
-            'COMPRADOR',
-            'JEFE_PRODUCCION',
-          ] as AppRole[],
-          title: 'Reportes y Analítica',
-          description: 'Métricas clave, eficiencia de planta e informes de rendimiento.',
-        },
-        loadComponent: () =>
-          import('./shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
-      },
     ],
   },
   { path: '**', redirectTo: '' },

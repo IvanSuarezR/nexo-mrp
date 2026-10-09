@@ -106,7 +106,8 @@ describe('ArticulosPage - Catálogo y Permisos', () => {
     const fixture = render(['PLANIFICADOR'], ['ARTICULOS_CONSULTAR', 'ARTICULOS_CREAR']);
     const el = fixture.nativeElement as HTMLElement;
 
-    expect(el.textContent).toContain('+ Nuevo artículo');
+    expect(el.textContent).toContain('Nuevo artículo');
+    expect(el.querySelector('button .pi-plus')).not.toBeNull();
     expect(el.textContent).not.toContain('Calcular ABC');
   });
 
@@ -131,7 +132,8 @@ describe('ArticulosPage - Catálogo y Permisos', () => {
     const fixture = render(['ADMINISTRADOR'], []);
     const el = fixture.nativeElement as HTMLElement;
 
-    expect(el.textContent).toContain('+ Nuevo artículo');
+    expect(el.textContent).toContain('Nuevo artículo');
+    expect(el.querySelector('button .pi-plus')).not.toBeNull();
     expect(el.textContent).toContain('Calcular ABC');
     expect(el.querySelector('button[aria-label="Editar artículo"]')).not.toBeNull();
     expect(el.querySelector('button[aria-label="Desactivar artículo"]')).not.toBeNull();

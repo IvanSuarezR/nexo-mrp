@@ -125,6 +125,24 @@ public class UsuarioService {
         return UsuarioDtos.UsuarioResponse.from(usuarioRepository.save(usuario));
     }
 
+    public bo.edu.uagrm.nexomrp.auth.AuthDtos.CurrentUserResponse updateOwnProfile(
+            String currentEmail, bo.edu.uagrm.nexomrp.auth.AuthDtos.UpdateProfileRequest request) {
+        Usuario usuario = findByEmail(currentEmail);
+        usuario.setNombre(request.nombre().trim());
+        usuario.setApellido(request.apellido().trim());
+        usuario.setTelefono(cleanOptional(request.telefono()));
+
+        if (request.password() != null || request.passwordConfirmation() != null) {
+            validatePasswordsMatch(request.password(), request.passwordConfirmation());
+            usuario.setPasswordHash(passwordEncoder.encode(request.password()));
+            usuario.setCredencialInicial(false);
+            usuario.setIntentosFallidos(0);
+            usuario.setBloqueadoHasta(null);
+        }
+
+        return bo.edu.uagrm.nexomrp.auth.AuthDtos.CurrentUserResponse.from(usuarioRepository.save(usuario));
+    }
+
     public void disable(Long id, String currentEmail) {
         Usuario usuario = getUsuarioWithRolesOrThrow(id);
 

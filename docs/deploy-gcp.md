@@ -9,8 +9,8 @@ La base PostgreSQL se crea una sola vez si no existe. En ejecuciones posteriores
 - Proyecto: `grupo8-mrp`
 - Region: `us-central1`
 - Cloud SQL: PostgreSQL 17, `db-f1-micro`, 10 GB, una zona, sin alta disponibilidad
-- Cloud Run backend: minimo 1, maximo 1 instancia, 512 MiB
-- Cloud Run frontend: minimo 1, maximo 1 instancia, 256 MiB
+- Cloud Run backend: minimo 0, maximo 1 instancia, 512 MiB
+- Cloud Run frontend: minimo 0, maximo 1 instancia, 256 MiB
 - Artifact Registry: `nexomrp`
 
 ## Secretos de GitHub Actions
@@ -34,16 +34,30 @@ La cuenta de servicio necesita permisos para Cloud Run Admin, Cloud SQL Admin, A
 
 ## Costos aproximados
 
-Cloud Run mantiene una instancia activa de cada servicio para evitar la espera de arranque tras periodos sin trafico. Estas instancias generan cargos tambien cuando estan inactivas. Cloud Build y Artifact Registry tienen cuotas gratuitas pequenas, pero pueden cobrar si se exceden.
+Cloud Run escala a cero cuando no hay trafico. El backend limita la compilacion JIT para reducir su tiempo de arranque sin pagar por instancias inactivas. La primera visita tras un periodo sin uso aun puede tardar. Cloud Build y Artifact Registry tienen cuotas gratuitas pequenas, pero pueden cobrar si se exceden.
 
-Cloud SQL no tiene una capa gratuita permanente. La instancia minima puede costar aproximadamente **10 a 30 USD al mes**, dependiendo de la region, edicion, almacenamiento y backups. El total real puede aumentar por trafico de red, almacenamiento y operaciones.
+Cloud SQL no tiene una capa gratuita permanente. En `us-central1`, el computo de `db-f1-micro` cuesta aproximadamente **7,67 USD por 730 horas** y 10 GiB de SSD aproximadamente **3,40 USD por 730 horas**; las copias de seguridad y otros cargos son adicionales. La instancia actual tiene copias diarias activadas y conserva siete.
 
 Para minimizar el gasto:
 
-- Revisar el uso de Cloud Run y ajustar las instancias minimas si cambia la prioridad entre latencia y costo.
+- Mantener `min=0` y `max=1` en Cloud Run mientras se priorice el costo.
 - No usar alta disponibilidad ni replicas.
 - No crear bases nuevas en cada despliegue.
 - Detener o eliminar la instancia Cloud SQL cuando no se use.
 - Crear una alerta de presupuesto en Billing para el proyecto.
+
+Si no se necesita acceder a la aplicacion durante un tiempo, se puede detener Cloud SQL manualmente para suspender el cargo de computo. Mientras este detenida, el backend no funcionara y el almacenamiento y las copias de seguridad seguiran generando cargos. Para detenerla desde una terminal autenticada:
+
+```powershell
+gcloud sql instances patch nexomrp-db --project=grupo8-mrp --activation-policy=NEVER
+```
+
+Para volver a iniciarla:
+
+```powershell
+gcloud sql instances patch nexomrp-db --project=grupo8-mrp --activation-policy=ALWAYS
+```
+
+Ejecuta el segundo comando antes de volver a probar o desplegar la aplicacion. No detengas la base si otras personas necesitan acceder al proyecto.
 
 SQLite/H2 no se usa como fallback en Cloud Run porque el disco del contenedor es efimero. Podria perder datos o crear una base distinta en otra instancia. El fallback H2 queda disponible solo para desarrollo local.

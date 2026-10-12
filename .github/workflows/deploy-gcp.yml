@@ -138,7 +138,7 @@ jobs:
             --platform managed \
             --allow-unauthenticated \
             --add-cloudsql-instances "$CONNECTION_NAME" \
-            --min 1 --max 1 --cpu 1 --memory 512Mi --timeout 300 \
+            --min 0 --max 1 --cpu 1 --memory 512Mi --timeout 300 \
             --set-env-vars "^|^SPRING_PROFILES_ACTIVE=postgres|DB_URL=jdbc:postgresql:///nexomrp?socketFactory=com.google.cloud.sql.postgres.SocketFactory&cloudSqlInstance=${CONNECTION_NAME}&ipTypes=PUBLIC|DB_USERNAME=${SQL_USER}|NEXO_ADMIN_EMAIL=admin@nexomrp.local|CORS_ALLOWED_ORIGINS=http://localhost:4200" \
             --set-secrets "DB_PASSWORD=nexomrp-db-password:latest,JWT_SECRET=nexomrp-jwt-secret:latest,NEXO_ADMIN_PASSWORD=nexomrp-admin-password:latest"
           echo "BACKEND_URL=$(gcloud run services describe nexomrp-backend --region "$REGION" --format='value(status.url)')" >> "$GITHUB_ENV"
@@ -158,7 +158,7 @@ jobs:
             --region "$REGION" \
             --platform managed \
             --allow-unauthenticated \
-            --min 1 --max 1 --cpu 1 --memory 256Mi --timeout 60 \
+            --min 0 --max 1 --cpu 1 --memory 256Mi --timeout 60 \
             --set-env-vars "BACKEND_URL=${BACKEND_URL}"
           echo "FRONTEND_URL=$(gcloud run services describe nexomrp-frontend --region "$REGION" --format='value(status.url)')" >> "$GITHUB_ENV"
 

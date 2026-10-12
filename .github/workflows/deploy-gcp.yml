@@ -128,6 +128,18 @@ jobs:
           docker build --tag "$IMAGE" backend
           docker push "$IMAGE"
 
+      - name: Conservar origenes del frontend durante el despliegue
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gcloud run services describe nexomrp-frontend --region "$REGION" >/dev/null 2>&1; then
+            DEPLOY_CORS_ORIGINS="$(gcloud run services describe nexomrp-frontend --region "$REGION" --format=json \
+              | jq -er '.metadata.annotations["run.googleapis.com/urls"] | fromjson | join(",")')"
+          else
+            DEPLOY_CORS_ORIGINS='http://localhost:4200'
+          fi
+          echo "DEPLOY_CORS_ORIGINS=${DEPLOY_CORS_ORIGINS}" >> "$GITHUB_ENV"
+
       - name: Desplegar backend
         shell: bash
         run: |
@@ -140,7 +152,7 @@ jobs:
             --allow-unauthenticated \
             --add-cloudsql-instances "$CONNECTION_NAME" \
             --min "$CLOUD_RUN_MIN_INSTANCES" --max 1 --cpu 1 --memory 512Mi --timeout 300 --cpu-throttling \
-            --set-env-vars "^|^SPRING_PROFILES_ACTIVE=postgres|DB_URL=jdbc:postgresql:///nexomrp?socketFactory=com.google.cloud.sql.postgres.SocketFactory&cloudSqlInstance=${CONNECTION_NAME}&ipTypes=PUBLIC|DB_USERNAME=${SQL_USER}|NEXO_ADMIN_EMAIL=admin@nexomrp.local|CORS_ALLOWED_ORIGINS=http://localhost:4200" \
+            --set-env-vars "^|^SPRING_PROFILES_ACTIVE=postgres|DB_URL=jdbc:postgresql:///nexomrp?socketFactory=com.google.cloud.sql.postgres.SocketFactory&cloudSqlInstance=${CONNECTION_NAME}&ipTypes=PUBLIC|DB_USERNAME=${SQL_USER}|NEXO_ADMIN_EMAIL=admin@nexomrp.local|CORS_ALLOWED_ORIGINS=${DEPLOY_CORS_ORIGINS}" \
             --set-secrets "DB_PASSWORD=nexomrp-db-password:latest,JWT_SECRET=nexomrp-jwt-secret:latest,NEXO_ADMIN_PASSWORD=nexomrp-admin-password:latest"
           echo "BACKEND_URL=$(gcloud run services describe nexomrp-backend --region "$REGION" --format='value(status.url)')" >> "$GITHUB_ENV"
 

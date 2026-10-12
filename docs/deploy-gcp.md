@@ -34,7 +34,7 @@ La cuenta de servicio necesita permisos para Cloud Run Admin, Cloud SQL Admin, A
 
 ## Costos aproximados
 
-Cloud Run escala a cero cuando no hay trafico. El backend limita la compilacion JIT para reducir su tiempo de arranque sin pagar por instancias inactivas. La primera visita tras un periodo sin uso aun puede tardar. Cloud Build y Artifact Registry tienen cuotas gratuitas pequenas, pero pueden cobrar si se exceden.
+Cloud Run escala a cero cuando no hay trafico. El backend limita la compilacion JIT y distribuye sus dependencias en capas para intentar reducir el tiempo de arranque sin pagar por instancias inactivas. La primera visita tras un periodo sin uso aun puede tardar. Cloud Build y Artifact Registry tienen cuotas gratuitas pequenas, pero pueden cobrar si se exceden.
 
 Cloud SQL no tiene una capa gratuita permanente. En `us-central1`, el computo de `db-f1-micro` cuesta aproximadamente **7,67 USD por 730 horas** y 10 GiB de SSD aproximadamente **3,40 USD por 730 horas**; las copias de seguridad y otros cargos son adicionales. La instancia actual tiene copias diarias activadas y conserva siete.
 

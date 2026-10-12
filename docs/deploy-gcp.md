@@ -9,8 +9,8 @@ La base PostgreSQL se crea una sola vez si no existe. En ejecuciones posteriores
 - Proyecto: `grupo8-mrp`
 - Region: `us-central1`
 - Cloud SQL: PostgreSQL 17, `db-f1-micro`, 10 GB, una zona, sin alta disponibilidad
-- Cloud Run backend: minimo 0, maximo 1 instancia, 512 MiB
-- Cloud Run frontend: minimo 0, maximo 1 instancia, 256 MiB
+- Cloud Run backend: minimo segun `CLOUD_RUN_MIN_INSTANCES` (0 o 1), maximo 1 instancia, 512 MiB, facturacion por solicitud
+- Cloud Run frontend: minimo segun `CLOUD_RUN_MIN_INSTANCES` (0 o 1), maximo 1 instancia, 256 MiB, facturacion por solicitud
 - Artifact Registry: `nexomrp`
 
 ## Secretos de GitHub Actions
@@ -34,13 +34,15 @@ La cuenta de servicio necesita permisos para Cloud Run Admin, Cloud SQL Admin, A
 
 ## Costos aproximados
 
-Cloud Run escala a cero cuando no hay trafico. El backend limita la compilacion JIT y distribuye sus dependencias en capas para intentar reducir el tiempo de arranque sin pagar por instancias inactivas. La primera visita tras un periodo sin uso aun puede tardar. Cloud Build y Artifact Registry tienen cuotas gratuitas pequenas, pero pueden cobrar si se exceden.
+Durante las presentaciones del 12 y 13 de octubre de 2026, la variable de GitHub Actions `CLOUD_RUN_MIN_INSTANCES` vale `1` y Cloud Run mantiene una instancia de cada servicio lista. Ambos usan facturacion por solicitud: las instancias inactivas se cobran a la tarifa reducida de reposo. Con 1 vCPU y 512 MiB para el backend, la tarifa de reposo es aproximadamente **0,32 USD por dia antes de la capa gratuita**; con 1 vCPU y 256 MiB para el frontend es aproximadamente **0,27 USD por dia antes de la capa gratuita**. El cargo real depende de los creditos gratuitos disponibles y del trafico. Cloud Build y Artifact Registry tienen cuotas gratuitas pequenas, pero pueden cobrar si se exceden.
 
 Cloud SQL no tiene una capa gratuita permanente. En `us-central1`, el computo de `db-f1-micro` cuesta aproximadamente **7,67 USD por 730 horas** y 10 GiB de SSD aproximadamente **3,40 USD por 730 horas**; las copias de seguridad y otros cargos son adicionales. La instancia actual tiene copias diarias activadas y conserva siete.
 
+Despues de las presentaciones, esta programada una pausa para el **14 de octubre de 2026 a las 00:05 (America/La_Paz)**: cambia `CLOUD_RUN_MIN_INSTANCES` a `0`, reduce ambos servicios a cero instancias minimas y detiene Cloud SQL. Con la base detenida, el almacenamiento de 10 GiB SSD sigue costando aproximadamente **0,11 USD al dia**, mas copias y otros cargos. Para una nueva sesion de pruebas, inicia Cloud SQL, establece `CLOUD_RUN_MIN_INSTANCES=1` si quieres evitar arranques en frio y actualiza ambos servicios a `min=1`.
+
 Para minimizar el gasto:
 
-- Mantener `min=0` y `max=1` en Cloud Run mientras se priorice el costo.
+- Mantener una instancia de cada servicio durante la presentacion y cambiar `CLOUD_RUN_MIN_INSTANCES` a `0` cuando terminen las pruebas.
 - No usar alta disponibilidad ni replicas.
 - No crear bases nuevas en cada despliegue.
 - Detener o eliminar la instancia Cloud SQL cuando no se use.
@@ -58,6 +60,14 @@ Para volver a iniciarla:
 gcloud sql instances patch nexomrp-db --project=grupo8-mrp --activation-policy=ALWAYS
 ```
 
-Ejecuta el segundo comando antes de volver a probar o desplegar la aplicacion. No detengas la base si otras personas necesitan acceder al proyecto.
+Para mantener listos los dos servicios durante otra sesion de pruebas, desde una terminal autenticada en Google Cloud y GitHub:
+
+```powershell
+gh variable set CLOUD_RUN_MIN_INSTANCES --body '1'
+gcloud run services update nexomrp-backend --project=grupo8-mrp --region=us-central1 --min=1 --cpu-throttling
+gcloud run services update nexomrp-frontend --project=grupo8-mrp --region=us-central1 --min=1 --cpu-throttling
+```
+
+Inicia la base antes de volver a probar o desplegar la aplicacion. No la detengas si otras personas necesitan acceder al proyecto.
 
 SQLite/H2 no se usa como fallback en Cloud Run porque el disco del contenedor es efimero. Podria perder datos o crear una base distinta en otra instancia. El fallback H2 queda disponible solo para desarrollo local.

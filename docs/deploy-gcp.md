@@ -9,8 +9,8 @@ La base PostgreSQL se crea una sola vez si no existe. En ejecuciones posteriores
 - Proyecto: `grupo8-mrp`
 - Region: `us-central1`
 - Cloud SQL: PostgreSQL 17, `db-f1-micro`, 10 GB, una zona, sin alta disponibilidad
-- Cloud Run backend: minimo 0, maximo 1 instancia, 512 MiB
-- Cloud Run frontend: minimo 0, maximo 1 instancia, 256 MiB
+- Cloud Run backend: minimo 1, maximo 1 instancia, 512 MiB
+- Cloud Run frontend: minimo 1, maximo 1 instancia, 256 MiB
 - Artifact Registry: `nexomrp`
 
 ## Secretos de GitHub Actions
@@ -34,13 +34,13 @@ La cuenta de servicio necesita permisos para Cloud Run Admin, Cloud SQL Admin, A
 
 ## Costos aproximados
 
-Cloud Run puede quedar en cero o casi cero con trafico bajo porque escala a cero. Cloud Build y Artifact Registry tienen cuotas gratuitas pequenas, pero pueden cobrar si se exceden.
+Cloud Run mantiene una instancia activa de cada servicio para evitar la espera de arranque tras periodos sin trafico. Estas instancias generan cargos tambien cuando estan inactivas. Cloud Build y Artifact Registry tienen cuotas gratuitas pequenas, pero pueden cobrar si se exceden.
 
 Cloud SQL no tiene una capa gratuita permanente. La instancia minima puede costar aproximadamente **10 a 30 USD al mes**, dependiendo de la region, edicion, almacenamiento y backups. El total real puede aumentar por trafico de red, almacenamiento y operaciones.
 
 Para minimizar el gasto:
 
-- Mantener `min=0` y `max=1` en Cloud Run.
+- Revisar el uso de Cloud Run y ajustar las instancias minimas si cambia la prioridad entre latencia y costo.
 - No usar alta disponibilidad ni replicas.
 - No crear bases nuevas en cada despliegue.
 - Detener o eliminar la instancia Cloud SQL cuando no se use.

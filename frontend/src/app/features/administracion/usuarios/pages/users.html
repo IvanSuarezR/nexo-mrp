@@ -453,33 +453,32 @@
         <label class="block font-semibold text-[#0F172A] mb-1">
           Correo electrónico *
           @if (isEditing()) {
-            <span class="text-[11px] font-normal text-slate-400">(no modificable)</span>
+            <span class="text-[11px] font-normal text-slate-400">(editable)</span>
           }
         </label>
         <input
           type="email"
           [(ngModel)]="formEmail"
           name="email"
-          [disabled]="isEditing()"
           required
           maxlength="150"
           placeholder="usuario@dominio.com"
-          class="w-full h-9 border border-[#E2E8F0] rounded-lg px-3 text-xs text-[#0F172A] disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] transition"
+          class="w-full h-9 border border-[#E2E8F0] rounded-lg px-3 text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] transition"
         />
       </div>
 
-      <!-- Contraseñas (solo en creación, ya que en edición no se modifican por este endpoint) -->
-      @if (!isEditing()) {
+      <!-- Contraseña opcional al editar; obligatoria al crear -->
+      <div class="space-y-1.5">
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block font-semibold text-[#0F172A] mb-1">
-              Contraseña *
+              Contraseña {{ isEditing() ? '(opcional)' : '*' }}
             </label>
             <input
               type="password"
               [(ngModel)]="formPassword"
               name="password"
-              required
+              [required]="!isEditing()"
               minlength="8"
               maxlength="100"
               autocomplete="new-password"
@@ -489,13 +488,13 @@
           </div>
           <div>
             <label class="block font-semibold text-[#0F172A] mb-1">
-              Confirmar contraseña *
+              Confirmar contraseña {{ isEditing() ? '(opcional)' : '*' }}
             </label>
             <input
               type="password"
               [(ngModel)]="formPasswordConfirmation"
               name="passwordConfirmation"
-              required
+              [required]="!isEditing()"
               minlength="8"
               maxlength="100"
               autocomplete="new-password"
@@ -504,10 +503,14 @@
             />
           </div>
         </div>
-        <p class="text-[11px] text-[#64748B] -mt-1">
-          Mínimo 8 caracteres y ambos campos deben coincidir.
+        <p class="text-[11px] text-[#64748B]">
+          @if (isEditing()) {
+            Déjala vacía para conservarla. Si la cambias, usa al menos 8 caracteres y confirma el nuevo valor.
+          } @else {
+            Mínimo 8 caracteres y ambos campos deben coincidir.
+          }
         </p>
-      }
+      </div>
 
       <!-- Teléfono -->
       <div>

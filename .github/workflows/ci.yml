@@ -39,6 +39,10 @@ jobs:
         working-directory: frontend
         run: npm ci
 
+      - name: Crear licencia local para validación
+        working-directory: frontend
+        run: cp src/environments/license.example.ts src/environments/license.ts
+
       - name: Probar frontend
         working-directory: frontend
         run: npm test -- --watch=false

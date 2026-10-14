@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { catchError, map, Observable, of, tap } from 'rxjs';
 import { environment } from '@env/environment';
 import { AppRole, normalizeRole, normalizeRoles } from '@core/permissions/role.model';
-import { CurrentUser, LoginResponse } from '@core/auth/auth.models';
+import { CurrentUser, LoginResponse, UpdateProfileRequest } from '@core/auth/auth.models';
 import { SessionResetService } from './session-reset.service';
 import { getInitials } from '@shared/utils/initials.helper';
 
@@ -15,6 +15,11 @@ interface BackendUser {
   fullName: string;
   email: string;
   roles: string[];
+  nombre?: string;
+  apellido?: string;
+  telefono?: string | null;
+  activo?: boolean;
+  creadoEn?: string;
 }
 
 interface BackendLoginResponse {
@@ -81,6 +86,11 @@ export class AuthService {
           id: String(user.id),
           fullName: user.fullName,
           email: user.email,
+          nombre: user.nombre,
+          apellido: user.apellido,
+          telefono: user.telefono,
+          activo: user.activo,
+          creadoEn: user.creadoEn,
           roles,
           role: roles[0],
           initials,
@@ -150,6 +160,11 @@ export class AuthService {
           id: String(res.user.id),
           fullName: res.user.fullName,
           email: res.user.email,
+          nombre: res.user.nombre,
+          apellido: res.user.apellido,
+          telefono: res.user.telefono,
+          activo: res.user.activo,
+          creadoEn: res.user.creadoEn,
           roles,
           role: roles[0],
           initials,
@@ -188,6 +203,11 @@ export class AuthService {
           id: String(user.id),
           fullName: user.fullName,
           email: user.email,
+          nombre: user.nombre,
+          apellido: user.apellido,
+          telefono: user.telefono,
+          activo: user.activo,
+          creadoEn: user.creadoEn,
           roles,
           role: roles[0],
           initials,
@@ -197,6 +217,33 @@ export class AuthService {
       tap((u) => {
         sessionStorage.setItem(USER_KEY, JSON.stringify(u));
         this.userState.set(u);
+        this.hasLoadedUser = true;
+      })
+    );
+  }
+
+  updateProfile(request: UpdateProfileRequest): Observable<CurrentUser> {
+    return this.http.put<BackendUser>(`${this.baseUrl}/me`, request).pipe(
+      map((user) => {
+        const roles = normalizeRoles(user.roles);
+        return {
+          id: String(user.id),
+          fullName: user.fullName,
+          email: user.email,
+          nombre: user.nombre,
+          apellido: user.apellido,
+          telefono: user.telefono,
+          activo: user.activo,
+          creadoEn: user.creadoEn,
+          roles,
+          role: roles[0],
+          initials: this.extractInitials(user.fullName),
+          permissions: this.userPermissions(),
+        };
+      }),
+      tap((user) => {
+        sessionStorage.setItem(USER_KEY, JSON.stringify(user));
+        this.userState.set(user);
         this.hasLoadedUser = true;
       })
     );

@@ -5,6 +5,8 @@ COPY .mvn .mvn
 RUN mvn -B -ntp dependency:go-offline
 COPY src src
 RUN mvn -B -ntp clean package -DskipTests
+RUN cp target/*.jar application.jar \
+    && java -Djarmode=tools -jar application.jar extract --layers --destination extracted
 
 FROM eclipse-temurin:25-jre
 RUN apt-get update \
@@ -12,7 +14,10 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 RUN useradd --system --uid 10001 nexomrp
 WORKDIR /app
-COPY --from=build /workspace/target/*.jar app.jar
+COPY --from=build /workspace/extracted/dependencies/ ./
+COPY --from=build /workspace/extracted/spring-boot-loader/ ./
+COPY --from=build /workspace/extracted/snapshot-dependencies/ ./
+COPY --from=build /workspace/extracted/application/ ./
 USER nexomrp
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+ENTRYPOINT ["java", "-XX:TieredStopAtLevel=1", "-jar", "/app/application.jar"]

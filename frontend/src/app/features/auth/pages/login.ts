@@ -52,7 +52,12 @@ export class Login {
         },
         error: (err: HttpErrorResponse) => {
           const apiError = err.error as ApiError | undefined;
-          this.error.set(apiError?.message || 'Correo o contraseña incorrectos');
+          this.error.set(
+            apiError?.message ||
+              (err.status === 401
+                ? 'Correo o contraseña incorrectos'
+                : 'No se pudo iniciar sesión. Intenta nuevamente en unos momentos.'),
+          );
         },
       });
   }

@@ -108,6 +108,7 @@ describe('ArticulosPage - Catálogo y Permisos', () => {
     const el = fixture.nativeElement as HTMLElement;
 
     expect(el.textContent).toContain('Nuevo artículo');
+    expect(el.querySelector('button .pi-plus')).not.toBeNull();
     expect(el.textContent).not.toContain('Calcular ABC');
   });
 
@@ -133,6 +134,7 @@ describe('ArticulosPage - Catálogo y Permisos', () => {
     const el = fixture.nativeElement as HTMLElement;
 
     expect(el.textContent).toContain('Nuevo artículo');
+    expect(el.querySelector('button .pi-plus')).not.toBeNull();
     expect(el.textContent).toContain('Calcular ABC');
     expect(el.querySelector('button[aria-label="Editar artículo"]')).not.toBeNull();
     expect(el.querySelector('button[aria-label="Desactivar artículo"]')).not.toBeNull();

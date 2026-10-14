@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import bo.edu.uagrm.nexomrp.auth.AuthDtos.CurrentUserResponse;
 import bo.edu.uagrm.nexomrp.auth.AuthDtos.LoginRequest;
 import bo.edu.uagrm.nexomrp.auth.AuthDtos.LoginResponse;
+import bo.edu.uagrm.nexomrp.auth.AuthDtos.UpdateProfileRequest;
 import bo.edu.uagrm.nexomrp.auth.JwtTokenService.IssuedToken;
 import bo.edu.uagrm.nexomrp.security.Usuario;
 import bo.edu.uagrm.nexomrp.security.UsuarioService;
@@ -55,5 +56,9 @@ public class AuthService {
 
     public CurrentUserResponse currentUser(String email) {
         return CurrentUserResponse.from(usuarioService.findWithRolesAndPermisosByEmail(email));
+    }
+
+    public CurrentUserResponse updateCurrentUser(String email, UpdateProfileRequest request) {
+        return usuarioService.updateOwnProfile(email, request);
     }
 }

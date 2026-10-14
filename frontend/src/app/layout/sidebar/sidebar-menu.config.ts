@@ -1,106 +1,268 @@
-import { AppRole } from '../../core/permissions/role.model';
+import { ALL_ROLES, AppRole } from '@core/permissions/role.model';
 
-export interface SidebarMenuItem {
-  title: string;
-  routerLink: string;
-  roles: AppRole[];
+export interface NavItem {
+  label: string;
+  tooltip?: string;
+  route: string;
+  iconPaths: string[];
+  roles?: AppRole[];
+  permission?: string;
   exactMatch?: boolean;
+  isPlaceholder?: boolean;
+  children?: NavItem[];
 }
 
-export interface SidebarSection {
+export interface NavGroup {
   title: string;
-  roles: AppRole[];
-  items: SidebarMenuItem[];
+  items: NavItem[];
 }
 
-export const SIDEBAR_MENU: SidebarSection[] = [
+/** Compatibilidad retroactiva con nombres anteriores */
+export type SidebarMenuItem = NavItem;
+export type SidebarSection = NavGroup;
+
+export const SIDEBAR_MENU: NavGroup[] = [
   {
-    title: 'GENERAL',
-    roles: [
-      'ADMINISTRADOR',
-      'PLANIFICADOR',
-      'COMPRADOR',
-      'ALMACENERO',
-      'JEFE_PRODUCCION',
-      'OPERADOR_DE_PLANTA',
-    ],
+    title: 'General',
     items: [
       {
-        title: 'Tablero',
-        routerLink: '/dashboard',
-        roles: [
-          'ADMINISTRADOR',
-          'PLANIFICADOR',
-          'COMPRADOR',
-          'ALMACENERO',
-          'JEFE_PRODUCCION',
-          'OPERADOR_DE_PLANTA',
-        ],
+        label: 'Tablero',
+        tooltip: 'Tablero',
+        route: '/dashboard',
+        roles: ALL_ROLES,
         exactMatch: true,
+        iconPaths: [
+          'M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10-4a1 1 0 011-1h4a1 1 0 011 1v8a1 1 0 01-1 1h-4a1 1 0 01-1-1v-8z',
+        ],
       },
     ],
   },
   {
-    title: 'ADMINISTRACIÓN',
-    roles: ['ADMINISTRADOR'],
-    items: [
-      { title: 'Usuarios', routerLink: '/users', roles: ['ADMINISTRADOR'] },
-      { title: 'Roles y permisos', routerLink: '/roles-permisos', roles: ['ADMINISTRADOR'] },
-      { title: 'Parámetros', routerLink: '/parametros', roles: ['ADMINISTRADOR'] },
-      { title: 'Calendario', routerLink: '/calendario-fabrica', roles: ['ADMINISTRADOR'] },
-    ],
-  },
-  {
-    title: 'PRODUCTOS Y BOM',
-    roles: ['PLANIFICADOR'],
-    items: [
-      { title: 'Artículos', routerLink: '/articulos', roles: ['PLANIFICADOR'] },
-      { title: 'Estructuras (BOM)', routerLink: '/bom', roles: ['PLANIFICADOR'] },
-    ],
-  },
-  {
-    title: 'COMPRAS',
-    roles: ['COMPRADOR'],
-    items: [
-      { title: 'Proveedores', routerLink: '/proveedores', roles: ['COMPRADOR'] },
-      { title: 'Solicitudes Compra', routerLink: '/solicitudes-compra', roles: ['COMPRADOR'] },
-      { title: 'Órdenes de Compra', routerLink: '/ordenes-compra', roles: ['COMPRADOR'] },
-    ],
-  },
-  {
-    title: 'INVENTARIOS',
-    roles: ['ALMACENERO'],
-    items: [
-      { title: 'Almacenes', routerLink: '/almacenes', roles: ['ALMACENERO'] },
-      { title: 'Saldos de inventario', routerLink: '/inventario/saldos', roles: ['ALMACENERO'] },
-    ],
-  },
-  {
-    title: 'PRODUCCIÓN',
-    roles: ['JEFE_PRODUCCION'],
-    items: [
-      { title: 'Pedidos Clientes', routerLink: '/pedidos-clientes', roles: ['JEFE_PRODUCCION'] },
-      { title: 'Demanda y MPS', routerLink: '/mps', roles: ['PLANIFICADOR', 'JEFE_PRODUCCION'] },
-      { title: 'ATP (Promesa)', routerLink: '/atp', roles: ['JEFE_PRODUCCION'] },
-      { title: 'Órdenes Producción', routerLink: '/ordenes-produccion', roles: ['JEFE_PRODUCCION', 'OPERADOR_DE_PLANTA'] },
-    ],
-  },
-  {
-    title: 'OPERACIÓN PLANTA',
-    roles: ['OPERADOR_DE_PLANTA'],
-    items: [
-      { title: 'Registrar Consumo', routerLink: '/registrar-consumo', roles: ['OPERADOR_DE_PLANTA'] },
-    ],
-  },
-  {
-    title: 'REPORTES Y ANALÍTICA',
-    roles: ['ADMINISTRADOR', 'PLANIFICADOR', 'COMPRADOR', 'JEFE_PRODUCCION'],
+    title: 'Administración',
     items: [
       {
-        title: 'Reportes',
-        routerLink: '/reportes',
+        label: 'Usuarios',
+        tooltip: 'Usuarios',
+        route: '/users',
+        roles: ['ADMINISTRADOR'],
+        iconPaths: [
+          'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z',
+        ],
+      },
+      {
+        label: 'Roles y permisos',
+        tooltip: 'Roles y permisos',
+        route: '/roles-permisos',
+        roles: ['ADMINISTRADOR'],
+        iconPaths: [
+          'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z',
+        ],
+      },
+      {
+        label: 'Parámetros',
+        tooltip: 'Parámetros del sistema',
+        route: '/parametros',
+        roles: ['ADMINISTRADOR'],
+        iconPaths: [
+          'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z',
+          'M15 12a3 3 0 11-6 0 3 3 0 016 0z',
+        ],
+      },
+      {
+        label: 'Calendario',
+        tooltip: 'Calendario de fábrica',
+        route: '/calendario-fabrica',
+        roles: ['ADMINISTRADOR'],
+        iconPaths: [
+          'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z',
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Productos y BOM',
+    items: [
+      {
+        label: 'Artículos',
+        tooltip: 'Artículos',
+        route: '/articulos',
+        roles: ['PLANIFICADOR'],
+        iconPaths: [
+          'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4',
+        ],
+      },
+      {
+        label: 'Estructuras (BOM)',
+        tooltip: 'Estructuras (BOM)',
+        route: '/bom',
+        roles: ['PLANIFICADOR'],
+        iconPaths: ['M4 6h16M4 10h16M4 14h16M4 18h16'],
+      },
+    ],
+  },
+  {
+    title: 'Compras',
+    items: [
+      {
+        label: 'Proveedores',
+        tooltip: 'Proveedores',
+        route: '/proveedores',
+        roles: ['COMPRADOR'],
+        isPlaceholder: true,
+        iconPaths: [
+          'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z',
+        ],
+      },
+      {
+        label: 'Solicitudes Compra',
+        tooltip: 'Solicitudes de compra',
+        route: '/solicitudes-compra',
+        roles: ['COMPRADOR'],
+        isPlaceholder: true,
+        iconPaths: [
+          'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
+        ],
+      },
+      {
+        label: 'Órdenes de Compra',
+        tooltip: 'Órdenes de compra',
+        route: '/ordenes-compra',
+        roles: ['COMPRADOR'],
+        isPlaceholder: true,
+        iconPaths: [
+          'M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z',
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Inventarios',
+    items: [
+      {
+        label: 'Almacenes',
+        tooltip: 'Almacenes',
+        route: '/almacenes',
+        roles: ['ALMACENERO'],
+        iconPaths: [
+          'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4',
+        ],
+      },
+      {
+        label: 'Saldos de inventario',
+        tooltip: 'Saldos de inventario',
+        route: '/inventario/saldos',
+        roles: ['ALMACENERO'],
+        iconPaths: [
+          'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4',
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Producción',
+    items: [
+      {
+        label: 'Pedidos Clientes',
+        tooltip: 'Pedidos de clientes',
+        route: '/pedidos-clientes',
+        roles: ['JEFE_PRODUCCION'],
+        isPlaceholder: true,
+        iconPaths: [
+          'M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z',
+        ],
+      },
+      {
+        label: 'Demanda y MPS',
+        tooltip: 'Demanda y MPS',
+        route: '/mps',
+        roles: ['PLANIFICADOR', 'JEFE_PRODUCCION'],
+        isPlaceholder: true,
+        iconPaths: [
+          'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z',
+        ],
+      },
+      {
+        label: 'ATP (Promesa)',
+        tooltip: 'ATP (Capacidad de Promesa)',
+        route: '/atp',
+        roles: ['JEFE_PRODUCCION'],
+        isPlaceholder: true,
+        iconPaths: [
+          'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
+        ],
+      },
+      {
+        label: 'Órdenes Producción',
+        tooltip: 'Órdenes de producción',
+        route: '/ordenes-produccion',
+        roles: ['JEFE_PRODUCCION', 'OPERADOR_DE_PLANTA'],
+        isPlaceholder: true,
+        iconPaths: [
+          'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10',
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Operación Planta',
+    items: [
+      {
+        label: 'Registrar Consumo',
+        tooltip: 'Registrar consumo',
+        route: '/registrar-consumo',
+        roles: ['OPERADOR_DE_PLANTA'],
+        isPlaceholder: true,
+        iconPaths: [
+          'M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z',
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Reportes',
+    items: [
+      {
+        label: 'Reportes',
+        tooltip: 'Reportes y Analítica',
+        route: '/reportes',
         roles: ['ADMINISTRADOR', 'PLANIFICADOR', 'COMPRADOR', 'JEFE_PRODUCCION'],
+        isPlaceholder: true,
+        iconPaths: [
+          'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z',
+        ],
       },
     ],
   },
 ];
+
+/**
+ * Comprueba si un ítem del menú es visible para los roles del usuario.
+ * Regla: any-of. Si el ítem no especifica roles, es visible por defecto.
+ */
+export function isNavItemVisible(item: NavItem, userRoles: (AppRole | string)[]): boolean {
+  if (!item.roles || item.roles.length === 0) {
+    return true;
+  }
+  if (!userRoles || userRoles.length === 0) {
+    return false;
+  }
+  if (userRoles.includes('ADMINISTRADOR')) {
+    return true;
+  }
+  return item.roles.some((role) => userRoles.includes(role as AppRole));
+}
+
+/**
+ * Comprueba si un grupo es visible.
+ * Regla FASE 4: Un grupo es visible si el usuario tiene acceso a AL MENOS UNO de sus ítems.
+ */
+export function isNavGroupVisible(group: NavGroup, userRoles: (AppRole | string)[]): boolean {
+  return group.items.some((item) => isNavItemVisible(item, userRoles));
+}
+
+/**
+ * Retorna los ítems visibles de un grupo para los roles del usuario.
+ */
+export function getVisibleNavItems(group: NavGroup, userRoles: (AppRole | string)[]): NavItem[] {
+  return group.items.filter((item) => isNavItemVisible(item, userRoles));
+}

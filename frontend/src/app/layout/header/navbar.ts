@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { AuthService } from '../../core/auth/auth.service';
+import { AuthService } from '@core/auth/auth.service';
 import { LayoutService } from '../layout.service';
 
-import { getInitials } from '../../shared/utils/initials.helper';
+import { getInitials } from '@shared/utils/initials.helper';
 
 @Component({
   selector: 'app-navbar',

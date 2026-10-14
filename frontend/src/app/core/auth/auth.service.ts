@@ -1,10 +1,10 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { catchError, map, Observable, of, tap } from 'rxjs';
-import { environment } from '../../../environments/environment';
-import { AppRole, normalizeRole, normalizeRoles } from '../permissions/role.model';
-import { CurrentUser, LoginResponse } from './auth.models';
-import { getInitials } from '../../shared/utils/initials.helper';
+import { environment } from '@env/environment';
+import { AppRole, normalizeRole, normalizeRoles } from '@core/permissions/role.model';
+import { CurrentUser, LoginResponse } from '@core/auth/auth.models';
+import { getInitials } from '@shared/utils/initials.helper';
 
 const TOKEN_KEY = 'nexomrp.accessToken';
 const USER_KEY = 'nexomrp.currentUser';

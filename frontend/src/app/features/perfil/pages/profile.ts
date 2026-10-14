@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { AuthService } from '../../../core/auth/auth.service';
-import { getInitials } from '../../../shared/utils/initials.helper';
+import { AuthService } from '@core/auth/auth.service';
+import { getInitials } from '@shared/utils/initials.helper';
 
 @Component({
   selector: 'app-profile',

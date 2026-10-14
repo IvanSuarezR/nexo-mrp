@@ -2,8 +2,8 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { HasPermissionDirective } from '../../shared/directives/has-permission.directive';
-import { AuthService } from './auth.service';
+import { HasPermissionDirective } from '@shared/directives/has-permission.directive';
+import { AuthService } from '@core/auth/auth.service';
 
 function fakeJwt(claims: object): string {
   const b64 = (o: object) => btoa(JSON.stringify(o)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');

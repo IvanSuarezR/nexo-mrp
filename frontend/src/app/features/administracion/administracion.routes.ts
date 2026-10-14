@@ -1,0 +1,26 @@
+import { Routes } from '@angular/router';
+
+export const ADMINISTRACION_ROUTES: Routes = [
+  {
+    path: 'users',
+    loadChildren: () =>
+      import('./usuarios/usuarios.routes').then((m) => m.USERS_ROUTES),
+  },
+  {
+    path: 'roles-permisos',
+    loadChildren: () =>
+      import('./usuarios/usuarios.routes').then((m) => m.ROLES_PERMISOS_ROUTES),
+  },
+  {
+    path: 'parametros',
+    loadChildren: () =>
+      import('./parametros/parametros.routes').then((m) => m.PARAMETROS_ROUTES),
+  },
+  {
+    path: 'calendario-fabrica',
+    loadChildren: () =>
+      import('./calendario-fabrica/calendario-fabrica.routes').then(
+        (m) => m.CALENDARIO_FABRICA_ROUTES
+      ),
+  },
+];

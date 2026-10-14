@@ -5,9 +5,9 @@ import { providePrimeNG } from 'primeng/config';
 import { ConfirmationService, MessageService } from 'primeng/api';
 
 import { routes } from './app.routes';
-import { authInterceptor } from './core/interceptors/auth.interceptor';
-import { PRIMEUI_LICENSE } from '../environments/license';
-import { NexoPreset } from './core/theme/nexo-preset';
+import { authInterceptor } from '@core/interceptors/auth.interceptor';
+import { PRIMEUI_LICENSE } from '@env/license';
+import { NexoPreset } from '@core/theme/nexo-preset';
 
 export const appConfig: ApplicationConfig = {
   providers: [

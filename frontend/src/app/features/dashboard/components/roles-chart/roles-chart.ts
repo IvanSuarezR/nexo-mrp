@@ -2,8 +2,8 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { SkeletonModule } from 'primeng/skeleton';
 import { BlockError } from '../block-error/block-error';
-import { UsuarioResponse } from '../../../../shared/models/usuario.model';
-import { ALL_ROLES, AppRole } from '../../../../core/permissions/role.model';
+import { UsuarioResponse } from '@shared/models/usuario.model';
+import { ALL_ROLES, AppRole } from '@core/permissions/role.model';
 
 interface RoleCount {
   role: string;

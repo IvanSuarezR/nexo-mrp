@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { SkeletonModule } from 'primeng/skeleton';
 import { BlockError } from '../block-error/block-error';
 import { RouterLink } from '@angular/router';
-import { Movimiento } from '../../../../shared/models/movimiento.model';
+import { Movimiento } from '@shared/models/movimiento.model';
 
 @Component({
   selector: 'app-recent-activity',
@@ -18,7 +18,7 @@ import { Movimiento } from '../../../../shared/models/movimiento.model';
           <p class="text-xs text-slate-400 mt-0.5">Últimas operaciones registradas</p>
         </div>
         <a
-          routerLink="/movimientos"
+          routerLink="/inventario/saldos"
           class="text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors flex items-center gap-1 shrink-0"
         >
           <span>Ver todo</span>

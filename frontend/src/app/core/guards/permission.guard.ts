@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { ActivatedRouteSnapshot, CanActivateFn, Router } from '@angular/router';
-import { AuthService } from '../auth/auth.service';
+import { AuthService } from '@core/auth/auth.service';
 
 /**
  * Guard de autorización basado en permisos granulares (claim 'permisos' o rol 'ADMINISTRADOR').

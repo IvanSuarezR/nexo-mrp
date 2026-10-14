@@ -1,21 +1,21 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { AuthService } from '../../core/auth/auth.service';
-import { HasRoleDirective } from '../../shared/directives/has-role.directive';
+import { AuthService } from '@core/auth/auth.service';
 import { LayoutService } from '../layout.service';
-import { getInitials } from '../../shared/utils/initials.helper';
+import { getInitials } from '@shared/utils/initials.helper';
+import { SIDEBAR_MENU, isNavItemVisible } from './sidebar-menu.config';
 
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, HasRoleDirective],
+  imports: [RouterLink, RouterLinkActive],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'shrink-0 select-none z-30 transition-all duration-300 ease-in-out',
     '[class.xl:w-64]': '!isCollapsed()',
-    '[class.xl:w-\[90px\]]': 'isCollapsed()',
+    '[class.xl:w-[90px]]': 'isCollapsed()',
   },
 })
 export class Sidebar {
@@ -35,6 +35,18 @@ export class Sidebar {
       return false;
     }
     return this.sidebarService.isCollapsed();
+  });
+
+  /**
+   * Menú reactivo filtrado según los roles actuales del usuario.
+   * Regla FASE 4: Un grupo es visible si al menos uno de sus ítems es visible.
+   */
+  readonly menu = computed(() => {
+    const roles = this.auth.userRoles();
+    return SIDEBAR_MENU.map((group) => ({
+      ...group,
+      visibleItems: group.items.filter((item) => isNavItemVisible(item, roles)),
+    })).filter((group) => group.visibleItems.length > 0);
   });
 
   toggleSidebar(): void {

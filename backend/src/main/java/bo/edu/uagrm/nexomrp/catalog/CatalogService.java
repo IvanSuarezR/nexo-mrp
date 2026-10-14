@@ -10,6 +10,9 @@ import org.springframework.transaction.annotation.Transactional;
 import bo.edu.uagrm.nexomrp.common.BadRequestException;
 import bo.edu.uagrm.nexomrp.common.ConflictException;
 import bo.edu.uagrm.nexomrp.common.NotFoundException;
+import bo.edu.uagrm.nexomrp.empresa.Empresa;
+import bo.edu.uagrm.nexomrp.empresa.EmpresaRepository;
+import bo.edu.uagrm.nexomrp.security.TenantContext;
 import bo.edu.uagrm.nexomrp.settings.UnidadMedida;
 import bo.edu.uagrm.nexomrp.settings.UnidadMedidaRepository;
 
@@ -20,15 +23,21 @@ public class CatalogService {
     private final ArticuloRepository articuloRepository;
     private final UnidadMedidaRepository unidadMedidaRepository;
     private final ParametroPlanificacionRepository parametroPlanificacionRepository;
+    private final EmpresaRepository empresaRepository;
+    private final TenantContext tenantContext;
     private final AbcClassificationCalculator abcClassificationCalculator = new AbcClassificationCalculator();
 
     public CatalogService(
             ArticuloRepository articuloRepository,
             UnidadMedidaRepository unidadMedidaRepository,
-            ParametroPlanificacionRepository parametroPlanificacionRepository) {
+            ParametroPlanificacionRepository parametroPlanificacionRepository,
+            EmpresaRepository empresaRepository,
+            TenantContext tenantContext) {
         this.articuloRepository = articuloRepository;
         this.unidadMedidaRepository = unidadMedidaRepository;
         this.parametroPlanificacionRepository = parametroPlanificacionRepository;
+        this.empresaRepository = empresaRepository;
+        this.tenantContext = tenantContext;
     }
 
     @Transactional(readOnly = true)
@@ -49,9 +58,14 @@ public class CatalogService {
     }
 
     public CatalogDtos.ArticuloResponse createArticulo(CatalogDtos.CreateArticuloRequest request) {
+        tenantContext.requireTenantAccess();
+        Long empresaId = tenantContext.getCurrentEmpresaId();
+        Empresa empresa = empresaRepository.findById(empresaId)
+                .orElseThrow(() -> new NotFoundException("Empresa no encontrada con ID: " + empresaId));
+
         String codigo = request.codigo().trim().toUpperCase();
-        if (articuloRepository.existsByCodigoIgnoreCase(codigo)) {
-            throw new ConflictException("Ya existe un artículo con el código: " + codigo);
+        if (articuloRepository.existsByEmpresaIdAndCodigoIgnoreCase(empresaId, codigo)) {
+            throw new ConflictException("Ya existe un artículo con el código: " + codigo + " para la empresa actual.");
         }
 
         UnidadMedida unidad = unidadMedidaRepository.findById(request.idUnidad())
@@ -66,6 +80,7 @@ public class CatalogService {
                 request.leadTime(),
                 request.consumoAnual()
         );
+        articulo.setEmpresa(empresa);
 
         Articulo saved = articuloRepository.save(articulo);
         return CatalogDtos.ArticuloResponse.from(saved);

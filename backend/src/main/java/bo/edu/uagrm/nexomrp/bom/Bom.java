@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import bo.edu.uagrm.nexomrp.catalog.Articulo;
+import bo.edu.uagrm.nexomrp.empresa.Empresa;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -30,6 +31,10 @@ public class Bom {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "id_empresa", nullable = false)
+    private Empresa empresa;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_articulo", nullable = false)
     private Articulo articulo;
 
@@ -52,6 +57,9 @@ public class Bom {
 
     @PrePersist
     void onCreate() {
+        if (empresa == null) {
+            empresa = Empresa.defaultEmpresa();
+        }
         if (fecha == null) {
             fecha = LocalDate.now();
         }
@@ -68,6 +76,14 @@ public class Bom {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public Empresa getEmpresa() {
+        return empresa;
+    }
+
+    public void setEmpresa(Empresa empresa) {
+        this.empresa = empresa;
     }
 
     public Articulo getArticulo() {

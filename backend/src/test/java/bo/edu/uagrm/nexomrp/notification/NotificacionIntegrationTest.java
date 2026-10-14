@@ -89,13 +89,13 @@ class NotificacionIntegrationTest {
         usuarioRepository.save(comp);
 
         UnidadMedida unidad = unidadRepository.save(new UnidadMedida("Unidad alerta", "ual"));
-        articulo = articuloRepository.save(new Articulo(unidad, "MAT-HU42", "Material controlado",
+        articulo = articuloRepository.save(new Articulo(unidad, "MAT-ALERTA", "Material controlado",
                 TipoArticulo.MATERIA_PRIMA, OrigenArticulo.COMPRADO, 1, BigDecimal.ZERO));
         ParametroPlanificacion parametro = new ParametroPlanificacion(articulo);
         parametro.setPuntoReorden(new BigDecimal("10"));
         parametro.setStockSeguridad(new BigDecimal("3"));
         parametroRepository.save(parametro);
-        Almacen almacen = almacenRepository.save(new Almacen("Almacén HU42"));
+        Almacen almacen = almacenRepository.save(new Almacen("Almacén de alertas"));
         Stock stock = new Stock(articulo, almacen);
         stock.setCantidadDisponible(new BigDecimal("2"));
         stockRepository.save(stock);
@@ -113,7 +113,7 @@ class NotificacionIntegrationTest {
                         .param("soloNoLeidas", "true")
                         .with(user("ivan@nexo.test").authorities(() -> "PERMISO_NOTIFICACIONES_CONSULTAR")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].articuloCodigo").value("MAT-HU42"))
+                .andExpect(jsonPath("$[0].articuloCodigo").value("MAT-ALERTA"))
                 .andExpect(jsonPath("$[0].leida").value(false));
 
         Long id = notificacionRepository.findAll().getFirst().getId();

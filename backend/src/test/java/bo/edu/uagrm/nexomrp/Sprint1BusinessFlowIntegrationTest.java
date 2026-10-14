@@ -228,7 +228,7 @@ class Sprint1BusinessFlowIntegrationTest {
     }
 
     @Test
-    void testHU04SettingsAndCalendarFlow() throws Exception {
+    void settingsAndCalendarFlow() throws Exception {
         // Consultar configuración por defecto
         mockMvc.perform(get("/api/configuracion")
                         .header("Authorization", "Bearer " + adminToken))
@@ -263,7 +263,7 @@ class Sprint1BusinessFlowIntegrationTest {
     }
 
     @Test
-    void testHU05AndHU06ArticlesAndAbcCalculation() throws Exception {
+    void articlesAndAbcCalculation() throws Exception {
         UnidadMedida und = unidadMedidaRepository.save(new UnidadMedida("Unidad", "und"));
 
         // Crear artículos con consumos anuales dispares para cálculo ABC
@@ -314,7 +314,7 @@ class Sprint1BusinessFlowIntegrationTest {
     }
 
     @Test
-    void testHU07AndHU08BomExplosionAndCircularRejection() throws Exception {
+    void bomExplosionAndCircularRejection() throws Exception {
         UnidadMedida und = unidadMedidaRepository.save(new UnidadMedida("Unidad", "und"));
 
         // Nivel 0: Producto Terminado
@@ -392,7 +392,7 @@ class Sprint1BusinessFlowIntegrationTest {
     }
 
     @Test
-    void testHU10AndHU11InventoryKardexAndNegativeStockRejection() throws Exception {
+    void inventoryKardexAndNegativeStockRejection() throws Exception {
         UnidadMedida und = unidadMedidaRepository.save(new UnidadMedida("Unidad", "und"));
         Articulo art = articuloRepository.save(new Articulo(und, "MAT-01", "Tornillo 3/8", TipoArticulo.COMPONENTE, OrigenArticulo.COMPRADO, 1, BigDecimal.ZERO));
         Almacen alm = almacenRepository.save(new Almacen("Almacén Principal"));

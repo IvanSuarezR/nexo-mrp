@@ -1,5 +1,6 @@
 package bo.edu.uagrm.nexomrp.inventory;
 
+import bo.edu.uagrm.nexomrp.empresa.Empresa;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -19,6 +20,17 @@ public class Ubicacion {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_ubicacion")
     private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "id_empresa", nullable = false)
+    private Empresa empresa;
+
+    @jakarta.persistence.PrePersist
+    void onCreate() {
+        if (empresa == null) {
+            empresa = Empresa.defaultEmpresa();
+        }
+    }
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_almacen", nullable = false)
@@ -41,6 +53,14 @@ public class Ubicacion {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public Empresa getEmpresa() {
+        return empresa;
+    }
+
+    public void setEmpresa(Empresa empresa) {
+        this.empresa = empresa;
     }
 
     public Almacen getAlmacen() {

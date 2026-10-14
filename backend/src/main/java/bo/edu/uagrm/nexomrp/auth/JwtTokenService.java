@@ -13,6 +13,7 @@ import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.stereotype.Service;
 
 import bo.edu.uagrm.nexomrp.config.AppProperties;
+import bo.edu.uagrm.nexomrp.empresa.Empresa;
 import bo.edu.uagrm.nexomrp.security.Permiso;
 import bo.edu.uagrm.nexomrp.security.PermisoRepository;
 import bo.edu.uagrm.nexomrp.security.Rol;
@@ -45,7 +46,7 @@ public class JwtTokenService {
             roleNames.add(rol.getNombre());
             if (rol.getPermisos() != null) {
                 for (Permiso p : rol.getPermisos()) {
-                    String permCode = p.getModulo() + "_" + p.getAccion();
+                    String permCode = "PERMISO_" + p.getModulo() + "_" + p.getAccion();
                     if (!permissionNames.contains(permCode)) {
                         permissionNames.add(permCode);
                     }
@@ -55,14 +56,14 @@ public class JwtTokenService {
 
         if (isAdmin) {
             for (Permiso permiso : permisoRepository.findAll()) {
-                String permissionCode = permiso.getModulo() + "_" + permiso.getAccion();
+                String permissionCode = "PERMISO_" + permiso.getModulo() + "_" + permiso.getAccion();
                 if (!permissionNames.contains(permissionCode)) {
                     permissionNames.add(permissionCode);
                 }
             }
         }
 
-        JwtClaimsSet claims = JwtClaimsSet.builder()
+        JwtClaimsSet.Builder claimsBuilder = JwtClaimsSet.builder()
                 .id(UUID.randomUUID().toString())
                 .issuer(properties.jwt().issuer())
                 .issuedAt(issuedAt)
@@ -70,8 +71,17 @@ public class JwtTokenService {
                 .subject(user.getEmail())
                 .claim("name", user.getFullName())
                 .claim("roles", roleNames)
-                .claim("permisos", permissionNames)
-                .build();
+                .claim("permisos", permissionNames);
+
+        Long empresaId = user.getIdEmpresa() != null ? user.getIdEmpresa().getId() : null;
+        if (empresaId == null && Empresa.defaultEmpresa() != null && Empresa.defaultEmpresa().getId() != null) {
+            empresaId = Empresa.defaultEmpresa().getId();
+        }
+        if (empresaId != null) {
+            claimsBuilder.claim("idEmpresa", empresaId);
+        }
+
+        JwtClaimsSet claims = claimsBuilder.build();
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
         String value = encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
         return new IssuedToken(value, expiresAt);

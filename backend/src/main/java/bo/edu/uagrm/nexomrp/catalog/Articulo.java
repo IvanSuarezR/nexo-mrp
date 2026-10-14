@@ -3,7 +3,9 @@ package bo.edu.uagrm.nexomrp.catalog;
 import java.math.BigDecimal;
 import java.time.Instant;
 
+import bo.edu.uagrm.nexomrp.empresa.Empresa;
 import bo.edu.uagrm.nexomrp.settings.UnidadMedida;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -27,10 +29,14 @@ public class Articulo {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "id_empresa", nullable = false)
+    private Empresa empresa;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_unidad", nullable = false)
     private UnidadMedida unidadMedida;
 
-    @Column(name = "codigo", nullable = false, unique = true, length = 50)
+    @Column(name = "codigo", nullable = false, length = 50)
     private String codigo;
 
     @Column(name = "descripcion", nullable = false)
@@ -81,6 +87,9 @@ public class Articulo {
 
     @PrePersist
     void onCreate() {
+        if (empresa == null) {
+            empresa = Empresa.defaultEmpresa();
+        }
         if (creadoEn == null) {
             creadoEn = Instant.now();
         }
@@ -92,6 +101,14 @@ public class Articulo {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public Empresa getEmpresa() {
+        return empresa;
+    }
+
+    public void setEmpresa(Empresa empresa) {
+        this.empresa = empresa;
     }
 
     public UnidadMedida getUnidadMedida() {

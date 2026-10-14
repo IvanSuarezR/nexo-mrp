@@ -1,7 +1,9 @@
 package bo.edu.uagrm.nexomrp.settings;
 
+import bo.edu.uagrm.nexomrp.empresa.Empresa;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -16,10 +18,21 @@ public class UnidadMedida {
     @Column(name = "id_unidad")
     private Long id;
 
-    @Column(name = "nombre", nullable = false, unique = true, length = 50)
+    @jakarta.persistence.ManyToOne(fetch = FetchType.LAZY)
+    @jakarta.persistence.JoinColumn(name = "id_empresa")
+    private Empresa empresa;
+
+    @jakarta.persistence.PrePersist
+    void onCreate() {
+        if (empresa == null) {
+            empresa = Empresa.defaultEmpresa();
+        }
+    }
+
+    @Column(name = "nombre", nullable = false, length = 50)
     private String nombre;
 
-    @Column(name = "simbolo", nullable = false, unique = true, length = 10)
+    @Column(name = "simbolo", nullable = false, length = 10)
     private String simbolo;
 
     public UnidadMedida() {
@@ -36,6 +49,14 @@ public class UnidadMedida {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public Empresa getEmpresa() {
+        return empresa;
+    }
+
+    public void setEmpresa(Empresa empresa) {
+        this.empresa = empresa;
     }
 
     public String getNombre() {

@@ -3,6 +3,7 @@ package bo.edu.uagrm.nexomrp.inventory;
 import java.math.BigDecimal;
 
 import bo.edu.uagrm.nexomrp.catalog.Articulo;
+import bo.edu.uagrm.nexomrp.empresa.Empresa;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -15,13 +16,24 @@ import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(name = "stock", uniqueConstraints = @UniqueConstraint(name = "uq_articulo_almacen", columnNames = { "id_articulo", "id_almacen" }))
+@Table(name = "stock", uniqueConstraints = @UniqueConstraint(name = "uq_stock_empresa_articulo_almacen", columnNames = { "id_empresa", "id_articulo", "id_almacen" }))
 public class Stock {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_stock")
     private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "id_empresa", nullable = false)
+    private Empresa empresa;
+
+    @jakarta.persistence.PrePersist
+    void onCreate() {
+        if (empresa == null) {
+            empresa = Empresa.defaultEmpresa();
+        }
+    }
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_articulo", nullable = false)
@@ -41,6 +53,7 @@ public class Stock {
     }
 
     public Stock(Articulo articulo, Almacen almacen) {
+        this.empresa = articulo != null ? articulo.getEmpresa() : almacen != null ? almacen.getEmpresa() : null;
         this.articulo = articulo;
         this.almacen = almacen;
     }
@@ -51,6 +64,14 @@ public class Stock {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public Empresa getEmpresa() {
+        return empresa;
+    }
+
+    public void setEmpresa(Empresa empresa) {
+        this.empresa = empresa;
     }
 
     public Articulo getArticulo() {

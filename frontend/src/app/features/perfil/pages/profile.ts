@@ -1,10 +1,10 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MessageService } from 'primeng/api';
-import { AuthService } from '../../../core/auth/auth.service';
-import { getInitials } from '../../../shared/utils/initials.helper';
+import { AuthService } from '@core/auth/auth.service';
+import { getInitials } from '@shared/utils/initials.helper';
 
 @Component({
   selector: 'app-profile',

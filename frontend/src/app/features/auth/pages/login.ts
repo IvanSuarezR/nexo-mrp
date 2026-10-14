@@ -3,8 +3,8 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
-import { ApiError } from '../../../core/auth/auth.models';
-import { AuthService } from '../../../core/auth/auth.service';
+import { ApiError } from '@core/auth/auth.models';
+import { AuthService } from '@core/auth/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -19,7 +19,7 @@ export class Login {
   protected readonly error = signal('');
 
   protected readonly form = new FormGroup({
-    email: new FormControl('admin@nexomrp.local', {
+    email: new FormControl('', {
       nonNullable: true,
       validators: [Validators.required, Validators.email],
     }),

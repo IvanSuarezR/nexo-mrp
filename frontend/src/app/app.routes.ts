@@ -1,22 +1,14 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './core/guards/auth.guard';
-import { roleGuard } from './core/guards/role.guard';
-import { permissionGuard } from './core/guards/permission.guard';
-import { AppRole } from './core/permissions/role.model';
-
-const ALL_ROLES: AppRole[] = [
-  'ADMINISTRADOR',
-  'PLANIFICADOR',
-  'COMPRADOR',
-  'ALMACENERO',
-  'JEFE_PRODUCCION',
-  'OPERADOR_DE_PLANTA',
-];
+import { authGuard } from '@core/guards/auth.guard';
+import { permissionGuard } from '@core/guards/permission.guard';
+import { roleGuard } from '@core/guards/role.guard';
+import { Permissions } from '@core/permissions/permission.constants';
+import { AppRole } from '@core/permissions/role.model';
 
 export const routes: Routes = [
   {
     path: 'login',
-    loadComponent: () => import('./features/auth/pages/login').then((m) => m.Login),
+    loadChildren: () => import('./features/auth/auth.routes').then((m) => m.AUTH_ROUTES),
   },
   {
     path: '',
@@ -25,25 +17,20 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
 
-      // 1. Inicio y Perfil de Usuario
+      // 1. Dashboard y Perfil
       {
         path: 'dashboard',
-        canActivate: [roleGuard],
-        data: { roles: ALL_ROLES },
-        loadComponent: () =>
-          import('./features/dashboard/pages/dashboard').then((m) => m.Dashboard),
+        loadChildren: () =>
+          import('./features/dashboard/dashboard.routes').then((m) => m.DASHBOARD_ROUTES),
       },
       {
         path: 'perfil',
-        canActivate: [roleGuard],
-        data: { roles: ALL_ROLES },
-        loadComponent: () =>
-          import('./features/perfil/pages/profile').then((m) => m.ProfileComponent),
+        loadChildren: () => import('./features/perfil/perfil.routes').then((m) => m.PERFIL_ROUTES),
       },
       {
         path: 'notificaciones',
         canActivate: [permissionGuard],
-        data: { permission: 'NOTIFICACIONES_CONSULTAR' },
+        data: { permission: Permissions.NOTIFICACIONES_CONSULTAR },
         loadComponent: () =>
           import('./features/notificaciones/pages/notificaciones').then((m) => m.NotificacionesPage),
       },
@@ -53,135 +40,125 @@ export const routes: Routes = [
         pathMatch: 'full',
       },
 
-      // 2. Módulo ADMINISTRADOR
+      // 2. Dominios de Negocio (Fase 5)
       {
-        path: 'users',
-        canActivate: [roleGuard],
-        data: { roles: ['ADMINISTRADOR'] as AppRole[] },
-        loadComponent: () => import('./features/usuarios/pages/users').then((m) => m.Users),
-      },
-      {
-        path: 'roles-permisos',
-        canActivate: [roleGuard],
-        data: { roles: ['ADMINISTRADOR'] as AppRole[] },
-        loadComponent: () =>
-          import('./features/usuarios/pages/roles-permisos').then((m) => m.RolesPermisos),
-      },
-      {
-        path: 'parametros',
-        canActivate: [permissionGuard],
-        data: { permission: 'PARAMETROS_SISTEMA_CONSULTAR' },
-        loadComponent: () =>
-          import('./features/parametros/pages/parametros').then((m) => m.Parametros),
-      },
-      {
-        path: 'calendario',
-        canActivate: [permissionGuard],
-        data: { permission: 'PARAMETROS_SISTEMA_CONSULTAR' },
-        loadComponent: () =>
-          import('./features/calendario-fabrica/pages/calendario-fabrica').then(
-            (m) => m.CalendarioFabrica
+        path: '',
+        loadChildren: () =>
+          import('./features/administracion/administracion.routes').then(
+            (m) => m.ADMINISTRACION_ROUTES,
           ),
       },
       {
-        path: 'calendario-fabrica',
-        canActivate: [permissionGuard],
-        data: { permission: 'PARAMETROS_SISTEMA_CONSULTAR' },
-        loadComponent: () =>
-          import('./features/calendario-fabrica/pages/calendario-fabrica').then(
-            (m) => m.CalendarioFabrica
-          ),
+        path: '',
+        loadChildren: () =>
+          import('./features/catalogo/catalogo.routes').then((m) => m.CATALOGO_ROUTES),
+      },
+      {
+        path: '',
+        loadChildren: () =>
+          import('./features/inventario/inventario.routes').then((m) => m.INVENTARIO_ROUTES),
       },
 
-      // 3. Módulo PLANIFICADOR
+      // 3. Placeholders para futuros dominios (Fase 7: Compras, Producción, Reportes)
       {
-        path: 'productos/articulos',
-        canActivate: [permissionGuard],
-        data: { permission: 'ARTICULOS_CONSULTAR' },
+        path: 'mps',
+        canActivate: [roleGuard],
+        data: {
+          roles: ['PLANIFICADOR', 'JEFE_PRODUCCION'] as AppRole[],
+          title: 'MPS (Plan Maestro de Producción)',
+          description: 'Programación maestra de productos terminados.',
+        },
         loadComponent: () =>
-          import('./features/articulos/pages/articulos').then((m) => m.ArticulosPage),
+          import('@shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
       },
       {
-        path: 'articulos',
-        canActivate: [permissionGuard],
-        data: { permission: 'ARTICULOS_CONSULTAR' },
+        path: 'proveedores',
+        canActivate: [roleGuard],
+        data: {
+          roles: ['COMPRADOR'] as AppRole[],
+          title: 'Proveedores',
+          description: 'Gestión de proveedores, cotizaciones y condiciones de compra.',
+        },
         loadComponent: () =>
-          import('./features/articulos/pages/articulos').then((m) => m.ArticulosPage),
+          import('@shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
       },
       {
-        path: 'bom',
-        canActivate: [permissionGuard],
-        data: { permission: 'BOM_CONSULTAR' },
-        loadComponent: () => import('./features/bom/pages/bom').then((m) => m.Bom),
-      },
-      // Consolidado en pestaña de detalle de artículos (/productos/articulos):
-      // {
-      //   path: 'planificacion',
-      //   canActivate: [roleGuard],
-      //   data: { roles: ['PLANIFICADOR'] as AppRole[] },
-      //   loadComponent: () =>
-      //     import('./features/planificacion/pages/planificacion').then((m) => m.Planificacion),
-      // },
-
-      // 4. Módulo de inventario
-      {
-        path: 'inventario/almacenes',
-        canActivate: [permissionGuard],
-        data: { permission: 'ALMACENES_CONSULTAR' },
+        path: 'solicitudes-compra',
+        canActivate: [roleGuard],
+        data: {
+          roles: ['COMPRADOR'] as AppRole[],
+          title: 'Solicitudes de Compra',
+          description: 'Requerimientos generados por inventarios y necesidades MRP.',
+        },
         loadComponent: () =>
-          import('./features/almacenes/pages/almacenes').then((m) => m.AlmacenesPage),
+          import('@shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
       },
       {
-        path: 'almacenes',
-        redirectTo: 'inventario/almacenes',
-        pathMatch: 'full',
-      },
-      // Consolidado en modal de ubicaciones dentro de Almacenes (/inventario/almacenes):
-      // {
-      //   path: 'ubicaciones',
-      //   canActivate: [roleGuard],
-      //   data: { roles: ['ALMACENERO'] as AppRole[] },
-      //   loadComponent: () =>
-      //     import('./features/ubicaciones/pages/ubicaciones').then((m) => m.Ubicaciones),
-      // },
-      {
-        path: 'inventario/saldos',
-        canActivate: [permissionGuard],
-        data: { permission: 'INVENTARIO_CONSULTAR' },
+        path: 'ordenes-compra',
+        canActivate: [roleGuard],
+        data: {
+          roles: ['COMPRADOR'] as AppRole[],
+          title: 'Órdenes de Compra',
+          description: 'Emisión, seguimiento y recepción de pedidos de compra.',
+        },
         loadComponent: () =>
-          import('./features/inventario/pages/saldos-inventario').then((m) => m.SaldosInventarioPage),
+          import('@shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
       },
       {
-        path: 'inventario',
-        redirectTo: 'inventario/saldos',
-        pathMatch: 'full',
+        path: 'pedidos-clientes',
+        canActivate: [roleGuard],
+        data: {
+          roles: ['JEFE_PRODUCCION'] as AppRole[],
+          title: 'Pedidos de Clientes',
+          description: 'Revisión de pedidos comerciales comprometidos.',
+        },
+        loadComponent: () =>
+          import('@shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
       },
       {
-        path: 'saldos',
-        redirectTo: 'inventario/saldos',
-        pathMatch: 'full',
+        path: 'atp',
+        canActivate: [roleGuard],
+        data: {
+          roles: ['JEFE_PRODUCCION'] as AppRole[],
+          title: 'ATP (Capacidad de Promesa)',
+          description: 'Disponibilidad real para prometer entregas a clientes.',
+        },
+        loadComponent: () =>
+          import('@shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
       },
-      // Consolidado dentro de Saldos de inventario (/inventario/saldos):
-      // {
-      //   path: 'movimientos',
-      //   canActivate: [roleGuard],
-      //   data: { roles: ['ALMACENERO'] as AppRole[] },
-      //   loadComponent: () =>
-      //     import('./features/movimientos/pages/movimientos').then((m) => m.Movimientos),
-      // },
-      // {
-      //   path: 'almacen/movimientos',
-      //   redirectTo: 'movimientos',
-      //   pathMatch: 'full',
-      // },
-      // {
-      //   path: 'kardex',
-      //   canActivate: [roleGuard],
-      //   data: { roles: ['ALMACENERO'] as AppRole[] },
-      //   loadComponent: () =>
-      //     import('./features/movimientos/pages/kardex').then((m) => m.Kardex),
-      // },
-
+      {
+        path: 'ordenes-produccion',
+        canActivate: [roleGuard],
+        data: {
+          roles: ['JEFE_PRODUCCION', 'OPERADOR_DE_PLANTA'] as AppRole[],
+          title: 'Órdenes de Producción',
+          description: 'Control de órdenes, asignación de líneas y seguimiento de avance.',
+        },
+        loadComponent: () =>
+          import('@shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
+      },
+      {
+        path: 'registrar-consumo',
+        canActivate: [roleGuard],
+        data: {
+          roles: ['OPERADOR_DE_PLANTA'] as AppRole[],
+          title: 'Registrar Consumo',
+          description: 'Reporte de materiales utilizados y unidades producidas por turno.',
+        },
+        loadComponent: () =>
+          import('@shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
+      },
+      {
+        path: 'reportes',
+        canActivate: [roleGuard],
+        data: {
+          roles: ['ADMINISTRADOR', 'PLANIFICADOR', 'COMPRADOR', 'JEFE_PRODUCCION'] as AppRole[],
+          title: 'Reportes y Analítica',
+          description: 'Métricas clave, eficiencia de planta e informes de rendimiento.',
+        },
+        loadComponent: () =>
+          import('@shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

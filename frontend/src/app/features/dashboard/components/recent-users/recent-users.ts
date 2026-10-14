@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { SkeletonModule } from 'primeng/skeleton';
 import { BlockError } from '../block-error/block-error';
 import { RouterLink } from '@angular/router';
-import { UsuarioResponse } from '../../../../shared/models/usuario.model';
+import { UsuarioResponse } from '@shared/models/usuario.model';
 
 @Component({
   selector: 'app-recent-users',

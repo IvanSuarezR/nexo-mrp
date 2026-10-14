@@ -1,0 +1,266 @@
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRouteSnapshot, provideRouter, Router } from '@angular/router';
+import { describe, expect, it, beforeEach } from 'vitest';
+import { routes } from './app.routes';
+import { provideLocationMocks } from '@angular/common/testing';
+
+import { AuthService } from '@core/auth/auth.service';
+import { authGuard } from '@core/guards/auth.guard';
+import { roleGuard } from '@core/guards/role.guard';
+import { permissionGuard } from '@core/guards/permission.guard';
+
+import { ALL_ROLES } from '@core/permissions/role.model';
+
+describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => {
+  let router: Router;
+
+  const mockAuthService = {
+    isAuthenticated: () => true,
+    hasAnyRole: () => true,
+    hasPermission: () => true,
+    logout: () => {},
+  };
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(routes),
+        provideLocationMocks(),
+        { provide: AuthService, useValue: mockAuthService },
+      ],
+    });
+    router = TestBed.inject(Router);
+    await router.initialNavigation();
+  });
+
+  function collectRouteChain(snapshot: ActivatedRouteSnapshot): ActivatedRouteSnapshot[] {
+    const chain: ActivatedRouteSnapshot[] = [];
+    let curr: ActivatedRouteSnapshot | null = snapshot;
+    while (curr) {
+      chain.push(curr);
+      curr = curr.firstChild;
+    }
+    return chain;
+  }
+
+  function getAllGuards(chain: ActivatedRouteSnapshot[]): unknown[] {
+    return chain.flatMap((s) => s.routeConfig?.canActivate ?? []);
+  }
+
+  interface RouteSecurityTestCase {
+    url: string;
+    expectedUrl: string;
+    expectedGuards: unknown[];
+    expectedRoles?: string[];
+    expectedPermission?: string;
+  }
+
+  const urlTestCases: RouteSecurityTestCase[] = [
+    // 1. Pública
+    {
+      url: '/login',
+      expectedUrl: '/login',
+      expectedGuards: [],
+    },
+
+    // 2. Dashboard y Perfil (authGuard en layout padre + roleGuard con ALL_ROLES)
+    {
+      url: '/',
+      expectedUrl: '/dashboard',
+      expectedGuards: [authGuard, roleGuard],
+      expectedRoles: ALL_ROLES,
+    },
+    {
+      url: '/dashboard',
+      expectedUrl: '/dashboard',
+      expectedGuards: [authGuard, roleGuard],
+      expectedRoles: ALL_ROLES,
+    },
+    {
+      url: '/perfil',
+      expectedUrl: '/perfil',
+      expectedGuards: [authGuard, roleGuard],
+      expectedRoles: ALL_ROLES,
+    },
+    {
+      url: '/profile', // Alias
+      expectedUrl: '/perfil',
+      expectedGuards: [authGuard, roleGuard],
+      expectedRoles: ALL_ROLES,
+    },
+
+    // 3. Dominio Administración (usuarios, roles, parametros, calendario-fabrica)
+    {
+      url: '/users',
+      expectedUrl: '/users',
+      expectedGuards: [authGuard, roleGuard],
+      expectedRoles: ['ADMINISTRADOR'],
+    },
+    {
+      url: '/roles-permisos',
+      expectedUrl: '/roles-permisos',
+      expectedGuards: [authGuard, roleGuard],
+      expectedRoles: ['ADMINISTRADOR'],
+    },
+    {
+      url: '/parametros',
+      expectedUrl: '/parametros',
+      expectedGuards: [authGuard, roleGuard],
+      expectedRoles: ['ADMINISTRADOR'],
+    },
+    {
+      url: '/calendario-fabrica',
+      expectedUrl: '/calendario-fabrica',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'PARAMETROS_SISTEMA_CONSULTAR',
+    },
+
+    // 4. Dominio Catálogo (artículos, bom)
+    {
+      url: '/articulos',
+      expectedUrl: '/articulos',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'ARTICULOS_CONSULTAR',
+    },
+    {
+      url: '/bom',
+      expectedUrl: '/bom',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'BOM_CONSULTAR',
+    },
+
+    // 5. Dominio Inventario (almacenes, saldos y alias)
+    {
+      url: '/inventario/almacenes',
+      expectedUrl: '/inventario/almacenes',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'ALMACENES_CONSULTAR',
+    },
+    {
+      url: '/almacenes', // Alias
+      expectedUrl: '/inventario/almacenes',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'ALMACENES_CONSULTAR',
+    },
+    {
+      url: '/inventario/saldos',
+      expectedUrl: '/inventario/saldos',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'INVENTARIO_CONSULTAR',
+    },
+    {
+      url: '/inventario', // Alias
+      expectedUrl: '/inventario/saldos',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'INVENTARIO_CONSULTAR',
+    },
+    {
+      url: '/saldos', // Alias
+      expectedUrl: '/inventario/saldos',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'INVENTARIO_CONSULTAR',
+    },
+
+    // 6. Placeholders (futuros dominios con roleGuard)
+    {
+      url: '/mps',
+      expectedUrl: '/mps',
+      expectedGuards: [authGuard, roleGuard],
+      expectedRoles: ['PLANIFICADOR', 'JEFE_PRODUCCION'],
+    },
+    {
+      url: '/proveedores',
+      expectedUrl: '/proveedores',
+      expectedGuards: [authGuard, roleGuard],
+      expectedRoles: ['COMPRADOR'],
+    },
+    {
+      url: '/solicitudes-compra',
+      expectedUrl: '/solicitudes-compra',
+      expectedGuards: [authGuard, roleGuard],
+      expectedRoles: ['COMPRADOR'],
+    },
+    {
+      url: '/ordenes-compra',
+      expectedUrl: '/ordenes-compra',
+      expectedGuards: [authGuard, roleGuard],
+      expectedRoles: ['COMPRADOR'],
+    },
+    {
+      url: '/pedidos-clientes',
+      expectedUrl: '/pedidos-clientes',
+      expectedGuards: [authGuard, roleGuard],
+      expectedRoles: ['JEFE_PRODUCCION'],
+    },
+    {
+      url: '/atp',
+      expectedUrl: '/atp',
+      expectedGuards: [authGuard, roleGuard],
+      expectedRoles: ['JEFE_PRODUCCION'],
+    },
+    {
+      url: '/ordenes-produccion',
+      expectedUrl: '/ordenes-produccion',
+      expectedGuards: [authGuard, roleGuard],
+      expectedRoles: ['JEFE_PRODUCCION', 'OPERADOR_DE_PLANTA'],
+    },
+    {
+      url: '/registrar-consumo',
+      expectedUrl: '/registrar-consumo',
+      expectedGuards: [authGuard, roleGuard],
+      expectedRoles: ['OPERADOR_DE_PLANTA'],
+    },
+    {
+      url: '/reportes',
+      expectedUrl: '/reportes',
+      expectedGuards: [authGuard, roleGuard],
+      expectedRoles: ['ADMINISTRADOR', 'PLANIFICADOR', 'COMPRADOR', 'JEFE_PRODUCCION'],
+    },
+  ];
+
+  for (const { url, expectedUrl, expectedGuards, expectedRoles, expectedPermission } of urlTestCases) {
+    it(`debe resolver "${url}" a "${expectedUrl}" con guards y permisos exactos`, async () => {
+      const success = await router.navigateByUrl(url);
+      expect(success).toBe(true);
+      expect(router.url).toBe(expectedUrl);
+
+      const chain = collectRouteChain(router.routerState.snapshot.root);
+      const activeGuards = getAllGuards(chain);
+      const mergedData = chain.reduce((acc, s) => ({ ...acc, ...s.data }), {} as Record<string, unknown>);
+
+      // 1. Verificación de guards requeridos
+      for (const guard of expectedGuards) {
+        expect(activeGuards).toContain(guard);
+      }
+
+      // 2. Verificación de exclusión de guards no correspondientes
+      if (!expectedGuards.includes(roleGuard)) {
+        expect(activeGuards).not.toContain(roleGuard);
+      }
+      if (!expectedGuards.includes(permissionGuard)) {
+        expect(activeGuards).not.toContain(permissionGuard);
+      }
+
+      // 3. Verificación de data.roles
+      if (expectedRoles) {
+        expect(mergedData['roles']).toEqual(expectedRoles);
+      } else {
+        expect(mergedData['roles']).toBeUndefined();
+      }
+
+      // 4. Verificación de data.permission
+      if (expectedPermission) {
+        expect(mergedData['permission']).toBe(expectedPermission);
+      } else {
+        expect(mergedData['permission']).toBeUndefined();
+      }
+    });
+  }
+
+  it('debe redirigir URLs desconocidas a dashboard ("/")', async () => {
+    const success = await router.navigateByUrl('/ruta-inexistente');
+    expect(success).toBe(true);
+    expect(router.url).toBe('/dashboard');
+  });
+});
+

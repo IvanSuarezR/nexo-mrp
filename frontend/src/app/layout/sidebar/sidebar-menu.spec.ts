@@ -1,0 +1,201 @@
+import { describe, expect, it } from 'vitest';
+import { SIDEBAR_MENU, getVisibleNavItems, isNavGroupVisible } from './sidebar-menu.config';
+import { AppRole } from '@core/permissions/role.model';
+
+describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Roles)', () => {
+  function getVisibleRoutes(roles: (AppRole | string)[], permissions: string[] = []): string[] {
+    return SIDEBAR_MENU.filter((group) => isNavGroupVisible(group, roles, permissions))
+      .flatMap((group) => getVisibleNavItems(group, roles, permissions))
+      .map((item) => item.route);
+  }
+
+  function getVisibleLabels(roles: (AppRole | string)[], permissions: string[] = []): string[] {
+    return SIDEBAR_MENU.filter((group) => isNavGroupVisible(group, roles, permissions))
+      .flatMap((group) => getVisibleNavItems(group, roles, permissions))
+      .map((item) => item.label);
+  }
+
+  it('ADMINISTRADOR ve todos los grupos e ítems del menú (los 8 grupos) mediante bypass', () => {
+    const roles: AppRole[] = ['ADMINISTRADOR'];
+    const labels = getVisibleLabels(roles);
+    const routes = getVisibleRoutes(roles);
+    const visibleGroups = SIDEBAR_MENU.filter((g) => isNavGroupVisible(g, roles)).map(
+      (g) => g.title,
+    );
+
+    // Debe ver todos los 8 grupos definidos en SIDEBAR_MENU
+    expect(visibleGroups).toEqual(SIDEBAR_MENU.map((g) => g.title));
+    expect(visibleGroups.length).toBe(8);
+
+    // Debe ver la totalidad de los 18 ítems del menú
+    const allExpectedLabels = SIDEBAR_MENU.flatMap((g) => g.items.map((i) => i.label));
+    expect(labels).toEqual(allExpectedLabels);
+    expect(labels.length).toBe(19);
+
+    // Verificación explícita de rutas e ítems
+    expect(labels).toContain('Artículos');
+    expect(routes).toContain('/articulos');
+    expect(labels).toContain('Estructuras (BOM)');
+    expect(routes).toContain('/bom');
+    expect(labels).toContain('Proveedores');
+    expect(routes).toContain('/proveedores');
+    expect(labels).toContain('Almacenes');
+    expect(routes).toContain('/almacenes');
+    expect(labels).toContain('Saldos de inventario');
+    expect(routes).toContain('/inventario/saldos');
+    expect(labels).toContain('Registrar Consumo');
+    expect(routes).toContain('/registrar-consumo');
+    expect(labels).toContain('Calendario');
+    expect(routes).toContain('/calendario-fabrica');
+  });
+
+  it('un usuario con ALMACENERO + permisos reales ve Almacenes y Saldos y no ve módulos ajenos', () => {
+    const roles: AppRole[] = ['ALMACENERO'];
+    const permissions = ['ALMACENES_CONSULTAR', 'INVENTARIO_CONSULTAR'];
+    const labels = getVisibleLabels(roles, permissions);
+    const routes = getVisibleRoutes(roles, permissions);
+
+    expect(labels).toEqual(['Tablero', 'Almacenes', 'Saldos de inventario']);
+    expect(labels.length).toBe(3);
+    expect(routes).toContain('/almacenes');
+    expect(routes).toContain('/inventario/saldos');
+
+    // El bypass de ADMINISTRADOR no se filtra a ALMACENERO
+    expect(labels).not.toContain('Artículos');
+    expect(labels).not.toContain('Estructuras (BOM)');
+    expect(labels).not.toContain('Proveedores');
+    expect(labels).not.toContain('Usuarios');
+    expect(labels).not.toContain('Órdenes Producción');
+    expect(labels).not.toContain('Reportes');
+  });
+
+  it('un usuario con rol personalizado que SOLO tenga ARTICULOS_CONSULTAR ve Artículos y no ve BOM ni Almacenes', () => {
+    const roles = ['AUDITOR_CATALOGO'];
+    const permissions = ['ARTICULOS_CONSULTAR'];
+    const labels = getVisibleLabels(roles, permissions);
+    const routes = getVisibleRoutes(roles, permissions);
+
+    expect(labels).toContain('Artículos');
+    expect(routes).toContain('/articulos');
+
+    expect(labels).not.toContain('Estructuras (BOM)');
+    expect(routes).not.toContain('/bom');
+
+    expect(labels).not.toContain('Almacenes');
+    expect(routes).not.toContain('/almacenes');
+
+    expect(labels).not.toContain('Saldos de inventario');
+    expect(routes).not.toContain('/inventario/saldos');
+
+    expect(labels).not.toContain('Calendario');
+    expect(routes).not.toContain('/calendario-fabrica');
+  });
+
+  it('PLANIFICADOR con permisos de catálogo ve Artículos, BOM, Demanda y MPS, y Reportes', () => {
+    const roles: AppRole[] = ['PLANIFICADOR'];
+    const permissions = ['ARTICULOS_CONSULTAR', 'BOM_CONSULTAR'];
+    const labels = getVisibleLabels(roles, permissions);
+
+    expect(labels).toEqual([
+      'Tablero',
+      'Artículos',
+      'Estructuras (BOM)',
+      'Demanda y MPS',
+      'Reportes',
+    ]);
+    expect(labels.length).toBe(5);
+
+    // El bypass de ADMINISTRADOR no se filtra a PLANIFICADOR
+    expect(labels).not.toContain('Almacenes');
+    expect(labels).not.toContain('Proveedores');
+    expect(labels).not.toContain('Usuarios');
+    expect(labels).not.toContain('Registrar Consumo');
+  });
+
+  it('COMPRADOR ve sus 5 ítems asignados por roles y no ve módulos ajenos', () => {
+    const roles: AppRole[] = ['COMPRADOR'];
+    const labels = getVisibleLabels(roles);
+
+    expect(labels).toEqual([
+      'Tablero',
+      'Proveedores',
+      'Solicitudes Compra',
+      'Órdenes de Compra',
+      'Reportes',
+    ]);
+    expect(labels.length).toBe(5);
+    expect(labels).not.toContain('Artículos');
+    expect(labels).not.toContain('Almacenes');
+    expect(labels).not.toContain('Usuarios');
+    expect(labels).not.toContain('Órdenes Producción');
+  });
+
+  it('JEFE_PRODUCCION ve sus 6 ítems asignados por roles y no ve módulos ajenos', () => {
+    const roles: AppRole[] = ['JEFE_PRODUCCION'];
+    const labels = getVisibleLabels(roles);
+
+    expect(labels).toEqual([
+      'Tablero',
+      'Pedidos Clientes',
+      'Demanda y MPS',
+      'ATP (Promesa)',
+      'Órdenes Producción',
+      'Reportes',
+    ]);
+    expect(labels.length).toBe(6);
+    expect(labels).not.toContain('Artículos');
+    expect(labels).not.toContain('Almacenes');
+    expect(labels).not.toContain('Usuarios');
+    expect(labels).not.toContain('Solicitudes Compra');
+  });
+
+  it('OPERADOR_DE_PLANTA ve 3 ítems incluyendo Órdenes Producción y no ve módulos ajenos', () => {
+    const roles: AppRole[] = ['OPERADOR_DE_PLANTA'];
+    const labels = getVisibleLabels(roles);
+
+    expect(labels).toEqual(['Tablero', 'Órdenes Producción', 'Registrar Consumo']);
+    expect(labels.length).toBe(3);
+    expect(labels).not.toContain('Artículos');
+    expect(labels).not.toContain('Almacenes');
+    expect(labels).not.toContain('Proveedores');
+    expect(labels).not.toContain('Usuarios');
+  });
+
+  it('Usuario MULTI-ROL (PLANIFICADOR + JEFE_PRODUCCION) con permisos de catálogo ve la unión de 8 ítems', () => {
+    const roles: AppRole[] = ['PLANIFICADOR', 'JEFE_PRODUCCION'];
+    const permissions = ['ARTICULOS_CONSULTAR', 'BOM_CONSULTAR'];
+    const labels = getVisibleLabels(roles, permissions);
+
+    expect(labels).toEqual([
+      'Tablero',
+      'Artículos',
+      'Estructuras (BOM)',
+      'Pedidos Clientes',
+      'Demanda y MPS',
+      'ATP (Promesa)',
+      'Órdenes Producción',
+      'Reportes',
+    ]);
+    expect(labels.length).toBe(8);
+  });
+
+  it('Grupos vacíos no son visibles', () => {
+    const roles: AppRole[] = ['OPERADOR_DE_PLANTA'];
+    const visibleGroups = SIDEBAR_MENU.filter((g) => isNavGroupVisible(g, roles)).map(
+      (g) => g.title,
+    );
+
+    // Debe ver General, Producción y Operación Planta; NO debe ver Compras, Inventarios ni Admin
+    expect(visibleGroups).toContain('General');
+    expect(visibleGroups).toContain('Producción');
+    expect(visibleGroups).toContain('Operación Planta');
+    expect(visibleGroups).not.toContain('Administración');
+    expect(visibleGroups).not.toContain('Compras');
+    expect(visibleGroups).not.toContain('Inventarios');
+  });
+
+  it('Usuario sin roles ni permisos no ve ningún ítem con restricción', () => {
+    const labels = getVisibleLabels([], []);
+    expect(labels.length).toBe(0);
+  });
+});

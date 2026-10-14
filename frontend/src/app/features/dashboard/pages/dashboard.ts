@@ -9,17 +9,17 @@ import {
   WritableSignal,
 } from '@angular/core';
 import { MessageService } from 'primeng/api';
-import { AuthService } from '../../../core/auth/auth.service';
-import { UsuariosService } from '../../usuarios/services/usuarios.service';
-import { ArticulosService } from '../../articulos/services/articulos.service';
-import { MovimientosService } from '../../movimientos/services/movimientos.service';
-import { SaldosService } from '../../inventario/services/saldos.service';
-import { UsuarioResponse } from '../../../shared/models/usuario.model';
-import { ArticuloResponse } from '../../../shared/models/articulo.models';
-import { Movimiento } from '../../../shared/models/movimiento.model';
-import { StockResponse } from '../../../shared/models/stock.model';
+import { AuthService } from '@core/auth/auth.service';
+import { UsuariosService } from '../../administracion/usuarios/services/usuarios.service';
+import { ArticulosService } from '../../catalogo/articulos/services/articulos.service';
+import { MovimientosService } from '../../inventario/saldos/services/movimientos.service';
+import { SaldosInventarioService } from '../../inventario/saldos/services/saldos-inventario.service';
+import { UsuarioResponse } from '@shared/models/usuario.model';
+import { ArticuloResponse } from '@shared/models/articulo.models';
+import { Movimiento } from '@shared/models/movimiento.model';
+import { SaldoInventario } from '@shared/models/saldos-inventario.model';
 import { of, switchMap } from 'rxjs';
-import { AlmacenesService } from '../../almacenes/services/almacenes.service';
+import { AlmacenesService } from '../../inventario/almacenes/services/almacenes.service';
 import { KpiCard } from '../components/kpi-card/kpi-card';
 import { MovimientosChart } from '../components/movimientos-chart/movimientos-chart';
 import { RolesChart } from '../components/roles-chart/roles-chart';
@@ -46,14 +46,15 @@ export class Dashboard implements OnInit {
   private readonly articulosService = inject(ArticulosService);
   private readonly almacenesService = inject(AlmacenesService);
   private readonly movimientosService = inject(MovimientosService);
-  private readonly saldosService = inject(SaldosService);
+  // Nota arquitectónica: Import cruzado dashboard -> features/inventario (se resolverá en FASE 2)
+  private readonly saldosService = inject(SaldosInventarioService);
   private readonly messageService = inject(MessageService);
 
   // --- ESTADO DE DATOS ---
   readonly usuarios = signal<UsuarioResponse[]>([]);
   readonly articulos = signal<ArticuloResponse[]>([]);
   readonly movimientos = signal<Movimiento[]>([]);
-  readonly saldos = signal<StockResponse[]>([]);
+  readonly saldos = signal<SaldoInventario[]>([]);
 
   // --- ESTADOS DE CARGA Y ERROR ---
   readonly isRefreshing = signal<boolean>(false);

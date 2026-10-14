@@ -1,13 +1,14 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { catchError, map, Observable, of, tap } from 'rxjs';
-import { environment } from '../../../environments/environment';
-import { AppRole, normalizeRole, normalizeRoles } from '../permissions/role.model';
-import { CurrentUser, LoginResponse, UpdateProfileRequest } from './auth.models';
-import { getInitials } from '../../shared/utils/initials.helper';
+import { environment } from '@env/environment';
+import { AppRole, normalizeRole, normalizeRoles } from '@core/permissions/role.model';
+import { CurrentUser, LoginResponse, UpdateProfileRequest } from '@core/auth/auth.models';
+import { SessionResetService } from './session-reset.service';
+import { getInitials } from '@shared/utils/initials.helper';
 
-const TOKEN_KEY = 'nexomrp.accessToken';
-const USER_KEY = 'nexomrp.currentUser';
+export const TOKEN_KEY = 'nexomrp.accessToken';
+export const USER_KEY = 'nexomrp.currentUser';
 
 interface BackendUser {
   id: number | string;
@@ -31,6 +32,7 @@ interface BackendLoginResponse {
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
+  private readonly sessionResetService = inject(SessionResetService);
   private readonly baseUrl = `${environment.apiUrl}/api/auth`;
 
   private readonly tokenState = signal<string | null>(sessionStorage.getItem(TOKEN_KEY));
@@ -258,12 +260,13 @@ export class AuthService {
     }
   }
 
-  private clearSession(): void {
+  clearSession(): void {
     sessionStorage.removeItem(TOKEN_KEY);
     sessionStorage.removeItem(USER_KEY);
     this.tokenState.set(null);
     this.userState.set(null);
     this.hasLoadedUser = false;
+    this.sessionResetService.resetAll();
   }
 
   private readStoredUser(): CurrentUser | null {

@@ -1,6 +1,8 @@
 import { Routes } from '@angular/router';
 import { authGuard } from '@core/guards/auth.guard';
+import { permissionGuard } from '@core/guards/permission.guard';
 import { roleGuard } from '@core/guards/role.guard';
+import { Permissions } from '@core/permissions/permission.constants';
 import { AppRole } from '@core/permissions/role.model';
 
 export const routes: Routes = [
@@ -24,6 +26,13 @@ export const routes: Routes = [
       {
         path: 'perfil',
         loadChildren: () => import('./features/perfil/perfil.routes').then((m) => m.PERFIL_ROUTES),
+      },
+      {
+        path: 'notificaciones',
+        canActivate: [permissionGuard],
+        data: { permission: Permissions.NOTIFICACIONES_CONSULTAR },
+        loadComponent: () =>
+          import('./features/notificaciones/pages/notificaciones').then((m) => m.NotificacionesPage),
       },
       {
         path: 'profile',

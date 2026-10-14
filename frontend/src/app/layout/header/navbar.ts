@@ -1,22 +1,26 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
 import { LayoutService } from '../layout.service';
 
 import { getInitials } from '@shared/utils/initials.helper';
+import { NotificacionesStore } from '../../features/notificaciones/services/notificaciones.store';
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, DatePipe],
   templateUrl: './navbar.html',
   styleUrl: './navbar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Navbar {
+export class Navbar implements OnInit, OnDestroy {
   protected readonly auth = inject(AuthService);
   protected readonly sidebarService = inject(LayoutService);
   private readonly router = inject(Router);
+  readonly notificacionesStore = inject(NotificacionesStore);
+  private pollingId: ReturnType<typeof setInterval> | null = null;
 
   /** Leemos el estado reactivo currentUser directamente de AuthService */
   readonly currentUser = this.auth.currentUser;
@@ -27,8 +31,30 @@ export class Navbar {
   /** Estado del menú desplegable de opciones en móvil/tablet (< xl) */
   readonly isMobileMenuOpen = signal<boolean>(false);
 
+  readonly isNotificationsOpen = signal<boolean>(false);
+
   /** Helper para iniciales de avatar circular (ej. 'Administrador Sistema' -> 'AS') */
   readonly getInitials = getInitials;
+
+  ngOnInit(): void {
+    if (!this.auth.hasPermission('NOTIFICACIONES_CONSULTAR')) return;
+    this.notificacionesStore.cargarResumen();
+    this.pollingId = setInterval(() => this.notificacionesStore.cargarResumen(), 60_000);
+  }
+
+  ngOnDestroy(): void {
+    if (this.pollingId) clearInterval(this.pollingId);
+  }
+
+  protected toggleNotifications(): void {
+    this.isNotificationsOpen.update((open) => !open);
+    this.isProfileMenuOpen.set(false);
+    if (this.isNotificationsOpen()) this.notificacionesStore.cargarRecientes();
+  }
+
+  protected closeNotifications(): void {
+    this.isNotificationsOpen.set(false);
+  }
 
   protected onHamburgerClick(): void {
     if (typeof window !== 'undefined' && window.innerWidth < 1280) {
@@ -40,6 +66,7 @@ export class Navbar {
 
   protected toggleProfileMenu(): void {
     this.isProfileMenuOpen.update((open) => !open);
+    this.isNotificationsOpen.set(false);
   }
 
   protected closeProfileMenu(): void {

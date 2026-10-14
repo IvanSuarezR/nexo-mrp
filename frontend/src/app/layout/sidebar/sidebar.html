@@ -84,11 +84,28 @@
               [class.text-xs]="!isCollapsed()"
               [class.font-medium]="!isCollapsed()"
             >
-              <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                @for (path of item.iconPaths; track path) {
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" [attr.d]="path" />
-                }
-              </svg>
+              @if (item.iconPaths && item.iconPaths.length > 0) {
+                <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  @for (path of item.iconPaths; track path) {
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" [attr.d]="path" />
+                  }
+                </svg>
+              } @else {
+                <i
+                  class="pi shrink-0 text-base"
+                  aria-hidden="true"
+                  [class.pi-home]="item.route === '/dashboard'"
+                  [class.pi-bell]="item.route === '/notificaciones'"
+                  [class.pi-users]="item.route === '/users'"
+                  [class.pi-shield]="item.route === '/roles-permisos'"
+                  [class.pi-cog]="item.route === '/parametros'"
+                  [class.pi-calendar]="item.route === '/calendario-fabrica'"
+                  [class.pi-box]="item.route === '/articulos'"
+                  [class.pi-sitemap]="item.route === '/bom'"
+                  [class.pi-warehouse]="item.route === '/almacenes'"
+                  [class.pi-chart-bar]="item.route === '/inventario/saldos'"
+                ></i>
+              }
               @if (!isCollapsed()) {
                 <span class="truncate">{{ item.label }}</span>
               }

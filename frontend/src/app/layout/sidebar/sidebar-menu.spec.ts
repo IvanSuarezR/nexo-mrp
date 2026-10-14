@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  SIDEBAR_MENU,
-  getVisibleNavItems,
-  isNavGroupVisible,
-} from './sidebar-menu.config';
+import { SIDEBAR_MENU, getVisibleNavItems, isNavGroupVisible } from './sidebar-menu.config';
 import { AppRole } from '@core/permissions/role.model';
 
 describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Roles)', () => {
@@ -23,7 +19,9 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
     const roles: AppRole[] = ['ADMINISTRADOR'];
     const labels = getVisibleLabels(roles);
     const routes = getVisibleRoutes(roles);
-    const visibleGroups = SIDEBAR_MENU.filter((g) => isNavGroupVisible(g, roles)).map((g) => g.title);
+    const visibleGroups = SIDEBAR_MENU.filter((g) => isNavGroupVisible(g, roles)).map(
+      (g) => g.title,
+    );
 
     // Debe ver todos los 8 grupos definidos en SIDEBAR_MENU
     expect(visibleGroups).toEqual(SIDEBAR_MENU.map((g) => g.title));
@@ -32,7 +30,7 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
     // Debe ver la totalidad de los 18 ítems del menú
     const allExpectedLabels = SIDEBAR_MENU.flatMap((g) => g.items.map((i) => i.label));
     expect(labels).toEqual(allExpectedLabels);
-    expect(labels.length).toBe(18);
+    expect(labels.length).toBe(19);
 
     // Verificación explícita de rutas e ítems
     expect(labels).toContain('Artículos');
@@ -57,11 +55,7 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
     const labels = getVisibleLabels(roles, permissions);
     const routes = getVisibleRoutes(roles, permissions);
 
-    expect(labels).toEqual([
-      'Tablero',
-      'Almacenes',
-      'Saldos de inventario',
-    ]);
+    expect(labels).toEqual(['Tablero', 'Almacenes', 'Saldos de inventario']);
     expect(labels.length).toBe(3);
     expect(routes).toContain('/almacenes');
     expect(routes).toContain('/inventario/saldos');
@@ -159,11 +153,7 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
     const roles: AppRole[] = ['OPERADOR_DE_PLANTA'];
     const labels = getVisibleLabels(roles);
 
-    expect(labels).toEqual([
-      'Tablero',
-      'Órdenes Producción',
-      'Registrar Consumo',
-    ]);
+    expect(labels).toEqual(['Tablero', 'Órdenes Producción', 'Registrar Consumo']);
     expect(labels.length).toBe(3);
     expect(labels).not.toContain('Artículos');
     expect(labels).not.toContain('Almacenes');
@@ -192,7 +182,7 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
   it('Grupos vacíos no son visibles', () => {
     const roles: AppRole[] = ['OPERADOR_DE_PLANTA'];
     const visibleGroups = SIDEBAR_MENU.filter((g) => isNavGroupVisible(g, roles)).map(
-      (g) => g.title
+      (g) => g.title,
     );
 
     // Debe ver General, Producción y Operación Planta; NO debe ver Compras, Inventarios ni Admin

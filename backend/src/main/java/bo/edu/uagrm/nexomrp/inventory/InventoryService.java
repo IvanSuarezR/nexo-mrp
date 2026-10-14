@@ -17,6 +17,7 @@ import bo.edu.uagrm.nexomrp.catalog.ArticuloRepository;
 import bo.edu.uagrm.nexomrp.common.BadRequestException;
 import bo.edu.uagrm.nexomrp.common.ConflictException;
 import bo.edu.uagrm.nexomrp.common.NotFoundException;
+import bo.edu.uagrm.nexomrp.notification.NotificacionService;
 import bo.edu.uagrm.nexomrp.security.Usuario;
 import bo.edu.uagrm.nexomrp.security.UsuarioRepository;
 
@@ -31,6 +32,7 @@ public class InventoryService {
     private final ArticuloRepository articuloRepository;
     private final UsuarioRepository usuarioRepository;
     private final DataSource dataSource;
+    private final NotificacionService notificacionService;
     private Boolean triggerManaged;
 
     public InventoryService(
@@ -40,7 +42,8 @@ public class InventoryService {
             MovimientoInventarioRepository movimientoInventarioRepository,
             ArticuloRepository articuloRepository,
             UsuarioRepository usuarioRepository,
-            DataSource dataSource) {
+            DataSource dataSource,
+            NotificacionService notificacionService) {
         this.almacenRepository = almacenRepository;
         this.ubicacionRepository = ubicacionRepository;
         this.stockRepository = stockRepository;
@@ -48,6 +51,7 @@ public class InventoryService {
         this.articuloRepository = articuloRepository;
         this.usuarioRepository = usuarioRepository;
         this.dataSource = dataSource;
+        this.notificacionService = notificacionService;
     }
 
     private boolean isTriggerManaged() {
@@ -235,6 +239,7 @@ public class InventoryService {
 
             MovimientoInventario savedMov = movimientoInventarioRepository.saveAndFlush(mov);
             BigDecimal saldo = stockRepository.obtenerDisponible(articulo.getId(), almacen.getId());
+            notificacionService.evaluarStockBajo(savedMov.getId(), articulo);
             return InventoryDtos.MovimientoResponse.from(savedMov, saldo == null ? BigDecimal.ZERO : saldo);
         }
 
@@ -268,6 +273,7 @@ public class InventoryService {
         );
 
         MovimientoInventario savedMov = movimientoInventarioRepository.save(mov);
+        notificacionService.evaluarStockBajo(savedMov.getId(), articulo);
         return InventoryDtos.MovimientoResponse.from(savedMov, stock.getCantidadDisponible());
     }
 

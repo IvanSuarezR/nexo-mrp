@@ -1,0 +1,3482 @@
+﻿
+
+       UNIVERSIDAD AUTÓNOMA GABRIEL RENÉ MORENO
+
+Facultad de Ingeniería en Ciencias de la Computación y Telecomunicaciones
+
+SPRINT 1
+
+Sistema MRP para la Planificación y Control de Requerimientos de Materiales y Producción en Empresas Manufactureras
+
+GRUPO # 8
+
+          Integrantes:
+
+Hidalgo Bruno Rodrigo Alberto           223042811
+
+Huarachi Layme Eva Maribel                                             220001502
+
+Martinez Bonilla Daniel Efrain                                            221094814
+
+Pizarro Limpias Carlos            221045473
+
+Suarez Rosales Ivan Joel 222009985
+
+Yavita Cardozo Jose Daniel                                               220030537
+
+Santa Cruz – Bolivia
+
+18/09/2026
+
+       UNIVERSIDAD AUTÓNOMA GABRIEL RENÉ MORENO
+
+Facultad de Ingeniería en Ciencias de la Computación y Telecomunicaciones
+
+SPRINT 1
+
+Sistema MRP para la Planificación y Control de Requerimientos de Materiales y Producción en Empresas Manufactureras
+
+    GRUPO # 8
+
+          Integrantes:
+
+Hidalgo Bruno Rodrigo Alberto          223042811
+
+Huarachi Layme Eva Maribel                                            220001502
+
+Martinez Bonilla Daniel Efrain                                           221094814
+
+Pizarro Limpias Carlos          221045473
+
+Suarez Rosales Ivan Joel222009985
+
+Yavita Cardozo Jose Daniel                                              220030537
+
+                                                       Santa Cruz – Bolivia
+
+18/09/2026
+
+Tabla de Contenido
+
+ TOC \o "1-5" \h \z \u 1.INTRODUCCION PAGEREF _Toc242444114 \h 1
+
+2.ANTECEDENTES PAGEREF _Toc242444115 \h 2
+
+2.1.Fundamentación Teórica PAGEREF _Toc242444116 \h 2
+
+2.2.Sistemas internacionales de referencia PAGEREF _Toc242444117 \h 4
+
+2.3.Casos de estudio PAGEREF _Toc242444118 \h 5
+
+2.3.1.Caso 1 (Metalmecánico): Carlos Caballero S.R.L. PAGEREF _Toc242444119 \h 5
+
+2.3.2.Caso 2 (Plásticos / Empaques): EMPACAR S.A. PAGEREF _Toc242444120 \h 6
+
+2.3.3.Caso 3 (Alimentos / Agroindustria): Industrias Alimenticias FAGAL S.R.L. PAGEREF _Toc242444121 \h 6
+
+3.DESCRIPCION DEL PROBLEMA PAGEREF _Toc242444122 \h 7
+
+3.1.Análisis de causas por categoría PAGEREF _Toc242444123 \h 7
+
+3.2.Efectos identificados y modelo de procesos PAGEREF _Toc242444124 \h 8
+
+4.OBJETIVOS DEL PROYECTO PAGEREF _Toc242444125 \h 9
+
+4.1.Objetivo general PAGEREF _Toc242444126 \h 9
+
+4.2.Objetivos específicos PAGEREF _Toc242444127 \h 9
+
+5.ALCANCE PAGEREF _Toc242444128 \h 10
+
+5.1.Alcance Total del Sistema MRP (Visión de Producto a Mediano Plazo) PAGEREF _Toc242444129 \h 10
+
+5.2.Alcance Propuesto para el Semestre PAGEREF _Toc242444130 \h 14
+
+5.3.Fuera de Alcance PAGEREF _Toc242444131 \h 17
+
+6.ELEMENTOS DEL SISTEMA DE INFORMACION BASADO EN COMPUTADORA PAGEREF _Toc242444132 \h 18
+
+6.1.Hardware PAGEREF _Toc242444133 \h 18
+
+6.2.Software PAGEREF _Toc242444134 \h 19
+
+6.3.Datos PAGEREF _Toc242444135 \h 19
+
+6.4.Procesos PAGEREF _Toc242444136 \h 20
+
+6.5.Gente (Roles / Autores) PAGEREF _Toc242444137 \h 21
+
+6.6.Documentación PAGEREF _Toc242444138 \h 23
+
+7.TECNOLOGIA PAGEREF _Toc242444139 \h 23
+
+7.1.Metodología de gestión PAGEREF _Toc242444140 \h 23
+
+7.2.Lenguaje de modelado y herramientas CASE PAGEREF _Toc242444141 \h 23
+
+7.3.Stack tecnológico PAGEREF _Toc242444142 \h 24
+
+7.4.Infraestructura y despliegue PAGEREF _Toc242444143 \h 25
+
+8.COSTOS PAGEREF _Toc242444144 \h 25
+
+8.1.Costos de desarrollo PAGEREF _Toc242444145 \h 25
+
+8.2.Infraestructura cloud PAGEREF _Toc242444146 \h 26
+
+8.3.Hardware de planta del cliente PAGEREF _Toc242444147 \h 26
+
+8.4.Conectividad y soporte técnico de administración PAGEREF _Toc242444148 \h 26
+
+8.5.Consolidado de inversión y operación PAGEREF _Toc242444149 \h 27
+
+9.BENEFICIOS PAGEREF _Toc242444150 \h 27
+
+9.1.Beneficios cuantitativos PAGEREF _Toc242444151 \h 27
+
+9.2.Beneficios cualitativos PAGEREF _Toc242444152 \h 28
+
+9.3.Justificación del retorno de inversión PAGEREF _Toc242444153 \h 29
+
+10.DOCUMENTACIÓN DEL PROCESO DE DESARROLLO PAGEREF _Toc242444154 \h 29
+
+10.1.Definición Inicial del Proyecto (Sprint 0) PAGEREF _Toc242444155 \h 29
+
+10.1.1.Objetivo del Producto PAGEREF _Toc242444156 \h 29
+
+10.1.2.Equipo Scrum y Roles PAGEREF _Toc242444157 \h 30
+
+10.1.3.Stack Tecnológico de Desarrollo Consolidado PAGEREF _Toc242444158 \h 31
+
+10.1.4.Planificación Inicial del Scrum (Módulos y Sprints) PAGEREF _Toc242444159 \h 32
+
+10.1.5.Entorno de Desarrollo PAGEREF _Toc242444160 \h 34
+
+10.1.6.Definición de "Terminado" y Criterios de Calidad PAGEREF _Toc242444161 \h 36
+
+10.1.7.Product Backlog Inicial PAGEREF _Toc242444162 \h 38
+
+10.1.8.Modelados Iniciales PAGEREF _Toc242444163 \h 47
+
+10.1.8.1.Modelo de Datos PAGEREF _Toc242444164 \h 47
+
+10.1.8.2.Modelo de Arquitectura PAGEREF _Toc242444165 \h 49
+
+10.1.8.3.Modelo de Despliegue PAGEREF _Toc242444166 \h 50
+
+10.2.Documentación Iterativa de los Sprints PAGEREF _Toc242444167 \h 51
+
+10.2.1.Sprint 1 PAGEREF _Toc242444168 \h 51
+
+10.2.2.Sprint Planning PAGEREF _Toc242444169 \h 51
+
+10.2.2.1.Ejecución del Sprint PAGEREF _Toc242444170 \h 73
+
+10.2.2.2.Revisión del Sprint PAGEREF _Toc242444171 \h 77
+
+10.2.2.3.Retrospectiva del Sprint PAGEREF _Toc242444172 \h 79
+
+11.BIBLIOGRAFIA PAGEREF _Toc242444173 \h 80
+
+12.ANEXOS PAGEREF _Toc242444174 \h 81
+
+INTRODUCCION
+
+En las empresas manufactureras, la planificación de materiales y producción representa uno de los procesos más críticos de la organización. El Plan Maestro de Producción, las listas de materiales (BOM), las órdenes de fabricación y las órdenes de compra conforman un ecosistema productivo cuya gestión deficiente compromete directamente la continuidad de las líneas de producción y la rentabilidad de la empresa. El presente documento constituye el perfil de proyecto de un sistema de gestión empresarial, un sistema de información de tipo MRP orientado a la planificación y control de requerimientos de materiales para empresas manufactureras. En él se exponen los antecedentes que justifican su desarrollo, la descripción detallada de la problemática que lo origina, los objetivos que guían su construcción, el alcance funcional previsto, los elementos que componen el sistema, el stack tecnológico seleccionado, una estimación de costos y beneficios, y la conformación del equipo responsable.
+
+La motivación que da origen a la realización del proyecto surge de una realidad frecuente en las empresas manufactureras de la región: la coexistencia de sobrestock de insumos que inmoviliza capital de trabajo, el desabastecimiento crítico de componentes que detiene la producción, y la ausencia de un motor de cálculo que sincronice el plan de producción con la disponibilidad real de materiales. Esta combinación de problemas genera paradas de línea, compras de urgencia y pérdidas económicas para la institución.
+
+El perfil de proyecto que se presenta a continuación busca demostrar que una solución tecnológica de este tipo no solo es viable, sino necesaria, y que su implementación representa una inversión con retorno medible tanto en eficiencia operativa como en control de la producción.
+
+ANTECEDENTES
+
+Fundamentación Teórica
+
+El concepto de Material Requirements Planning (MRP) fue formalizado por Joseph Orlicky a comienzos de la década de 1970 como una técnica de planificación orientada a artículos de demanda dependiente, es decir, componentes cuya necesidad se deriva matemáticamente de la demanda de un artículo de nivel superior, a diferencia de los artículos de demanda independiente, cuya necesidad se estima mediante pronósticos. El aporte central de Orlicky consistió en demostrar que la demanda dependiente no debía pronosticarse, sino calcularse de forma determinista a partir del Plan Maestro de Producción (MPS) y de la lista de materiales (BOM) de cada artículo terminado.
+
+Durante la década de 1980, el concepto evolucionó hacia el Manufacturing Resource Planning (MRP II), que amplía el alcance del cálculo de materiales para incorporar la planificación de capacidad, la gestión financiera asociada a la producción y la retroalimentación entre los niveles de planificación táctica y operativa. Esta evolución conceptual constituye el marco de referencia sobre el cual se fundamenta el presente proyecto, que adopta el núcleo de cálculo de MRP I como alcance funcional prioritario, dejando como línea de evolución futura la incorporación de módulos de planificación de capacidad propios de MRP II.
+
+El proyecto se apoya, adicionalmente, en cuatro conceptos técnicos de gestión de inventarios que sustentan las reglas de negocio del sistema:
+
+Punto de Reorden (ROP): nivel de inventario disponible que, al ser alcanzado, dispara automáticamente una orden de compra o de fabricación, calculado en función de la demanda promedio diaria y el tiempo de entrega del proveedor.
+
+Lote Económico de Compra (EOQ): cantidad óptima de pedido que minimiza la suma de los costos de mantenimiento de inventario y los costos de emisión de órdenes de compra.
+
+Stock de Seguridad: cantidad adicional de inventario mantenida como amortiguador frente a la variabilidad de la demanda o del tiempo de entrega del proveedor.
+
+Clasificación ABC: técnica de segmentación de artículos según su impacto económico relativo, empleada para priorizar el control y la frecuencia de revisión de cada referencia de inventario.
+
+Asimismo, la planificación de materiales impacta en la valuación del balance general. En el entorno boliviano, la gestión de existencias y mermas se encuentra sujeta a las directrices de la Norma de Contabilidad N.º 2 del Colegio de Auditores de Bolivia, por lo que el sistema MRP garantiza consistencia de datos para evitar discrepancias en auditorías fiscales.
+
+Sistemas internacionales de referencia
+
+Con el propósito de identificar brechas funcionales frente a la realidad de las pequeñas y medianas empresas manufactureras locales, se analizaron tres soluciones de mercado ampliamente reconocidas en el ámbito de la planificación de materiales.
+
+Sistema
+
+Enfoque
+
+Licenciamiento
+
+Fortalezas
+
+Brechas frente a pymes locales
+
+SAP Production Planning (PP)
+
+Suite ERP integral de manufactura de gama corporativa
+
+            
+
+Comercial, licenciamiento por puesto de trabajo nombrado o concurrente de alto costo
+
+Cobertura funcional completa de MRP II, integración nativa con finanzas y calidad
+
+Costo de licenciamiento e implementación incompatible con el presupuesto de una pyme; requiere consultoría especializada prolongada
+
+Odoo MRP
+
+Módulo de manufactura dentro de una suite ERP modular
+
+Mixto: núcleo comunitario gratuito y módulos empresariales por suscripción
+
+Curva de aprendizaje moderada, integración con compras e inventario del mismo ecosistema
+
+El módulo comunitario carece de explosión de BOM multinivel avanzada y de alertas de punto de reorden automatizadas sin módulos de pago adicionales
+
+Katana MRP
+
+Plataforma SaaS especializada en manufactura para pequeños fabricantes
+
+Comercial, suscripción mensual por número de referencias
+
+Interfaz orientada a manufactura ligera, cálculo de disponibilidad de materiales en tiempo real
+
+Dependencia total de conectividad a internet y de un proveedor extranjero; sin adaptación a la clasificación fiscal ni a los proveedores locales bolivianos
+
+El análisis comparativo evidencia que, si bien las tres soluciones cubren de forma satisfactoria la explosión de materiales y el cálculo de requerimientos netos, ninguna resulta económicamente accesible ni funcionalmente ajustada a la realidad operativa de una pyme manufacturera del Parque Industrial de Santa Cruz de la Sierra, lo que justifica el desarrollo de una solución propia adaptada a dicho contexto.
+
+Casos de estudio
+
+Se relevaron tres empresas manufactureras del Parque Industrial de Santa Cruz de la Sierra, seleccionadas por representar rubros distintos de manufactura y por compartir la característica común de gestionar su planificación de materiales mediante planillas electrónicas manuales.
+
+Caso 1 (Metalmecánico): Carlos Caballero S.R.L.
+
+La empresa Carlos Caballero S.R.L., ubicada sobre la Carretera a Cotoca en el Parque Industrial de Santa Cruz de la Sierra, se dedica a la fabricación de estructuras metálicas y productos de chapa de acero. El Encargado de Almacén y el jefe de Producción reportaron paradas recurrentes en la línea de corte por falta de consumibles de soldadura, cuya reposición depende de un control en planillas de cálculo actualizadas manualmente y sin visibilidad en tiempo real del consumo real de planta. De forma simultánea, se identificó sobre stock de chapas de acero de determinados calibres, inmovilizando capital de trabajo por ausencia de un mecanismo de clasificación ABC y de punto de reorden diferenciado por tipo de material.
+
+Caso 2 (Plásticos / Empaques): EMPACAR S.A.
+
+La empresa EMPACAR S.A., dedicada a la fabricación de empaques plásticos mediante procesos de inyección, reportó desfases recurrentes en la explosión de componentes de empaque secundario, atribuidos a la ausencia de listas de materiales (BOM) multinivel estructuradas para artículos con múltiples variantes de presentación. El Planificador de Materiales de la empresa señaló, asimismo, mermas de material en el proceso de inyección que no son registradas de forma sistemática, lo que distorsiona el cálculo de la necesidad bruta de materia prima para los siguientes ciclos de producción.
+
+Caso 3 (Alimentos / Agroindustria): Industrias Alimenticias FAGAL S.R.L.
+
+Industrias Alimenticias FAGAL S.R.L., empresa agroindustrial dedicada a la producción de alimentos horneados, reportó pérdidas económicas por vencimiento de insumos perecederos almacenados en exceso, así como compras de urgencia realizadas a precios desfavorables ante la falta de sincronización entre el plan de horneado y la disponibilidad real de insumos críticos como harinas especializadas y aditivos con vida útil limitada. El Comprador/Adquisiciones de la empresa manifestó que las decisiones de compra se toman de forma reactiva, una vez detectado el faltante en planta, en lugar de anticiparse mediante un cálculo de requerimientos proyectado.
+
+DESCRIPCION DEL PROBLEMA
+
+A partir del levantamiento realizado en las tres empresas manufactureras descritas en el punto anterior, se identifica un problema estructural común: la ausencia de un motor de cálculo automatizado que sincronice el Plan Maestro de Producción con la disponibilidad real de materiales, las órdenes de compra abiertas y los tiempos de entrega de los proveedores. Esta ausencia se manifiesta en una cadena de causas y efectos que se detalla a continuación mediante un análisis estructurado según las categorías clásicas del Diagrama de Ishikawa: método, mano de obra, materiales, maquinaria y medición.
+
+Análisis de causas por categoría
+
+Método: la planificación de materiales se ejecuta mediante planillas electrónicas independientes, sin una metodología formal de cálculo de necesidad neta ni de punto de reorden, lo que genera decisiones de compra basadas en el criterio individual del Planificador de Materiales.
+
+Mano de obra: el Encargado de Almacén y el jefe de Producción no comparten una fuente única de información sobre existencias, lo que obliga a validaciones telefónicas o presenciales previas a cada decisión de producción o compra.
+
+Materiales: las listas de materiales (BOM) de los artículos con múltiples niveles de ensamblaje no se encuentran estructuradas de forma jerárquica, lo que impide calcular con precisión la necesidad bruta de componentes de nivel inferior.
+
+Maquinaria: la ausencia de integración entre el registro de consumo real en planta y el sistema de planificación impide detectar de forma oportuna las mermas de material generadas durante los procesos de fabricación.
+
+Medición: no existen indicadores formales de rotación de inventario, exactitud de inventario ni cumplimiento de plazos de entrega de proveedores, lo que impide evaluar objetivamente el desempeño de la función de abastecimiento.
+
+Efectos identificados y modelo de procesos
+
+Las causas descritas producen, de forma recurrente, cuatro efectos observables en las tres empresas relevadas: desbalance simultáneo de sobrestock y desabastecimiento en distintas referencias de materiales; compras de urgencia realizadas a precios superiores a los negociados regularmente con los proveedores; paradas de línea de producción por falta de componentes o consumibles críticos; y mermas de material no registradas que distorsionan el cálculo de necesidades para los ciclos de producción subsiguientes.
+
+Con el propósito de formalizar el flujo actual de información entre el Jefe de Producción, el Planificador de Materiales, el Encargado de Almacén y el Comprador/Adquisiciones, el proyecto contempla el levantamiento de un modelo de procesos de negocio en notación BPMN (Business Process Model and Notation) durante la fase de análisis, el cual servirá como línea base para el diseño de los procesos automatizados del sistema MRP y permitirá evidenciar de forma gráfica los puntos de quiebre identificados en el presente análisis de causas y efectos.
+
+OBJETIVOS DEL PROYECTO
+
+  Objetivo general
+
+Desarrollar un sistema de información de tipo MRP con acceso web y móvil, que automatice la explosión de listas de materiales (BOM) multinivel, el cálculo determinista de requerimientos netos con desfase temporal (time-phasing) y el pronóstico de demanda asistido por inteligencia artificial, reduciendo en al menos un 90% el tiempo requerido para la planificación de materiales frente al procesamiento manual en planillas electrónicas, bajo una arquitectura contenerizada y desplegada en la nube al término del semestre académico.
+
+   Objetivos específicos
+
+Especificar los requerimientos funcionales y no funcionales analizando los flujos de abastecimiento y producción en las empresas manufactureras relevadas del Parque Industrial de Santa Cruz.
+
+Modelar la arquitectura del sistema y el modelo de datos mediante diagramas UML 2.5 y el modelo arquitectónico C4 (Niveles de Contexto, Contenedores y Componentes) utilizando la herramienta CASE Enterprise Architect.
+
+Implementar el núcleo transaccional en Spring Boot y PostgreSQL para la gestión del BOM multinivel, inventario multialmacén y el motor de cálculo determinista de necesidades netas.
+
+Desarrollar un microservicio especializado en Python con FastAPI para el pronóstico de demanda mediante modelos de series temporales, integrado como servicio de apoyo al Plan Maestro de Producción (MPS).
+
+Construir las interfaces de usuario: una aplicación web reactiva en Angular para la gestión táctica/administrativa y un aplicativo móvil en Flutter para el registro operativo en piso de planta y almacén.
+
+Verificar el comportamiento funcional mediante la ejecución de pruebas unitarias, de integración y actas de aceptación técnica con casos de prueba documentados.
+
+Desplegar la solución sobre infraestructura cloud bajo arquitectura contenerizada con Docker y tuberías de integración continua con GitHub Actions.
+
+ALCANCE
+
+Alcance Total del Sistema MRP (Visión de Producto a Mediano Plazo)
+
+Módulo 1. Gestión de productos y listas de materiales (BOM): Administra el catálogo de artículos y la estructura jerárquica de cada producto. Incluye registro de productos terminados, subensambles, componentes y materias primas (código, descripción, unidad de medida, tipo y tiempos de entrega); definición de listas multinivel con porcentajes de merma; versionado con vigencias por cambios de ingeniería; consultas de explosión e implosión (dónde se usa); y cálculo automático del código de nivel inferior (low-level code).
+
+Módulo 2. Gestión de inventarios: Mantiene el estado actualizado de existencias multialmacén. Incluye administración de almacenes y ubicaciones físicas; registro de movimientos (entradas, salidas, ajustes y transferencias); saldos por artículo (disponible, reservado, en tránsito y proyectado); definición de parámetros de planificación (stock de seguridad, punto de reorden, lote mínimo y múltiplo); trazabilidad por lotes y vencimientos; e inventario físico con valoración bajo normativa contable.
+
+Módulo 3. Gestión de la demanda y plan maestro de producción (MPS): Centraliza la demanda independiente. Incluye registro y seguimiento de pedidos de clientes con fechas comprometidas; pronósticos de demanda periódicos; consolidación de requerimientos; elaboración del plan maestro en horizontes configurables (semanal/diario); y cálculo de disponible para prometer (ATP) con manejo de períodos congelados.
+
+Módulo 4. Motor de cálculo MRP: Núcleo algorítmico del sistema. Realiza la explosión de requerimientos brutos nivel por nivel respetando el código de nivel inferior; cálculo determinista de requerimientos netos descontando inventario y recepciones programadas; dimensionamiento de lotes (lote a lote, cantidad fija, lote mínimo/múltiplo, POQ); desfase temporal por tiempo de entrega (lead time offsetting); generación de órdenes planificadas de compra y producción; emisión de mensajes de excepción (adelantar, retrasar, cancelar); rastreo de origen (pegging); y simulación de escenarios (what-if).
+
+Módulo 5. Gestión de compras y proveedores: Convierte las órdenes planificadas en adquisiciones reales. Administra el catálogo de proveedores con listas de precios, tiempos de entrega y lotes mínimos; conversión individual o agrupada de órdenes planificadas a órdenes de compra; flujo formal de autorizaciones y seguimiento de estados; recepción de insumos en almacén con actualización automática de stock; y evaluación del desempeño de proveedores.
+
+Módulo 6. Gestión de órdenes de producción: Controla la ejecución operativa del plan de manufactura. Incluye conversión de requerimientos planificados a órdenes de producción; liberación de órdenes sujeta a verificación previa de disponibilidad de materiales; registro de consumo teórico y deducción automática (backflush); control de consumo real y registro de mermas operativas; y cierre de órdenes comparando cantidades planificadas versus fabricadas.
+
+Módulo 7. Rutas de producción y planificación de capacidad (CRP): Evalúa la factibilidad del plan frente a los recursos de planta. Contempla la definición de centros de trabajo con capacidad nominal disponible; diseño de rutas de producción con operaciones y tiempos estándar; cálculo de carga horaria por puesto de trabajo; y balance de carga versus capacidad para la detección temprana de cuellos de botella.
+
+Módulo 8. Inteligencia artificial: Incorpora analítica predictiva sobre los datos del sistema. Incluye pronóstico de demanda de artículos terminados mediante modelos de series temporales para alimentar el MPS; recomendación asistida de tamaños de lote y stocks de seguridad basada en variabilidad histórica; y detección automática de anomalías en consumos y plazos de entrega.
+
+Módulo 9. Reportes, indicadores y tableros: Herramientas para el control operativo y estratégico. Genera la matriz MRP clásica (requerimientos brutos, recepciones programadas, inventario proyectado, requerimientos netos y liberación de órdenes); reportes de quiebres y faltantes críticos; listados de órdenes por estado; tablero de control con indicadores de rotación de inventario y nivel de servicio; y exportación a formatos Excel y PDF.
+
+Módulo 10. Administración, seguridad y auditoría: Control del acceso y operación de la plataforma. Administración centralizada de usuarios bajo roles y permisos (RBAC); mecanismos de autenticación segura basada en tokens JWT; parametrización de calendarios de fábrica y monedas; bitácora inmutable de auditoría para transacciones críticas; y sistema de notificaciones de excepciones.
+
+Módulo 11. Integración: Intercambio de datos con el entorno empresarial. Provee una API REST documentada bajo el estándar OpenAPI/Swagger para la conexión con sistemas contables y ERPs externos; interfaces de carga e importación masiva en formato CSV/Excel; y envío automático de órdenes de compra a proveedores vía correo electrónico.
+
+Módulo 12. Aplicación móvil: Extiende las funciones clave a los puestos operativos en almacén y piso de fábrica. Permite la consulta en tiempo real de existencias y saldos proyectados; escaneo e identificación de materiales mediante lectura de códigos de barras / QR; confirmación de recepción de órdenes de compra; reporte de consumos de planta; y recepción de alertas push ante quiebres inminentes de stock.
+
+Alcance Propuesto para el Semestre
+
+Para el ciclo académico en curso, el desarrollo se concentrará en consolidar el flujo central de planificación y cálculo, delimitando los módulos a los siguientes alcances:
+
+Módulo 1 (Productos y BOM): Catálogo de artículos completo con estructuras de materiales multinivel, porcentaje de merma estándar y cálculo de nivel inferior (low-level code). Se operará con una versión activa única por producto (sin versionado histórico con fechas de vigencia).
+
+Módulo 2 (Inventarios): Gestión operativa en un almacén central; transacciones de entrada, salida y ajustes; control de saldos disponible y proyectado; y configuración de parámetros de planificación (stock de seguridad y punto de reorden). Se excluye la gestión multialmacén física compleja y la valoración contable automatizada.
+
+Módulo 3 (Demanda y MPS): Módulo para el ingreso de órdenes firmes de clientes y la formulación del Plan Maestro de Producción distribuido en horizontes semanales configurables. Se excluye el disponible para prometer (ATP) y la congelación estricta de períodos.
+
+Módulo 4 (Motor MRP): Implementación del cálculo determinista bajo modalidad de regeneración completa (regenerative MRP), que comprende la explosión multinivel, deducción de necesidades netas, políticas de lote a lote y cantidad fija, desfase por tiempo de entrega (lead time offsetting) y emisión de órdenes planificadas y mensajes de excepción. Se implementan de forma rigurosa las siguientes reglas matemáticas:
+
+Necesidad Neta = Necesidad Bruta - Stock Disponible - Órdenes Abiertas en Curso + Stock de Seguridad
+
+ROP = (Demanda Promedio Diaria × Lead Time del Proveedor en Días) + Stock de Seguridad
+
+Delimitación entre el control por punto de reorden (ROP) y el cálculo MRP: ambos mecanismos operan sobre artículos distintos y no generan órdenes duplicadas. El punto de reorden es un mecanismo de control de inventario para artículos de reposición continua y demanda independiente: cuando el saldo disponible desciende por debajo del ROP, el sistema emite una alerta de reposición dirigida al Comprador, quien decide si la convierte en orden de compra. El cálculo MRP, en cambio, es determinista y se aplica a los artículos de demanda dependiente derivados del Plan Maestro de Producción y de la lista de materiales: sobre ellos calcula la necesidad neta y emite órdenes planificadas de compra o de producción, que luego se convierten en órdenes de compra reales (Módulo 5) o en órdenes de producción (Módulo 6).
+
+El stock de seguridad participa en ambos mecanismos con la misma función de amortiguador, pero con efectos distintos: eleva el nivel del punto de reorden en el control de inventario y se suma a la necesidad neta en el cálculo MRP. La ficha de planificación (HU-13) registra los parámetros de ambos mecanismos; la regla que asigna cada artículo a uno solo de ellos, de modo que un mismo requerimiento nunca origine simultáneamente una alerta de reorden y una orden planificada por MRP, se implementará junto con el motor MRP en el Sprint 2.
+
+Módulo 5 (Compras y Proveedores): Directorio de proveedores asignados por artículo, conversión directa de órdenes planificadas a órdenes de compra y registro de recepción de mercadería con actualización inmediata de existencias. Se excluyen los flujos jerárquicos de aprobación y evaluación formal de proveedores.
+
+Módulo 6 (Órdenes de Producción): Generación de órdenes de trabajo a partir de órdenes planificadas, liberación con comprobación de existencias y liquidación con consumo teórico por deducción (backflush) e ingreso del producto terminado al inventario. Se excluye el seguimiento de operaciones intermedias por ruta de trabajo.
+
+Módulo 8 (Inteligencia Artificial): Microservicio en Python/FastAPI que procesa históricos de demanda con modelos de series temporales (suavizado Holt-Winters / ARIMA), suministrando sugerencias automáticas de cantidades al elaborar el Plan Maestro de Producción.
+
+Módulo 9 (Reportes e Indicadores): Construcción de la matriz MRP semanal por artículo, reporte de inventario proyectado, consulta de órdenes pendientes por estado y exportación de tablas a hojas de cálculo en Excel. La exportación a PDF, contemplada en el Alcance Total del Sistema MRP y en la HU-40 del Product Backlog, queda expresamente prevista para una etapa posterior al semestre y no forma parte de este alcance.
+
+Módulo 10 (Administración y Seguridad): Gestión de cuentas de usuario con asignación de los cinco roles oficiales implementados en el backend (Administrador, Planificador, Comprador, Almacenero y Jefe de Producción), quedando el rol Operador de Planta como alcance futuro sin implementación en el Sprint 1, autenticación mediante tokens JWT y configuración del horizonte temporal y calendario de fábrica.
+
+Módulo 12 (Aplicación Móvil): Desarrollo en Flutter para terminales operativas, permitiendo la consulta de inventarios, recepción de compras y registro de movimientos de almacén mediante la cámara o lectores de código de barras/QR, además de la recepción de alertas de ruptura de inventario.
+
+Fuera de Alcance
+
+Con el fin de asegurar la viabilidad técnica y el cumplimiento de los plazos del semestre académico, quedan explícitamente excluidos del desarrollo los siguientes componentes:
+
+Liquidación de nómina, planillas salariales y control de asistencia del personal de planta.
+
+Módulos de facturación electrónica, libros de compras/ventas fiscales y contabilidad tributaria general.
+
+Integración directa o control en tiempo real con maquinaria mediante protocolos industriales PLC o plataformas SCADA.
+
+Módulo 7 (Rutas de producción y planificación de capacidad, CRP) en su totalidad, incluida la capacidad detallada de planta a nivel de máquinas individuales. Este módulo forma parte de la visión de producto a mediano plazo descrita en el Alcance Total del Sistema MRP, pero no se desarrolla durante el semestre; por ello figura como “Fuera de alcance” en la tabla de asignación de módulos a sprints.
+
+Módulo 11 (Integración): Interfaces con sistemas contables externos, API REST documentada con OpenAPI/Swagger, importación masiva de datos en formato CSV/Excel y envío automático de órdenes de compra a proveedores vía correo electrónico. Este módulo forma parte de la visión de producto a mediano plazo descrita en el Alcance Total del Sistema MRP, pero no se desarrolla durante el semestre.
+
+ELEMENTOS DEL SISTEMA DE INFORMACION BASADO EN COMPUTADORA
+
+Los elementos que componen el sistema MRP se describen a continuación conforme a como operarán en el entorno de producción, es decir, una vez desplegado el sistema en condiciones reales de funcionamiento dentro de una empresa manufacturera.
+
+Hardware
+
+Componente
+
+Descripción
+
+Instancias de cómputo en la nube
+
+Máquinas virtuales dimensionadas en vCPU, memoria RAM y almacenamiento en unidades de estado sólido NVMe, que alojan los servicios transaccionales del sistema.
+
+Routers y switches industriales de planta
+
+Equipos de red que conectan las terminales de piso y los escáneres al servicio en la nube a través de la infraestructura de comunicación de la empresa manufacturera.
+
+Terminales de piso industriales
+
+Dispositivos de uso rudo instalados en las estaciones de producción para el registro de consumo real de materiales por parte del Operador de Planta.
+
+Escáneres de código de barras / RFID
+
+Dispositivos empleados por el Encargado de Almacén para el registro de entradas y salidas de inventario mediante identificación automática de lotes.
+
+Software
+
+Componente
+
+Descripción 
+
+Linux Ubuntu Server / Red Hat
+
+Sistema operativo base sobre el que se ejecutan los contenedores de los servicios transaccionales del sistema en el entorno cloud.
+
+PostgreSQL
+
+Motor de base de datos relacional que almacena de forma persistente las listas de materiales, los movimientos de inventario y las órdenes de compra y fabricación.
+
+Máquina Virtual de Java (JVM) para Spring Boot
+
+Entorno de ejecución del núcleo transaccional del sistema, responsable de los procesos de explosión de materiales y cálculo de requerimientos netos.
+
+Docker
+
+Plataforma de contenerización que empaqueta y orquesta cada servicio del sistema para su despliegue en el entorno de producción.
+
+Navegadores web modernos
+
+Software cliente utilizado por el jefe de Producción, el Planificador de Materiales y el Comprador/Adquisiciones para acceder a la interfaz web del sistema.
+
+Sistema operativo móvil en terminales de almacén
+
+Software base de los dispositivos portátiles empleados por el Encargado de Almacén y el Operador de Planta para el registro de movimientos desde planta.
+
+Datos
+
+Entidad
+
+Atributos esenciales
+
+Artículos
+
+Código, descripción, unidad de medida, tipo (materia prima, componente, producto terminado), clasificación ABC, stock de seguridad.
+
+Lista de Materiales (BOM)
+
+Artículo padre, componente hijo, cantidad requerida por unidad, nivel jerárquico, versión de la lista.
+
+Plan Maestro de Producción (MPS)
+
+Artículo terminado, cantidad planificada, fecha de necesidad, orden de fabricación asociada.
+
+Órdenes de Producción
+
+Número de orden, artículo, cantidad, fecha de inicio, fecha de cierre, estado, consumo real registrado.
+
+Órdenes de Compra
+
+Número de orden, proveedor, artículo, cantidad solicitada, fecha de emisión, fecha de entrega comprometida, estado.
+
+Lotes de Inventario
+
+Número de lote, artículo, almacén, cantidad disponible, fecha de ingreso, fecha de vencimiento cuando corresponda.
+
+Proveedores
+
+Razón social, lead time promedio en días, condiciones comerciales, artículos suministrados.
+
+Procesos
+
+Los procesos que ejecuta el sistema en producción siguen el siguiente flujo transaccional:
+
+Explosión de materiales: a partir de una orden en el Plan Maestro de Producción, el sistema recorre la lista de materiales del artículo terminado y determina la necesidad bruta de cada componente en todos los niveles jerárquicos.
+
+Cálculo de requerimientos netos: el sistema aplica la fórmula de necesidad neta descontando el stock disponible y las órdenes abiertas en curso, y sumando el stock de seguridad definido para cada artículo.
+
+Control por punto de reorden: el sistema permite registrar por artículo el punto de reorden (ROP), junto con el stock de seguridad y los parámetros de lote. La comparación automática del saldo contra el ROP, la alerta de reposición dirigida al Comprador/Adquisiciones y la propuesta de orden de compra se implementan a partir del Sprint 2.
+
+Registro de consumo real en planta: el Operador de Planta registra, desde la terminal de piso, el consumo efectivo de materiales durante la ejecución de una orden de fabricación, actualizando el inventario disponible en tiempo real.
+
+Control de mermas: el sistema compara el consumo teórico definido por la lista de materiales contra el consumo real registrado en planta, generando un reporte de merma por orden de fabricación.
+
+Gente (Roles / Autores)
+
+Rol
+
+Introduce Datos
+
+Extrae Reportes
+
+Interacciones Principales
+
+Jefe de Producción
+
+Sí (Plan Maestro de Producción, órdenes de fabricación)
+
+Sí (avance de producción, cumplimiento de plan)
+
+Define el plan de producción y supervisa el cumplimiento de las órdenes de fabricación.
+
+Planificador de Materiales
+
+Sí (parámetros de stock de seguridad, listas de materiales)
+
+Sí (requerimientos netos, propuestas de compra)
+
+Configura las reglas de cálculo y valida las propuestas de compra generadas por el sistema.
+
+Encargado de Almacén
+
+Sí (movimientos de inventario, recepción de lotes)
+
+Sí (existencias por almacén, kardex)
+
+Registra entradas y salidas de inventario y controla la ubicación física de los lotes.
+
+Operador de Planta
+
+Sí (consumo real de materiales en planta)
+
+No
+
+Registra el consumo efectivo de materiales durante la ejecución de las órdenes de fabricación (rol de alcance futuro, no implementado en el Sprint 1).
+
+Comprador/Adquisiciones
+
+Sí (condiciones comerciales de proveedores)
+
+Sí (órdenes de compra generadas, estado de entregas)
+
+Gestiona la emisión y el seguimiento de las órdenes de compra propuestas por el sistema.
+
+Además de los cinco roles operativos descritos en la tabla anterior, el sistema contempla el rol de Administrador, responsable de la gestión de cuentas de usuario, de la asignación de roles y permisos y de la parametrización general de la plataforma (Módulo 10). El catálogo de roles oficiales implementados en el backend queda conformado por cinco roles: ADMINISTRADOR, PLANIFICADOR, COMPRADOR, ALMACENERO y JEFE_PRODUCCION (Administrador, Planificador de Materiales, Comprador/Adquisiciones, Encargado de Almacén y Jefe de Producción). Estos cinco roles son los que se implementan y se prueban en el Sprint 1 a través de la HU-03. El rol Operador de Planta, descrito en la tabla anterior como parte de la visión del sistema, se mantiene únicamente como alcance futuro y no está implementado como rol en el backend.
+
+Documentación
+
+El proyecto contempla la generación de los siguientes artefactos documentales: registro técnico de desarrollo en el repositorio Git con diagramas versionados en cada iteración; manuales operativos diferenciados por rol para el Jefe de Producción, el Planificador de Materiales, el Encargado de Almacén, el Operador de Planta y el Comprador/Adquisiciones; y un plan de mantenimiento preventivo que incluye políticas de copia de seguridad periódica de la base de datos transaccional y de los archivos de configuración de la infraestructura contenerizada.
+
+TECNOLOGIA
+
+Metodología de gestión
+
+Marco de trabajo Scrum con sprints de 3 semanas, gestión del backlog en Jira Software, control de versiones mediante Git/GitHub y flujo de integración continua con GitHub Actions.
+
+Lenguaje de modelado y herramientas CASE
+
+Modelado: UML 2.5.1 (casos de uso, clases, secuencia para la explosión MRP y actividad) complementado con el Modelo Arquitectónico C4 (Nivel 1: Contexto, Nivel 2: Contenedores, Nivel 3: Componentes del motor MRP).
+
+Herramienta CASE: Enterprise Architect (Sparx Systems) como entorno CASE principal por su soporte nativo de perfiles C4 y repositorio relacional de modelos.
+
+Stack tecnológico
+
+Núcleo Transaccional (Backend): Java 25, Spring Boot 4.1.1, Spring Data JPA / Hibernate, Spring Security con JWT, organizado como un monolito modular con los dominios auth, security, settings, catalog, bom, inventory, system, config y common. Base de datos PostgreSQL 18 (entorno local) y PostgreSQL 17 (Cloud SQL en GCP) con control de esquemas mediante Flyway.
+
+Microservicio de Pronóstico (IA): Extensión futura contemplada en la arquitectura, no implementada en el Sprint 1: Python 3.12 con FastAPI, procesando datos con pandas y NumPy, y modelos predictivos de series temporales con statsmodels y scikit-learn.
+
+Frontend Web: Angular 22 con TypeScript, interfaz basada en Tailwind CSS v4 y componentes reactivos con RxJS.
+
+Frontend Móvil: Extensión futura contemplada en la arquitectura, no implementada en el Sprint 1: Flutter 3.x con Dart para generación multiplataforma orientada al trabajo de los operarios de almacén.
+
+Infraestructura: Contenerización con Docker para el empaquetado de los servicios y Docker Compose para la orquestación de los entornos de desarrollo y pruebas; el despliegue del incremento se ejecuta sobre Google Cloud Platform (Artifact Registry, Cloud Run y Cloud SQL) mediante el flujo deploy-gcp de GitHub Actions (véase la tarea Sp-53); AWS u otro proveedor equivalente quedan como alternativas de despliegue.
+
+Infraestructura y despliegue
+
+El sistema se despliega sobre infraestructura de nube pública, contemplando como alternativas equivalentes los proveedores AWS, Azure o GCP, bajo una arquitectura contenerizada con Docker que permite el aislamiento, la escalabilidad y la actualización independiente de cada uno de los servicios que componen el sistema: el núcleo transaccional en Spring Boot (monolito modular), el frontend web en Angular y, como extensión futura, el microservicio de pronóstico en FastAPI.
+
+COSTOS
+
+La totalidad de los costos del proyecto se expresa en dólares estadounidenses (USD), a fin de mantener la coherencia con los valores referenciales de mercado de infraestructura cloud y de honorarios profesionales de desarrollo de software. El sistema se plantea bajo un modelo de servicio tipo SaaS, con despliegue en infraestructura cloud.
+
+Costos de desarrollo
+
+Concepto
+
+Detalle
+
+Costo estimado (USD)
+
+Equipo de desarrollo
+
+5 desarrolladores × $550/mes × 6 meses
+
+$16,500
+
+Herramientas académicas
+
+Enterprise Architect, control de versiones y gestión ágil bajo licencias académicas gratuitas
+
+$0
+
+Total desarrollo
+
+$16,500
+
+La estimación de $16,500 corresponde a cinco posiciones de desarrollo a tiempo completo durante seis meses. Esta cifra no contradice la conformación del equipo Scrum, integrado por seis personas, porque el Product Owner y el Scrum Master dedican parte de su tiempo a las responsabilidades propias de su rol además de asumir tareas de desarrollo, de modo que la dedicación equivalente a tiempo completo del equipo se estima en cinco posiciones.
+
+Infraestructura cloud
+
+Concepto
+
+Costo mensual (USD)
+
+Costo anual (USD)
+
+Cómputo (instancias de aplicación)
+
+$150
+
+$1,800
+
+Base de datos administrada
+
+$70
+
+$840
+
+Almacenamiento SSD NVMe
+
+$40
+
+$480
+
+Balanceador de carga
+
+$30
+
+$360
+
+Total infraestructura cloud
+
+$290
+
+$3,480
+
+Hardware de planta del cliente
+
+Concepto
+
+Detalle
+
+Costo estimado (USD)
+
+Terminales de piso industriales
+
+3 unidades × $450
+
+$1,350
+
+Escáneres portátiles de código de barras / RFID
+
+5 unidades × $280
+
+$1,400
+
+Switch industrial administrado
+
+1 unidad
+
+$600
+
+Total hardware de planta
+
+$3,350
+
+Conectividad y soporte técnico de administración
+
+Concepto
+
+Costo mensual (USD)
+
+Costo anual (USD)
+
+Conectividad de datos dedicada
+
+$220
+
+$2,640
+
+Soporte técnico especializado de administración
+
+$350
+
+$4,200
+
+Total conectividad y soporte
+
+$570
+
+$6,840
+
+Consolidado de inversión y operación
+
+Concepto
+
+Monto (USD)
+
+Inversión inicial total (desarrollo + hardware de planta)
+
+$19,850
+
+Costo operativo anual (infraestructura cloud + conectividad y soporte)
+
+$10,320
+
+La inversión inicial total de $19,850 corresponde a la suma del costo de desarrollo del sistema ($16,500) y del hardware de planta requerido por el cliente ($3,350). El costo operativo anual de $10,320 corresponde a la suma del costo anual de infraestructura cloud ($3,480) y del costo anual de conectividad y soporte técnico de administración ($6,840). Para efectos de la documentación operativa del tablero de gestión ágil en Jira, las referencias a la mano de obra involucrada en la operación diaria del sistema se registran bajo la denominación de operadores y personal operativo en planta, o integrantes del equipo de desarrollo, según corresponda al contexto.
+
+BENEFICIOS
+
+Beneficios cuantitativos
+
+Beneficio
+
+Situación Actual
+
+Situación con MRP
+
+Impacto Estimado
+
+Inventario inmovilizado
+
+Sobrestock generalizado por ausencia de clasificación ABC y punto de reorden
+
+Cálculo automático de punto de reorden y lote de compra por artículo
+
+Reducción del 20% al 30% en el valor de inventario inmovilizado
+
+Tiempo de cálculo de explosión de materiales
+
+Cálculo manual en planillas electrónicas, con una duración de varias horas por corrida
+
+Cálculo automático ejecutado en segundos por el motor de explosión de BOM
+
+Reducción mayor al 90% en el tiempo de cálculo de explosión de materiales
+
+Paradas de línea por falta de material
+
+Paradas recurrentes documentadas en los tres casos de estudio relevados
+
+Alertas automáticas de reorden antes de alcanzar el quiebre de stock
+
+Eliminación de las paradas de línea originadas por falta de planificación de materiales
+
+Beneficios cualitativos
+
+Trazabilidad de listas de materiales: cada modificación a una lista de materiales queda registrada con su autor y fecha, permitiendo auditar el histórico de cambios de ingeniería de producto.
+
+Soporte gerencial a la toma de decisiones: el Jefe de Producción dispone de información consolidada y actualizada para decidir sobre la priorización de órdenes de fabricación.
+
+Disminución de la carga operativa: el Planificador de Materiales y el Comprador/Adquisiciones destinan menos tiempo a la conciliación manual de planillas y más tiempo a la negociación con proveedores.
+
+Escalabilidad: la arquitectura contenerizada, con el núcleo transaccional y el microservicio de pronóstico (extensión futura) desplegados de forma independiente, permite incorporar nuevas plantas o líneas de producción sin rediseñar el sistema base.
+
+Justificación del retorno de inversión
+
+Considerando la inversión inicial total de $19,850 y el costo operativo anual de $10,320, frente a los beneficios cuantitativos estimados en la reducción de inventario inmovilizado y la eliminación de paradas de línea, se estima de forma preliminar un retorno de la inversión (ROI) en un plazo proyectado de entre 12 y 18 meses, contados a partir de la puesta en operación del sistema, sujeto a la validación de los indicadores reales de rotación de inventario de la empresa manufacturera adoptante.
+
+DOCUMENTACIÓN DEL PROCESO DE DESARROLLO
+
+La presente sección documenta el proceso de desarrollo del Sistema MRP bajo el marco de trabajo Scrum. Comprende la definición inicial del proyecto (Sprint 0) y la documentación iterativa del Sprint 1.
+
+Definición Inicial del Proyecto (Sprint 0)
+
+Objetivo del Producto
+
+El objetivo del Sistema MRP es centralizar, automatizar y optimizar el ciclo completo de planificación de materiales de una empresa manufacturera, desde la definición del producto y su lista de materiales hasta la emisión de las órdenes de compra y de producción necesarias para cumplir el plan de fabricación. El sistema debe determinar, de forma automática y determinista, qué materiales se necesitan, en qué cantidad y en qué fecha, tomando como entrada el Plan Maestro de Producción, las listas de materiales multinivel (BOM) y el estado real del inventario, y reemplazando así el cálculo manual en planillas electrónicas. Adicionalmente, la arquitectura contempla, como extensiones futuras, un servicio de pronóstico de demanda basado en inteligencia artificial como apoyo a la elaboración del Plan Maestro, y una aplicación móvil que extiende las operaciones de consulta y registro al personal de almacén y planta, de modo que las áreas de producción, planificación, compras y almacén trabajen sobre una única fuente de información confiable y actualizada.
+
+Equipo Scrum y Roles
+
+Scrum Team
+
+Rol
+
+Integrantes
+
+Descripción del rol
+
+Product Owner
+
+Yavita Cardozo Jose Daniel
+
+Encargado de definir y priorizar los requerimientos del sistema en el Product Backlog. Actúa como nexo entre las empresas manufactureras relevadas y el equipo de desarrollo, asegurando que las funcionalidades entregadas aporten el mayor valor posible al negocio.
+
+Scrum Master
+
+Suarez Rosales Ivan Joel
+
+Encargado de asegurar que el equipo siga el marco de trabajo Scrum. Facilita los eventos del sprint (Planning, Daily, Review y Retrospectiva) y elimina los impedimentos que puedan afectar el avance del equipo de desarrollo.
+
+Developers
+
+Hidalgo Bruno Rodrigo Alberto
+
+Huarachi Layme Eva Maribel
+
+Pizarro Limpias Carlos
+
+Martinez Bonilla Daniel Efrain
+
+Encargados del desarrollo de los artefactos necesarios para el avance del proyecto. Responsables de diseñar, implementar, probar e integrar las funcionalidades del sistema en cada sprint. El Product Owner y el Scrum Master también asumen tareas de desarrollo, dado que el equipo está conformado por seis integrantes.
+
+Stack Tecnológico de Desarrollo Consolidado
+
+Categoría
+
+Tecnología / Herramienta
+
+Uso en el proyecto
+
+Lenguajes de programación
+
+Java, TypeScript, Dart, Python, SQL
+
+Java (backend con Spring Boot); TypeScript (frontend web con Angular); Dart (aplicación móvil con Flutter, extensión futura no implementada en el Sprint 1); Python (microservicio de inteligencia artificial con FastAPI, extensión futura no implementada en el Sprint 1); SQL (gestión de la base de datos).
+
+Backend
+
+Spring Boot 4.1.1 (Java 25), Spring Security, JPA/Hibernate, JWT, Flyway
+
+Construcción de APIs REST seguras y escalables sobre un monolito modular, control de autenticación y autorización, persistencia de datos, autenticación basada en tokens y versionado del esquema de la base de datos.
+
+Frontend web
+
+Angular 22 (TypeScript), Tailwind CSS v4, RxJS
+
+Aplicación web, diseño responsivo de la interfaz y manejo reactivo de datos.
+
+Aplicación móvil
+
+Flutter 3.x (Dart)
+
+Desarrollo multiplataforma (Android / iOS). Extensión futura contemplada en la arquitectura; no implementada en el Sprint 1.
+
+Microservicios / IA
+
+FastAPI (Python 3.12), pandas, NumPy, statsmodels, scikit-learn
+
+Servicios de inteligencia artificial, procesamiento de datos y pronóstico de demanda. Extensión futura contemplada en la arquitectura; no implementada en el Sprint 1.
+
+Base de datos
+
+PostgreSQL 18 (entorno local) y PostgreSQL 17 (Cloud SQL en GCP)
+
+Motor principal de persistencia.
+
+API
+
+REST documentada con OpenAPI/Swagger
+
+Comunicación entre el frontend, el backend y los servicios de IA.
+
+Contenerización y despliegue
+
+Docker, Docker Compose, GitHub Actions
+
+Empaquetado de servicios, coordinación de servicios en desarrollo e integración y entrega continua.
+
+Control de versiones
+
+Git y GitHub
+
+Ramas por funcionalidad (feature branches) y pull requests con revisión de otro integrante del equipo.
+
+Modelado
+
+Enterprise Architect / Draw.io
+
+Modelado UML 2.5 y diagramas C4 de la arquitectura del sistema.
+
+Administración de base de datos
+
+pgAdmin / DBeaver
+
+Gestión directa de PostgreSQL.
+
+Pruebas
+
+Postman / Insomnia (uso manual, sin colecciones versionadas), JUnit 5, Mockito, Vitest, pytest, emuladores de Android
+
+Pruebas de APIs REST, pruebas unitarias del backend, pruebas del servicio de IA y pruebas móviles (estas dos últimas corresponden a las extensiones futuras).
+
+Plataforma de producción
+
+Nube pública (AWS, GCP o Azure) con contenedores Docker y PostgreSQL gestionado
+
+Despliegue del backend (Spring Boot) y el frontend (Angular); el servicio FastAPI y la aplicación móvil (archivos APK o medios digitales) corresponden a extensiones futuras. El despliegue del Sprint 1 se ejecutó en Google Cloud Platform (Cloud Run) mediante GitHub Actions.
+
+Planificación Inicial del Scrum (Módulos y Sprints)
+
+El equipo ha decidido trabajar con sprints de 3 semanas de duración. Este tiempo se considera adecuado para planificar, desarrollar, probar y revisar incrementos funcionales del sistema dentro del calendario académico disponible, y permite realizar cuatro sprints de desarrollo durante el semestre.
+
+La siguiente tabla relaciona los doce módulos definidos en el alcance total del sistema con los sprints de desarrollo, respetando el Alcance Propuesto para el Semestre:
+
+Módulo
+
+Nombre del módulo
+
+Sprint asignado
+
+Observación
+
+Módulo 1
+
+Gestión de productos y listas de materiales (BOM)
+
+Sprint 1
+
+Dentro del alcance del semestre
+
+Módulo 2
+
+Gestión de inventarios
+
+Sprint 1
+
+Dentro del alcance del semestre
+
+Módulo 10
+
+Administración, seguridad y auditoría
+
+Sprint 1
+
+Dentro del alcance del semestre
+
+Módulo 3
+
+Gestión de la demanda y plan maestro de producción (MPS)
+
+Sprint 2
+
+Dentro del alcance del semestre
+
+Módulo 4
+
+Motor de cálculo MRP
+
+Sprint 2
+
+Dentro del alcance del semestre
+
+Módulo 5
+
+Gestión de compras y proveedores
+
+Sprint 3
+
+Dentro del alcance del semestre
+
+Módulo 6
+
+Gestión de órdenes de producción
+
+Sprint 3
+
+Dentro del alcance del semestre
+
+Módulo 8
+
+Inteligencia artificial
+
+Sprint 3
+
+Dentro del alcance del semestre
+
+Módulo 9
+
+Reportes, indicadores y tableros
+
+Sprint 4
+
+Dentro del alcance del semestre
+
+Módulo 12
+
+Aplicación móvil
+
+Sprint 4
+
+Dentro del alcance del semestre
+
+Módulo 7
+
+Rutas de producción y planificación de capacidad (CRP)
+
+—
+
+Fuera de alcance
+
+Módulo 11
+
+Integración
+
+—
+
+Fuera de alcance
+
+Entorno de Desarrollo
+
+Componente
+
+Detalle
+
+Hardware
+
+Computadoras personales (laptops o PCs) con requisitos mínimos: CPU Intel i5 / Ryzen 5 en adelante (recomendado i7 / Ryzen 7 para backend y contenedores); RAM de 16 GB (mínimo 8 GB); almacenamiento SSD de 256 GB o superior.
+
+Dispositivos móviles para pruebas: celulares Android de gama media en adelante con cámara apta para lectura de códigos QR y de barras, e iPhone para la validación en iOS.
+
+Conectividad: acceso a internet estable para el consumo de APIs, el trabajo colaborativo y el despliegue en la nube.
+
+Entorno de desarrollo
+
+IDE principal: Visual Studio Code (multiplataforma), integrado con el asistente de IA del equipo.
+
+IDE complementario: IntelliJ IDEA / Spring Tool Suite para el backend Java y Android Studio para Flutter.
+
+Herramientas de pruebas: Postman / Insomnia para pruebas manuales de APIs REST (sin colecciones versionadas en el repositorio); JUnit 5 y Mockito para pruebas unitarias del backend; pytest para el servicio de IA.
+
+Entornos de ejecución local: Docker Desktop para la virtualización de servicios; emuladores de Android Studio o dispositivos físicos para las pruebas móviles.
+
+Tecnologías base
+
+Backend: Spring Boot 4.1.1 (Java 25), Spring Security, JPA/Hibernate, JWT y Flyway.
+
+Frontend: Angular 22 (TypeScript), Tailwind CSS v4 y RxJS.
+
+Aplicación móvil: Flutter 3.x (Dart) para Android e iOS (extensión futura; no implementada en el Sprint 1).
+
+Microservicios / IA: FastAPI (Python 3.12) con pandas, NumPy, statsmodels y scikit-learn (extensión futura; no implementada en el Sprint 1).
+
+Base de datos: PostgreSQL 18 (entorno local) y PostgreSQL 17 (Cloud SQL en GCP).
+
+API RESTful documentada con OpenAPI/Swagger para la comunicación entre el frontend, el backend y los servicios de IA.
+
+Despliegue
+
+Entorno de desarrollo: Docker y Docker Compose para levantar los servicios locales (backend, frontend y base de datos; el servicio de IA corresponde a una extensión futura).
+
+Entorno de producción: plataforma de nube (AWS, Google Cloud Platform o Microsoft Azure) con servicios contenerizados para garantizar la escalabilidad y la alta disponibilidad, y automatización del despliegue mediante GitHub Actions.
+
+Control de versiones
+
+Git + GitHub: uso de ramas por funcionalidad (feature branches), integración mediante pull requests con revisión de otro integrante del equipo y versionado continuo del sistema.
+
+Gestión de bases de datos
+
+Herramientas de modelado: Enterprise Architect / Draw.io para el diseño inicial del modelo de datos.
+
+Administración: pgAdmin / DBeaver para la gestión directa de PostgreSQL.
+
+ORM: JPA/Hibernate para el mapeo objeto-relacional desde el backend.
+
+Respaldo y recuperación
+
+Estrategias de backup: copias automáticas de la base de datos (diarias y semanales).
+
+Contenedores: volúmenes persistentes en Docker para evitar la pérdida de información.
+
+Recuperación: scripts de restauración de la base de datos en caso de fallos.
+
+Herramientas de gestión
+
+Google Docs: para documentar procesos, decisiones técnicas, actas de reunión y manuales del sistema.
+
+GitHub: repositorio Git para almacenar, versionar y controlar el código fuente del proyecto en un monorepo con las carpetas /backend y /frontend; las carpetas /mobile e /ia están previstas para las extensiones futuras.
+
+Jira: herramienta visual para gestionar el Product Backlog, planificar los sprints, asignar tareas y realizar el seguimiento del progreso del equipo en cada iteración.
+
+Enterprise Architect: herramienta CASE para el modelado UML 2.5 y los diagramas C4 de la arquitectura del sistema.
+
+Visual Studio Code: entorno de desarrollo integrado principal utilizado para el desarrollo del backend (Spring Boot), el frontend (Angular) y, como extensión futura, los servicios de inteligencia artificial (FastAPI).
+
+WhatsApp y Google Meet: canales de comunicación interna del equipo para las reuniones diarias, la coordinación y la resolución de dudas durante el desarrollo.
+
+Definición de "Terminado" y Criterios de Calidad
+
+Se adopta Scrum como marco de trabajo. El trabajo se organiza en sprints, al término de los cuales se entrega un incremento del sistema que se revisa con el docente. La definición de terminado exige que cada funcionalidad cumpla las siguientes condiciones:
+
+El código de la funcionalidad debe estar revisado por otro integrante del equipo.
+
+Las pruebas de la funcionalidad deben estar aprobadas.
+
+La funcionalidad debe estar integrada en la rama principal del repositorio.
+
+La funcionalidad debe estar desplegada en el ambiente de pruebas.
+
+Criterios de calidad definidos para el sistema:
+
+Disponibilidad y escalabilidad: el sistema debe estar disponible las 24 horas del día, los 7 días de la semana, durante los turnos de producción de la empresa, y debe ser escalable horizontalmente para soportar el crecimiento del catálogo de artículos y de los usuarios concurrentes de planta.
+
+Rendimiento: las consultas de listado y búsqueda de artículos e inventario deben responder en menos de 2 segundos; el cálculo MRP completo, para un catálogo de hasta 1.000 artículos y un horizonte de 12 semanas, debe ejecutarse en menos de 60 segundos; y los reportes deben generarse en menos de 5 segundos para un volumen estándar de datos.
+
+Seguridad: autenticación mediante usuario y contraseña encriptada con BCrypt; tokens JWT con expiración configurable; roles y permisos diferenciados por módulo; comunicación cifrada mediante HTTPS/SSL en producción; y registro en bitácora de toda modificación sobre listas de materiales, inventario y órdenes (la bitácora de auditoría no forma parte del incremento del Sprint 1: figura como módulo reservado, sin funcionalidad implementada).
+
+Usabilidad: interfaz intuitiva y responsiva, usable en dispositivos de escritorio, tablet y móvil; accesible desde los principales navegadores web modernos (Chrome, Firefox, Edge, Opera); y aplicación móvil operable con una sola mano y con guantes de trabajo en el piso de planta.
+
+Compatibilidad: compatible con sistemas operativos Windows, Linux y macOS; aplicación móvil multiplataforma para Android e iOS desarrollada con Flutter; y soporte para despliegue en la nube y en servidores propios (on-premise) mediante contenedores.
+
+Integridad de los datos: el sistema no debe permitir listas de materiales con referencias circulares entre artículos; todo movimiento de inventario debe quedar registrado de forma transaccional, sin posibilidad de saldos negativos no autorizados; y los resultados del cálculo MRP deben ser reproducibles, de modo que una misma entrada produzca siempre la misma salida.
+
+Product Backlog Inicial
+
+Product Backlog
+
+Proyecto
+
+Sistema MRP para la Planificación y Control de Requerimientos de Materiales y Producción en Empresas Manufactureras
+
+Product Owner
+
+Yavita Cardozo Jose Daniel
+
+Versión
+
+1
+
+Fecha
+
+02/09/2026
+
+Id
+
+Nombre corto de requerimiento
+
+Descripción del requerimiento
+
+Módulo
+
+Prioridad
+
+HU-01
+
+Inicio de sesión
+
+Como usuario del sistema, quiero iniciar sesión con mis credenciales para acceder de forma segura a las funcionalidades que me corresponden.
+
+Módulo 10 – Administración, Seguridad y Auditoría
+
+Alta
+
+HU-02
+
+Gestión de usuarios
+
+Como administrador, quiero gestionar los usuarios del sistema (crear, editar y desactivar) para controlar quién accede a la información de la empresa.
+
+Módulo 10 – Administración, Seguridad y Auditoría
+
+Alta
+
+HU-03
+
+Asignación de roles y permisos
+
+Como administrador, quiero asignar roles a los usuarios (administrador, planificador, comprador, almacenero y jefe de producción; el rol operador de planta queda como alcance futuro) para controlar sus permisos por módulo.
+
+Módulo 10 – Administración, Seguridad y Auditoría
+
+Alta
+
+HU-04
+
+Parámetros del sistema
+
+Como administrador, quiero configurar el calendario de fábrica, el horizonte de planificación y las unidades de medida para adaptar el sistema a la operación de la empresa.
+
+Módulo 10 – Administración, Seguridad y Auditoría
+
+Alta
+
+HU-05
+
+Registro de artículos
+
+Como planificador, quiero registrar artículos con su código, descripción, unidad de medida, tipo y tiempo de entrega para construir el catálogo de materiales.
+
+Módulo 1 – Productos y Listas de Materiales (BOM)
+
+Alta
+
+HU-06
+
+Clasificación ABC de artículos
+
+Como planificador, quiero clasificar los artículos según su impacto económico (ABC) para priorizar el control de los materiales más críticos.
+
+Módulo 1 – Productos y Listas de Materiales (BOM)
+
+Media
+
+HU-07
+
+Registro de lista de materiales (BOM)
+
+Como planificador, quiero definir la lista de materiales multinivel de cada producto, con cantidades y porcentaje de merma, para que el sistema pueda explotar los requerimientos.
+
+Módulo 1 – Productos y Listas de Materiales (BOM)
+
+Alta
+
+HU-08
+
+Explosión e implosión de BOM
+
+Como planificador, quiero consultar de qué está compuesto un producto y en qué productos se usa un componente para analizar el impacto de un cambio de ingeniería.
+
+Módulo 1 – Productos y Listas de Materiales (BOM)
+
+Alta
+
+HU-09
+
+Versionado de listas de materiales
+
+Como planificador, quiero versionar las listas de materiales con fechas de vigencia para mantener el histórico de los cambios de ingeniería.
+
+Módulo 1 – Productos y Listas de Materiales (BOM)
+
+Media
+
+HU-10
+
+Gestión de almacenes
+
+Como almacenero, quiero administrar los almacenes y ubicaciones físicas para organizar el resguardo de los materiales.
+
+Módulo 2 – Gestión de Inventarios
+
+Media
+
+HU-11
+
+Registro de movimientos de inventario
+
+Como almacenero, quiero registrar entradas, salidas y ajustes de materiales para mantener actualizado el saldo de existencias.
+
+Módulo 2 – Gestión de Inventarios
+
+Alta
+
+HU-12
+
+Consulta de saldos y Kardex
+
+Como almacenero, quiero consultar el saldo disponible y el kardex de cada artículo para conocer el estado real del inventario.
+
+Módulo 2 – Gestión de Inventarios
+
+Alta
+
+HU-13
+
+Parámetros de planificación por artículo
+
+Como planificador, quiero configurar el stock de seguridad, el punto de reorden, el lote mínimo y el lote múltiplo de cada artículo para que el cálculo MRP use reglas propias de la empresa.
+
+Módulo 2 – Gestión de Inventarios
+
+Alta
+
+HU-14
+
+Trazabilidad por lotes y vencimientos
+
+Como almacenero, quiero registrar el lote y la fecha de vencimiento de los materiales perecederos para evitar pérdidas por caducidad.
+
+Módulo 2 – Gestión de Inventarios
+
+Media
+
+HU-15
+
+Inventario físico y conciliación
+
+Como almacenero, quiero ejecutar inventarios físicos y conciliar las diferencias encontradas para asegurar la exactitud del inventario.
+
+Módulo 2 – Gestión de Inventarios
+
+Media
+
+HU-16
+
+Registro de pedidos de clientes
+
+Como jefe de producción, quiero registrar los pedidos de los clientes con su fecha comprometida para que se conviertan en demanda del plan de producción.
+
+Módulo 3 – Demanda y Plan Maestro (MPS)
+
+Alta
+
+HU-17
+
+Plan Maestro de Producción (MPS)
+
+Como jefe de producción, quiero elaborar el Plan Maestro de Producción por producto y período para definir qué se fabricará y cuándo.
+
+Módulo 3 – Demanda y Plan Maestro (MPS)
+
+Alta
+
+HU-18
+
+Disponible para prometer (ATP)
+
+Como jefe de producción, quiero conocer el disponible para prometer de cada producto para comprometer fechas de entrega confiables con los clientes.
+
+Módulo 3 – Demanda y Plan Maestro (MPS)
+
+Baja
+
+HU-19
+
+Ejecución del cálculo MRP
+
+Como planificador, quiero ejecutar el cálculo MRP sobre el plan maestro vigente para obtener las necesidades brutas y netas de todos los componentes.
+
+Módulo 4 – Motor de Cálculo MRP
+
+Alta
+
+HU-20
+
+Políticas de dimensionamiento de lote
+
+Como planificador, quiero que el sistema aplique la política de lote definida para cada artículo (lote a lote o cantidad fija con mínimo y múltiplo) al proponer las órdenes.
+
+Módulo 4 – Motor de Cálculo MRP
+
+Alta
+
+HU-21
+
+Órdenes planificadas con desfase temporal
+
+Como planificador, quiero que el sistema calcule la fecha de liberación de cada orden descontando el tiempo de entrega para pedir los materiales con la anticipación correcta.
+
+Módulo 4 – Motor de Cálculo MRP
+
+Alta
+
+HU-22
+
+Mensajes de excepción
+
+Como planificador, quiero recibir mensajes de excepción que me indiquen qué órdenes adelantar, retrasar o cancelar para mantener el plan actualizado.
+
+Módulo 4 – Motor de Cálculo MRP
+
+Alta
+
+HU-23
+
+Rastreo de origen (pegging)
+
+Como planificador, quiero identificar qué pedido o plan origina cada requerimiento para justificar las compras ante la gerencia.
+
+Módulo 4 – Motor de Cálculo MRP
+
+Baja
+
+HU-24
+
+Simulación de escenarios
+
+Como planificador, quiero simular escenarios alternativos de plan maestro sin afectar el plan vigente para evaluar el impacto de un cambio antes de aplicarlo.
+
+Módulo 4 – Motor de Cálculo MRP
+
+Baja
+
+HU-25
+
+Gestión de proveedores
+
+Como comprador, quiero administrar los proveedores y los artículos que suministra cada uno, con precios y tiempos de entrega, para poder emitir órdenes de compra.
+
+Módulo 5 – Compras y Proveedores
+
+Alta
+
+HU-26
+
+Generación de órdenes de compra
+
+Como comprador, quiero convertir las órdenes planificadas de compra en órdenes de compra reales, agrupadas por proveedor, para formalizar la adquisición.
+
+Módulo 5 – Compras y Proveedores
+
+Alta
+
+HU-27
+
+Recepción de órdenes de compra
+
+Como almacenero, quiero registrar la recepción de una orden de compra para que el inventario disponible se actualice automáticamente.
+
+Módulo 5 – Compras y Proveedores
+
+Alta
+
+HU-28
+
+Flujo de aprobación de compras
+
+Como gerente, quiero aprobar o rechazar las órdenes de compra antes de su emisión para controlar el uso de los recursos de la empresa.
+
+Módulo 5 – Compras y Proveedores
+
+Media
+
+HU-29
+
+Evaluación de proveedores
+
+Como comprador, quiero evaluar a los proveedores por su cumplimiento de fechas y cantidades para tomar mejores decisiones de abastecimiento.
+
+Módulo 5 – Compras y Proveedores
+
+Baja
+
+HU-30
+
+Generación de órdenes de producción
+
+Como jefe de producción, quiero convertir las órdenes planificadas de producción en órdenes de trabajo para iniciar la fabricación.
+
+Módulo 6 – Órdenes de Producción
+
+Alta
+
+HU-31
+
+Liberación de órdenes de producción
+
+Como jefe de producción, quiero liberar una orden verificando la disponibilidad de los materiales para no iniciar una fabricación que se detendrá por falta de insumos.
+
+Módulo 6 – Órdenes de Producción
+
+Alta
+
+HU-32
+
+Cierre de orden con consumo automático
+
+Como jefe de producción, quiero cerrar una orden de producción descontando automáticamente los materiales consumidos e ingresando el producto terminado al inventario.
+
+Módulo 6 – Órdenes de Producción
+
+Alta
+
+HU-33
+
+Registro de consumo real y mermas
+
+Como operador de planta, quiero registrar el consumo real de materiales de una orden para que el sistema calcule la merma frente al consumo teórico.
+
+Módulo 6 – Órdenes de Producción
+
+Media
+
+HU-34
+
+Pronóstico de demanda con IA
+
+Como jefe de producción, quiero que el sistema pronostique la demanda de cada producto mediante inteligencia artificial para apoyar la elaboración del plan maestro.
+
+Módulo 8 – Inteligencia Artificial
+
+Alta
+
+HU-35
+
+Recomendación de parámetros con IA
+
+Como planificador, quiero recibir recomendaciones automáticas de stock de seguridad y tamaño de lote basadas en el historial de consumo para optimizar el inventario.
+
+Módulo 8 – Inteligencia Artificial
+
+Media
+
+HU-36
+
+Detección de anomalías con IA
+
+Como planificador, quiero que el sistema detecte anomalías en los consumos y en los tiempos de entrega de proveedores para actuar antes de que afecten la producción.
+
+Módulo 8 – Inteligencia Artificial
+
+Media
+
+HU-37
+
+Matriz MRP por artículo
+
+Como planificador, quiero visualizar la matriz MRP de un artículo por período para revisar el detalle del cálculo y sustentar las órdenes propuestas.
+
+Módulo 9 – Reportes, Indicadores y Tableros
+
+Alta
+
+HU-38
+
+Reporte de inventario proyectado y faltantes
+
+Como planificador, quiero consultar el inventario proyectado y los faltantes críticos para anticipar los quiebres de stock.
+
+Módulo 9 – Reportes, Indicadores y Tableros
+
+Alta
+
+HU-39
+
+Tablero de indicadores (KPIs)
+
+Como gerente, quiero visualizar un tablero con indicadores de rotación de inventario, nivel de servicio y cumplimiento de proveedores para evaluar el desempeño del abastecimiento.
+
+Módulo 9 – Reportes, Indicadores y Tableros
+
+Media
+
+HU-40
+
+Exportación de reportes
+
+Como planificador, quiero exportar los reportes del sistema a Excel y PDF para compartirlos con las demás áreas de la empresa.
+
+Módulo 9 – Reportes, Indicadores y Tableros
+
+Alta
+
+HU-41
+
+Bitácora de auditoría
+
+Como administrador, quiero consultar la bitácora de las operaciones críticas del sistema para verificar la integridad de la información.
+
+Módulo 10 – Administración, Seguridad y Auditoría
+
+Media
+
+HU-42
+
+Notificaciones y alertas
+
+Como planificador, quiero configurar y recibir alertas de stock bajo y mensajes de excepción para reaccionar a tiempo ante un riesgo de quiebre.
+
+Módulo 10 – Administración, Seguridad y Auditoría
+
+Alta
+
+HU-43
+
+App móvil: consulta de existencias
+
+Como almacenero, quiero consultar las existencias y el estado de las órdenes desde mi celular para trabajar sin volver a la oficina.
+
+Módulo 12 – Aplicación Móvil
+
+Alta
+
+HU-44
+
+App móvil: movimientos con escaneo
+
+Como almacenero, quiero registrar movimientos de inventario escaneando códigos de barras o QR desde el celular para agilizar el trabajo en almacén.
+
+Módulo 12 – Aplicación Móvil
+
+Alta
+
+HU-45
+
+App móvil: recepción de compras
+
+Como almacenero, quiero confirmar la recepción de una orden de compra desde el celular para actualizar el inventario en el momento de la descarga.
+
+Módulo 12 – Aplicación Móvil
+
+Alta
+
+HU-46
+
+App móvil: notificaciones push
+
+Como planificador, quiero recibir notificaciones push de quiebres de stock y excepciones del MRP para enterarme, aunque no esté en el sistema.
+
+Módulo 12 – Aplicación Móvil
+
+Media
+
+HU-47
+
+Backup y restauración
+
+Como administrador, quiero contar con copias de seguridad automáticas y un procedimiento de restauración para proteger la información del sistema.
+
+Módulo 10 – Administración, Seguridad y Auditoría
+
+Media
+
+Modelados Iniciales
+
+Modelo de Datos
+
+Modelo de Arquitectura
+
+Modelo de Despliegue
+
+Documentación Iterativa de los Sprints
+
+Sprint 1
+
+Sprint Planning
+
+Objetivo del Sprint 1
+
+Construir la base funcional del sistema MRP y cargar los datos maestros que alimentan el cálculo de requerimientos: autenticación de usuarios con roles y permisos, parámetros generales y calendario de fábrica, catálogo de artículos con su clasificación ABC, listas de materiales multinivel con sus consultas de explosión e implosión, y la gestión de inventario con sus movimientos, saldos y parámetros de planificación por artículo. Al finalizar el sprint, la empresa debe poder cargar sus productos, su estructura de materiales y su inventario en el sistema, dejando disponible toda la información de entrada que requiere el motor de cálculo MRP del Sprint 2.
+
+Historias de Usuario del Sprint 1
+
+El Sprint 1 comprende 12 historias de usuario, estimadas de forma preliminar en 58 puntos de historia. La estimación definitiva se realiza con Planning Poker en el evento de Sprint Planning. Cada historia tiene un único desarrollador responsable.
+
+Sobre la numeración: la secuencia de historias del Sprint 1 pasa de la HU-08 a la HU-10. La HU-09 del Product Backlog corresponde al Versionado de listas de materiales con fechas de vigencia (Módulo 1, prioridad Media) y no se incluye en este sprint porque el Alcance Propuesto para el Semestre establece expresamente que se operará con una versión activa única por producto, sin versionado histórico. La HU-09 permanece en el Product Backlog para una etapa posterior; el salto de numeración es intencional y no corresponde a una historia faltante.
+
+Trazabilidad entre historias y tareas del Sprint Backlog: HU-01 → Sp-01 a Sp-05; HU-02 → Sp-06 a Sp-09; HU-03 → Sp-10 a Sp-14; HU-04 → Sp-15 a Sp-18; HU-05 → Sp-19 a Sp-22; HU-06 → Sp-23 a Sp-26; HU-07 → Sp-27 a Sp-31; HU-08 → Sp-32 a Sp-35; HU-10 → Sp-36 a Sp-39; HU-11 → Sp-40 a Sp-44; HU-12 → Sp-45 a Sp-48; HU-13 → Sp-49 a Sp-52. La tarea Sp-53 corresponde a las pruebas de integración y al despliegue del incremento completo del sprint. El responsable de cada tarea coincide con el desarrollador asignado a la historia de usuario correspondiente.
+
+Cada una de las doce historias del Sprint 1 cuenta con su tabla detallada en las páginas siguientes, incluidas la HU-01 y la HU-02.
+
+Id
+
+Historia de usuario
+
+Módulo
+
+Responsable
+
+PHU
+
+HU-01
+
+Inicio de sesión
+
+Módulo 10 – Administración, Seguridad y Auditoría
+
+Suarez Rosales Ivan Joel
+
+5
+
+HU-02
+
+Gestión de usuarios
+
+Módulo 10 – Administración, Seguridad y Auditoría
+
+Suarez Rosales Ivan Joel
+
+5
+
+HU-03
+
+Asignación de roles y permisos
+
+Módulo 10 – Administración, Seguridad y Auditoría
+
+Yavita Cardozo Jose Daniel
+
+5
+
+HU-04
+
+Parámetros del sistema
+
+Módulo 10 – Administración, Seguridad y Auditoría
+
+Yavita Cardozo Jose Daniel
+
+3
+
+HU-05
+
+Registro de artículos
+
+Módulo 1 – Productos y Listas de Materiales (BOM)
+
+Pizarro Limpias Carlos
+
+5
+
+HU-06
+
+Clasificación ABC de artículos
+
+Módulo 1 – Productos y Listas de Materiales (BOM)
+
+Pizarro Limpias Carlos
+
+3
+
+HU-07
+
+Registro de lista de materiales (BOM)
+
+Módulo 1 – Productos y Listas de Materiales (BOM)
+
+Hidalgo Bruno Rodrigo Alberto
+
+8
+
+HU-08
+
+Explosión e implosión de BOM
+
+Módulo 1 – Productos y Listas de Materiales (BOM)
+
+Hidalgo Bruno Rodrigo Alberto
+
+5
+
+HU-10
+
+Gestión de almacenes
+
+Módulo 2 – Gestión de Inventarios
+
+Huarachi Layme Eva Maribel
+
+3
+
+HU-11
+
+Registro de movimientos de inventario
+
+Módulo 2 – Gestión de Inventarios
+
+Huarachi Layme Eva Maribel
+
+8
+
+HU-12
+
+Consulta de saldos y Kardex
+
+Módulo 2 – Gestión de Inventarios
+
+Martinez Bonilla Daniel Efrain
+
+5
+
+HU-13
+
+Parámetros de planificación por artículo
+
+Módulo 2 – Gestión de Inventarios
+
+Martinez Bonilla Daniel Efrain
+
+3
+
+Total de puntos de historia estimados
+
+58
+
+Historia de usuario
+
+Logo del proyecto
+
+ 
+
+Id.
+
+Nombre corto de HU
+
+Prioridad
+
+PHU
+
+Estado
+
+HU-01
+
+Inicio de sesión
+
+Alta
+
+5
+
+Terminado
+
+Como:
+
+Usuario del sistema
+
+Quiero:
+
+Iniciar sesión con mis credenciales
+
+Para:
+
+Acceder de forma segura a las funcionalidades que me corresponden
+
+Criterios de
+
+aceptación
+
+Autenticación
+
+- El sistema debe permitir iniciar sesión con usuario y contraseña.
+
+- La contraseña debe almacenarse cifrada con BCrypt.
+
+- Una autenticación válida debe emitir un token JWT con expiración configurable.
+
+Control de sesión
+
+- El sistema debe rechazar el acceso cuando las credenciales sean incorrectas o el usuario esté desactivado.
+
+- Tras 5 intentos fallidos consecutivos de inicio de sesión, la cuenta se bloquea durante 15 minutos y el sistema responde con el código HTTP 423.
+
+- Una petición con token expirado o inválido debe ser rechazada y devolver al usuario a la pantalla de inicio de sesión.
+
+- El sistema debe permitir cerrar la sesión: el token se descarta en el cliente y se revoca en el servidor mediante una lista de tokens revocados.
+
+Interfaz
+
+- La pantalla de inicio de sesión debe informar el motivo del rechazo sin revelar si el usuario existe.
+
+- Las rutas de la aplicación web deben estar protegidas por un guard que exija sesión activa.
+
+Conversación/Reglas (opcional)
+
+La autenticación se implementa con Spring Security y JWT, conforme al stack tecnológico y a los criterios de calidad de seguridad definidos en el Sprint 0. Corresponde a las tareas Sp-01 a Sp-05 del Sprint Backlog.
+
+Prototipo/Mockup (opcional)
+
+ 
+
+Desarrollador
+
+Suarez Rosales Ivan Joel
+
+Historia de usuario
+
+Logo del proyecto
+
+ 
+
+Id.
+
+Nombre corto de HU
+
+Prioridad
+
+PHU
+
+Estado
+
+HU-02
+
+Gestión de usuarios
+
+Alta
+
+5
+
+Terminado
+
+Como:
+
+Administrador
+
+Quiero:
+
+Gestionar los usuarios del sistema (crear, editar y desactivar)
+
+Para:
+
+Controlar quién accede a la información de la empresa
+
+Criterios de
+
+aceptación
+
+Administración de usuarios
+
+- El sistema debe permitir crear, consultar, editar y desactivar usuarios.
+
+- La desactivación debe ser lógica: el usuario no se elimina, deja de poder iniciar sesión.
+
+Validación
+
+- El correo electrónico de cada usuario debe ser único.
+
+- Los campos obligatorios deben validarse antes de guardar el registro.
+
+Interfaz
+
+- El listado debe mostrar los usuarios con su estado (activo o desactivado) y permitir su edición.
+
+- El formulario debe estar disponible únicamente para el rol administrador.
+
+Conversación/Reglas (opcional)
+
+La asignación de roles a cada usuario se realiza en la HU-03; esta historia cubre únicamente el ciclo de vida de la cuenta. Corresponde a las tareas Sp-06 a Sp-09 del Sprint Backlog.
+
+Prototipo/Mockup (opcional)
+
+ 
+
+Desarrollador
+
+Suarez Rosales Ivan Joel
+
+Historia de usuario
+
+Logo del proyecto
+
+ 
+
+Id.
+
+Nombre corto de HU
+
+Prioridad
+
+PHU
+
+Estado
+
+ HU-03
+
+Asignación de roles y permisos 
+
+Alta
+
+5
+
+Terminado
+
+Como:
+
+Administrador
+
+Quiero:
+
+Asignar roles a los usuarios y restringir sus permisos por módulo 
+
+Para:
+
+Controlar qué funcionalidades puede usar cada usuario según su rol 
+
+Criterios de
+
+aceptación
+
+ Definición y asignación de roles
+
+El sistema debe reconocer cinco roles oficiales: ADMINISTRADOR, PLANIFICADOR, COMPRADOR, ALMACENERO y JEFE_PRODUCCION.
+
+El administrador debe poder asignar uno o más roles a cada usuario registrado.
+
+Los roles asignados se incluyen en el token JWT emitido al iniciar sesión; un cambio de rol rige desde el siguiente inicio de sesión del usuario.
+
+Control de acceso por módulo
+
+El sistema debe restringir el acceso a los endpoints del backend según el rol del usuario autenticado.
+
+Un usuario sin el rol requerido debe recibir un rechazo de acceso (403) al intentar usar un módulo no autorizado.
+
+Interfaz
+
+El menú de la aplicación debe ocultar las opciones a las que el usuario no tiene acceso según su rol. 
+
+La pantalla de asignación debe mostrar el listado de usuarios con sus roles actuales y permitir modificarlos.
+
+Conversación/Reglas (opcional)
+
+ Los cinco roles oficiales son fijos para el alcance del proyecto (no se contempla creación de roles nuevos); el rol operador de planta se contempla únicamente como alcance futuro y no está implementado. Un usuario puede tener más de un rol asignado. Los permisos se definen por módulo completo, no por acción individual dentro del módulo. 
+
+Prototipo/Mockup (opcional)
+
+ 
+
+Desarrollador
+
+ Yavita Cardozo Jose Daniel
+
+Historia de usuario
+
+Logo del proyecto
+
+ 
+
+Id.
+
+Nombre corto de HU
+
+Prioridad
+
+PHU
+
+Estado
+
+ HU-04
+
+Parámetros del sistema
+
+Alta 
+
+3 
+
+Terminado
+
+Como:
+
+ Administrador
+
+Quiero:
+
+ Configurar el calendario de fábrica, el horizonte de planificación y las unidades de medida 
+
+Para:
+
+ Adaptar el sistema a la operación de la empresa.
+
+Criterios de
+
+aceptación
+
+ Parámetros generales
+
+El sistema debe permitir configurar el horizonte de planificación (número de periodos y su unidad: días o semanas).
+
+El sistema debe permitir configurar la moneda y las unidades de medida disponibles para los artículos. 
+
+Calendario de fábrica
+
+El sistema debe permitir definir los días hábiles y marcar feriados o días no laborables. 
+
+El cálculo de fechas de las órdenes planificadas debe considerar únicamente los días hábiles del calendario configurado.
+
+Validación
+
+El horizonte de planificación debe ser mayor a cero.
+
+El calendario no debe poder guardarse sin al menos un día hábil por semana. 
+
+Disponibilidad
+
+Los parámetros configurados deben quedar disponibles para los demás módulos del sistema (motor de cálculo MRP, planificación, etc.). 
+
+Conversación/Reglas (opcional)
+
+ El calendario de fábrica se maneja a nivel de día (hábil/feriado), sin turnos ni horas, porque el horizonte de planificación del MRP en este proyecto trabaja en periodos diarios o semanales. 
+
+Prototipo/Mockup (opcional)
+
+ 
+
+Desarrollador
+
+ Yavita Cardozo Jose Daniel
+
+Historia de usuario
+
+Logo del proyecto
+
+ 
+
+Id.
+
+Nombre corto de HU
+
+Prioridad
+
+PHU
+
+Estado
+
+ HU-05 
+
+Registro de artículos  
+
+Alta
+
+5 
+
+Terminado
+
+Como:
+
+ Planificador de materiales
+
+Quiero:
+
+ Registrar y administrar artículos
+
+Para:
+
+ Mantener actualizado el catálogo del sistema MRP
+
+Criterios de
+
+aceptación
+
+Registro y validación
+
+- El sistema debe permitir registrar, consultar y modificar artículos.
+
+- El sistema debe permitir reactivar artículos previamente desactivados.
+
+- Cada artículo debe tener un código único.
+
+- El sistema debe validar los campos obligatorios antes de guardar.Información del artículo
+
+- El artículo debe permitir registrar tipo, unidad de medida y tiempo de entrega.
+
+- La información registrada debe estar disponible para los procesos del sistema MRP.
+
+Búsqueda y filtros
+
+- El sistema debe permitir buscar artículos registrados.
+
+- El listado debe permitir filtrar por tipo de artículo.
+
+Conversación/Reglas (opcional)
+
+ 
+
+Prototipo/Mockup (opcional)
+
+ 
+
+Desarrollador
+
+ Pizarro Limpias Carlos
+
+Historia de usuario
+
+Logo del proyecto
+
+ 
+
+Id.
+
+Nombre corto de HU
+
+Prioridad
+
+PHU
+
+Estado
+
+ HU-06 
+
+Clasificación ABC de artículos  
+
+Alta
+
+3
+
+Terminado
+
+Como:
+
+ Planificador de materiales
+
+Quiero:
+
+ Clasificar los artículos según su consumo anual 
+
+Para:
+
+Identificar su importancia dentro de la planificación de materiales 
+
+Criterios de
+
+aceptación
+
+Cálculo ABC
+
+- El sistema debe calcular la clasificación ABC de los artículos según su consumo anual, aplicando la regla 80/15/5.
+
+- Cada artículo debe recibir una clase A, B o C.
+
+Corrección manual
+
+- El sistema debe permitir modificar manualmente la clase asignada.
+
+- La nueva clasificación debe quedar registrada y la corrección manual evita que el recálculo automático sobrescriba la clase asignada.
+
+Visualización
+
+- El listado debe mostrar la clase ABC de cada artículo.
+
+- La ficha del artículo debe mostrar su clasificación.
+
+Conversación/Reglas (opcional)
+
+ La clasificación se realiza con la regla 80/15/5 sobre el consumo anual (cantidad) registrado de cada artículo; el modelo de datos del Sprint 1 no incluye costo unitario. Una clase corregida manualmente no es sobrescrita por el recálculo automático.
+
+Prototipo/Mockup (opcional)
+
+ 
+
+Desarrollador
+
+ Pizarro Limpias Carlos
+
+Historia de usuario
+
+Logo del proyecto
+
+ 
+
+Id.
+
+Nombre corto de HU
+
+Prioridad
+
+PHU
+
+Estado
+
+HU-07
+
+Registro de lista de materiales (BOM)
+
+Alta
+
+8
+
+Terminado
+
+Como:
+
+Planificador de materiales
+
+Quiero:
+
+Definir la lista de materiales multinivel de cada producto, con cantidades y porcentaje de merma
+
+Para:
+
+Que el sistema pueda explotar los requerimientos de materiales a partir de la estructura del producto
+
+Criterios de
+
+aceptación
+
+Registro de la estructura
+
+- El sistema debe permitir registrar la relación padre-hijo entre artículos, indicando la cantidad requerida del componente por unidad del artículo padre.
+
+- Cada línea de la lista de materiales debe permitir registrar un porcentaje de merma estándar.
+
+- El sistema debe soportar estructuras multinivel (producto terminado, subensambles, componentes y materias primas).
+
+Validación
+
+- El sistema no debe permitir listas de materiales con referencias circulares entre artículos.
+
+- La cantidad por unidad debe ser mayor a cero y el porcentaje de merma no debe ser negativo.
+
+- El sistema debe calcular automáticamente el código de nivel inferior (low-level code) de cada artículo al guardar la estructura.
+
+Interfaz
+
+- La vista debe presentar la lista de materiales como un árbol navegable por niveles.
+
+- El editor debe permitir agregar, modificar y eliminar componentes de la estructura.
+
+Conversación/Reglas (opcional)
+
+Se opera con una versión activa única por producto, sin versionado histórico con fechas de vigencia, conforme al Alcance Propuesto para el Semestre (Módulo 1). El versionado de listas de materiales corresponde a la HU-09 del Product Backlog, excluida de este semestre.
+
+Prototipo/Mockup (opcional)
+
+ 
+
+Desarrollador
+
+Hidalgo Bruno Rodrigo Alberto
+
+Historia de usuario
+
+Logo del proyecto
+
+ 
+
+Id.
+
+Nombre corto de HU
+
+Prioridad
+
+PHU
+
+Estado
+
+HU-08
+
+Explosión e implosión de BOM
+
+Alta
+
+5
+
+Terminado
+
+Como:
+
+Planificador de materiales
+
+Quiero:
+
+Consultar de qué está compuesto un producto y en qué productos se utiliza un componente
+
+Para:
+
+Analizar el impacto de un cambio de ingeniería antes de aplicarlo
+
+Criterios de
+
+aceptación
+
+Consulta de explosión
+
+- El sistema debe permitir consultar la explosión de la lista de materiales de un producto, recorriéndola nivel por nivel.
+
+- La explosión es multinivel y debe mostrar, por cada componente, la cantidad requerida acumulada considerando el porcentaje de merma registrado, según la fórmula: Cantidad Requerida = Cantidad Base × (1 + Merma% / 100).
+
+Consulta de implosión
+
+- El sistema debe permitir consultar en qué productos se utiliza un componente determinado (dónde se usa).
+
+- La implosión debe mostrar el artículo padre y el nivel en el que aparece el componente.
+
+Interfaz
+
+- Ambas consultas deben presentarse en una vista de árbol con el detalle por nivel.
+
+- La consulta debe poder ejecutarse sobre productos de varios niveles sin degradar el tiempo de respuesta definido en los criterios de calidad.
+
+Conversación/Reglas (opcional)
+
+Las consultas de explosión e implosión se apoyan en la estructura registrada en la HU-07 y en el código de nivel inferior calculado por esa historia; no se duplica el modelo de datos de la lista de materiales.
+
+Prototipo/Mockup (opcional)
+
+ 
+
+Desarrollador
+
+Hidalgo Bruno Rodrigo Alberto
+
+Historia de usuario
+
+Logo del proyecto
+
+ 
+
+Id.
+
+Nombre corto de HU
+
+Prioridad
+
+PHU
+
+Estado
+
+HU-10
+
+Gestión de almacenes
+
+Media
+
+3
+
+Terminado
+
+Como:
+
+Almacenero
+
+Quiero:
+
+Administrar los almacenes y las ubicaciones físicas del sistema
+
+Para:
+
+Organizar el resguardo de los materiales de la empresa
+
+Criterios de
+
+aceptación
+
+Registro de almacenes
+
+- El sistema debe permitir registrar, consultar, modificar y desactivar almacenes.
+
+- Cada almacén debe tener un código único y una descripción.
+
+Ubicaciones
+
+- El sistema debe permitir registrar ubicaciones físicas dentro de cada almacén.
+
+- Una ubicación debe estar siempre asociada a un almacén existente.
+
+Validación
+
+- No debe permitirse la desactivación de un almacén que tenga existencias registradas.
+
+Interfaz
+
+- La pantalla de administración debe listar los almacenes con su estado y permitir su edición.
+
+Conversación/Reglas (opcional)
+
+El Alcance Propuesto para el Semestre contempla la operación sobre un almacén central; la gestión multialmacén física compleja queda excluida. El registro de almacenes y ubicaciones se implementa para dejar preparado el modelo de datos. Las ubicaciones pertenecen a un almacén y se utilizan a nivel del movimiento de inventario; el stock no se maneja por ubicación.
+
+Prototipo/Mockup (opcional)
+
+ 
+
+Desarrollador
+
+Huarachi Layme Eva Maribel
+
+Historia de usuario
+
+Logo del proyecto
+
+ 
+
+Id.
+
+Nombre corto de HU
+
+Prioridad
+
+PHU
+
+Estado
+
+HU-11
+
+Registro de movimientos de inventario
+
+Alta
+
+8
+
+Terminado
+
+Como:
+
+Almacenero
+
+Quiero:
+
+Registrar entradas, salidas y ajustes de materiales
+
+Para:
+
+Mantener actualizado el saldo de existencias del inventario
+
+Criterios de
+
+aceptación
+
+Registro de movimientos
+
+- El sistema debe permitir registrar movimientos de cuatro tipos (ENTRADA, SALIDA, AJUSTE_POSITIVO y AJUSTE_NEGATIVO) sobre un artículo y un almacén.
+
+- Cada movimiento debe registrar artículo, almacén, tipo, cantidad, fecha, la ubicación (opcional, perteneciente al almacén del movimiento) y el usuario autenticado que lo realiza.
+
+Actualización del saldo
+
+- El registro del movimiento y la actualización del saldo del artículo deben ejecutarse de forma transaccional; el saldo se maneja por artículo y almacén en la entidad Stock, que contiene la cantidad disponible y la cantidad reservada.
+
+- El sistema no debe permitir saldo negativo: las salidas y los ajustes negativos no pueden dejar el saldo por debajo de cero.
+
+Validación
+
+- La cantidad del movimiento debe ser mayor a cero.
+
+- El artículo y el almacén indicados deben existir y estar activos.
+
+Interfaz
+
+- El formulario debe permitir registrar los cuatro tipos de movimiento y mostrar el saldo resultante tras la operación.
+
+Conversación/Reglas (opcional)
+
+El modelo de movimientos definido en esta historia es la base del cálculo de saldos y del kardex de la HU-12; por ello ambas historias comparten la misma entidad de movimientos. La entidad Stock no tiene relación directa con Ubicación: la ubicación se registra a nivel del movimiento y pertenece al almacén correspondiente.
+
+Prototipo/Mockup (opcional)
+
+ 
+
+Desarrollador
+
+Huarachi Layme Eva Maribel
+
+Historia de usuario
+
+Logo del proyecto
+
+ 
+
+Id.
+
+Nombre corto de HU
+
+Prioridad
+
+PHU
+
+Estado
+
+HU-12
+
+Consulta de saldos y Kardex
+
+Alta
+
+5
+
+Terminado
+
+Como:
+
+Almacenero
+
+Quiero:
+
+Consultar el saldo disponible y el kardex de cada artículo
+
+Para:
+
+Conocer el estado real del inventario
+
+Criterios de
+
+aceptación
+
+Consulta de saldo
+
+- El sistema debe permitir consultar el saldo de un artículo, que se muestra por artículo y almacén.
+
+- El saldo debe reflejar los movimientos de inventario registrados (entradas, salidas y ajustes).
+
+Consulta de kardex
+
+- El sistema debe permitir consultar el historial de movimientos (kardex) de un artículo.
+
+- El kardex debe poder filtrarse por artículo y por rango de fechas, y debe considerar el saldo de apertura anterior al rango consultado.
+
+- Cada registro del kardex debe mostrar tipo de movimiento, cantidad, fecha y saldo resultante tras el movimiento.
+
+Interfaz
+
+- La vista debe mostrar una tabla con el detalle del kardex y el saldo disponible del artículo consultado.
+
+Conversación/Reglas (opcional)
+
+Se reutiliza el modelo de movimientos implementado en la HU-11 para no duplicar entidades; el saldo vigente se mantiene en la entidad Stock (cantidad disponible y cantidad reservada por artículo y almacén), actualizada de forma transaccional con cada movimiento, y el kardex se construye a partir del historial de movimientos tomando como punto de partida el saldo de apertura anterior al rango de fechas consultado.
+
+Prototipo/Mockup (opcional)
+
+ 
+
+Desarrollador
+
+Martinez Bonilla Daniel Efrain
+
+Historia de usuario
+
+Logo del proyecto
+
+ 
+
+Id.
+
+Nombre corto de HU
+
+Prioridad
+
+PHU
+
+Estado
+
+ HU-13
+
+ Parámetros de planificación por artículo 
+
+Alta
+
+3 
+
+Terminado
+
+Como:
+
+Planificador de materiales
+
+Quiero:
+
+ Configurar el stock de seguridad, el punto de reorden, el lote mínimo y el lote múltiplo de cada artículo 
+
+Para:
+
+ Que el cálculo MRP use reglas propias de la empresa 
+
+Criterios de
+
+aceptación
+
+ Registro de parámetros
+
+- El sistema debe permitir configurar el stock de seguridad, el punto de reorden, el lote mínimo y el lote múltiplo por artículo.
+
+- El sistema debe permitir seleccionar la política de dimensionamiento de lote del artículo (lote a lote, o cantidad fija con lote mínimo y múltiplo).
+
+Validación
+
+- El lote mínimo y el lote múltiplo deben ser mayores a cero.
+
+- El stock de seguridad no debe ser negativo.
+
+Disponibilidad
+
+- Los parámetros configurados deben quedar disponibles para los procesos de cálculo del motor MRP. 
+
+Conversación/Reglas (opcional)
+
+Los parámetros de planificación se registran por artículo. El punto de reorden (ROP) configurado aquí gobierna la alerta de reposición del control de inventario; el cálculo de necesidades netas y la generación de órdenes planificadas corresponden al motor MRP del Sprint 2.
+
+Prototipo/Mockup (opcional)
+
+ 
+
+Desarrollador
+
+ Martinez Bonilla Daniel Efrain
+
+Sprint Backlog
+
+Sprint Backlog
+
+Objetivo del Sprint: Construir la base del sistema y los datos maestros que alimentan el cálculo MRP: seguridad y usuarios, catálogo de artículos, listas de materiales multinivel e inventario con sus parámetros de planificación.
+
+Sprint número: 1
+
+Tiempo programado: 3 semanas
+
+Fecha de inicio del Sprint: 10/09/2026
+
+Fecha de finalización del Sprint: 18/09/2026
+
+Id
+
+Tarea
+
+Estimación
+
+Responsable
+
+Estado
+
+Sp-01
+
+Configurar el proyecto base (Spring Boot, PostgreSQL, Docker Compose y repositorio en GitHub)
+
+5hrs
+
+Suarez Rosales Ivan Joel
+
+Terminado
+
+Sp-02
+
+Modelar la entidad Usuario e implementar el cifrado de contraseñas con BCrypt
+
+3hrs
+
+Suarez Rosales Ivan Joel
+
+Terminado
+
+Sp-03
+
+Implementar el endpoint de autenticación con emisión y validación de token JWT
+
+4hrs
+
+Suarez Rosales Ivan Joel
+
+Terminado
+
+Sp-04
+
+Desarrollar la pantalla de inicio de sesión en Angular con su guard de rutas
+
+4hrs
+
+Suarez Rosales Ivan Joel
+
+Terminado
+
+Sp-05
+
+Probar el flujo de login, expiración de token y cierre de sesión
+
+2hrs
+
+Suarez Rosales Ivan Joel
+
+Terminado
+
+Sp-06
+
+Implementar el CRUD de usuarios en el backend (crear, editar y desactivar)
+
+4hrs
+
+Suarez Rosales Ivan Joel
+
+Terminado
+
+Sp-07
+
+Implementar las validaciones de correo único y campos obligatorios
+
+2hrs
+
+Suarez Rosales Ivan Joel
+
+Terminado
+
+Sp-08
+
+Desarrollar el listado y el formulario de usuarios en Angular
+
+4hrs
+
+Suarez Rosales Ivan Joel
+
+Terminado
+
+Sp-09
+
+Probar el alta, la edición y la desactivación de usuarios
+
+2hrs
+
+Suarez Rosales Ivan Joel
+
+Terminado
+
+Sp-10
+
+Modelar las entidades Rol y Permiso con su relación por módulo
+
+3hrs
+
+Yavita Cardozo Jose Daniel
+
+Terminado
+
+Sp-11
+
+Implementar la asignación de roles a los usuarios en el backend
+
+3hrs
+
+Yavita Cardozo Jose Daniel
+
+Terminado
+
+Sp-12
+
+Configurar Spring Security para restringir los endpoints según el rol
+
+4hrs
+
+Yavita Cardozo Jose Daniel
+
+Terminado
+
+Sp-13
+
+Desarrollar la pantalla de asignación de roles y ocultar las opciones del menú sin permiso
+
+4hrs
+
+Yavita Cardozo Jose Daniel
+
+Terminado
+
+Sp-14
+
+Probar el acceso al sistema con los cinco roles oficiales definidos
+
+2hrs
+
+Yavita Cardozo Jose Daniel
+
+Terminado
+
+Sp-15
+
+Modelar la entidad de parámetros generales (horizonte, unidades de medida y moneda)
+
+3hrs
+
+Yavita Cardozo Jose Daniel
+
+Terminado
+
+Sp-16
+
+Implementar el calendario de fábrica con días hábiles y feriados
+
+4hrs
+
+Yavita Cardozo Jose Daniel
+
+Terminado
+
+Sp-17
+
+Desarrollar el endpoint y la pantalla de configuración de parámetros
+
+4hrs
+
+Yavita Cardozo Jose Daniel
+
+Terminado
+
+Sp-18
+
+Probar la carga de los parámetros por defecto y su modificación
+
+2hrs
+
+Yavita Cardozo Jose Daniel
+
+Terminado
+
+Sp-19
+
+Modelar la entidad Artículo con tipo, unidad de medida y tiempo de entrega
+
+3hrs
+
+Pizarro Limpias Carlos
+
+Terminado
+
+Sp-20
+
+Implementar el CRUD de artículos con validación de código único
+
+4hrs
+
+Pizarro Limpias Carlos
+
+Terminado
+
+Sp-21
+
+Desarrollar el listado de artículos con búsqueda y filtros por tipo en Angular
+
+4hrs
+
+Pizarro Limpias Carlos
+
+Terminado
+
+Sp-22
+
+Cargar el catálogo de prueba de un caso real y verificar el CRUD completo
+
+3hrs
+
+Pizarro Limpias Carlos
+
+Terminado
+
+Sp-23
+
+Implementar el cálculo de la clasificación ABC por consumo anual (regla 80/15/5)
+
+4hrs
+
+Pizarro Limpias Carlos
+
+Terminado
+
+Sp-24
+
+Permitir la corrección manual de la clase asignada a un artículo
+
+2hrs
+
+Pizarro Limpias Carlos
+
+Terminado
+
+Sp-25
+
+Mostrar la clase ABC en el listado y en la ficha del artículo
+
+3hrs
+
+Pizarro Limpias Carlos
+
+Terminado
+
+Sp-26
+
+Probar el cálculo con el conjunto de artículos de prueba
+
+2hrs
+
+Pizarro Limpias Carlos
+
+Terminado
+
+Sp-27
+
+Modelar la estructura padre-hijo de la lista de materiales con cantidad y merma
+
+4hrs
+
+Hidalgo Bruno Rodrigo Alberto
+
+Terminado
+
+Sp-28
+
+Implementar la validación que impide referencias circulares entre artículos
+
+4hrs
+
+Hidalgo Bruno Rodrigo Alberto
+
+Terminado
+
+Sp-29
+
+Implementar el cálculo automático del código de nivel inferior (low-level code)
+
+4hrs
+
+Hidalgo Bruno Rodrigo Alberto
+
+Terminado
+
+Sp-30
+
+Desarrollar el editor de árbol de la lista de materiales en Angular
+
+5hrs
+
+Hidalgo Bruno Rodrigo Alberto
+
+Terminado
+
+Sp-31
+
+Probar la carga de un producto de tres niveles con mermas
+
+2hrs
+
+Hidalgo Bruno Rodrigo Alberto
+
+Terminado
+
+Sp-32
+
+Implementar el servicio de explosión de la lista de materiales nivel por nivel
+
+4hrs
+
+Hidalgo Bruno Rodrigo Alberto
+
+Terminado
+
+Sp-33
+
+Implementar la consulta de implosión (dónde se usa un componente)
+
+3hrs
+
+Hidalgo Bruno Rodrigo Alberto
+
+Terminado
+
+Sp-34
+
+Desarrollar las vistas de explosión e implosión en Angular
+
+4hrs
+
+Hidalgo Bruno Rodrigo Alberto
+
+Terminado
+
+Sp-35
+
+Probar ambas consultas sobre productos de varios niveles
+
+2hrs
+
+Hidalgo Bruno Rodrigo Alberto
+
+Terminado
+
+Sp-36
+
+Modelar las entidades Almacén y Ubicación
+
+3hrs
+
+Huarachi Layme Eva Maribel
+
+Terminado
+
+Sp-37
+
+Implementar el CRUD de almacenes y ubicaciones
+
+3hrs
+
+Huarachi Layme Eva Maribel
+
+Terminado
+
+Sp-38
+
+Desarrollar la pantalla de administración de almacenes
+
+3hrs
+
+Huarachi Layme Eva Maribel
+
+Terminado
+
+Sp-39
+
+Probar el alta, la edición y la desactivación de un almacén
+
+2hrs
+
+Huarachi Layme Eva Maribel
+
+Terminado
+
+Sp-40
+
+Modelar la entidad Movimiento con sus tipos (ENTRADA, SALIDA, AJUSTE_POSITIVO y AJUSTE_NEGATIVO)
+
+3hrs
+
+Huarachi Layme Eva Maribel
+
+Terminado
+
+Sp-41
+
+Implementar el registro transaccional del movimiento con actualización del saldo
+
+5hrs
+
+Huarachi Layme Eva Maribel
+
+Terminado
+
+Sp-42
+
+Implementar la validación que impide saldo negativo en salidas y ajustes negativos
+
+3hrs
+
+Huarachi Layme Eva Maribel
+
+Terminado
+
+Sp-43
+
+Desarrollar el formulario de registro de movimientos en Angular
+
+4hrs
+
+Huarachi Layme Eva Maribel
+
+Terminado
+
+Sp-44
+
+Probar los cuatro tipos de movimiento y la reversión de un error
+
+2hrs
+
+Huarachi Layme Eva Maribel
+
+Terminado
+
+Sp-45
+
+Implementar el cálculo del saldo disponible por artículo y almacén
+
+4hrs
+
+Martinez Bonilla Daniel Efrain
+
+Terminado
+
+Sp-46
+
+Implementar la consulta del kardex con filtro por rango de fechas
+
+4hrs
+
+Martinez Bonilla Daniel Efrain
+
+Terminado
+
+Sp-47
+
+Desarrollar la vista de saldos y el detalle del kardex en Angular
+
+4hrs
+
+Martinez Bonilla Daniel Efrain
+
+Terminado
+
+Sp-48
+
+Verificar la consistencia del saldo contra los movimientos registrados
+
+2hrs
+
+Martinez Bonilla Daniel Efrain
+
+Terminado
+
+Sp-49
+
+Registrar por artículo el stock de seguridad, punto de reorden, lote mínimo y múltiplo
+
+3hrs
+
+Martinez Bonilla Daniel Efrain
+
+Terminado
+
+Sp-50
+
+Implementar la política de dimensionamiento de lote configurable por artículo
+
+3hrs
+
+Martinez Bonilla Daniel Efrain
+
+Terminado
+
+Sp-51
+
+Desarrollar la pantalla de parámetros de planificación
+
+4hrs
+
+Martinez Bonilla Daniel Efrain
+
+Terminado
+
+Sp-52
+
+Probar la configuración de parámetros sobre el catálogo de prueba
+
+2hrs
+
+Martinez Bonilla Daniel Efrain
+
+Terminado
+
+Sp-53
+
+Pruebas de integración, corrección de errores y despliegue del incremento del Sprint 1
+
+4hrs
+
+Suarez Rosales Ivan Joel
+
+Terminado
+
+Nota sobre la tarea Sp-53: la tarea se encuentra en estado «Terminado». Las pruebas de integración del backend fueron ejecutadas correctamente (34 pruebas automatizadas, 0 fallos, 0 errores y 0 omitidos) y el despliegue del incremento se ejecutó en Google Cloud Platform (Cloud Run, con base de datos en Cloud SQL) mediante el flujo deploy-gcp de GitHub Actions, que verifica por HTTP el frontend y el backend publicados. No se cuenta con pruebas automatizadas de extremo a extremo en navegador.
+
+Ejecución del Sprint
+
+Esta sección documenta lo efectivamente ejecutado en el Sprint 1, conforme al estado de las tareas del Sprint Backlog.
+
+Estado a la fecha de emisión de este documento: según la verificación técnica del repositorio, las tareas Sp-01 a Sp-53 del Sprint Backlog se encuentran en estado «Terminado» y, en consecuencia, las doce historias de usuario del sprint figuran en estado «Terminado». Resultados de las pruebas automatizadas: el backend cuenta con 34 pruebas automatizadas, con 0 fallos, 0 errores y 0 omitidos; el frontend cuenta con 49 pruebas unitarias distribuidas en 8 suites, de las cuales las 49 resultan aprobadas (49/49). La Revisión y la Retrospectiva del Sprint están programadas para el 18/09/2026 y se documentan en las secciones siguientes. El trabajo del sprint fue el siguiente:
+
+Configuración del entorno de desarrollo (proyecto, base de datos, dependencias y repositorio en GitHub).
+
+Implementación de la autenticación mediante JWT y del control de sesiones (login y logout).
+
+Desarrollo del módulo de gestión de usuarios (crear, editar y desactivar).
+
+Implementación del sistema de roles y permisos por módulo (administrador, planificador, comprador, almacenero y jefe de producción).
+
+Configuración de los parámetros generales del sistema y del calendario de fábrica.
+
+Desarrollo del catálogo de artículos con código único, tipo, unidad de medida y tiempo de entrega.
+
+Implementación de la clasificación ABC de artículos (regla 80/15/5 sobre el consumo anual, con corrección manual).
+
+Desarrollo del registro de listas de materiales multinivel con cantidades y porcentaje de merma.
+
+Implementación de la validación de referencias circulares y del cálculo del código de nivel inferior.
+
+Desarrollo de las consultas de explosión e implosión de la lista de materiales.
+
+Implementación de la administración de almacenes y ubicaciones.
+
+Desarrollo del registro de movimientos de inventario (ENTRADA, SALIDA, AJUSTE_POSITIVO y AJUSTE_NEGATIVO) con actualización transaccional del saldo por artículo y almacén.
+
+Implementación de la consulta de saldos por artículo y almacén y del kardex por artículo, con saldo de apertura.
+
+Configuración de los parámetros de planificación por artículo (stock de seguridad, punto de reorden, lote mínimo y múltiplo).
+
+Pruebas de integración del backend y corrección de errores (ejecutadas); el despliegue del incremento en Google Cloud Platform (Cloud Run) mediante GitHub Actions (tarea Sp-53 en estado «Terminado»).
+
+Responsables y tecnologías usadas
+
+Durante este sprint las tareas se distribuyen entre los integrantes del equipo según su área de responsabilidad, de modo que cada historia de usuario tenga un único responsable:
+
+Yavita Cardozo Jose Daniel (Product Owner): definición y priorización de los requerimientos, validación del incremento y desarrollo de los roles, permisos y parámetros del sistema.
+
+Suarez Rosales Ivan Joel (Scrum Master): facilitación de los eventos del sprint, configuración del entorno de desarrollo y desarrollo de la autenticación y la gestión de usuarios.
+
+Pizarro Limpias Carlos: desarrollo del catálogo de artículos y de la clasificación ABC.
+
+Hidalgo Bruno Rodrigo Alberto: desarrollo del registro de listas de materiales y de las consultas de explosión e implosión.
+
+Huarachi Layme Eva Maribel: desarrollo de la administración de almacenes y del registro de movimientos de inventario.
+
+Martinez Bonilla Daniel Efrain: desarrollo de la consulta de saldos y kardex y de los parámetros de planificación por artículo.
+
+Tecnologías utilizadas:
+
+Spring Boot 4.1.1 (Java 25): desarrollo del backend, como monolito modular, y de las APIs REST.
+
+Spring Security y JWT: autenticación, roles y permisos.
+
+PostgreSQL 18 (entorno local), PostgreSQL 17 (Cloud SQL en GCP) y Flyway: persistencia y versionado del esquema de la base de datos.
+
+Angular 22 (TypeScript) y Tailwind CSS v4: construcción del frontend web.
+
+Docker y Docker Compose: ejecución y pruebas en el entorno local.
+
+GitHub y GitHub Actions: control de versiones e integración continua.
+
+JUnit 5 y Mockito: pruebas unitarias del backend.
+
+Enterprise Architect: modelado UML 2.5 y diagramas C4 del incremento.
+
+Revisión del Sprint
+
+El formato se completa durante el evento de revisión, al cierre del sprint.
+
+La revisión está programada para el 18/09/2026, fecha de finalización del Sprint 1. A la fecha de emisión de este documento el evento no se ha realizado; por ello la retroalimentación de la revisión no se consigna y se registrará durante el propio evento. El listado que figura a continuación corresponde a las funcionalidades del incremento, cuyo estado de avance se toma del Sprint Backlog (tareas Sp-01 a Sp-53 en estado «Terminado») y cuya aceptación formal se verificará durante la revisión, contrastándolas con los criterios de aceptación de cada historia de usuario.
+
+Revisión de Sprint
+
+Nombre del proyecto y número de revisión: Sistema MRP para la Planificación y Control de Requerimientos de Materiales y Producción en Empresas Manufactureras — Revisión N.º 1
+
+Objetivo de la revisión: presentar al Product Owner y al docente el incremento del Sprint 1, verificar el cumplimiento del objetivo del sprint y de los criterios de aceptación de cada historia de usuario, y recoger la retroalimentación que actualice el Product Backlog para el Sprint 2.
+
+Lugar, fecha, hora (programada): Santa Cruz de la Sierra, 18/09/2026 
+
+Participantes
+
+Nombre
+
+Rol
+
+Yavita Cardozo Jose Daniel
+
+Product Owner
+
+Suarez Rosales Ivan Joel
+
+Scrum Master
+
+Hidalgo Bruno Rodrigo Alberto
+
+Developer
+
+Huarachi Layme Eva Maribel
+
+Developer
+
+Pizarro Limpias Carlos
+
+Developer
+
+Martinez Bonilla Daniel Efrain
+
+Developer
+
+Presentación del incremento (funcionalidades comprometidas para el Sprint 1)
+
+Función presentada
+
+Retroalimentación
+
+Autenticación e inicio de sesión de usuarios
+
+Retroalimentación pendiente de registro durante el evento de revisión. Estado en el Sprint Backlog: Terminado (Sp-01 a Sp-05).
+
+Gestión de usuarios, roles y permisos
+
+Retroalimentación pendiente de registro durante el evento de revisión. Estado en el Sprint Backlog: Terminado (Sp-06 a Sp-14).
+
+Parámetros generales y calendario de fábrica
+
+Retroalimentación pendiente de registro durante el evento de revisión. Estado en el Sprint Backlog: Terminado (Sp-15 a Sp-18).
+
+Catálogo de artículos y clasificación ABC
+
+Retroalimentación pendiente de registro durante el evento de revisión. Estado en el Sprint Backlog: Terminado (Sp-19 a Sp-26).
+
+Listas de materiales multinivel, explosión e implosión
+
+Retroalimentación pendiente de registro durante el evento de revisión. Estado en el Sprint Backlog: Terminado (Sp-27 a Sp-35).
+
+Almacenes y registro de movimientos de inventario
+
+Retroalimentación pendiente de registro durante el evento de revisión. Estado en el Sprint Backlog: Terminado (Sp-36 a Sp-44).
+
+Saldos, kardex y parámetros de planificación por artículo
+
+Retroalimentación pendiente de registro durante el evento de revisión. Estado en el Sprint Backlog: Terminado (Sp-45 a Sp-52).
+
+Tareas completadas (estado según el Sprint Backlog a la fecha de emisión de este documento; el evento de revisión está programado para el 18/09/2026)
+
+Autenticación e inicio de sesión de usuarios
+
+Terminado
+
+Gestión de usuarios, roles y permisos
+
+Terminado
+
+Parámetros generales y calendario de fábrica
+
+Terminado
+
+Catálogo de artículos y clasificación ABC
+
+Terminado
+
+Listas de materiales multinivel, explosión e implosión
+
+Terminado
+
+Almacenes y registro de movimientos de inventario
+
+Terminado
+
+Saldos, kardex y parámetros de planificación por artículo
+
+Terminado
+
+Para lo que viene
+
+Registro de pedidos de clientes y elaboración del Plan Maestro de Producción.
+
+Implementación del motor de cálculo MRP con explosión, necesidades netas y políticas de lote.
+
+Desfase temporal de las órdenes planificadas y mensajes de excepción.
+
+Matriz MRP por artículo y reporte de inventario proyectado y faltantes.
+
+Exportación de reportes y configuración de notificaciones y alertas.
+
+Gestión de proveedores como preparación del módulo de compras.
+
+Retrospectiva del Sprint
+
+El formato se completa durante el evento de retrospectiva, al cierre del sprint.
+
+La retrospectiva está programada para el 18/09/2026 a las 12:00, la misma fecha de cierre del Sprint 1 y de la Revisión N.º 1, y con la participación de los seis integrantes del equipo Scrum. A la fecha de emisión de este documento el evento no se ha realizado: los apartados «¿Qué salió bien?» y «¿Qué no salió bien?» recogen observaciones preliminares del equipo sobre el desarrollo del sprint, y el apartado «¿Qué debemos cambiar para mejorar?» se completará durante el evento. No se consignan métricas anticipadas.
+
+Retrospectiva de Sprint
+
+Nombre del proyecto y número de retrospectiva: Sistema MRP para la Planificación y Control de Requerimientos de Materiales y Producción en Empresas Manufactureras — Retrospectiva N.º 1
+
+Objetivos de la retrospectiva: analizar de forma colectiva el desempeño del equipo durante el Sprint 1 en cuanto a personas, interacciones, procesos y herramientas, y definir las acciones de mejora que se aplicarán en el Sprint 2.
+
+Lugar, fecha y hora (programada):
+
+Santa Cruz de la Sierra — 18/09/2026 — 12:00
+
+Participantes:
+
+Hidalgo Bruno Rodrigo Alberto
+
+Huarachi Layme Eva Maribel
+
+Martinez Bonilla Daniel Efrain
+
+Pizarro Limpias Carlos
+
+Suarez Rosales Ivan Joel
+
+Yavita Cardozo Jose Daniel
+
+Discusión
+
+¿Qué salió bien?
+
+Configuración del entorno local con Docker. Se logró levantar PostgreSQL, backend y frontend con docker-compose up sin mayores complicaciones.
+
+Implementación de seguridad (JWT y Spring Security). El backend quedó correctamente protegido y los tokens funcionan.
+
+¿Qué no salió bien?
+
+Pendiente de registrar durante el evento de retrospectiva.
+
+¿Qué debemos cambiar para mejorar?
+
+BIBLIOGRAFIA 
+
+Libros
+
+Orlicky, J. (1975). Material Requirements Planning: The New Way of Life in Production and Inventory Management. McGraw-Hill.
+
+Chase, R. B., &amp; Jacobs, F. R. (2014). Administración de operaciones: producción y cadena de suministros (13.ª ed.). McGraw-Hill Interamericana.
+
+Krajewski, L. J., Malhotra, M. K., &amp; Ritzman, L. P. (2019). Administración de operaciones: procesos y cadena de suministro (12.ª ed.). Pearson Educación.
+
+Sommerville, I. (2011). Ingeniería de software (9.ª ed.). Pearson Educación.
+
+Sitios web
+
+SAP SE. (2024). SAP Production Planning (PP) documentation. https://help.sap.com
+
+Odoo S.A. (2024). Odoo Manufacturing documentation. https://www.odoo.com/documentation
+
+Katana MRP. (2024). Katana Manufacturing ERP documentation. https://katanamrp.com
+
+Amazon Web Services. (2024). AWS Pricing Calculator. https://calculator.aws
+
+ANEXOS
+
+54610045148500Equipo de trabajo
+
+628650-221932500
+

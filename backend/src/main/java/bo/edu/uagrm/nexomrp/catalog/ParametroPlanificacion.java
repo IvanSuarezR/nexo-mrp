@@ -43,6 +43,9 @@ public class ParametroPlanificacion {
     @Column(name = "politica_lote", nullable = false, length = 30)
     private PoliticaLote politicaLote = PoliticaLote.LOTE_A_LOTE;
 
+    @Column(name = "periodos_poq", nullable = false)
+    private Integer periodosPoq = 2;
+
     public ParametroPlanificacion() {
     }
 
@@ -104,5 +107,13 @@ public class ParametroPlanificacion {
 
     public void setPoliticaLote(PoliticaLote politicaLote) {
         this.politicaLote = politicaLote;
+    }
+
+    public Integer getPeriodosPoq() {
+        return periodosPoq;
+    }
+
+    public void setPeriodosPoq(Integer periodosPoq) {
+        this.periodosPoq = (periodosPoq != null && periodosPoq > 0) ? periodosPoq : 2;
     }
 }

@@ -1,0 +1,459 @@
+package bo.edu.uagrm.nexomrp.mrp;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+import java.time.temporal.WeekFields;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import bo.edu.uagrm.nexomrp.bom.Bom;
+import bo.edu.uagrm.nexomrp.bom.BomDetalle;
+import bo.edu.uagrm.nexomrp.bom.BomDetalleRepository;
+import bo.edu.uagrm.nexomrp.bom.BomRepository;
+import bo.edu.uagrm.nexomrp.bom.EstadoBom;
+import bo.edu.uagrm.nexomrp.catalog.Articulo;
+import bo.edu.uagrm.nexomrp.catalog.ArticuloRepository;
+import bo.edu.uagrm.nexomrp.catalog.OrigenArticulo;
+import bo.edu.uagrm.nexomrp.catalog.ParametroPlanificacion;
+import bo.edu.uagrm.nexomrp.catalog.ParametroPlanificacionRepository;
+import bo.edu.uagrm.nexomrp.catalog.PoliticaLote;
+import bo.edu.uagrm.nexomrp.common.NotFoundException;
+import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
+import bo.edu.uagrm.nexomrp.inventory.Stock;
+import bo.edu.uagrm.nexomrp.inventory.StockRepository;
+import bo.edu.uagrm.nexomrp.mrp.MrpDtos.EjecutarMrpRequest;
+import bo.edu.uagrm.nexomrp.mrp.MrpDtos.MensajeExcepcionResponse;
+import bo.edu.uagrm.nexomrp.mrp.MrpDtos.MrpCorridaResponse;
+import bo.edu.uagrm.nexomrp.mrp.MrpDtos.MrpMatrizFilaResponse;
+import bo.edu.uagrm.nexomrp.mrp.MrpDtos.OrdenPlanificadaResponse;
+import bo.edu.uagrm.nexomrp.settings.ParametroSistema;
+import bo.edu.uagrm.nexomrp.settings.ParametroSistemaRepository;
+
+@Service
+@Transactional(readOnly = true)
+public class MrpService {
+
+    private final MrpCorridaRepository corridaRepository;
+    private final MrpMatrizPeriodoRepository matrizRepository;
+    private final OrdenPlanificadaMrpRepository ordenRepository;
+    private final MensajeExcepcionMrpRepository excepcionRepository;
+    private final PlanMaestroProduccionRepository mpsRepository;
+    private final ArticuloRepository articuloRepository;
+    private final ParametroPlanificacionRepository parametroPlanificacionRepository;
+    private final StockRepository stockRepository;
+    private final BomRepository bomRepository;
+    private final BomDetalleRepository bomDetalleRepository;
+    private final ParametroSistemaRepository parametroSistemaRepository;
+
+    public MrpService(
+            MrpCorridaRepository corridaRepository,
+            MrpMatrizPeriodoRepository matrizRepository,
+            OrdenPlanificadaMrpRepository ordenRepository,
+            MensajeExcepcionMrpRepository excepcionRepository,
+            PlanMaestroProduccionRepository mpsRepository,
+            ArticuloRepository articuloRepository,
+            ParametroPlanificacionRepository parametroPlanificacionRepository,
+            StockRepository stockRepository,
+            BomRepository bomRepository,
+            BomDetalleRepository bomDetalleRepository,
+            ParametroSistemaRepository parametroSistemaRepository) {
+        this.corridaRepository = corridaRepository;
+        this.matrizRepository = matrizRepository;
+        this.ordenRepository = ordenRepository;
+        this.excepcionRepository = excepcionRepository;
+        this.mpsRepository = mpsRepository;
+        this.articuloRepository = articuloRepository;
+        this.parametroPlanificacionRepository = parametroPlanificacionRepository;
+        this.stockRepository = stockRepository;
+        this.bomRepository = bomRepository;
+        this.bomDetalleRepository = bomDetalleRepository;
+        this.parametroSistemaRepository = parametroSistemaRepository;
+    }
+
+    private Long resolveTenantId() {
+        Long tenantId = TenantContext.getTenantId();
+        return tenantId != null ? tenantId : TenantContext.DEFAULT_TENANT_ID;
+    }
+
+    public List<MrpCorridaResponse> listarCorridas() {
+        Long empresaId = resolveTenantId();
+        List<MrpCorrida> corridas = corridaRepository.findByEmpresaIdOrderByFechaEjecucionDesc(empresaId);
+        List<MrpCorridaResponse> result = new ArrayList<>();
+        for (MrpCorrida c : corridas) {
+            long totalOrdenes = ordenRepository.countByCorridaId(c.getId());
+            result.add(MrpCorridaResponse.from(c, 0, (int) totalOrdenes));
+        }
+        return result;
+    }
+
+    public MrpCorridaResponse obtenerCorrida(Long id) {
+        Long empresaId = resolveTenantId();
+        MrpCorrida corrida = corridaRepository.findByIdAndEmpresaId(id, empresaId)
+                .orElseThrow(() -> new NotFoundException("Corrida MRP no encontrada: " + id));
+        long totalOrdenes = ordenRepository.countByCorridaId(corrida.getId());
+        return MrpCorridaResponse.from(corrida, 0, (int) totalOrdenes);
+    }
+
+    public List<MrpMatrizFilaResponse> obtenerMatriz(Long corridaId, Long articuloId) {
+        Long empresaId = resolveTenantId();
+        corridaRepository.findByIdAndEmpresaId(corridaId, empresaId)
+                .orElseThrow(() -> new NotFoundException("Corrida MRP no encontrada: " + corridaId));
+
+        List<MrpMatrizPeriodo> lista;
+        if (articuloId != null) {
+            lista = matrizRepository.findByCorridaIdAndArticuloIdWithArticulo(corridaId, articuloId);
+        } else {
+            lista = matrizRepository.findByCorridaIdWithArticulo(corridaId);
+        }
+        return lista.stream().map(MrpMatrizFilaResponse::from).toList();
+    }
+
+    public List<OrdenPlanificadaResponse> obtenerOrdenes(Long corridaId, String tipo, String estado) {
+        Long empresaId = resolveTenantId();
+        corridaRepository.findByIdAndEmpresaId(corridaId, empresaId)
+                .orElseThrow(() -> new NotFoundException("Corrida MRP no encontrada: " + corridaId));
+
+        TipoOrdenMrp tipoEnum = null;
+        if (tipo != null && !tipo.isBlank()) {
+            try {
+                tipoEnum = TipoOrdenMrp.valueOf(tipo.trim().toUpperCase());
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+
+        EstadoOrdenMrp estadoEnum = null;
+        if (estado != null && !estado.isBlank()) {
+            try {
+                estadoEnum = EstadoOrdenMrp.valueOf(estado.trim().toUpperCase());
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+
+        return ordenRepository.findByCorridaIdAndFilters(corridaId, tipoEnum, estadoEnum)
+                .stream().map(OrdenPlanificadaResponse::from).toList();
+    }
+
+    public List<MensajeExcepcionResponse> obtenerExcepciones(Long corridaId) {
+        Long empresaId = resolveTenantId();
+        corridaRepository.findByIdAndEmpresaId(corridaId, empresaId)
+                .orElseThrow(() -> new NotFoundException("Corrida MRP no encontrada: " + corridaId));
+        return excepcionRepository.findByCorridaIdOrderByFechaGeneracionAsc(corridaId)
+                .stream().map(MensajeExcepcionResponse::from).toList();
+    }
+
+    @Transactional
+    public MrpCorridaResponse ejecutarMrp(EjecutarMrpRequest request) {
+        Long empresaId = resolveTenantId();
+
+        String codigo = (request != null && request.codigo() != null && !request.codigo().isBlank())
+                ? request.codigo().trim()
+                : "MRP-" + DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(ZoneOffset.UTC).format(Instant.now());
+
+        TipoCorrida tipo = (request != null && "SIMULACION".equalsIgnoreCase(request.tipo()))
+                ? TipoCorrida.SIMULACION
+                : TipoCorrida.OFICIAL;
+
+        String observaciones = request != null ? request.observaciones() : null;
+
+        MrpCorrida corrida = new MrpCorrida(empresaId, codigo, tipo, EstadoCorrida.EN_PROCESO, observaciones);
+        corrida = corridaRepository.save(corrida);
+
+        // 1. Obtener Horizonte Temporal (parametro_sistema)
+        int horizonteSemanas = 12;
+        ParametroSistema param = parametroSistemaRepository.findAll().stream().findFirst().orElse(null);
+        if (param != null && param.getHorizonteSemanas() != null && param.getHorizonteSemanas() > 0) {
+            horizonteSemanas = param.getHorizonteSemanas();
+        }
+
+        // 2. Construir periodos semanales del horizonte (ISO)
+        LocalDate hoy = LocalDate.now();
+        WeekFields weekFields = WeekFields.ISO;
+        LocalDate lunesBase = hoy.with(weekFields.dayOfWeek(), 1);
+
+        List<PeriodoSemanal> periodos = new ArrayList<>();
+        for (int i = 0; i < horizonteSemanas; i++) {
+            LocalDate inicioSemana = lunesBase.plusWeeks(i);
+            int sem = inicioSemana.get(weekFields.weekOfWeekBasedYear());
+            int anio = inicioSemana.get(weekFields.weekBasedYear());
+            periodos.add(new PeriodoSemanal(i, sem, anio, inicioSemana));
+        }
+
+        // 3. Obtener artículos ordenados por low_level_code ASC, id ASC
+        List<Articulo> articulos = articuloRepository.findAllWithUnidad();
+        articulos.sort(Comparator.comparing(Articulo::getLowLevelCode).thenComparing(Articulo::getId));
+
+        // 4. Cargar MPS para artículos Nivel 0 dentro del horizonte
+        int minSemana = periodos.get(0).semana();
+        int maxSemana = periodos.get(periodos.size() - 1).semana();
+        int anioBase = periodos.get(0).anio();
+        List<PlanMaestroProduccion> mpsList = mpsRepository.findByEmpresaIdAndAnioAndSemanaBetween(
+                empresaId, anioBase, minSemana, maxSemana);
+
+        // Mapa MPS: articuloId -> (semana_anio -> cantidad)
+        Map<Long, Map<String, BigDecimal>> mpsMap = new HashMap<>();
+        for (PlanMaestroProduccion mps : mpsList) {
+            String key = mps.getSemanaPeriodo() + "_" + mps.getAnio();
+            mpsMap.computeIfAbsent(mps.getArticulo().getId(), k -> new HashMap<>())
+                    .put(key, mps.getCantidadMpsFinal());
+        }
+
+        // 5. Cargar stocks disponibles actuales por artículo
+        Map<Long, BigDecimal> stockInicialMap = new HashMap<>();
+        for (Articulo a : articulos) {
+            List<Stock> stocks = stockRepository.findByArticuloId(a.getId());
+            BigDecimal disp = stocks.stream()
+                    .map(Stock::getCantidadDisponible)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            stockInicialMap.put(a.getId(), disp);
+        }
+
+        // 6. Mapa para acumular Necesidades Brutas derivadas de explosión:
+        // articuloId -> [semanaIndex -> cantidad]
+        Map<Long, BigDecimal[]> necesidadesBrutasExplosion = new HashMap<>();
+        for (Articulo a : articulos) {
+            BigDecimal[] arr = new BigDecimal[horizonteSemanas];
+            for (int i = 0; i < horizonteSemanas; i++) {
+                arr[i] = BigDecimal.ZERO;
+            }
+            necesidadesBrutasExplosion.put(a.getId(), arr);
+        }
+
+        List<MrpMatrizPeriodo> matricesAGuardar = new ArrayList<>();
+        List<OrdenPlanificadaMrp> ordenesAGuardar = new ArrayList<>();
+        List<MensajeExcepcionMrp> excepcionesAGuardar = new ArrayList<>();
+
+        // 7. Bucle principal de cálculo por artículo (low_level_code ASC)
+        for (Articulo articulo : articulos) {
+            Long artId = articulo.getId();
+            ParametroPlanificacion planParams = parametroPlanificacionRepository
+                    .findWithArticuloByArticuloId(artId).orElse(null);
+
+            BigDecimal ss = (planParams != null && planParams.getStockSeguridad() != null)
+                    ? planParams.getStockSeguridad()
+                    : BigDecimal.ZERO;
+
+            PoliticaLote politica = (planParams != null && planParams.getPoliticaLote() != null)
+                    ? planParams.getPoliticaLote()
+                    : PoliticaLote.LOTE_A_LOTE;
+
+            BigDecimal loteMin = (planParams != null && planParams.getLoteMinimo() != null)
+                    ? planParams.getLoteMinimo()
+                    : BigDecimal.ONE;
+
+            BigDecimal loteMult = (planParams != null && planParams.getLoteMultiplo() != null)
+                    ? planParams.getLoteMultiplo()
+                    : BigDecimal.ONE;
+
+            int periodosPoq = (planParams != null && planParams.getPeriodosPoq() != null && planParams.getPeriodosPoq() > 0)
+                    ? planParams.getPeriodosPoq()
+                    : 2;
+
+            int leadTimeDias = (articulo.getLeadTime() != null) ? articulo.getLeadTime() : 0;
+
+            // Arrays para las 6 filas
+            BigDecimal[] nb = new BigDecimal[horizonteSemanas];
+            BigDecimal[] rp = new BigDecimal[horizonteSemanas];
+            BigDecimal[] ip = new BigDecimal[horizonteSemanas];
+            BigDecimal[] nn = new BigDecimal[horizonteSemanas];
+            BigDecimal[] rop = new BigDecimal[horizonteSemanas];
+            BigDecimal[] lop = new BigDecimal[horizonteSemanas];
+
+            for (int t = 0; t < horizonteSemanas; t++) {
+                rp[t] = BigDecimal.ZERO; // Recepciones programadas iniciales
+                lop[t] = BigDecimal.ZERO;
+
+                PeriodoSemanal p = periodos.get(t);
+                String semKey = p.semana() + "_" + p.anio();
+                BigDecimal bruta = BigDecimal.ZERO;
+                if (articulo.getLowLevelCode() == 0) {
+                    Map<String, BigDecimal> artMps = mpsMap.get(artId);
+                    if (artMps != null && artMps.containsKey(semKey)) {
+                        bruta = artMps.get(semKey);
+                    }
+                }
+                BigDecimal brutaExplosion = necesidadesBrutasExplosion.get(artId)[t];
+                if (brutaExplosion != null) {
+                    bruta = bruta.add(brutaExplosion);
+                }
+                nb[t] = bruta;
+            }
+
+            BigDecimal ipPrevio = stockInicialMap.getOrDefault(artId, BigDecimal.ZERO);
+
+            for (int t = 0; t < horizonteSemanas; t++) {
+                PeriodoSemanal p = periodos.get(t);
+                BigDecimal bruta = nb[t];
+                BigDecimal recepciones = rp[t];
+                BigDecimal disp = ipPrevio.add(recepciones);
+
+                // Paso 4: Necesidad Neta (NN_t)
+                // Déficit = NB_t + SS - Disp_t
+                BigDecimal deficit = bruta.add(ss).subtract(disp);
+                BigDecimal neta = deficit.compareTo(BigDecimal.ZERO) > 0 ? deficit : BigDecimal.ZERO;
+                nn[t] = neta;
+
+                // Paso 5: Dimensionamiento de Lote (ROP_t / Q_t)
+                BigDecimal ordenQ = BigDecimal.ZERO;
+                if (neta.compareTo(BigDecimal.ZERO) > 0) {
+                    ordenQ = dimensionarLote(t, neta, politica, loteMin, loteMult, periodosPoq, nb, rp, horizonteSemanas);
+                }
+                rop[t] = ordenQ;
+
+                // Paso 6: Inventario Proyectado Final (IP_t = Disp_t + Q_t - NB_t)
+                BigDecimal ipFinal = disp.add(ordenQ).subtract(bruta);
+                ip[t] = ipFinal;
+                ipPrevio = ipFinal; // Para la siguiente semana
+
+                // Paso 7: Desfase por Lead Time y Liberación de Órdenes (LOP)
+                if (ordenQ.compareTo(BigDecimal.ZERO) > 0) {
+                    LocalDate fechaRequerida = p.fechaInicio();
+                    LocalDate fechaLiberacion = fechaRequerida.minusDays(leadTimeDias);
+
+                    // Determinar semana donde cae la liberación
+                    long diffDias = ChronoUnit.DAYS.between(lunesBase, fechaLiberacion);
+                    int tLib = (int) Math.floor((double) diffDias / 7.0);
+
+                    if (tLib >= 0 && tLib < horizonteSemanas) {
+                        lop[tLib] = lop[tLib].add(ordenQ);
+                    } else if (tLib < 0) {
+                        // Fecha en el pasado o antes del horizonte: ubicar en la primera semana
+                        lop[0] = lop[0].add(ordenQ);
+                    }
+
+                    // Excepción si fecha de liberación es anterior a hoy
+                    if (fechaLiberacion.isBefore(hoy)) {
+                        excepcionesAGuardar.add(new MensajeExcepcionMrp(
+                                empresaId,
+                                corrida,
+                                articulo,
+                                "LEAD_TIME_VENCIDO",
+                                "El requerimiento para el artículo " + articulo.getCodigo()
+                                        + " en la semana " + p.semana() + " requiere liberación el " + fechaLiberacion
+                                        + ", fecha vencida respecto a hoy (" + hoy + ")."
+                        ));
+                    }
+
+                    // Generar orden planificada
+                    TipoOrdenMrp tipoOrden = (articulo.getOrigen() == OrigenArticulo.FABRICADO)
+                            ? TipoOrdenMrp.PRODUCCION
+                            : TipoOrdenMrp.COMPRA;
+
+                    ordenesAGuardar.add(new OrdenPlanificadaMrp(
+                            corrida,
+                            empresaId,
+                            articulo,
+                            tipoOrden,
+                            ordenQ,
+                            fechaRequerida,
+                            fechaLiberacion,
+                            p.semana()
+                    ));
+                }
+            }
+
+            // Guardar registros de la matriz para este artículo
+            for (int t = 0; t < horizonteSemanas; t++) {
+                PeriodoSemanal p = periodos.get(t);
+                MrpMatrizPeriodo matriz = new MrpMatrizPeriodo(corrida, articulo, p.semana(), p.anio());
+                matriz.setNecesidadesBrutas(nb[t]);
+                matriz.setRecepcionesProgramadas(rp[t]);
+                matriz.setInventarioProyectado(ip[t]);
+                matriz.setNecesidadesNetas(nn[t]);
+                matriz.setRecepcionOrdenesPlanificadas(rop[t]);
+                matriz.setLiberacionOrdenes(lop[t]);
+                matricesAGuardar.add(matriz);
+            }
+
+            // Paso 8: Explosión hacia abajo si el artículo tiene BOM activo
+            // Las liberaciones LOP del artículo generan Necesidades Brutas en sus componentes
+            Bom bomActivo = bomRepository.findByArticuloIdAndEstado(artId, EstadoBom.ACTIVO).orElse(null);
+            if (bomActivo != null) {
+                List<BomDetalle> componentes = bomDetalleRepository.findWithComponenteByBomId(bomActivo.getId());
+                for (BomDetalle det : componentes) {
+                    Long compId = det.getComponente().getId();
+                    BigDecimal cantBom = det.getCantidad();
+                    BigDecimal factorMerma = BigDecimal.ONE.add(
+                            det.getMerma().divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_UP));
+
+                    BigDecimal[] nbComp = necesidadesBrutasExplosion.get(compId);
+                    if (nbComp != null) {
+                        for (int t = 0; t < horizonteSemanas; t++) {
+                            BigDecimal releasePadre = lop[t];
+                            if (releasePadre.compareTo(BigDecimal.ZERO) > 0) {
+                                BigDecimal reqHijo = releasePadre.multiply(cantBom).multiply(factorMerma);
+                                nbComp[t] = nbComp[t].add(reqHijo);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Persistir matrices, órdenes y excepciones
+        matrizRepository.saveAll(matricesAGuardar);
+        ordenRepository.saveAll(ordenesAGuardar);
+        if (!excepcionesAGuardar.isEmpty()) {
+            excepcionRepository.saveAll(excepcionesAGuardar);
+        }
+
+        corrida.setEstado(EstadoCorrida.COMPLETADA);
+        corrida = corridaRepository.save(corrida);
+
+        return MrpCorridaResponse.from(corrida, articulos.size(), ordenesAGuardar.size());
+    }
+
+    private boolean iValidIndex(int t, int size) {
+        return t < size;
+    }
+
+    private BigDecimal dimensionarLote(
+            int t,
+            BigDecimal neta,
+            PoliticaLote politica,
+            BigDecimal loteMin,
+            BigDecimal loteMult,
+            int periodosPoq,
+            BigDecimal[] nb,
+            BigDecimal[] rp,
+            int horizonteSemanas) {
+
+        if (politica == PoliticaLote.CANTIDAD_FIJA) {
+            BigDecimal base = neta.max(loteMin != null && loteMin.compareTo(BigDecimal.ZERO) > 0 ? loteMin : BigDecimal.ONE);
+            if (loteMult != null && loteMult.compareTo(BigDecimal.ZERO) > 0) {
+                BigDecimal division = base.divide(loteMult, 0, RoundingMode.CEILING);
+                return division.multiply(loteMult);
+            }
+            return base;
+        }
+
+        if (politica == PoliticaLote.POQ) {
+            BigDecimal sumaPoq = neta;
+            int finVentana = Math.min(t + periodosPoq - 1, horizonteSemanas - 1);
+            for (int k = t + 1; k <= finVentana; k++) {
+                BigDecimal recepcion = (rp != null && k < rp.length && rp[k] != null) ? rp[k] : BigDecimal.ZERO;
+                BigDecimal demandaFutura = nb[k].subtract(recepcion);
+                if (demandaFutura.compareTo(BigDecimal.ZERO) > 0) {
+                    sumaPoq = sumaPoq.add(demandaFutura);
+                }
+            }
+            return sumaPoq;
+        }
+
+        // Por defecto: LOTE_A_LOTE
+        return neta;
+    }
+
+    private record PeriodoSemanal(int index, int semana, int anio, LocalDate fechaInicio) {
+    }
+}

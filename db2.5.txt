@@ -240,6 +240,7 @@ ALTER TABLE rol ADD COLUMN es_personalizado BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE unidad_medida ADD COLUMN id_empresa BIGINT NULL REFERENCES empresa(id_empresa) ON DELETE CASCADE;
 ALTER TABLE articulo ADD COLUMN id_empresa BIGINT NULL REFERENCES empresa(id_empresa) ON DELETE RESTRICT;
 ALTER TABLE parametro_planificacion ADD COLUMN id_empresa BIGINT NULL REFERENCES empresa(id_empresa) ON DELETE CASCADE;
+ALTER TABLE parametro_planificacion ADD COLUMN periodos_poq INT NOT NULL DEFAULT 2 CHECK (periodos_poq > 0);
 ALTER TABLE bom ADD COLUMN id_empresa BIGINT NULL REFERENCES empresa(id_empresa) ON DELETE CASCADE;
 ALTER TABLE bom_detalle ADD COLUMN id_empresa BIGINT NULL REFERENCES empresa(id_empresa) ON DELETE CASCADE;
 ALTER TABLE almacen ADD COLUMN id_empresa BIGINT NULL REFERENCES empresa(id_empresa) ON DELETE RESTRICT;
@@ -435,8 +436,45 @@ INSERT INTO plan_suscripcion (nombre, max_usuarios, backups_automaticos, reporte
     ('PROFESIONAL', 20, TRUE, FALSE, 149.00),
     ('ENTERPRISE', 100, TRUE, TRUE, 349.00);
 
--- Super Administrador raíz de la plataforma SaaS
+-- Super Administrador raíz de la plataforma SaaS (password: Admin123!)
 INSERT INTO usuario (id_empresa, nombre, apellido, email, password_hash, tipo_usuario, activo) VALUES
-    (NULL, 'Super', 'Admin', 'superadmin@nexomrp.com', '$2a$12$e80yq9z8.1k3xN8X4bQ9he8aZt5w9L6p1P7k.q6fL0k9y7x1', 'SUPER_ADMIN', TRUE);
+    (NULL, 'Super', 'Admin', 'superadmin@nexomrp.com', '$2b$12$KbolJgZjGsAvPa/gQuYh5uFGSAtTJ64KD4mvXNmwTmOjItGObk4cm', 'SUPER_ADMIN', TRUE);
+
+-- Asignación de rol al Super Administrador
+INSERT INTO usuario_rol (id_usuario, id_rol)
+SELECT u.id_usuario, r.id_rol
+  FROM usuario u, rol r
+ WHERE u.email = 'superadmin@nexomrp.com'
+   AND r.nombre = 'SUPER_ADMIN';
+
+-- Semillas de Permisos para Motor MRP y Reportes (HU-19, HU-20, HU-38, HU-40)
+INSERT INTO permiso (modulo, accion) VALUES
+    ('MRP', 'CONSULTAR'),
+    ('MRP', 'EJECUTAR'),
+    ('REPORTES', 'CONSULTAR'),
+    ('REPORTES', 'EXPORTAR')
+ON CONFLICT (modulo, accion) DO NOTHING;
+
+-- Asignar permisos al rol PLANIFICADOR
+INSERT INTO rol_permiso (id_rol, id_permiso)
+SELECT r.id_rol, p.id_permiso
+FROM rol r, permiso p
+WHERE r.nombre = 'PLANIFICADOR'
+  AND p.modulo IN ('MRP', 'REPORTES')
+  AND NOT EXISTS (
+    SELECT 1 FROM rol_permiso rp 
+    WHERE rp.id_rol = r.id_rol AND rp.id_permiso = p.id_permiso
+  );
+
+-- Asignar permisos al rol ADMINISTRADOR
+INSERT INTO rol_permiso (id_rol, id_permiso)
+SELECT r.id_rol, p.id_permiso
+FROM rol r, permiso p
+WHERE r.nombre = 'ADMINISTRADOR'
+  AND p.modulo IN ('MRP', 'REPORTES')
+  AND NOT EXISTS (
+    SELECT 1 FROM rol_permiso rp 
+    WHERE rp.id_rol = r.id_rol AND rp.id_permiso = p.id_permiso
+  );
 
 COMMIT;

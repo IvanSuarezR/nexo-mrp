@@ -12,4 +12,6 @@ public interface MrpCorridaRepository extends JpaRepository<MrpCorrida, Long> {
     List<MrpCorrida> findByEmpresaIdOrderByFechaEjecucionDesc(Long empresaId);
 
     Optional<MrpCorrida> findByIdAndEmpresaId(Long id, Long empresaId);
+
+    Optional<MrpCorrida> findFirstByEmpresaIdAndEstadoOrderByFechaEjecucionDesc(Long empresaId, EstadoCorrida estado);
 }

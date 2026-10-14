@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { ActivatedRouteSnapshot, CanActivateFn, Router } from '@angular/router';
-import { AppRole, normalizeRole } from '../permissions/role.model';
-import { AuthService } from '../auth/auth.service';
+import { AppRole } from '@core/permissions/role.model';
+import { AuthService } from '@core/auth/auth.service';
 
 /**
  * Guard de autorización basado en roles (RBAC).

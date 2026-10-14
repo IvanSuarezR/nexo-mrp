@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { SkeletonModule } from 'primeng/skeleton';
 import { BlockError } from '../block-error/block-error';
-import { Movimiento } from '../../../../shared/models/movimiento.model';
+import { Movimiento } from '@shared/models/movimiento.model';
 
 interface DayPoint {
   date: Date;

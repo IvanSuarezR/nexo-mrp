@@ -1,4 +1,4 @@
-import { AppRole } from '../permissions/role.model';
+import { AppRole } from '@core/permissions/role.model';
 
 /** Re-exporta AppRole para uso directo desde auth.models */
 export type { AppRole };

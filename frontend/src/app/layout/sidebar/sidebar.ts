@@ -1,20 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { AuthService } from '../../core/auth/auth.service';
-import { getInitials } from '../../shared/utils/initials.helper';
+import { AuthService } from '@core/auth/auth.service';
 import { LayoutService } from '../layout.service';
-
-interface MenuItem {
-  title: string;
-  routerLink: string;
-  permission?: string;
-  administratorOnly?: boolean;
-}
-
-interface MenuSection {
-  title: string;
-  items: MenuItem[];
-}
+import { getInitials } from '@shared/utils/initials.helper';
+import { SIDEBAR_MENU, isNavItemVisible } from './sidebar-menu.config';
 
 @Component({
   selector: 'app-sidebar',
@@ -26,7 +15,7 @@ interface MenuSection {
   host: {
     class: 'shrink-0 select-none z-30 transition-all duration-300 ease-in-out',
     '[class.xl:w-64]': '!isCollapsed()',
-    '[class.xl:w-\\[90px\\]]': 'isCollapsed()',
+    '[class.xl:w-[90px]]': 'isCollapsed()',
   },
 })
 export class Sidebar {
@@ -34,64 +23,51 @@ export class Sidebar {
   protected readonly sidebarService = inject(LayoutService);
   private readonly router = inject(Router);
 
-  readonly isCollapsed = computed(() => !this.sidebarService.isMobileOpen() && this.sidebarService.isCollapsed());
-  readonly menuSections: MenuSection[] = [
-    {
-      title: 'GENERAL',
-      items: [
-        { title: 'Tablero', routerLink: '/dashboard' },
-        { title: 'Notificaciones', routerLink: '/notificaciones', permission: 'NOTIFICACIONES_CONSULTAR' },
-      ],
-    },
-    {
-      title: 'ADMINISTRACIÓN',
-      items: [
-        { title: 'Usuarios', routerLink: '/users', administratorOnly: true },
-        { title: 'Roles y permisos', routerLink: '/roles-permisos', administratorOnly: true },
-        { title: 'Parámetros', routerLink: '/parametros', permission: 'PARAMETROS_SISTEMA_CONSULTAR' },
-        { title: 'Calendario', routerLink: '/calendario-fabrica', permission: 'PARAMETROS_SISTEMA_CONSULTAR' },
-      ],
-    },
-    {
-      title: 'PRODUCTOS Y BOM',
-      items: [
-        { title: 'Artículos', routerLink: '/articulos', permission: 'ARTICULOS_CONSULTAR' },
-        { title: 'Estructuras (BOM)', routerLink: '/bom', permission: 'BOM_CONSULTAR' },
-      ],
-    },
-    {
-      title: 'INVENTARIOS',
-      items: [
-        { title: 'Almacenes', routerLink: '/almacenes', permission: 'ALMACENES_CONSULTAR' },
-        { title: 'Saldos, movimientos y Kardex', routerLink: '/inventario/saldos', permission: 'INVENTARIO_CONSULTAR' },
-      ],
-    },
-  ];
+  /** Helper para iniciales de avatar circular (ej. 'Administrador Sistema' -> 'AS') */
+  readonly getInitials = getInitials;
 
-  visibleSections(): MenuSection[] {
-    return this.menuSections
-      .map((section) => ({ ...section, items: section.items.filter((item) => this.canShow(item)) }))
-      .filter((section) => section.items.length > 0);
-  }
+  /**
+   * Vista de botones colapsados (solo iconos):
+   * Únicamente en desktop cuando isCollapsed sea true. En móvil, el drawer siempre se muestra expandido con textos completos.
+   */
+  readonly isCollapsed = computed(() => {
+    if (this.sidebarService.isMobileOpen()) {
+      return false;
+    }
+    return this.sidebarService.isCollapsed();
+  });
 
-  getInitials = getInitials;
+  /**
+   * Menú reactivo filtrado según los roles y permisos actuales del usuario.
+   * Regla FASE 5d: Un ítem con 'permission' lo valida con auth.hasPermission; si tiene 'roles', con rol.
+   * Un grupo es visible si al menos uno de sus ítems es visible.
+   */
+  readonly menu = computed(() => {
+    const roles = this.auth.userRoles();
+    // Suscripción reactiva explícita a la señal de permisos
+    this.auth.userPermissions();
+    return SIDEBAR_MENU.map((group) => ({
+      ...group,
+      visibleItems: group.items.filter((item) =>
+        isNavItemVisible(item, roles, (perm) => this.auth.hasPermission(perm))
+      ),
+    })).filter((group) => group.visibleItems.length > 0);
+  });
 
   toggleSidebar(): void {
     this.sidebarService.toggleSidebar();
   }
 
   onNavClick(event: MouseEvent): void {
-    if ((event.target as HTMLElement).closest('a')) this.sidebarService.closeMobile();
+    const target = event.target as HTMLElement;
+    if (target.closest('a')) {
+      this.sidebarService.closeMobile();
+    }
   }
 
-  logout(): void {
+  protected logout(): void {
     this.sidebarService.closeMobile();
     this.auth.logout();
     void this.router.navigate(['/login']);
-  }
-
-  private canShow(item: MenuItem): boolean {
-    if (item.administratorOnly) return this.auth.hasAnyRole(['ADMINISTRADOR']);
-    return !item.permission || this.auth.hasPermission(item.permission);
   }
 }

@@ -41,7 +41,7 @@
               [class.mx-auto]="isCollapsed()"
               [class.px-0]="isCollapsed()"
             >
-              <i class="pi shrink-0 text-base" aria-hidden="true" [class.pi-home]="item.routerLink === '/dashboard'" [class.pi-users]="item.routerLink === '/users'" [class.pi-shield]="item.routerLink === '/roles-permisos'" [class.pi-cog]="item.routerLink === '/parametros'" [class.pi-calendar]="item.routerLink === '/calendario-fabrica'" [class.pi-box]="item.routerLink === '/articulos'" [class.pi-sitemap]="item.routerLink === '/bom'" [class.pi-warehouse]="item.routerLink === '/almacenes'" [class.pi-chart-bar]="item.routerLink === '/inventario/saldos'"></i>
+              <i class="pi shrink-0 text-base" aria-hidden="true" [class.pi-home]="item.routerLink === '/dashboard'" [class.pi-bell]="item.routerLink === '/notificaciones'" [class.pi-users]="item.routerLink === '/users'" [class.pi-shield]="item.routerLink === '/roles-permisos'" [class.pi-cog]="item.routerLink === '/parametros'" [class.pi-calendar]="item.routerLink === '/calendario-fabrica'" [class.pi-box]="item.routerLink === '/articulos'" [class.pi-sitemap]="item.routerLink === '/bom'" [class.pi-warehouse]="item.routerLink === '/almacenes'" [class.pi-chart-bar]="item.routerLink === '/inventario/saldos'"></i>
               @if (!isCollapsed()) { <span class="truncate">{{ item.title }}</span> }
             </a>
           }

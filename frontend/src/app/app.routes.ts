@@ -41,6 +41,13 @@ export const routes: Routes = [
           import('./features/perfil/pages/profile').then((m) => m.ProfileComponent),
       },
       {
+        path: 'notificaciones',
+        canActivate: [permissionGuard],
+        data: { permission: 'NOTIFICACIONES_CONSULTAR' },
+        loadComponent: () =>
+          import('./features/notificaciones/pages/notificaciones').then((m) => m.NotificacionesPage),
+      },
+      {
         path: 'profile',
         redirectTo: 'perfil',
         pathMatch: 'full',

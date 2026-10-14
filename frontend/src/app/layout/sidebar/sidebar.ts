@@ -36,7 +36,13 @@ export class Sidebar {
 
   readonly isCollapsed = computed(() => !this.sidebarService.isMobileOpen() && this.sidebarService.isCollapsed());
   readonly menuSections: MenuSection[] = [
-    { title: 'GENERAL', items: [{ title: 'Tablero', routerLink: '/dashboard' }] },
+    {
+      title: 'GENERAL',
+      items: [
+        { title: 'Tablero', routerLink: '/dashboard' },
+        { title: 'Notificaciones', routerLink: '/notificaciones', permission: 'NOTIFICACIONES_CONSULTAR' },
+      ],
+    },
     {
       title: 'ADMINISTRACIÓN',
       items: [

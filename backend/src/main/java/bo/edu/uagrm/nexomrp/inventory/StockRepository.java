@@ -17,6 +17,9 @@ public interface StockRepository extends JpaRepository<Stock, Long> {
     @Query("SELECT s.cantidadDisponible FROM Stock s WHERE s.articulo.id = :articuloId AND s.almacen.id = :almacenId")
     BigDecimal obtenerDisponible(@Param("articuloId") Long articuloId, @Param("almacenId") Long almacenId);
 
+    @Query("SELECT COALESCE(SUM(s.cantidadDisponible), 0) FROM Stock s WHERE s.articulo.id = :articuloId AND s.almacen.activo = TRUE")
+    BigDecimal obtenerDisponibleTotal(@Param("articuloId") Long articuloId);
+
     boolean existsByAlmacenIdAndCantidadDisponibleGreaterThan(Long almacenId, BigDecimal cantidad);
 
     @Query("SELECT s FROM Stock s JOIN FETCH s.articulo a JOIN FETCH a.unidadMedida JOIN FETCH s.almacen ORDER BY a.codigo, s.almacen.nombre")

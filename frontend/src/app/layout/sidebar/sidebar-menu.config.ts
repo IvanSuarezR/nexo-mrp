@@ -38,6 +38,11 @@ export const SIDEBAR_MENU: SidebarSection[] = [
         ],
         exactMatch: true,
       },
+      {
+        title: 'Notificaciones',
+        routerLink: '/notificaciones',
+        roles: ['ADMINISTRADOR', 'PLANIFICADOR'],
+      },
     ],
   },
   {

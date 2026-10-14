@@ -11,10 +11,25 @@ import {
   parsearFechaIso,
 } from '../utils/date-utils';
 import { CalendarioFabricaService } from './calendario-fabrica.service';
+import { SessionResetService } from '@core/auth/session-reset.service';
 
 @Injectable({ providedIn: 'root' })
 export class CalendarioStore {
   private readonly calendarioService = inject(CalendarioFabricaService);
+  private readonly sessionReset = inject(SessionResetService);
+
+  constructor() {
+    this.sessionReset.register(() => this.reset());
+  }
+
+  reset(): void {
+    this.fechaVisible.set(new Date(new Date().getFullYear(), new Date().getMonth(), 1, 12, 0, 0));
+    this.vistaActiva.set('mes');
+    this.excepciones.set([]);
+    this.proximasExcepciones.set([]);
+    this.loading.set(false);
+    this.error.set(null);
+  }
 
   // Estado con Signals
   readonly fechaVisible = signal<Date>(

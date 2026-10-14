@@ -5,12 +5,33 @@ import {
   TipoArticulo,
 } from '@shared/models/articulo.models';
 import { ArticulosService } from './articulos.service';
+import { SessionResetService } from '@core/auth/session-reset.service';
 
 export type CampoOrdenacion = 'codigo' | 'descripcion' | 'leadTime' | 'consumoAnual';
 
 @Injectable({ providedIn: 'root' })
 export class ArticulosStore {
   private readonly articulosService = inject(ArticulosService);
+  private readonly sessionReset = inject(SessionResetService);
+
+  constructor() {
+    this.sessionReset.register(() => this.reset());
+  }
+
+  reset(): void {
+    this.articulos.set([]);
+    this.loading.set(false);
+    this.error.set(null);
+    this.q.set('');
+    this.tipo.set('');
+    this.clase.set('');
+    this.estado.set('TODOS');
+    this.sortField.set(null);
+    this.sortOrder.set(1);
+    this.page.set(1);
+    this.pageSize.set(10);
+    this.highlightedIds.set(new Set());
+  }
 
   // Lista base entregada por backend
   readonly articulos = signal<ArticuloResponse[]>([]);

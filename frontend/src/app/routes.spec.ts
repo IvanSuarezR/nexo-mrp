@@ -161,7 +161,39 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
       expectedPermission: 'INVENTARIO_CONSULTAR',
     },
 
-    // 6. Placeholders (futuros dominios con roleGuard)
+    // 6. Dominio MRP
+    {
+      url: '/mrp',
+      expectedUrl: '/mrp/ejecucion',
+      expectedGuards: [authGuard, roleGuard],
+      expectedRoles: ['ADMINISTRADOR', 'PLANIFICADOR'],
+    },
+    {
+      url: '/mrp/ejecucion',
+      expectedUrl: '/mrp/ejecucion',
+      expectedGuards: [authGuard, roleGuard],
+      expectedRoles: ['ADMINISTRADOR', 'PLANIFICADOR'],
+    },
+    {
+      url: '/mrp/politicas-lote',
+      expectedUrl: '/mrp/politicas-lote',
+      expectedGuards: [authGuard, roleGuard],
+      expectedRoles: ['ADMINISTRADOR', 'PLANIFICADOR'],
+    },
+    {
+      url: '/mrp/ordenes-planificadas',
+      expectedUrl: '/mrp/ordenes-planificadas',
+      expectedGuards: [authGuard, roleGuard],
+      expectedRoles: ['ADMINISTRADOR', 'PLANIFICADOR'],
+    },
+    {
+      url: '/mrp/excepciones',
+      expectedUrl: '/mrp/excepciones',
+      expectedGuards: [authGuard, roleGuard],
+      expectedRoles: ['ADMINISTRADOR', 'PLANIFICADOR'],
+    },
+
+    // 7. Placeholders (futuros dominios con roleGuard)
     {
       url: '/mps',
       expectedUrl: '/mps',

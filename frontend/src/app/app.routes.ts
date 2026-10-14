@@ -58,6 +58,11 @@ export const routes: Routes = [
         loadChildren: () =>
           import('./features/inventario/inventario.routes').then((m) => m.INVENTARIO_ROUTES),
       },
+      {
+        path: '',
+        loadChildren: () =>
+          import('./features/mrp/mrp.routes').then((m) => m.MRP_ROUTES),
+      },
 
       // 3. Placeholders para futuros dominios (Fase 7: Compras, Producción, Reportes)
       {

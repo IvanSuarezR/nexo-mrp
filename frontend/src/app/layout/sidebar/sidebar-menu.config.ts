@@ -214,6 +214,48 @@ export const SIDEBAR_MENU: NavGroup[] = [
     ],
   },
   {
+    title: 'MOTOR MRP',
+    items: [
+      {
+        label: 'Ejecución MRP',
+        tooltip: 'Ejecución MRP',
+        route: '/mrp/ejecucion',
+        roles: ['PLANIFICADOR'],
+        iconPaths: [
+          'M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z',
+          'M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+        ],
+      },
+      {
+        label: 'Políticas de lote',
+        tooltip: 'Políticas de lote',
+        route: '/mrp/politicas-lote',
+        roles: ['PLANIFICADOR'],
+        iconPaths: [
+          'M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4',
+        ],
+      },
+      {
+        label: 'Órdenes planificadas',
+        tooltip: 'Órdenes planificadas',
+        route: '/mrp/ordenes-planificadas',
+        roles: ['PLANIFICADOR'],
+        iconPaths: [
+          'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z',
+        ],
+      },
+      {
+        label: 'Excepciones',
+        tooltip: 'Excepciones',
+        route: '/mrp/excepciones',
+        roles: ['PLANIFICADOR'],
+        iconPaths: [
+          'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z',
+        ],
+      },
+    ],
+  },
+  {
     title: 'Operación Planta',
     items: [
       {

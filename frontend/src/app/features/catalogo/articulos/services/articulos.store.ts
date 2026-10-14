@@ -6,6 +6,7 @@ import {
 } from '@shared/models/articulo.models';
 import { ArticulosService } from './articulos.service';
 import { SessionResetService } from '@core/auth/session-reset.service';
+import { DEFAULT_PAGE_SIZE, HIGHLIGHT_DURATION_MS } from '@shared/constants/ui.constants';
 
 export type CampoOrdenacion = 'codigo' | 'descripcion' | 'leadTime' | 'consumoAnual';
 
@@ -29,7 +30,7 @@ export class ArticulosStore {
     this.sortField.set(null);
     this.sortOrder.set(1);
     this.page.set(1);
-    this.pageSize.set(10);
+    this.pageSize.set(DEFAULT_PAGE_SIZE);
     this.highlightedIds.set(new Set());
   }
 
@@ -50,7 +51,7 @@ export class ArticulosStore {
 
   // Paginación
   readonly page = signal<number>(1);
-  readonly pageSize = signal<number>(10);
+  readonly pageSize = signal<number>(DEFAULT_PAGE_SIZE);
 
   // Resaltado temporal tras recálculo ABC (2 segundos)
   readonly highlightedIds = signal<Set<number>>(new Set());
@@ -79,8 +80,8 @@ export class ArticulosStore {
 
     if (field) {
       items = [...items].sort((a, b) => {
-        let valA: any = a[field];
-        let valB: any = b[field];
+        const valA: any = a[field];
+        const valB: any = b[field];
 
         if (typeof valA === 'string') {
           return order * valA.localeCompare(valB ?? '');
@@ -193,6 +194,6 @@ export class ArticulosStore {
     this.highlightedIds.set(new Set(ids));
     setTimeout(() => {
       this.highlightedIds.set(new Set());
-    }, 2000);
+    }, HIGHLIGHT_DURATION_MS);
   }
 }

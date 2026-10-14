@@ -125,8 +125,8 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
     {
       url: '/bom',
       expectedUrl: '/bom',
-      expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ['PLANIFICADOR'],
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'BOM_CONSULTAR',
     },
 
     // 5. Dominio Inventario (almacenes, saldos y alias)

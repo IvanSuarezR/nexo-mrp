@@ -19,7 +19,7 @@ export class Login {
   protected readonly error = signal('');
 
   protected readonly form = new FormGroup({
-    email: new FormControl('admin@nexomrp.local', {
+    email: new FormControl('', {
       nonNullable: true,
       validators: [Validators.required, Validators.email],
     }),

@@ -46,9 +46,9 @@ export class Parametros implements OnInit {
   readonly toastMessage = signal<{ type: 'success' | 'error'; text: string } | null>(null);
 
   // Formulario en signals reactivas
-  readonly formHorizonte = signal<number>(12);
-  readonly formUnidadTiempo = signal<string>('SEMANA');
-  readonly formMoneda = signal<string>('BOB');
+  readonly formHorizonte = signal<number>(VALORES_DEFECTO_CONFIGURACION.horizonteSemanas);
+  readonly formUnidadTiempo = signal<string>(VALORES_DEFECTO_CONFIGURACION.unidadTiempoDefecto);
+  readonly formMoneda = signal<string>(VALORES_DEFECTO_CONFIGURACION.moneda);
 
   // Permisos: el rol de administrador gestiona parámetros (fuente: backend Spring Security)
   readonly canEdit = computed(() => this.auth.hasAnyRole(['ADMINISTRADOR']));

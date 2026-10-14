@@ -38,14 +38,19 @@ export class Sidebar {
   });
 
   /**
-   * Menú reactivo filtrado según los roles actuales del usuario.
-   * Regla FASE 4: Un grupo es visible si al menos uno de sus ítems es visible.
+   * Menú reactivo filtrado según los roles y permisos actuales del usuario.
+   * Regla FASE 5d: Un ítem con 'permission' lo valida con auth.hasPermission; si tiene 'roles', con rol.
+   * Un grupo es visible si al menos uno de sus ítems es visible.
    */
   readonly menu = computed(() => {
     const roles = this.auth.userRoles();
+    // Suscripción reactiva explícita a la señal de permisos
+    this.auth.userPermissions();
     return SIDEBAR_MENU.map((group) => ({
       ...group,
-      visibleItems: group.items.filter((item) => isNavItemVisible(item, roles)),
+      visibleItems: group.items.filter((item) =>
+        isNavItemVisible(item, roles, (perm) => this.auth.hasPermission(perm))
+      ),
     })).filter((group) => group.visibleItems.length > 0);
   });
 

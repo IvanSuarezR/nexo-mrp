@@ -7,8 +7,8 @@ import { CurrentUser, LoginResponse } from '@core/auth/auth.models';
 import { SessionResetService } from './session-reset.service';
 import { getInitials } from '@shared/utils/initials.helper';
 
-const TOKEN_KEY = 'nexomrp.accessToken';
-const USER_KEY = 'nexomrp.currentUser';
+export const TOKEN_KEY = 'nexomrp.accessToken';
+export const USER_KEY = 'nexomrp.currentUser';
 
 interface BackendUser {
   id: number | string;

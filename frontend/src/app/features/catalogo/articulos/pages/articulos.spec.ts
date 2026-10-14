@@ -5,7 +5,7 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ArticuloResponse } from '@shared/models/articulo.models';
-// TODO: quitar en FASE 5 (mismo dominio catalogo)
+import { TOKEN_KEY, USER_KEY } from '@core/auth/auth.service';
 import { UnidadesMedidaService } from '../../unidades-medida/services/unidades-medida.service';
 import { ArticulosService } from '../services/articulos.service';
 import { ArticulosStore } from '../services/articulos.store';
@@ -33,11 +33,11 @@ function seedSession(roles: string[], permisos: string[]): void {
   const b64 = (o: object) =>
     btoa(JSON.stringify(o)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
   sessionStorage.setItem(
-    'nexomrp.accessToken',
+    TOKEN_KEY,
     `${b64({ alg: 'HS256' })}.${b64({ roles, permisos })}.sig`
   );
   sessionStorage.setItem(
-    'nexomrp.currentUser',
+    USER_KEY,
     JSON.stringify({ id: '1', fullName: 'Test User', email: 'test@example.com', roles })
   );
 }

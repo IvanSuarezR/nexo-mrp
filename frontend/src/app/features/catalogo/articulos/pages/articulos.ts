@@ -14,13 +14,13 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { SelectModule } from 'primeng/select';
 import { TooltipModule } from 'primeng/tooltip';
 import { AuthService } from '@core/auth/auth.service';
+import { Permissions } from '@core/permissions/permission.constants';
 import {
   ArticuloResponse,
   ClasificacionAbc,
   TipoArticulo,
 } from '@shared/models/articulo.models';
 import { UnidadMedidaResponse } from '@shared/models/unidad-medida.model';
-// TODO: quitar en FASE 5 (mismo dominio catalogo)
 import { UnidadesMedidaService } from '../../unidades-medida/services/unidades-medida.service';
 import { ArticuloDetalleDialog } from '../components/articulo-detalle-dialog';
 import { ArticuloFormDialog } from '../components/articulo-form-dialog';
@@ -62,11 +62,11 @@ export class ArticulosPage implements OnInit, OnDestroy {
   private searchDebounceTimer: ReturnType<typeof setTimeout> | null = null;
 
   // Permisos de usuario
-  readonly canConsultar = computed(() => this.auth.hasPermission('ARTICULOS_CONSULTAR'));
-  readonly canCrear = computed(() => this.auth.hasPermission('ARTICULOS_CREAR'));
-  readonly canEditar = computed(() => this.auth.hasPermission('ARTICULOS_EDITAR'));
-  readonly canDesactivar = computed(() => this.auth.hasPermission('ARTICULOS_DESACTIVAR'));
-  readonly canBomConsultar = computed(() => this.auth.hasPermission('BOM_CONSULTAR'));
+  readonly canConsultar = computed(() => this.auth.hasPermission(Permissions.ARTICULOS_CONSULTAR));
+  readonly canCrear = computed(() => this.auth.hasPermission(Permissions.ARTICULOS_CREAR));
+  readonly canEditar = computed(() => this.auth.hasPermission(Permissions.ARTICULOS_EDITAR));
+  readonly canDesactivar = computed(() => this.auth.hasPermission(Permissions.ARTICULOS_DESACTIVAR));
+  readonly canBomConsultar = computed(() => this.auth.hasPermission(Permissions.BOM_CONSULTAR));
 
   // Estado del buscador local (con debounce)
   readonly searchTerm = signal<string>('');

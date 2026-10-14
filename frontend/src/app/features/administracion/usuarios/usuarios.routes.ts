@@ -21,18 +21,3 @@ export const ROLES_PERMISOS_ROUTES: Routes = [
   },
 ];
 
-export const USUARIOS_ROUTES: Routes = [
-  {
-    path: 'users',
-    canActivate: [roleGuard],
-    data: { roles: ['ADMINISTRADOR'] as AppRole[] },
-    loadComponent: () => import('./pages/users').then((m) => m.Users),
-  },
-  {
-    path: 'roles-permisos',
-    canActivate: [roleGuard],
-    data: { roles: ['ADMINISTRADOR'] as AppRole[] },
-    loadComponent: () =>
-      import('./pages/roles-permisos').then((m) => m.RolesPermisos),
-  },
-];

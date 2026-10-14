@@ -28,7 +28,6 @@ import {
   TipoArticulo,
 } from '@shared/models/articulo.models';
 import {
-  ParametroPlanificacionResponse,
   PoliticaLote,
   POLITICAS_LOTE,
   UpdateParametroPlanificacionRequest,

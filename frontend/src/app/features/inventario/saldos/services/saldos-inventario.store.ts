@@ -1,5 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { CampoOrdenacionSaldos, SaldoInventario } from '@shared/models/saldos-inventario.model';
+import { DEFAULT_PAGE_SIZE, HIGHLIGHT_DURATION_MS } from '@shared/constants/ui.constants';
 import { SaldosInventarioService } from './saldos-inventario.service';
 
 @Injectable()
@@ -22,7 +23,7 @@ export class SaldosInventarioStore {
 
   // --- PAGINACIÓN ---
   readonly page = signal<number>(1);
-  readonly pageSize = signal<number>(10);
+  readonly pageSize = signal<number>(DEFAULT_PAGE_SIZE);
 
   // --- RESALTADO TEMPORAL TRAS MOVIMIENTO ---
   readonly highlightedIds = signal<Set<number>>(new Set());
@@ -166,7 +167,7 @@ export class SaldosInventarioStore {
     this.page.set(1);
   }
 
-  highlight(id: number, durationMs = 2000): void {
+  highlight(id: number, durationMs = HIGHLIGHT_DURATION_MS): void {
     this.highlightedIds.update((set) => {
       const next = new Set(set);
       next.add(id);

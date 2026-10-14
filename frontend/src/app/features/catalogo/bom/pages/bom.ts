@@ -15,8 +15,8 @@ import { ToastModule } from 'primeng/toast';
 import { TooltipModule } from 'primeng/tooltip';
 import { TreeTableModule } from 'primeng/treetable';
 import { AuthService } from '@core/auth/auth.service';
+import { Permissions } from '@core/permissions/permission.constants';
 import { Articulo } from '@shared/models/articulo.models';
-// TODO: quitar en FASE 5 (mismo dominio catalogo)
 import { ArticulosService } from '../../articulos/services/articulos.service';
 import {
   EstadoBom,
@@ -71,10 +71,10 @@ export class Bom implements OnInit {
   private readonly confirmationService = inject(ConfirmationService);
 
   // Permisos granulares
-  readonly canCrear = computed(() => this.auth.hasPermission('BOM_CREAR'));
-  readonly canEditar = computed(() => this.auth.hasPermission('BOM_EDITAR'));
-  readonly canDesactivar = computed(() => this.auth.hasPermission('BOM_DESACTIVAR'));
-  readonly canConsultar = computed(() => this.auth.hasPermission('BOM_CONSULTAR'));
+  readonly canCrear = computed(() => this.auth.hasPermission(Permissions.BOM_CREAR));
+  readonly canEditar = computed(() => this.auth.hasPermission(Permissions.BOM_EDITAR));
+  readonly canDesactivar = computed(() => this.auth.hasPermission(Permissions.BOM_DESACTIVAR));
+  readonly canConsultar = computed(() => this.auth.hasPermission(Permissions.BOM_CONSULTAR));
 
   // Estado de datos principales
   readonly boms = signal<BomResponse[]>([]);
@@ -548,14 +548,14 @@ export class Bom implements OnInit {
     let csv = 'Nivel,Código,Descripción,Cantidad,Merma %,Unidad\n';
 
     if (root) {
-      const filas: Array<{
+      const filas: {
         nivel: number;
         codigo: string;
         descripcion: string;
         cantidad: number;
         merma: number;
         unidad: string;
-      }> = [];
+      }[] = [];
 
       const recorrer = (nodo: ExplosionNodoResponse) => {
         filas.push({

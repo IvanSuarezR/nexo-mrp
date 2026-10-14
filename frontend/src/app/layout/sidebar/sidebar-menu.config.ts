@@ -1,4 +1,5 @@
 import { ALL_ROLES, AppRole } from '@core/permissions/role.model';
+import { Permissions } from '@core/permissions/permission.constants';
 
 export interface NavItem {
   label: string;
@@ -72,7 +73,7 @@ export const SIDEBAR_MENU: NavGroup[] = [
         label: 'Calendario',
         tooltip: 'Calendario de fábrica',
         route: '/calendario-fabrica',
-        roles: ['ADMINISTRADOR'],
+        permission: Permissions.PARAMETROS_SISTEMA_CONSULTAR,
         iconPaths: [
           'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z',
         ],
@@ -86,7 +87,7 @@ export const SIDEBAR_MENU: NavGroup[] = [
         label: 'Artículos',
         tooltip: 'Artículos',
         route: '/articulos',
-        roles: ['PLANIFICADOR'],
+        permission: Permissions.ARTICULOS_CONSULTAR,
         iconPaths: [
           'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4',
         ],
@@ -95,7 +96,7 @@ export const SIDEBAR_MENU: NavGroup[] = [
         label: 'Estructuras (BOM)',
         tooltip: 'Estructuras (BOM)',
         route: '/bom',
-        roles: ['PLANIFICADOR'],
+        permission: Permissions.BOM_CONSULTAR,
         iconPaths: ['M4 6h16M4 10h16M4 14h16M4 18h16'],
       },
     ],
@@ -142,7 +143,7 @@ export const SIDEBAR_MENU: NavGroup[] = [
         label: 'Almacenes',
         tooltip: 'Almacenes',
         route: '/almacenes',
-        roles: ['ALMACENERO'],
+        permission: Permissions.ALMACENES_CONSULTAR,
         iconPaths: [
           'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4',
         ],
@@ -151,7 +152,7 @@ export const SIDEBAR_MENU: NavGroup[] = [
         label: 'Saldos de inventario',
         tooltip: 'Saldos de inventario',
         route: '/inventario/saldos',
-        roles: ['ALMACENERO'],
+        permission: Permissions.INVENTARIO_CONSULTAR,
         iconPaths: [
           'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4',
         ],
@@ -236,33 +237,55 @@ export const SIDEBAR_MENU: NavGroup[] = [
 ];
 
 /**
- * Comprueba si un ítem del menú es visible para los roles del usuario.
- * Regla: any-of. Si el ítem no especifica roles, es visible por defecto.
+ * Comprueba si un ítem del menú es visible para los roles y permisos del usuario.
+ * Regla FASE 5d:
+ * 1. Bypass de ADMINISTRADOR: Si userRoles incluye 'ADMINISTRADOR', siempre true.
+ * 2. Si el ítem define 'permission', la visibilidad la decide auth.hasPermission / userPermissions.
+ * 3. Si el ítem define 'roles', el criterio actual por rol (any-of).
+ * 4. Si no define ni 'permission' ni 'roles', es visible por defecto.
  */
-export function isNavItemVisible(item: NavItem, userRoles: (AppRole | string)[]): boolean {
-  if (!item.roles || item.roles.length === 0) {
+export function isNavItemVisible(
+  item: NavItem,
+  userRoles: (AppRole | string)[],
+  userPermissions: string[] | ((permission: string) => boolean) = []
+): boolean {
+  if (userRoles && userRoles.includes('ADMINISTRADOR')) {
     return true;
   }
-  if (!userRoles || userRoles.length === 0) {
-    return false;
+  if (item.permission) {
+    if (typeof userPermissions === 'function') {
+      return userPermissions(item.permission);
+    }
+    return userPermissions.includes(item.permission);
   }
-  if (userRoles.includes('ADMINISTRADOR')) {
-    return true;
+  if (item.roles && item.roles.length > 0) {
+    if (!userRoles || userRoles.length === 0) {
+      return false;
+    }
+    return item.roles.some((role) => userRoles.includes(role as AppRole));
   }
-  return item.roles.some((role) => userRoles.includes(role as AppRole));
+  return true;
 }
 
 /**
  * Comprueba si un grupo es visible.
  * Regla FASE 4: Un grupo es visible si el usuario tiene acceso a AL MENOS UNO de sus ítems.
  */
-export function isNavGroupVisible(group: NavGroup, userRoles: (AppRole | string)[]): boolean {
-  return group.items.some((item) => isNavItemVisible(item, userRoles));
+export function isNavGroupVisible(
+  group: NavGroup,
+  userRoles: (AppRole | string)[],
+  userPermissions: string[] | ((permission: string) => boolean) = []
+): boolean {
+  return group.items.some((item) => isNavItemVisible(item, userRoles, userPermissions));
 }
 
 /**
- * Retorna los ítems visibles de un grupo para los roles del usuario.
+ * Retorna los ítems visibles de un grupo para los roles y permisos del usuario.
  */
-export function getVisibleNavItems(group: NavGroup, userRoles: (AppRole | string)[]): NavItem[] {
-  return group.items.filter((item) => isNavItemVisible(item, userRoles));
+export function getVisibleNavItems(
+  group: NavGroup,
+  userRoles: (AppRole | string)[],
+  userPermissions: string[] | ((permission: string) => boolean) = []
+): NavItem[] {
+  return group.items.filter((item) => isNavItemVisible(item, userRoles, userPermissions));
 }

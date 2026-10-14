@@ -26,13 +26,13 @@ export interface OpcionCatalogo {
   descripcion?: string;
 }
 
-export const CATALOGO_UNIDADES_TIEMPO: ReadonlyArray<OpcionCatalogo> = [
+export const CATALOGO_UNIDADES_TIEMPO: readonly OpcionCatalogo[] = [
   { value: 'SEMANA', label: 'SEMANA (Semanas)', descripcion: 'Planificación por semanas (estándar MRP)' },
   { value: 'DIA', label: 'DIA (Días)', descripcion: 'Planificación diaria a corto plazo' },
   { value: 'MES', label: 'MES (Meses)', descripcion: 'Planificación mensual agregada' },
 ];
 
-export const CATALOGO_MONEDAS: ReadonlyArray<OpcionCatalogo> = [
+export const CATALOGO_MONEDAS: readonly OpcionCatalogo[] = [
   { value: 'BOB', label: 'BOB (Boliviano)', descripcion: 'Moneda de curso legal en Bolivia' },
   { value: 'USD', label: 'USD (Dólar estadounidense)', descripcion: 'Divisa internacional' },
   { value: 'EUR', label: 'EUR (Euro)', descripcion: 'Divisa europea' },

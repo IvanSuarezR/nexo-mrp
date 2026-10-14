@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { ActivatedRouteSnapshot, CanActivateFn, Router } from '@angular/router';
-import { AppRole, normalizeRole } from '@core/permissions/role.model';
+import { AppRole } from '@core/permissions/role.model';
 import { AuthService } from '@core/auth/auth.service';
 
 /**

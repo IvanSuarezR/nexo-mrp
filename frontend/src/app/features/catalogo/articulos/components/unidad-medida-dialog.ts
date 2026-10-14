@@ -17,7 +17,6 @@ import {
 import { MessageService } from 'primeng/api';
 import { DialogModule } from 'primeng/dialog';
 import { UnidadMedidaResponse } from '@shared/models/unidad-medida.model';
-// TODO: quitar en FASE 5 (mismo dominio catalogo)
 import { UnidadesMedidaService } from '../../unidades-medida/services/unidades-medida.service';
 
 @Component({

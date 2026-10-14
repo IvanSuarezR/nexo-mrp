@@ -1,5 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Almacen } from '@shared/models/almacen.model';
+import { DEFAULT_PAGE_SIZE, HIGHLIGHT_DURATION_MS } from '@shared/constants/ui.constants';
 import { AlmacenesService } from './almacenes.service';
 
 export type CampoOrdenacionAlmacenes = 'id' | 'nombre' | 'activo';
@@ -24,7 +25,7 @@ export class AlmacenesStore {
 
   // --- PAGINACIÓN ---
   readonly page = signal<number>(1);
-  readonly pageSize = signal<number>(10);
+  readonly pageSize = signal<number>(DEFAULT_PAGE_SIZE);
 
   // --- RESALTADO TEMPORAL ---
   readonly highlightedIds = signal<Set<number>>(new Set());
@@ -168,7 +169,7 @@ export class AlmacenesStore {
     this.highlight(id);
   }
 
-  highlight(id: number, durationMs = 2000): void {
+  highlight(id: number, durationMs = HIGHLIGHT_DURATION_MS): void {
     this.highlightedIds.update((set) => {
       const next = new Set(set);
       next.add(id);

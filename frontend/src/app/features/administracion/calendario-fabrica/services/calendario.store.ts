@@ -8,7 +8,6 @@ import {
 import {
   formatearFechaIso,
   MESES_ES_CAPITALIZADOS,
-  parsearFechaIso,
 } from '../utils/date-utils';
 import { CalendarioFabricaService } from './calendario-fabrica.service';
 import { SessionResetService } from '@core/auth/session-reset.service';

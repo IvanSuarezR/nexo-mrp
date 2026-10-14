@@ -18,6 +18,8 @@ import { TooltipModule } from 'primeng/tooltip';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { AuthService } from '@core/auth/auth.service';
+import { Permissions } from '@core/permissions/permission.constants';
+import { SEARCH_DEBOUNCE_MS } from '@shared/constants/ui.constants';
 import { Almacen } from '@shared/models/almacen.model';
 import {
   AlmacenFormDialog,
@@ -92,17 +94,17 @@ export class AlmacenesPage implements OnInit {
   }
 
   private evaluarPermisos(): void {
-    this.canConsultar.set(this.auth.hasPermission('ALMACENES_CONSULTAR'));
-    this.canCrear.set(this.auth.hasPermission('ALMACENES_CREAR'));
-    this.canEditar.set(this.auth.hasPermission('ALMACENES_EDITAR'));
-    this.canDesactivar.set(this.auth.hasPermission('ALMACENES_DESACTIVAR'));
-    this.canConsultarInventario.set(this.auth.hasPermission('INVENTARIO_CONSULTAR'));
+    this.canConsultar.set(this.auth.hasPermission(Permissions.ALMACENES_CONSULTAR));
+    this.canCrear.set(this.auth.hasPermission(Permissions.ALMACENES_CREAR));
+    this.canEditar.set(this.auth.hasPermission(Permissions.ALMACENES_EDITAR));
+    this.canDesactivar.set(this.auth.hasPermission(Permissions.ALMACENES_DESACTIVAR));
+    this.canConsultarInventario.set(this.auth.hasPermission(Permissions.INVENTARIO_CONSULTAR));
   }
 
   private configurarDebounceBusqueda(): void {
     this.searchSubject$
       .pipe(
-        debounceTime(300),
+        debounceTime(SEARCH_DEBOUNCE_MS),
         distinctUntilChanged(),
         takeUntilDestroyed(this.destroyRef)
       )

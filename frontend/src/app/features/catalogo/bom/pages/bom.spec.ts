@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConfirmationService, MessageService } from 'primeng/api';
-// TODO: quitar en FASE 5 (mismo dominio catalogo)
+import { TOKEN_KEY, USER_KEY } from '@core/auth/auth.service';
 import { ArticulosService } from '../../articulos/services/articulos.service';
 import { EstadoBom, ExplosionNodoResponse, ImplosionItemResponse } from '@shared/models/explosion.model';
 import { BomResponse } from '../models/bom.model';
@@ -77,9 +77,9 @@ function seedSession(roles: string[], permisos: string[]): void {
       .replace(/=+$/, '')
       .replace(/\+/g, '-')
       .replace(/\//g, '_');
-  sessionStorage.setItem('nexomrp.accessToken', `${b64({ alg: 'HS256' })}.${b64({ roles, permisos })}.sig`);
+  sessionStorage.setItem(TOKEN_KEY, `${b64({ alg: 'HS256' })}.${b64({ roles, permisos })}.sig`);
   sessionStorage.setItem(
-    'nexomrp.currentUser',
+    USER_KEY,
     JSON.stringify({ id: '1', fullName: 'Test User', email: 'test@nexo.local', roles }),
   );
 }

@@ -13,6 +13,7 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { TooltipModule } from 'primeng/tooltip';
 import { AuthService } from '@core/auth/auth.service';
+import { Permissions } from '@core/permissions/permission.constants';
 import {
   CalendarioResponse,
   CreateCalendarioRequest,
@@ -57,16 +58,16 @@ export class CalendarioFabrica implements OnInit {
 
   // Permisos granulares
   readonly canConsultar = computed(() =>
-    this.auth.hasPermission('PARAMETROS_SISTEMA_CONSULTAR')
+    this.auth.hasPermission(Permissions.PARAMETROS_SISTEMA_CONSULTAR)
   );
   readonly canCrear = computed(() =>
-    this.auth.hasPermission('PARAMETROS_SISTEMA_CREAR')
+    this.auth.hasPermission(Permissions.PARAMETROS_SISTEMA_CREAR)
   );
   readonly canEditar = computed(() =>
-    this.auth.hasPermission('PARAMETROS_SISTEMA_EDITAR')
+    this.auth.hasPermission(Permissions.PARAMETROS_SISTEMA_EDITAR)
   );
   readonly canEliminar = computed(() =>
-    this.auth.hasPermission('PARAMETROS_SISTEMA_EDITAR')
+    this.auth.hasPermission(Permissions.PARAMETROS_SISTEMA_EDITAR)
   );
 
   // Opciones de vista para SelectButton

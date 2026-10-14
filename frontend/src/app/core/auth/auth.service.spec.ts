@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { HasPermissionDirective } from '@shared/directives/has-permission.directive';
-import { AuthService } from '@core/auth/auth.service';
+import { AuthService, TOKEN_KEY, USER_KEY } from '@core/auth/auth.service';
 
 function fakeJwt(claims: object): string {
   const b64 = (o: object) => btoa(JSON.stringify(o)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
@@ -11,9 +11,9 @@ function fakeJwt(claims: object): string {
 }
 
 function seedSession(roles: string[], permisos: string[]): void {
-  sessionStorage.setItem('nexomrp.accessToken', fakeJwt({ roles, permisos }));
+  sessionStorage.setItem(TOKEN_KEY, fakeJwt({ roles, permisos }));
   sessionStorage.setItem(
-    'nexomrp.currentUser',
+    USER_KEY,
     JSON.stringify({ id: '1', fullName: 'Test User', email: 't@t.com', roles }),
   );
 }

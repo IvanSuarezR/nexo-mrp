@@ -175,6 +175,9 @@ public class CatalogService {
         param.setLoteMinimo(request.loteMinimo());
         param.setLoteMultiplo(request.loteMultiplo());
         param.setPoliticaLote(request.politicaLote());
+        if (request.periodosPoq() != null) {
+            param.setPeriodosPoq(request.periodosPoq());
+        }
 
         return CatalogDtos.ParametroPlanificacionResponse.from(parametroPlanificacionRepository.save(param));
     }

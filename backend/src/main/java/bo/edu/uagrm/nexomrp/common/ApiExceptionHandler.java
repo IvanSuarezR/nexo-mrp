@@ -53,8 +53,61 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     ResponseEntity<ApiError> dataIntegrity(DataIntegrityViolationException exception, HttpServletRequest request) {
-        String message = "La operación viola una restricción de integridad (registro duplicado o en uso).";
-        return response(HttpStatus.CONFLICT, message, List.of(), request);
+        Throwable cause = exception.getMostSpecificCause();
+        String sqlState = null;
+        if (cause instanceof java.sql.SQLException sqlEx) {
+            sqlState = sqlEx.getSQLState();
+        }
+
+        String rawMessage = cause != null ? cause.getMessage() : exception.getMessage();
+        String lower = rawMessage != null ? rawMessage.toLowerCase() : "";
+
+        // Violación de Not-Null (SQLState 23502)
+        if ("23502".equals(sqlState) || lower.contains("not-null") || lower.contains("null value") || lower.contains("no nulo")) {
+            return response(
+                    HttpStatus.BAD_REQUEST,
+                    "Datos incompletos: violación de restricción no nula en la base de datos.",
+                    rawMessage != null ? List.of(rawMessage) : List.of(),
+                    request
+            );
+        }
+
+        // Violación de Clave Foránea (SQLState 23503)
+        if ("23503".equals(sqlState) || lower.contains("foreign key") || lower.contains("foránea") || lower.contains("is still referenced") || lower.contains("fk_")) {
+            return response(
+                    HttpStatus.CONFLICT,
+                    "El registro no puede procesarse porque está referenciado por otros datos o hace referencia a una entidad inexistente.",
+                    rawMessage != null ? List.of(rawMessage) : List.of(),
+                    request
+            );
+        }
+
+        // Violación de Unicidad (SQLState 23505)
+        if ("23505".equals(sqlState) || lower.contains("unique") || lower.contains("duplicate key") || lower.contains("duplicad") || lower.contains("uq_")) {
+            return response(
+                    HttpStatus.CONFLICT,
+                    "La operación viola una restricción de unicidad (código o registro duplicado).",
+                    rawMessage != null ? List.of(rawMessage) : List.of(),
+                    request
+            );
+        }
+
+        // Violación de Check Constraint (SQLState 23514)
+        if ("23514".equals(sqlState) || lower.contains("check constraint")) {
+            return response(
+                    HttpStatus.BAD_REQUEST,
+                    "Los datos proporcionados no cumplen con las reglas de validación de la base de datos.",
+                    rawMessage != null ? List.of(rawMessage) : List.of(),
+                    request
+            );
+        }
+
+        return response(
+                HttpStatus.CONFLICT,
+                "La operación viola una restricción de integridad de datos.",
+                rawMessage != null ? List.of(rawMessage) : List.of(),
+                request
+        );
     }
 
     @ExceptionHandler({ MethodArgumentTypeMismatchException.class, HttpMessageNotReadableException.class })

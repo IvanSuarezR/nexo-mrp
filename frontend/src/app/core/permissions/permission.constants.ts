@@ -34,6 +34,14 @@ export const Permissions = {
   // Notificaciones y Alertas
   NOTIFICACIONES_CONSULTAR: 'NOTIFICACIONES_CONSULTAR',
   NOTIFICACIONES_EDITAR: 'NOTIFICACIONES_EDITAR',
+
+  // Motor MRP (HU-19, HU-20)
+  MRP_CONSULTAR: 'MRP_CONSULTAR',
+  MRP_EJECUTAR: 'MRP_EJECUTAR',
+
+  // Reportes
+  REPORTES_CONSULTAR: 'REPORTES_CONSULTAR',
+  REPORTES_EXPORTAR: 'REPORTES_EXPORTAR',
 } as const;
 
 export type PermissionKey = keyof typeof Permissions;

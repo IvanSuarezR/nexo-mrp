@@ -162,7 +162,7 @@ export const routes: Routes = [
           description: 'Métricas clave, eficiencia de planta e informes de rendimiento.',
         },
         loadComponent: () =>
-          import('@shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
+          import('./features/reportes/pages/informes.component').then((m) => m.InformesComponent),
       },
     ],
   },

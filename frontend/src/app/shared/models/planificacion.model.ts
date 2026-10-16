@@ -1,5 +1,5 @@
 /** Política de lote (parámetros de planificación) */
-export type PoliticaLote = 'LOTE_A_LOTE' | 'CANTIDAD_FIJA';
+export type PoliticaLote = 'LOTE_A_LOTE' | 'CANTIDAD_FIJA' | 'POQ';
 
 export interface ParametroPlanificacionResponse {
   id: number;
@@ -11,6 +11,7 @@ export interface ParametroPlanificacionResponse {
   loteMinimo: number;
   loteMultiplo: number;
   politicaLote: PoliticaLote;
+  periodosPoq?: number;
 }
 
 export interface UpdateParametroPlanificacionRequest {
@@ -19,9 +20,12 @@ export interface UpdateParametroPlanificacionRequest {
   loteMinimo: number;
   loteMultiplo: number;
   politicaLote: PoliticaLote;
+  periodosPoq?: number;
 }
 
 export const POLITICAS_LOTE: { value: PoliticaLote; label: string }[] = [
   { value: 'LOTE_A_LOTE', label: 'Lote a lote' },
   { value: 'CANTIDAD_FIJA', label: 'Cantidad fija' },
+  { value: 'POQ', label: 'Período orden (POQ)' },
 ];
+

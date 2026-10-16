@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import bo.edu.uagrm.nexomrp.common.BadRequestException;
 import bo.edu.uagrm.nexomrp.common.ConflictException;
 import bo.edu.uagrm.nexomrp.common.NotFoundException;
+import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
 import bo.edu.uagrm.nexomrp.settings.UnidadMedida;
 import bo.edu.uagrm.nexomrp.settings.UnidadMedidaRepository;
 
@@ -49,8 +50,11 @@ public class CatalogService {
     }
 
     public CatalogDtos.ArticuloResponse createArticulo(CatalogDtos.CreateArticuloRequest request) {
+        Long tenantId = TenantContext.getTenantId();
+        Long idEmpresa = tenantId != null ? tenantId : TenantContext.DEFAULT_TENANT_ID;
+
         String codigo = request.codigo().trim().toUpperCase();
-        if (articuloRepository.existsByCodigoIgnoreCase(codigo)) {
+        if (articuloRepository.existsByIdEmpresaAndCodigoIgnoreCase(idEmpresa, codigo)) {
             throw new ConflictException("Ya existe un artículo con el código: " + codigo);
         }
 
@@ -58,6 +62,7 @@ public class CatalogService {
                 .orElseThrow(() -> new NotFoundException("Unidad de medida no encontrada con ID: " + request.idUnidad()));
 
         Articulo articulo = new Articulo(
+                idEmpresa,
                 unidad,
                 codigo,
                 request.descripcion().trim(),
@@ -66,6 +71,7 @@ public class CatalogService {
                 request.leadTime(),
                 request.consumoAnual()
         );
+        articulo.setIdEmpresa(idEmpresa);
 
         Articulo saved = articuloRepository.save(articulo);
         return CatalogDtos.ArticuloResponse.from(saved);
@@ -78,8 +84,11 @@ public class CatalogService {
             verificarPermisoDesactivarArticulo();
         }
 
+        Long idEmpresa = articulo.getIdEmpresa() != null ? articulo.getIdEmpresa()
+                : (TenantContext.getTenantId() != null ? TenantContext.getTenantId() : TenantContext.DEFAULT_TENANT_ID);
+
         String codigo = request.codigo().trim().toUpperCase();
-        if (articuloRepository.existsByCodigoIgnoreCaseAndIdNot(codigo, id)) {
+        if (articuloRepository.existsByIdEmpresaAndCodigoIgnoreCaseAndIdNot(idEmpresa, codigo, id)) {
             throw new ConflictException("Ya existe un artículo con el código: " + codigo);
         }
 

@@ -4,7 +4,6 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ConfirmationService, MessageService, TreeNode } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { DatePickerModule } from 'primeng/datepicker';
 import { DialogModule } from 'primeng/dialog';
 import { MessageModule } from 'primeng/message';
 import { PaginatorModule, PaginatorState } from 'primeng/paginator';
@@ -50,7 +49,6 @@ interface SelectOption<T = string | number> {
     DecimalPipe,
     FormsModule,
     SelectModule,
-    DatePickerModule,
     DialogModule,
     ConfirmDialogModule,
     ToastModule,
@@ -129,7 +127,7 @@ export class Bom implements OnInit {
   readonly editingBomId = signal<number | null>(null);
 
   formIdArticuloPadre: number | null = null;
-  formFecha: Date | null = new Date();
+  formFecha: string = new Date().toISOString().substring(0, 10);
   formEstado: EstadoBom = 'ACTIVO';
   formLineas: BomLineaForm[] = [];
 
@@ -332,7 +330,7 @@ export class Bom implements OnInit {
     const actual = this.selectedBom();
     const padres = this.articulosPadresOptions();
     this.formIdArticuloPadre = actual?.idArticulo ?? (padres[0]?.value ?? null);
-    this.formFecha = new Date();
+    this.formFecha = new Date().toISOString().substring(0, 10);
     this.formEstado = 'ACTIVO';
 
     const disponibles = this.componentesDisponiblesPara();
@@ -351,7 +349,7 @@ export class Bom implements OnInit {
     this.isEditing.set(true);
     this.editingBomId.set(bom.id);
     this.formIdArticuloPadre = bom.idArticulo;
-    this.formFecha = this.parseDateString(bom.fecha);
+    this.formFecha = bom.fecha ? bom.fecha.substring(0, 10) : new Date().toISOString().substring(0, 10);
     this.formEstado = bom.estado;
 
     if (bom.componentes && bom.componentes.length > 0) {

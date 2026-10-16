@@ -95,6 +95,7 @@ function puntoReordenValidator(control: AbstractControl): ValidationErrors | nul
               id="politicaLote"
               formControlName="politicaLote"
               [options]="politicasOpciones"
+              [appendTo]="'body'"
               optionLabel="label"
               optionValue="value"
               placeholder="Seleccione una política"

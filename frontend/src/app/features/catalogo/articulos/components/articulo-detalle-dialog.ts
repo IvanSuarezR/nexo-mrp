@@ -341,6 +341,7 @@ type TabTipo = 'general' | 'planificacion' | 'donde-se-usa';
                       <p-select
                         [options]="politicasLoteOpciones"
                         formControlName="politicaLote"
+                        [appendTo]="'body'"
                         optionLabel="label"
                         optionValue="value"
                         placeholder="Seleccionar política"

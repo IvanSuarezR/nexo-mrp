@@ -235,8 +235,9 @@ Sin versiones duplicadas.
 
 ## Pendiente de la Fase 1
 
-1. **Publicar** la rama `integration/sprint2` y abrir PR hacia `staging-main`.
-2. **Verificar el perfil `postgres`** (Flyway on + `ddl-auto=validate`) en una máquina con
+1. ✅ **Rama publicada:** `integration/sprint2` (tracking `origin/integration/sprint2`).
+   _No se abrió PR todavía_ (decisión del usuario: solo push).
+2. ⏳ **Verificar el perfil `postgres`** (Flyway on + `ddl-auto=validate`) en una máquina con
    Docker/PostgreSQL: confirma que migraciones y entidades coinciden (incluida la V15 de pedidos).
 
 > **HU-25 Proveedores** se movió a la **Fase 3** (coherente con el criterio de la Fase 1): requiere

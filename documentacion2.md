@@ -453,7 +453,7 @@ Plan por etapas en `front.md` §22 (estructura y patrones en `front.md` §1–§
 | 4 | HU-18 ATP como pestaña de MPS | `npm test` 165/165 | `f0a2aa4` |
 | 5 | HU-23 `features/mrp/pegging` | `npm test` 173/173 | `606f96b` |
 | 6 | QA + `mrp/*` a `permissionGuard` | `npm test` 173/173 · lint 115 warnings | `f58791f` |
-| 7 | Limpieza de navegación (placeholders y stubs) | `npm test` 173/173 · build OK · lint 0 errores/115 warnings | — |
+| 7 | Limpieza de navegación (placeholders y stubs) | `npm test` 173/173 · build OK · lint 0 errores/115 warnings | `30b72e0` |
 
 - Dos dominios nuevos (`compras`, `produccion`) con ruta canónica + alias de los placeholders viejos
   (`/proveedores`, `/pedidos-clientes`, `/mps`, `/atp`), eliminados de `app.routes.ts`; los ítems

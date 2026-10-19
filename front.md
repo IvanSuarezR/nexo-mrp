@@ -573,10 +573,9 @@ TestBed.configureTestingModule({
 
 **Deuda / pendientes conocidos** (no imitar, corregir cuando se toque):
 
-- Rutas *placeholder* sin implementar: `mps`, `proveedores`, `solicitudes-compra`,
-  `ordenes-compra`, `pedidos-clientes`, `atp`, `ordenes-produccion`, `registrar-consumo`.
-- Los dominios `mrp` (y placeholders) usan `roleGuard` con `// TODO` de migrar a `permissionGuard`
-  cuando el backend exponga los permisos correspondientes.
+- Los módulos sin backend (HU-26..33) **no tienen entrada en el menú** hasta que exista su API; no
+  se usan páginas *placeholder* (se retiraron en la Etapa 7).
+- `reportes` sigue usando `roleGuard`; `mrp/*` ya migró a `permissionGuard` (Etapa 6).
 - `styleUrl` con SCSS solo se usa en layout/parametros; el grueso es Tailwind inline. Mantén
   Tailwind para vistas nuevas y reserva SCSS para lo que no se pueda expresar con utilidades.
 - Hay `warn` de ESLint preexistentes (~115): no deben aumentar con código nuevo.
@@ -601,6 +600,7 @@ TestBed.configureTestingModule({
 > | 4 — ATP (subvista de MPS) | HU-18 | ✅ Hecha | `npm test` 165/165 + `npm run build` OK |
 > | 5 — `mrp/pegging` | HU-23 | ✅ Hecha | `npm test` 173/173 + `npm run build` OK |
 > | 6 — QA de HU con UI | 19–22, 37, 38, 40, 42 | ✅ Hecha | contratos verificados + `roleGuard`→`permissionGuard` en `mrp/*` |
+> | 7 — Limpieza de navegación | — | ✅ Hecha | 173/173 + build + lint 0 errores; placeholders y stubs retirados |
 
 ### 22.1 Alcance y estado actual
 
@@ -611,13 +611,12 @@ TestBed.configureTestingModule({
 | **HU-18** ATP | ✅ `mrp` · `GET /api/mps/atp` | ✅ pestaña en `produccion/mps/atp` (Etapa 4) | Hecha |
 | **HU-23** Pegging | ✅ `mrp` · `GET /api/mrp/corridas/{id}/pegging` | ✅ `mrp/pegging` (Etapa 5) | Hecha |
 | **HU-25** Proveedores | ✅ `compras` · `/api/proveedores` | ✅ `compras/proveedores` (Etapa 1) | Hecha |
-| HU-19/20/21/22/37 | ✅ | UI en `features/mrp/*` (21/22/37 en el diálogo de detalle) | Verificado (§22.9); ver nota de stubs en §22.12 |
+| HU-19/20/21/22/37 | ✅ | UI en `features/mrp/*` (21/22/37 en el diálogo de detalle; sus URLs sueltas redirigen a `/mrp/ejecucion`) | Verificado (§22.9) |
 | HU-38/40 | ✅ | UI en `features/reportes` | Verificado (§22.9) |
 | HU-42 | ✅ | UI `notificaciones` + navbar (polling 60 s) | Verificado (§22.9) |
 
-**Estado:** las 6 etapas de §22 están cerradas. Verificación E2E por HTTP contra `postgres`:
-64/64. Pendiente: prueba en navegador (§22.11.8), decisión sobre las páginas stub
-(§22.12) y el Sprint 2.5.
+**Estado:** las 7 etapas de §22 están cerradas. Verificación E2E por HTTP contra `postgres`:
+64/64. Pendiente: prueba en navegador (§22.11.8) y el Sprint 2.5.
 
 **Contratos de referencia (no duplicar aquí):** `docs/sprint2-hu16-pedidos-cliente.md`,
 `docs/sprint2-hu17-mps.md`, `docs/sprint2-hu18-atp.md`, `docs/sprint2-hu23-pegging.md`,
@@ -864,8 +863,8 @@ No se reescribe nada; se **prueba contra el backend integrado** y se corrige sol
 |---|---|---|
 | HU-19 | `/mrp/ejecucion` | Ejecutar corrida; historial; matriz (HU-37) con el fix de cruce de año |
 | HU-20 | `/mrp/politicas-lote` | GET/PUT de `parametros-planificacion` |
-| HU-21 | `/mrp/ordenes-planificadas` | Órdenes con desfase |
-| HU-22 | `/mrp/excepciones` | Mensajes de excepción |
+| HU-21 | `/mrp/ejecucion` (detalle) | Órdenes con desfase; `/mrp/ordenes-planificadas` redirige ahí |
+| HU-22 | `/mrp/ejecucion` (detalle) | Mensajes de excepción; `/mrp/excepciones` redirige ahí |
 | HU-38/40 | `/reportes` | Inventario proyectado/faltantes + exportación Excel/PDF |
 | HU-42 | navbar + `/notificaciones` | Resumen, marcado como leído, polling |
 
@@ -899,12 +898,14 @@ Además: migrar los `roleGuard` de `mrp/*` a `permissionGuard` (los permisos `MR
 
 ### 22.12 Riesgos y decisiones abiertas
 
-- **Páginas sueltas `mrp/ordenes-planificadas` y `mrp/excepciones` son stubs (`en construcción`)**:
-  las HU-21 y HU-22 sí tienen UI, pero vive en el diálogo de detalle de corrida
-  (`corrida-detalle-dialog`, pestañas Órdenes/Matriz/Excepciones) junto con la HU-37. Los ítems
-  de sidebar apuntan a esas páginas vacías, así que hoy son un callejón sin salida. Decisión
-  pendiente: o redirigir ambos ítems a `/mrp/ejecucion`, o convertir las páginas en vistas propias
-  con selector de corrida. No se tocó en la Etapa 6 (\"no se reescribe nada\").
+- **Páginas sueltas de HU-21/22 — resuelto en la Etapa 7:** las HU-21 y HU-22 tienen UI en el
+  diálogo de detalle de corrida (`corrida-detalle-dialog`, pestañas Órdenes/Matriz/Excepciones)
+  junto con la HU-37. Se retiraron los ítems de sidebar y se borraron los stubs; las URLs
+  `/mrp/ordenes-planificadas` y `/mrp/excepciones` **redirigen** a `/mrp/ejecucion` para no romper
+  enlaces. Las ventanas *placeholder* de HU-26..33 (`/solicitudes-compra`, `/ordenes-compra`,
+  `/ordenes-produccion`, `/registrar-consumo`) también se retiraron del menú y de las rutas, y se
+  eliminó el componente `PlaceholderFeature` y la bandera `isPlaceholder`. Esos módulos no tendrán
+  entrada en el menú hasta que exista su backend.
 - **Verificación E2E**: hecha contra el backend integrado con perfil `postgres`/Flyway on
   (base limpia: Flyway aplicó **V1..V17 de cero sin colisiones**). El E2E por HTTP —las mismas
   llamadas que hace la UI— cubrió **64/64** verificaciones (HU-16, 17, 18, 19/21/22/37, 23, 25, 38,

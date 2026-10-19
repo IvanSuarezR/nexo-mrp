@@ -161,7 +161,7 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
       expectedPermission: 'INVENTARIO_CONSULTAR',
     },
 
-    // 6. Dominio MRP (ejecución, políticas de lote, órdenes y excepciones usan MRP_CONSULTAR)
+    // 6. Dominio MRP (ejecución, políticas, pegging y alias de HU-21/22 redirigidos)
     {
       url: '/mrp',
       expectedUrl: '/mrp/ejecucion',
@@ -181,14 +181,14 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
       expectedPermission: 'MRP_CONSULTAR',
     },
     {
-      url: '/mrp/ordenes-planificadas',
-      expectedUrl: '/mrp/ordenes-planificadas',
+      url: '/mrp/ordenes-planificadas', // HU-21: redirige al detalle de corrida
+      expectedUrl: '/mrp/ejecucion',
       expectedGuards: [authGuard, permissionGuard],
       expectedPermission: 'MRP_CONSULTAR',
     },
     {
-      url: '/mrp/excepciones',
-      expectedUrl: '/mrp/excepciones',
+      url: '/mrp/excepciones', // HU-22: redirige al detalle de corrida
+      expectedUrl: '/mrp/ejecucion',
       expectedGuards: [authGuard, permissionGuard],
       expectedPermission: 'MRP_CONSULTAR',
     },
@@ -263,31 +263,7 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
       expectedPermission: 'MPS_CONSULTAR',
     },
 
-    // 9. Placeholders (futuros dominios con roleGuard)
-    {
-      url: '/solicitudes-compra',
-      expectedUrl: '/solicitudes-compra',
-      expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ['COMPRADOR'],
-    },
-    {
-      url: '/ordenes-compra',
-      expectedUrl: '/ordenes-compra',
-      expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ['COMPRADOR'],
-    },
-    {
-      url: '/ordenes-produccion',
-      expectedUrl: '/ordenes-produccion',
-      expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ['JEFE_PRODUCCION', 'OPERADOR_DE_PLANTA'],
-    },
-    {
-      url: '/registrar-consumo',
-      expectedUrl: '/registrar-consumo',
-      expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ['OPERADOR_DE_PLANTA'],
-    },
+    // 9. Reportes y Analítica
     {
       url: '/reportes',
       expectedUrl: '/reportes',
@@ -332,6 +308,20 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
       } else {
         expect(mergedData['permission']).toBeUndefined();
       }
+    });
+  }
+
+  // URLs retiradas en la Etapa 7 (placeholders HU-26..33): ya no existen.
+  for (const url of [
+    '/solicitudes-compra',
+    '/ordenes-compra',
+    '/ordenes-produccion',
+    '/registrar-consumo',
+  ]) {
+    it(`debe redirigir "${url}" (retirada) a dashboard`, async () => {
+      const success = await router.navigateByUrl(url);
+      expect(success).toBe(true);
+      expect(router.url).toBe('/dashboard');
     });
   }
 

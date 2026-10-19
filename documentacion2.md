@@ -453,6 +453,7 @@ Plan por etapas en `front.md` §22 (estructura y patrones en `front.md` §1–§
 | 4 | HU-18 ATP como pestaña de MPS | `npm test` 165/165 | `f0a2aa4` |
 | 5 | HU-23 `features/mrp/pegging` | `npm test` 173/173 | `606f96b` |
 | 6 | QA + `mrp/*` a `permissionGuard` | `npm test` 173/173 · lint 115 warnings | `f58791f` |
+| 7 | Limpieza de navegación (placeholders y stubs) | `npm test` 173/173 · build OK · lint 0 errores/115 warnings | — |
 
 - Dos dominios nuevos (`compras`, `produccion`) con ruta canónica + alias de los placeholders viejos
   (`/proveedores`, `/pedidos-clientes`, `/mps`, `/atp`), eliminados de `app.routes.ts`; los ítems
@@ -492,11 +493,27 @@ AND n.creadaEn <= COALESCE(:hasta, n.creadaEn)
 Tras el cambio: `./mvnw -B -ntp verify` → **93/93** en verde, y el listado de notificaciones
 responde 200 con y sin filtros.
 
+### Etapa 7 — Limpieza de navegación
+
+Objetivo: quitar del menú las ventanas que no llevaban a ninguna parte y dejar HU-21/22 donde ya
+funcionan.
+
+- **Retiradas las 4 ventanas *placeholder* de HU-26..33** (`/solicitudes-compra`, `/ordenes-compra`,
+  `/ordenes-produccion`, `/registrar-consumo`): no tenían backend ni van a tenerlo en el Sprint 2.
+  Se eliminaron sus rutas, sus ítems de sidebar, el componente `PlaceholderFeature` y la bandera
+  `isPlaceholder` (quedaban muertos). Las URLs viejas ahora caen en `**` → dashboard.
+- **Retirados los 2 stubs de HU-21/22** (`/mrp/ordenes-planificadas`, `/mrp/excepciones`): la UI
+  real vive en las pestañas del diálogo de detalle de corrida. Las URLs **redirigen** a
+  `/mrp/ejecucion` para no romper enlaces guardados.
+- **Grupo «Operación Planta» eliminado** (solo contenía «Registrar Consumo»); el sidebar queda en
+  **8 grupos / 18 ítems**.
+- **Coherencia de guardas:** los ítems de MRP del sidebar pasan de `roles: ['PLANIFICADOR']` a
+  `permission: MRP_CONSULTAR`, igual que sus rutas (`permissionGuard`).
+- Specs actualizados: `routes.spec.ts` (redirects y URLs retiradas) y `sidebar-menu.spec.ts`
+  (conteos y visibilidad por rol/permiso).
+
 ### Pendiente de la Fase 4
 
 - Prueba manual **en navegador** contra el backend integrado (el E2E anterior es por HTTP).
-- Las páginas sueltas `/mrp/ordenes-planificadas` y `/mrp/excepciones` son stubs: la UI de HU-21/22
-  (y HU-37) vive en el diálogo de detalle de corrida. Decisión pendiente (redirigir o crear vistas
-  propias).
 - Sprint 2.5 (fuera de alcance).
 

@@ -74,51 +74,7 @@ export const routes: Routes = [
           import('./features/produccion/produccion.routes').then((m) => m.PRODUCCION_ROUTES),
       },
 
-      // 3. Placeholders para futuros dominios (Fase 7: Compras, Producción, Reportes)
-      {
-        path: 'solicitudes-compra',
-        canActivate: [roleGuard],
-        data: {
-          roles: ['COMPRADOR'] as AppRole[],
-          title: 'Solicitudes de Compra',
-          description: 'Requerimientos generados por inventarios y necesidades MRP.',
-        },
-        loadComponent: () =>
-          import('@shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
-      },
-      {
-        path: 'ordenes-compra',
-        canActivate: [roleGuard],
-        data: {
-          roles: ['COMPRADOR'] as AppRole[],
-          title: 'Órdenes de Compra',
-          description: 'Emisión, seguimiento y recepción de pedidos de compra.',
-        },
-        loadComponent: () =>
-          import('@shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
-      },
-      {
-        path: 'ordenes-produccion',
-        canActivate: [roleGuard],
-        data: {
-          roles: ['JEFE_PRODUCCION', 'OPERADOR_DE_PLANTA'] as AppRole[],
-          title: 'Órdenes de Producción',
-          description: 'Control de órdenes, asignación de líneas y seguimiento de avance.',
-        },
-        loadComponent: () =>
-          import('@shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
-      },
-      {
-        path: 'registrar-consumo',
-        canActivate: [roleGuard],
-        data: {
-          roles: ['OPERADOR_DE_PLANTA'] as AppRole[],
-          title: 'Registrar Consumo',
-          description: 'Reporte de materiales utilizados y unidades producidas por turno.',
-        },
-        loadComponent: () =>
-          import('@shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
-      },
+      // 3. Reportes y Analítica
       {
         path: 'reportes',
         canActivate: [roleGuard],

@@ -12,6 +12,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Set;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,6 +34,10 @@ import bo.edu.uagrm.nexomrp.demand.EstadoPedido;
 import bo.edu.uagrm.nexomrp.demand.PedidoCliente;
 import bo.edu.uagrm.nexomrp.demand.PedidoClienteDetalle;
 import bo.edu.uagrm.nexomrp.demand.PedidoClienteRepository;
+import bo.edu.uagrm.nexomrp.inventory.Almacen;
+import bo.edu.uagrm.nexomrp.inventory.AlmacenRepository;
+import bo.edu.uagrm.nexomrp.inventory.Stock;
+import bo.edu.uagrm.nexomrp.inventory.StockRepository;
 import bo.edu.uagrm.nexomrp.security.Permiso;
 import bo.edu.uagrm.nexomrp.security.PermisoRepository;
 import bo.edu.uagrm.nexomrp.security.Rol;
@@ -71,6 +76,12 @@ class MpsIntegrationTest {
     private PedidoClienteRepository pedidoClienteRepository;
 
     @Autowired
+    private StockRepository stockRepository;
+
+    @Autowired
+    private AlmacenRepository almacenRepository;
+
+    @Autowired
     private UsuarioRepository usuarioRepository;
 
     @Autowired
@@ -85,6 +96,7 @@ class MpsIntegrationTest {
     private UnidadMedida unidad;
     private Articulo ptMesa;
     private Articulo mpTabla;
+    private Almacen almacen;
 
     private String tokenJefe;
     private String tokenPlanificador;
@@ -93,11 +105,14 @@ class MpsIntegrationTest {
     void setUp() throws Exception {
         mpsRepository.deleteAll();
         pedidoClienteRepository.deleteAll();
+        stockRepository.deleteAll();
+        almacenRepository.deleteAll();
         articuloRepository.deleteAll();
         unidadMedidaRepository.deleteAll();
         usuarioRepository.deleteAll();
         rolRepository.deleteAll();
         permisoRepository.deleteAll();
+        almacen = null;
 
         Permiso mpsConsultar = permisoRepository.save(new Permiso("MPS", "CONSULTAR"));
         Permiso mpsCrear = permisoRepository.save(new Permiso("MPS", "CREAR"));
@@ -126,6 +141,17 @@ class MpsIntegrationTest {
         unidad = unidadMedidaRepository.save(new UnidadMedida("Pieza", "PZA"));
         ptMesa = crearArticulo("PT-MESA", TipoArticulo.PRODUCTO_TERMINADO, 0);
         mpTabla = crearArticulo("MP-TABLA", TipoArticulo.MATERIA_PRIMA, 1);
+    }
+
+    /**
+     * El perfil de pruebas comparte una única base H2 en memoria entre clases, así que esta clase
+     * no debe dejar pedidos ni filas de MPS que bloqueen el borrado de artículos de otras clases.
+     */
+    @AfterEach
+    void limpiarDatos() {
+        mpsRepository.deleteAll();
+        pedidoClienteRepository.deleteAll();
+        stockRepository.deleteAll();
     }
 
     // ---------------------------------------------------------------- creación
@@ -355,7 +381,115 @@ class MpsIntegrationTest {
             .andExpect(jsonPath("$.filas").value(0));
     }
 
+    // ------------------------------------------------------------ ATP (HU-18)
+
+    @Test
+    void atp_conStockYPedidosFirmes_descuentaLaDemandaDeLaBanda() throws Exception {
+        crearStock(ptMesa, new BigDecimal("50"));
+        crearMps(ptMesa, 2026, 44, new BigDecimal("100"));
+        crearPedido(ptMesa, LUNES_S44_2026.plusWeeks(1), new BigDecimal("30"), EstadoPedido.CONFIRMADO);
+
+        MvcResult result = mockMvc.perform(get(MPS + "/atp")
+                .header("Authorization", bearer(tokenPlanificador))
+                .param("idArticulo", String.valueOf(ptMesa.getId()))
+                .param("anio", "2026"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.periodos.length()").value(1))
+            .andExpect(jsonPath("$.periodos[0].semanaPeriodo").value(44))
+            .andExpect(jsonPath("$.periodos[0].anio").value(2026))
+            .andReturn();
+
+        assertEquals(0, decimal(result, "$.stockInicial").compareTo(new BigDecimal("50")));
+        assertEquals(0, decimal(result, "$.periodos[0].pedidosFirmes").compareTo(new BigDecimal("30")));
+        // ATP = 100 de MPS + 50 de stock - 30 de pedidos firmes de la banda
+        assertEquals(0, decimal(result, "$.periodos[0].atp").compareTo(new BigDecimal("120")));
+    }
+
+    @Test
+    void atp_conDosRecepciones_abreUnaBandaPorRecepcion() throws Exception {
+        crearMps(ptMesa, 2026, 44, new BigDecimal("100"));
+        crearMps(ptMesa, 2026, 46, new BigDecimal("80"));
+        crearPedido(ptMesa, LUNES_S44_2026.plusWeeks(1), new BigDecimal("30"), EstadoPedido.CONFIRMADO);
+        crearPedido(ptMesa, LUNES_S44_2026.plusWeeks(2), new BigDecimal("20"), EstadoPedido.CONFIRMADO);
+
+        MvcResult result = mockMvc.perform(get(MPS + "/atp")
+                .header("Authorization", bearer(tokenPlanificador))
+                .param("idArticulo", String.valueOf(ptMesa.getId())))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.periodos.length()").value(2))
+            .andReturn();
+
+        assertEquals(0, decimal(result, "$.periodos[0].atp").compareTo(new BigDecimal("70")));
+        assertEquals(0, decimal(result, "$.periodos[1].atp").compareTo(new BigDecimal("60")));
+    }
+
+    @Test
+    void atp_sinFilasMps_devuelveSoloElStock() throws Exception {
+        crearStock(ptMesa, new BigDecimal("15"));
+
+        MvcResult result = mockMvc.perform(get(MPS + "/atp")
+                .header("Authorization", bearer(tokenPlanificador))
+                .param("idArticulo", String.valueOf(ptMesa.getId())))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.periodos.length()").value(0))
+            .andReturn();
+
+        assertEquals(0, decimal(result, "$.stockInicial").compareTo(new BigDecimal("15")));
+    }
+
+    @Test
+    void atp_semanaDesdeMayorQueHasta_devuelve400() throws Exception {
+        mockMvc.perform(get(MPS + "/atp")
+                .header("Authorization", bearer(tokenPlanificador))
+                .param("idArticulo", String.valueOf(ptMesa.getId()))
+                .param("semanaDesde", "10")
+                .param("semanaHasta", "5"))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void atp_articuloInexistente_devuelve404() throws Exception {
+        mockMvc.perform(get(MPS + "/atp")
+                .header("Authorization", bearer(tokenPlanificador))
+                .param("idArticulo", "999999"))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void consolidar_persisteElAtpCalculadoEnElMps() throws Exception {
+        crearStock(ptMesa, new BigDecimal("50"));
+        crearPedido(ptMesa, LUNES_S44_2026, new BigDecimal("30"), EstadoPedido.CONFIRMADO);
+
+        MvcResult consolidacion = mockMvc.perform(post(MPS + "/consolidar")
+                .header("Authorization", bearer(tokenJefe))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"desde\":\"2026-10-26\",\"hasta\":\"2026-10-26\"}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.filas").value(1))
+            .andReturn();
+
+        // MPS = 30 (pedidos firmes) + 50 de stock - 30 de la banda = 50.
+        assertEquals(0, decimal(consolidacion, "$.mps[0].disponibleParaPrometer")
+            .compareTo(new BigDecimal("50")));
+
+        Long id = decimal(consolidacion, "$.mps[0].id").longValue();
+        MvcResult detalle = mockMvc.perform(get(MPS + "/" + id)
+                .header("Authorization", bearer(tokenJefe)))
+            .andExpect(status().isOk())
+            .andReturn();
+        assertEquals(0, decimal(detalle, "$.disponibleParaPrometer").compareTo(new BigDecimal("50")));
+    }
+
     // ------------------------------------------------------------------ apoyo
+
+    private void crearStock(Articulo articulo, BigDecimal cantidad) {
+        if (almacen == null) {
+            almacen = almacenRepository.save(new Almacen("Almacén central"));
+        }
+        Stock stock = new Stock(articulo, almacen);
+        stock.setCantidadDisponible(cantidad);
+        stockRepository.save(stock);
+    }
 
     private Articulo crearArticulo(String codigo, TipoArticulo tipo, int nivel) {
         Articulo articulo = new Articulo(unidad, codigo, "Artículo " + codigo, tipo,

@@ -79,4 +79,15 @@ public class MpsController {
     public ConsolidacionResponse consolidar(@Valid @RequestBody(required = false) ConsolidarRequest request) {
         return mpsService.consolidarPedidosFirmes(request);
     }
+
+    /** Disponible para prometer (ATP) de un producto terminado (HU-18). */
+    @GetMapping("/atp")
+    @PreAuthorize("hasAuthority('PERMISO_MPS_CONSULTAR')")
+    public MpsDtos.AtpResponse atp(
+            @RequestParam Long idArticulo,
+            @RequestParam(required = false) Integer anio,
+            @RequestParam(required = false) Integer semanaDesde,
+            @RequestParam(required = false) Integer semanaHasta) {
+        return mpsService.calcularAtp(idArticulo, anio, semanaDesde, semanaHasta);
+    }
 }

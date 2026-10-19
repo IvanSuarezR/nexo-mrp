@@ -183,6 +183,18 @@ public class InventoryService {
                 .toList();
     }
 
+    /**
+     * Cantidad disponible total de un artículo en almacenes activos.
+     *
+     * <p>Punto de acceso público para otros dominios que necesitan el stock sin acoplarse al
+     * repositorio; lo consume el cálculo de ATP del MPS (HU-18).</p>
+     */
+    @Transactional(readOnly = true)
+    public BigDecimal disponibleTotal(Long articuloId) {
+        BigDecimal total = stockRepository.obtenerDisponibleTotal(articuloId);
+        return total != null ? total : BigDecimal.ZERO;
+    }
+
     // --- Movimientos e Invariante de Stock (Sp-41, Sp-42, Sp-48) ---
     public InventoryDtos.MovimientoResponse registrarMovimiento(InventoryDtos.CreateMovimientoRequest request, String userEmail) {
         Articulo articulo = articuloRepository.findWithUnidadById(request.idArticulo())

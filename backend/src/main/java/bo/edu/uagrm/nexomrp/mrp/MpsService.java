@@ -5,7 +5,10 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.WeekFields;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +22,9 @@ import bo.edu.uagrm.nexomrp.common.NotFoundException;
 import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
 import bo.edu.uagrm.nexomrp.demand.DemandaFirmeSemanal;
 import bo.edu.uagrm.nexomrp.demand.PedidoClienteService;
+import bo.edu.uagrm.nexomrp.inventory.InventoryService;
+import bo.edu.uagrm.nexomrp.mrp.MpsDtos.AtpPeriodo;
+import bo.edu.uagrm.nexomrp.mrp.MpsDtos.AtpResponse;
 import bo.edu.uagrm.nexomrp.mrp.MpsDtos.ConsolidacionResponse;
 import bo.edu.uagrm.nexomrp.mrp.MpsDtos.ConsolidarRequest;
 import bo.edu.uagrm.nexomrp.mrp.MpsDtos.MpsRequest;
@@ -49,16 +55,19 @@ public class MpsService {
     private final ArticuloRepository articuloRepository;
     private final ParametroSistemaRepository parametroSistemaRepository;
     private final PedidoClienteService pedidoClienteService;
+    private final InventoryService inventoryService;
 
     public MpsService(
             PlanMaestroProduccionRepository mpsRepository,
             ArticuloRepository articuloRepository,
             ParametroSistemaRepository parametroSistemaRepository,
-            PedidoClienteService pedidoClienteService) {
+            PedidoClienteService pedidoClienteService,
+            InventoryService inventoryService) {
         this.mpsRepository = mpsRepository;
         this.articuloRepository = articuloRepository;
         this.parametroSistemaRepository = parametroSistemaRepository;
         this.pedidoClienteService = pedidoClienteService;
+        this.inventoryService = inventoryService;
     }
 
     @Transactional(readOnly = true)
@@ -147,16 +156,169 @@ public class MpsService {
 
         Long idEmpresa = idEmpresaActual();
         List<DemandaFirmeSemanal> demanda = pedidoClienteService.demandaFirmeSemanal(desde, hasta);
-        List<MpsResponse> afectadas = new ArrayList<>();
+        List<PlanMaestroProduccion> afectadas = new ArrayList<>();
         for (DemandaFirmeSemanal d : demanda) {
             PlanMaestroProduccion mps = mpsRepository
                 .findByClave(idEmpresa, d.idArticulo(), d.semana(), d.anio())
                 .orElseGet(() -> nuevaFila(idEmpresa, d));
             mps.setCantidadPedidosFirmes(d.cantidad());
             mps.setCantidadMpsFinal(mps.getCantidadPronosticada().max(d.cantidad()));
-            afectadas.add(MpsResponse.from(mpsRepository.save(mps)));
+            afectadas.add(mpsRepository.save(mps));
         }
-        return new ConsolidacionResponse(afectadas.size(), afectadas);
+        persistirAtp(idEmpresa, demanda);
+        mpsRepository.flush();
+        return new ConsolidacionResponse(afectadas.size(),
+            afectadas.stream().map(MpsResponse::from).toList());
+    }
+
+    // ------------------------------------------------- ATP (HU-18)
+
+    /**
+     * Disponible para prometer (ATP) de un producto terminado, calculado al vuelo con la regla
+     * discreta APICS: en cada período con recepción del MPS,
+     * {@code ATP = MPS + stock inicial (solo la primera recepción) − pedidos firmes acumulados
+     * hasta la recepción siguiente}.
+     */
+    @Transactional(readOnly = true)
+    public AtpResponse calcularAtp(Long idArticulo, Integer anio, Integer semanaDesde, Integer semanaHasta) {
+        if (idArticulo == null) {
+            throw new BadRequestException("El artículo es obligatorio para calcular el ATP");
+        }
+        if (semanaDesde != null && semanaHasta != null && semanaDesde > semanaHasta) {
+            throw new BadRequestException("La semana 'desde' no puede ser mayor que la semana 'hasta'");
+        }
+        Articulo articulo = articuloRepository.findWithUnidadById(idArticulo)
+            .orElseThrow(() -> new NotFoundException("Artículo no encontrado con ID: " + idArticulo));
+        List<PlanMaestroProduccion> filas = mpsRepository.buscar(
+            idEmpresaActual(),
+            idArticulo,
+            anio != null ? anio : SENTINELA_ANIO,
+            semanaDesde != null ? semanaDesde : SEMANA_MIN,
+            semanaHasta != null ? semanaHasta : SEMANA_MAX);
+        return construirAtp(articulo, filas);
+    }
+
+    /**
+     * Persiste el ATP calculado en {@code disponible_para_prometer} para los artículos afectados por
+     * la consolidación. La columna tiene {@code CHECK (disponible_para_prometer >= 0)}, así que un
+     * ATP negativo (sobreventa) se guarda como 0; el valor negativo sí se informa al vuelo.
+     */
+    private void persistirAtp(Long idEmpresa, List<DemandaFirmeSemanal> demanda) {
+        Map<Long, List<DemandaFirmeSemanal>> porArticulo = demanda.stream()
+            .collect(Collectors.groupingBy(DemandaFirmeSemanal::idArticulo, LinkedHashMap::new, Collectors.toList()));
+        for (Long idArticulo : porArticulo.keySet()) {
+            Articulo articulo = articuloRepository.findWithUnidadById(idArticulo).orElse(null);
+            if (articulo == null) {
+                continue;
+            }
+            List<PlanMaestroProduccion> filas = mpsRepository.buscar(
+                idEmpresa, idArticulo, SENTINELA_ANIO, SEMANA_MIN, SEMANA_MAX);
+            Map<String, BigDecimal> atpPorPeriodo = construirAtp(articulo, filas).periodos().stream()
+                .collect(Collectors.toMap(
+                    p -> p.anio() + "_" + p.semanaPeriodo(),
+                    p -> p.atp().max(BigDecimal.ZERO)));
+            for (PlanMaestroProduccion fila : filas) {
+                BigDecimal valor = atpPorPeriodo.getOrDefault(
+                    fila.getAnio() + "_" + fila.getSemanaPeriodo(), BigDecimal.ZERO);
+                fila.setDisponibleParaPrometer(valor);
+                mpsRepository.save(fila);
+            }
+        }
+    }
+
+    private AtpResponse construirAtp(Articulo articulo, List<PlanMaestroProduccion> filas) {
+        BigDecimal stockInicial = inventoryService.disponibleTotal(articulo.getId());
+        if (filas.isEmpty()) {
+            return new AtpResponse(articulo.getId(), articulo.getCodigo(), articulo.getDescripcion(),
+                simboloUnidad(articulo), stockInicial, List.of());
+        }
+
+        LocalDate lunesInicial = lunesDe(filas.get(0).getAnio(), filas.get(0).getSemanaPeriodo());
+        LocalDate lunesUltimaRecepcion = lunesDe(filas.get(filas.size() - 1).getAnio(),
+            filas.get(filas.size() - 1).getSemanaPeriodo());
+        if (lunesInicial.isAfter(lunesUltimaRecepcion)) {
+            return new AtpResponse(articulo.getId(), articulo.getCodigo(), articulo.getDescripcion(),
+                simboloUnidad(articulo), stockInicial, List.of());
+        }
+        // El horizonte llega hasta el fin del año de la última recepción: así las órdenes firmes
+        // posteriores a la última recepción también consumen el ATP de la última banda.
+        LocalDate finHorizonte = LocalDate.of(filas.get(filas.size() - 1).getAnio(), 12, 31);
+
+        Map<String, BigDecimal> firmesPorSemana = new LinkedHashMap<>();
+        LocalDate lunesFinal = lunesUltimaRecepcion;
+        for (DemandaFirmeSemanal demanda : pedidoClienteService.demandaFirmeSemanal(lunesInicial, finHorizonte)) {
+            if (!articulo.getId().equals(demanda.idArticulo())) {
+                continue;
+            }
+            firmesPorSemana.merge(claveSemana(demanda.anio(), demanda.semana()),
+                demanda.cantidad(), BigDecimal::add);
+            LocalDate lunes = lunesDe(demanda.anio(), demanda.semana());
+            if (lunes.isAfter(lunesFinal)) {
+                lunesFinal = lunes;
+            }
+        }
+
+        // Semanas ISO del horizonte, en orden.
+        List<SemanaIso> semanas = new ArrayList<>();
+        for (LocalDate lunes = lunesInicial; !lunes.isAfter(lunesFinal); lunes = lunes.plusWeeks(1)) {
+            int anioSemana = lunes.get(WeekFields.ISO.weekBasedYear());
+            int numeroSemana = lunes.get(WeekFields.ISO.weekOfWeekBasedYear());
+            semanas.add(new SemanaIso(anioSemana, numeroSemana));
+        }
+
+        Map<String, BigDecimal> mpsPorSemana = new LinkedHashMap<>();
+        for (PlanMaestroProduccion fila : filas) {
+            mpsPorSemana.put(claveSemana(fila.getAnio(), fila.getSemanaPeriodo()),
+                fila.getCantidadMpsFinal());
+        }
+
+        List<Integer> recepciones = new ArrayList<>();
+        for (int i = 0; i < semanas.size(); i++) {
+            if (cantidad(mpsPorSemana, semanas.get(i)).signum() > 0) {
+                recepciones.add(i);
+            }
+        }
+
+        List<AtpPeriodo> periodos = new ArrayList<>();
+        for (int k = 0; k < recepciones.size(); k++) {
+            int inicio = recepciones.get(k);
+            int fin = k + 1 < recepciones.size() ? recepciones.get(k + 1) - 1 : semanas.size() - 1;
+            BigDecimal mps = cantidad(mpsPorSemana, semanas.get(inicio));
+            BigDecimal firmes = BigDecimal.ZERO;
+            for (int i = inicio; i <= fin; i++) {
+                firmes = firmes.add(cantidad(firmesPorSemana, semanas.get(i)));
+            }
+            BigDecimal atp = mps.subtract(firmes);
+            if (k == 0) {
+                atp = atp.add(stockInicial);
+            }
+            SemanaIso semana = semanas.get(inicio);
+            periodos.add(new AtpPeriodo(semana.anio(), semana.semana(), mps, firmes, atp));
+        }
+        return new AtpResponse(articulo.getId(), articulo.getCodigo(), articulo.getDescripcion(),
+            simboloUnidad(articulo), stockInicial, periodos);
+    }
+
+    /** Lunes de una semana ISO (el 4 de enero siempre pertenece a la semana 1). */
+    private LocalDate lunesDe(int anio, int semana) {
+        return LocalDate.of(anio, 1, 4)
+            .with(WeekFields.ISO.weekOfWeekBasedYear(), semana)
+            .with(WeekFields.ISO.dayOfWeek(), DayOfWeek.MONDAY.getValue());
+    }
+
+    private BigDecimal cantidad(Map<String, BigDecimal> cantidades, SemanaIso semana) {
+        return cantidades.getOrDefault(claveSemana(semana.anio(), semana.semana()), BigDecimal.ZERO);
+    }
+
+    private String claveSemana(int anio, int semana) {
+        return anio + "_" + semana;
+    }
+
+    private String simboloUnidad(Articulo articulo) {
+        return articulo.getUnidadMedida() != null ? articulo.getUnidadMedida().getSimbolo() : null;
+    }
+
+    private record SemanaIso(int anio, int semana) {
     }
 
     private PlanMaestroProduccion nuevaFila(Long idEmpresa, DemandaFirmeSemanal d) {

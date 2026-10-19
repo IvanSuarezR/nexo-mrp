@@ -87,4 +87,28 @@ public final class MpsDtos {
     /** Resultado de la consolidación: filas del MPS afectadas. */
     public record ConsolidacionResponse(int filas, List<MpsResponse> mps) {
     }
+
+    /**
+     * Disponible para prometer (ATP) de un período con recepción del MPS. {@code atp} puede ser
+     * negativo si los pedidos firmes superan la recepción (sobreventa).
+     */
+    public record AtpPeriodo(
+        Integer anio,
+        Integer semanaPeriodo,
+        BigDecimal mps,
+        BigDecimal pedidosFirmes,
+        BigDecimal atp
+    ) {
+    }
+
+    /** ATP de un producto terminado: stock inicial y ATP por período con recepción del MPS. */
+    public record AtpResponse(
+        Long idArticulo,
+        String codigoArticulo,
+        String descripcionArticulo,
+        String unidadMedida,
+        BigDecimal stockInicial,
+        List<AtpPeriodo> periodos
+    ) {
+    }
 }

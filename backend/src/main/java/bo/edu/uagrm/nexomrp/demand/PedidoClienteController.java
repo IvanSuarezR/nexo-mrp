@@ -22,7 +22,7 @@ import bo.edu.uagrm.nexomrp.demand.PedidoClienteDtos.PedidoResponse;
 import jakarta.validation.Valid;
 
 /**
- * Pedidos de clientes (HU-16). Se reutilizan los permisos ARTICULOS_* hasta definir permisos propios.
+ * Pedidos de clientes (HU-16). Permisos propios del módulo PEDIDOS.
  */
 @RestController
 @RequestMapping("/api/pedidos-clientes")
@@ -35,7 +35,7 @@ public class PedidoClienteController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAuthority('PERMISO_ARTICULOS_CONSULTAR')")
+    @PreAuthorize("hasAuthority('PERMISO_PEDIDOS_CONSULTAR')")
     public List<PedidoResponse> listar(
             @RequestParam(required = false) EstadoPedido estado,
             @RequestParam(required = false) String cliente,
@@ -45,20 +45,20 @@ public class PedidoClienteController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('PERMISO_ARTICULOS_CONSULTAR')")
+    @PreAuthorize("hasAuthority('PERMISO_PEDIDOS_CONSULTAR')")
     public PedidoResponse obtener(@PathVariable Long id) {
         return pedidoService.obtener(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAuthority('PERMISO_ARTICULOS_CREAR')")
+    @PreAuthorize("hasAuthority('PERMISO_PEDIDOS_CREAR')")
     public PedidoResponse crear(@Valid @RequestBody PedidoRequest request) {
         return pedidoService.crear(request);
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('PERMISO_ARTICULOS_EDITAR')")
+    @PreAuthorize("hasAuthority('PERMISO_PEDIDOS_EDITAR')")
     public PedidoResponse actualizar(@PathVariable Long id, @Valid @RequestBody PedidoRequest request) {
         return pedidoService.actualizar(id, request);
     }
@@ -66,7 +66,7 @@ public class PedidoClienteController {
     /** Cancela el pedido (baja lógica), igual que el resto de módulos usa DELETE para desactivar. */
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize("hasAuthority('PERMISO_ARTICULOS_DESACTIVAR')")
+    @PreAuthorize("hasAuthority('PERMISO_PEDIDOS_CANCELAR')")
     public void cancelar(@PathVariable Long id) {
         pedidoService.cancelar(id);
     }

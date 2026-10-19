@@ -15,6 +15,7 @@ import bo.edu.uagrm.nexomrp.catalog.TipoArticulo;
 import bo.edu.uagrm.nexomrp.common.BadRequestException;
 import bo.edu.uagrm.nexomrp.common.ConflictException;
 import bo.edu.uagrm.nexomrp.common.NotFoundException;
+import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
 import bo.edu.uagrm.nexomrp.demand.PedidoClienteDtos.LineaRequest;
 import bo.edu.uagrm.nexomrp.demand.PedidoClienteDtos.PedidoRequest;
 import bo.edu.uagrm.nexomrp.demand.PedidoClienteDtos.PedidoResponse;
@@ -44,7 +45,8 @@ public class PedidoClienteService {
         Collection<EstadoPedido> estados = estado != null ? List.of(estado) : List.of(EstadoPedido.values());
         String patron = "%" + (cliente == null ? "" : cliente.trim().toLowerCase(Locale.ROOT)) + "%";
         return pedidoRepository
-            .buscar(estados, patron, desde != null ? desde : FECHA_MINIMA, hasta != null ? hasta : FECHA_MAXIMA)
+            .buscar(idEmpresaActual(), estados, patron,
+                desde != null ? desde : FECHA_MINIMA, hasta != null ? hasta : FECHA_MAXIMA)
             .stream()
             .map(PedidoResponse::from)
             .toList();
@@ -56,12 +58,20 @@ public class PedidoClienteService {
     }
 
     public PedidoResponse crear(PedidoRequest request) {
+        Long idEmpresa = idEmpresaActual();
         LocalDate hoy = LocalDate.now(ZONA_NEGOCIO);
         validarFechaComprometida(request.fechaComprometida(), hoy);
 
-        PedidoCliente pedido = new PedidoCliente(
-            request.clienteNombre().trim(), normalizarContacto(request.clienteContacto()), request.fechaComprometida());
-        pedido.setFechaRegistro(hoy);
+        String codigo = request.codigoPedido() == null || request.codigoPedido().isBlank()
+            ? generarCodigo(idEmpresa)
+            : request.codigoPedido().trim();
+        if (pedidoRepository.existsByIdEmpresaAndCodigoPedidoIgnoreCase(idEmpresa, codigo)) {
+            throw new ConflictException("Ya existe un pedido con el código " + codigo + " en esta empresa");
+        }
+
+        PedidoCliente pedido = new PedidoCliente(codigo, request.cliente().trim(), request.fechaComprometida());
+        pedido.setIdEmpresa(idEmpresa);
+        pedido.setFechaEmision(hoy);
         cargarLineas(pedido, request.lineas());
         return PedidoResponse.from(pedidoRepository.save(pedido));
     }
@@ -71,10 +81,9 @@ public class PedidoClienteService {
         if (pedido.getEstado() == EstadoPedido.CANCELADO) {
             throw new ConflictException("No se puede editar un pedido cancelado");
         }
-        validarFechaComprometida(request.fechaComprometida(), pedido.getFechaRegistro());
+        validarFechaComprometida(request.fechaComprometida(), pedido.getFechaEmision());
 
-        pedido.setClienteNombre(request.clienteNombre().trim());
-        pedido.setClienteContacto(normalizarContacto(request.clienteContacto()));
+        pedido.setCliente(request.cliente().trim());
         pedido.setFechaComprometida(request.fechaComprometida());
         pedido.getDetalles().clear();
         cargarLineas(pedido, request.lineas());
@@ -84,6 +93,7 @@ public class PedidoClienteService {
     /** Cancelación lógica: el pedido se conserva con estado CANCELADO. */
     public void cancelar(Long id) {
         PedidoCliente pedido = pedidoRepository.findById(id)
+            .filter(p -> p.getIdEmpresa().equals(idEmpresaActual()))
             .orElseThrow(() -> new NotFoundException("Pedido no encontrado con ID: " + id));
         if (pedido.getEstado() == EstadoPedido.CANCELADO) {
             throw new ConflictException("El pedido ya está cancelado");
@@ -91,15 +101,25 @@ public class PedidoClienteService {
         pedido.setEstado(EstadoPedido.CANCELADO);
     }
 
+    private Long idEmpresaActual() {
+        Long tenantId = TenantContext.getTenantId();
+        return tenantId != null ? tenantId : TenantContext.DEFAULT_TENANT_ID;
+    }
+
     private PedidoCliente buscarConDetalle(Long id) {
-        return pedidoRepository.findConDetalleById(id)
+        return pedidoRepository.findConDetalleById(id, idEmpresaActual())
             .orElseThrow(() -> new NotFoundException("Pedido no encontrado con ID: " + id));
     }
 
-    private void validarFechaComprometida(LocalDate fechaComprometida, LocalDate fechaRegistro) {
-        if (fechaComprometida.isBefore(fechaRegistro)) {
-            throw new BadRequestException("La fecha comprometida no puede ser anterior a la fecha de registro del pedido ("
-                + fechaRegistro + ")");
+    /** Código autogenerado cuando el cliente no lo envía: único por empresa y estable. */
+    private String generarCodigo(Long idEmpresa) {
+        return "PED-" + idEmpresa + "-" + System.currentTimeMillis();
+    }
+
+    private void validarFechaComprometida(LocalDate fechaComprometida, LocalDate fechaEmision) {
+        if (fechaComprometida.isBefore(fechaEmision)) {
+            throw new BadRequestException("La fecha comprometida no puede ser anterior a la fecha de emisión del pedido ("
+                + fechaEmision + ")");
         }
     }
 
@@ -115,9 +135,5 @@ public class PedidoClienteService {
             }
             pedido.addDetalle(new PedidoClienteDetalle(articulo, linea.cantidad()));
         }
-    }
-
-    private String normalizarContacto(String contacto) {
-        return contacto == null || contacto.isBlank() ? null : contacto.trim();
     }
 }

@@ -17,26 +17,32 @@ public interface PedidoClienteRepository extends JpaRepository<PedidoCliente, Lo
           LEFT JOIN FETCH d.articulo a
           LEFT JOIN FETCH a.unidadMedida
          WHERE p.id = :id
+           AND p.idEmpresa = :idEmpresa
         """)
-    Optional<PedidoCliente> findConDetalleById(@Param("id") Long id);
+    Optional<PedidoCliente> findConDetalleById(@Param("id") Long id, @Param("idEmpresa") Long idEmpresa);
 
     /**
-     * Búsqueda con filtros. Ningún parámetro es nulo (el servicio sustituye los filtros ausentes por
-     * "todos los estados", "%" y un rango de fechas abierto) para evitar parámetros nulos sin tipo en PostgreSQL.
+     * Búsqueda con filtros acotada al tenant. Ningún parámetro es nulo (el servicio sustituye los
+     * filtros ausentes por "todos los estados", "%" y un rango de fechas abierto) para evitar
+     * parámetros nulos sin tipo en PostgreSQL.
      */
     @Query("""
         SELECT DISTINCT p FROM PedidoCliente p
           LEFT JOIN FETCH p.detalles d
           LEFT JOIN FETCH d.articulo a
           LEFT JOIN FETCH a.unidadMedida
-         WHERE p.estado IN :estados
-           AND LOWER(p.clienteNombre) LIKE :cliente
+         WHERE p.idEmpresa = :idEmpresa
+           AND p.estado IN :estados
+           AND LOWER(p.cliente) LIKE :cliente
            AND p.fechaComprometida BETWEEN :desde AND :hasta
          ORDER BY p.fechaComprometida ASC, p.id ASC
         """)
     List<PedidoCliente> buscar(
+        @Param("idEmpresa") Long idEmpresa,
         @Param("estados") Collection<EstadoPedido> estados,
         @Param("cliente") String cliente,
         @Param("desde") LocalDate desde,
         @Param("hasta") LocalDate hasta);
+
+    boolean existsByIdEmpresaAndCodigoPedidoIgnoreCase(Long idEmpresa, String codigoPedido);
 }

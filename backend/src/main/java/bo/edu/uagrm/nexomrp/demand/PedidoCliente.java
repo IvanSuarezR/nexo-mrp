@@ -1,10 +1,10 @@
 package bo.edu.uagrm.nexomrp.demand;
 
-import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -16,13 +16,24 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 /**
  * Pedido de un cliente con su fecha comprometida de entrega (HU-16).
  * El cliente se guarda como texto dentro del pedido: no existe un CRUD de clientes.
+ *
+ * <p>Esquema alineado con {@code pedido_cliente} de V11 ({@code db2.5.txt}): columnas
+ * {@code codigo_pedido}, {@code cliente}, {@code fecha_emision}, {@code fecha_comprometida}
+ * y {@code estado} (5 valores), más {@code id_empresa} para el aislamiento multi-tenant.
  */
 @Entity
-@Table(name = "pedido_cliente")
+@Table(
+    name = "pedido_cliente",
+    uniqueConstraints = @UniqueConstraint(
+        name = "uq_pedido_empresa_codigo",
+        columnNames = {"id_empresa", "codigo_pedido"}
+    )
+)
 public class PedidoCliente {
 
     @Id
@@ -30,24 +41,24 @@ public class PedidoCliente {
     @Column(name = "id_pedido")
     private Long id;
 
-    @Column(name = "cliente_nombre", nullable = false, length = 150)
-    private String clienteNombre;
+    @Column(name = "id_empresa", nullable = false, updatable = false)
+    private Long idEmpresa;
 
-    @Column(name = "cliente_contacto", length = 150)
-    private String clienteContacto;
+    @Column(name = "codigo_pedido", nullable = false, length = 50)
+    private String codigoPedido;
 
-    @Column(name = "fecha_registro", nullable = false)
-    private LocalDate fechaRegistro;
+    @Column(name = "cliente", nullable = false, length = 150)
+    private String cliente;
+
+    @Column(name = "fecha_emision", nullable = false)
+    private LocalDate fechaEmision;
 
     @Column(name = "fecha_comprometida", nullable = false)
     private LocalDate fechaComprometida;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "estado", nullable = false, length = 20)
-    private EstadoPedido estado = EstadoPedido.FIRME;
-
-    @Column(name = "creado_en", nullable = false)
-    private Instant creadoEn;
+    private EstadoPedido estado = EstadoPedido.CONFIRMADO;
 
     @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PedidoClienteDetalle> detalles = new ArrayList<>();
@@ -55,19 +66,20 @@ public class PedidoCliente {
     public PedidoCliente() {
     }
 
-    public PedidoCliente(String clienteNombre, String clienteContacto, LocalDate fechaComprometida) {
-        this.clienteNombre = clienteNombre;
-        this.clienteContacto = clienteContacto;
+    public PedidoCliente(String codigoPedido, String cliente, LocalDate fechaComprometida) {
+        this.codigoPedido = codigoPedido;
+        this.cliente = cliente;
         this.fechaComprometida = fechaComprometida;
     }
 
     @PrePersist
     void onCreate() {
-        if (fechaRegistro == null) {
-            fechaRegistro = LocalDate.now();
+        if (fechaEmision == null) {
+            fechaEmision = LocalDate.now();
         }
-        if (creadoEn == null) {
-            creadoEn = Instant.now();
+        if (idEmpresa == null) {
+            Long tenantId = TenantContext.getTenantId();
+            this.idEmpresa = tenantId != null ? tenantId : TenantContext.DEFAULT_TENANT_ID;
         }
     }
 
@@ -84,28 +96,36 @@ public class PedidoCliente {
         this.id = id;
     }
 
-    public String getClienteNombre() {
-        return clienteNombre;
+    public Long getIdEmpresa() {
+        return idEmpresa;
     }
 
-    public void setClienteNombre(String clienteNombre) {
-        this.clienteNombre = clienteNombre;
+    public void setIdEmpresa(Long idEmpresa) {
+        this.idEmpresa = idEmpresa;
     }
 
-    public String getClienteContacto() {
-        return clienteContacto;
+    public String getCodigoPedido() {
+        return codigoPedido;
     }
 
-    public void setClienteContacto(String clienteContacto) {
-        this.clienteContacto = clienteContacto;
+    public void setCodigoPedido(String codigoPedido) {
+        this.codigoPedido = codigoPedido;
     }
 
-    public LocalDate getFechaRegistro() {
-        return fechaRegistro;
+    public String getCliente() {
+        return cliente;
     }
 
-    public void setFechaRegistro(LocalDate fechaRegistro) {
-        this.fechaRegistro = fechaRegistro;
+    public void setCliente(String cliente) {
+        this.cliente = cliente;
+    }
+
+    public LocalDate getFechaEmision() {
+        return fechaEmision;
+    }
+
+    public void setFechaEmision(LocalDate fechaEmision) {
+        this.fechaEmision = fechaEmision;
     }
 
     public LocalDate getFechaComprometida() {
@@ -122,14 +142,6 @@ public class PedidoCliente {
 
     public void setEstado(EstadoPedido estado) {
         this.estado = estado;
-    }
-
-    public Instant getCreadoEn() {
-        return creadoEn;
-    }
-
-    public void setCreadoEn(Instant creadoEn) {
-        this.creadoEn = creadoEn;
     }
 
     public List<PedidoClienteDetalle> getDetalles() {

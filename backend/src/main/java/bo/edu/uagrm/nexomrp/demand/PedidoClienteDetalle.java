@@ -20,7 +20,7 @@ public class PedidoClienteDetalle {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_detalle")
+    @Column(name = "id_pedido_detalle")
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

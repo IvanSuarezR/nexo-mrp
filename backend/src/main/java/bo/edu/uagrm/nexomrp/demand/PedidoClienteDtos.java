@@ -1,7 +1,6 @@
 package bo.edu.uagrm.nexomrp.demand;
 
 import java.math.BigDecimal;
-import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -28,13 +27,16 @@ public final class PedidoClienteDtos {
     ) {
     }
 
-    /** Cuerpo para crear (POST) y para editar (PUT) un pedido; al editar se reemplazan todas las líneas. */
+    /**
+     * Cuerpo para crear (POST) y editar (PUT) un pedido; al editar se reemplazan todas las líneas.
+     * El {@code codigoPedido} es opcional: si se omite, el servicio genera uno.
+     */
     public record PedidoRequest(
+        @Size(max = 50, message = "El código admite hasta 50 caracteres")
+        String codigoPedido,
         @NotBlank(message = "El nombre del cliente es obligatorio")
         @Size(max = 150, message = "El nombre del cliente admite hasta 150 caracteres")
-        String clienteNombre,
-        @Size(max = 150, message = "El contacto admite hasta 150 caracteres")
-        String clienteContacto,
+        String cliente,
         @NotNull(message = "La fecha comprometida es obligatoria") LocalDate fechaComprometida,
         @NotEmpty(message = "El pedido debe tener al menos una línea") @Valid List<LineaRequest> lineas
     ) {
@@ -62,23 +64,21 @@ public final class PedidoClienteDtos {
 
     public record PedidoResponse(
         Long id,
-        String clienteNombre,
-        String clienteContacto,
-        LocalDate fechaRegistro,
+        String codigoPedido,
+        String cliente,
+        LocalDate fechaEmision,
         LocalDate fechaComprometida,
         EstadoPedido estado,
-        Instant creadoEn,
         List<LineaResponse> lineas
     ) {
         public static PedidoResponse from(PedidoCliente p) {
             return new PedidoResponse(
                 p.getId(),
-                p.getClienteNombre(),
-                p.getClienteContacto(),
-                p.getFechaRegistro(),
+                p.getCodigoPedido(),
+                p.getCliente(),
+                p.getFechaEmision(),
                 p.getFechaComprometida(),
                 p.getEstado(),
-                p.getCreadoEn(),
                 p.getDetalles().stream().map(LineaResponse::from).toList()
             );
         }

@@ -206,7 +206,42 @@ Tras el fix, las 3 clases vuelven a pasar (**12/12**) y la **verificación compl
 | `npm ci` | ✅ |
 | `npm test` (Vitest/jsdom) | ✅ **122/122** en 15 suites |
 | `npm run build` | ✅ (solo *warning* de presupuesto de bundle) |
-| Perfil `postgres` (Flyway on) | ⏳ pendiente — requiere Docker/PostgreSQL, no instalado |
+| Perfil `postgres` (Flyway on + `validate`) | ✅ **15/15 migraciones**, `validate` OK, arranque OK |
+
+---
+
+## Paso 11 — Verificación del perfil `postgres` (Flyway on + `ddl-auto=validate`)
+
+Objetivo: detectar colisiones de esquema/entidades que el perfil `test` (Flyway off) oculta.
+
+Sin Docker ni PostgreSQL en el entorno, se usaron los binarios de PostgreSQL 16.4 que empaqueta
+Zonky para pruebas (`.txz` dentro de un `.jar` de Maven Central):
+
+```bash
+curl -sSL -o epg.jar "https://repo1.maven.org/maven2/io/zonky/test/postgres/embedded-postgres-binaries-linux-amd64/16.4.0/embedded-postgres-binaries-linux-amd64-16.4.0.jar"
+python3 -c "import zipfile; zipfile.ZipFile('epg.jar').extract('postgres-linux-x86_64.txz','.')"
+tar -xJf postgres-linux-x86_64.txz -C ~/.local/toolchains/pgsql
+```
+
+Se inicializó un clúster efímero (`initdb -U nexomrp --auth=trust`) en `/tmp/opencode/pgdata`,
+escuchando en `127.0.0.1:55432`, y se arrancó el backend con perfil `postgres`:
+
+```bash
+JWT_SECRET=... DB_URL=jdbc:postgresql://127.0.0.1:55432/postgres DB_USERNAME=nexomrp \
+  java -jar target/nexomrp-backend-0.0.1-SNAPSHOT.jar --spring.profiles.active=postgres
+```
+
+**Resultados:**
+
+- `DbValidate`: *Successfully validated 15 migrations*.
+- `DbMigrate`: aplicó **V1…V15** (`Successfully applied 15 migrations ... now at version v15`).
+- **Hibernate `ddl-auto=validate` pasó** → las entidades coinciden con el esquema de Flyway
+  (incluida la tabla `pedido_cliente` de V11 y los permisos `PEDIDOS` de V15).
+- Segundo arranque (idempotencia): *Schema "public" is up to date. No migration necessary.*
+- Prueba funcional: `/actuator/health` → `{"status":"UP"}` · `/api/system/info` → `{"status":"UP",...}`.
+- Único aviso benigno: `relation "idx_articulo_low_level" already exists, skipping`.
+
+> Nota: el clúster era efímero y se detuvo al terminar (`pg_ctl stop`). No se versionó nada.
 
 ---
 
@@ -221,6 +256,8 @@ Tras el fix, las 3 clases vuelven a pasar (**12/12**) y la **verificación compl
 | `2801c8f` | docs(agents): HU-25 se mueve a Fase 3 |
 | `bceab7a` | docs(bitacora): HU-25 a Fase 3 y verificación pendiente |
 | `0623149` | fix(mrp): cargar MPS por año para horizontes que cruzan fin de año |
+| `1d8a673` | docs(bitacora): cierre de verificación Fase 1 |
+| `c6234fd` | docs(bitacora): rama integration/sprint2 publicada en origin (sin PR) |
 
 ## Estado de la secuencia Flyway (verificado con `uniq -c -w4`)
 
@@ -237,8 +274,8 @@ Sin versiones duplicadas.
 
 1. ✅ **Rama publicada:** `integration/sprint2` (tracking `origin/integration/sprint2`).
    _No se abrió PR todavía_ (decisión del usuario: solo push).
-2. ⏳ **Verificar el perfil `postgres`** (Flyway on + `ddl-auto=validate`) en una máquina con
-   Docker/PostgreSQL: confirma que migraciones y entidades coinciden (incluida la V15 de pedidos).
+2. ✅ **Perfil `postgres` verificado** (Flyway on + `ddl-auto=validate`): 15/15 migraciones y
+   `validate` OK sobre PostgreSQL 16.4 efímero. Ver *Paso 11*.
 
 > **HU-25 Proveedores** se movió a la **Fase 3** (coherente con el criterio de la Fase 1): requiere
 > crear controller/service/DTO nuevos y rehacer su multi-tenant. Las tablas `proveedor` y

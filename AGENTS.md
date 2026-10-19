@@ -240,12 +240,10 @@ Secuencia Flyway destino (una sola):
    - Añadir **multi-tenant** con el modelo de `bruno` (`Long idEmpresa` + `TenantContext`), no con
      `@ManyToOne Empresa` de `Martinez`.
    - Cambiar los `@PreAuthorize` a `PERMISO_PEDIDOS_*` (hoy usan `PERMISO_ARTICULOS_*`).
-3. **HU-25 Proveedores** — **no mergear `Martinez` completo**. Las tablas `proveedor` y
-   `articulo_proveedor` **ya las crea V11**; solo falta el código Java. Cherry-pick las entidades
-   `compras` (`Proveedor`, `ArticuloProveedor` + repos) y:
-   - refactorizarlas al modelo de tenant de `bruno` (`Long idEmpresa`, no `Empresa`),
-   - **crear el controller + service + DTOs que faltan** (hoy no existen),
-   - añadir `V16` para sembrar permisos `PROVEEDORES`.
+3. **HU-25 Proveedores** — **queda para la Fase 3**. Las tablas `proveedor` y `articulo_proveedor`
+   **ya las crea V11**, pero el backend `compras` de `Martinez` solo tiene entidades (sin
+   controller/service/DTO) y su multi-tenant es incompatible, así que se rehará sobre el modelo de
+   `ev-H` en la Fase 3 (con su `V16` de permisos `PROVEEDORES`).
 4. **Verificar que no queden versiones Flyway duplicadas:**
    ```bash
    ls backend/src/main/resources/db/migration | sort -V | uniq -c -w4

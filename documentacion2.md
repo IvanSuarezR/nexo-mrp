@@ -217,6 +217,10 @@ Tras el fix, las 3 clases vuelven a pasar (**12/12**) y la **verificación compl
 | `90862ac` | Merge `origin/main` into `integration/sprint2` |
 | `c467a30` | Merge `origin/feature/sp2-02-crud-pedidos` into `integration/sprint2` |
 | `fa38526` | feat(demand): integrar HU-16 pedidos alineado a V11 y multi-tenant |
+| `37759e5` | docs: AGENTS.md + bitácora de la Fase 1 |
+| `2801c8f` | docs(agents): HU-25 se mueve a Fase 3 |
+| `bceab7a` | docs(bitacora): HU-25 a Fase 3 y verificación pendiente |
+| `0623149` | fix(mrp): cargar MPS por año para horizontes que cruzan fin de año |
 
 ## Estado de la secuencia Flyway (verificado con `uniq -c -w4`)
 
@@ -231,13 +235,25 @@ Sin versiones duplicadas.
 
 ## Pendiente de la Fase 1
 
-1. **Verificación (BLOQUEADA en este entorno):** `./mvnw -B -ntp verify` y `npm test`/`npm run build`.
-   El entorno actual **no tiene JDK 25, Node, Docker ni Maven**, por lo que no se puede compilar ni
-   ejecutar pruebas aquí. Debe correrse en una máquina con toolchain.
-2. **Publicar** la rama `integration/sprint2` y abrir PR hacia `staging-main`.
+1. **Publicar** la rama `integration/sprint2` y abrir PR hacia `staging-main`.
+2. **Verificar el perfil `postgres`** (Flyway on + `ddl-auto=validate`) en una máquina con
+   Docker/PostgreSQL: confirma que migraciones y entidades coinciden (incluida la V15 de pedidos).
 
 > **HU-25 Proveedores** se movió a la **Fase 3** (coherente con el criterio de la Fase 1): requiere
 > crear controller/service/DTO nuevos y rehacer su multi-tenant. Las tablas `proveedor` y
 > `articulo_proveedor` ya existen por V11.
+
+## Herramientas locales instaladas (sin root)
+
+Como el entorno no tenía toolchain y `sudo` pide contraseña, se instaló localmente en
+`~/.local/toolchains/`:
+
+```bash
+export JAVA_HOME="$HOME/.local/toolchains/jdk25"
+export PATH="$JAVA_HOME/bin:$HOME/.local/toolchains/node24/bin:$PATH"
+```
+
+JDK Temurin 25.0.4.1 y Node 24.21.0 (npm 11.19.0). No se instaló Docker (no lo piden los perfiles
+de prueba).
 
 _(Se irá actualizando a medida que avance la Fase 1.)_

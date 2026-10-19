@@ -438,3 +438,65 @@ Se creó `config/tenant/TenantEntity` (`@MappedSuperclass` con `id_empresa` y as
 - Documentación: `docs/sprint2-hu25-proveedores.md`, `docs/sprint2-hu18-atp.md`,
   `docs/sprint2-hu23-pegging.md`.
 
+---
+
+## Fase 4 — Frontend del Sprint 2 (UI de las HU)
+
+Plan por etapas en `front.md` §22 (estructura y patrones en `front.md` §1–§21).
+
+| Etapa | Alcance | Verificación | Commit |
+|---|---|---|---|
+| 0 | Permisos `PEDIDOS_*`/`MPS_*`/`PROVEEDORES_*` + zonas eslint | lint 0 errores / 115 warnings | — |
+| 1 | HU-25 `features/compras/proveedores` | `npm test` 135/135 · build OK | `8e0e522` |
+| 2 | HU-16 `features/produccion/pedidos-clientes` | `npm test` 148/148 | `0faa8ab` |
+| 3 | HU-17 `features/produccion/mps` | `npm test` 158/158 | `1653df8` |
+| 4 | HU-18 ATP como pestaña de MPS | `npm test` 165/165 | `f0a2aa4` |
+| 5 | HU-23 `features/mrp/pegging` | `npm test` 173/173 | `606f96b` |
+| 6 | QA + `mrp/*` a `permissionGuard` | `npm test` 173/173 · lint 115 warnings | `f58791f` |
+
+- Dos dominios nuevos (`compras`, `produccion`) con ruta canónica + alias de los placeholders viejos
+  (`/proveedores`, `/pedidos-clientes`, `/mps`, `/atp`), eliminados de `app.routes.ts`; los ítems
+  del sidebar migran de `roleGuard`/`isPlaceholder` a `permissionGuard` con su permiso.
+- Selección de artículos con `getArticulos()` propio de cada feature (sin cruzar la frontera de
+  `catalogo`).
+
+### Verificación E2E con `postgres` (Flyway on)
+
+Base limpia `nexomrp_e2e` en el PostgreSQL local: **Flyway aplicó V1..V17 de cero sin colisiones**
+(prueba de que la secuencia unificada es válida), `ddl-auto=validate` OK.
+
+E2E por HTTP (script en `/tmp/opencode/e2e.py`, mismas llamadas que hace la UI): login, siembra de
+PT + MP + BOM + parámetros, y luego **64/64 verificaciones** sobre HU-25 (incluida baja lógica y
+reactivación), HU-16 (código del pedido, `CANCELADO` por `DELETE`, validaciones 400), HU-17
+(consolidación de firmes = 180), HU-18 (ATP con `stockInicial`), HU-19/37/21/22 (corrida, matriz
+24 filas, 3 órdenes con desfase, 1 excepción), HU-23 (pegging PT→MP con `pedidoOrigenId`), HU-38/40
+(XLSX 4.2 KB y PDF con cabecera `%PDF`) y HU-42 (listado con y sin filtros, resumen, marcado de
+leída y "leer todas").
+
+### Hallazgo y corrección: `GET /api/notificaciones` devolvía 500 en PostgreSQL
+
+`NotificacionRepository.filtrar` filtraba por fechas con el patrón `(:desde IS NULL OR
+n.creadaEn >= :desde)`. Con PostgreSQL/pgjdbc, Hibernate emite **parámetros posicionales distintos**
+para cada aparición de `:desde`, y el que solo aparece dentro de un `IS NULL` queda **sin tipo
+inferible** → `ERROR: could not determine data type of parameter $6` (HTTP 500). H2 lo tolera, por
+eso las 93 pruebas del perfil `test` no lo detectaban; es exactamente el tipo de fallo que solo
+aparece con `postgres`/Flyway on.
+
+Corrección (`COALESCE`, que aporta el contexto de tipo y mantiene la semántica):
+
+```sql
+AND n.creadaEn >= COALESCE(:desde, n.creadaEn)
+AND n.creadaEn <= COALESCE(:hasta, n.creadaEn)
+```
+
+Tras el cambio: `./mvnw -B -ntp verify` → **93/93** en verde, y el listado de notificaciones
+responde 200 con y sin filtros.
+
+### Pendiente de la Fase 4
+
+- Prueba manual **en navegador** contra el backend integrado (el E2E anterior es por HTTP).
+- Las páginas sueltas `/mrp/ordenes-planificadas` y `/mrp/excepciones` son stubs: la UI de HU-21/22
+  (y HU-37) vive en el diálogo de detalle de corrida. Decisión pendiente (redirigir o crear vistas
+  propias).
+- Sprint 2.5 (fuera de alcance).
+

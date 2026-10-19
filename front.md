@@ -615,8 +615,9 @@ TestBed.configureTestingModule({
 | HU-38/40 | ✅ | UI en `features/reportes` | Verificado (§22.9) |
 | HU-42 | ✅ | UI `notificaciones` + navbar (polling 60 s) | Verificado (§22.9) |
 
-**Estado:** las 6 etapas de §22 están cerradas. Pendiente: prueba manual E2E (§22.11.8), decisión
-sobre las páginas stub de órdenes planificadas/excepciones (§22.12) y el Sprint 2.5.
+**Estado:** las 6 etapas de §22 están cerradas. Verificación E2E por HTTP contra `postgres`:
+64/64. Pendiente: prueba en navegador (§22.11.8), decisión sobre las páginas stub
+(§22.12) y el Sprint 2.5.
 
 **Contratos de referencia (no duplicar aquí):** `docs/sprint2-hu16-pedidos-cliente.md`,
 `docs/sprint2-hu17-mps.md`, `docs/sprint2-hu18-atp.md`, `docs/sprint2-hu23-pegging.md`,
@@ -904,10 +905,12 @@ Además: migrar los `roleGuard` de `mrp/*` a `permissionGuard` (los permisos `MR
   de sidebar apuntan a esas páginas vacías, así que hoy son un callejón sin salida. Decisión
   pendiente: o redirigir ambos ítems a `/mrp/ejecucion`, o convertir las páginas en vistas propias
   con selector de corrida. No se tocó en la Etapa 6 (\"no se reescribe nada\").
-- **Verificación E2E manual pendiente**: la Etapa 6 hizo verificación **estática** de contratos
-  (endpoints, parámetros y permisos de `mrp`, `reportes` y `notificaciones` contra sus controllers)
-  y migración de guardas; falta la prueba manual en navegador contra el backend integrado
-  (perfil `postgres`/Flyway on) que pide el DoD §22.11.8.
+- **Verificación E2E**: hecha contra el backend integrado con perfil `postgres`/Flyway on
+  (base limpia: Flyway aplicó **V1..V17 de cero sin colisiones**). El E2E por HTTP —las mismas
+  llamadas que hace la UI— cubrió **64/64** verificaciones (HU-16, 17, 18, 19/21/22/37, 23, 25, 38,
+  40 y 42). Halló y corrigió un 500 real en `GET /api/notificaciones`
+  (`NotificacionRepository.filtrar`), invisible en H2. Detalle en `documentacion2.md` (Fase 4).
+  Falta solo la prueba **en navegador** (§22.11.8).
 
 - **Permisos sembrados vs. base existente:** `V15`–`V17` asignan los permisos al aplicar Flyway;
   en bases ya migradas hay que confirmar que los roles (JEFE_PRODUCCION, PLANIFICADOR, COMPRADOR)

@@ -1,0 +1,313 @@
+# AGENTS.md
+
+NexoMRP: monolito modular (Spring Boot 4 + Angular 22) para planificación de requerimientos
+de materiales (MRP). **El idioma de trabajo del proyecto es español**: documentación, commits,
+comentarios y respuestas deben ir en español.
+
+> ⚠️ **Estado de integración del Sprint 2: INCOMPLETO.** `main`/`staging-main` NO reflejan el
+> trabajo del Sprint 2. El código del sprint está repartido en varias ramas divergentes que
+> todavía no se unificaron. Lee la sección "Estado de ramas y unificación" antes de asumir que
+> una funcionalidad "no existe" mirando solo `main`.
+
+---
+
+## Comandos (Linux/macOS)
+
+Los scripts `scripts/*.ps1` son **solo Windows** (`.\mvnw.cmd`, `npm.cmd`). En otros SO usa los
+comandos directos:
+
+Backend (requiere **JDK 25**):
+
+```bash
+cd backend
+./mvnw -B -ntp verify                  # pruebas + validación (perfil test, H2 en memoria)
+./mvnw -B -ntp test -Dtest=MrpIntegrationTest   # una sola clase de pruebas
+./mvnw spring-boot:run                 # perfil local por defecto (H2 en archivo, Flyway off)
+./mvnw spring-boot:run -Dspring-boot.run.profiles=postgres
+```
+
+Frontend (Node 24.21, npm 11):
+
+```bash
+cd frontend
+cp src/environments/license.example.ts src/environments/license.ts   # OBLIGATORIO, ver abajo
+npm ci
+npm test                 # Vitest vía @angular/build:unit-test (NO Karma)
+npm test -- --run src/app/routes.spec.ts   # un solo spec
+npm start                # ng serve + proxy a localhost:8080
+npm run build
+npm run lint             # solo existe en las ramas con eslint.config.js (main/ev-H)
+```
+
+- **`frontend/src/environments/license.ts` está en `.gitignore` y lo importa `app.config.ts`**:
+  sin él fallan `build` y `test`. CI lo crea copiando `license.example.ts`. No lo subas.
+- PostgreSQL completo: `docker compose up --build`. Solo la base: `docker compose up -d postgres`
+  (perfil `postgres`, requiere `.env` copiado de `.env.example`).
+
+## Perfiles y pruebas
+
+- `local` (default): H2 persistente en `backend/data/` (ignorado por git), Flyway **off**,
+  `ddl-auto=update`, consola en `/h2-console`.
+- `test`: H2 en memoria, Flyway off, `create-drop`. Anota las pruebas nuevas con
+  `@ActiveProfiles("test")`.
+- `postgres`: Flyway **on** y `ddl-auto=validate` (el esquema lo manda Flyway).
+- Verificación previa a merge (lo que corre CI): `./mvnw -B -ntp verify` en backend y
+  `npm test && npm run build` en frontend.
+
+## Arquitectura backend
+
+- Paquete raíz `bo.edu.uagrm.nexomrp`. Cada dominio es autocontenido
+  (controller / service / modelo / repo / DTO): `auth`, `catalog`, `bom`, `inventory`,
+  `settings`, `security`, `system`, `common`, `config`; más los del Sprint 2
+  (`mrp`, `reports`, `notification`, `demand`, `compras`, `config/tenant` — según rama).
+- Un dominio puede usar servicios públicos de otro, pero **no** acceder directamente a sus
+  repositorios ni tablas.
+- Migraciones Flyway en `backend/src/main/resources/db/migration/V{n}__nombre.sql`. No edites
+  migraciones ya aplicadas: **agrega una versión nueva**. Solo se aplican con perfil `postgres`.
+
+## Seguridad y multi-tenant
+
+- JWT HS256 (`SecurityConfig`). **`JWT_SECRET` debe tener ≥ 32 caracteres o el backend no
+  arranca.** Roles → `ROLE_*`, permisos → `PERMISO_*`.
+- Rutas públicas: `/api/auth/login`, `/api/system/info`, `/actuator/health/**`.
+  `/api/users/**` solo ADMINISTRADOR.
+- **Multi-tenant** (existe en `bruno`/`ev-H`, NO en `main`): `TenantContext` (ThreadLocal)
+  resuelto por `TenantInterceptor` desde el claim JWT `empresaId` o la cabecera `X-Tenant-Id`;
+  si falta, usa el tenant por defecto `1`. Las consultas deben filtrar por `id_empresa`.
+- Convenciones de código: `.editorconfig` (Java 4 espacios, resto 2). Prettier del frontend:
+  `printWidth 100`, `singleQuote`. Commits `feat(mrp): ...`, `fix(users): ...`, `docs: ...`.
+
+## Flujo git
+
+- `main`: producción; cada push dispara `deploy-gcp.yml` (Google Cloud Run + Cloud SQL).
+- `staging-main`: integración del sprint; push y PR disparan `ci.yml`.
+- Ramas de trabajo: `feature/sp-XX-descripcion`, `fix/descripcion`.
+- No versionar `.env`, `license.ts` ni `backend/data/`.
+
+> Nota: el `ci.yml` de `main` hoy es **solo manual** (`workflow_dispatch`); el de las ramas
+> feature se dispara con push a `staging-main`. Revisa el archivo de la rama antes de asumir
+> cuándo corre CI.
+
+---
+
+# Estado de ramas y unificación (análisis)
+
+Ramas remotas (8): `main`, `staging-main`, `bruno`, `Martinez`, `ev-H`,
+`feature/sp2-01-modelo-pedido-cliente`, `feature/sp2-02-crud-pedidos`, `pizarro`.
+
+| Rama | Tip | Fecha | Contenido del Sprint 2 |
+|---|---|---|---|
+| `main` = `staging-main` | `efedf95` | 14-oct | **solo HU-42** (notificaciones) |
+| `bruno` | `131157f` | 14-oct | MRP (HU-19/20/21/22/37), reportes (HU-38/40), base SaaS 2.5 |
+| `Martinez` | `40b8343` | 14-oct | HU-25 **solo entidades JPA** (`compras`, sin API), `empresa`, un multi-tenant **incompatible** con `bruno`, MRP parcial, notificaciones |
+| `ev-H` | `53bf6e3` | **16-oct** | **la más integrada**: main + bruno (MRP/reportes/SaaS) + notif V14 + frontend MRP/reportes |
+| `feature/sp2-01` | `cb0802d` | 15-oct | HU-16 pedidos: modelo `PedidoCliente` (backend, **sin multi-tenant**) |
+| `feature/sp2-02` | `16c34de` | 15-oct | lo anterior + CRUD de pedidos + rutas *placeholder* (MPS, compras, producción, reportes) |
+| `pizarro` | `f875556` | 18-sep | obsoleta (Sprint 1, ya contenida en `main`) |
+
+Datos clave:
+- `staging-main` es **idéntica a `main`**: nadie integró el Sprint 2 en la rama de integración.
+- Todo el equipo hizo su parte, pero en ramas suelas. `main` no tiene motor MRP, reportes,
+  MPS, pedidos ni proveedores.
+- `ev-H` es el mejor punto de partida para unificar.
+
+## Cobertura de HU del Sprint 2 (11 HU / 69 PHU)
+
+| HU | Requerimiento | PHU | Estado real | Falta |
+|---|---|---:|---|---|
+| HU-16 | Registro de pedidos de clientes | 5 | ⚠️ CRUD backend en `feature/sp2-02` (`demand`), **sin `id_empresa`** | retrofit tenant + UI |
+| HU-17 | Plan Maestro de Producción (MPS) | 8 | ❌ solo entidad `PlanMaestroProduccion` (`bruno`/`ev-H`) y ruta *placeholder* | **CRUD/API + UI** |
+| HU-19 | Cálculo MRP | 13 | ✅ `bruno`/`ev-H` (`MrpController`, 6 endpoints) | — |
+| HU-20 | Políticas de dimensionamiento de lote | 5 | ✅ `bruno`/`ev-H` | — |
+| HU-21 | Órdenes planificadas con desfase | 5 | ✅ `bruno`/`ev-H` | — |
+| HU-22 | Mensajes de excepción | 5 | ✅ `bruno`/`ev-H` | — |
+| HU-25 | Gestión de proveedores | 5 | ⚠️ solo entidades JPA en `Martinez` (`compras`); **sin controller/service/DTO** | **API + UI + tenant** |
+| HU-37 | Matriz MRP por artículo | 5 | ✅ `bruno`/`ev-H` (`/api/mrp/corridas/{id}/matriz`) | — |
+| HU-38 | Inventario proyectado y faltantes | 5 | ✅ `bruno`/`ev-H` (backend + UI) | — |
+| HU-40 | Exportación Excel/PDF | 5 | ✅ `bruno`/`ev-H` (backend + UI) | — |
+| HU-42 | Notificaciones y alertas | 8 | ✅ `main`/`ev-H`/`Martinez`/`sp2-*` (`NotificacionController`) | — |
+| 2.5 | Base SaaS / multi-tenant | — | ⚠️ tablas V11 + `config/tenant`; sin Java que las use | RBAC 2 niveles, backup, personalización, etc. |
+
+Resumen: **8 HU funcionales en `ev-H`** (19, 20, 21, 22, 37, 38, 40, 42). HU-16 exige fusionar
+`feature/sp2-02` y añadirle multi-tenant. **HU-17 y HU-25 no son funcionales en ninguna rama.**
+
+## Sprint 1 (verificado: COMPLETO en `main`)
+
+12 HU / 58 PHU: HU-01…08 y HU-10…13. La **HU-09 (versionado de BOM) se excluyó por decisión
+de alcance** (documentado: se opera con una versión activa única). Verificado contra el código:
+
+| HU | Requerimiento | Evidencia en `main` |
+|---|---|---|
+| HU-01 | Inicio de sesión | `AuthController` `/api/auth/login`, `/me`, `/logout` |
+| HU-02 | Gestión de usuarios | `UsuarioController` `/api/users` |
+| HU-03 | Roles y permisos | `RolController` `/api/roles`, `/roles/permisos` |
+| HU-04 | Parámetros y calendario | `SettingsController` `/api/configuracion`, `/configuracion/calendario`, `/unidades-medida` |
+| HU-05 | Registro de artículos | `CatalogController` `/api/articulos` |
+| HU-06 | Clasificación ABC | `/api/articulos/calcular-abc`, `/{id}/clase-abc` |
+| HU-07 | Registro de BOM | `BomController` `/api/boms` |
+| HU-08 | Explosión e implosión | `/api/articulos/{id}/explosion`, `/implosion` |
+| HU-10 | Almacenes y ubicaciones | `InventoryController` `/api/almacenes` + ubicaciones |
+| HU-11 | Movimientos de inventario | `POST/GET /api/movimientos` |
+| HU-12 | Saldos y Kardex | `GET /api/saldos` + `getKardex` + `kardex-dialog.ts` |
+| HU-13 | Parámetros de planificación | `/api/articulos/{id}/parametros-planificacion` GET/PUT |
+
+## Conflicto de migraciones Flyway (bloqueante)
+
+Cada rama numeró migraciones por su cuenta; hay **versiones duplicadas**:
+
+| Versión | Rama(s) | Archivo |
+|---|---|---|
+| V11 | main, Martinez, sp2-* | `V11__hu42_notificaciones.sql` |
+| V11 | bruno, ev-H | `V11__sprint2_5_saas.sql` |
+| V12 | bruno, ev-H | `V12__add_mrp_reportes_permisos.sql` |
+| V12 | feature/sp2-01/02 | `V12__sprint2_pedidos_cliente.sql` |
+| V13 | bruno, ev-H | `V13__add_parametro_planificacion_poq.sql` |
+| V14 | ev-H | `V14__hu42_notificaciones.sql` |
+| V14 | Martinez | `V14__sprint2_proveedores_permisos.sql` |
+
+`ev-H` ya resolvió el choque de V11 moviendo notificaciones a **V14**. Al unificar hay que
+eliminar las demás colisiones renumerando (ver plan).
+
+## Conflicto de modelo multi-tenant (bloqueante al mergear `Martinez`)
+
+`bruno`/`ev-H` y `Martinez` implementan el multi-tenant de forma **estructuralmente
+incompatible**; mergearlos tal cual produce conflictos masivos:
+
+| Aspecto | `bruno` / `ev-H` | `Martinez` |
+|---|---|---|
+| Columna `id_empresa` en entidades | `private Long idEmpresa` | `@ManyToOne private Empresa empresa` |
+| Clase `TenantContext` | `config/tenant/TenantContext` (ThreadLocal) | `security/TenantContext` (`@Component`) |
+| Resolución | `TenantInterceptor` + cabecera `X-Tenant-Id` + claim `empresaId` | `SecurityContextHolder` + claim `idEmpresa` |
+| Paquete empresa | no existe | `empresa` (`Empresa`, `EmpresaRepository`, inicializador) |
+
+Ambos modifican las mismas entidades del Sprint 1 (`Articulo`, `Bom`, `Almacen`, `Stock`,
+`ParametroPlanificacion`…) y sus migraciones crean/replican `empresa` e `id_empresa`. **Decisión
+recomendada: adoptar el modelo de `bruno`/`ev-H` (`Long` + `config/tenant` + `X-Tenant-Id`) como
+canónico**, y solo portar de `Martinez` lo que aporte valor real (paquete `empresa` refactorizado
+a `Long`, entidades `compras`). Ver Fase 1.
+
+## Documentación del proyecto (fuentes de verdad)
+
+- `sprint2_grupo8.pdf` (117 pág.): documento integral. Sprint 2 en §10.3; backlog HU-01..47 en §10.1.7.
+- `sprint2.5.txt`: los 7 requisitos del Sprint Especial/2.5 (SaaS, RBAC, auditoría, reportes,
+  personalización, backup, app móvil).
+- `db2.5.txt`: **DDL de referencia del esquema 2.5** (SaaS + RBAC + bitácora + tablas MRP).
+  `scripts/sprint2_actualizada.sql` es una versión previa incompleta (sin tablas MRP).
+- `hu19 y 20.md`, `hu38 y 40.md`, `feedback.md`: especificación técnica de HU-19/20/38/40
+  (endpoints, fórmulas APICS). `feedback.md` es la guía de integración backend↔frontend.
+
+---
+
+# Plan de implementación — Sprint 2 funcionando
+
+Objetivo: unificar el trabajo de todas las ramas en una sola línea coherente, optimizar el
+proyecto y luego completar las HU faltantes.
+
+## Fase 1 — Unificación (prioridad máxima)
+
+Base: **`ev-H`** (ya integra main + bruno MRP/reportes/SaaS + notificaciones + frontend).
+**No** se mergea `Martinez` en bloque (modelo multi-tenant incompatible + HU-25 sin API).
+
+Secuencia Flyway destino (una sola):
+
+| Destino | Origen |
+|---|---|
+| `V11__sprint2_5_saas.sql` | ev-H (ya está) |
+| `V12__add_mrp_reportes_permisos.sql` | ev-H (ya está) |
+| `V13__add_parametro_planificacion_poq.sql` | ev-H (ya está) |
+| `V14__hu42_notificaciones.sql` | ev-H (ya está) |
+| `V15__sprint2_pedidos_cliente.sql` | renombrar el V12 de `feature/sp2-*` |
+| `V16__sprint2_proveedores_permisos.sql` | renombrar el V14 de `Martinez` (solo si se porta `compras`) |
+
+1. **Crear la rama de integración y traer `main`:**
+   ```bash
+   git fetch origin
+   git checkout -b integration/sprint2 origin/ev-H
+   git merge origin/main                 # commits finales de main (HU-42 V14)
+   ```
+2. **HU-16 Pedidos** — mergear `feature/sp2-02` (aporta 9 archivos: paquete `demand`, migración y doc):
+   ```bash
+   git merge origin/feature/sp2-02-crud-pedidos
+   # renombrar V12__sprint2_pedidos_cliente.sql -> V15__sprint2_pedidos_cliente.sql
+   ```
+   > **Hallazgo:** `V11__sprint2_5_saas.sql` **ya crea** `pedido_cliente` y `pedido_cliente_detalle`
+   > (esquema de `db2.5.txt`), y `mrp_pegging` referencia `pedido_cliente(id_pedido)`. Por tanto el
+   > `CREATE TABLE` de `sp2-02` colisiona y su esquema es distinto. **V11 es autoritativo**:
+   - V15 se reduce a **sembrar permisos** del módulo `PEDIDOS` (las tablas ya existen).
+   - **Alinear el Java de `demand` a V11**: `codigo_pedido`, `cliente`, `fecha_emision`,
+     `fecha_comprometida`, `estado` (BORRADOR/CONFIRMADO/EN_PRODUCCION/COMPLETADO/CANCELADO) y
+     detalle con `id_pedido_detalle`.
+   - Añadir **multi-tenant** con el modelo de `bruno` (`Long idEmpresa` + `TenantContext`), no con
+     `@ManyToOne Empresa` de `Martinez`.
+   - Cambiar los `@PreAuthorize` a `PERMISO_PEDIDOS_*` (hoy usan `PERMISO_ARTICULOS_*`).
+3. **HU-25 Proveedores** — **no mergear `Martinez` completo**. Las tablas `proveedor` y
+   `articulo_proveedor` **ya las crea V11**; solo falta el código Java. Cherry-pick las entidades
+   `compras` (`Proveedor`, `ArticuloProveedor` + repos) y:
+   - refactorizarlas al modelo de tenant de `bruno` (`Long idEmpresa`, no `Empresa`),
+   - **crear el controller + service + DTOs que faltan** (hoy no existen),
+   - añadir `V16` para sembrar permisos `PROVEEDORES`.
+4. **Verificar que no queden versiones Flyway duplicadas:**
+   ```bash
+   ls backend/src/main/resources/db/migration | sort -V | uniq -c -w4
+   ```
+5. **Verificación completa** (los paquetes `mrp`/`reports`/`demand`/`compras` deben convivir;
+   revisar `SecurityConfig`, `TenantInterceptor` y `api.routes`/sidebar del frontend):
+   ```bash
+   cd backend && ./mvnw -B -ntp verify
+   cd ../frontend && cp src/environments/license.example.ts src/environments/license.ts && npm ci && npm test && npm run build
+   ```
+6. **Publicar y abrir PR hacia `staging-main`** (no a `main` directamente).
+
+Criterio de terminado (Fase 1): `ev-H` + `main` + pedidos integrados, una sola secuencia Flyway,
+`verify` + `npm test` + `npm run build` en verde → **9 HU funcionales** (19, 20, 21, 22, 37, 38,
+40, 42 y 16-backend). HU-17 y HU-25 quedan para la Fase 3.
+
+## Fase 2 — Optimización
+
+- **Frontend**: unificar la organización. `main`/`ev-H` usan estructura por dominios
+  (`features/administracion`, `catalogo`, `inventario`, ...), path aliases (`@core/*`,
+  `@shared/*`, `@env/*`) y reglas de fronteras en `eslint.config.js`. `bruno` usa la estructura
+  antigua (`features/articulos`, `bom`, `movimientos`, ...). Migrar lo de `bruno` a la
+  estructura nueva y dejar `npm run lint` en verde.
+- **Backend**: unificar nombres de paquetes; evitar duplicados de `mrp`/`reports` entre `bruno`
+  y el `mrp` parcial de `Martinez` (un solo `MrpService`/`MrpController`). Reconciliar el
+  multi-tenant en **una única** clase `TenantContext` (`config/tenant`).
+- Consolidar `scripts/sprint2_actualizada.sql` → `db2.5.txt` como única referencia.
+- Revisar `pizarro`: eliminar la rama (ya está en `main`).
+- Actualizar `staging-main` (hoy desactualizada) tras integrar.
+
+## Fase 3 — HU faltantes (marcar para después)
+
+No existen todavía o están incompletas; documentar y planificar:
+
+- **HU-17 MPS**: CRUD/API del Plan Maestro (solo hay entidad `PlanMaestroProduccion` como insumo
+  del motor; no hay controller/service). **Bloqueante para MRP de punta a punta**: hoy el motor
+  solo consume MPS sembrado, sin forma de cargarlo por UI.
+- **HU-16 UI**: pantalla de pedidos de clientes en Angular (backend en `feature/sp2-*`).
+- **HU-25 API + UI**: crear controller/service/DTO (solo hay entidades JPA) y catálogo/formulario
+  de proveedores en Angular.
+- **HU-18** Disponible para prometer (ATP) — no implementada.
+- **HU-23** Pegging visible / **HU-24** simulación de escenarios — no implementadas.
+- **HU-26..33** Órdenes de compra reales, recepción, producción — no implementadas.
+- **HU-34..36** IA (pronóstico, recomendación, anomalías) — no implementadas.
+- **HU-41** Bitácora de auditoría como API — tabla `caja_negra_log` creada, sin código.
+- **Sprint 2.5 pendiente**: RBAC de 2 niveles (tablas `formulario_vista`/`componente_ui`/
+  `rol_permiso_*` creadas, sin API ni UI), personalización de interfaz
+  (`configuracion_ui_empresa`), backup/restore (`backup_empresa_registro`), reportes QBE/BI/voz,
+  app móvil (HU-43..46). La RLS está **comentada** en `V11` y `db2.5.txt` (PASO 9), pendiente de
+  activar tras el `TenantInterceptor`.
+
+## Riesgos y notas
+
+- No mergear a `main` hasta que `staging-main` esté estable: `main` despliega a producción.
+- Los `.md` de HU y `feedback.md` describen el estado de `bruno`; verifica contra el código
+  antes de confiar en ellos.
+- `db2.5.txt` y las migraciones de `bruno` crean las tablas del 2.5, pero **no hay Java que las
+  use**: no asumas que la funcionalidad SaaS/RBAC está operativa.
+- **`feature/sp2-02` está basada en `main` (sin multi-tenant)**: al mergearla en `ev-H` hay que
+  añadir `id_empresa` a `pedido_cliente` y a su entidad, y reconciliar columnas con `db2.5.txt`.
+- **`Martinez` no es mergeable tal cual**: su modelo de tenant (`@ManyToOne Empresa` +
+  `security/TenantContext` + claim `idEmpresa`) choca con el de `bruno`/`ev-H`. Portar solo
+  `compras` refactorizado.
+- La verificación de integración debe hacerse con **perfil `postgres`/Flyway on** para detectar
+  colisiones de versiones que el perfil `test` (Flyway off) oculta.

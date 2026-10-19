@@ -116,7 +116,7 @@ Datos clave:
 | HU | Requerimiento | PHU | Estado real | Falta |
 |---|---|---:|---|---|
 | HU-16 | Registro de pedidos de clientes | 5 | ⚠️ CRUD backend en `feature/sp2-02` (`demand`), **sin `id_empresa`** | retrofit tenant + UI |
-| HU-17 | Plan Maestro de Producción (MPS) | 8 | ❌ solo entidad `PlanMaestroProduccion` (`bruno`/`ev-H`) y ruta *placeholder* | **CRUD/API + UI** |
+| HU-17 | Plan Maestro de Producción (MPS) | 8 | ⚠️ backend **hecho** en `integration/sprint2` (Fase 3: CRUD `/api/mps` + consolidación de pedidos firmes; `V16` permisos) | UI (Sp2-08) |
 | HU-19 | Cálculo MRP | 13 | ✅ `bruno`/`ev-H` (`MrpController`, 6 endpoints) | — |
 | HU-20 | Políticas de dimensionamiento de lote | 5 | ✅ `bruno`/`ev-H` | — |
 | HU-21 | Órdenes planificadas con desfase | 5 | ✅ `bruno`/`ev-H` | — |
@@ -217,7 +217,8 @@ Secuencia Flyway destino (una sola):
 | `V13__add_parametro_planificacion_poq.sql` | ev-H (ya está) |
 | `V14__hu42_notificaciones.sql` | ev-H (ya está) |
 | `V15__sprint2_pedidos_cliente.sql` | renombrar el V12 de `feature/sp2-*` |
-| `V16__sprint2_proveedores_permisos.sql` | renombrar el V14 de `Martinez` (solo si se porta `compras`) |
+| `V16__sprint2_mps_permisos.sql` | **nueva** (Fase 3, HU-17): permisos `MPS` |
+| `V17__sprint2_proveedores_permisos.sql` | renombrar el V14 de `Martinez` (solo si se porta `compras`) |
 
 1. **Crear la rama de integración y traer `main`:**
    ```bash
@@ -278,9 +279,10 @@ Criterio de terminado (Fase 1): `ev-H` + `main` + pedidos integrados, una sola s
 
 No existen todavía o están incompletas; documentar y planificar:
 
-- **HU-17 MPS**: CRUD/API del Plan Maestro (solo hay entidad `PlanMaestroProduccion` como insumo
-  del motor; no hay controller/service). **Bloqueante para MRP de punta a punta**: hoy el motor
-  solo consume MPS sembrado, sin forma de cargarlo por UI.
+- **HU-17 MPS**: ✅ **backend hecho** (Fase 3). CRUD `/api/mps` en el paquete `mrp`
+  (`MpsController`/`MpsService`/`MpsDtos`), consolidación de pedidos firmes
+  (`POST /api/mps/consolidar`, apoya en `PedidoClienteService.demandaFirmeSemanal`) y permisos
+  `MPS` en `V16`. **Falta la UI (Sp2-08)**: la ruta `/mps` sigue siendo *placeholder*.
 - **HU-16 UI**: pantalla de pedidos de clientes en Angular (backend en `feature/sp2-*`).
 - **HU-25 API + UI**: crear controller/service/DTO (solo hay entidades JPA) y catálogo/formulario
   de proveedores en Angular.

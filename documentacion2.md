@@ -263,7 +263,8 @@ JWT_SECRET=... DB_URL=jdbc:postgresql://127.0.0.1:55432/postgres DB_USERNAME=nex
 
 ```
 V1..V10 (Sprint 1) · V11__sprint2_5_saas · V12__add_mrp_reportes_permisos ·
-V13__add_parametro_planificacion_poq · V14__hu42_notificaciones · V15__sprint2_pedidos_cliente
+V13__add_parametro_planificacion_poq · V14__hu42_notificaciones ·
+V15__sprint2_pedidos_cliente · V16__sprint2_mps_permisos
 ```
 
 Sin versiones duplicadas.
@@ -326,5 +327,51 @@ porque `ev-H` (la base) ya venía ordenada:
 `mps`, `proveedores`, `solicitudes-compra`, `ordenes-compra`, `pedidos-clientes`, `atp`,
 `ordenes-produccion`, `registrar-consumo` (8 rutas cargan `PlaceholderFeature`). `reportes` ya está
 cableado a `InformesComponent`.
+
+---
+
+## Fase 3 — HU-17 Plan Maestro de Producción (backend)
+
+Se eligió **HU-17 (MPS)** como primer trabajo de la Fase 3 porque **bloqueaba el MRP de punta a
+punta**: había entidad y repositorio, pero ninguna forma de cargar el plan.
+
+### Hallazgo
+
+- El PDF (`sprint2_grupo8.pdf`, tareas Sp2-05…Sp2-09) da HU-17 por **"Completado"**, pero se
+  verificó que **no existe CRUD de MPS en ninguna rama** (solo la entidad en `bruno`/`ev-H`).
+- El esquema autoritativo es el de `V11`/`db2.5.txt`: tabla **plana** `plan_maestro_produccion`
+  (`artículo × período`), **sin columna de estado ni cabecera de plan**. Por eso el "aprobar" de
+  Sp2-07 se materializó como **consolidación**, no como estado persistido.
+
+### Implementado (paquete `bo.edu.uagrm.nexomrp.mrp`)
+
+| Archivo | Qué aporta |
+|---|---|
+| `MpsController.java` | Endpoints `/api/mps` (GET lista/uno, POST, PUT, DELETE) + `POST /api/mps/consolidar`, con permisos `PERMISO_MPS_*`. |
+| `MpsService.java` | CRUD con multi-tenant, validaciones y la consolidación de pedidos firmes. |
+| `MpsDtos.java` | Records `MpsRequest`/`MpsResponse`/`ConsolidarRequest`/`ConsolidacionResponse` con validaciones Jakarta. |
+| `PlanMaestroProduccionRepository.java` | `findByIdAndEmpresaId`, `buscar` (filtros), `findByClave` y `exists` de unicidad. |
+| `demand/DemandaFirmeSemanal.java` | Record público: demanda firme agregada por artículo y semana ISO. |
+| `demand/PedidoClienteService.java` | Método público `demandaFirmeSemanal(desde, hasta)` (el MPS **no** accede al repositorio de pedidos). |
+| `V16__sprint2_mps_permisos.sql` | Siembra permisos `MPS` para ADMINISTRADOR/JEFE_PRODUCCION (todo) y PLANIFICADOR (consultar). |
+| `src/test/.../mrp/MpsIntegrationTest.java` | **16 pruebas** de integración. |
+
+### Reglas de negocio
+
+- **Demanda del MRP = `cantidad_mps_final`.** Si no se envía, se calcula
+  `max(pronosticada, pedidos_firmes)` (regla APICS de fusión pronóstico/pedidos).
+- **Solo productos terminados** activos (`tipo == PRODUCTO_TERMINADO`); el MRP consume el MPS de los
+  artículos con `low_level_code == 0`.
+- **Consolidación (Sp2-06):** agrupa los pedidos `CONFIRMADO` del tenant por `(artículo, semana ISO)`
+  según `fecha_comprometida`, crea la fila del MPS si no existe, fija `cantidad_pedidos_firmes` y
+  recalcula `cantidad_mps_final`.
+- **Multi-tenant** por `id_empresa` (JWT `empresaId` o cabecera `X-Tenant-Id`).
+
+### Verificación
+
+- `./mvnw -B -ntp test -Dtest=MpsIntegrationTest` → **16/16 en verde**.
+- `./mvnw -B -ntp verify` completo → **64/64** (48 previas + 16 nuevas), BUILD SUCCESS.
+- Perfil `postgres` (PostgreSQL 16.4): `V16` aplicada y `ddl-auto=validate` OK; `GET /api/mps` → `200`.
+- Documentación: `docs/sprint2-hu17-mps.md`.
 
 _(Se irá actualizando a medida que avance el trabajo.)_

@@ -1,10 +1,15 @@
 package bo.edu.uagrm.nexomrp.demand;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.temporal.WeekFields;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -55,6 +60,38 @@ public class PedidoClienteService {
     @Transactional(readOnly = true)
     public PedidoResponse obtener(Long id) {
         return PedidoResponse.from(buscarConDetalle(id));
+    }
+
+    /**
+     * Demanda firme del tenant (pedidos {@link EstadoPedido#CONFIRMADO}) agregada por artículo y
+     * período semanal ISO, para el rango de fechas comprometidas indicado. La consume el Plan
+     * Maestro de Producción (HU-17).
+     */
+    @Transactional(readOnly = true)
+    public List<DemandaFirmeSemanal> demandaFirmeSemanal(LocalDate desde, LocalDate hasta) {
+        if (desde == null || hasta == null) {
+            throw new BadRequestException("El rango de fechas para consolidar la demanda firme es obligatorio");
+        }
+        if (desde.isAfter(hasta)) {
+            throw new BadRequestException("La fecha 'desde' no puede ser posterior a la fecha 'hasta'");
+        }
+        WeekFields semana = WeekFields.ISO;
+        Map<String, DemandaFirmeSemanal> agregado = new LinkedHashMap<>();
+        for (PedidoCliente pedido : pedidoRepository.buscar(
+                idEmpresaActual(), List.of(EstadoPedido.CONFIRMADO), "%", desde, hasta)) {
+            LocalDate fecha = pedido.getFechaComprometida();
+            int anio = fecha.get(semana.weekBasedYear());
+            int numeroSemana = fecha.get(semana.weekOfWeekBasedYear());
+            for (PedidoClienteDetalle detalle : pedido.getDetalles()) {
+                Long idArticulo = detalle.getArticulo().getId();
+                String clave = idArticulo + "_" + anio + "_" + numeroSemana;
+                BigDecimal cantidad = detalle.getCantidad();
+                DemandaFirmeSemanal previo = agregado.get(clave);
+                BigDecimal acumulado = previo != null ? previo.cantidad().add(cantidad) : cantidad;
+                agregado.put(clave, new DemandaFirmeSemanal(idArticulo, anio, numeroSemana, acumulado));
+            }
+        }
+        return new ArrayList<>(agregado.values());
     }
 
     public PedidoResponse crear(PedidoRequest request) {

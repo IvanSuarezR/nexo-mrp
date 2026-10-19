@@ -115,21 +115,24 @@ Datos clave:
 
 | HU | Requerimiento | PHU | Estado real | Falta |
 |---|---|---:|---|---|
-| HU-16 | Registro de pedidos de clientes | 5 | ⚠️ CRUD backend en `feature/sp2-02` (`demand`), **sin `id_empresa`** | retrofit tenant + UI |
-| HU-17 | Plan Maestro de Producción (MPS) | 8 | ⚠️ backend **hecho** en `integration/sprint2` (Fase 3: CRUD `/api/mps` + consolidación de pedidos firmes; `V16` permisos) | UI (Sp2-08) |
+| HU-16 | Registro de pedidos de clientes | 5 | ✅ backend en `integration/sprint2` (`demand`, con `id_empresa`, `V15` permisos) | UI (Sp2-03) |
+| HU-17 | Plan Maestro de Producción (MPS) | 8 | ✅ backend (`/api/mps` + consolidación de pedidos firmes; `V16` permisos) | UI (Sp2-08) |
+| HU-18 | Disponible para prometer (ATP) | — | ✅ backend (`GET /api/mps/atp`, persistido al consolidar) | UI (Sp2-08) |
 | HU-19 | Cálculo MRP | 13 | ✅ `bruno`/`ev-H` (`MrpController`, 6 endpoints) | — |
 | HU-20 | Políticas de dimensionamiento de lote | 5 | ✅ `bruno`/`ev-H` | — |
 | HU-21 | Órdenes planificadas con desfase | 5 | ✅ `bruno`/`ev-H` | — |
 | HU-22 | Mensajes de excepción | 5 | ✅ `bruno`/`ev-H` | — |
-| HU-25 | Gestión de proveedores | 5 | ⚠️ solo entidades JPA en `Martinez` (`compras`); **sin controller/service/DTO** | **API + UI + tenant** |
+| HU-23 | Pegging visible | — | ✅ backend (`/api/mrp/corridas/{id}/pegging`, agregado) | UI |
+| HU-25 | Gestión de proveedores | 5 | ✅ backend (`/api/proveedores` + artículos; `V17` permisos) | UI |
 | HU-37 | Matriz MRP por artículo | 5 | ✅ `bruno`/`ev-H` (`/api/mrp/corridas/{id}/matriz`) | — |
 | HU-38 | Inventario proyectado y faltantes | 5 | ✅ `bruno`/`ev-H` (backend + UI) | — |
 | HU-40 | Exportación Excel/PDF | 5 | ✅ `bruno`/`ev-H` (backend + UI) | — |
 | HU-42 | Notificaciones y alertas | 8 | ✅ `main`/`ev-H`/`Martinez`/`sp2-*` (`NotificacionController`) | — |
-| 2.5 | Base SaaS / multi-tenant | — | ⚠️ tablas V11 + `config/tenant`; sin Java que las use | RBAC 2 niveles, backup, personalización, etc. |
+| 2.5 | Base SaaS / multi-tenant | — | ⚠️ tablas V11 + `Long idEmpresa` + `config/tenant` (sin RBAC 2 niveles, backup ni personalización) | Sprint 2.5 |
 
-Resumen: **8 HU funcionales en `ev-H`** (19, 20, 21, 22, 37, 38, 40, 42). HU-16 exige fusionar
-`feature/sp2-02` y añadirle multi-tenant. **HU-17 y HU-25 no son funcionales en ninguna rama.**
+Resumen: en `integration/sprint2` el **backend de las 11 HU del Sprint 2 está completo**
+(16, 17, 18, 19, 20, 21, 22, 23, 25, 37, 38, 40, 42). Lo pendiente es **frontend** (pedidos, MPS,
+proveedores, ATP y pegging) y el **Sprint 2.5**.
 
 ## Sprint 1 (verificado: COMPLETO en `main`)
 
@@ -218,7 +221,7 @@ Secuencia Flyway destino (una sola):
 | `V14__hu42_notificaciones.sql` | ev-H (ya está) |
 | `V15__sprint2_pedidos_cliente.sql` | renombrar el V12 de `feature/sp2-*` |
 | `V16__sprint2_mps_permisos.sql` | **nueva** (Fase 3, HU-17): permisos `MPS` |
-| `V17__sprint2_proveedores_permisos.sql` | renombrar el V14 de `Martinez` (solo si se porta `compras`) |
+| `V17__sprint2_proveedores_permisos.sql` | **nueva** (Fase 3, HU-25): permisos `PROVEEDORES` (las tablas ya las crea V11) |
 
 1. **Crear la rama de integración y traer `main`:**
    ```bash
@@ -241,10 +244,10 @@ Secuencia Flyway destino (una sola):
    - Añadir **multi-tenant** con el modelo de `bruno` (`Long idEmpresa` + `TenantContext`), no con
      `@ManyToOne Empresa` de `Martinez`.
    - Cambiar los `@PreAuthorize` a `PERMISO_PEDIDOS_*` (hoy usan `PERMISO_ARTICULOS_*`).
-3. **HU-25 Proveedores** — **queda para la Fase 3**. Las tablas `proveedor` y `articulo_proveedor`
-   **ya las crea V11**, pero el backend `compras` de `Martinez` solo tiene entidades (sin
-   controller/service/DTO) y su multi-tenant es incompatible, así que se rehará sobre el modelo de
-   `ev-H` en la Fase 3 (con su `V16` de permisos `PROVEEDORES`).
+3. **HU-25 Proveedores** — **hecho en la Fase 3** sobre el modelo de `ev-H`. Las tablas
+   `proveedor` y `articulo_proveedor` **ya las crea V11**, así que la migración propia es solo
+   `V17` (permisos `PROVEEDORES`). `razon_social` es el identificador único por empresa (no hay
+   `codigo_proveedor`); la baja es lógica (`activo = false`).
 4. **Verificar que no queden versiones Flyway duplicadas:**
    ```bash
    ls backend/src/main/resources/db/migration | sort -V | uniq -c -w4
@@ -259,7 +262,7 @@ Secuencia Flyway destino (una sola):
 
 Criterio de terminado (Fase 1): `ev-H` + `main` + pedidos integrados, una sola secuencia Flyway,
 `verify` + `npm test` + `npm run build` en verde → **9 HU funcionales** (19, 20, 21, 22, 37, 38,
-40, 42 y 16-backend). HU-17 y HU-25 quedan para la Fase 3.
+40, 42 y 16-backend). HU-17 y HU-25 se completaron en la Fase 3.
 
 ## Fase 2 — Optimización
 
@@ -275,19 +278,25 @@ Criterio de terminado (Fase 1): `ev-H` + `main` + pedidos integrados, una sola s
 - Revisar `pizarro`: eliminar la rama (ya está en `main`).
 - Actualizar `staging-main` (hoy desactualizada) tras integrar.
 
-## Fase 3 — HU faltantes (marcar para después)
+## Fase 3 — HU del Sprint 2 (backend completo)
 
-No existen todavía o están incompletas; documentar y planificar:
+Backend terminado; lo pendiente de esta fase es **frontend** y el **Sprint 2.5**:
 
-- **HU-17 MPS**: ✅ **backend hecho** (Fase 3). CRUD `/api/mps` en el paquete `mrp`
-  (`MpsController`/`MpsService`/`MpsDtos`), consolidación de pedidos firmes
-  (`POST /api/mps/consolidar`, apoya en `PedidoClienteService.demandaFirmeSemanal`) y permisos
-  `MPS` en `V16`. **Falta la UI (Sp2-08)**: la ruta `/mps` sigue siendo *placeholder*.
-- **HU-16 UI**: pantalla de pedidos de clientes en Angular (backend en `feature/sp2-*`).
-- **HU-25 API + UI**: crear controller/service/DTO (solo hay entidades JPA) y catálogo/formulario
-  de proveedores en Angular.
-- **HU-18** Disponible para prometer (ATP) — no implementada.
-- **HU-23** Pegging visible / **HU-24** simulación de escenarios — no implementadas.
+- **HU-16 backend**: ✅ `demand` alineado a `V11`, multi-tenant y permisos `PEDIDOS` en `V15`.
+  **Falta la UI (Sp2-03)**: la ruta `/pedidos-clientes` sigue siendo *placeholder*.
+- **HU-17 MPS**: ✅ CRUD `/api/mps` (`MpsController`/`MpsService`/`MpsDtos`), consolidación de
+  pedidos firmes (`POST /api/mps/consolidar`) y permisos `MPS` en `V16`.
+  **Falta la UI (Sp2-08)**.
+- **HU-18 ATP**: ✅ `GET /api/mps/atp` (ATP discreto APICS por bandas, stock vía
+  `InventoryService.disponibleTotal`); se persiste en `disponible_para_prometer` al consolidar.
+  Ver `docs/sprint2-hu18-atp.md`.
+- **HU-23 Pegging**: ✅ `GET /api/mrp/corridas/{id}/pegging`; pasada posterior sobre las órdenes
+  persistidas, con cadena pedido → PT → componentes (aproximación agregada documentada).
+  Ver `docs/sprint2-hu23-pegging.md`.
+- **HU-25 Proveedores**: ✅ API completa `/api/proveedores` (+ artículos suministrados), baja
+  lógica y permisos `PROVEEDORES` en `V17`. **Falta la UI**.
+  Ver `docs/sprint2-hu25-proveedores.md`.
+- **HU-24** Simulación de escenarios — no implementada.
 - **HU-26..33** Órdenes de compra reales, recepción, producción — no implementadas.
 - **HU-34..36** IA (pronóstico, recomendación, anomalías) — no implementadas.
 - **HU-41** Bitácora de auditoría como API — tabla `caja_negra_log` creada, sin código.
@@ -307,6 +316,15 @@ No existen todavía o están incompletas; documentar y planificar:
   real de semanas de cada año.
 - **HU-16**: el esquema de pedidos es el de `V11` (no el de `sp2-01/02`); se alineó el Java y la
   migración `V15` quedó solo con permisos `PEDIDOS`.
+- **Multi-tenant latente (preexistente en `ev-H`)**: `V11` agregó `id_empresa NOT NULL` a diez
+  tablas del Sprint 1, pero **solo `Articulo` la mapeaba**. El perfil `postgres` arrancaba
+  (`ddl-auto=validate` no detecta columnas que sobran) pero **fallaba al insertar** en BOM,
+  almacén, stock, movimientos, calendario y parámetros. **Corregido** con la superclase
+  `config/tenant/TenantEntity` (mapea `id_empresa` y lo asigna desde `TenantContext` en
+  `@PrePersist`), extendida por `Bom`, `BomDetalle`, `Almacen`, `Ubicacion`, `Stock`,
+  `MovimientoInventario`, `CalendarioFabrica`, `ParametroSistema` y `ParametroPlanificacion`.
+  Las restricciones únicas de `almacen`, `stock` y `calendario` se alinearon con `V11`
+  (`id_empresa` incluido).
 
 ## Riesgos y notas
 
@@ -314,9 +332,10 @@ No existen todavía o están incompletas; documentar y planificar:
 - Los `.md` de HU y `feedback.md` describen el estado de `bruno`; verifica contra el código
   antes de confiar en ellos.
 - `db2.5.txt` y las migraciones de `bruno` crean las tablas del 2.5, pero **no hay Java que las
-  use**: no asumas que la funcionalidad SaaS/RBAC está operativa.
-- **`feature/sp2-02` está basada en `main` (sin multi-tenant)**: al mergearla en `ev-H` hay que
-  añadir `id_empresa` a `pedido_cliente` y a su entidad, y reconciliar columnas con `db2.5.txt`.
+  use**: no asumas que la funcionalidad SaaS/RBAC está operativa (el multi-tenant básico sí se usa
+  mediante `config/tenant`).
+- **`feature/sp2-02` ya está integrada** en `integration/sprint2` con multi-tenant canónico
+  (`Long idEmpresa`), esquema de `V11` y permisos `PEDIDOS`.
 - **`Martinez` no es mergeable tal cual**: su modelo de tenant (`@ManyToOne Empresa` +
   `security/TenantContext` + claim `idEmpresa`) choca con el de `bruno`/`ev-H`. Portar solo
   `compras` refactorizado.

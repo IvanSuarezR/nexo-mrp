@@ -375,3 +375,66 @@ punta**: había entidad y repositorio, pero ninguna forma de cargar el plan.
 - Documentación: `docs/sprint2-hu17-mps.md`.
 
 _(Se irá actualizando a medida que avance el trabajo.)_
+
+---
+
+## Fase 3 — HU-25, HU-18 y HU-23 (backend del Sprint 2 completo)
+
+Continuación de la Fase 3 tras HU-17. Orden acordado: **HU-25 → HU-18 → HU-23**.
+
+### HU-25 · Gestión de proveedores
+
+- Se reimplementó el paquete `compras` sobre el multi-tenant canónico (`Long idEmpresa`), sin
+  mergear `Martinez`: `Proveedor`, `ArticuloProveedor`, repositorios, DTOs, service y controller.
+- **`razon_social` es el identificador único por empresa** (`uq_proveedor_empresa_razon`): no se
+  añadió `codigo_proveedor` ni se tocó `V11`.
+- Baja **lógica** (`DELETE` → `activo = false`) y reactivación; un único proveedor predeterminado
+  por artículo.
+- Migración propia: `V17__sprint2_proveedores_permisos.sql` (solo permisos; las tablas ya existen).
+- Pruebas: `ProveedorIntegrationTest` (22).
+
+### HU-18 · Disponible para prometer (ATP)
+
+- `InventoryService.disponibleTotal(articuloId)` como punto público de acceso al stock (el MPS no
+  usa el repositorio de inventario).
+- ATP discreto APICS por bandas en `MpsService`: stock inicial solo en la primera banda, pedidos
+  firmes acumulados por banda y última banda hasta fin del año de la última recepción.
+- `GET /api/mps/atp` y persistencia en `disponible_para_prometer` al consolidar (clamp a `0` por el
+  `CHECK >= 0`; el endpoint informa el valor negativo real).
+- Pruebas: 6 nuevas en `MpsIntegrationTest` (22 en total).
+
+### HU-23 · Pegging visible
+
+- `PedidoClienteService.demandaFirmeDetallada` + record `DemandaFirmePedido`.
+- `MrpService.generarPegging`: **pasada posterior** sobre las órdenes ya persistidas (no dentro del
+  bucle del motor); nivel 0 con pedidos firmes y remanente de pronóstico; componentes heredan el
+  artículo padre y el pedido de origen.
+- `GET /api/mrp/corridas/{id}/pegging` (`PERMISO_MRP_CONSULTAR`); `@OnDelete(CASCADE)` en
+  `MrpPegging.ordenPlanificada` para que H2 y PostgreSQL coincidan.
+- Pruebas: cadena pedido → PT → componente en `MrpIntegrationTest` (3/3).
+
+### Hallazgo y corrección: multi-tenant latente
+
+Al probar el flujo completo en PostgreSQL apareció que **`V11` agregó `id_empresa NOT NULL` a diez
+tablas del Sprint 1, pero solo `Articulo` la mapeaba**. El perfil `postgres` arrancaba
+(`ddl-auto=validate` no detecta columnas que sobran) pero fallaba al insertar un BOM
+(`null value in column "id_empresa"`), lo que impedía ejecutar el MRP de punta a punta.
+
+Se creó `config/tenant/TenantEntity` (`@MappedSuperclass` con `id_empresa` y asignación desde
+`TenantContext` en `@PrePersist`) y se aplicó a `Bom`, `BomDetalle`, `Almacen`, `Ubicacion`,
+`Stock`, `MovimientoInventario`, `CalendarioFabrica`, `ParametroSistema` y
+`ParametroPlanificacion`. También se alinearon las restricciones únicas de `almacen`, `stock` y
+`calendario` con `V11`.
+
+### Verificación
+
+- `./mvnw -B -ntp verify` → **93/93** en verde (BUILD SUCCESS).
+- Frontend: `npm test` → **122/122**; `npm run build` → OK.
+- Perfil `postgres` (PostgreSQL 16.4): `V17` aplicada (*now at version v17*),
+  `ddl-auto=validate` OK. Flujo E2E verificado con curl: artículos + BOM + MPS + ATP →
+  pedido firme → consolidación (ATP `100 → 60`) → MRP → órdenes + matriz + **pegging**
+  (PT 40 contra pedido 1; MP 80 contra pedido 1 y 120 de pronóstico) → CRUD de proveedores con
+  baja lógica y reactivación.
+- Documentación: `docs/sprint2-hu25-proveedores.md`, `docs/sprint2-hu18-atp.md`,
+  `docs/sprint2-hu23-pegging.md`.
+

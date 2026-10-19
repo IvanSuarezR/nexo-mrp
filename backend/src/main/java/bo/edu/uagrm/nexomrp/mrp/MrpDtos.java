@@ -131,4 +131,36 @@ public final class MrpDtos {
             );
         }
     }
+
+    /** Fila de rastreo de origen (pegging, HU-23). */
+    public record PeggingFilaResponse(
+            Long id,
+            Long ordenPlanificadaId,
+            Long corridaId,
+            Long articuloId,
+            String articuloCodigo,
+            String articuloDescripcion,
+            Long articuloPadreId,
+            String articuloPadreCodigo,
+            Long pedidoOrigenId,
+            BigDecimal cantidadAsignada,
+            Integer semanaPeriodo
+    ) {
+        public static PeggingFilaResponse from(MrpPegging p) {
+            OrdenPlanificadaMrp orden = p.getOrdenPlanificada();
+            return new PeggingFilaResponse(
+                    p.getId(),
+                    orden.getId(),
+                    orden.getCorrida() != null ? orden.getCorrida().getId() : null,
+                    orden.getArticulo().getId(),
+                    orden.getArticulo().getCodigo(),
+                    orden.getArticulo().getDescripcion(),
+                    p.getArticuloPadre() != null ? p.getArticuloPadre().getId() : null,
+                    p.getArticuloPadre() != null ? p.getArticuloPadre().getCodigo() : null,
+                    p.getPedidoOrigenId(),
+                    p.getCantidadAsignada(),
+                    orden.getSemanaPeriodo()
+            );
+        }
+    }
 }

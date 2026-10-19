@@ -42,6 +42,33 @@ public class PedidoClienteService {
         this.articuloRepository = articuloRepository;
     }
 
+    /**
+     * Demanda firme del tenant (pedidos {@link EstadoPedido#CONFIRMADO}) con el identificador del
+     * pedido de origen, sin agregar. La consume el pegging del MRP (HU-23).
+     */
+    @Transactional(readOnly = true)
+    public List<DemandaFirmePedido> demandaFirmeDetallada(LocalDate desde, LocalDate hasta) {
+        if (desde == null || hasta == null) {
+            throw new BadRequestException("El rango de fechas de la demanda firme es obligatorio");
+        }
+        if (desde.isAfter(hasta)) {
+            throw new BadRequestException("La fecha 'desde' no puede ser posterior a la fecha 'hasta'");
+        }
+        WeekFields semana = WeekFields.ISO;
+        List<DemandaFirmePedido> resultado = new ArrayList<>();
+        for (PedidoCliente pedido : pedidoRepository.buscar(
+                idEmpresaActual(), List.of(EstadoPedido.CONFIRMADO), "%", desde, hasta)) {
+            LocalDate fecha = pedido.getFechaComprometida();
+            int anio = fecha.get(semana.weekBasedYear());
+            int numeroSemana = fecha.get(semana.weekOfWeekBasedYear());
+            for (PedidoClienteDetalle detalle : pedido.getDetalles()) {
+                resultado.add(new DemandaFirmePedido(
+                    pedido.getId(), detalle.getArticulo().getId(), anio, numeroSemana, detalle.getCantidad()));
+            }
+        }
+        return resultado;
+    }
+
     @Transactional(readOnly = true)
     public List<PedidoResponse> listar(EstadoPedido estado, String cliente, LocalDate desde, LocalDate hasta) {
         if (desde != null && hasta != null && desde.isAfter(hasta)) {

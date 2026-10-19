@@ -63,6 +63,11 @@ export const routes: Routes = [
         loadChildren: () =>
           import('./features/mrp/mrp.routes').then((m) => m.MRP_ROUTES),
       },
+      {
+        path: '',
+        loadChildren: () =>
+          import('./features/compras/compras.routes').then((m) => m.COMPRAS_ROUTES),
+      },
 
       // 3. Placeholders para futuros dominios (Fase 7: Compras, Producción, Reportes)
       {
@@ -72,17 +77,6 @@ export const routes: Routes = [
           roles: ['PLANIFICADOR', 'JEFE_PRODUCCION'] as AppRole[],
           title: 'MPS (Plan Maestro de Producción)',
           description: 'Programación maestra de productos terminados.',
-        },
-        loadComponent: () =>
-          import('@shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
-      },
-      {
-        path: 'proveedores',
-        canActivate: [roleGuard],
-        data: {
-          roles: ['COMPRADOR'] as AppRole[],
-          title: 'Proveedores',
-          description: 'Gestión de proveedores, cotizaciones y condiciones de compra.',
         },
         loadComponent: () =>
           import('@shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),

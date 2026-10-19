@@ -193,18 +193,32 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
       expectedRoles: ['ADMINISTRADOR', 'PLANIFICADOR'],
     },
 
-    // 7. Placeholders (futuros dominios con roleGuard)
+    // 7. Dominio Compras (proveedores y alias)
+    {
+      url: '/compras/proveedores',
+      expectedUrl: '/compras/proveedores',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'PROVEEDORES_CONSULTAR',
+    },
+    {
+      url: '/proveedores', // Alias
+      expectedUrl: '/compras/proveedores',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'PROVEEDORES_CONSULTAR',
+    },
+    {
+      url: '/compras', // Alias
+      expectedUrl: '/compras/proveedores',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'PROVEEDORES_CONSULTAR',
+    },
+
+    // 8. Placeholders (futuros dominios con roleGuard)
     {
       url: '/mps',
       expectedUrl: '/mps',
       expectedGuards: [authGuard, roleGuard],
       expectedRoles: ['PLANIFICADOR', 'JEFE_PRODUCCION'],
-    },
-    {
-      url: '/proveedores',
-      expectedUrl: '/proveedores',
-      expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ['COMPRADOR'],
     },
     {
       url: '/solicitudes-compra',

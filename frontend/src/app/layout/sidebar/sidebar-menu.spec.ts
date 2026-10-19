@@ -101,7 +101,7 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
 
   it('PLANIFICADOR con permisos de catálogo ve Artículos, BOM, Demanda y MPS, MOTOR MRP, y Reportes', () => {
     const roles: AppRole[] = ['PLANIFICADOR'];
-    const permissions = ['ARTICULOS_CONSULTAR', 'BOM_CONSULTAR'];
+    const permissions = ['ARTICULOS_CONSULTAR', 'BOM_CONSULTAR', 'MPS_CONSULTAR'];
     const labels = getVisibleLabels(roles, permissions);
 
     expect(labels).toEqual([
@@ -153,7 +153,7 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
 
   it('JEFE_PRODUCCION ve sus 6 ítems (Pedidos por permiso) y no ve módulos ajenos', () => {
     const roles: AppRole[] = ['JEFE_PRODUCCION'];
-    const permissions = ['PEDIDOS_CONSULTAR'];
+    const permissions = ['PEDIDOS_CONSULTAR', 'MPS_CONSULTAR'];
     const labels = getVisibleLabels(roles, permissions);
 
     expect(labels).toEqual([
@@ -193,7 +193,7 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
 
   it('Usuario MULTI-ROL (PLANIFICADOR + JEFE_PRODUCCION) con permisos de catálogo ve la unión de 12 ítems', () => {
     const roles: AppRole[] = ['PLANIFICADOR', 'JEFE_PRODUCCION'];
-    const permissions = ['ARTICULOS_CONSULTAR', 'BOM_CONSULTAR', 'PEDIDOS_CONSULTAR'];
+    const permissions = ['ARTICULOS_CONSULTAR', 'BOM_CONSULTAR', 'PEDIDOS_CONSULTAR', 'MPS_CONSULTAR'];
     const labels = getVisibleLabels(roles, permissions);
 
     expect(labels).toEqual([

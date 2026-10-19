@@ -76,17 +76,6 @@ export const routes: Routes = [
 
       // 3. Placeholders para futuros dominios (Fase 7: Compras, Producción, Reportes)
       {
-        path: 'mps',
-        canActivate: [roleGuard],
-        data: {
-          roles: ['PLANIFICADOR', 'JEFE_PRODUCCION'] as AppRole[],
-          title: 'MPS (Plan Maestro de Producción)',
-          description: 'Programación maestra de productos terminados.',
-        },
-        loadComponent: () =>
-          import('@shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
-      },
-      {
         path: 'solicitudes-compra',
         canActivate: [roleGuard],
         data: {

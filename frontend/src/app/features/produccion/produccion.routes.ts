@@ -13,6 +13,15 @@ export const PRODUCCION_ROUTES: Routes = [
       ),
   },
   {
+    path: 'produccion/mps',
+    loadChildren: () => import('./mps/mps.routes').then((m) => m.MPS_ROUTES),
+  },
+  {
+    path: 'mps',
+    redirectTo: 'produccion/mps',
+    pathMatch: 'full',
+  },
+  {
     path: 'pedidos-clientes',
     redirectTo: 'produccion/pedidos-clientes',
     pathMatch: 'full',

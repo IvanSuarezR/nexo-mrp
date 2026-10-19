@@ -3,6 +3,7 @@ package bo.edu.uagrm.nexomrp.bom;
 import java.math.BigDecimal;
 
 import bo.edu.uagrm.nexomrp.catalog.Articulo;
+import bo.edu.uagrm.nexomrp.config.tenant.TenantEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -15,7 +16,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "bom_detalle")
-public class BomDetalle {
+public class BomDetalle extends TenantEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

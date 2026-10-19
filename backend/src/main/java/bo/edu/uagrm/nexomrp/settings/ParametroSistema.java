@@ -2,6 +2,7 @@ package bo.edu.uagrm.nexomrp.settings;
 
 import java.time.Instant;
 
+import bo.edu.uagrm.nexomrp.config.tenant.TenantEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -13,7 +14,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "parametro_sistema")
-public class ParametroSistema {
+public class ParametroSistema extends TenantEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -2,6 +2,7 @@ package bo.edu.uagrm.nexomrp.catalog;
 
 import java.math.BigDecimal;
 
+import bo.edu.uagrm.nexomrp.config.tenant.TenantEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -16,7 +17,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "parametro_planificacion")
-public class ParametroPlanificacion {
+public class ParametroPlanificacion extends TenantEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

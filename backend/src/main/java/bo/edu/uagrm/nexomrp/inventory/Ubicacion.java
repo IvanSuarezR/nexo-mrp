@@ -1,5 +1,6 @@
 package bo.edu.uagrm.nexomrp.inventory;
 
+import bo.edu.uagrm.nexomrp.config.tenant.TenantEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -13,7 +14,7 @@ import jakarta.persistence.UniqueConstraint;
 
 @Entity
 @Table(name = "ubicacion", uniqueConstraints = @UniqueConstraint(name = "uq_almacen_ubicacion", columnNames = { "id_almacen", "nombre" }))
-public class Ubicacion {
+public class Ubicacion extends TenantEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

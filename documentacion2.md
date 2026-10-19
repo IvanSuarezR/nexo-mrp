@@ -294,4 +294,37 @@ export PATH="$JAVA_HOME/bin:$HOME/.local/toolchains/node24/bin:$PATH"
 JDK Temurin 25.0.4.1 y Node 24.21.0 (npm 11.19.0). No se instaló Docker (no lo piden los perfiles
 de prueba).
 
-_(Se irá actualizando a medida que avance la Fase 1.)_
+---
+
+## Fase 2 — Optimización (auditoría)
+
+Se auditó la rama integrada contra los ítems de la Fase 2 del plan. **La mayoría ya se cumple**,
+porque `ev-H` (la base) ya venía ordenada:
+
+| Ítem del plan | Estado | Evidencia |
+|---|---|---|
+| Frontend por dominios (no estructura antigua de `bruno`) | ✅ | `features/`: administracion, auth, catalogo, dashboard, inventario, mrp, notificaciones, perfil, reportes (no hay `articulos`/`bom`/`movimientos`) |
+| Path aliases + fronteras ESLint | ✅ | `eslint.config.js` + aliases `@core/*`, `@shared/*`, `@env/*` |
+| `npm run lint` en verde | ✅ | **exit 0** (0 errores, 115 *warnings* preexistentes, casi todos de accesibilidad en plantillas) |
+| Un solo `TenantContext` | ✅ | único en `config/tenant/TenantContext.java` (no existe `security/TenantContext`) |
+| Un solo `MrpService`/`MrpController` | ✅ | un único par en `mrp/` |
+| Sin duplicados de paquetes/clases | ✅ | `find … -printf %f | sort | uniq -d` → vacío |
+| Sin restos del multi-tenant de `Martinez` | ✅ | no hay entidad `Empresa` ni `@ManyToOne Empresa` |
+
+**Ítems pendientes de decisión** (no ejecutados unilateralmente):
+
+1. **Consolidar `scripts/sprint2_actualizada.sql` → `db2.5.txt`.** El `.sql` (364 líneas) es una
+   versión previa incompleta (sin tablas MRP); `db2.5.txt` (480 líneas) es la referencia completa.
+   Opciones: eliminar el `.sql` o marcarlo como obsoleto en su cabecera.
+2. **Rama `pizarro`**: obsoleta (Sprint 1, ya contenida en `main`). Borrarla es una operación de
+   remoto destructiva → requiere confirmación.
+3. **Actualizar `staging-main`**: se hace vía PR/merge tras publicar (pendiente; el usuario pidió
+   no abrir PR por ahora).
+
+### UI pendiente (rutas *placeholder* → Fase 3)
+
+`mps`, `proveedores`, `solicitudes-compra`, `ordenes-compra`, `pedidos-clientes`, `atp`,
+`ordenes-produccion`, `registrar-consumo` (8 rutas cargan `PlaceholderFeature`). `reportes` ya está
+cableado a `InformesComponent`.
+
+_(Se irá actualizando a medida que avance el trabajo.)_

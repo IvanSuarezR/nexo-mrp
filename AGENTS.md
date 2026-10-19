@@ -198,6 +198,9 @@ a `Long`, entidades `compras`). Ver Fase 1.
   `scripts/sprint2_actualizada.sql` es una versión previa incompleta (sin tablas MRP).
 - `hu19 y 20.md`, `hu38 y 40.md`, `feedback.md`: especificación técnica de HU-19/20/38/40
   (endpoints, fórmulas APICS). `feedback.md` es la guía de integración backend↔frontend.
+- `front.md`: **guía de arquitectura y patrones del frontend** (stack, carpetas, fronteras,
+  routing, señales/stores, diseño y tokens, tablas, diálogos/formularios, pruebas y checklist).
+  Obligatoria para cualquier vista nueva en `frontend/`.
 
 ---
 

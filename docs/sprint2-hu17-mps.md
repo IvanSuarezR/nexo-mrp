@@ -161,8 +161,8 @@ Formato estándar del proyecto (`ApiError`).
   JEFE_PRODUCCION). La grilla debe usar `GET /api/mps?idArticulo=&anio=` y ofrecer
   `POST`/`PUT`/`DELETE` según `MPS_CREAR`/`MPS_EDITAR`/`MPS_ELIMINAR`, más un botón "Consolidar
   pedidos firmes".
-- **HU-18 (ATP):** la columna `disponible_para_prometer` ya se expone; el cálculo real de ATP queda
-  pendiente.
+- **HU-18 (ATP):** `GET /api/mps/atp` calcula el ATP por bandas y la consolidación lo persiste en
+  `disponible_para_prometer`; ver `docs/sprint2-hu18-atp.md`.
 - **Numeración de migraciones:** `V16` (V11 ya usa el esquema SaaS; V15 es de pedidos). Flyway falla
   si dos ramas crean la misma versión.
 - **Perfiles:** `local` usa H2 con `ddl-auto: update` y Flyway off; `postgres` usa Flyway y
@@ -170,7 +170,8 @@ Formato estándar del proyecto (`ApiError`).
 
 ## 7. Estado de verificación
 
-- **`./mvnw verify` (perfil `test`, H2):** *MpsIntegrationTest* **16/16** en verde.
+- **`./mvnw verify` (perfil `test`, H2):** *MpsIntegrationTest* **16/16** en verde al cerrar HU-17;
+  la suite quedó en **22/22** al agregar las pruebas de ATP (HU-18).
 - Cobertura: creación (cálculo de `cantidad_mps_final`), duplicados (409), validaciones (400),
   artículo inexistente (404), listado con filtros, rango inválido (400), aislamiento por tenant
   (`X-Tenant-Id`), permisos (403 para solo-consulta), edición con detección de clave duplicada,

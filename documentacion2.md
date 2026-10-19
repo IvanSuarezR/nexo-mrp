@@ -136,13 +136,13 @@ Sin versiones duplicadas.
 
 ## Pendiente de la Fase 1
 
-1. **HU-25 Proveedores:** portar las entidades `compras` de `Martinez` refactorizadas al tenant de
-   `bruno` **y crear controller/service/DTO** (hoy no existen). Las tablas `proveedor` y
-   `articulo_proveedor` **ya las crea V11**, así que solo faltaría código Java (y quizá un `V16`
-   de permisos `PROVEEDORES`).
-2. **Verificación (BLOQUEADA en este entorno):** `./mvnw -B -ntp verify` y `npm test`/`npm run build`.
+1. **Verificación (BLOQUEADA en este entorno):** `./mvnw -B -ntp verify` y `npm test`/`npm run build`.
    El entorno actual **no tiene JDK 25, Node, Docker ni Maven**, por lo que no se puede compilar ni
    ejecutar pruebas aquí. Debe correrse en una máquina con toolchain.
-3. **Publicar** la rama y abrir PR hacia `staging-main`.
+2. **Publicar** la rama `integration/sprint2` y abrir PR hacia `staging-main`.
+
+> **HU-25 Proveedores** se movió a la **Fase 3** (coherente con el criterio de la Fase 1): requiere
+> crear controller/service/DTO nuevos y rehacer su multi-tenant. Las tablas `proveedor` y
+> `articulo_proveedor` ya existen por V11.
 
 _(Se irá actualizando a medida que avance la Fase 1.)_

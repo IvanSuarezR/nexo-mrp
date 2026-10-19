@@ -606,15 +606,17 @@ TestBed.configureTestingModule({
 
 | HU | Backend (verificado) | Frontend hoy | Acción |
 |---|---|---|---|
-| **HU-16** Pedidos de clientes | ✅ `demand` · `/api/pedidos-clientes` | placeholder `/pedidos-clientes` | **Implementar** |
-| **HU-17** MPS | ✅ `mrp` · `/api/mps` (+`/consolidar`) | placeholder `/mps` | **Implementar** |
-| **HU-18** ATP | ✅ `mrp` · `GET /api/mps/atp` | placeholder `/atp` | **Implementar** (subvista de MPS) |
-| **HU-23** Pegging | ✅ `mrp` · `GET /api/mrp/corridas/{id}/pegging` | no existe | **Implementar** (subvista de MRP) |
-| **HU-25** Proveedores | ✅ `compras` · `/api/proveedores` | placeholder `/proveedores` | **Implementar** |
-| HU-19/20/21/22/37 | ✅ | UI en `features/mrp/*` | Verificar/QA (§22.9) |
-| HU-38/40 | ✅ | UI en `features/reportes` | Verificar/QA |
-| HU-42 | ✅ | UI `notificaciones` + navbar | Verificar/QA |
-| HU-17/18 UI | — | — | Requiere HU-16 (consolida pedidos firmes) |
+| **HU-16** Pedidos de clientes | ✅ `demand` · `/api/pedidos-clientes` | ✅ `produccion/pedidos-clientes` (Etapa 2) | Hecha |
+| **HU-17** MPS | ✅ `mrp` · `/api/mps` (+`/consolidar`) | ✅ `produccion/mps` (Etapa 3) | Hecha |
+| **HU-18** ATP | ✅ `mrp` · `GET /api/mps/atp` | ✅ pestaña en `produccion/mps/atp` (Etapa 4) | Hecha |
+| **HU-23** Pegging | ✅ `mrp` · `GET /api/mrp/corridas/{id}/pegging` | ✅ `mrp/pegging` (Etapa 5) | Hecha |
+| **HU-25** Proveedores | ✅ `compras` · `/api/proveedores` | ✅ `compras/proveedores` (Etapa 1) | Hecha |
+| HU-19/20/21/22/37 | ✅ | UI en `features/mrp/*` (21/22/37 en el diálogo de detalle) | Verificado (§22.9); ver nota de stubs en §22.12 |
+| HU-38/40 | ✅ | UI en `features/reportes` | Verificado (§22.9) |
+| HU-42 | ✅ | UI `notificaciones` + navbar (polling 60 s) | Verificado (§22.9) |
+
+**Estado:** las 6 etapas de §22 están cerradas. Pendiente: prueba manual E2E (§22.11.8), decisión
+sobre las páginas stub de órdenes planificadas/excepciones (§22.12) y el Sprint 2.5.
 
 **Contratos de referencia (no duplicar aquí):** `docs/sprint2-hu16-pedidos-cliente.md`,
 `docs/sprint2-hu17-mps.md`, `docs/sprint2-hu18-atp.md`, `docs/sprint2-hu23-pegging.md`,

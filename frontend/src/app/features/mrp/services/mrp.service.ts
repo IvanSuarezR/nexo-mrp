@@ -13,6 +13,7 @@ import {
   MrpCorridaResponse,
   MrpMatrizFilaResponse,
   OrdenPlanificadaResponse,
+  PeggingFilaResponse,
 } from '../models/mrp.models';
 
 @Injectable({ providedIn: 'root' })
@@ -86,6 +87,20 @@ export class MrpService {
    */
   getExcepciones(corridaId: number): Observable<MensajeExcepcionResponse[]> {
     return this.http.get<MensajeExcepcionResponse[]>(`${this.baseUrl}/corridas/${corridaId}/excepciones`);
+  }
+
+  /**
+   * Rastreo de origen (pegging) de una corrida, opcionalmente filtrado por artículo (HU-23).
+   * GET /api/mrp/corridas/{id}/pegging?articuloId=...
+   */
+  getPegging(corridaId: number, articuloId?: number | null): Observable<PeggingFilaResponse[]> {
+    let params = new HttpParams();
+    if (articuloId != null) {
+      params = params.set('articuloId', articuloId.toString());
+    }
+    return this.http.get<PeggingFilaResponse[]>(`${this.baseUrl}/corridas/${corridaId}/pegging`, {
+      params,
+    });
   }
 
   /**

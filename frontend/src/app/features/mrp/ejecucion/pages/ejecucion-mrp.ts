@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { TableModule } from 'primeng/table';
 import { SelectModule } from 'primeng/select';
 import { TooltipModule } from 'primeng/tooltip';
@@ -31,6 +32,7 @@ interface OpcionSelect {
     CommonModule,
     DatePipe,
     FormsModule,
+    RouterLink,
     TableModule,
     SelectModule,
     TooltipModule,

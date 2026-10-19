@@ -192,6 +192,12 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
       expectedGuards: [authGuard, roleGuard],
       expectedRoles: ['ADMINISTRADOR', 'PLANIFICADOR'],
     },
+    {
+      url: '/mrp/pegging', // HU-23: pegging usa permissionGuard (MRP_CONSULTAR)
+      expectedUrl: '/mrp/pegging',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'MRP_CONSULTAR',
+    },
 
     // 7. Dominio Compras (proveedores y alias)
     {

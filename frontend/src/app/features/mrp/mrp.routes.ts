@@ -28,4 +28,8 @@ export const MRP_ROUTES: Routes = [
     loadChildren: () =>
       import('./excepciones/excepciones.routes').then((m) => m.EXCEPCIONES_ROUTES),
   },
+  {
+    path: 'mrp/pegging',
+    loadChildren: () => import('./pegging/pegging.routes').then((m) => m.PEGGING_ROUTES),
+  },
 ];

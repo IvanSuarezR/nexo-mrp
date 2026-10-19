@@ -27,10 +27,10 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
     expect(visibleGroups).toEqual(SIDEBAR_MENU.map((g) => g.title));
     expect(visibleGroups.length).toBe(9);
 
-    // Debe ver la totalidad de los 23 ítems del menú
+    // Debe ver la totalidad de los 24 ítems del menú
     const allExpectedLabels = SIDEBAR_MENU.flatMap((g) => g.items.map((i) => i.label));
     expect(labels).toEqual(allExpectedLabels);
-    expect(labels.length).toBe(23);
+    expect(labels.length).toBe(24);
 
     // Verificación explícita de rutas e ítems
     expect(labels).toContain('Artículos');
@@ -55,6 +55,8 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
     expect(routes).toContain('/mrp/ordenes-planificadas');
     expect(labels).toContain('Excepciones');
     expect(routes).toContain('/mrp/excepciones');
+    expect(labels).toContain('Pegging');
+    expect(routes).toContain('/mrp/pegging');
   });
 
   it('un usuario con ALMACENERO + permisos reales ve Almacenes y Saldos y no ve módulos ajenos', () => {
@@ -101,7 +103,7 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
 
   it('PLANIFICADOR con permisos de catálogo ve Artículos, BOM, Demanda y MPS, MOTOR MRP, y Reportes', () => {
     const roles: AppRole[] = ['PLANIFICADOR'];
-    const permissions = ['ARTICULOS_CONSULTAR', 'BOM_CONSULTAR', 'MPS_CONSULTAR'];
+    const permissions = ['ARTICULOS_CONSULTAR', 'BOM_CONSULTAR', 'MPS_CONSULTAR', 'MRP_CONSULTAR'];
     const labels = getVisibleLabels(roles, permissions);
 
     expect(labels).toEqual([
@@ -114,9 +116,10 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
       'Políticas de lote',
       'Órdenes planificadas',
       'Excepciones',
+      'Pegging',
       'Reportes',
     ]);
-    expect(labels.length).toBe(10);
+    expect(labels.length).toBe(11);
 
     // El bypass de ADMINISTRADOR no se filtra a PLANIFICADOR
     expect(labels).not.toContain('Almacenes');
@@ -188,6 +191,14 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
     expect(labels).not.toContain('ATP (Promesa)');
     expect(routes).not.toContain('/produccion/mps');
     expect(routes).not.toContain('/produccion/mps/atp');
+  });
+
+  it('Pegging requiere permiso: PLANIFICADOR sin MRP_CONSULTAR no lo ve', () => {
+    const labels = getVisibleLabels(['PLANIFICADOR']);
+    const routes = getVisibleRoutes(['PLANIFICADOR']);
+
+    expect(labels).not.toContain('Pegging');
+    expect(routes).not.toContain('/mrp/pegging');
   });
 
   it('OPERADOR_DE_PLANTA ve 3 ítems incluyendo Órdenes Producción y no ve módulos ajenos', () => {

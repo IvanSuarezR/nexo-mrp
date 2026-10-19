@@ -599,7 +599,7 @@ TestBed.configureTestingModule({
 > | 2 — `produccion/pedidos-clientes` | HU-16 | ✅ Hecha | `npm test` 148/148 + `npm run build` OK |
 > | 3 — `produccion/mps` | HU-17 | ✅ Hecha | `npm test` 158/158 + `npm run build` OK |
 > | 4 — ATP (subvista de MPS) | HU-18 | ✅ Hecha | `npm test` 165/165 + `npm run build` OK |
-> | 5 — `mrp/pegging` | HU-23 | ⬜ Pendiente | — |
+> | 5 — `mrp/pegging` | HU-23 | ✅ Hecha | `npm test` 173/173 + `npm run build` OK |
 > | 6 — QA de HU con UI | 19–22, 37, 38, 40, 42 | ⬜ Pendiente | — |
 
 ### 22.1 Alcance y estado actual

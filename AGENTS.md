@@ -295,6 +295,17 @@ No existen todavía o están incompletas; documentar y planificar:
   app móvil (HU-43..46). La RLS está **comentada** en `V11` y `db2.5.txt` (PASO 9), pendiente de
   activar tras el `TenantInterceptor`.
 
+## Correcciones aplicadas en la integración (Fase 1)
+
+- **Bug MRP (preexistente en `ev-H`)**: `MrpService` cargaba el MPS con
+  `anio = anioBase AND semana BETWEEN minSemana AND maxSemana`; cuando el horizonte de 12 semanas
+  **cruza el fin de año** (p. ej. semanas 43/2026 → 02/2027) el `BETWEEN` se invierte y no trae
+  MPS, dejando el MRP sin demanda (fallan `MrpIntegrationTest`, `MrpPoliticaLoteIntegrationTest` y
+  `ReportIntegrationTest`). **Corregido**: se agrupan los períodos por año y se consulta el rango
+  real de semanas de cada año.
+- **HU-16**: el esquema de pedidos es el de `V11` (no el de `sp2-01/02`); se alineó el Java y la
+  migración `V15` quedó solo con permisos `PEDIDOS`.
+
 ## Riesgos y notas
 
 - No mergear a `main` hasta que `staging-main` esté estable: `main` despliega a producción.

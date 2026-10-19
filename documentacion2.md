@@ -115,6 +115,101 @@ Cambios en `backend/.../demand/`:
 
 ---
 
+## Paso 9 — Entorno de verificación (instalación local, sin root)
+
+El entorno no tenía toolchain (ni `java`, `node`, `npm`, `docker` ni `mvn`) y `sudo` pide
+contraseña, por lo que `pacman` no era usable (además solo ofrece JDK 27). Se instaló localmente
+**solo lo que el proyecto pide**:
+
+| Herramienta | Versión | Ruta |
+|---|---|---|
+| JDK (Temurin) | 25.0.4.1 | `~/.local/toolchains/jdk25` |
+| Node | 24.21.0 | `~/.local/toolchains/node24` |
+| npm | 11.19.0 | incluido en Node |
+
+- Descargados de `api.adoptium.net` y `nodejs.org` (red OK).
+- `frontend/src/environments/license.ts` copiado desde `license.example.ts`.
+- Los tests del frontend usan **jsdom** (no requieren navegador).
+- Docker **no** se instaló: el perfil de pruebas (`test`) usa H2 en memoria y Flyway off, así que
+  `./mvnw verify` y `npm test` no lo necesitan. El perfil `postgres` queda para verificación manual.
+
+Comandos de verificación lanzados:
+
+```bash
+export JAVA_HOME="$HOME/.local/toolchains/jdk25"
+export PATH="$JAVA_HOME/bin:$HOME/.local/toolchains/node24/bin:$PATH"
+cd backend  && ./mvnw -B -ntp verify
+cd frontend && npm ci && npm test -- --watch=false && npm run build
+```
+
+---
+
+## Paso 10 — Resultados de verificación y bug encontrado
+
+### Frontend ✅
+
+- `npm ci` OK · **122 pruebas en 15 suites aprobadas** · `ng build` **OK**
+  (solo un *warning* de presupuesto de bundle: 842 kB vs 500 kB).
+
+### Backend ❌ → ✅ (bug preexistente de `ev-H`)
+
+`./mvnw -B -ntp verify` dio **48 pruebas, 5 fallos**:
+
+```
+MrpIntegrationTest.testFlujoCompletoCalculoMrpDeterminista      (NN de PT Mesa = 25)
+MrpPoliticaLoteIntegrationTest.testCasoA_CantidadFija...        (ROP = 50)
+MrpPoliticaLoteIntegrationTest.testCasoB_CantidadFija...        (ROP = 75)
+MrpPoliticaLoteIntegrationTest.testCasoC_PoliticaPOQ...         (POQ = 45)
+ReportIntegrationTest.testConsultaFaltantesCriticos             (faltantes >= 1)
+```
+
+Se reejecutaron las mismas pruebas sobre un `git worktree` limpio de **`origin/ev-H`** y dieron
+**exactamente los mismos 5 fallos** → **no los causó la integración**.
+
+**Causa raíz (bug date-dependiente en `MrpService`):** para cargar el MPS del horizonte se usaba
+
+```java
+int minSemana = periodos.get(0).semana();
+int maxSemana = periodos.get(periodos.size() - 1).semana();
+mpsRepository.findByEmpresaIdAndAnioAndSemanaBetween(empresaId, anioBase, minSemana, maxSemana);
+```
+
+Con un horizonte de 12 semanas que **cruza el fin de año** (hoy: semanas 43/2026 … 02/2027),
+`maxSemana (2) < minSemana (43)` y el `BETWEEN 43 AND 2` **no devuelve nada** → sin demanda el MRP
+no genera necesidades netas, órdenes ni faltantes, y fallan las 5 pruebas.
+
+**Fix aplicado:** agrupar los períodos del horizonte **por año** y consultar el rango real de
+semanas de cada año:
+
+```java
+Map<Integer, List<PeriodoSemanal>> periodosPorAnio = new LinkedHashMap<>();
+for (PeriodoSemanal periodo : periodos) {
+    periodosPorAnio.computeIfAbsent(periodo.anio(), k -> new ArrayList<>()).add(periodo);
+}
+List<PlanMaestroProduccion> mpsList = new ArrayList<>();
+for (Map.Entry<Integer, List<PeriodoSemanal>> e : periodosPorAnio.entrySet()) {
+    int minSemana = e.getValue().stream().mapToInt(PeriodoSemanal::semana).min().orElse(0);
+    int maxSemana = e.getValue().stream().mapToInt(PeriodoSemanal::semana).max().orElse(0);
+    mpsList.addAll(mpsRepository.findByEmpresaIdAndAnioAndSemanaBetween(
+            empresaId, e.getKey(), minSemana, maxSemana));
+}
+```
+
+Tras el fix, las 3 clases vuelven a pasar (**12/12**) y la **verificación completa del backend** da
+**48 pruebas, 0 fallos → BUILD SUCCESS**.
+
+### Resumen de verificación (Fase 1)
+
+| Verificación | Resultado |
+|---|---|
+| `./mvnw -B -ntp verify` (perfil `test`, H2) | ✅ **48/48**, BUILD SUCCESS |
+| `npm ci` | ✅ |
+| `npm test` (Vitest/jsdom) | ✅ **122/122** en 15 suites |
+| `npm run build` | ✅ (solo *warning* de presupuesto de bundle) |
+| Perfil `postgres` (Flyway on) | ⏳ pendiente — requiere Docker/PostgreSQL, no instalado |
+
+---
+
 ## Commits de la Fase 1
 
 | Commit | Mensaje |

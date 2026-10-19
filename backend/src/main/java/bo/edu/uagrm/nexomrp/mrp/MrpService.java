@@ -11,6 +11,7 @@ import java.time.temporal.WeekFields;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -193,12 +194,21 @@ public class MrpService {
         List<Articulo> articulos = articuloRepository.findAllWithUnidad();
         articulos.sort(Comparator.comparing(Articulo::getLowLevelCode).thenComparing(Articulo::getId));
 
-        // 4. Cargar MPS para artículos Nivel 0 dentro del horizonte
-        int minSemana = periodos.get(0).semana();
-        int maxSemana = periodos.get(periodos.size() - 1).semana();
-        int anioBase = periodos.get(0).anio();
-        List<PlanMaestroProduccion> mpsList = mpsRepository.findByEmpresaIdAndAnioAndSemanaBetween(
-                empresaId, anioBase, minSemana, maxSemana);
+        // 4. Cargar MPS para artículos Nivel 0 dentro del horizonte.
+        //    El horizonte puede cruzar el fin de año (p. ej. semanas 43/2026 … 02/2027), así que un
+        //    único BETWEEN minSemana..maxSemana se invertiría y no devolvería nada. Se consulta por
+        //    año, usando el rango real de semanas de cada año presente en el horizonte.
+        Map<Integer, List<PeriodoSemanal>> periodosPorAnio = new LinkedHashMap<>();
+        for (PeriodoSemanal periodo : periodos) {
+            periodosPorAnio.computeIfAbsent(periodo.anio(), k -> new ArrayList<>()).add(periodo);
+        }
+        List<PlanMaestroProduccion> mpsList = new ArrayList<>();
+        for (Map.Entry<Integer, List<PeriodoSemanal>> entry : periodosPorAnio.entrySet()) {
+            int minSemana = entry.getValue().stream().mapToInt(PeriodoSemanal::semana).min().orElse(0);
+            int maxSemana = entry.getValue().stream().mapToInt(PeriodoSemanal::semana).max().orElse(0);
+            mpsList.addAll(mpsRepository.findByEmpresaIdAndAnioAndSemanaBetween(
+                    empresaId, entry.getKey(), minSemana, maxSemana));
+        }
 
         // Mapa MPS: articuloId -> (semana_anio -> cantidad)
         Map<Long, Map<String, BigDecimal>> mpsMap = new HashMap<>();

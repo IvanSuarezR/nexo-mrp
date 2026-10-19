@@ -1,0 +1,25 @@
+import { Routes } from '@angular/router';
+
+/**
+ * Dominio de Producción: pedidos de clientes (HU-16), MPS (HU-17) y ATP (HU-18).
+ * Mantiene alias de URL compatibles con los placeholders previos.
+ */
+export const PRODUCCION_ROUTES: Routes = [
+  {
+    path: 'produccion/pedidos-clientes',
+    loadChildren: () =>
+      import('./pedidos-clientes/pedidos-clientes.routes').then(
+        (m) => m.PEDIDOS_CLIENTES_ROUTES,
+      ),
+  },
+  {
+    path: 'pedidos-clientes',
+    redirectTo: 'produccion/pedidos-clientes',
+    pathMatch: 'full',
+  },
+  {
+    path: 'produccion',
+    redirectTo: 'produccion/pedidos-clientes',
+    pathMatch: 'full',
+  },
+];

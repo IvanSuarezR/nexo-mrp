@@ -68,6 +68,11 @@ export const routes: Routes = [
         loadChildren: () =>
           import('./features/compras/compras.routes').then((m) => m.COMPRAS_ROUTES),
       },
+      {
+        path: '',
+        loadChildren: () =>
+          import('./features/produccion/produccion.routes').then((m) => m.PRODUCCION_ROUTES),
+      },
 
       // 3. Placeholders para futuros dominios (Fase 7: Compras, Producción, Reportes)
       {
@@ -99,17 +104,6 @@ export const routes: Routes = [
           roles: ['COMPRADOR'] as AppRole[],
           title: 'Órdenes de Compra',
           description: 'Emisión, seguimiento y recepción de pedidos de compra.',
-        },
-        loadComponent: () =>
-          import('@shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
-      },
-      {
-        path: 'pedidos-clientes',
-        canActivate: [roleGuard],
-        data: {
-          roles: ['JEFE_PRODUCCION'] as AppRole[],
-          title: 'Pedidos de Clientes',
-          description: 'Revisión de pedidos comerciales comprometidos.',
         },
         loadComponent: () =>
           import('@shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),

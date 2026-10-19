@@ -596,7 +596,7 @@ TestBed.configureTestingModule({
 > |---|---|---|---|
 > | 0 — Preparación común | — | ✅ Hecha | lint 0 errores / 115 warnings |
 > | 1 — `compras/proveedores` | HU-25 | ✅ Hecha | `npm test` 135/135 + `npm run build` OK |
-> | 2 — `produccion/pedidos-clientes` | HU-16 | ⬜ Pendiente | — |
+> | 2 — `produccion/pedidos-clientes` | HU-16 | ✅ Hecha | `npm test` 148/148 + `npm run build` OK |
 > | 3 — `produccion/mps` | HU-17 | ⬜ Pendiente | — |
 > | 4 — ATP (subvista de MPS) | HU-18 | ⬜ Pendiente | — |
 > | 5 — `mrp/pegging` | HU-23 | ⬜ Pendiente | — |

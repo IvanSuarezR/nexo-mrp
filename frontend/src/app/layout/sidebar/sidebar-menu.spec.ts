@@ -151,9 +151,10 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
     expect(routes).not.toContain('/compras/proveedores');
   });
 
-  it('JEFE_PRODUCCION ve sus 6 ítems asignados por roles y no ve módulos ajenos', () => {
+  it('JEFE_PRODUCCION ve sus 6 ítems (Pedidos por permiso) y no ve módulos ajenos', () => {
     const roles: AppRole[] = ['JEFE_PRODUCCION'];
-    const labels = getVisibleLabels(roles);
+    const permissions = ['PEDIDOS_CONSULTAR'];
+    const labels = getVisibleLabels(roles, permissions);
 
     expect(labels).toEqual([
       'Tablero',
@@ -170,6 +171,14 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
     expect(labels).not.toContain('Solicitudes Compra');
   });
 
+  it('Pedidos Clientes requiere permiso: JEFE_PRODUCCION sin PEDIDOS_CONSULTAR no lo ve', () => {
+    const labels = getVisibleLabels(['JEFE_PRODUCCION']);
+    const routes = getVisibleRoutes(['JEFE_PRODUCCION']);
+
+    expect(labels).not.toContain('Pedidos Clientes');
+    expect(routes).not.toContain('/produccion/pedidos-clientes');
+  });
+
   it('OPERADOR_DE_PLANTA ve 3 ítems incluyendo Órdenes Producción y no ve módulos ajenos', () => {
     const roles: AppRole[] = ['OPERADOR_DE_PLANTA'];
     const labels = getVisibleLabels(roles);
@@ -184,7 +193,7 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
 
   it('Usuario MULTI-ROL (PLANIFICADOR + JEFE_PRODUCCION) con permisos de catálogo ve la unión de 12 ítems', () => {
     const roles: AppRole[] = ['PLANIFICADOR', 'JEFE_PRODUCCION'];
-    const permissions = ['ARTICULOS_CONSULTAR', 'BOM_CONSULTAR'];
+    const permissions = ['ARTICULOS_CONSULTAR', 'BOM_CONSULTAR', 'PEDIDOS_CONSULTAR'];
     const labels = getVisibleLabels(roles, permissions);
 
     expect(labels).toEqual([

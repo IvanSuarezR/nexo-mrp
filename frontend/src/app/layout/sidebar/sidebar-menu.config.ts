@@ -173,9 +173,8 @@ export const SIDEBAR_MENU: NavGroup[] = [
       {
         label: 'Pedidos Clientes',
         tooltip: 'Pedidos de clientes',
-        route: '/pedidos-clientes',
-        roles: ['JEFE_PRODUCCION'],
-        isPlaceholder: true,
+        route: '/produccion/pedidos-clientes',
+        permission: Permissions.PEDIDOS_CONSULTAR,
         iconPaths: [
           'M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z',
         ],

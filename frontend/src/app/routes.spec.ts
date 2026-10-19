@@ -213,7 +213,27 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
       expectedPermission: 'PROVEEDORES_CONSULTAR',
     },
 
-    // 8. Placeholders (futuros dominios con roleGuard)
+    // 8. Dominio Producción (pedidos de clientes y alias)
+    {
+      url: '/produccion/pedidos-clientes',
+      expectedUrl: '/produccion/pedidos-clientes',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'PEDIDOS_CONSULTAR',
+    },
+    {
+      url: '/pedidos-clientes', // Alias
+      expectedUrl: '/produccion/pedidos-clientes',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'PEDIDOS_CONSULTAR',
+    },
+    {
+      url: '/produccion', // Alias
+      expectedUrl: '/produccion/pedidos-clientes',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'PEDIDOS_CONSULTAR',
+    },
+
+    // 9. Placeholders (futuros dominios con roleGuard)
     {
       url: '/mps',
       expectedUrl: '/mps',
@@ -231,12 +251,6 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
       expectedUrl: '/ordenes-compra',
       expectedGuards: [authGuard, roleGuard],
       expectedRoles: ['COMPRADOR'],
-    },
-    {
-      url: '/pedidos-clientes',
-      expectedUrl: '/pedidos-clientes',
-      expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ['JEFE_PRODUCCION'],
     },
     {
       url: '/atp',

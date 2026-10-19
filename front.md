@@ -600,7 +600,7 @@ TestBed.configureTestingModule({
 > | 3 — `produccion/mps` | HU-17 | ✅ Hecha | `npm test` 158/158 + `npm run build` OK |
 > | 4 — ATP (subvista de MPS) | HU-18 | ✅ Hecha | `npm test` 165/165 + `npm run build` OK |
 > | 5 — `mrp/pegging` | HU-23 | ✅ Hecha | `npm test` 173/173 + `npm run build` OK |
-> | 6 — QA de HU con UI | 19–22, 37, 38, 40, 42 | ⬜ Pendiente | — |
+> | 6 — QA de HU con UI | 19–22, 37, 38, 40, 42 | ✅ Hecha | contratos verificados + `roleGuard`→`permissionGuard` en `mrp/*` |
 
 ### 22.1 Alcance y estado actual
 
@@ -895,6 +895,17 @@ Además: migrar los `roleGuard` de `mrp/*` a `permissionGuard` (los permisos `MR
 9. Actualizar el estado de §22.1 y el doc de la HU en `docs/` si cambia el contrato.
 
 ### 22.12 Riesgos y decisiones abiertas
+
+- **Páginas sueltas `mrp/ordenes-planificadas` y `mrp/excepciones` son stubs (`en construcción`)**:
+  las HU-21 y HU-22 sí tienen UI, pero vive en el diálogo de detalle de corrida
+  (`corrida-detalle-dialog`, pestañas Órdenes/Matriz/Excepciones) junto con la HU-37. Los ítems
+  de sidebar apuntan a esas páginas vacías, así que hoy son un callejón sin salida. Decisión
+  pendiente: o redirigir ambos ítems a `/mrp/ejecucion`, o convertir las páginas en vistas propias
+  con selector de corrida. No se tocó en la Etapa 6 (\"no se reescribe nada\").
+- **Verificación E2E manual pendiente**: la Etapa 6 hizo verificación **estática** de contratos
+  (endpoints, parámetros y permisos de `mrp`, `reportes` y `notificaciones` contra sus controllers)
+  y migración de guardas; falta la prueba manual en navegador contra el backend integrado
+  (perfil `postgres`/Flyway on) que pide el DoD §22.11.8.
 
 - **Permisos sembrados vs. base existente:** `V15`–`V17` asignan los permisos al aplicar Flyway;
   en bases ya migradas hay que confirmar que los roles (JEFE_PRODUCCION, PLANIFICADOR, COMPRADOR)

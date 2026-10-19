@@ -1,13 +1,13 @@
 import { Routes } from '@angular/router';
-import { roleGuard } from '@core/guards/role.guard';
-import { AppRole } from '@core/permissions/role.model';
+import { permissionGuard } from '@core/guards/permission.guard';
+import { Permissions } from '@core/permissions/permission.constants';
 
-// TODO: Cambiar a permissionGuard cuando existan los permisos MRP_* en backend
+/** El botón "Ejecutar MRP" se gatea aparte con `MRP_EJECUTAR` en la propia página. */
 export const EJECUCION_ROUTES: Routes = [
   {
     path: '',
-    canActivate: [roleGuard],
-    data: { roles: ['ADMINISTRADOR', 'PLANIFICADOR'] as AppRole[] },
+    canActivate: [permissionGuard],
+    data: { permission: Permissions.MRP_CONSULTAR },
     loadComponent: () =>
       import('./pages/ejecucion-mrp').then((m) => m.EjecucionMrpPage),
   },

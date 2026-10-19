@@ -161,36 +161,36 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
       expectedPermission: 'INVENTARIO_CONSULTAR',
     },
 
-    // 6. Dominio MRP
+    // 6. Dominio MRP (ejecución, políticas de lote, órdenes y excepciones usan MRP_CONSULTAR)
     {
       url: '/mrp',
       expectedUrl: '/mrp/ejecucion',
-      expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ['ADMINISTRADOR', 'PLANIFICADOR'],
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'MRP_CONSULTAR',
     },
     {
       url: '/mrp/ejecucion',
       expectedUrl: '/mrp/ejecucion',
-      expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ['ADMINISTRADOR', 'PLANIFICADOR'],
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'MRP_CONSULTAR',
     },
     {
       url: '/mrp/politicas-lote',
       expectedUrl: '/mrp/politicas-lote',
-      expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ['ADMINISTRADOR', 'PLANIFICADOR'],
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'MRP_CONSULTAR',
     },
     {
       url: '/mrp/ordenes-planificadas',
       expectedUrl: '/mrp/ordenes-planificadas',
-      expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ['ADMINISTRADOR', 'PLANIFICADOR'],
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'MRP_CONSULTAR',
     },
     {
       url: '/mrp/excepciones',
       expectedUrl: '/mrp/excepciones',
-      expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ['ADMINISTRADOR', 'PLANIFICADOR'],
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'MRP_CONSULTAR',
     },
     {
       url: '/mrp/pegging', // HU-23: pegging usa permissionGuard (MRP_CONSULTAR)

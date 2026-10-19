@@ -22,6 +22,11 @@ export const PRODUCCION_ROUTES: Routes = [
     pathMatch: 'full',
   },
   {
+    path: 'atp',
+    redirectTo: 'produccion/mps/atp',
+    pathMatch: 'full',
+  },
+  {
     path: 'pedidos-clientes',
     redirectTo: 'produccion/pedidos-clientes',
     pathMatch: 'full',

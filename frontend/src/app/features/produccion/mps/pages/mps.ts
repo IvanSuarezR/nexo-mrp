@@ -1,20 +1,21 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { SelectModule } from 'primeng/select';
 import { TooltipModule } from 'primeng/tooltip';
 import { AuthService } from '@core/auth/auth.service';
 import { Permissions } from '@core/permissions/permission.constants';
 import { ArticuloResponse } from '@shared/models/articulo.models';
+import { AtpVista } from '../components/atp-vista';
 import { MpsConsolidarDialog } from '../components/mps-consolidar-dialog';
 import { MpsFormDialog } from '../components/mps-form-dialog';
 import { MpsTabla } from '../components/mps-tabla';
 import { ConsolidarRequest, MpsResponse } from '../models/mps.models';
 import { MpsService } from '../services/mps.service';
 import { MpsStore } from '../services/mps.store';
-
-const ANIO_MINIMO = 2026;
+import { anioFiltroOpciones, semanaFiltroOpciones } from './../mps.utils';
 
 @Component({
   selector: 'app-mps-page',
@@ -27,6 +28,7 @@ const ANIO_MINIMO = 2026;
     MpsTabla,
     MpsFormDialog,
     MpsConsolidarDialog,
+    AtpVista,
   ],
   templateUrl: './mps.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -37,6 +39,16 @@ export class MpsPage implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly messageService = inject(MessageService);
   private readonly confirmationService = inject(ConfirmationService);
+  private readonly route = inject(ActivatedRoute);
+
+  /** Pestaña activa; la ruta `produccion/mps/atp` abre directamente la vista ATP (HU-18). */
+  readonly tabActivo = signal<'mps' | 'atp'>(
+    this.route.snapshot.data['tab'] === 'atp' ? 'atp' : 'mps',
+  );
+
+  cambiarTab(tab: 'mps' | 'atp'): void {
+    this.tabActivo.set(tab);
+  }
 
   readonly canCrear = computed(() => this.auth.hasPermission(Permissions.MPS_CREAR));
   readonly canEditar = computed(() => this.auth.hasPermission(Permissions.MPS_EDITAR));
@@ -50,20 +62,9 @@ export class MpsPage implements OnInit {
   readonly showConsolidar = signal<boolean>(false);
   readonly consolidando = signal<boolean>(false);
 
-  private readonly anioActual = new Date().getFullYear();
+  readonly anioOpciones = anioFiltroOpciones();
 
-  readonly anioOpciones: { value: number | null; label: string }[] = [
-    { value: null, label: 'Todos los años' },
-    ...Array.from({ length: Math.max(1, this.anioActual + 4 - ANIO_MINIMO + 1) }, (_, i) => {
-      const anio = ANIO_MINIMO + i;
-      return { value: anio, label: String(anio) };
-    }),
-  ];
-
-  readonly semanaOpciones: { value: number | null; label: string }[] = [
-    { value: null, label: 'Todas' },
-    ...Array.from({ length: 53 }, (_, i) => ({ value: i + 1, label: `S${i + 1}` })),
-  ];
+  readonly semanaOpciones = semanaFiltroOpciones();
 
   readonly articuloOpciones = computed(() => [
     { value: null, label: 'Todos los productos' },

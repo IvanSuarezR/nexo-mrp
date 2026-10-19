@@ -244,6 +244,18 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
       expectedGuards: [authGuard, permissionGuard],
       expectedPermission: 'MPS_CONSULTAR',
     },
+    {
+      url: '/produccion/mps/atp',
+      expectedUrl: '/produccion/mps/atp',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'MPS_CONSULTAR',
+    },
+    {
+      url: '/atp', // Alias
+      expectedUrl: '/produccion/mps/atp',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'MPS_CONSULTAR',
+    },
 
     // 9. Placeholders (futuros dominios con roleGuard)
     {
@@ -257,12 +269,6 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
       expectedUrl: '/ordenes-compra',
       expectedGuards: [authGuard, roleGuard],
       expectedRoles: ['COMPRADOR'],
-    },
-    {
-      url: '/atp',
-      expectedUrl: '/atp',
-      expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ['JEFE_PRODUCCION'],
     },
     {
       url: '/ordenes-produccion',

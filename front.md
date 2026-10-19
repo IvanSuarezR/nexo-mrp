@@ -598,7 +598,7 @@ TestBed.configureTestingModule({
 > | 1 — `compras/proveedores` | HU-25 | ✅ Hecha | `npm test` 135/135 + `npm run build` OK |
 > | 2 — `produccion/pedidos-clientes` | HU-16 | ✅ Hecha | `npm test` 148/148 + `npm run build` OK |
 > | 3 — `produccion/mps` | HU-17 | ✅ Hecha | `npm test` 158/158 + `npm run build` OK |
-> | 4 — ATP (subvista de MPS) | HU-18 | ⬜ Pendiente | — |
+> | 4 — ATP (subvista de MPS) | HU-18 | ✅ Hecha | `npm test` 165/165 + `npm run build` OK |
 > | 5 — `mrp/pegging` | HU-23 | ⬜ Pendiente | — |
 > | 6 — QA de HU con UI | 19–22, 37, 38, 40, 42 | ⬜ Pendiente | — |
 

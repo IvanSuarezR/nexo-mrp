@@ -149,4 +149,19 @@ describe('MpsPage - Grilla y Permisos (HU-17)', () => {
     );
     expect(comp.consolidando()).toBe(false);
   });
+
+  it('abre en la pestaña MPS y puede cambiar a la vista ATP (HU-18)', () => {
+    const fixture = render(['JEFE_PRODUCCION'], ['MPS_CONSULTAR']);
+    const comp = fixture.componentInstance;
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(comp.tabActivo()).toBe('mps');
+    expect(el.querySelector('app-atp-vista')).toBeNull();
+
+    comp.cambiarTab('atp');
+    fixture.detectChanges();
+
+    expect(comp.tabActivo()).toBe('atp');
+    expect(el.querySelector('app-atp-vista')).not.toBeNull();
+  });
 });

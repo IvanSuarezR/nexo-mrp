@@ -109,13 +109,14 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
       'Artículos',
       'Estructuras (BOM)',
       'Demanda y MPS',
+      'ATP (Promesa)',
       'Ejecución MRP',
       'Políticas de lote',
       'Órdenes planificadas',
       'Excepciones',
       'Reportes',
     ]);
-    expect(labels.length).toBe(9);
+    expect(labels.length).toBe(10);
 
     // El bypass de ADMINISTRADOR no se filtra a PLANIFICADOR
     expect(labels).not.toContain('Almacenes');
@@ -177,6 +178,16 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
 
     expect(labels).not.toContain('Pedidos Clientes');
     expect(routes).not.toContain('/produccion/pedidos-clientes');
+  });
+
+  it('MPS y ATP requieren permiso: JEFE_PRODUCCION sin MPS_CONSULTAR no los ve', () => {
+    const labels = getVisibleLabels(['JEFE_PRODUCCION']);
+    const routes = getVisibleRoutes(['JEFE_PRODUCCION']);
+
+    expect(labels).not.toContain('Demanda y MPS');
+    expect(labels).not.toContain('ATP (Promesa)');
+    expect(routes).not.toContain('/produccion/mps');
+    expect(routes).not.toContain('/produccion/mps/atp');
   });
 
   it('OPERADOR_DE_PLANTA ve 3 ítems incluyendo Órdenes Producción y no ve módulos ajenos', () => {

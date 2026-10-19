@@ -191,9 +191,8 @@ export const SIDEBAR_MENU: NavGroup[] = [
       {
         label: 'ATP (Promesa)',
         tooltip: 'ATP (Capacidad de Promesa)',
-        route: '/atp',
-        roles: ['JEFE_PRODUCCION'],
-        isPlaceholder: true,
+        route: '/produccion/mps/atp',
+        permission: Permissions.MPS_CONSULTAR,
         iconPaths: [
           'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
         ],

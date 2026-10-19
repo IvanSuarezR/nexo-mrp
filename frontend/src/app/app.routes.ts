@@ -98,17 +98,6 @@ export const routes: Routes = [
           import('@shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
       },
       {
-        path: 'atp',
-        canActivate: [roleGuard],
-        data: {
-          roles: ['JEFE_PRODUCCION'] as AppRole[],
-          title: 'ATP (Capacidad de Promesa)',
-          description: 'Disponibilidad real para prometer entregas a clientes.',
-        },
-        loadComponent: () =>
-          import('@shared/components/placeholder/placeholder').then((m) => m.PlaceholderFeature),
-      },
-      {
         path: 'ordenes-produccion',
         canActivate: [roleGuard],
         data: {

@@ -17,9 +17,8 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { SelectModule } from 'primeng/select';
 import { ArticuloResponse } from '@shared/models/articulo.models';
 import { MpsRequest, MpsResponse } from '../models/mps.models';
+import { ANIO_MINIMO, anioPorDefecto } from '../mps.utils';
 import { MpsService } from '../services/mps.service';
-
-const ANIO_MINIMO = 2026;
 
 @Component({
   selector: 'app-mps-form-dialog',
@@ -264,7 +263,7 @@ export class MpsFormDialog {
             }
           : {
               idArticulo: null,
-              anio: this.anioPorDefecto(),
+              anio: anioPorDefecto(),
               semanaPeriodo: null,
               cantidadPronosticada: null,
               cantidadPedidosFirmes: null,
@@ -273,10 +272,6 @@ export class MpsFormDialog {
             },
       );
     });
-  }
-
-  private anioPorDefecto(): number {
-    return Math.max(ANIO_MINIMO, new Date().getFullYear());
   }
 
   isInvalid(controlName: string): boolean {

@@ -25,10 +25,6 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
     boolean existsByEmailIgnoreCaseAndIdNot(String email, Long id);
 
-    boolean existsByIdEmpresaIdAndEmailIgnoreCase(Long empresaId, String email);
-
-    boolean existsByIdEmpresaIdAndEmailIgnoreCaseAndIdNot(Long empresaId, String email, Long id);
-
     @Query("SELECT COUNT(DISTINCT u) FROM Usuario u JOIN u.roles r WHERE r.nombre = 'ADMINISTRADOR' AND u.activo = true AND u.id <> :excludeId")
     long countOtrosAdminsActivos(@Param("excludeId") Long excludeId);
 }

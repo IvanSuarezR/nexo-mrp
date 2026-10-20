@@ -11,27 +11,19 @@ import org.springframework.transaction.annotation.Transactional;
 
 import bo.edu.uagrm.nexomrp.common.ConflictException;
 import bo.edu.uagrm.nexomrp.common.NotFoundException;
-import bo.edu.uagrm.nexomrp.empresa.Empresa;
-import bo.edu.uagrm.nexomrp.empresa.EmpresaRepository;
-import bo.edu.uagrm.nexomrp.security.TenantContext;
 
 @Service
 public class RolService {
 
     private final RolRepository rolRepository;
     private final PermisoRepository permisoRepository;
-    private final EmpresaRepository empresaRepository;
-    private final TenantContext tenantContext;
 
     private static final Set<String> ROLES_SISTEMA = Set.of(
             "ADMINISTRADOR", "PLANIFICADOR", "COMPRADOR", "ALMACENERO", "JEFE_PRODUCCION");
 
-    public RolService(RolRepository rolRepository, PermisoRepository permisoRepository,
-            EmpresaRepository empresaRepository, TenantContext tenantContext) {
+    public RolService(RolRepository rolRepository, PermisoRepository permisoRepository) {
         this.rolRepository = rolRepository;
         this.permisoRepository = permisoRepository;
-        this.empresaRepository = empresaRepository;
-        this.tenantContext = tenantContext;
     }
 
     @Transactional(readOnly = true)
@@ -59,11 +51,6 @@ public class RolService {
 
         Rol rol = new Rol(nombre);
         rol.setPermisos(resolvePermissions(request.permisoIds()));
-        if (tenantContext.getCurrentEmpresaId() != null) {
-            Empresa empresa = empresaRepository.findById(tenantContext.getCurrentEmpresaId())
-                    .orElseThrow(() -> new NotFoundException("Empresa no encontrada con ID: " + tenantContext.getCurrentEmpresaId()));
-            rol.setIdEmpresa(empresa);
-        }
         return RolDtos.RolResponse.from(rolRepository.save(rol));
     }
 

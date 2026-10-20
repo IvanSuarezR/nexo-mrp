@@ -3,7 +3,7 @@ package bo.edu.uagrm.nexomrp.catalog;
 import java.math.BigDecimal;
 import java.time.Instant;
 
-import bo.edu.uagrm.nexomrp.empresa.Empresa;
+import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
 import bo.edu.uagrm.nexomrp.settings.UnidadMedida;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -31,9 +31,8 @@ public class Articulo {
     @Column(name = "id_articulo")
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_empresa", nullable = false)
-    private Empresa empresa;
+    @Column(name = "id_empresa", nullable = false, updatable = false)
+    private Long idEmpresa;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_unidad", nullable = false)
@@ -86,24 +85,29 @@ public class Articulo {
         this.origen = origen != null ? origen : OrigenArticulo.COMPRADO;
         this.leadTime = leadTime != null ? leadTime : 0;
         this.consumoAnual = consumoAnual != null ? consumoAnual : BigDecimal.ZERO;
-        this.empresa = Empresa.defaultEmpresa();
+        Long tenantId = TenantContext.getTenantId();
+        this.idEmpresa = tenantId != null ? tenantId : TenantContext.DEFAULT_TENANT_ID;
     }
 
     public Articulo(Long idEmpresa, UnidadMedida unidadMedida, String codigo, String descripcion, TipoArticulo tipo, OrigenArticulo origen, Integer leadTime, BigDecimal consumoAnual) {
-        this(unidadMedida, codigo, descripcion, tipo, origen, leadTime, consumoAnual);
-        if (idEmpresa != null) {
-            this.empresa = new Empresa();
-            this.empresa.setId(idEmpresa);
-        }
+        this.idEmpresa = idEmpresa != null ? idEmpresa : (TenantContext.getTenantId() != null ? TenantContext.getTenantId() : TenantContext.DEFAULT_TENANT_ID);
+        this.unidadMedida = unidadMedida;
+        this.codigo = codigo;
+        this.descripcion = descripcion;
+        this.tipo = tipo;
+        this.origen = origen != null ? origen : OrigenArticulo.COMPRADO;
+        this.leadTime = leadTime != null ? leadTime : 0;
+        this.consumoAnual = consumoAnual != null ? consumoAnual : BigDecimal.ZERO;
     }
 
     @PrePersist
     void onCreate() {
-        if (empresa == null) {
-            empresa = Empresa.defaultEmpresa();
-        }
         if (creadoEn == null) {
             creadoEn = Instant.now();
+        }
+        if (idEmpresa == null) {
+            Long tenantId = TenantContext.getTenantId();
+            this.idEmpresa = tenantId != null ? tenantId : TenantContext.DEFAULT_TENANT_ID;
         }
     }
 
@@ -115,35 +119,20 @@ public class Articulo {
         this.id = id;
     }
 
-    public Empresa getEmpresa() {
-        return empresa;
-    }
-
-    public void setEmpresa(Empresa empresa) {
-        this.empresa = empresa;
-    }
-
     public Long getIdEmpresa() {
-        return empresa != null ? empresa.getId() : null;
+        return idEmpresa;
     }
 
     public void setIdEmpresa(Long idEmpresa) {
-        if (idEmpresa != null) {
-            if (this.empresa == null) {
-                this.empresa = new Empresa();
-            }
-            this.empresa.setId(idEmpresa);
-        } else {
-            this.empresa = null;
-        }
+        this.idEmpresa = idEmpresa;
     }
 
     public Long getEmpresaId() {
-        return getIdEmpresa();
+        return idEmpresa;
     }
 
     public void setEmpresaId(Long empresaId) {
-        setIdEmpresa(empresaId);
+        this.idEmpresa = empresaId;
     }
 
     public UnidadMedida getUnidadMedida() {

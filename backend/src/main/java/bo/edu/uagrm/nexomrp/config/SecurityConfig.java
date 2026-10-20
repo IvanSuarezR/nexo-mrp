@@ -25,9 +25,8 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -92,26 +91,19 @@ public class SecurityConfig {
 
     @Bean
     JwtAuthenticationConverter jwtAuthenticationConverter() {
+        JwtGrantedAuthoritiesConverter rolesConverter = new JwtGrantedAuthoritiesConverter();
+        rolesConverter.setAuthoritiesClaimName("roles");
+        rolesConverter.setAuthorityPrefix("ROLE_");
+
+        JwtGrantedAuthoritiesConverter permisosConverter = new JwtGrantedAuthoritiesConverter();
+        permisosConverter.setAuthoritiesClaimName("permisos");
+        permisosConverter.setAuthorityPrefix("PERMISO_");
+
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter(jwt -> {
-            java.util.Collection<GrantedAuthority> authorities = new java.util.ArrayList<>();
-
-            java.util.List<String> roles = jwt.getClaimAsStringList("roles");
-            if (roles != null) {
-                roles.stream()
-                        .filter(java.util.Objects::nonNull)
-                        .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
-                        .forEach(authorities::add);
-            }
-
-            java.util.List<String> permisos = jwt.getClaimAsStringList("permisos");
-            if (permisos != null) {
-                permisos.stream()
-                        .filter(java.util.Objects::nonNull)
-                        .map(SimpleGrantedAuthority::new)
-                        .forEach(authorities::add);
-            }
-
+            java.util.Collection<org.springframework.security.core.GrantedAuthority> authorities = new java.util.ArrayList<>();
+            authorities.addAll(rolesConverter.convert(jwt));
+            authorities.addAll(permisosConverter.convert(jwt));
             return authorities;
         });
         return converter;

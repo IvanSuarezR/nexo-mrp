@@ -2,17 +2,13 @@ package bo.edu.uagrm.nexomrp.mrp;
 
 import java.time.Instant;
 
-import bo.edu.uagrm.nexomrp.empresa.Empresa;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
@@ -27,10 +23,6 @@ public class MrpCorrida {
 
     @Column(name = "id_empresa", nullable = false)
     private Long empresaId;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_empresa", insertable = false, updatable = false)
-    private Empresa empresa;
 
     @Column(name = "codigo", nullable = false, length = 50)
     private String codigo;
@@ -53,7 +45,7 @@ public class MrpCorrida {
     }
 
     public MrpCorrida(Long empresaId, String codigo, TipoCorrida tipo, EstadoCorrida estado, String observaciones) {
-        this.empresaId = empresaId != null ? empresaId : 1L;
+        this.empresaId = empresaId;
         this.codigo = codigo;
         this.tipo = tipo != null ? tipo : TipoCorrida.OFICIAL;
         this.estado = estado != null ? estado : EstadoCorrida.COMPLETADA;
@@ -64,9 +56,6 @@ public class MrpCorrida {
     void onCreate() {
         if (fechaEjecucion == null) {
             fechaEjecucion = Instant.now();
-        }
-        if (empresaId == null) {
-            empresaId = (empresa != null && empresa.getId() != null) ? empresa.getId() : 1L;
         }
     }
 
@@ -84,17 +73,6 @@ public class MrpCorrida {
 
     public void setEmpresaId(Long empresaId) {
         this.empresaId = empresaId;
-    }
-
-    public Empresa getEmpresa() {
-        return empresa;
-    }
-
-    public void setEmpresa(Empresa empresa) {
-        this.empresa = empresa;
-        if (empresa != null && empresa.getId() != null) {
-            this.empresaId = empresa.getId();
-        }
     }
 
     public String getCodigo() {

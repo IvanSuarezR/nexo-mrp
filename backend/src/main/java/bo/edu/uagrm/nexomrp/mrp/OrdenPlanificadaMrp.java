@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import bo.edu.uagrm.nexomrp.catalog.Articulo;
-import bo.edu.uagrm.nexomrp.empresa.Empresa;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -15,7 +14,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
 @Entity
@@ -33,10 +31,6 @@ public class OrdenPlanificadaMrp {
 
     @Column(name = "id_empresa", nullable = false)
     private Long empresaId;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_empresa", insertable = false, updatable = false)
-    private Empresa empresa;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_articulo", nullable = false)
@@ -68,7 +62,7 @@ public class OrdenPlanificadaMrp {
     public OrdenPlanificadaMrp(MrpCorrida corrida, Long empresaId, Articulo articulo, TipoOrdenMrp tipoOrden,
             BigDecimal cantidad, LocalDate fechaRequerida, LocalDate fechaLiberacion, Integer semanaPeriodo) {
         this.corrida = corrida;
-        this.empresaId = empresaId != null ? empresaId : 1L;
+        this.empresaId = empresaId;
         this.articulo = articulo;
         this.tipoOrden = tipoOrden;
         this.cantidad = cantidad;
@@ -76,13 +70,6 @@ public class OrdenPlanificadaMrp {
         this.fechaLiberacion = fechaLiberacion;
         this.semanaPeriodo = semanaPeriodo;
         this.estado = EstadoOrdenMrp.PLANIFICADA;
-    }
-
-    @PrePersist
-    void onCreate() {
-        if (empresaId == null) {
-            empresaId = (empresa != null && empresa.getId() != null) ? empresa.getId() : 1L;
-        }
     }
 
     public Long getId() {
@@ -107,17 +94,6 @@ public class OrdenPlanificadaMrp {
 
     public void setEmpresaId(Long empresaId) {
         this.empresaId = empresaId;
-    }
-
-    public Empresa getEmpresa() {
-        return empresa;
-    }
-
-    public void setEmpresa(Empresa empresa) {
-        this.empresa = empresa;
-        if (empresa != null && empresa.getId() != null) {
-            this.empresaId = empresa.getId();
-        }
     }
 
     public Articulo getArticulo() {

@@ -17,10 +17,7 @@ import bo.edu.uagrm.nexomrp.catalog.ArticuloRepository;
 import bo.edu.uagrm.nexomrp.common.BadRequestException;
 import bo.edu.uagrm.nexomrp.common.ConflictException;
 import bo.edu.uagrm.nexomrp.common.NotFoundException;
-import bo.edu.uagrm.nexomrp.empresa.Empresa;
-import bo.edu.uagrm.nexomrp.empresa.EmpresaRepository;
 import bo.edu.uagrm.nexomrp.notification.NotificacionService;
-import bo.edu.uagrm.nexomrp.security.TenantContext;
 import bo.edu.uagrm.nexomrp.security.Usuario;
 import bo.edu.uagrm.nexomrp.security.UsuarioRepository;
 
@@ -34,8 +31,6 @@ public class InventoryService {
     private final MovimientoInventarioRepository movimientoInventarioRepository;
     private final ArticuloRepository articuloRepository;
     private final UsuarioRepository usuarioRepository;
-    private final EmpresaRepository empresaRepository;
-    private final TenantContext tenantContext;
     private final DataSource dataSource;
     private final NotificacionService notificacionService;
     private Boolean triggerManaged;
@@ -47,8 +42,6 @@ public class InventoryService {
             MovimientoInventarioRepository movimientoInventarioRepository,
             ArticuloRepository articuloRepository,
             UsuarioRepository usuarioRepository,
-            EmpresaRepository empresaRepository,
-            TenantContext tenantContext,
             DataSource dataSource,
             NotificacionService notificacionService) {
         this.almacenRepository = almacenRepository;
@@ -57,8 +50,6 @@ public class InventoryService {
         this.movimientoInventarioRepository = movimientoInventarioRepository;
         this.articuloRepository = articuloRepository;
         this.usuarioRepository = usuarioRepository;
-        this.empresaRepository = empresaRepository;
-        this.tenantContext = tenantContext;
         this.dataSource = dataSource;
         this.notificacionService = notificacionService;
     }
@@ -84,17 +75,11 @@ public class InventoryService {
     }
 
     public InventoryDtos.AlmacenResponse createAlmacen(InventoryDtos.CreateAlmacenRequest request) {
-        tenantContext.requireTenantAccess();
-        Long empresaId = tenantContext.getCurrentEmpresaId();
-        Empresa empresa = empresaRepository.findById(empresaId)
-                .orElseThrow(() -> new NotFoundException("Empresa no encontrada con ID: " + empresaId));
-
         String nombre = request.nombre().trim();
-        if (almacenRepository.existsByEmpresaIdAndNombreIgnoreCase(empresaId, nombre)) {
-            throw new ConflictException("Ya existe un almacén con el nombre: " + nombre + " para la empresa actual.");
+        if (almacenRepository.existsByNombreIgnoreCase(nombre)) {
+            throw new ConflictException("Ya existe un almacén con el nombre: " + nombre);
         }
         Almacen entity = new Almacen(nombre);
-        entity.setEmpresa(empresa);
         return InventoryDtos.AlmacenResponse.from(almacenRepository.save(entity));
     }
 

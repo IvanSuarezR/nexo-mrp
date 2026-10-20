@@ -13,6 +13,7 @@ import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.stereotype.Service;
 
 import bo.edu.uagrm.nexomrp.config.AppProperties;
+import bo.edu.uagrm.nexomrp.empresa.Empresa;
 import bo.edu.uagrm.nexomrp.security.Permiso;
 import bo.edu.uagrm.nexomrp.security.PermisoRepository;
 import bo.edu.uagrm.nexomrp.security.Rol;
@@ -45,7 +46,7 @@ public class JwtTokenService {
             roleNames.add(rol.getNombre());
             if (rol.getPermisos() != null) {
                 for (Permiso p : rol.getPermisos()) {
-                    String permCode = p.getModulo() + "_" + p.getAccion();
+                    String permCode = "PERMISO_" + p.getModulo() + "_" + p.getAccion();
                     if (!permissionNames.contains(permCode)) {
                         permissionNames.add(permCode);
                     }
@@ -55,7 +56,7 @@ public class JwtTokenService {
 
         if (isAdmin) {
             for (Permiso permiso : permisoRepository.findAll()) {
-                String permissionCode = permiso.getModulo() + "_" + permiso.getAccion();
+                String permissionCode = "PERMISO_" + permiso.getModulo() + "_" + permiso.getAccion();
                 if (!permissionNames.contains(permissionCode)) {
                     permissionNames.add(permissionCode);
                 }
@@ -72,8 +73,13 @@ public class JwtTokenService {
                 .claim("roles", roleNames)
                 .claim("permisos", permissionNames);
 
-        if (user.getEmpresaId() != null) {
-            claimsBuilder.claim("empresaId", user.getEmpresaId());
+        Long empresaId = user.getIdEmpresa() != null ? user.getIdEmpresa().getId() : user.getEmpresaId();
+        if (empresaId == null && Empresa.defaultEmpresa() != null && Empresa.defaultEmpresa().getId() != null) {
+            empresaId = Empresa.defaultEmpresa().getId();
+        }
+        if (empresaId != null) {
+            claimsBuilder.claim("empresaId", empresaId);
+            claimsBuilder.claim("idEmpresa", empresaId);
         }
         if (user.getTipoUsuario() != null) {
             claimsBuilder.claim("tipoUsuario", user.getTipoUsuario());

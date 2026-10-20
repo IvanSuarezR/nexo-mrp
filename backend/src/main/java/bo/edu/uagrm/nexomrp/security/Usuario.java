@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
 
+import bo.edu.uagrm.nexomrp.empresa.Empresa;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -13,6 +14,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
@@ -31,13 +33,14 @@ public class Usuario {
     @Column(name = "apellido", nullable = false, length = 100)
     private String apellido;
 
-    @Column(name = "email", nullable = false, unique = true, length = 150)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_empresa")
+    private Empresa idEmpresa;
+
+    @Column(name = "email", nullable = false, length = 150)
     private String email;
 
-    @Column(name = "id_empresa")
-    private Long empresaId;
-
-    @Column(name = "tipo_usuario", length = 20)
+    @Column(name = "tipo_usuario", nullable = false, length = 20)
     private String tipoUsuario = "TENANT_USER";
 
     @Column(name = "telefono", length = 30)
@@ -110,12 +113,43 @@ public class Usuario {
         this.apellido = apellido;
     }
 
+    public Empresa getIdEmpresa() {
+        return idEmpresa;
+    }
+
+    public void setIdEmpresa(Empresa idEmpresa) {
+        this.idEmpresa = idEmpresa;
+    }
+
+    public Long getEmpresaId() {
+        return idEmpresa != null ? idEmpresa.getId() : null;
+    }
+
+    public void setEmpresaId(Long empresaId) {
+        if (empresaId != null) {
+            if (this.idEmpresa == null) {
+                this.idEmpresa = new Empresa();
+            }
+            this.idEmpresa.setId(empresaId);
+        } else {
+            this.idEmpresa = null;
+        }
+    }
+
     public String getEmail() {
         return email;
     }
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getTipoUsuario() {
+        return tipoUsuario;
+    }
+
+    public void setTipoUsuario(String tipoUsuario) {
+        this.tipoUsuario = tipoUsuario;
     }
 
     public String getTelefono() {
@@ -180,22 +214,6 @@ public class Usuario {
 
     public void setRoles(Set<Rol> roles) {
         this.roles = roles;
-    }
-
-    public Long getEmpresaId() {
-        return empresaId;
-    }
-
-    public void setEmpresaId(Long empresaId) {
-        this.empresaId = empresaId;
-    }
-
-    public String getTipoUsuario() {
-        return tipoUsuario;
-    }
-
-    public void setTipoUsuario(String tipoUsuario) {
-        this.tipoUsuario = tipoUsuario;
     }
 
     public String getFullName() {

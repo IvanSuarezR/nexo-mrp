@@ -10,7 +10,9 @@ import org.springframework.transaction.annotation.Transactional;
 import bo.edu.uagrm.nexomrp.common.BadRequestException;
 import bo.edu.uagrm.nexomrp.common.ConflictException;
 import bo.edu.uagrm.nexomrp.common.NotFoundException;
-import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
+import bo.edu.uagrm.nexomrp.empresa.Empresa;
+import bo.edu.uagrm.nexomrp.empresa.EmpresaRepository;
+import bo.edu.uagrm.nexomrp.security.TenantContext;
 import bo.edu.uagrm.nexomrp.settings.UnidadMedida;
 import bo.edu.uagrm.nexomrp.settings.UnidadMedidaRepository;
 
@@ -21,15 +23,21 @@ public class CatalogService {
     private final ArticuloRepository articuloRepository;
     private final UnidadMedidaRepository unidadMedidaRepository;
     private final ParametroPlanificacionRepository parametroPlanificacionRepository;
+    private final EmpresaRepository empresaRepository;
+    private final TenantContext tenantContext;
     private final AbcClassificationCalculator abcClassificationCalculator = new AbcClassificationCalculator();
 
     public CatalogService(
             ArticuloRepository articuloRepository,
             UnidadMedidaRepository unidadMedidaRepository,
-            ParametroPlanificacionRepository parametroPlanificacionRepository) {
+            ParametroPlanificacionRepository parametroPlanificacionRepository,
+            EmpresaRepository empresaRepository,
+            TenantContext tenantContext) {
         this.articuloRepository = articuloRepository;
         this.unidadMedidaRepository = unidadMedidaRepository;
         this.parametroPlanificacionRepository = parametroPlanificacionRepository;
+        this.empresaRepository = empresaRepository;
+        this.tenantContext = tenantContext;
     }
 
     @Transactional(readOnly = true)
@@ -50,19 +58,35 @@ public class CatalogService {
     }
 
     public CatalogDtos.ArticuloResponse createArticulo(CatalogDtos.CreateArticuloRequest request) {
-        Long tenantId = TenantContext.getTenantId();
-        Long idEmpresa = tenantId != null ? tenantId : TenantContext.DEFAULT_TENANT_ID;
+        Long empresaId = null;
+        if (tenantContext != null) {
+            empresaId = tenantContext.getCurrentEmpresaId();
+        }
+        if (empresaId == null) {
+            empresaId = bo.edu.uagrm.nexomrp.config.tenant.TenantContext.getTenantId();
+        }
+        if (empresaId == null) {
+            empresaId = Empresa.defaultEmpresa() != null ? Empresa.defaultEmpresa().getId() : 1L;
+        }
 
         String codigo = request.codigo().trim().toUpperCase();
-        if (articuloRepository.existsByIdEmpresaAndCodigoIgnoreCase(idEmpresa, codigo)) {
-            throw new ConflictException("Ya existe un artículo con el código: " + codigo);
+        if (articuloRepository.existsByEmpresaIdAndCodigoIgnoreCase(empresaId, codigo)) {
+            throw new ConflictException("Ya existe un artículo con el código: " + codigo + " para la empresa actual.");
         }
 
         UnidadMedida unidad = unidadMedidaRepository.findById(request.idUnidad())
                 .orElseThrow(() -> new NotFoundException("Unidad de medida no encontrada con ID: " + request.idUnidad()));
 
+        final Long targetEmpresaId = empresaId;
+        Empresa empresa = empresaRepository.findById(targetEmpresaId)
+                .orElseGet(() -> {
+                    if (Empresa.defaultEmpresa() != null && Empresa.defaultEmpresa().getId() != null) {
+                        return empresaRepository.findById(Empresa.defaultEmpresa().getId()).orElse(Empresa.defaultEmpresa());
+                    }
+                    return Empresa.defaultEmpresa();
+                });
+
         Articulo articulo = new Articulo(
-                idEmpresa,
                 unidad,
                 codigo,
                 request.descripcion().trim(),
@@ -71,7 +95,7 @@ public class CatalogService {
                 request.leadTime(),
                 request.consumoAnual()
         );
-        articulo.setIdEmpresa(idEmpresa);
+        articulo.setEmpresa(empresa);
 
         Articulo saved = articuloRepository.save(articulo);
         return CatalogDtos.ArticuloResponse.from(saved);
@@ -84,11 +108,19 @@ public class CatalogService {
             verificarPermisoDesactivarArticulo();
         }
 
-        Long idEmpresa = articulo.getIdEmpresa() != null ? articulo.getIdEmpresa()
-                : (TenantContext.getTenantId() != null ? TenantContext.getTenantId() : TenantContext.DEFAULT_TENANT_ID);
-
         String codigo = request.codigo().trim().toUpperCase();
-        if (articuloRepository.existsByIdEmpresaAndCodigoIgnoreCaseAndIdNot(idEmpresa, codigo, id)) {
+        Long empresaId = articulo.getEmpresaId();
+        if (empresaId == null && tenantContext != null) {
+            empresaId = tenantContext.getCurrentEmpresaId();
+        }
+        if (empresaId == null) {
+            empresaId = bo.edu.uagrm.nexomrp.config.tenant.TenantContext.getTenantId();
+        }
+        if (empresaId == null) {
+            empresaId = 1L;
+        }
+
+        if (articuloRepository.existsByEmpresaIdAndCodigoIgnoreCaseAndIdNot(empresaId, codigo, id)) {
             throw new ConflictException("Ya existe un artículo con el código: " + codigo);
         }
 

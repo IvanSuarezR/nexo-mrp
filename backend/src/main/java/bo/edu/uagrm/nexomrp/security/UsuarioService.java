@@ -13,6 +13,9 @@ import org.springframework.transaction.annotation.Transactional;
 import bo.edu.uagrm.nexomrp.common.ConflictException;
 import bo.edu.uagrm.nexomrp.common.BadRequestException;
 import bo.edu.uagrm.nexomrp.common.NotFoundException;
+import bo.edu.uagrm.nexomrp.empresa.Empresa;
+import bo.edu.uagrm.nexomrp.empresa.EmpresaRepository;
+import bo.edu.uagrm.nexomrp.security.TenantContext;
 
 @Service
 @Transactional
@@ -23,11 +26,16 @@ public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final RolRepository rolRepository;
+    private final EmpresaRepository empresaRepository;
+    private final TenantContext tenantContext;
     private final PasswordEncoder passwordEncoder;
 
-    public UsuarioService(UsuarioRepository usuarioRepository, RolRepository rolRepository, PasswordEncoder passwordEncoder) {
+    public UsuarioService(UsuarioRepository usuarioRepository, RolRepository rolRepository,
+            EmpresaRepository empresaRepository, TenantContext tenantContext, PasswordEncoder passwordEncoder) {
         this.usuarioRepository = usuarioRepository;
         this.rolRepository = rolRepository;
+        this.empresaRepository = empresaRepository;
+        this.tenantContext = tenantContext;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -69,6 +77,14 @@ public class UsuarioService {
             emailClean,
             passwordEncoder.encode(request.password())
         );
+        if (tenantContext.getCurrentEmpresaId() != null) {
+            Empresa empresa = empresaRepository.findById(tenantContext.getCurrentEmpresaId())
+                    .orElseThrow(() -> new NotFoundException("Empresa no encontrada con ID: " + tenantContext.getCurrentEmpresaId()));
+            usuario.setIdEmpresa(empresa);
+            usuario.setTipoUsuario("TENANT_USER");
+        } else {
+            usuario.setTipoUsuario("SUPER_ADMIN");
+        }
         usuario.setTelefono(cleanOptional(request.telefono()));
 
         assignRolesByIds(usuario, request.rolIds());

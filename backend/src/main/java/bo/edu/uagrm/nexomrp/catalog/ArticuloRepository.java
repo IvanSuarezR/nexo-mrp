@@ -22,9 +22,15 @@ public interface ArticuloRepository extends JpaRepository<Articulo, Long> {
 
     boolean existsByCodigoIgnoreCaseAndIdNot(String codigo, Long id);
 
-    boolean existsByIdEmpresaAndCodigoIgnoreCase(Long idEmpresa, String codigo);
+    boolean existsByEmpresaIdAndCodigoIgnoreCase(Long empresaId, String codigo);
 
-    boolean existsByIdEmpresaAndCodigoIgnoreCaseAndIdNot(Long idEmpresa, String codigo, Long id);
+    boolean existsByEmpresaIdAndCodigoIgnoreCaseAndIdNot(Long empresaId, String codigo, Long id);
+
+    @Query("SELECT COUNT(a) > 0 FROM Articulo a WHERE a.empresa.id = :idEmpresa AND UPPER(a.codigo) = UPPER(:codigo)")
+    boolean existsByIdEmpresaAndCodigoIgnoreCase(@Param("idEmpresa") Long idEmpresa, @Param("codigo") String codigo);
+
+    @Query("SELECT COUNT(a) > 0 FROM Articulo a WHERE a.empresa.id = :idEmpresa AND UPPER(a.codigo) = UPPER(:codigo) AND a.id <> :id")
+    boolean existsByIdEmpresaAndCodigoIgnoreCaseAndIdNot(@Param("idEmpresa") Long idEmpresa, @Param("codigo") String codigo, @Param("id") Long id);
 
     @Query("SELECT a FROM Articulo a WHERE a.activo = true AND a.abcManual = false ORDER BY a.consumoAnual DESC")
     List<Articulo> findActivosForAbcRecalculation();

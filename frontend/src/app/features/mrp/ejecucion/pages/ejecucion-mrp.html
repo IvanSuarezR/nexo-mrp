@@ -258,18 +258,31 @@
             {{ row.observaciones || '—' }}
           </td>
 
-          <!-- ACCIONES: Único icono de ojo (pi pi-eye) -->
+          <!-- ACCIONES: detalle de la corrida y acceso al pegging -->
           <td class="py-3 px-4 text-center">
-            <button
-              type="button"
-              (click)="verDetalleCorrida(row)"
-              pTooltip="Ver detalle de la corrida"
-              tooltipPosition="left"
-              aria-label="Ver detalle de la corrida"
-              class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-500 hover:text-[#1F5FE8] hover:bg-blue-50 active:bg-blue-100 transition-colors cursor-pointer"
-            >
-              <i class="pi pi-eye text-sm"></i>
-            </button>
+            <div class="flex items-center justify-center gap-1">
+              <button
+                type="button"
+                (click)="verDetalleCorrida(row)"
+                pTooltip="Ver detalle de la corrida"
+                tooltipPosition="left"
+                aria-label="Ver detalle de la corrida"
+                class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-500 hover:text-[#1F5FE8] hover:bg-blue-50 active:bg-blue-100 transition-colors cursor-pointer"
+              >
+                <i class="pi pi-eye text-sm"></i>
+              </button>
+
+              <a
+                [routerLink]="['/mrp/pegging']"
+                [queryParams]="{ corrida: row.id }"
+                pTooltip="Ver pegging de la corrida"
+                tooltipPosition="left"
+                aria-label="Ver pegging de la corrida"
+                class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-500 hover:text-[#1F5FE8] hover:bg-blue-50 active:bg-blue-100 transition-colors cursor-pointer"
+              >
+                <i class="pi pi-sitemap text-sm"></i>
+              </a>
+            </div>
           </td>
         </tr>
       </ng-template>

@@ -2,10 +2,9 @@ package bo.edu.uagrm.nexomrp.settings;
 
 import java.time.Instant;
 
-import bo.edu.uagrm.nexomrp.empresa.Empresa;
+import bo.edu.uagrm.nexomrp.config.tenant.TenantEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -15,16 +14,12 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "parametro_sistema")
-public class ParametroSistema {
+public class ParametroSistema extends TenantEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_configuracion")
     private Long id;
-
-    @jakarta.persistence.ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @jakarta.persistence.JoinColumn(name = "id_empresa", nullable = false)
-    private Empresa empresa;
 
     @Column(name = "horizonte_semanas", nullable = false)
     private Integer horizonteSemanas = 12;
@@ -52,9 +47,6 @@ public class ParametroSistema {
 
     @PrePersist
     void onCreate() {
-        if (empresa == null) {
-            empresa = Empresa.defaultEmpresa();
-        }
         Instant now = Instant.now();
         if (creadoEn == null) {
             creadoEn = now;
@@ -71,14 +63,6 @@ public class ParametroSistema {
 
     public Long getId() {
         return id;
-    }
-
-    public Empresa getEmpresa() {
-        return empresa;
-    }
-
-    public void setEmpresa(Empresa empresa) {
-        this.empresa = empresa;
     }
 
     public void setId(Long id) {

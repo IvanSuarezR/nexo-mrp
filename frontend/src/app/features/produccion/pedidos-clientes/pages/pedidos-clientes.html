@@ -1,0 +1,184 @@
+<div class="min-h-[calc(100vh-64px)] w-full bg-app-bg p-4 sm:p-5 lg:p-6 space-y-4">
+
+  <!-- ========================================================================= -->
+  <!-- ENCABEZADO DE PÁGINA -->
+  <!-- ========================================================================= -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div>
+      <div class="flex items-center gap-2">
+        <h1 class="text-lg sm:text-xl font-bold text-[#0F172A] tracking-tight">Pedidos de clientes</h1>
+        <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-[#64748B] border border-slate-200 font-mono">
+          {{ store.totalFiltrados() }}
+        </span>
+      </div>
+      <p class="text-xs text-[#64748B] mt-0.5">
+        Registro de pedidos comerciales comprometidos con sus productos terminados.
+      </p>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button
+        type="button"
+        (click)="recargar()"
+        pTooltip="Recargar pedidos"
+        tooltipPosition="bottom"
+        aria-label="Recargar pedidos"
+        class="inline-flex items-center justify-center w-8 h-8 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer shrink-0">
+        <i class="pi pi-refresh text-xs" [class.animate-spin]="store.loading()"></i>
+      </button>
+
+      @if (canCrear()) {
+        <button
+          type="button"
+          (click)="abrirNuevo()"
+          class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0">
+          <i class="pi pi-plus text-xs"></i>
+          <span>Nuevo pedido</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Mensaje de error general con opción de reintentar -->
+  @if (store.error(); as err) {
+    <div class="flex items-center justify-between gap-3 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-2.5 text-xs shadow-2xs">
+      <div class="flex items-center gap-2">
+        <i class="pi pi-exclamation-circle text-red-600 text-sm"></i>
+        <span>{{ err }}</span>
+      </div>
+      <button
+        type="button"
+        (click)="recargar()"
+        class="font-semibold underline hover:text-red-900 cursor-pointer">
+        Reintentar
+      </button>
+    </div>
+  }
+
+  <!-- ========================================================================= -->
+  <!-- TARJETA DE FILTROS -->
+  <!-- ========================================================================= -->
+  <div class="bg-white rounded-xl border border-[#E2E8F0] p-3 shadow-xs">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
+
+      <!-- Buscador por cliente (debounce) -->
+      <div class="lg:col-span-4 relative">
+        <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+        <input
+          type="text"
+          [ngModel]="searchTerm()"
+          (ngModelChange)="onSearchInput($event)"
+          placeholder="Buscar por cliente..."
+          aria-label="Buscar pedidos por cliente"
+          class="w-full h-9 pl-8 pr-3 bg-slate-50 border border-[#E2E8F0] rounded-lg text-xs text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] focus:bg-white transition-all"
+        />
+      </div>
+
+      <!-- Filtro por Estado -->
+      <div class="lg:col-span-3">
+        <p-select
+          inputId="filtro-pedido-estado"
+          [options]="estadoOpciones"
+          [ngModel]="store.estado()"
+          (ngModelChange)="onEstadoChange($event)"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Todos los estados"
+          ariaLabel="Filtrar por estado"
+          styleClass="w-full !h-9 text-xs flex items-center"
+          size="small"
+        />
+      </div>
+
+      <!-- Rango de fechas comprometidas -->
+      <div class="lg:col-span-2">
+        <label for="filtro-pedido-desde" class="block text-[10px] font-semibold text-[#64748B] uppercase tracking-wide mb-0.5">
+          Comprometido desde
+        </label>
+        <input
+          type="date"
+          id="filtro-pedido-desde"
+          [ngModel]="store.desde()"
+          (ngModelChange)="onDesdeChange($event)"
+          class="w-full h-9 px-3 bg-slate-50 border border-[#E2E8F0] rounded-lg text-xs font-mono text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] focus:bg-white transition-all"
+        />
+      </div>
+
+      <div class="lg:col-span-2">
+        <label for="filtro-pedido-hasta" class="block text-[10px] font-semibold text-[#64748B] uppercase tracking-wide mb-0.5">
+          Comprometido hasta
+        </label>
+        <input
+          type="date"
+          id="filtro-pedido-hasta"
+          [ngModel]="store.hasta()"
+          (ngModelChange)="onHastaChange($event)"
+          class="w-full h-9 px-3 bg-slate-50 border border-[#E2E8F0] rounded-lg text-xs font-mono text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] focus:bg-white transition-all"
+        />
+      </div>
+
+      <!-- Limpiar -->
+      <div class="lg:col-span-1">
+        <button
+          type="button"
+          (click)="limpiarFiltros()"
+          pTooltip="Limpiar filtros"
+          tooltipPosition="bottom"
+          aria-label="Limpiar filtros"
+          class="w-full h-9 inline-flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-[#64748B] hover:text-[#0F172A] rounded-lg transition-colors cursor-pointer">
+          <i class="pi pi-filter-slash text-xs"></i>
+        </button>
+      </div>
+
+    </div>
+
+    @if (store.hayFiltrosActivos()) {
+      <div class="pt-2.5 mt-2.5 border-t border-slate-100 text-[11px] text-slate-500">
+        Filtros activos aplicados sobre la fecha comprometida y el cliente.
+      </div>
+    }
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- TABLA DE PEDIDOS -->
+  <!-- ========================================================================= -->
+  <app-pedidos-tabla
+    [pedidos]="store.paginados()"
+    [loading]="store.loading()"
+    [sortField]="store.sortField()"
+    [sortOrder]="store.sortOrder()"
+    [page]="store.page()"
+    [pageSize]="store.pageSize()"
+    [totalRecords]="store.totalFiltrados()"
+    [canCrear]="canCrear()"
+    [canEditar]="canEditar()"
+    [canCancelar]="canCancelar()"
+    (verDetalle)="abrirDetalle($event)"
+    (editar)="abrirEditar($event)"
+    (cancelar)="cancelar($event)"
+    (sortChange)="onSortChange($event)"
+    (pageChange)="onPageChange($event)"
+    (limpiarFiltros)="limpiarFiltros()"
+    (crearNuevo)="abrirNuevo()"
+  />
+
+  <!-- ========================================================================= -->
+  <!-- MODALES FLOTANTES -->
+  <!-- ========================================================================= -->
+
+  <!-- 1. Formulario Nuevo / Editar Pedido -->
+  <app-pedido-form-dialog
+    [visible]="showFormModal()"
+    (visibleChange)="showFormModal.set($event)"
+    [pedido]="formPedidoSeleccionado()"
+    (guardado)="onGuardado($event)"
+  />
+
+  <!-- 2. Detalle del pedido -->
+  <app-pedido-detalle-dialog
+    [visible]="showDetalleModal()"
+    (visibleChange)="showDetalleModal.set($event)"
+    [pedido]="detallePedido()"
+  />
+
+</div>

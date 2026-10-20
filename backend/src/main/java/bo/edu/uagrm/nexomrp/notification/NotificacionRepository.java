@@ -10,13 +10,20 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface NotificacionRepository extends JpaRepository<Notificacion, Long> {
+    /*
+     * Las fechas se comparan contra COALESCE(:desde, n.creadaEn): si el filtro es nulo la
+     * comparación resulta trivialmente verdadera. Se evita así el patrón (:desde IS NULL OR ...)
+     * porque, con PostgreSQL/pgjdbc, un parámetro que solo aparece dentro de un "IS NULL" queda
+     * sin tipo inferible y PostgreSQL aborta con "could not determine data type of parameter"
+     * (H2 lo tolera, por eso no lo detectaban las pruebas del perfil test).
+     */
     @Query("""
         SELECT n FROM Notificacion n LEFT JOIN FETCH n.articulo
         WHERE LOWER(n.usuario.email) = LOWER(:email)
           AND (:tipo IS NULL OR n.tipo = :tipo)
           AND (:severidad IS NULL OR n.severidad = :severidad)
-          AND (:desde IS NULL OR n.creadaEn >= :desde)
-          AND (:hasta IS NULL OR n.creadaEn <= :hasta)
+          AND n.creadaEn >= COALESCE(:desde, n.creadaEn)
+          AND n.creadaEn <= COALESCE(:hasta, n.creadaEn)
           AND (:soloNoLeidas = FALSE OR n.leida = FALSE)
         ORDER BY n.creadaEn DESC
         """)

@@ -3,7 +3,15 @@ name: Deploy Google Cloud
 on:
   push:
     branches: [main]
+    paths:
+      - 'backend/**'
+      - 'frontend/**'
+      - '.github/workflows/deploy-gcp.yml'
   workflow_dispatch:
+
+concurrency:
+  group: deploy-production-main
+  cancel-in-progress: true
 
 env:
   PROJECT_ID: grupo8-mrp
@@ -109,12 +117,28 @@ jobs:
               --availability-type=zonal \
               --no-backup \
               --quiet
+          else
+            ACTIVATION_POLICY="$(gcloud sql instances describe "$SQL_INSTANCE" --format='value(settings.activationPolicy)')"
+            if [ "$ACTIVATION_POLICY" != 'ALWAYS' ]; then
+              gcloud sql instances patch "$SQL_INSTANCE" --activation-policy=ALWAYS --quiet
+            fi
           fi
+
+          for attempt in {1..20}; do
+            INSTANCE_STATE="$(gcloud sql instances describe "$SQL_INSTANCE" --format='value(state)')"
+            if [ "$INSTANCE_STATE" = 'RUNNABLE' ]; then
+              break
+            fi
+            if [ "$attempt" = '20' ]; then
+              echo "Cloud SQL no quedó disponible; estado actual: $INSTANCE_STATE"
+              exit 1
+            fi
+            sleep 15
+          done
+
           gcloud sql databases create "$SQL_DATABASE" --instance="$SQL_INSTANCE" 2>/dev/null || true
           if ! gcloud sql users list --instance="$SQL_INSTANCE" --format='value(name)' | grep -Fxq "$SQL_USER"; then
             gcloud sql users create "$SQL_USER" --instance="$SQL_INSTANCE" --password="$DB_PASSWORD"
-          else
-            gcloud sql users set-password "$SQL_USER" --instance="$SQL_INSTANCE" --password="$DB_PASSWORD"
           fi
 
       - name: Configurar Docker para Artifact Registry

@@ -66,3 +66,18 @@ export interface FiltrosCorridaMrp {
   tipo?: TipoCorridaMrp | '';
   estado?: EstadoCorridaMrp | '';
 }
+
+/** Fila de rastreo de origen (pegging, HU-23). */
+export interface PeggingFilaResponse {
+  id: number;
+  ordenPlanificadaId: number;
+  corridaId: number | null;
+  articuloId: number;
+  articuloCodigo: string;
+  articuloDescripcion: string;
+  articuloPadreId: number | null;
+  articuloPadreCodigo: string | null;
+  pedidoOrigenId: number | null;
+  cantidadAsignada: number;
+  semanaPeriodo: number;
+}

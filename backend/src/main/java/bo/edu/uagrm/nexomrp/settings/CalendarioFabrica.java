@@ -2,34 +2,26 @@ package bo.edu.uagrm.nexomrp.settings;
 
 import java.time.LocalDate;
 
-import bo.edu.uagrm.nexomrp.empresa.Empresa;
+import bo.edu.uagrm.nexomrp.config.tenant.TenantEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(name = "calendario_fabrica")
-public class CalendarioFabrica {
+@Table(
+    name = "calendario_fabrica",
+    uniqueConstraints = @UniqueConstraint(name = "uq_calendario_empresa_fecha", columnNames = { "id_empresa", "fecha" })
+)
+public class CalendarioFabrica extends TenantEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_calendario")
     private Long id;
-
-    @jakarta.persistence.ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @jakarta.persistence.JoinColumn(name = "id_empresa", nullable = false)
-    private Empresa empresa;
-
-    @jakarta.persistence.PrePersist
-    void onCreate() {
-        if (empresa == null) {
-            empresa = Empresa.defaultEmpresa();
-        }
-    }
 
     @Column(name = "fecha", nullable = false)
     private LocalDate fecha;
@@ -51,14 +43,6 @@ public class CalendarioFabrica {
 
     public Long getId() {
         return id;
-    }
-
-    public Empresa getEmpresa() {
-        return empresa;
-    }
-
-    public void setEmpresa(Empresa empresa) {
-        this.empresa = empresa;
     }
 
     public void setId(Long id) {

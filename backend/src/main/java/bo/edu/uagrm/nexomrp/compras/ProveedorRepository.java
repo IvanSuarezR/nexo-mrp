@@ -7,9 +7,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ProveedorRepository extends JpaRepository<Proveedor, Long> {
 
-    Optional<Proveedor> findByIdAndEmpresaId(Long id, Long empresaId);
+    List<Proveedor> findByEmpresaIdOrderByRazonSocialAsc(Long empresaId);
 
-    List<Proveedor> findByEmpresaId(Long empresaId);
+    Optional<Proveedor> findByEmpresaIdAndId(Long empresaId, Long id);
 
     boolean existsByEmpresaIdAndRazonSocialIgnoreCase(Long empresaId, String razonSocial);
 

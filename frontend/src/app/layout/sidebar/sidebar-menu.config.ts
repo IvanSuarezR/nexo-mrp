@@ -9,7 +9,6 @@ export interface NavItem {
   roles?: AppRole[];
   permission?: string;
   exactMatch?: boolean;
-  isPlaceholder?: boolean;
   children?: NavItem[];
 }
 
@@ -116,31 +115,10 @@ export const SIDEBAR_MENU: NavGroup[] = [
       {
         label: 'Proveedores',
         tooltip: 'Proveedores',
-        route: '/proveedores',
-        roles: ['COMPRADOR'],
-        isPlaceholder: true,
+        route: '/compras/proveedores',
+        permission: Permissions.PROVEEDORES_CONSULTAR,
         iconPaths: [
           'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z',
-        ],
-      },
-      {
-        label: 'Solicitudes Compra',
-        tooltip: 'Solicitudes de compra',
-        route: '/solicitudes-compra',
-        roles: ['COMPRADOR'],
-        isPlaceholder: true,
-        iconPaths: [
-          'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
-        ],
-      },
-      {
-        label: 'Órdenes de Compra',
-        tooltip: 'Órdenes de compra',
-        route: '/ordenes-compra',
-        roles: ['COMPRADOR'],
-        isPlaceholder: true,
-        iconPaths: [
-          'M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z',
         ],
       },
     ],
@@ -174,9 +152,8 @@ export const SIDEBAR_MENU: NavGroup[] = [
       {
         label: 'Pedidos Clientes',
         tooltip: 'Pedidos de clientes',
-        route: '/pedidos-clientes',
-        roles: ['JEFE_PRODUCCION'],
-        isPlaceholder: true,
+        route: '/produccion/pedidos-clientes',
+        permission: Permissions.PEDIDOS_CONSULTAR,
         iconPaths: [
           'M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z',
         ],
@@ -184,9 +161,8 @@ export const SIDEBAR_MENU: NavGroup[] = [
       {
         label: 'Demanda y MPS',
         tooltip: 'Demanda y MPS',
-        route: '/mps',
-        roles: ['PLANIFICADOR', 'JEFE_PRODUCCION'],
-        isPlaceholder: true,
+        route: '/produccion/mps',
+        permission: Permissions.MPS_CONSULTAR,
         iconPaths: [
           'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z',
         ],
@@ -194,21 +170,10 @@ export const SIDEBAR_MENU: NavGroup[] = [
       {
         label: 'ATP (Promesa)',
         tooltip: 'ATP (Capacidad de Promesa)',
-        route: '/atp',
-        roles: ['JEFE_PRODUCCION'],
-        isPlaceholder: true,
+        route: '/produccion/mps/atp',
+        permission: Permissions.MPS_CONSULTAR,
         iconPaths: [
           'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
-        ],
-      },
-      {
-        label: 'Órdenes Producción',
-        tooltip: 'Órdenes de producción',
-        route: '/ordenes-produccion',
-        roles: ['JEFE_PRODUCCION', 'OPERADOR_DE_PLANTA'],
-        isPlaceholder: true,
-        iconPaths: [
-          'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10',
         ],
       },
     ],
@@ -220,7 +185,7 @@ export const SIDEBAR_MENU: NavGroup[] = [
         label: 'Ejecución MRP',
         tooltip: 'Ejecución MRP',
         route: '/mrp/ejecucion',
-        roles: ['PLANIFICADOR'],
+        permission: Permissions.MRP_CONSULTAR,
         iconPaths: [
           'M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z',
           'M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
@@ -230,42 +195,18 @@ export const SIDEBAR_MENU: NavGroup[] = [
         label: 'Políticas de lote',
         tooltip: 'Políticas de lote',
         route: '/mrp/politicas-lote',
-        roles: ['PLANIFICADOR'],
+        permission: Permissions.MRP_CONSULTAR,
         iconPaths: [
           'M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4',
         ],
       },
       {
-        label: 'Órdenes planificadas',
-        tooltip: 'Órdenes planificadas',
-        route: '/mrp/ordenes-planificadas',
-        roles: ['PLANIFICADOR'],
+        label: 'Pegging',
+        tooltip: 'Pegging (rastreo de origen)',
+        route: '/mrp/pegging',
+        permission: Permissions.MRP_CONSULTAR,
         iconPaths: [
-          'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z',
-        ],
-      },
-      {
-        label: 'Excepciones',
-        tooltip: 'Excepciones',
-        route: '/mrp/excepciones',
-        roles: ['PLANIFICADOR'],
-        iconPaths: [
-          'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z',
-        ],
-      },
-    ],
-  },
-  {
-    title: 'Operación Planta',
-    items: [
-      {
-        label: 'Registrar Consumo',
-        tooltip: 'Registrar consumo',
-        route: '/registrar-consumo',
-        roles: ['OPERADOR_DE_PLANTA'],
-        isPlaceholder: true,
-        iconPaths: [
-          'M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z',
+          'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01',
         ],
       },
     ],
@@ -278,7 +219,6 @@ export const SIDEBAR_MENU: NavGroup[] = [
         tooltip: 'Reportes y Analítica',
         route: '/reportes',
         roles: ['ADMINISTRADOR', 'PLANIFICADOR', 'COMPRADOR', 'JEFE_PRODUCCION'],
-        isPlaceholder: false,
         iconPaths: [
           'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z',
         ],

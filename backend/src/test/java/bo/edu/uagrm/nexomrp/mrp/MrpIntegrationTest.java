@@ -13,6 +13,7 @@ import java.time.temporal.WeekFields;
 import java.util.List;
 import java.util.Set;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,6 +39,10 @@ import bo.edu.uagrm.nexomrp.catalog.ParametroPlanificacion;
 import bo.edu.uagrm.nexomrp.catalog.ParametroPlanificacionRepository;
 import bo.edu.uagrm.nexomrp.catalog.PoliticaLote;
 import bo.edu.uagrm.nexomrp.catalog.TipoArticulo;
+import bo.edu.uagrm.nexomrp.demand.EstadoPedido;
+import bo.edu.uagrm.nexomrp.demand.PedidoCliente;
+import bo.edu.uagrm.nexomrp.demand.PedidoClienteDetalle;
+import bo.edu.uagrm.nexomrp.demand.PedidoClienteRepository;
 import bo.edu.uagrm.nexomrp.inventory.Almacen;
 import bo.edu.uagrm.nexomrp.inventory.AlmacenRepository;
 import bo.edu.uagrm.nexomrp.inventory.Stock;
@@ -70,6 +75,12 @@ class MrpIntegrationTest {
 
     @Autowired
     private MensajeExcepcionMrpRepository excepcionRepository;
+
+    @Autowired
+    private MrpPeggingRepository peggingRepository;
+
+    @Autowired
+    private PedidoClienteRepository pedidoClienteRepository;
 
     @Autowired
     private PlanMaestroProduccionRepository mpsRepository;
@@ -112,11 +123,13 @@ class MrpIntegrationTest {
 
     @BeforeEach
     void setUp() throws Exception {
+        peggingRepository.deleteAll();
         ordenRepository.deleteAll();
         matrizRepository.deleteAll();
         excepcionRepository.deleteAll();
         corridaRepository.deleteAll();
         mpsRepository.deleteAll();
+        pedidoClienteRepository.deleteAll();
         bomDetalleRepository.deleteAll();
         bomRepository.deleteAll();
         parametroPlanificacionRepository.deleteAll();
@@ -154,6 +167,21 @@ class MrpIntegrationTest {
         // 4. Obtener tokens JWT
         tokenPlanificador = obtenerToken("plan@nexomrp.com", "Pass123!");
         tokenSinPermiso = obtenerToken("oper@nexomrp.com", "Pass123!");
+    }
+
+    /**
+     * El perfil de pruebas comparte una única base H2 en memoria entre clases: al terminar se
+     * eliminan pegging, órdenes, corridas y pedidos para no romper el borrado de artículos de
+     * otras clases de prueba.
+     */
+    @AfterEach
+    void limpiarDatos() {
+        peggingRepository.deleteAll();
+        ordenRepository.deleteAll();
+        matrizRepository.deleteAll();
+        excepcionRepository.deleteAll();
+        corridaRepository.deleteAll();
+        pedidoClienteRepository.deleteAll();
     }
 
     private String obtenerToken(String email, String password) throws Exception {
@@ -297,6 +325,97 @@ class MrpIntegrationTest {
                         .header("Authorization", "Bearer " + tokenPlanificador))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].tipoOrden").value(org.hamcrest.Matchers.everyItem(org.hamcrest.Matchers.is("PRODUCCION"))));
+    }
+
+    @Test
+    void testPeggingRastreaElPedidoDeOrigenHastaLosComponentes() throws Exception {
+        UnidadMedida pza = unidadMedidaRepository.save(new UnidadMedida("Pieza", "PZA"));
+        Almacen almacen = almacenRepository.save(new Almacen("Almacen Principal"));
+
+        Articulo ptMesa = new Articulo(pza, "PT-MESA", "Mesa Industrial 1.80m",
+                TipoArticulo.PRODUCTO_TERMINADO, OrigenArticulo.FABRICADO, 7, BigDecimal.valueOf(100));
+        ptMesa.setLowLevelCode(0);
+        ptMesa = articuloRepository.save(ptMesa);
+
+        Articulo mpTabla = new Articulo(pza, "MP-TABLA", "Tabla de Roble 2x4",
+                TipoArticulo.MATERIA_PRIMA, OrigenArticulo.COMPRADO, 14, BigDecimal.valueOf(400));
+        mpTabla.setLowLevelCode(1);
+        mpTabla = articuloRepository.save(mpTabla);
+        Long ptMesaId = ptMesa.getId();
+        Long mpTablaId = mpTabla.getId();
+
+        ParametroPlanificacion planPt = new ParametroPlanificacion(ptMesa);
+        planPt.setStockSeguridad(BigDecimal.valueOf(5));
+        planPt.setPoliticaLote(PoliticaLote.LOTE_A_LOTE);
+        parametroPlanificacionRepository.save(planPt);
+
+        ParametroPlanificacion planMp = new ParametroPlanificacion(mpTabla);
+        planMp.setStockSeguridad(BigDecimal.valueOf(10));
+        planMp.setPoliticaLote(PoliticaLote.CANTIDAD_FIJA);
+        planMp.setLoteMinimo(BigDecimal.valueOf(50));
+        planMp.setLoteMultiplo(BigDecimal.valueOf(25));
+        parametroPlanificacionRepository.save(planMp);
+
+        Bom bomMesa = new Bom(ptMesa);
+        bomMesa.setEstado(EstadoBom.ACTIVO);
+        bomMesa = bomRepository.save(bomMesa);
+        bomDetalleRepository.save(new BomDetalle(bomMesa, mpTabla, BigDecimal.valueOf(4), BigDecimal.ZERO));
+
+        Stock stockPt = new Stock(ptMesa, almacen);
+        stockPt.setCantidadDisponible(BigDecimal.valueOf(10));
+        stockRepository.save(stockPt);
+        Stock stockMp = new Stock(mpTabla, almacen);
+        stockMp.setCantidadDisponible(BigDecimal.valueOf(20));
+        stockRepository.save(stockMp);
+
+        WeekFields wf = WeekFields.ISO;
+        LocalDate lunesSiguiente = LocalDate.now().with(wf.dayOfWeek(), 1).plusWeeks(1);
+        int semanaMps = lunesSiguiente.get(wf.weekOfWeekBasedYear());
+        int anioMps = lunesSiguiente.get(wf.weekBasedYear());
+
+        mpsRepository.save(new PlanMaestroProduccion(1L, ptMesa, semanaMps, anioMps, BigDecimal.valueOf(30)));
+
+        // Pedido firme de cliente que origina la demanda del producto terminado.
+        PedidoCliente pedido = new PedidoCliente("PED-PEGGING", "Cliente Demo", lunesSiguiente);
+        pedido.setIdEmpresa(1L);
+        pedido.setEstado(EstadoPedido.CONFIRMADO);
+        pedido.addDetalle(new PedidoClienteDetalle(ptMesa, BigDecimal.valueOf(30)));
+        pedido = pedidoClienteRepository.save(pedido);
+        Long pedidoId = pedido.getId();
+
+        MvcResult resultCorrida = mockMvc.perform(post("/api/mrp/ejecutar")
+                        .header("Authorization", "Bearer " + tokenPlanificador)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"codigo\":\"MRP-PEGGING\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("COMPLETADA"))
+                .andReturn();
+        Long corridaId = ((Number) JsonPath.read(resultCorrida.getResponse().getContentAsString(), "$.id")).longValue();
+
+        MvcResult resultPegging = mockMvc.perform(get("/api/mrp/corridas/" + corridaId + "/pegging")
+                        .header("Authorization", "Bearer " + tokenPlanificador))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        List<Integer> articulos = JsonPath.read(resultPegging.getResponse().getContentAsString(), "$[*].articuloId");
+        assertTrue(articulos.contains(ptMesaId.intValue()), "El pegging debe incluir el producto terminado");
+        assertTrue(articulos.contains(mpTablaId.intValue()), "El pegging debe incluir el componente");
+
+        List<Integer> pedidos = JsonPath.read(resultPegging.getResponse().getContentAsString(), "$[*].pedidoOrigenId");
+        assertTrue(pedidos.stream().filter(id -> id != null)
+                .allMatch(id -> id.equals(pedidoId.intValue())), "Todo origen debe apuntar al pedido firme");
+
+        List<Integer> padres = JsonPath.read(resultPegging.getResponse().getContentAsString(), "$[*].articuloPadreId");
+        assertTrue(padres.stream().filter(id -> id != null)
+                .anyMatch(id -> id.equals(ptMesaId.intValue())), "El componente debe tener a la mesa como padre");
+
+        // Filtro por artículo: solo filas del componente.
+        mockMvc.perform(get("/api/mrp/corridas/" + corridaId + "/pegging?articuloId=" + mpTablaId)
+                        .header("Authorization", "Bearer " + tokenPlanificador))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].articuloId").value(mpTablaId))
+                .andExpect(jsonPath("$[0].articuloPadreId").value(ptMesaId))
+                .andExpect(jsonPath("$[0].pedidoOrigenId").value(pedidoId));
     }
 
     @Test

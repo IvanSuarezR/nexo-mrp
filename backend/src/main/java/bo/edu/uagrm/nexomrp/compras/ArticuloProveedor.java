@@ -13,6 +13,14 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+/**
+ * Artículo suministrado por un proveedor, con su precio y tiempo de entrega (HU-25). Mapea la tabla
+ * autoritativa {@code articulo_proveedor} de {@code V11__sprint2_5_saas.sql} / {@code db2.5.txt}.
+ *
+ * <p>La tabla no tiene {@code id_empresa}: el tenant se deduce del proveedor
+ * ({@code proveedor.id_empresa}). El par {@code (id_articulo, id_proveedor)} es único
+ * ({@code uq_articulo_proveedor}).</p>
+ */
 @Entity
 @Table(name = "articulo_proveedor")
 public class ArticuloProveedor {
@@ -40,6 +48,13 @@ public class ArticuloProveedor {
     private boolean esPredeterminado = false;
 
     public ArticuloProveedor() {
+    }
+
+    public ArticuloProveedor(Articulo articulo, Proveedor proveedor, BigDecimal precioUnitario, Integer tiempoEntregaDias) {
+        this.articulo = articulo;
+        this.proveedor = proveedor;
+        this.precioUnitario = precioUnitario != null ? precioUnitario : BigDecimal.ZERO;
+        this.tiempoEntregaDias = tiempoEntregaDias != null ? tiempoEntregaDias : 0;
     }
 
     public Long getId() {

@@ -1,16 +1,21 @@
 package bo.edu.uagrm.nexomrp.compras;
 
-import bo.edu.uagrm.nexomrp.empresa.Empresa;
+import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
+/**
+ * Proveedor de la empresa (HU-25). Mapea la tabla autoritativa {@code proveedor} de
+ * {@code V11__sprint2_5_saas.sql} / {@code db2.5.txt}.
+ *
+ * <p>La razón social es el identificador funcional único por empresa
+ * ({@code uq_proveedor_empresa_razon}); no existe columna de código.</p>
+ */
 @Entity
 @Table(name = "proveedor")
 public class Proveedor {
@@ -20,16 +25,8 @@ public class Proveedor {
     @Column(name = "id_proveedor")
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_empresa", nullable = false)
-    private Empresa empresa;
-
-    @jakarta.persistence.PrePersist
-    void onCreate() {
-        if (empresa == null) {
-            empresa = Empresa.defaultEmpresa();
-        }
-    }
+    @Column(name = "id_empresa", nullable = false, updatable = false)
+    private Long empresaId;
 
     @Column(name = "razon_social", nullable = false, length = 150)
     private String razonSocial;
@@ -52,6 +49,18 @@ public class Proveedor {
     public Proveedor() {
     }
 
+    public Proveedor(String razonSocial) {
+        this.razonSocial = razonSocial;
+    }
+
+    @PrePersist
+    void onCreate() {
+        if (empresaId == null) {
+            Long tenantId = TenantContext.getTenantId();
+            this.empresaId = tenantId != null ? tenantId : TenantContext.DEFAULT_TENANT_ID;
+        }
+    }
+
     public Long getId() {
         return id;
     }
@@ -60,12 +69,12 @@ public class Proveedor {
         this.id = id;
     }
 
-    public Empresa getEmpresa() {
-        return empresa;
+    public Long getEmpresaId() {
+        return empresaId;
     }
 
-    public void setEmpresa(Empresa empresa) {
-        this.empresa = empresa;
+    public void setEmpresaId(Long empresaId) {
+        this.empresaId = empresaId;
     }
 
     public String getRazonSocial() {

@@ -1,0 +1,230 @@
+<div class="min-h-[calc(100vh-64px)] w-full bg-app-bg p-4 sm:p-5 lg:p-6 space-y-4">
+
+  <!-- ========================================================================= -->
+  <!-- ENCABEZADO DE PÁGINA --> 
+  <!-- ========================================================================= -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div>
+      <div class="flex items-center gap-2">
+        <h1 class="text-lg sm:text-xl font-bold text-[#0F172A] tracking-tight">
+          Plan Maestro de Producción
+        </h1>
+        @if (tabActivo() === 'mps') {
+          <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-[#64748B] border border-slate-200 font-mono">
+            {{ store.filas().length }}
+          </span>
+        }
+      </div>
+      <p class="text-xs text-[#64748B] mt-0.5">
+        Grilla de períodos semanales (artículo × semana) que alimenta el cálculo MRP.
+      </p>
+    </div>
+
+    @if (tabActivo() === 'mps') {
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          (click)="recargar()"
+          pTooltip="Recargar grilla"
+          tooltipPosition="bottom"
+          aria-label="Recargar grilla"
+          class="inline-flex items-center justify-center w-8 h-8 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer shrink-0">
+          <i class="pi pi-refresh text-xs" [class.animate-spin]="store.loading()"></i>
+        </button>
+
+        @if (canEditar()) {
+          <button
+            type="button"
+            (click)="abrirConsolidar()"
+            class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#0F172A] rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer shrink-0">
+            <i class="pi pi-sitemap text-xs text-[#2563EB]"></i>
+            <span>Consolidar pedidos firmes</span>
+          </button>
+        }
+
+        @if (canCrear()) {
+          <button
+            type="button"
+            (click)="abrirNuevo()"
+            class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0">
+            <i class="pi pi-plus text-xs"></i>
+            <span>Nuevo período</span>
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- PESTAÑAS: GRILLA MPS (HU-17) | ATP (HU-18) -->
+  <!-- ========================================================================= -->
+  <div class="flex items-center gap-1 border-b border-[#E2E8F0]" role="tablist" aria-label="Vistas del MPS">
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="tabActivo() === 'mps'"
+      (click)="cambiarTab('mps')"
+      class="inline-flex items-center gap-1.5 px-3.5 py-2 -mb-px border-b-2 text-xs font-semibold transition-colors cursor-pointer"
+      [ngClass]="{
+        'border-[#2563EB] text-[#2563EB]': tabActivo() === 'mps',
+        'border-transparent text-[#64748B]': tabActivo() !== 'mps',
+      }">
+      <i class="pi pi-table text-xs"></i>
+      <span>Grilla MPS</span>
+    </button>
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="tabActivo() === 'atp'"
+      (click)="cambiarTab('atp')"
+      class="inline-flex items-center gap-1.5 px-3.5 py-2 -mb-px border-b-2 text-xs font-semibold transition-colors cursor-pointer"
+      [ngClass]="{
+        'border-[#2563EB] text-[#2563EB]': tabActivo() === 'atp',
+        'border-transparent text-[#64748B]': tabActivo() !== 'atp',
+      }">
+      <i class="pi pi-chart-line text-xs"></i>
+      <span>ATP (Promesa)</span>
+    </button>
+  </div>
+
+  @if (tabActivo() === 'mps') {
+    <!-- Mensaje de error general con opción de reintentar -->
+    @if (store.error(); as err) {
+      <div class="flex items-center justify-between gap-3 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-2.5 text-xs shadow-2xs">
+        <div class="flex items-center gap-2">
+          <i class="pi pi-exclamation-circle text-red-600 text-sm"></i>
+          <span>{{ err }}</span>
+        </div>
+        <button
+          type="button"
+          (click)="recargar()"
+          class="font-semibold underline hover:text-red-900 cursor-pointer">
+          Reintentar
+        </button>
+      </div>
+    }
+
+    <!-- ======================================================================= -->
+    <!-- TARJETA DE FILTROS -->
+    <!-- ======================================================================= -->
+    <div class="bg-white rounded-xl border border-[#E2E8F0] p-3 shadow-xs">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
+        <div class="lg:col-span-5">
+          <p-select
+            inputId="mps-filtro-articulo"
+            [options]="articuloOpciones()"
+            [ngModel]="store.idArticulo()"
+            (ngModelChange)="onArticuloChange($event)"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Todos los productos"
+            ariaLabel="Filtrar por artículo"
+            [filter]="true"
+            filterBy="label"
+            styleClass="w-full !h-9 text-xs flex items-center"
+            size="small"
+          />
+        </div>
+
+        <div class="lg:col-span-2">
+          <p-select
+            inputId="mps-filtro-anio"
+            [options]="anioOpciones"
+            [ngModel]="store.anio()"
+            (ngModelChange)="onAnioChange($event)"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Año"
+            ariaLabel="Filtrar por año"
+            styleClass="w-full !h-9 text-xs flex items-center"
+            size="small"
+          />
+        </div>
+
+        <div class="lg:col-span-2">
+          <p-select
+            inputId="mps-filtro-desde"
+            [options]="semanaOpciones"
+            [ngModel]="store.semanaDesde()"
+            (ngModelChange)="onSemanaDesdeChange($event)"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Semana desde"
+            ariaLabel="Filtrar desde la semana"
+            styleClass="w-full !h-9 text-xs flex items-center"
+            size="small"
+          />
+        </div>
+
+        <div class="lg:col-span-2">
+          <p-select
+            inputId="mps-filtro-hasta"
+            [options]="semanaOpciones"
+            [ngModel]="store.semanaHasta()"
+            (ngModelChange)="onSemanaHastaChange($event)"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Semana hasta"
+            ariaLabel="Filtrar hasta la semana"
+            styleClass="w-full !h-9 text-xs flex items-center"
+            size="small"
+          />
+        </div>
+
+        <div class="lg:col-span-1">
+          <button
+            type="button"
+            (click)="limpiarFiltros()"
+            pTooltip="Limpiar filtros"
+            tooltipPosition="bottom"
+            aria-label="Limpiar filtros"
+            class="w-full h-9 inline-flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-[#64748B] hover:text-[#0F172A] rounded-lg transition-colors cursor-pointer">
+            <i class="pi pi-filter-slash text-xs"></i>
+          </button>
+        </div>
+      </div>
+
+      @if (store.hayFiltrosActivos()) {
+        <div class="pt-2.5 mt-2.5 border-t border-slate-100 text-[11px] text-slate-500">
+          Filtros activos aplicados sobre el artículo, el año y el rango de semanas.
+        </div>
+      }
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- GRILLA MPS -->
+    <!-- ======================================================================= -->
+    <app-mps-tabla
+      [filas]="store.filas()"
+      [loading]="store.loading()"
+      [canEditar]="canEditar()"
+      [canEliminar]="canEliminar()"
+      (editar)="abrirEditar($event)"
+      (eliminar)="eliminar($event)"
+    />
+
+    <!-- ======================================================================= -->
+    <!-- MODALES FLOTANTES -->
+    <!-- ======================================================================= -->
+    <app-mps-form-dialog
+      [visible]="showFormModal()"
+      (visibleChange)="showFormModal.set($event)"
+      [fila]="filaSeleccionada()"
+      [articulos]="articulos()"
+      (guardado)="onGuardado($event)"
+    />
+
+    <app-mps-consolidar-dialog
+      [visible]="showConsolidar()"
+      (visibleChange)="showConsolidar.set($event)"
+      [consolidando]="consolidando()"
+      (confirmar)="onConsolidar($event)"
+    />
+  } @else {
+    <!-- ======================================================================= -->
+    <!-- DISPONIBLE PARA PROMETER (HU-18) -->
+    <!-- ======================================================================= -->
+    <app-atp-vista [articulos]="articulos()" />
+  }
+
+</div>

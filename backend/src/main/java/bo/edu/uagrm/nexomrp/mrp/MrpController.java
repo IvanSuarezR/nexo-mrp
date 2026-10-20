@@ -17,6 +17,7 @@ import bo.edu.uagrm.nexomrp.mrp.MrpDtos.MensajeExcepcionResponse;
 import bo.edu.uagrm.nexomrp.mrp.MrpDtos.MrpCorridaResponse;
 import bo.edu.uagrm.nexomrp.mrp.MrpDtos.MrpMatrizFilaResponse;
 import bo.edu.uagrm.nexomrp.mrp.MrpDtos.OrdenPlanificadaResponse;
+import bo.edu.uagrm.nexomrp.mrp.MrpDtos.PeggingFilaResponse;
 import jakarta.validation.Valid;
 
 @RestController
@@ -68,5 +69,13 @@ public class MrpController {
     @PreAuthorize("hasAuthority('PERMISO_MRP_CONSULTAR')")
     public ResponseEntity<List<MensajeExcepcionResponse>> obtenerExcepciones(@PathVariable Long id) {
         return ResponseEntity.ok(mrpService.obtenerExcepciones(id));
+    }
+
+    @GetMapping("/corridas/{id}/pegging")
+    @PreAuthorize("hasAuthority('PERMISO_MRP_CONSULTAR')")
+    public ResponseEntity<List<PeggingFilaResponse>> obtenerPegging(
+            @PathVariable Long id,
+            @RequestParam(required = false) Long articuloId) {
+        return ResponseEntity.ok(mrpService.obtenerPegging(id, articuloId));
     }
 }

@@ -2,7 +2,7 @@ package bo.edu.uagrm.nexomrp.catalog;
 
 import java.math.BigDecimal;
 
-import bo.edu.uagrm.nexomrp.empresa.Empresa;
+import bo.edu.uagrm.nexomrp.config.tenant.TenantEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -12,30 +12,21 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
-import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "parametro_planificacion")
-public class ParametroPlanificacion {
+public class ParametroPlanificacion extends TenantEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_parametro")
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_empresa", nullable = false)
-    private Empresa empresa;
-
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_articulo", nullable = false, unique = true)
     private Articulo articulo;
-
-    @Column(name = "periodos_poq", nullable = false)
-    private Integer periodosPoq = 2;
 
     @Column(name = "stock_seguridad", nullable = false, precision = 14, scale = 4)
     private BigDecimal stockSeguridad = BigDecimal.ZERO;
@@ -53,19 +44,14 @@ public class ParametroPlanificacion {
     @Column(name = "politica_lote", nullable = false, length = 30)
     private PoliticaLote politicaLote = PoliticaLote.LOTE_A_LOTE;
 
-    @PrePersist
-    void onCreate() {
-        if (empresa == null) {
-            empresa = Empresa.defaultEmpresa();
-        }
-    }
+    @Column(name = "periodos_poq", nullable = false)
+    private Integer periodosPoq = 2;
 
     public ParametroPlanificacion() {
     }
 
     public ParametroPlanificacion(Articulo articulo) {
         this.articulo = articulo;
-        this.empresa = Empresa.defaultEmpresa();
     }
 
     public Long getId() {
@@ -76,43 +62,12 @@ public class ParametroPlanificacion {
         this.id = id;
     }
 
-    public Empresa getEmpresa() {
-        return empresa;
-    }
-
-    public void setEmpresa(Empresa empresa) {
-        this.empresa = empresa;
-    }
-
-    public Long getIdEmpresa() {
-        return empresa != null ? empresa.getId() : null;
-    }
-
-    public void setIdEmpresa(Long idEmpresa) {
-        if (idEmpresa != null) {
-            if (this.empresa == null) {
-                this.empresa = new Empresa();
-            }
-            this.empresa.setId(idEmpresa);
-        } else {
-            this.empresa = null;
-        }
-    }
-
     public Articulo getArticulo() {
         return articulo;
     }
 
     public void setArticulo(Articulo articulo) {
         this.articulo = articulo;
-    }
-
-    public Integer getPeriodosPoq() {
-        return periodosPoq;
-    }
-
-    public void setPeriodosPoq(Integer periodosPoq) {
-        this.periodosPoq = (periodosPoq != null && periodosPoq > 0) ? periodosPoq : 2;
     }
 
     public BigDecimal getStockSeguridad() {
@@ -153,5 +108,13 @@ public class ParametroPlanificacion {
 
     public void setPoliticaLote(PoliticaLote politicaLote) {
         this.politicaLote = politicaLote;
+    }
+
+    public Integer getPeriodosPoq() {
+        return periodosPoq;
+    }
+
+    public void setPeriodosPoq(Integer periodosPoq) {
+        this.periodosPoq = (periodosPoq != null && periodosPoq > 0) ? periodosPoq : 2;
     }
 }

@@ -107,7 +107,7 @@ public class NotificacionService {
                 "INVENTARIO", referencia, "/articulos?articuloId=" + articulo.getId());
     }
 
-    /** Punto de integración para HU-22: admite reintentos sin duplicar el mismo mensaje. */
+    /** Punto de integración con el cálculo MRP; admite reintentos sin duplicar el mismo mensaje. */
     public void registrarExcepcionMrp(String corridaId, String excepcionId,
             SeveridadNotificacion severidad, String titulo, String detalle,
             Articulo articulo, String rutaDestino) {

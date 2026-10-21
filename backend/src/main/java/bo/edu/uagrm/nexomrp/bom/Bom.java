@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import bo.edu.uagrm.nexomrp.catalog.Articulo;
+import bo.edu.uagrm.nexomrp.config.tenant.TenantEntity;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -22,7 +23,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "bom")
-public class Bom {
+public class Bom extends TenantEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

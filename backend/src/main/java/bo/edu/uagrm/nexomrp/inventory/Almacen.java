@@ -1,22 +1,27 @@
 package bo.edu.uagrm.nexomrp.inventory;
 
+import bo.edu.uagrm.nexomrp.config.tenant.TenantEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(name = "almacen")
-public class Almacen {
+@Table(
+    name = "almacen",
+    uniqueConstraints = @UniqueConstraint(name = "uq_almacen_empresa_nombre", columnNames = { "id_empresa", "nombre" })
+)
+public class Almacen extends TenantEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_almacen")
     private Long id;
 
-    @Column(name = "nombre", nullable = false, unique = true, length = 100)
+    @Column(name = "nombre", nullable = false, length = 100)
     private String nombre;
 
     @Column(name = "activo", nullable = false)

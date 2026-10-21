@@ -161,55 +161,109 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
       expectedPermission: 'INVENTARIO_CONSULTAR',
     },
 
-    // 6. Placeholders (futuros dominios con roleGuard)
+    // 6. Dominio MRP (ejecución, políticas, pegging y alias de HU-21/22 redirigidos)
     {
-      url: '/mps',
-      expectedUrl: '/mps',
-      expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ['PLANIFICADOR', 'JEFE_PRODUCCION'],
+      url: '/mrp',
+      expectedUrl: '/mrp/ejecucion',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'MRP_CONSULTAR',
     },
     {
-      url: '/proveedores',
-      expectedUrl: '/proveedores',
-      expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ['COMPRADOR'],
+      url: '/mrp/ejecucion',
+      expectedUrl: '/mrp/ejecucion',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'MRP_CONSULTAR',
     },
     {
-      url: '/solicitudes-compra',
-      expectedUrl: '/solicitudes-compra',
-      expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ['COMPRADOR'],
+      url: '/mrp/politicas-lote',
+      expectedUrl: '/mrp/politicas-lote',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'MRP_CONSULTAR',
     },
     {
-      url: '/ordenes-compra',
-      expectedUrl: '/ordenes-compra',
-      expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ['COMPRADOR'],
+      url: '/mrp/ordenes-planificadas', // HU-21: redirige al detalle de corrida
+      expectedUrl: '/mrp/ejecucion',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'MRP_CONSULTAR',
     },
     {
-      url: '/pedidos-clientes',
-      expectedUrl: '/pedidos-clientes',
-      expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ['JEFE_PRODUCCION'],
+      url: '/mrp/excepciones', // HU-22: redirige al detalle de corrida
+      expectedUrl: '/mrp/ejecucion',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'MRP_CONSULTAR',
     },
     {
-      url: '/atp',
-      expectedUrl: '/atp',
-      expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ['JEFE_PRODUCCION'],
+      url: '/mrp/pegging', // HU-23: pegging usa permissionGuard (MRP_CONSULTAR)
+      expectedUrl: '/mrp/pegging',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'MRP_CONSULTAR',
+    },
+
+    // 7. Dominio Compras (proveedores y alias)
+    {
+      url: '/compras/proveedores',
+      expectedUrl: '/compras/proveedores',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'PROVEEDORES_CONSULTAR',
     },
     {
-      url: '/ordenes-produccion',
-      expectedUrl: '/ordenes-produccion',
-      expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ['JEFE_PRODUCCION', 'OPERADOR_DE_PLANTA'],
+      url: '/proveedores', // Alias
+      expectedUrl: '/compras/proveedores',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'PROVEEDORES_CONSULTAR',
     },
     {
-      url: '/registrar-consumo',
-      expectedUrl: '/registrar-consumo',
-      expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ['OPERADOR_DE_PLANTA'],
+      url: '/compras', // Alias
+      expectedUrl: '/compras/proveedores',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'PROVEEDORES_CONSULTAR',
     },
+
+    // 8. Dominio Producción (pedidos de clientes y alias)
+    {
+      url: '/produccion/pedidos-clientes',
+      expectedUrl: '/produccion/pedidos-clientes',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'PEDIDOS_CONSULTAR',
+    },
+    {
+      url: '/pedidos-clientes', // Alias
+      expectedUrl: '/produccion/pedidos-clientes',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'PEDIDOS_CONSULTAR',
+    },
+    {
+      url: '/produccion', // Alias
+      expectedUrl: '/produccion/pedidos-clientes',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'PEDIDOS_CONSULTAR',
+    },
+    {
+      url: '/produccion/mps',
+      expectedUrl: '/produccion/mps',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'MPS_CONSULTAR',
+    },
+    {
+      url: '/mps', // Alias
+      expectedUrl: '/produccion/mps',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'MPS_CONSULTAR',
+    },
+    {
+      url: '/produccion/mps/atp',
+      expectedUrl: '/produccion/mps/atp',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'MPS_CONSULTAR',
+    },
+    {
+      url: '/atp', // Alias
+      expectedUrl: '/produccion/mps/atp',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'MPS_CONSULTAR',
+    },
+
+    // 9. Reportes y Analítica
     {
       url: '/reportes',
       expectedUrl: '/reportes',
@@ -254,6 +308,20 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
       } else {
         expect(mergedData['permission']).toBeUndefined();
       }
+    });
+  }
+
+  // URLs retiradas en la Etapa 7 (placeholders HU-26..33): ya no existen.
+  for (const url of [
+    '/solicitudes-compra',
+    '/ordenes-compra',
+    '/ordenes-produccion',
+    '/registrar-consumo',
+  ]) {
+    it(`debe redirigir "${url}" (retirada) a dashboard`, async () => {
+      const success = await router.navigateByUrl(url);
+      expect(success).toBe(true);
+      expect(router.url).toBe('/dashboard');
     });
   }
 

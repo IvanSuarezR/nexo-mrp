@@ -34,6 +34,12 @@ public class Usuario {
     @Column(name = "email", nullable = false, unique = true, length = 150)
     private String email;
 
+    @Column(name = "id_empresa")
+    private Long empresaId;
+
+    @Column(name = "tipo_usuario", length = 20)
+    private String tipoUsuario = "TENANT_USER";
+
     @Column(name = "telefono", length = 30)
     private String telefono;
 
@@ -174,6 +180,22 @@ public class Usuario {
 
     public void setRoles(Set<Rol> roles) {
         this.roles = roles;
+    }
+
+    public Long getEmpresaId() {
+        return empresaId;
+    }
+
+    public void setEmpresaId(Long empresaId) {
+        this.empresaId = empresaId;
+    }
+
+    public String getTipoUsuario() {
+        return tipoUsuario;
+    }
+
+    public void setTipoUsuario(String tipoUsuario) {
+        this.tipoUsuario = tipoUsuario;
     }
 
     public String getFullName() {

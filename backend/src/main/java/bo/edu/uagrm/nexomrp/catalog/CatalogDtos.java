@@ -89,7 +89,8 @@ public final class CatalogDtos {
         BigDecimal puntoReorden,
         BigDecimal loteMinimo,
         BigDecimal loteMultiplo,
-        PoliticaLote politicaLote
+        PoliticaLote politicaLote,
+        Integer periodosPoq
     ) {
         public static ParametroPlanificacionResponse from(ParametroPlanificacion p) {
             return new ParametroPlanificacionResponse(
@@ -101,7 +102,8 @@ public final class CatalogDtos {
                 p.getPuntoReorden(),
                 p.getLoteMinimo(),
                 p.getLoteMultiplo(),
-                p.getPoliticaLote()
+                p.getPoliticaLote(),
+                p.getPeriodosPoq()
             );
         }
     }
@@ -111,7 +113,8 @@ public final class CatalogDtos {
         @NotNull @DecimalMin("0.0") BigDecimal puntoReorden,
         @NotNull @DecimalMin(value = "0.0001") BigDecimal loteMinimo,
         @NotNull @DecimalMin(value = "0.0001") BigDecimal loteMultiplo,
-        @NotNull PoliticaLote politicaLote
+        @NotNull PoliticaLote politicaLote,
+        @Min(1) Integer periodosPoq
     ) {
     }
 }

@@ -62,7 +62,7 @@ public class JwtTokenService {
             }
         }
 
-        JwtClaimsSet claims = JwtClaimsSet.builder()
+        JwtClaimsSet.Builder claimsBuilder = JwtClaimsSet.builder()
                 .id(UUID.randomUUID().toString())
                 .issuer(properties.jwt().issuer())
                 .issuedAt(issuedAt)
@@ -70,8 +70,16 @@ public class JwtTokenService {
                 .subject(user.getEmail())
                 .claim("name", user.getFullName())
                 .claim("roles", roleNames)
-                .claim("permisos", permissionNames)
-                .build();
+                .claim("permisos", permissionNames);
+
+        if (user.getEmpresaId() != null) {
+            claimsBuilder.claim("empresaId", user.getEmpresaId());
+        }
+        if (user.getTipoUsuario() != null) {
+            claimsBuilder.claim("tipoUsuario", user.getTipoUsuario());
+        }
+
+        JwtClaimsSet claims = claimsBuilder.build();
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
         String value = encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
         return new IssuedToken(value, expiresAt);

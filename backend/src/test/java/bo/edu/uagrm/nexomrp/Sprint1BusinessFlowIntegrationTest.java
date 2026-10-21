@@ -99,6 +99,21 @@ class Sprint1BusinessFlowIntegrationTest {
     @Autowired
     private MovimientoInventarioRepository movimientoInventarioRepository;
 
+    @Autowired(required = false)
+    private bo.edu.uagrm.nexomrp.mrp.OrdenPlanificadaMrpRepository ordenPlanificadaMrpRepository;
+
+    @Autowired(required = false)
+    private bo.edu.uagrm.nexomrp.mrp.MrpMatrizPeriodoRepository mrpMatrizPeriodoRepository;
+
+    @Autowired(required = false)
+    private bo.edu.uagrm.nexomrp.mrp.MensajeExcepcionMrpRepository mensajeExcepcionMrpRepository;
+
+    @Autowired(required = false)
+    private bo.edu.uagrm.nexomrp.mrp.MrpCorridaRepository mrpCorridaRepository;
+
+    @Autowired(required = false)
+    private bo.edu.uagrm.nexomrp.mrp.PlanMaestroProduccionRepository planMaestroProduccionRepository;
+
     private String adminToken;
     private String planificadorToken;
     private String compradorToken;
@@ -107,6 +122,12 @@ class Sprint1BusinessFlowIntegrationTest {
 
     @BeforeEach
     void setUp() throws Exception {
+        if (ordenPlanificadaMrpRepository != null) ordenPlanificadaMrpRepository.deleteAll();
+        if (mrpMatrizPeriodoRepository != null) mrpMatrizPeriodoRepository.deleteAll();
+        if (mensajeExcepcionMrpRepository != null) mensajeExcepcionMrpRepository.deleteAll();
+        if (mrpCorridaRepository != null) mrpCorridaRepository.deleteAll();
+        if (planMaestroProduccionRepository != null) planMaestroProduccionRepository.deleteAll();
+
         movimientoInventarioRepository.deleteAll();
         stockRepository.deleteAll();
         bomRepository.deleteAll();

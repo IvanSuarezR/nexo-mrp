@@ -2,6 +2,7 @@ package bo.edu.uagrm.nexomrp.catalog;
 
 import java.math.BigDecimal;
 
+import bo.edu.uagrm.nexomrp.config.tenant.TenantEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -16,7 +17,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "parametro_planificacion")
-public class ParametroPlanificacion {
+public class ParametroPlanificacion extends TenantEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -42,6 +43,9 @@ public class ParametroPlanificacion {
     @Enumerated(EnumType.STRING)
     @Column(name = "politica_lote", nullable = false, length = 30)
     private PoliticaLote politicaLote = PoliticaLote.LOTE_A_LOTE;
+
+    @Column(name = "periodos_poq", nullable = false)
+    private Integer periodosPoq = 2;
 
     public ParametroPlanificacion() {
     }
@@ -104,5 +108,13 @@ public class ParametroPlanificacion {
 
     public void setPoliticaLote(PoliticaLote politicaLote) {
         this.politicaLote = politicaLote;
+    }
+
+    public Integer getPeriodosPoq() {
+        return periodosPoq;
+    }
+
+    public void setPeriodosPoq(Integer periodosPoq) {
+        this.periodosPoq = (periodosPoq != null && periodosPoq > 0) ? periodosPoq : 2;
     }
 }

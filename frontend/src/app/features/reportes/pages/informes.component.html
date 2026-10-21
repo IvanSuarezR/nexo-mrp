@@ -1,0 +1,403 @@
+<div class="min-h-[calc(100vh-64px)] w-full bg-app-bg p-4 sm:p-5 lg:p-6 space-y-4">
+  <p-toast position="top-right" />
+
+  <!-- ========================================================================= -->
+  <!-- 1. CABECERA PRINCIPAL Y ACCIONES GLOBALES (HU-40)                        -->
+  <!-- ========================================================================= -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div>
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#2563EB] shrink-0 shadow-2xs">
+          <i class="pi pi-chart-line text-lg"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-bold text-[#0F172A] tracking-tight">
+              Reporte de Inventario Proyectado y Faltantes
+            </h1>
+            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-[#64748B] border border-slate-200 font-mono">
+              HU-38 / HU-40
+            </span>
+          </div>
+          <p class="text-xs text-[#64748B] mt-0.5">
+            Análisis de stock proyectado período a período y detección de quiebres por ejecución MRP
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Botones de Acción Global (Exportación Binaria HU-40) -->
+    <div class="flex items-center gap-2 self-start md:self-auto">
+      <!-- Botón Refrescar -->
+      <button
+        type="button"
+        (click)="cargarReporte()"
+        pTooltip="Actualizar datos"
+        tooltipPosition="bottom"
+        class="inline-flex items-center justify-center w-8 h-8 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer shrink-0"
+        aria-label="Refrescar reporte"
+      >
+        <i class="pi pi-refresh text-xs" [class.animate-spin]="loading()"></i>
+      </button>
+
+      <!-- Botón Exportar Excel (Verde Corporativo) -->
+      @if (canExportar()) {
+        <button
+          type="button"
+          (click)="exportar('xlsx')"
+          [disabled]="loading() || exportando() || filasProyectadas().length === 0"
+          pTooltip="Descargar reporte completo en formato Excel (.xlsx)"
+          tooltipPosition="bottom"
+          class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <i class="pi pi-file-excel text-xs" [class.animate-bounce]="exportando()"></i>
+          <span>Exportar Excel</span>
+        </button>
+
+        <!-- Botón Exportar PDF (Rojo/Slate Corporativo) -->
+        <button
+          type="button"
+          (click)="exportar('pdf')"
+          [disabled]="loading() || exportando() || filasProyectadas().length === 0"
+          pTooltip="Descargar informe ejecutivo en PDF (.pdf)"
+          tooltipPosition="bottom"
+          class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-rose-600 hover:bg-rose-700 active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <i class="pi pi-file-pdf text-xs" [class.animate-bounce]="exportando()"></i>
+          <span>Exportar PDF</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Banner de error si falló la carga -->
+  @if (error()) {
+    <div class="flex items-center justify-between gap-3 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-2.5 text-xs shadow-2xs">
+      <div class="flex items-center gap-2">
+        <i class="pi pi-exclamation-circle text-red-600 text-sm"></i>
+        <span>{{ error() }}</span>
+      </div>
+      <button
+        type="button"
+        (click)="cargarCorridas()"
+        class="font-semibold underline hover:text-red-900 cursor-pointer"
+      >
+        Reintentar
+      </button>
+    </div>
+  }
+
+  <!-- ========================================================================= -->
+  <!-- 2. TARJETAS KPI DE SALUD DE INVENTARIO (Estilo Industrial Odoo/Katana)    -->
+  <!-- ========================================================================= -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+    <!-- Total Artículos -->
+    <div class="bg-white rounded-xl border border-[#E2E8F0] p-3.5 shadow-2xs flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-medium text-[#64748B] uppercase tracking-wider">Artículos Monitoreados</p>
+        <p class="text-xl font-bold text-[#0F172A] mt-0.5 font-mono">{{ metricas().totalArticulos }}</p>
+      </div>
+      <div class="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-600">
+        <i class="pi pi-box text-sm"></i>
+      </div>
+    </div>
+
+    <!-- Quiebres de Stock (Alerta Roja Crítica) -->
+    <div class="bg-white rounded-xl border border-red-200 p-3.5 shadow-2xs flex items-center justify-between relative overflow-hidden">
+      <div class="absolute inset-y-0 left-0 w-1 bg-red-500"></div>
+      <div class="pl-1">
+        <p class="text-[11px] font-medium text-red-700 uppercase tracking-wider">Riesgo de Quiebre</p>
+        <div class="flex items-center gap-1.5 mt-0.5">
+          <p class="text-xl font-bold text-red-700 font-mono">{{ metricas().articulosConQuiebre }}</p>
+          <span class="text-[10px] text-red-600 font-medium">artículo(s)</span>
+        </div>
+      </div>
+      <div class="w-9 h-9 rounded-lg bg-red-50 border border-red-200 flex items-center justify-center text-red-600">
+        <i class="pi pi-exclamation-triangle text-sm"></i>
+      </div>
+    </div>
+
+    <!-- Bajo Stock de Seguridad (Alerta Preventiva Ámbar) -->
+    <div class="bg-white rounded-xl border border-amber-200 p-3.5 shadow-2xs flex items-center justify-between relative overflow-hidden">
+      <div class="absolute inset-y-0 left-0 w-1 bg-amber-500"></div>
+      <div class="pl-1">
+        <p class="text-[11px] font-medium text-amber-700 uppercase tracking-wider">Bajo Stock Seg.</p>
+        <div class="flex items-center gap-1.5 mt-0.5">
+          <p class="text-xl font-bold text-amber-700 font-mono">{{ metricas().articulosBajoSeguridad }}</p>
+          <span class="text-[10px] text-amber-600 font-medium">artículo(s)</span>
+        </div>
+      </div>
+      <div class="w-9 h-9 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600">
+        <i class="pi pi-shield text-sm"></i>
+      </div>
+    </div>
+
+    <!-- Stock Óptimo / Estable (Verde) -->
+    <div class="bg-white rounded-xl border border-emerald-200 p-3.5 shadow-2xs flex items-center justify-between relative overflow-hidden">
+      <div class="absolute inset-y-0 left-0 w-1 bg-emerald-500"></div>
+      <div class="pl-1">
+        <p class="text-[11px] font-medium text-emerald-700 uppercase tracking-wider">Stock Estable</p>
+        <div class="flex items-center gap-1.5 mt-0.5">
+          <p class="text-xl font-bold text-emerald-700 font-mono">{{ metricas().articulosEstables }}</p>
+          <span class="text-[10px] text-emerald-600 font-medium">artículo(s)</span>
+        </div>
+      </div>
+      <div class="w-9 h-9 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
+        <i class="pi pi-check-circle text-sm"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- 3. BARRA DE FILTROS DINÁMICOS (HU-38)                                     -->
+  <!-- ========================================================================= -->
+  <div class="bg-white rounded-xl border border-[#E2E8F0] p-3 sm:p-4 shadow-xs">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
+      <!-- Selector de Corrida MRP (HU-38) -->
+      <div class="sm:col-span-2 lg:col-span-4">
+        <label class="block text-[11px] font-semibold text-slate-700 mb-1">
+          Ejecución MRP
+        </label>
+        <p-select
+          [options]="opcionesCorridas()"
+          [ngModel]="corridaSeleccionadaId()"
+          (ngModelChange)="onCorridaChange($event)"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Seleccione una corrida MRP"
+          styleClass="w-full !h-9 text-xs flex items-center"
+          size="small"
+        />
+      </div>
+
+      <!-- Buscador de Artículos -->
+      <div class="sm:col-span-1 lg:col-span-3">
+        <label class="block text-[11px] font-semibold text-slate-700 mb-1">
+          Buscar Artículo
+        </label>
+        <div class="relative">
+          <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input
+            type="text"
+            [ngModel]="filtroTexto()"
+            (ngModelChange)="filtroTexto.set($event)"
+            placeholder="Código o descripción..."
+            class="w-full h-9 pl-8 pr-3 bg-slate-50 border border-[#E2E8F0] rounded-lg text-xs text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] focus:bg-white transition-all"
+          />
+        </div>
+      </div>
+
+      <!-- Filtro Clase ABC -->
+      <div class="sm:col-span-1 lg:col-span-2">
+        <label class="block text-[11px] font-semibold text-slate-700 mb-1">
+          Clasificación ABC
+        </label>
+        <p-select
+          [options]="opcionesAbc"
+          [ngModel]="filtroAbc()"
+          (ngModelChange)="filtroAbc.set($event)"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Todas"
+          styleClass="w-full !h-9 text-xs flex items-center"
+          size="small"
+        />
+      </div>
+
+      <!-- Interruptor / Toggle "Solo Faltantes Críticos" (HU-38) -->
+      <div class="sm:col-span-1 lg:col-span-2 flex flex-col justify-end pt-2 sm:pt-0">
+        <label class="block text-[11px] font-semibold text-slate-700 mb-1">
+          Filtro de Riesgo
+        </label>
+        <div class="flex items-center gap-2 h-9 px-3 rounded-lg bg-red-50/60 border border-red-200">
+          <p-toggleswitch
+            [ngModel]="soloFaltantesCriticos()"
+            (ngModelChange)="soloFaltantesCriticos.set($event)"
+          />
+          <span class="text-xs font-semibold text-red-800 whitespace-nowrap cursor-pointer select-none">
+            Solo Faltantes Críticos
+          </span>
+        </div>
+      </div>
+
+      <!-- Botón Limpiar Filtros -->
+      <div class="sm:col-span-1 lg:col-span-1 flex items-end">
+        <button
+          type="button"
+          (click)="limpiarFiltros()"
+          [disabled]="!hayFiltrosActivos()"
+          pTooltip="Restablecer filtros"
+          tooltipPosition="top"
+          class="w-full h-9 inline-flex items-center justify-center border border-[#E2E8F0] hover:bg-slate-50 text-slate-600 hover:text-[#0F172A] rounded-lg text-xs font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+        >
+          <i class="pi pi-filter-slash text-xs"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alerta informativa cuando el filtro de faltantes está activo -->
+  @if (soloFaltantesCriticos()) {
+    <div class="flex items-center justify-between gap-3 bg-red-50 border border-red-200 text-red-800 rounded-xl px-4 py-2.5 text-xs shadow-2xs">
+      <div class="flex items-center gap-2">
+        <i class="pi pi-info-circle text-red-600 text-sm"></i>
+        <span>
+          Modo focalizado activo: mostrando <strong>únicamente los períodos con quiebre de stock proyectado</strong> o existencia inferior al stock de seguridad para evitar paradas de producción.
+        </span>
+      </div>
+      <span class="font-mono font-bold text-red-900 bg-red-100 px-2 py-0.5 rounded border border-red-300">
+        {{ filasFiltradas().length }} registro(s)
+      </span>
+    </div>
+  }
+
+  <!-- ========================================================================= -->
+  <!-- 4. MATRIZ TABULAR DE DATOS (p-table de PrimeNG con Semáforo Visual)        -->
+  <!-- ========================================================================= -->
+  <div class="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+    <div class="overflow-x-auto w-full">
+      <p-table
+        [value]="filasFiltradas()"
+        [loading]="loading()"
+        [paginator]="true"
+        [rows]="15"
+        [rowsPerPageOptions]="[15, 30, 50, 100]"
+        [showCurrentPageReport]="true"
+        currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} períodos proyectados"
+        styleClass="p-datatable-sm w-full"
+        [rowHover]="true"
+      >
+        <ng-template #header>
+          <tr class="bg-slate-50 border-b border-[#E2E8F0] text-[11px] font-semibold text-[#64748B] uppercase tracking-wider">
+            <th class="py-2.5 px-3 text-left w-28">Código</th>
+            <th class="py-2.5 px-3 text-left min-w-[200px]">Artículo</th>
+            <th class="py-2.5 px-3 text-center w-28">Período / Semana</th>
+            <th class="py-2.5 px-3 text-right w-28">Inv. Inicial</th>
+            <th class="py-2.5 px-3 text-right w-28">Nec. Brutas</th>
+            <th class="py-2.5 px-3 text-right w-28">Recepciones</th>
+            <th class="py-2.5 px-3 text-right w-32 font-bold">Inv. Proyectado</th>
+            <th class="py-2.5 px-3 text-right w-28">Stock Seg.</th>
+            <th class="py-2.5 px-3 text-center w-36">Estado / Críticos</th>
+          </tr>
+        </ng-template>
+
+        <ng-template #body let-fila>
+          <!-- Resaltado condicional automático (Semáforo Industrial Odoo / Katana) -->
+          <tr
+            class="border-b border-slate-100 text-xs transition-colors hover:bg-slate-50/70"
+            [ngClass]="{
+              'bg-red-50/70 text-red-900 font-medium': fila.alerta === 'QUIEBRE',
+              'bg-amber-50/40 text-amber-900': fila.alerta === 'SEGURIDAD'
+            }"
+          >
+            <!-- Código -->
+            <td class="py-2 px-3 font-mono font-semibold" [class.text-red-700]="fila.alerta === 'QUIEBRE'">
+              {{ fila.codigo }}
+            </td>
+
+            <!-- Artículo y Clasificación ABC -->
+            <td class="py-2 px-3">
+              <div class="flex items-center gap-1.5">
+                <span class="font-medium text-[#0F172A] truncate max-w-[240px]" [title]="fila.descripcion">
+                  {{ fila.descripcion }}
+                </span>
+                @if (fila.clasificacionAbc) {
+                  <span
+                    class="px-1.5 py-0.2 text-[10px] font-bold rounded border uppercase"
+                    [ngClass]="{
+                      'bg-purple-50 text-purple-700 border-purple-200': fila.clasificacionAbc === 'A',
+                      'bg-blue-50 text-blue-700 border-blue-200': fila.clasificacionAbc === 'B',
+                      'bg-slate-50 text-slate-600 border-slate-200': fila.clasificacionAbc === 'C'
+                    }"
+                  >
+                    {{ fila.clasificacionAbc }}
+                  </span>
+                }
+              </div>
+            </td>
+
+            <!-- Período / Semana -->
+            <td class="py-2 px-3 text-center font-mono">
+              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold border border-slate-200 text-[11px]">
+                Sem {{ fila.periodoSemana }} / {{ fila.anio }}
+              </span>
+            </td>
+
+            <!-- Inventario Inicial -->
+            <td class="py-2 px-3 text-right font-mono text-slate-600">
+              {{ fila.inventarioInicial | number: '1.0-2' }} <span class="text-[10px] text-slate-400">{{ fila.unidad }}</span>
+            </td>
+
+            <!-- Necesidades Brutas -->
+            <td class="py-2 px-3 text-right font-mono text-slate-700">
+              {{ fila.necesidadesBrutas | number: '1.0-2' }}
+            </td>
+
+            <!-- Recepciones (Programadas + Planificadas) -->
+            <td class="py-2 px-3 text-right font-mono text-slate-700">
+              {{ fila.recepciones | number: '1.0-2' }}
+            </td>
+
+            <!-- Inventario Proyectado con resaltado de quiebre (HU-38) -->
+            <td
+              class="py-2 px-3 text-right font-mono font-bold"
+              [ngClass]="{
+                'text-red-700 bg-red-100/60 rounded px-1.5': fila.alerta === 'QUIEBRE',
+                'text-amber-700 bg-amber-100/60 rounded px-1.5': fila.alerta === 'SEGURIDAD',
+                'text-emerald-700': fila.alerta === 'NORMAL'
+              }"
+            >
+              {{ fila.inventarioProyectado | number: '1.0-2' }} {{ fila.unidad }}
+            </td>
+
+            <!-- Stock de Seguridad -->
+            <td class="py-2 px-3 text-right font-mono text-slate-500">
+              {{ fila.stockSeguridad | number: '1.0-2' }}
+            </td>
+
+            <!-- Estado / Semáforo Visual -->
+            <td class="py-2 px-3 text-center">
+              @if (fila.alerta === 'QUIEBRE') {
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-800 border border-red-300 shadow-2xs">
+                  <i class="pi pi-times-circle text-[10px] text-red-600"></i>
+                  Quiebre de Stock
+                </span>
+              } @else if (fila.alerta === 'SEGURIDAD') {
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-300">
+                  <i class="pi pi-exclamation-circle text-[10px] text-amber-600"></i>
+                  Bajo Seguridad
+                </span>
+              } @else {
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <i class="pi pi-check text-[10px] text-emerald-600"></i>
+                  Óptimo
+                </span>
+              }
+            </td>
+          </tr>
+        </ng-template>
+
+        <!-- Empty State -->
+        <ng-template #emptymessage>
+          <tr>
+            <td colspan="9" class="py-12 text-center text-slate-400">
+              <div class="flex flex-col items-center justify-center space-y-2">
+                <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
+                  <i class="pi pi-inbox text-xl"></i>
+                </div>
+                <p class="text-sm font-semibold text-slate-700">No se encontraron registros de proyección</p>
+                <p class="text-xs text-slate-500 max-w-sm">
+                  @if (soloFaltantesCriticos()) {
+                    ¡Excelente! No se detectaron quiebres de stock ni faltantes críticos para los filtros seleccionados.
+                  } @else {
+                    Selecciona una corrida MRP válida o ajusta los parámetros de búsqueda.
+                  }
+                </p>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+</div>

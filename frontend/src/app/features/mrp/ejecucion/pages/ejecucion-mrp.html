@@ -1,0 +1,327 @@
+<div class="min-h-[calc(100vh-64px)] w-full bg-app-bg p-4 sm:p-5 lg:p-6 space-y-4">
+  <p-toast position="top-right" />
+
+  <!-- ========================================================================= -->
+  <!-- B. CABECERA DE PÁGINA -->
+  <!-- ========================================================================= -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div>
+      <div class="flex items-center gap-2">
+        <h1 class="text-lg sm:text-xl font-bold text-[#0F172A] tracking-tight">
+          Ejecución MRP
+        </h1>
+        <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-[#64748B] border border-slate-200 font-mono">
+          {{ totalCorridas() }}
+        </span>
+      </div>
+      <p class="text-xs text-[#64748B] mt-0.5">
+        Lanza el cálculo MRP y consulta el historial de corridas.
+      </p>
+    </div>
+
+    <!-- Botones a la derecha -->
+    <div class="flex items-center gap-2">
+      <!-- 1. Botón de refrescar (solo icono) -->
+      <button
+        type="button"
+        (click)="cargarCorridas()"
+        pTooltip="Refrescar historial"
+        tooltipPosition="bottom"
+        aria-label="Refrescar historial"
+        class="inline-flex items-center justify-center w-8 h-8 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer shrink-0"
+      >
+        <i class="pi pi-refresh text-xs" [class.animate-spin]="loading()"></i>
+      </button>
+
+      <!-- 2. Botón primario azul con icono de play y "Ejecutar MRP" (protegido por permiso) -->
+      @if (canEjecutar()) {
+        <button
+          type="button"
+          (click)="abrirModalNuevaCorrida()"
+          class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0"
+        >
+          <i class="pi pi-play text-xs"></i>
+          <span>Ejecutar MRP</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Banner de error si falló la carga -->
+  @if (error()) {
+    <div class="flex items-center justify-between gap-3 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-2.5 text-xs shadow-2xs">
+      <div class="flex items-center gap-2">
+        <i class="pi pi-exclamation-circle text-red-600 text-sm"></i>
+        <span>{{ error() }}</span>
+      </div>
+      <button
+        type="button"
+        (click)="cargarCorridas()"
+        class="font-semibold underline hover:text-red-900 cursor-pointer"
+      >
+        Reintentar
+      </button>
+    </div>
+  }
+
+  <!-- ========================================================================= -->
+  <!-- C. TARJETA DE FILTROS -->
+  <!-- ========================================================================= -->
+  <div class="bg-white rounded-xl border border-[#E2E8F0] p-3 sm:p-4 shadow-xs">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
+      <!-- Buscador ancho a la izquierda -->
+      <div class="sm:col-span-2 lg:col-span-5 relative">
+        <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+        <input
+          type="text"
+          [ngModel]="filtroTexto()"
+          (ngModelChange)="filtroTexto.set($event)"
+          placeholder="Buscar por código u observaciones..."
+          class="w-full h-9 pl-8 pr-3 bg-slate-50 border border-[#E2E8F0] rounded-lg text-xs text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] focus:bg-white transition-all"
+        />
+      </div>
+
+      <!-- Dropdown Tipo -->
+      <div class="sm:col-span-1 lg:col-span-2">
+        <p-select
+          [options]="opcionesTipo"
+          [ngModel]="filtroTipo()"
+          (ngModelChange)="filtroTipo.set($event)"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Todos los tipos"
+          styleClass="w-full !h-9 text-xs flex items-center"
+          size="small"
+        />
+      </div>
+
+      <!-- Dropdown Estado -->
+      <div class="sm:col-span-1 lg:col-span-2">
+        <p-select
+          [options]="opcionesEstado"
+          [ngModel]="filtroEstado()"
+          (ngModelChange)="filtroEstado.set($event)"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Todos los estados"
+          styleClass="w-full !h-9 text-xs flex items-center"
+          size="small"
+        />
+      </div>
+
+      <!-- Botón Limpiar filtros -->
+      <div class="sm:col-span-2 lg:col-span-3 flex justify-end">
+        <button
+          type="button"
+          (click)="limpiarFiltros()"
+          [disabled]="!hayFiltrosActivos()"
+          class="inline-flex items-center gap-1.5 h-9 px-3.5 border border-[#E2E8F0] hover:bg-slate-50 text-slate-600 hover:text-[#0F172A] rounded-lg text-xs font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer w-full sm:w-auto justify-center"
+        >
+          <i class="pi pi-filter-slash text-xs"></i>
+          <span>Limpiar filtros</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- D. TABLA PRIMENG (p-table) -->
+  <!-- ========================================================================= -->
+  <div class="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+    <div class="overflow-x-auto w-full">
+      <p-table
+        [value]="corridasFiltradas()"
+        [loading]="loading()"
+        [paginator]="true"
+        [rows]="10"
+        [rowsPerPageOptions]="[10, 25, 50]"
+        [showCurrentPageReport]="true"
+        currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords}"
+        styleClass="p-datatable-sm w-full"
+        [tableStyle]="{ 'min-width': '52rem' }"
+      >
+      <ng-template #header>
+        <tr class="border-b border-[#E2E8F0] bg-slate-50/80 text-[11px] font-semibold text-[#64748B] uppercase tracking-wider">
+          <th pSortableColumn="id" class="py-3 px-4 text-left w-16">
+            <div class="flex items-center gap-1">
+              <span>ID</span>
+              <p-sort-icon field="id" />
+            </div>
+          </th>
+          <th pSortableColumn="codigo" class="py-3 px-4 text-left w-48">
+            <div class="flex items-center gap-1">
+              <span>CÓDIGO</span>
+              <p-sort-icon field="codigo" />
+            </div>
+          </th>
+          <th pSortableColumn="fechaEjecucion" class="py-3 px-4 text-left w-44">
+            <div class="flex items-center gap-1">
+              <span>FECHA DE EJECUCIÓN</span>
+              <p-sort-icon field="fechaEjecucion" />
+            </div>
+          </th>
+          <th pSortableColumn="tipo" class="py-3 px-4 text-left w-32">
+            <div class="flex items-center gap-1">
+              <span>TIPO</span>
+              <p-sort-icon field="tipo" />
+            </div>
+          </th>
+          <th pSortableColumn="estado" class="py-3 px-4 text-left w-36">
+            <div class="flex items-center gap-1">
+              <span>ESTADO</span>
+              <p-sort-icon field="estado" />
+            </div>
+          </th>
+          <th pSortableColumn="totalArticulosProcesados" class="py-3 px-4 text-right w-28">
+            <div class="flex items-center justify-end gap-1">
+              <span>ARTÍCULOS</span>
+              <p-sort-icon field="totalArticulosProcesados" />
+            </div>
+          </th>
+          <th pSortableColumn="totalOrdenesGeneradas" class="py-3 px-4 text-right w-28">
+            <div class="flex items-center justify-end gap-1">
+              <span>ÓRDENES</span>
+              <p-sort-icon field="totalOrdenesGeneradas" />
+            </div>
+          </th>
+          <th class="py-3 px-4 text-left min-w-[200px]">
+            <span>OBSERVACIONES</span>
+          </th>
+          <th class="py-3 px-4 text-center w-20">
+            <span>ACCIONES</span>
+          </th>
+        </tr>
+      </ng-template>
+
+      <ng-template #body let-row>
+        <tr class="h-[54px] border-b border-slate-100 hover:bg-slate-50/70 transition-colors text-xs text-[#0F172A]">
+          <!-- ID -->
+          <td class="py-3 px-4 font-mono text-slate-500">
+            #{{ row.id }}
+          </td>
+
+          <!-- CÓDIGO (monoespaciada real) -->
+          <td class="py-3 px-4 font-mono font-bold text-[#0F172A]">
+            {{ row.codigo }}
+          </td>
+
+          <!-- FECHA DE EJECUCIÓN -->
+          <td class="py-3 px-4 text-slate-600 whitespace-nowrap">
+            {{ row.fechaEjecucion | date:'dd/MM/yyyy HH:mm' }}
+          </td>
+
+          <!-- TIPO: Chip en píldora azul para OFICIAL y violeta para SIMULACIÓN -->
+          <td class="py-3 px-4 whitespace-nowrap">
+            @if (row.tipo === 'OFICIAL') {
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                OFICIAL
+              </span>
+            } @else {
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-50 text-purple-700 border border-purple-200">
+                SIMULACIÓN
+              </span>
+            }
+          </td>
+
+          <!-- ESTADO: Badge con punto de color -->
+          <td class="py-3 px-4 whitespace-nowrap">
+            @if (row.estado === 'COMPLETADA') {
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#DCFCE7] text-emerald-800 border border-emerald-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
+                <span>Completada</span>
+              </span>
+            } @else if (row.estado === 'FALLIDA') {
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#FEE2E2] text-rose-800 border border-rose-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#EF4444]"></span>
+                <span>Fallida</span>
+              </span>
+            } @else {
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#FEF9C3] text-amber-800 border border-amber-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#F59E0B]"></span>
+                <span>En proceso</span>
+              </span>
+            }
+          </td>
+
+          <!-- ARTÍCULOS -->
+          <td class="py-3 px-4 text-right font-mono font-medium text-slate-700">
+            {{ row.totalArticulosProcesados }}
+          </td>
+
+          <!-- ÓRDENES -->
+          <td class="py-3 px-4 text-right font-mono font-bold text-[#1F5FE8]">
+            {{ row.totalOrdenesGeneradas }}
+          </td>
+
+          <!-- OBSERVACIONES -->
+          <td class="py-3 px-4 text-slate-500 truncate max-w-xs" [title]="row.observaciones || ''">
+            {{ row.observaciones || '—' }}
+          </td>
+
+          <!-- ACCIONES: detalle de la corrida y acceso al pegging -->
+          <td class="py-3 px-4 text-center">
+            <div class="flex items-center justify-center gap-1">
+              <button
+                type="button"
+                (click)="verDetalleCorrida(row)"
+                pTooltip="Ver detalle de la corrida"
+                tooltipPosition="left"
+                aria-label="Ver detalle de la corrida"
+                class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-500 hover:text-[#1F5FE8] hover:bg-blue-50 active:bg-blue-100 transition-colors cursor-pointer"
+              >
+                <i class="pi pi-eye text-sm"></i>
+              </button>
+
+              <a
+                [routerLink]="['/mrp/pegging']"
+                [queryParams]="{ corrida: row.id }"
+                pTooltip="Ver pegging de la corrida"
+                tooltipPosition="left"
+                aria-label="Ver pegging de la corrida"
+                class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-500 hover:text-[#1F5FE8] hover:bg-blue-50 active:bg-blue-100 transition-colors cursor-pointer"
+              >
+                <i class="pi pi-sitemap text-sm"></i>
+              </a>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+      <!-- Estado vacío -->
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="9" class="text-center py-12 text-slate-400">
+            <div class="flex flex-col items-center justify-center gap-2">
+              <i class="pi pi-inbox text-3xl text-slate-300"></i>
+              <p class="text-xs font-semibold text-slate-600">No se encontraron corridas de cálculo MRP</p>
+              <p class="text-[11px] text-slate-400">
+                @if (hayFiltrosActivos()) {
+                  Prueba cambiando o limpiando los filtros actuales.
+                } @else {
+                  Haz clic en "Ejecutar MRP" para lanzar la primera corrida determinista.
+                }
+              </p>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- 3. MODAL DE EJECUCIÓN MRP (p-dialog) -->
+<!-- ========================================================================= -->
+<app-nueva-corrida-dialog
+  [visible]="modalNuevaVisible()"
+  (visibleChange)="modalNuevaVisible.set($event)"
+  (corridaCreada)="onCorridaCreada($event)"
+/>
+
+<!-- MODAL DE DETALLE DE CORRIDA -->
+<app-corrida-detalle-dialog
+  [visible]="modalDetalleVisible()"
+  (visibleChange)="modalDetalleVisible.set($event)"
+  [corrida]="corridaSeleccionada()"
+/>

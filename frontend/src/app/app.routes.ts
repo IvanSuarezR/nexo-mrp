@@ -86,6 +86,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/reportes/pages/informes.component').then((m) => m.InformesComponent),
       },
+      {
+        path: 'reportes/inventario-proyectado',
+        redirectTo: 'reportes',
+        pathMatch: 'full',
+      },
     ],
   },
   { path: '**', redirectTo: '' },

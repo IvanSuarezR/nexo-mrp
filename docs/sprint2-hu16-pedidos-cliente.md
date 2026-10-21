@@ -2,7 +2,7 @@
 
 > **Responsable original:** Yavita Cardozo Jose Daniel (Sp2-01 / Sp2-02).
 > **Integración (Fase 1):** livi. Se alineó el módulo `demand` al esquema autoritativo
-> `pedido_cliente` de `V11__sprint2_5_saas.sql` / `db2.5.txt` y se le añadió multi-tenant.
+> `pedido_cliente` de `V14__sprint2_5_saas.sql` / `db2.5.txt` y se le añadió multi-tenant.
 
 | Tarea Jira | Descripción | Estado |
 |---|---|---|
@@ -15,33 +15,33 @@
 
 La propuesta original de Sp2-01/02 definía una tabla `pedido_cliente` propia
 (`cliente_nombre`, `cliente_contacto`, `fecha_registro`, `creado_en`, estados `FIRME`/`CANCELADO`).
-Al integrar sobre `ev-H` se detectó que **`V11__sprint2_5_saas.sql` ya crea `pedido_cliente` y
+Al integrar sobre `ev-H` se detectó que **`V14__sprint2_5_saas.sql` ya crea `pedido_cliente` y
 `pedido_cliente_detalle`** con el esquema de `db2.5.txt`, y que la tabla `mrp_pegging` referencia
-`pedido_cliente(id_pedido)`. Para no duplicar/romper el esquema se **alineó el código Java a V11**:
+`pedido_cliente(id_pedido)`. Para no duplicar/romper el esquema se **alineó el código Java a V14**:
 
 - Columnas canónicas: `id_empresa`, `codigo_pedido`, `cliente`, `fecha_emision`,
   `fecha_comprometida`, `estado` (5 valores) en la cabecera; `id_pedido_detalle` en el detalle.
 - Se añadió **multi-tenant** (`id_empresa` + filtrado por `TenantContext`).
 - La migración pasó a ser `V15__sprint2_pedidos_cliente.sql` y **solo siembra los permisos**
-  del módulo `PEDIDOS` (las tablas ya existen por V11).
+  del módulo `PEDIDOS` (las tablas ya existen por V14).
 
 ## 1. Archivos del módulo (`bo.edu.uagrm.nexomrp.demand`)
 
 | Archivo | Tarea | Descripción |
 |---|---|---|
-| `EstadoPedido.java` | Sp2-01 | Enum `BORRADOR`, `CONFIRMADO`, `EN_PRODUCCION`, `COMPLETADO`, `CANCELADO` (igual al CHECK de V11). |
+| `EstadoPedido.java` | Sp2-01 | Enum `BORRADOR`, `CONFIRMADO`, `EN_PRODUCCION`, `COMPLETADO`, `CANCELADO` (igual al CHECK de V14). |
 | `PedidoCliente.java` | Sp2-01 | Entidad de `pedido_cliente` (cabecera), con `id_empresa`. |
 | `PedidoClienteDetalle.java` | Sp2-01 | Entidad de `pedido_cliente_detalle` (línea: producto + cantidad). |
 | `PedidoClienteRepository.java` | Sp2-02 | `JpaRepository` + `findConDetalleById`, `buscar` y `existsByIdEmpresaAndCodigoPedidoIgnoreCase`, todos acotados al tenant. |
 | `PedidoClienteDtos.java` | Sp2-02 | Records de petición y respuesta, con validaciones Jakarta. |
 | `PedidoClienteService.java` | Sp2-02 | Reglas de negocio, tenant y validaciones. |
 | `PedidoClienteController.java` | Sp2-02 | Endpoints REST bajo `/api/pedidos-clientes`. |
-| `db/migration/V15__sprint2_pedidos_cliente.sql` | Integración | Siembra permisos `PEDIDOS` (tablas ya creadas por V11). |
+| `db/migration/V15__sprint2_pedidos_cliente.sql` | Integración | Siembra permisos `PEDIDOS` (tablas ya creadas por V14). |
 
 ## 2. Decisiones de diseño
 
 - **El cliente es texto dentro del pedido** (`cliente` obligatorio, máx. 150). No existe entidad
-  `Cliente` ni CRUD de clientes. El contacto no se persiste (no está en el esquema de V11).
+  `Cliente` ni CRUD de clientes. El contacto no se persiste (no está en el esquema de V14).
 - **Código de pedido:** `codigo_pedido` es obligatorio y único por empresa
   (`uq_pedido_empresa_codigo`). Se puede enviar en la petición; si se omite, el servicio lo genera
   (`PED-<empresa>-<marca de tiempo>`).
@@ -57,7 +57,7 @@ Al integrar sobre `ev-H` se detectó que **`V11__sprint2_5_saas.sql` ya crea `pe
 - **Multi-tenant:** toda consulta se filtra por `id_empresa` (resuelto desde el JWT `empresaId` o
   la cabecera `X-Tenant-Id`; por defecto el tenant `1`).
 
-## 3. Modelo de datos (idéntico a V11 / db2.5.txt)
+## 3. Modelo de datos (idéntico a V14 / db2.5.txt)
 
 ### `pedido_cliente`
 | Columna | Tipo | Notas |
@@ -162,7 +162,7 @@ Los errores usan el formato estándar del proyecto (`ApiError`).
   `fecha_comprometida`; conviene una consulta de agregación propia.
 - **Para el frontend (Sp2-03):** la ruta `/pedidos-clientes` existe como *placeholder*; los botones
   de crear/editar/cancelar deben depender de `PEDIDOS_CREAR`, `PEDIDOS_EDITAR` y `PEDIDOS_CANCELAR`.
-- **Numeración de migraciones:** `V15` (V11 ya la usa el esquema SaaS). Flyway falla si dos ramas
+- **Numeración de migraciones:** `V15` (V14 ya la usa el esquema SaaS). Flyway falla si dos ramas
   crean la misma versión.
 - **Perfiles:** `local` usa H2 con `ddl-auto: update` y Flyway off; `postgres` usa Flyway y
   `ddl-auto: validate`, por lo que migración y entidades deben coincidir en nombres y tipos.
@@ -170,7 +170,7 @@ Los errores usan el formato estándar del proyecto (`ApiError`).
 ## 7. Estado de verificación
 
 - El diseño original (Sp2-01/02) se verificó con JDK 25 + H2 y PostgreSQL 16/17.
-- **Tras la alineación a V11** el código debe recompilarse y reejecutarse; en el entorno de
+- **Tras la alineación al esquema SaaS** el código debe recompilarse y reejecutarse; en el entorno de
   integración actual no hay JDK/Node, por lo que la verificación (`./mvnw verify` con los perfiles
   `test` y `postgres`) queda **pendiente** de ejecutarse en una máquina con toolchain.
 - **Pendiente (Sp2-04):** incorporar las pruebas automatizadas definitivas al repositorio.

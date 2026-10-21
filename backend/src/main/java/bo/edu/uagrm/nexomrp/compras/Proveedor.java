@@ -11,7 +11,7 @@ import jakarta.persistence.Table;
 
 /**
  * Proveedor de la empresa (HU-25). Mapea la tabla autoritativa {@code proveedor} de
- * {@code V11__sprint2_5_saas.sql} / {@code db2.5.txt}.
+ * {@code V14__sprint2_5_saas.sql} / {@code db2.5.txt}.
  *
  * <p>La razón social es el identificador funcional único por empresa
  * ({@code uq_proveedor_empresa_razon}); no existe columna de código.</p>

@@ -21,7 +21,7 @@ import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
  * Gestión de proveedores y de los artículos que suministran (HU-25).
  *
  * <p>Las tablas {@code proveedor} y {@code articulo_proveedor} las crea
- * {@code V11__sprint2_5_saas.sql} (esquema autoritativo de {@code db2.5.txt}). La única
+ * {@code V14__sprint2_5_saas.sql} (esquema autoritativo de {@code db2.5.txt}). La única
  * migración propia es {@code V17__sprint2_proveedores_permisos.sql} (permisos del módulo).</p>
  *
  * <p>Reglas: la razón social es única por empresa; el proveedor se <em>desactiva</em> (baja lógica),

@@ -1,7 +1,7 @@
 -- =============================================================================
 -- SISTEMA MRP - MIGRACIÓN V16: PERMISOS DEL PLAN MAESTRO DE PRODUCCIÓN (HU-17)
 -- =============================================================================
--- La tabla plan_maestro_produccion ya la crea V11__sprint2_5_saas.sql (esquema autoritativo de
+-- La tabla plan_maestro_produccion ya la crea V14__sprint2_5_saas.sql (esquema autoritativo de
 -- db2.5.txt); esta migración solo siembra los permisos del módulo MPS.
 
 INSERT INTO permiso (modulo, accion) VALUES

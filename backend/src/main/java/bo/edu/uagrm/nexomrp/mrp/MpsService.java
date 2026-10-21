@@ -36,7 +36,7 @@ import bo.edu.uagrm.nexomrp.settings.ParametroSistemaRepository;
  * Plan Maestro de Producción (HU-17): CRUD de la grilla {@code (artículo × período)} y consolidación
  * de los pedidos firmes de clientes como demanda del MPS.
  *
- * <p>La tabla {@code plan_maestro_produccion} la crea {@code V11__sprint2_5_saas.sql} (esquema
+ * <p>La tabla {@code plan_maestro_produccion} la crea {@code V14__sprint2_5_saas.sql} (esquema
  * autoritativo de {@code db2.5.txt}). El motor MRP consume {@code cantidad_mps_final} para los
  * artículos de nivel 0.</p>
  */

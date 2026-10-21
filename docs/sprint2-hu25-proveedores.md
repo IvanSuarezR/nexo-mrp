@@ -2,7 +2,7 @@
 
 > **Responsable original (PDF):** Martinez.
 > **Implementación (Fase 3):** livi. API REST completa sobre el esquema autoritativo
-> `proveedor` / `articulo_proveedor` de `V11__sprint2_5_saas.sql` / `db2.5.txt`.
+> `proveedor` / `articulo_proveedor` de `V14__sprint2_5_saas.sql` / `db2.5.txt`.
 > En `Martinez` solo existían las entidades JPA (`compras`), sin controller, service ni DTO.
 
 | Tarea Jira | Descripción | Estado |
@@ -23,7 +23,7 @@ con la de notificaciones de `ev-H`.
 Se reimplementó el módulo sobre el modelo canónico:
 
 - `Long empresaId` + `config.tenant.TenantContext` + cabecera `X-Tenant-Id` / claim `empresaId`.
-- Las tablas **ya las crea `V11`**; la única migración nueva es `V17` (permisos).
+- Las tablas **ya las crea `V14`**; la única migración nueva es `V17` (permisos).
 - **No se usa `codigo_proveedor`**: el esquema define `razon_social` como identificador único por
   empresa (`uq_proveedor_empresa_razon`).
 
@@ -38,7 +38,7 @@ Se reimplementó el módulo sobre el modelo canónico:
 | `ProveedorDtos.java` | Records de entrada/salida con validaciones Jakarta. |
 | `ProveedorService.java` | Reglas de negocio y aislamiento por tenant. |
 | `ProveedorController.java` | Endpoints REST bajo `/api/proveedores`. |
-| `db/migration/V17__sprint2_proveedores_permisos.sql` | Siembra los permisos `PROVEEDORES_*` (V11 ya crea las tablas). |
+| `db/migration/V17__sprint2_proveedores_permisos.sql` | Siembra los permisos `PROVEEDORES_*` (V14 ya crea las tablas). |
 | `src/test/.../compras/ProveedorIntegrationTest.java` | 22 pruebas de integración (H2, perfil `test`). |
 
 ## 2. Endpoints
@@ -124,7 +124,7 @@ Formato estándar del proyecto (`ApiError`).
 ## 5. Notas para quien integre o consuma este módulo
 
 - **No hay `codigo_proveedor`**: la UI debe usar `id` para las rutas y `razonSocial` como etiqueta.
-  Si en el futuro se necesita un código corto, será una migración nueva (no editar `V11`).
+  Si en el futuro se necesita un código corto, será una migración nueva (no editar `V14`).
 - **Permisos:** el rol ADMINISTRADOR ya los recibe en `V17`; los roles de compras deben asignarse
   desde la administración de roles. El frontend debe ocultar acciones según
   `PROVEEDORES_CREAR` / `PROVEEDORES_EDITAR` / `PROVEEDORES_DESACTIVAR`.

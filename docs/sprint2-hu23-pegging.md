@@ -13,7 +13,7 @@
 
 ## 0. Punto de partida
 
-`V11` creó la tabla `mrp_pegging` (`id_pegging`, `id_orden_planificada`, `id_articulo_padre`,
+`V14` creó la tabla `mrp_pegging` (`id_pegging`, `id_orden_planificada`, `id_articulo_padre`,
 `id_pedido_origen`, `cantidad_asignada`) y `bruno`/`ev-H` ya tenían la entidad `MrpPegging`, pero
 **el motor nunca insertaba filas**: la tabla siempre estaba vacía y no había endpoint de consulta.
 
@@ -26,7 +26,7 @@
 | `mrp/MrpPeggingRepository.java` | Nuevo repositorio: filas por corrida (opcionalmente filtradas por artículo), con *fetch* de la orden y su artículo. |
 | `mrp/MrpDtos.java` | `PeggingFilaResponse` con artículo, artículo padre, pedido de origen, cantidad y semana. |
 | `mrp/MrpService.java` | `generarPegging(...)` como **pasada posterior** y `obtenerPegging(...)`. |
-| `mrp/MrpPegging.java` | `@OnDelete(CASCADE)` en la orden: el DDL de H2 coincide con el `ON DELETE CASCADE` de `V11` y los borrados de corrida no dejan huérfanos. |
+| `mrp/MrpPegging.java` | `@OnDelete(CASCADE)` en la orden: el DDL de H2 coincide con el `ON DELETE CASCADE` de `V14` y los borrados de corrida no dejan huérfanos. |
 | `mrp/MrpController.java` | `GET /api/mrp/corridas/{id}/pegging`. |
 | `src/test/.../mrp/MrpIntegrationTest.java` | Prueba de la cadena pedido → PT → componente. |
 
@@ -112,7 +112,7 @@ HU-23 ("pegging visible"); la desagregación exacta queda para una mejora poster
 
 ## 5. Notas para quien integre o consuma este módulo
 
-- **No hay migración nueva:** la tabla la crea `V11` y la entidad ya existía; solo se añadió el
+- **No hay migración nueva:** la tabla la crea `V14` y la entidad ya existía; solo se añadió el
   `ON DELETE CASCADE` en el mapeo para que H2 y PostgreSQL se comporten igual.
 - **Borrar una corrida** elimina sus órdenes y, en cascada, sus filas de pegging.
 - **Persistencia:** el pegging se guarda al ejecutar el MRP (`POST /api/mrp/ejecutar`), no al

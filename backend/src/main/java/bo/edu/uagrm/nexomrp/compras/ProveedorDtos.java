@@ -14,7 +14,7 @@ import jakarta.validation.constraints.Size;
  * DTOs de la gestión de proveedores (HU-25).
  *
  * <p>Los proveedores y sus artículos suministrados mapean las tablas autoritativas
- * {@code proveedor} y {@code articulo_proveedor} de {@code V11__sprint2_5_saas.sql} /
+ * {@code proveedor} y {@code articulo_proveedor} de {@code V14__sprint2_5_saas.sql} /
  * {@code db2.5.txt}. El identificador funcional del proveedor es la razón social
  * ({@code uq_proveedor_empresa_razon}); no hay columna de código.</p>
  */

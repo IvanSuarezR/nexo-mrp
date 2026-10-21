@@ -14,7 +14,7 @@ import jakarta.validation.constraints.PositiveOrZero;
  * DTOs del Plan Maestro de Producción (HU-17).
  *
  * <p>El MPS es una grilla de filas {@code (artículo × período semanal)} sobre la tabla autoritativa
- * {@code plan_maestro_produccion} de {@code V11__sprint2_5_saas.sql} / {@code db2.5.txt}. La demanda
+ * {@code plan_maestro_produccion} de {@code V14__sprint2_5_saas.sql} / {@code db2.5.txt}. La demanda
  * que consume el motor MRP es {@code cantidadMpsFinal}.</p>
  */
 public final class MpsDtos {

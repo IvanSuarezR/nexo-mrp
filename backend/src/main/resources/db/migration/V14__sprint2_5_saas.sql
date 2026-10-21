@@ -1,5 +1,5 @@
 -- =============================================================================
--- SISTEMA MRP - MIGRACIÓN V11: SAAS MULTI-TENANT, RBAC GRANULAR Y TABLAS MRP SPRINT 2
+-- SISTEMA MRP - MIGRACIÓN V14: SAAS MULTI-TENANT, RBAC GRANULAR Y TABLAS MRP SPRINT 2
 -- =============================================================================
 
 --------------------------------------------------------------------------------

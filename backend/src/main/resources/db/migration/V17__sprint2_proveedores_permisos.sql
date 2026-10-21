@@ -1,12 +1,12 @@
 -- =============================================================================
 -- SISTEMA MRP - MIGRACIÓN V17: PERMISOS DE GESTIÓN DE PROVEEDORES (HU-25)
 -- =============================================================================
--- Las tablas proveedor y articulo_proveedor ya las crea V11__sprint2_5_saas.sql
+-- Las tablas proveedor y articulo_proveedor ya las crea V14__sprint2_5_saas.sql
 -- (esquema autoritativo de db2.5.txt); esta migración solo siembra los permisos del
 -- módulo PROVEEDORES.
 --
 -- Nota: el identificador funcional del proveedor es la razón social
--- (uq_proveedor_empresa_razon de V11); no existe columna de código.
+-- (uq_proveedor_empresa_razon de V14); no existe columna de código.
 
 INSERT INTO permiso (modulo, accion) VALUES
 ('PROVEEDORES', 'CONSULTAR'),

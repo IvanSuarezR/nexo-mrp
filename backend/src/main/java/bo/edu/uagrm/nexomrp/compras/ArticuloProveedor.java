@@ -15,7 +15,7 @@ import jakarta.persistence.Table;
 
 /**
  * Artículo suministrado por un proveedor, con su precio y tiempo de entrega (HU-25). Mapea la tabla
- * autoritativa {@code articulo_proveedor} de {@code V11__sprint2_5_saas.sql} / {@code db2.5.txt}.
+ * autoritativa {@code articulo_proveedor} de {@code V14__sprint2_5_saas.sql} / {@code db2.5.txt}.
  *
  * <p>La tabla no tiene {@code id_empresa}: el tenant se deduce del proveedor
  * ({@code proveedor.id_empresa}). El par {@code (id_articulo, id_proveedor)} es único

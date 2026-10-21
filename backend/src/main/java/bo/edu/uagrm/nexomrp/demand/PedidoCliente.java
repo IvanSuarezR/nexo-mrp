@@ -22,7 +22,7 @@ import jakarta.persistence.UniqueConstraint;
  * Pedido de un cliente con su fecha comprometida de entrega (HU-16).
  * El cliente se guarda como texto dentro del pedido: no existe un CRUD de clientes.
  *
- * <p>Esquema alineado con {@code pedido_cliente} de V11 ({@code db2.5.txt}): columnas
+ * <p>Esquema alineado con {@code pedido_cliente} de V14 ({@code db2.5.txt}): columnas
  * {@code codigo_pedido}, {@code cliente}, {@code fecha_emision}, {@code fecha_comprometida}
  * y {@code estado} (5 valores), más {@code id_empresa} para el aislamiento multi-tenant.
  */

@@ -128,7 +128,7 @@ Datos clave:
 | HU-38 | Inventario proyectado y faltantes | 5 | ✅ `bruno`/`ev-H` (backend + UI) | — |
 | HU-40 | Exportación Excel/PDF | 5 | ✅ `bruno`/`ev-H` (backend + UI) | — |
 | HU-42 | Notificaciones y alertas | 8 | ✅ `main`/`ev-H`/`Martinez`/`sp2-*` (`NotificacionController`) | — |
-| 2.5 | Base SaaS / multi-tenant | — | ⚠️ tablas V11 + `Long idEmpresa` + `config/tenant` (sin RBAC 2 niveles, backup ni personalización) | Sprint 2.5 |
+| 2.5 | Base SaaS / multi-tenant | — | ⚠️ tablas V14 + `Long idEmpresa` + `config/tenant` (sin RBAC 2 niveles, backup ni personalización) | Sprint 2.5 |
 
 Resumen: en `integration/sprint2` el **backend de las 11 HU del Sprint 2 está completo**
 (16, 17, 18, 19, 20, 21, 22, 23, 25, 37, 38, 40, 42). Lo pendiente es **frontend** (pedidos, MPS,
@@ -168,8 +168,10 @@ Cada rama numeró migraciones por su cuenta; hay **versiones duplicadas**:
 | V14 | ev-H | `V14__hu42_notificaciones.sql` |
 | V14 | Martinez | `V14__sprint2_proveedores_permisos.sql` |
 
-`ev-H` ya resolvió el choque de V11 moviendo notificaciones a **V14**. Al unificar hay que
-eliminar las demás colisiones renumerando (ver plan).
+En `ev-H` se movieron las notificaciones a **V14** para evitar la colisión, pero `main` ya había
+desplegado `V11__hu42_notificaciones.sql` en producción. Para integrar de forma compatible se
+conserva esa migración exactamente como V11 y se renumera el nuevo esquema SaaS a **V14**; V12,
+V13 y V15–V17 permanecen en su secuencia.
 
 ## Conflicto de modelo multi-tenant (bloqueante al mergear `Martinez`)
 
@@ -218,37 +220,37 @@ Secuencia Flyway destino (una sola):
 
 | Destino | Origen |
 |---|---|
-| `V11__sprint2_5_saas.sql` | ev-H (ya está) |
+| `V11__hu42_notificaciones.sql` | main (ya aplicada en producción; se conserva sin cambios) |
 | `V12__add_mrp_reportes_permisos.sql` | ev-H (ya está) |
 | `V13__add_parametro_planificacion_poq.sql` | ev-H (ya está) |
-| `V14__hu42_notificaciones.sql` | ev-H (ya está) |
+| `V14__sprint2_5_saas.sql` | ev-H, renumerada para no reemplazar V11 aplicada |
 | `V15__sprint2_pedidos_cliente.sql` | renombrar el V12 de `feature/sp2-*` |
 | `V16__sprint2_mps_permisos.sql` | **nueva** (Fase 3, HU-17): permisos `MPS` |
-| `V17__sprint2_proveedores_permisos.sql` | **nueva** (Fase 3, HU-25): permisos `PROVEEDORES` (las tablas ya las crea V11) |
+| `V17__sprint2_proveedores_permisos.sql` | **nueva** (Fase 3, HU-25): permisos `PROVEEDORES` (las tablas ya las crea V14) |
 
 1. **Crear la rama de integración y traer `main`:**
    ```bash
    git fetch origin
    git checkout -b integration/sprint2 origin/ev-H
-   git merge origin/main                 # commits finales de main (HU-42 V14)
+   git merge origin/main                 # commits finales de main (HU-42 V11)
    ```
 2. **HU-16 Pedidos** — mergear `feature/sp2-02` (aporta 9 archivos: paquete `demand`, migración y doc):
    ```bash
    git merge origin/feature/sp2-02-crud-pedidos
    # renombrar V12__sprint2_pedidos_cliente.sql -> V15__sprint2_pedidos_cliente.sql
    ```
-   > **Hallazgo:** `V11__sprint2_5_saas.sql` **ya crea** `pedido_cliente` y `pedido_cliente_detalle`
+   > **Hallazgo:** `V14__sprint2_5_saas.sql` **ya crea** `pedido_cliente` y `pedido_cliente_detalle`
    > (esquema de `db2.5.txt`), y `mrp_pegging` referencia `pedido_cliente(id_pedido)`. Por tanto el
-   > `CREATE TABLE` de `sp2-02` colisiona y su esquema es distinto. **V11 es autoritativo**:
+   > `CREATE TABLE` de `sp2-02` colisiona y su esquema es distinto. **El esquema de V14 es autoritativo**:
    - V15 se reduce a **sembrar permisos** del módulo `PEDIDOS` (las tablas ya existen).
-   - **Alinear el Java de `demand` a V11**: `codigo_pedido`, `cliente`, `fecha_emision`,
+   - **Alinear el Java de `demand` al esquema de V14**: `codigo_pedido`, `cliente`, `fecha_emision`,
      `fecha_comprometida`, `estado` (BORRADOR/CONFIRMADO/EN_PRODUCCION/COMPLETADO/CANCELADO) y
      detalle con `id_pedido_detalle`.
    - Añadir **multi-tenant** con el modelo de `bruno` (`Long idEmpresa` + `TenantContext`), no con
      `@ManyToOne Empresa` de `Martinez`.
    - Cambiar los `@PreAuthorize` a `PERMISO_PEDIDOS_*` (hoy usan `PERMISO_ARTICULOS_*`).
 3. **HU-25 Proveedores** — **hecho en la Fase 3** sobre el modelo de `ev-H`. Las tablas
-   `proveedor` y `articulo_proveedor` **ya las crea V11**, así que la migración propia es solo
+   `proveedor` y `articulo_proveedor` **ya las crea V14**, así que la migración propia es solo
    `V17` (permisos `PROVEEDORES`). `razon_social` es el identificador único por empresa (no hay
    `codigo_proveedor`); la baja es lógica (`activo = false`).
 4. **Verificar que no queden versiones Flyway duplicadas:**
@@ -285,7 +287,7 @@ Criterio de terminado (Fase 1): `ev-H` + `main` + pedidos integrados, una sola s
 
 Backend terminado; lo pendiente de esta fase es **frontend** y el **Sprint 2.5**:
 
-- **HU-16 backend**: ✅ `demand` alineado a `V11`, multi-tenant y permisos `PEDIDOS` en `V15`.
+- **HU-16 backend**: ✅ `demand` alineado al esquema SaaS de `V14`, multi-tenant y permisos `PEDIDOS` en `V15`.
   **Falta la UI (Sp2-03)**: la ruta `/pedidos-clientes` sigue siendo *placeholder*.
 - **HU-17 MPS**: ✅ CRUD `/api/mps` (`MpsController`/`MpsService`/`MpsDtos`), consolidación de
   pedidos firmes (`POST /api/mps/consolidar`) y permisos `MPS` en `V16`.
@@ -306,7 +308,7 @@ Backend terminado; lo pendiente de esta fase es **frontend** y el **Sprint 2.5**
 - **Sprint 2.5 pendiente**: RBAC de 2 niveles (tablas `formulario_vista`/`componente_ui`/
   `rol_permiso_*` creadas, sin API ni UI), personalización de interfaz
   (`configuracion_ui_empresa`), backup/restore (`backup_empresa_registro`), reportes QBE/BI/voz,
-  app móvil (HU-43..46). La RLS está **comentada** en `V11` y `db2.5.txt` (PASO 9), pendiente de
+  app móvil (HU-43..46). La RLS está **comentada** en `V14` y `db2.5.txt` (PASO 9), pendiente de
   activar tras el `TenantInterceptor`.
 
 ## Correcciones aplicadas en la integración (Fase 1)
@@ -317,16 +319,16 @@ Backend terminado; lo pendiente de esta fase es **frontend** y el **Sprint 2.5**
   MPS, dejando el MRP sin demanda (fallan `MrpIntegrationTest`, `MrpPoliticaLoteIntegrationTest` y
   `ReportIntegrationTest`). **Corregido**: se agrupan los períodos por año y se consulta el rango
   real de semanas de cada año.
-- **HU-16**: el esquema de pedidos es el de `V11` (no el de `sp2-01/02`); se alineó el Java y la
+- **HU-16**: el esquema de pedidos es el de `V14` (no el de `sp2-01/02`); se alineó el Java y la
   migración `V15` quedó solo con permisos `PEDIDOS`.
-- **Multi-tenant latente (preexistente en `ev-H`)**: `V11` agregó `id_empresa NOT NULL` a diez
+- **Multi-tenant latente (preexistente en `ev-H`)**: el esquema SaaS de `V14` agrega `id_empresa NOT NULL` a diez
   tablas del Sprint 1, pero **solo `Articulo` la mapeaba**. El perfil `postgres` arrancaba
   (`ddl-auto=validate` no detecta columnas que sobran) pero **fallaba al insertar** en BOM,
   almacén, stock, movimientos, calendario y parámetros. **Corregido** con la superclase
   `config/tenant/TenantEntity` (mapea `id_empresa` y lo asigna desde `TenantContext` en
   `@PrePersist`), extendida por `Bom`, `BomDetalle`, `Almacen`, `Ubicacion`, `Stock`,
   `MovimientoInventario`, `CalendarioFabrica`, `ParametroSistema` y `ParametroPlanificacion`.
-  Las restricciones únicas de `almacen`, `stock` y `calendario` se alinearon con `V11`
+  Las restricciones únicas de `almacen`, `stock` y `calendario` se alinearon con `V14`
   (`id_empresa` incluido).
 
 ## Riesgos y notas
@@ -338,7 +340,7 @@ Backend terminado; lo pendiente de esta fase es **frontend** y el **Sprint 2.5**
   use**: no asumas que la funcionalidad SaaS/RBAC está operativa (el multi-tenant básico sí se usa
   mediante `config/tenant`).
 - **`feature/sp2-02` ya está integrada** en `integration/sprint2` con multi-tenant canónico
-  (`Long idEmpresa`), esquema de `V11` y permisos `PEDIDOS`.
+  (`Long idEmpresa`), esquema de `V14` y permisos `PEDIDOS`.
 - **`Martinez` no es mergeable tal cual**: su modelo de tenant (`@ManyToOne Empresa` +
   `security/TenantContext` + claim `idEmpresa`) choca con el de `bruno`/`ev-H`. Portar solo
   `compras` refactorizado.

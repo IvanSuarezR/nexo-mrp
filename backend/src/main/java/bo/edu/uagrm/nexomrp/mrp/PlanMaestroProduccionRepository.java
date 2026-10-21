@@ -50,7 +50,7 @@ public interface PlanMaestroProduccionRepository extends JpaRepository<PlanMaest
             @Param("semanaDesde") Integer semanaDesde,
             @Param("semanaHasta") Integer semanaHasta);
 
-    /** Fila del MPS de un artículo en un período (clave única de V11). */
+    /** Fila del MPS de un artículo en un período (clave única de V14). */
     @Query("""
         SELECT p FROM PlanMaestroProduccion p
           JOIN FETCH p.articulo a

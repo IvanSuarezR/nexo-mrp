@@ -1,7 +1,7 @@
 -- =============================================================================
 -- SPRINT 2 - HU-16: PERMISOS DE PEDIDOS DE CLIENTES
 -- El esquema de pedido_cliente y pedido_cliente_detalle ya lo crea
--- V11__sprint2_5_saas.sql (proveniente de db2.5.txt), por lo que esta migración
+-- V14__sprint2_5_saas.sql (proveniente de db2.5.txt), por lo que esta migración
 -- solo siembra los permisos del módulo PEDIDOS.
 -- =============================================================================
 

@@ -12,7 +12,7 @@
 
 ## 0. Punto de partida
 
-`V11` creó `plan_maestro_produccion.disponible_para_prometer` con
+`V14` creó `plan_maestro_produccion.disponible_para_prometer` con
 `CHECK (disponible_para_prometer >= 0)`, y la entidad ya la mapeaba, pero **nadie la calculaba**:
 todas las filas quedaban en `0`. El ATP no existía en ninguna rama.
 
@@ -93,7 +93,7 @@ ATP de su banda, y las filas sin banda en `0`).
 
 ## 6. Notas para quien integre o consuma este módulo
 
-- **No hay tabla nueva ni migración:** el ATP vive en la columna que ya creó `V11`.
+- **No hay tabla nueva ni migración:** el ATP vive en la columna que ya creó `V14`.
 - **El ATP no reserva stock.** Es informativo: la reserva real (`cantidad_reservada`) llega con las
   órdenes de venta/producción (HU-26..33).
 - **Dependencia de inventario:** si se corrige el stock con movimientos, el ATP al vuelo cambia de

@@ -17,9 +17,9 @@ Rama de trabajo: `integration/sprint2` (base `origin/ev-H` + `origin/main` + ped
 | Base de integración | `origin/ev-H` (`53bf6e3`), la rama más integrada |
 | Ramas fusionadas | `origin/main` y `origin/feature/sp2-02-crud-pedidos` |
 | `Martinez` | **No** se fusiona en bloque (multi-tenant incompatible + HU-25 sin API) |
-| Secuencia Flyway destino | V11 SaaS · V12 permisos MRP/reportes · V13 POQ · V14 notificaciones · **V15 pedidos** |
+| Secuencia Flyway destino | V11 notificaciones · V12 permisos MRP/reportes · V13 POQ · V14 SaaS · **V15 pedidos** |
 | Modelo multi-tenant canónico | El de `bruno`/`ev-H`: `Long idEmpresa` + `config/tenant` + `X-Tenant-Id` |
-| Esquema de pedidos | El **autoritativo es V11** (`db2.5.txt`), no el de Sp2-01/02 → se alineó el Java a V11 |
+| Esquema de pedidos | El **autoritativo es V14** (`db2.5.txt`), no el de Sp2-01/02 → se alineó el Java al esquema SaaS |
 
 ---
 
@@ -47,8 +47,9 @@ git merge origin/main --no-edit      # merge 90862ac
 
 - **Limpio, sin conflictos.** 6 archivos: workflows, `NotificacionService`, 2 pruebas y
   `notificaciones.html`.
-- Verificado que **no hay duplicado de V11**: el rename `V11→V14` de `ev-H` (notificaciones)
-  ganó sobre el `V11__hu42_notificaciones.sql` de `main`.
+- Se preserva `V11__hu42_notificaciones.sql` porque ya se aplicó en la base de producción con el
+  despliegue de `main` del 14-oct. La migración SaaS se renumera de V11 a V14; así Flyway mantiene
+  el historial existente y ejecuta las nuevas migraciones desde V12 en adelante.
 
 ## Paso 3 — Fusionar pedidos (`feature/sp2-02`)
 
@@ -69,30 +70,30 @@ git mv .../V12__sprint2_pedidos_cliente.sql .../V15__sprint2_pedidos_cliente.sql
 
 - `uniq -c -w4` sin duplicados: secuencia **V1..V15** única.
 
-## Paso 5 — Hallazgo clave: V11 ya crea el esquema de pedidos
+## Paso 5 — Hallazgo clave: V14 ya crea el esquema de pedidos
 
-Al revisar `V11__sprint2_5_saas.sql` (y contrastarlo con `db2.5.txt`) se confirmó que **V11 ya
+Al revisar `V14__sprint2_5_saas.sql` (y contrastarlo con `db2.5.txt`) se confirmó que **V14 ya
 crea** `pedido_cliente`, `pedido_cliente_detalle`, `proveedor`, `articulo_proveedor` y
 `plan_maestro_produccion`, con el esquema del documento. Además `mrp_pegging` referencia
 `pedido_cliente(id_pedido)`.
 
 Consecuencias:
 
-1. El `CREATE TABLE pedido_cliente` de `sp2-02` **colisionaba** con V11 (tabla ya existente) y su
+1. El `CREATE TABLE pedido_cliente` de `sp2-02` **colisionaba** con V14 (tabla ya existente) y su
    esquema era distinto (`cliente_nombre`, `cliente_contacto`, `fecha_registro`, `creado_en`,
    estados `FIRME/CANCELADO`).
-2. **Decisión:** V11/`db2.5.txt` es autoritativo → se alineó el Java de `demand` a V11 y **V15 se
+2. **Decisión:** V14/`db2.5.txt` es autoritativo → se alineó el Java de `demand` al esquema SaaS y **V15 se
    redujo a la siembra de permisos**.
 3. El `MrpService` **no** lee `pedido_cliente` (consume `plan_maestro_produccion`), así que el
    cambio no afecta al motor.
 
-## Paso 6 — Alineación de `demand` a V11 + multi-tenant
+## Paso 6 — Alineación de `demand` al esquema SaaS + multi-tenant
 
 Cambios en `backend/.../demand/`:
 
 | Archivo | Cambio |
 |---|---|
-| `EstadoPedido.java` | 5 estados de V11: `BORRADOR`, `CONFIRMADO`, `EN_PRODUCCION`, `COMPLETADO`, `CANCELADO`. |
+| `EstadoPedido.java` | 5 estados de V14: `BORRADOR`, `CONFIRMADO`, `EN_PRODUCCION`, `COMPLETADO`, `CANCELADO`. |
 | `PedidoCliente.java` | Mapea `codigo_pedido`, `cliente`, `fecha_emision`, `fecha_comprometida`, `estado`; añade `id_empresa` (patrón de `ev-H`) + `@PrePersist` con `TenantContext`. |
 | `PedidoClienteDetalle.java` | PK `id_pedido_detalle` (antes `id_detalle`). |
 | `PedidoClienteRepository.java` | `findConDetalleById(id, idEmpresa)` y `buscar(idEmpresa, …)` filtran por tenant; añade `existsByIdEmpresaAndCodigoPedidoIgnoreCase`. |
@@ -111,7 +112,7 @@ Cambios en `backend/.../demand/`:
 ## Paso 8 — Documentación
 
 - `docs/sprint2-hu16-pedidos-cliente.md` reescrito para reflejar el diseño integrado (esquema
-  V11, permisos `PEDIDOS`, multi-tenant, migración V15).
+  V14, permisos `PEDIDOS`, multi-tenant, migración V15).
 
 ---
 
@@ -236,7 +237,7 @@ JWT_SECRET=... DB_URL=jdbc:postgresql://127.0.0.1:55432/postgres DB_USERNAME=nex
 - `DbValidate`: *Successfully validated 15 migrations*.
 - `DbMigrate`: aplicó **V1…V15** (`Successfully applied 15 migrations ... now at version v15`).
 - **Hibernate `ddl-auto=validate` pasó** → las entidades coinciden con el esquema de Flyway
-  (incluida la tabla `pedido_cliente` de V11 y los permisos `PEDIDOS` de V15).
+  (incluida la tabla `pedido_cliente` de V14 y los permisos `PEDIDOS` de V15).
 - Segundo arranque (idempotencia): *Schema "public" is up to date. No migration necessary.*
 - Prueba funcional: `/actuator/health` → `{"status":"UP"}` · `/api/system/info` → `{"status":"UP",...}`.
 - Único aviso benigno: `relation "idx_articulo_low_level" already exists, skipping`.
@@ -262,8 +263,8 @@ JWT_SECRET=... DB_URL=jdbc:postgresql://127.0.0.1:55432/postgres DB_USERNAME=nex
 ## Estado de la secuencia Flyway (verificado con `uniq -c -w4`)
 
 ```
-V1..V10 (Sprint 1) · V11__sprint2_5_saas · V12__add_mrp_reportes_permisos ·
-V13__add_parametro_planificacion_poq · V14__hu42_notificaciones ·
+V1..V10 (Sprint 1) · V11__hu42_notificaciones · V12__add_mrp_reportes_permisos ·
+V13__add_parametro_planificacion_poq · V14__sprint2_5_saas ·
 V15__sprint2_pedidos_cliente · V16__sprint2_mps_permisos
 ```
 
@@ -280,7 +281,7 @@ Sin versiones duplicadas.
 
 > **HU-25 Proveedores** se movió a la **Fase 3** (coherente con el criterio de la Fase 1): requiere
 > crear controller/service/DTO nuevos y rehacer su multi-tenant. Las tablas `proveedor` y
-> `articulo_proveedor` ya existen por V11.
+> `articulo_proveedor` ya existen por V14.
 
 ## Herramientas locales instaladas (sin root)
 
@@ -339,7 +340,7 @@ punta**: había entidad y repositorio, pero ninguna forma de cargar el plan.
 
 - El PDF (`sprint2_grupo8.pdf`, tareas Sp2-05…Sp2-09) da HU-17 por **"Completado"**, pero se
   verificó que **no existe CRUD de MPS en ninguna rama** (solo la entidad en `bruno`/`ev-H`).
-- El esquema autoritativo es el de `V11`/`db2.5.txt`: tabla **plana** `plan_maestro_produccion`
+- El esquema autoritativo es el de `V14`/`db2.5.txt`: tabla **plana** `plan_maestro_produccion`
   (`artículo × período`), **sin columna de estado ni cabecera de plan**. Por eso el "aprobar" de
   Sp2-07 se materializó como **consolidación**, no como estado persistido.
 
@@ -387,7 +388,7 @@ Continuación de la Fase 3 tras HU-17. Orden acordado: **HU-25 → HU-18 → HU-
 - Se reimplementó el paquete `compras` sobre el multi-tenant canónico (`Long idEmpresa`), sin
   mergear `Martinez`: `Proveedor`, `ArticuloProveedor`, repositorios, DTOs, service y controller.
 - **`razon_social` es el identificador único por empresa** (`uq_proveedor_empresa_razon`): no se
-  añadió `codigo_proveedor` ni se tocó `V11`.
+  añadió `codigo_proveedor` ni se tocó `V14`.
 - Baja **lógica** (`DELETE` → `activo = false`) y reactivación; un único proveedor predeterminado
   por artículo.
 - Migración propia: `V17__sprint2_proveedores_permisos.sql` (solo permisos; las tablas ya existen).
@@ -415,7 +416,7 @@ Continuación de la Fase 3 tras HU-17. Orden acordado: **HU-25 → HU-18 → HU-
 
 ### Hallazgo y corrección: multi-tenant latente
 
-Al probar el flujo completo en PostgreSQL apareció que **`V11` agregó `id_empresa NOT NULL` a diez
+Al probar el flujo completo en PostgreSQL apareció que **`V14` agregó `id_empresa NOT NULL` a diez
 tablas del Sprint 1, pero solo `Articulo` la mapeaba**. El perfil `postgres` arrancaba
 (`ddl-auto=validate` no detecta columnas que sobran) pero fallaba al insertar un BOM
 (`null value in column "id_empresa"`), lo que impedía ejecutar el MRP de punta a punta.
@@ -424,7 +425,7 @@ Se creó `config/tenant/TenantEntity` (`@MappedSuperclass` con `id_empresa` y as
 `TenantContext` en `@PrePersist`) y se aplicó a `Bom`, `BomDetalle`, `Almacen`, `Ubicacion`,
 `Stock`, `MovimientoInventario`, `CalendarioFabrica`, `ParametroSistema` y
 `ParametroPlanificacion`. También se alinearon las restricciones únicas de `almacen`, `stock` y
-`calendario` con `V11`.
+`calendario` con `V14`.
 
 ### Verificación
 

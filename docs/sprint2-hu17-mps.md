@@ -3,7 +3,7 @@
 > **Responsable original (PDF):** Yavita Cardozo Jose Daniel (Sp2-05…Sp2-09, marcadas como
 > *"Completado"* en el documento, pero **no existían en ninguna rama**).
 > **Implementación (Fase 3):** livi. CRUD backend + consolidación de pedidos firmes, sobre el
-> esquema autoritativo `plan_maestro_produccion` de `V11__sprint2_5_saas.sql` / `db2.5.txt`.
+> esquema autoritativo `plan_maestro_produccion` de `V14__sprint2_5_saas.sql` / `db2.5.txt`.
 
 | Tarea Jira | Descripción | Estado |
 |---|---|---|
@@ -19,7 +19,7 @@ En `bruno`/`ev-H` existían **solo** `PlanMaestroProduccion` (entidad) y su repo
 los consumía, pero **no había ninguna forma de cargar el MPS** (era el mayor bloqueante para el MRP
 de punta a punta). El PDF daba HU-17 por completada, pero el código no estaba en ninguna rama.
 
-**El esquema es el de `V11`/`db2.5.txt`** (tabla plana `artículo × período`), sin columna de estado ni
+**El esquema es el de `V14`/`db2.5.txt`** (tabla plana `artículo × período`), sin columna de estado ni
 cabecera de plan. Por eso el "aprobar" de Sp2-07 se materializa como **consolidación** (acción que
 fija `cantidad_pedidos_firmes` y recalcula `cantidad_mps_final`), en vez de un estado persistido.
 
@@ -32,7 +32,7 @@ fija `cantidad_pedidos_firmes` y recalcula `cantidad_mps_final`), en vez de un e
 | `MpsDtos.java` | Sp2-07 | Records `MpsRequest`, `MpsResponse`, `ConsolidarRequest`, `ConsolidacionResponse` con validaciones Jakarta. |
 | `MpsService.java` | Sp2-06/07 | CRUD con tenant y validaciones + consolidación de pedidos firmes. |
 | `MpsController.java` | Sp2-07 | Endpoints REST bajo `/api/mps`. |
-| `db/migration/V16__sprint2_mps_permisos.sql` | Integración | Siembra permisos `MPS` (la tabla ya la crea V11). |
+| `db/migration/V16__sprint2_mps_permisos.sql` | Integración | Siembra permisos `MPS` (la tabla ya la crea V14). |
 | `demand/DemandaFirmeSemanal.java` | Sp2-06 | Record público con la demanda firme agregada por artículo y semana ISO. |
 | `demand/PedidoClienteService.java` | Sp2-06 | Método público `demandaFirmeSemanal(desde, hasta)` (el MPS no accede al repositorio de pedidos). |
 | `src/test/.../mrp/MpsIntegrationTest.java` | Sp2-09 | 16 pruebas de integración (H2, perfil `test`). |
@@ -55,7 +55,7 @@ fija `cantidad_pedidos_firmes` y recalcula `cantidad_mps_final`), en vez de un e
 - **Multi-tenant:** toda consulta se filtra por `id_empresa` (JWT `empresaId` o cabecera
   `X-Tenant-Id`; por defecto el tenant `1`).
 
-## 3. Modelo de datos (idéntico a V11 / db2.5.txt)
+## 3. Modelo de datos (idéntico a V14 / db2.5.txt)
 
 ### `plan_maestro_produccion`
 | Columna | Tipo | Notas |
@@ -163,7 +163,7 @@ Formato estándar del proyecto (`ApiError`).
   pedidos firmes".
 - **HU-18 (ATP):** `GET /api/mps/atp` calcula el ATP por bandas y la consolidación lo persiste en
   `disponible_para_prometer`; ver `docs/sprint2-hu18-atp.md`.
-- **Numeración de migraciones:** `V16` (V11 ya usa el esquema SaaS; V15 es de pedidos). Flyway falla
+- **Numeración de migraciones:** `V16` (V14 ya usa el esquema SaaS; V15 es de pedidos). Flyway falla
   si dos ramas crean la misma versión.
 - **Perfiles:** `local` usa H2 con `ddl-auto: update` y Flyway off; `postgres` usa Flyway y
   `ddl-auto: validate`, por lo que migración y entidades deben coincidir en nombres y tipos.

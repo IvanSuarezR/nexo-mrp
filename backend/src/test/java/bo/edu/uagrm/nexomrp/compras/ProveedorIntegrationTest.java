@@ -26,6 +26,8 @@ import org.springframework.test.web.servlet.MvcResult;
 
 import com.jayway.jsonpath.JsonPath;
 
+import bo.edu.uagrm.nexomrp.bom.BomDetalleRepository;
+import bo.edu.uagrm.nexomrp.bom.BomRepository;
 import bo.edu.uagrm.nexomrp.catalog.Articulo;
 import bo.edu.uagrm.nexomrp.catalog.ArticuloRepository;
 import bo.edu.uagrm.nexomrp.catalog.OrigenArticulo;
@@ -60,6 +62,12 @@ class ProveedorIntegrationTest {
     private ArticuloProveedorRepository articuloProveedorRepository;
 
     @Autowired
+    private BomDetalleRepository bomDetalleRepository;
+
+    @Autowired
+    private BomRepository bomRepository;
+
+    @Autowired
     private ArticuloRepository articuloRepository;
 
     @Autowired
@@ -88,6 +96,8 @@ class ProveedorIntegrationTest {
     void setUp() throws Exception {
         articuloProveedorRepository.deleteAll();
         proveedorRepository.deleteAll();
+        bomDetalleRepository.deleteAll();
+        bomRepository.deleteAll();
         articuloRepository.deleteAll();
         unidadMedidaRepository.deleteAll();
         usuarioRepository.deleteAll();

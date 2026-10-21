@@ -22,6 +22,8 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
+import bo.edu.uagrm.nexomrp.bom.BomDetalleRepository;
+import bo.edu.uagrm.nexomrp.bom.BomRepository;
 import bo.edu.uagrm.nexomrp.catalog.Articulo;
 import bo.edu.uagrm.nexomrp.catalog.ArticuloRepository;
 import bo.edu.uagrm.nexomrp.catalog.OrigenArticulo;
@@ -55,6 +57,8 @@ class NotificacionIntegrationTest {
     @Autowired PermisoRepository permisoRepository;
     @Autowired UnidadMedidaRepository unidadRepository;
     @Autowired ArticuloRepository articuloRepository;
+    @Autowired BomDetalleRepository bomDetalleRepository;
+    @Autowired BomRepository bomRepository;
     @Autowired ParametroPlanificacionRepository parametroRepository;
     @Autowired AlmacenRepository almacenRepository;
     @Autowired StockRepository stockRepository;
@@ -67,6 +71,8 @@ class NotificacionIntegrationTest {
         preferenciaRepository.deleteAll();
         stockRepository.deleteAll();
         parametroRepository.deleteAll();
+        bomDetalleRepository.deleteAll();
+        bomRepository.deleteAll();
         articuloRepository.deleteAll();
         almacenRepository.deleteAll();
         unidadRepository.deleteAll();

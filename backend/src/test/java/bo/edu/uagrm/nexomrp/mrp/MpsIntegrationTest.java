@@ -26,6 +26,8 @@ import org.springframework.test.web.servlet.MvcResult;
 
 import com.jayway.jsonpath.JsonPath;
 
+import bo.edu.uagrm.nexomrp.bom.BomDetalleRepository;
+import bo.edu.uagrm.nexomrp.bom.BomRepository;
 import bo.edu.uagrm.nexomrp.catalog.Articulo;
 import bo.edu.uagrm.nexomrp.catalog.ArticuloRepository;
 import bo.edu.uagrm.nexomrp.catalog.OrigenArticulo;
@@ -70,6 +72,12 @@ class MpsIntegrationTest {
     private ArticuloRepository articuloRepository;
 
     @Autowired
+    private BomDetalleRepository bomDetalleRepository;
+
+    @Autowired
+    private BomRepository bomRepository;
+
+    @Autowired
     private UnidadMedidaRepository unidadMedidaRepository;
 
     @Autowired
@@ -107,6 +115,8 @@ class MpsIntegrationTest {
         pedidoClienteRepository.deleteAll();
         stockRepository.deleteAll();
         almacenRepository.deleteAll();
+        bomDetalleRepository.deleteAll();
+        bomRepository.deleteAll();
         articuloRepository.deleteAll();
         unidadMedidaRepository.deleteAll();
         usuarioRepository.deleteAll();
@@ -144,8 +154,8 @@ class MpsIntegrationTest {
     }
 
     /**
-     * El perfil de pruebas comparte una única base H2 en memoria entre clases, así que esta clase
-     * no debe dejar pedidos ni filas de MPS que bloqueen el borrado de artículos de otras clases.
+     * El perfil de pruebas comparte una única base H2 en memoria entre clases; el setUp limpia
+     * primero las entidades dependientes para que el orden de ejecución no afecte las pruebas.
      */
     @AfterEach
     void limpiarDatos() {

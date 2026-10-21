@@ -31,6 +31,7 @@ import bo.edu.uagrm.nexomrp.bom.BomRepository;
 import bo.edu.uagrm.nexomrp.catalog.Articulo;
 import bo.edu.uagrm.nexomrp.catalog.ArticuloRepository;
 import bo.edu.uagrm.nexomrp.catalog.OrigenArticulo;
+import bo.edu.uagrm.nexomrp.catalog.ParametroPlanificacionRepository;
 import bo.edu.uagrm.nexomrp.catalog.TipoArticulo;
 import bo.edu.uagrm.nexomrp.security.Permiso;
 import bo.edu.uagrm.nexomrp.security.PermisoRepository;
@@ -68,6 +69,9 @@ class ProveedorIntegrationTest {
     private BomRepository bomRepository;
 
     @Autowired
+    private ParametroPlanificacionRepository parametroPlanificacionRepository;
+
+    @Autowired
     private ArticuloRepository articuloRepository;
 
     @Autowired
@@ -96,6 +100,7 @@ class ProveedorIntegrationTest {
     void setUp() throws Exception {
         articuloProveedorRepository.deleteAll();
         proveedorRepository.deleteAll();
+        parametroPlanificacionRepository.deleteAll();
         bomDetalleRepository.deleteAll();
         bomRepository.deleteAll();
         articuloRepository.deleteAll();

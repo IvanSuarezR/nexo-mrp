@@ -31,6 +31,7 @@ import bo.edu.uagrm.nexomrp.bom.BomRepository;
 import bo.edu.uagrm.nexomrp.catalog.Articulo;
 import bo.edu.uagrm.nexomrp.catalog.ArticuloRepository;
 import bo.edu.uagrm.nexomrp.catalog.OrigenArticulo;
+import bo.edu.uagrm.nexomrp.catalog.ParametroPlanificacionRepository;
 import bo.edu.uagrm.nexomrp.catalog.TipoArticulo;
 import bo.edu.uagrm.nexomrp.demand.EstadoPedido;
 import bo.edu.uagrm.nexomrp.demand.PedidoCliente;
@@ -70,6 +71,9 @@ class MpsIntegrationTest {
 
     @Autowired
     private ArticuloRepository articuloRepository;
+
+    @Autowired
+    private ParametroPlanificacionRepository parametroPlanificacionRepository;
 
     @Autowired
     private BomDetalleRepository bomDetalleRepository;
@@ -115,6 +119,7 @@ class MpsIntegrationTest {
         pedidoClienteRepository.deleteAll();
         stockRepository.deleteAll();
         almacenRepository.deleteAll();
+        parametroPlanificacionRepository.deleteAll();
         bomDetalleRepository.deleteAll();
         bomRepository.deleteAll();
         articuloRepository.deleteAll();

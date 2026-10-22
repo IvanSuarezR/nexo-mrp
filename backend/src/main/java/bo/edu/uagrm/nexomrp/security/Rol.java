@@ -23,7 +23,7 @@ public class Rol {
     @Column(name = "id_rol")
     private Long id;
 
-    @Column(name = "nombre", nullable = false, unique = true, length = 50)
+    @Column(name = "nombre", nullable = false, length = 50)
     private String nombre;
 
     @ManyToMany(fetch = FetchType.LAZY)

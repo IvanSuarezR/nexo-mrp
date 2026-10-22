@@ -24,11 +24,17 @@ public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final RolRepository rolRepository;
     private final PasswordEncoder passwordEncoder;
+    private final bo.edu.uagrm.nexomrp.saas.service.LimiteService limiteService;
 
-    public UsuarioService(UsuarioRepository usuarioRepository, RolRepository rolRepository, PasswordEncoder passwordEncoder) {
+    public UsuarioService(
+            UsuarioRepository usuarioRepository,
+            RolRepository rolRepository,
+            PasswordEncoder passwordEncoder,
+            bo.edu.uagrm.nexomrp.saas.service.LimiteService limiteService) {
         this.usuarioRepository = usuarioRepository;
         this.rolRepository = rolRepository;
         this.passwordEncoder = passwordEncoder;
+        this.limiteService = limiteService;
     }
 
     @Transactional(readOnly = true)
@@ -58,6 +64,10 @@ public class UsuarioService {
 
     public UsuarioDtos.UsuarioResponse create(UsuarioDtos.CreateUsuarioRequest request) {
         validatePasswordsMatch(request.password(), request.passwordConfirmation());
+        Long empresaId = bo.edu.uagrm.nexomrp.config.tenant.TenantContext.getTenantId();
+        if (empresaId != null) {
+            limiteService.validarAltaUsuario(empresaId);
+        }
         String emailClean = request.email().trim().toLowerCase();
         if (usuarioRepository.existsByEmailIgnoreCase(emailClean)) {
             throw new ConflictException("Ya existe un usuario con el correo " + request.email());

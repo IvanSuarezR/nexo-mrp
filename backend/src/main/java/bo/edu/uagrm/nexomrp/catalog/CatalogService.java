@@ -21,15 +21,18 @@ public class CatalogService {
     private final ArticuloRepository articuloRepository;
     private final UnidadMedidaRepository unidadMedidaRepository;
     private final ParametroPlanificacionRepository parametroPlanificacionRepository;
+    private final bo.edu.uagrm.nexomrp.saas.service.LimiteService limiteService;
     private final AbcClassificationCalculator abcClassificationCalculator = new AbcClassificationCalculator();
 
     public CatalogService(
             ArticuloRepository articuloRepository,
             UnidadMedidaRepository unidadMedidaRepository,
-            ParametroPlanificacionRepository parametroPlanificacionRepository) {
+            ParametroPlanificacionRepository parametroPlanificacionRepository,
+            bo.edu.uagrm.nexomrp.saas.service.LimiteService limiteService) {
         this.articuloRepository = articuloRepository;
         this.unidadMedidaRepository = unidadMedidaRepository;
         this.parametroPlanificacionRepository = parametroPlanificacionRepository;
+        this.limiteService = limiteService;
     }
 
     @Transactional(readOnly = true)
@@ -60,6 +63,7 @@ public class CatalogService {
             tenantId = TenantContext.DEFAULT_TENANT_ID;
         }
         Long idEmpresa = tenantId;
+        limiteService.validarAltaArticulo(idEmpresa);
 
         String codigo = request.codigo().trim().toUpperCase();
         if (articuloRepository.existsByIdEmpresaAndCodigoIgnoreCase(idEmpresa, codigo)) {

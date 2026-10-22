@@ -123,6 +123,18 @@ public class ApiExceptionHandler {
         return response(HttpStatus.BAD_REQUEST, "Datos de entrada inválidos", details, request);
     }
 
+    @ExceptionHandler(bo.edu.uagrm.nexomrp.saas.exception.LimitePlanExcedidoException.class)
+    org.springframework.http.ProblemDetail limitePlanExcedido(bo.edu.uagrm.nexomrp.saas.exception.LimitePlanExcedidoException ex) {
+        org.springframework.http.ProblemDetail pd = org.springframework.http.ProblemDetail.forStatusAndDetail(
+                HttpStatus.FORBIDDEN, ex.getMessage());
+        pd.setTitle("Límite de plan excedido");
+        pd.setProperty("codigo", "LIMITE_PLAN_EXCEDIDO");
+        pd.setProperty("recurso", ex.getRecurso());
+        pd.setProperty("limite", ex.getLimite());
+        pd.setProperty("actual", ex.getActual());
+        return pd;
+    }
+
     private ResponseEntity<ApiError> response(HttpStatus status, String message, List<String> details,
             HttpServletRequest request) {
         return ResponseEntity.status(status)

@@ -21,7 +21,17 @@ public abstract class TenantEntity {
     void asignarEmpresa() {
         if (idEmpresa == null) {
             Long tenantId = TenantContext.getTenantId();
-            idEmpresa = tenantId != null ? tenantId : TenantContext.DEFAULT_TENANT_ID;
+            if (tenantId != null) {
+                idEmpresa = tenantId;
+            } else {
+                var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+                if (auth != null && auth.isAuthenticated()
+                        && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)) {
+                    throw new IllegalStateException("Operación rechazada: no se puede persistir " + getClass().getSimpleName()
+                            + " sin un contexto de tenant activo en una petición autenticada");
+                }
+                idEmpresa = TenantContext.DEFAULT_TENANT_ID;
+            }
         }
     }
 

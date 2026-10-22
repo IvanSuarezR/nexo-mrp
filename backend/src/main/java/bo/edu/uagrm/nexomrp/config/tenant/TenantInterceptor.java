@@ -16,31 +16,51 @@ public class TenantInterceptor implements HandlerInterceptor {
 
     public static final String TENANT_HEADER = "X-Tenant-Id";
 
+    private final org.springframework.beans.factory.ObjectProvider<bo.edu.uagrm.nexomrp.security.UsuarioRepository> usuarioRepositoryProvider;
+
+    public TenantInterceptor(org.springframework.beans.factory.ObjectProvider<bo.edu.uagrm.nexomrp.security.UsuarioRepository> usuarioRepositoryProvider) {
+        this.usuarioRepositoryProvider = usuarioRepositoryProvider;
+    }
+
     @Override
     public boolean preHandle(
             @NonNull HttpServletRequest request,
             @NonNull HttpServletResponse response,
-            @NonNull Object handler) {
+            @NonNull Object handler) throws Exception {
 
         Long tenantId = null;
         boolean isSuperAdmin = false;
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication != null && authentication.getPrincipal() instanceof Jwt jwt) {
-            // Revisar si es SUPER_ADMIN
-            String tipoUsuario = jwt.getClaimAsString("tipoUsuario");
-            if ("SUPER_ADMIN".equalsIgnoreCase(tipoUsuario)) {
-                isSuperAdmin = true;
-            }
+        if (authentication != null && authentication.isAuthenticated()
+                && !(authentication instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)) {
+            if (authentication.getPrincipal() instanceof Jwt jwt) {
+                // Revisar si es SUPER_ADMIN
+                String tipoUsuario = jwt.getClaimAsString("tipoUsuario");
+                if ("SUPER_ADMIN".equalsIgnoreCase(tipoUsuario)) {
+                    isSuperAdmin = true;
+                }
 
-            // Extraer claim empresaId
-            Object empresaClaim = jwt.getClaim("empresaId");
-            if (empresaClaim instanceof Number number) {
-                tenantId = number.longValue();
-            } else if (empresaClaim instanceof String str && !str.isBlank()) {
-                try {
-                    tenantId = Long.parseLong(str);
-                } catch (NumberFormatException ignored) {
+                // Extraer claim empresaId
+                Object empresaClaim = jwt.getClaim("empresaId");
+                if (empresaClaim instanceof Number number) {
+                    tenantId = number.longValue();
+                } else if (empresaClaim instanceof String str && !str.isBlank()) {
+                    try {
+                        tenantId = Long.parseLong(str);
+                    } catch (NumberFormatException ignored) {
+                    }
+                }
+            } else {
+                // Autenticaciones no-JWT (ej. MockMvc .with(user(...)) en tests)
+                var userRepo = usuarioRepositoryProvider.getIfAvailable();
+                if (userRepo != null) {
+                    var userOpt = userRepo.findByEmailIgnoreCase(authentication.getName());
+                    if (userOpt.isPresent()) {
+                        var u = userOpt.get();
+                        tenantId = u.getEmpresaId();
+                        isSuperAdmin = "SUPER_ADMIN".equalsIgnoreCase(u.getTipoUsuario());
+                    }
                 }
             }
         }
@@ -56,9 +76,13 @@ public class TenantInterceptor implements HandlerInterceptor {
             }
         }
 
-        // Retrocompatibilidad con Sprint 1 y ejecuciones locales: si no hay tenant explícito, usar DEFAULT
-        if (tenantId == null && !isSuperAdmin) {
-            tenantId = TenantContext.DEFAULT_TENANT_ID;
+        // En peticiones autenticadas: usuario no SUPER_ADMIN sin tenant => rechazar
+        if (authentication != null && authentication.isAuthenticated()
+                && !(authentication instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)
+                && !isSuperAdmin
+                && tenantId == null) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN, "Acceso denegado: falta contexto de tenant (empresaId)");
+            return false;
         }
 
         TenantContext.set(tenantId, isSuperAdmin);

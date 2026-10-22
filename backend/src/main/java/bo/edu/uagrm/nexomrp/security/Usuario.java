@@ -4,6 +4,8 @@ import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
 
+import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -83,6 +85,10 @@ public class Usuario {
     void onCreate() {
         if (creadoEn == null) {
             creadoEn = Instant.now();
+        }
+        if (empresaId == null && !"SUPER_ADMIN".equalsIgnoreCase(tipoUsuario)) {
+            Long tenantId = TenantContext.getTenantId();
+            this.empresaId = tenantId != null ? tenantId : 1L;
         }
     }
 

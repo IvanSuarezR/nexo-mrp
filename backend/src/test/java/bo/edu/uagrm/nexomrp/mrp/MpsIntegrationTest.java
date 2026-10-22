@@ -100,6 +100,7 @@ class MpsIntegrationTest {
 
     private String tokenJefe;
     private String tokenPlanificador;
+    private String tokenPlanificadorTenant2;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -128,15 +129,23 @@ class MpsIntegrationTest {
         planificador = rolRepository.save(planificador);
 
         Usuario usuarioJefe = new Usuario("Ana", "Jefe", "jefe@nexomrp.com", passwordEncoder.encode("Pass123!"));
+        usuarioJefe.setEmpresaId(1L);
         usuarioJefe.setRoles(Set.of(jefe));
         usuarioRepository.save(usuarioJefe);
 
         Usuario usuarioPlanificador = new Usuario("Juan", "Planificador", "plan@nexomrp.com", passwordEncoder.encode("Pass123!"));
+        usuarioPlanificador.setEmpresaId(1L);
         usuarioPlanificador.setRoles(Set.of(planificador));
         usuarioRepository.save(usuarioPlanificador);
 
+        Usuario usuarioPlanificadorT2 = new Usuario("Juan2", "Planificador2", "plan2@nexomrp.com", passwordEncoder.encode("Pass123!"));
+        usuarioPlanificadorT2.setEmpresaId(2L);
+        usuarioPlanificadorT2.setRoles(Set.of(planificador));
+        usuarioRepository.save(usuarioPlanificadorT2);
+
         tokenJefe = obtenerToken("jefe@nexomrp.com", "Pass123!");
         tokenPlanificador = obtenerToken("plan@nexomrp.com", "Pass123!");
+        tokenPlanificadorTenant2 = obtenerToken("plan2@nexomrp.com", "Pass123!");
 
         unidad = unidadMedidaRepository.save(new UnidadMedida("Pieza", "PZA"));
         ptMesa = crearArticulo("PT-MESA", TipoArticulo.PRODUCTO_TERMINADO, 0);
@@ -265,8 +274,7 @@ class MpsIntegrationTest {
             .andExpect(status().isOk());
 
         mockMvc.perform(get(MPS + "/" + id)
-                .header("Authorization", bearer(tokenJefe))
-                .header("X-Tenant-Id", "2"))
+                .header("Authorization", bearer(tokenPlanificadorTenant2)))
             .andExpect(status().isNotFound());
     }
 

@@ -368,7 +368,15 @@ public class MpsService {
 
     private Long idEmpresaActual() {
         Long tenantId = TenantContext.getTenantId();
-        return tenantId != null ? tenantId : TenantContext.DEFAULT_TENANT_ID;
+        if (tenantId != null) {
+            return tenantId;
+        }
+        var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated()
+                && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)) {
+            throw new IllegalStateException("No se puede operar MPS sin un contexto de tenant activo");
+        }
+        return TenantContext.DEFAULT_TENANT_ID;
     }
 
     /** Lunes de la semana actual y domingo de la última semana del horizonte configurado. */

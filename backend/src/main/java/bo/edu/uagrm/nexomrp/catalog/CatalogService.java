@@ -51,7 +51,15 @@ public class CatalogService {
 
     public CatalogDtos.ArticuloResponse createArticulo(CatalogDtos.CreateArticuloRequest request) {
         Long tenantId = TenantContext.getTenantId();
-        Long idEmpresa = tenantId != null ? tenantId : TenantContext.DEFAULT_TENANT_ID;
+        if (tenantId == null) {
+            var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+            if (auth != null && auth.isAuthenticated()
+                    && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)) {
+                throw new IllegalStateException("No se puede crear un artículo sin contexto de tenant activo");
+            }
+            tenantId = TenantContext.DEFAULT_TENANT_ID;
+        }
+        Long idEmpresa = tenantId;
 
         String codigo = request.codigo().trim().toUpperCase();
         if (articuloRepository.existsByIdEmpresaAndCodigoIgnoreCase(idEmpresa, codigo)) {
@@ -84,8 +92,15 @@ public class CatalogService {
             verificarPermisoDesactivarArticulo();
         }
 
-        Long idEmpresa = articulo.getIdEmpresa() != null ? articulo.getIdEmpresa()
-                : (TenantContext.getTenantId() != null ? TenantContext.getTenantId() : TenantContext.DEFAULT_TENANT_ID);
+        Long idEmpresa = articulo.getIdEmpresa() != null ? articulo.getIdEmpresa() : TenantContext.getTenantId();
+        if (idEmpresa == null) {
+            var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+            if (auth != null && auth.isAuthenticated()
+                    && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)) {
+                throw new IllegalStateException("No se puede actualizar un artículo sin contexto de tenant activo");
+            }
+            idEmpresa = TenantContext.DEFAULT_TENANT_ID;
+        }
 
         String codigo = request.codigo().trim().toUpperCase();
         if (articuloRepository.existsByIdEmpresaAndCodigoIgnoreCaseAndIdNot(idEmpresa, codigo, id)) {

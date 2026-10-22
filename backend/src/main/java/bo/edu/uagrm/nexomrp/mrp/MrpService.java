@@ -93,7 +93,15 @@ public class MrpService {
 
     private Long resolveTenantId() {
         Long tenantId = TenantContext.getTenantId();
-        return tenantId != null ? tenantId : TenantContext.DEFAULT_TENANT_ID;
+        if (tenantId != null) {
+            return tenantId;
+        }
+        var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated()
+                && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)) {
+            throw new IllegalStateException("No se puede ejecutar MRP sin un contexto de tenant activo");
+        }
+        return TenantContext.DEFAULT_TENANT_ID;
     }
 
     public List<MrpCorridaResponse> listarCorridas() {

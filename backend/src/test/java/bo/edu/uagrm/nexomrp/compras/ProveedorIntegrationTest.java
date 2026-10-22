@@ -82,6 +82,7 @@ class ProveedorIntegrationTest {
     private Articulo madera;
 
     private String tokenComprador;
+    private String tokenCompradorTenant2;
     private String tokenAlmacenero;
 
     @BeforeEach
@@ -109,15 +110,24 @@ class ProveedorIntegrationTest {
 
         Usuario usuarioComprador = new Usuario("Carlos", "Comprador", "comprador@nexomrp.com",
             passwordEncoder.encode("Pass123!"));
+        usuarioComprador.setEmpresaId(1L);
         usuarioComprador.setRoles(Set.of(comprador));
         usuarioRepository.save(usuarioComprador);
 
+        Usuario usuarioCompradorT2 = new Usuario("Carlos2", "Comprador2", "comprador2@nexomrp.com",
+            passwordEncoder.encode("Pass123!"));
+        usuarioCompradorT2.setEmpresaId(2L);
+        usuarioCompradorT2.setRoles(Set.of(comprador));
+        usuarioRepository.save(usuarioCompradorT2);
+
         Usuario usuarioAlmacenero = new Usuario("Ana", "Almacen", "almacen@nexomrp.com",
             passwordEncoder.encode("Pass123!"));
+        usuarioAlmacenero.setEmpresaId(1L);
         usuarioAlmacenero.setRoles(Set.of(almacenero));
         usuarioRepository.save(usuarioAlmacenero);
 
         tokenComprador = obtenerToken("comprador@nexomrp.com", "Pass123!");
+        tokenCompradorTenant2 = obtenerToken("comprador2@nexomrp.com", "Pass123!");
         tokenAlmacenero = obtenerToken("almacen@nexomrp.com", "Pass123!");
 
         unidad = unidadMedidaRepository.save(new UnidadMedida("Pieza", "PZA"));
@@ -219,8 +229,7 @@ class ProveedorIntegrationTest {
             .andExpect(status().isOk());
 
         mockMvc.perform(get(PROVEEDORES + "/" + id)
-                .header("Authorization", bearer(tokenComprador))
-                .header("X-Tenant-Id", "2"))
+                .header("Authorization", bearer(tokenCompradorTenant2)))
             .andExpect(status().isNotFound());
     }
 
@@ -418,8 +427,7 @@ class ProveedorIntegrationTest {
         Long idProveedor = crearProveedor("Aceros del Sur SRL").getId();
 
         mockMvc.perform(get(PROVEEDORES + "/" + idProveedor + "/articulos")
-                .header("Authorization", bearer(tokenComprador))
-                .header("X-Tenant-Id", "2"))
+                .header("Authorization", bearer(tokenCompradorTenant2)))
             .andExpect(status().isNotFound());
     }
 

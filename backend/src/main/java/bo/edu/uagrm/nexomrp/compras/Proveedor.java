@@ -25,6 +25,7 @@ public class Proveedor {
     @Column(name = "id_proveedor")
     private Long id;
 
+    @org.hibernate.annotations.TenantId
     @Column(name = "id_empresa", nullable = false, updatable = false)
     private Long empresaId;
 

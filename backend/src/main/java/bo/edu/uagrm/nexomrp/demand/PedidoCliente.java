@@ -41,6 +41,7 @@ public class PedidoCliente {
     @Column(name = "id_pedido")
     private Long id;
 
+    @org.hibernate.annotations.TenantId
     @Column(name = "id_empresa", nullable = false, updatable = false)
     private Long idEmpresa;
 

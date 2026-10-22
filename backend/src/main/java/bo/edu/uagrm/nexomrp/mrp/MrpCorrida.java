@@ -21,6 +21,7 @@ public class MrpCorrida {
     @Column(name = "id_corrida")
     private Long id;
 
+    @org.hibernate.annotations.TenantId
     @Column(name = "id_empresa", nullable = false)
     private Long empresaId;
 

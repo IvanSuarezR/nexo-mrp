@@ -28,6 +28,7 @@ import com.jayway.jsonpath.JsonPath;
 
 import bo.edu.uagrm.nexomrp.catalog.Articulo;
 import bo.edu.uagrm.nexomrp.catalog.ArticuloRepository;
+import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
 import bo.edu.uagrm.nexomrp.catalog.OrigenArticulo;
 import bo.edu.uagrm.nexomrp.catalog.TipoArticulo;
 import bo.edu.uagrm.nexomrp.security.Permiso;
@@ -349,15 +350,29 @@ class ProveedorIntegrationTest {
     @Test
     void asociarArticuloDeOtroTenant_devuelve404() throws Exception {
         Long idProveedor = crearProveedor("Aceros del Sur SRL").getId();
-        Articulo ajeno = new Articulo(2L, unidad, "ART-AJENO", "Artículo de otra empresa",
-            TipoArticulo.MATERIA_PRIMA, OrigenArticulo.COMPRADO, 3, BigDecimal.TEN);
-        ajeno = articuloRepository.save(ajeno);
+        TenantContext.setTenantId(2L);
+        Articulo ajeno;
+        try {
+            ajeno = articuloRepository.save(new Articulo(2L, unidad, "ART-AJENO", "Artículo de otra empresa",
+                TipoArticulo.MATERIA_PRIMA, OrigenArticulo.COMPRADO, 3, BigDecimal.TEN));
+        } finally {
+            TenantContext.clear();
+        }
 
-        mockMvc.perform(post(PROVEEDORES + "/" + idProveedor + "/articulos")
-                .header("Authorization", bearer(tokenComprador))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(cuerpoAsociacion(ajeno.getId(), "10", 5, false)))
-            .andExpect(status().isNotFound());
+        try {
+            mockMvc.perform(post(PROVEEDORES + "/" + idProveedor + "/articulos")
+                    .header("Authorization", bearer(tokenComprador))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(cuerpoAsociacion(ajeno.getId(), "10", 5, false)))
+                .andExpect(status().isNotFound());
+        } finally {
+            TenantContext.setTenantId(2L);
+            try {
+                articuloRepository.delete(ajeno);
+            } finally {
+                TenantContext.clear();
+            }
+        }
     }
 
     @Test

@@ -14,6 +14,7 @@ import jakarta.persistence.PrePersist;
 @MappedSuperclass
 public abstract class TenantEntity {
 
+    @org.hibernate.annotations.TenantId
     @Column(name = "id_empresa", nullable = false, updatable = false)
     private Long idEmpresa;
 

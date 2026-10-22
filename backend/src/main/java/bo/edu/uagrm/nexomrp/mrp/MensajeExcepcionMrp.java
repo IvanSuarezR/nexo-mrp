@@ -23,6 +23,7 @@ public class MensajeExcepcionMrp {
     @Column(name = "id_mensaje")
     private Long id;
 
+    @org.hibernate.annotations.TenantId
     @Column(name = "id_empresa", nullable = false)
     private Long empresaId;
 

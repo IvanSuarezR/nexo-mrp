@@ -31,6 +31,7 @@ public class Articulo {
     @Column(name = "id_articulo")
     private Long id;
 
+    @org.hibernate.annotations.TenantId
     @Column(name = "id_empresa", nullable = false, updatable = false)
     private Long idEmpresa;
 

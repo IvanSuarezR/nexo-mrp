@@ -22,6 +22,7 @@ public class PlanMaestroProduccion {
     @Column(name = "id_mps")
     private Long id;
 
+    @org.hibernate.annotations.TenantId
     @Column(name = "id_empresa", nullable = false)
     private Long empresaId;
 

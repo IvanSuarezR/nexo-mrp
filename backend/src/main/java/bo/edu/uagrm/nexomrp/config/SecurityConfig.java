@@ -44,8 +44,13 @@ public class SecurityConfig {
                 .cors(cors -> { })
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/login", "/api/system/info", "/actuator/health/**")
-                        .permitAll()
+                        .requestMatchers(
+                                "/api/auth/login",
+                                "/api/saas/planes",
+                                "/api/saas/registro",
+                                "/api/system/info",
+                                "/actuator/health/**"
+                        ).permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/users/**").hasRole("ADMINISTRADOR")
                         .requestMatchers("/api/users/**").hasRole("ADMINISTRADOR")
                         .anyRequest().authenticated())

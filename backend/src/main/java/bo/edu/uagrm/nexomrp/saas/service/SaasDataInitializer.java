@@ -57,12 +57,25 @@ public class SaasDataInitializer implements ApplicationRunner {
             Empresa emp = new Empresa("DEFAULT", "Empresa Principal Demo", "demo", "MANUFACTURA", "1020304050");
             return empresaRepository.save(emp);
         });
+        asegurarSuscripcionEnterprise(empresaDefault, enterprise);
 
-        // Asegurar suscripción ACTIVA en ENTERPRISE para la Empresa 1
-        Optional<SuscripcionEmpresa> suscripcionOpt = suscripcionEmpresaRepository.findTopByEmpresaIdOrderByFechaFinDesc(empresaDefault.getId());
+        // Asegurar Empresa 2 (Tenant de pruebas de aislamiento)
+        Empresa empresa2 = empresaRepository.findById(2L).orElseGet(() -> {
+            Optional<Empresa> byCode = empresaRepository.findByCodigoEmpresa("DEMO-T2");
+            if (byCode.isPresent()) {
+                return byCode.get();
+            }
+            Empresa emp = new Empresa("DEMO-T2", "Empresa Dos Demo", "demo-t2", "MANUFACTURA", "2030405060");
+            return empresaRepository.save(emp);
+        });
+        asegurarSuscripcionEnterprise(empresa2, enterprise);
+    }
+
+    private void asegurarSuscripcionEnterprise(Empresa empresa, PlanSuscripcion enterprise) {
+        Optional<SuscripcionEmpresa> suscripcionOpt = suscripcionEmpresaRepository.findTopByEmpresaIdOrderByFechaFinDesc(empresa.getId());
         if (suscripcionOpt.isEmpty()) {
             SuscripcionEmpresa suscripcion = new SuscripcionEmpresa(
-                    empresaDefault,
+                    empresa,
                     enterprise,
                     LocalDate.now().minusDays(1),
                     LocalDate.now().plusYears(10),

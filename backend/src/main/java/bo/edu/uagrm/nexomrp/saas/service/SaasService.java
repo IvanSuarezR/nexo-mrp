@@ -179,7 +179,12 @@ public class SaasService {
         admin = usuarioRepository.save(admin);
 
         // 10. Seed obligatorio de parámetros y calendario en nueva empresa (REQUIRES_NEW)
-        saasEmpresaSeeder.seedEmpresaNueva(empresa.getId());
+        TenantContext.set(empresa.getId(), false);
+        try {
+            saasEmpresaSeeder.seedEmpresaNueva(empresa.getId());
+        } finally {
+            TenantContext.clear();
+        }
 
         // 11. Generar token y respuesta de autenticación
         IssuedToken token = jwtTokenService.issue(admin);

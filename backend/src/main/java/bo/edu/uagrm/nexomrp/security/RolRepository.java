@@ -14,4 +14,7 @@ public interface RolRepository extends JpaRepository<Rol, Long> {
 
     @Query("SELECT DISTINCT r FROM Rol r LEFT JOIN FETCH r.permisos ORDER BY r.nombre")
     List<Rol> findAllWithPermisos();
+
+    @Query("SELECT DISTINCT r FROM Rol r LEFT JOIN FETCH r.permisos WHERE r.nombre = :nombre")
+    Optional<Rol> findWithPermisosByNombre(@org.springframework.data.repository.query.Param("nombre") String nombre);
 }

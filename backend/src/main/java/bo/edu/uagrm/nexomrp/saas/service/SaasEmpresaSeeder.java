@@ -29,29 +29,24 @@ public class SaasEmpresaSeeder {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void seedEmpresaNueva(Long nuevaEmpresaId) {
-        TenantContext.set(nuevaEmpresaId, false);
-        try {
-            // 1. ParametroSistema por defecto
-            ParametroSistema param = new ParametroSistema(12, "SEMANA", "BOB");
-            param.setIdEmpresa(nuevaEmpresaId);
-            parametroSistemaRepository.save(param);
+        // 1. ParametroSistema por defecto
+        ParametroSistema param = new ParametroSistema(12, "SEMANA", "BOB");
+        param.setIdEmpresa(nuevaEmpresaId);
+        parametroSistemaRepository.save(param);
 
-            // 2. Calendario de fábrica por defecto para el año actual
-            int anioActual = LocalDate.now().getYear();
-            LocalDate inicio = LocalDate.of(anioActual, 1, 1);
-            LocalDate fin = LocalDate.of(anioActual, 12, 31);
+        // 2. Calendario de fábrica por defecto para el año actual
+        int anioActual = LocalDate.now().getYear();
+        LocalDate inicio = LocalDate.of(anioActual, 1, 1);
+        LocalDate fin = LocalDate.of(anioActual, 12, 31);
 
-            List<CalendarioFabrica> dias = new ArrayList<>();
-            for (LocalDate fecha = inicio; !fecha.isAfter(fin); fecha = fecha.plusDays(1)) {
-                boolean laborable = fecha.getDayOfWeek().getValue() <= 5;
-                String motivo = laborable ? null : "Fin de semana";
-                CalendarioFabrica dia = new CalendarioFabrica(fecha, laborable, motivo);
-                dia.setIdEmpresa(nuevaEmpresaId);
-                dias.add(dia);
-            }
-            calendarioFabricaRepository.saveAll(dias);
-        } finally {
-            TenantContext.clear();
+        List<CalendarioFabrica> dias = new ArrayList<>();
+        for (LocalDate fecha = inicio; !fecha.isAfter(fin); fecha = fecha.plusDays(1)) {
+            boolean laborable = fecha.getDayOfWeek().getValue() <= 5;
+            String motivo = laborable ? null : "Fin de semana";
+            CalendarioFabrica dia = new CalendarioFabrica(fecha, laborable, motivo);
+            dia.setIdEmpresa(nuevaEmpresaId);
+            dias.add(dia);
         }
+        calendarioFabricaRepository.saveAll(dias);
     }
 }

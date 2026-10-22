@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.math.BigDecimal;
 import java.util.Set;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -514,5 +515,17 @@ class ProveedorIntegrationTest {
                 .andExpect(status().isOk())
                 .andReturn();
         return JsonPath.read(result.getResponse().getContentAsString(), "$.accessToken");
+    }
+
+    @AfterEach
+    void tearDown() {
+        TenantContext.clear();
+        articuloProveedorRepository.deleteAll();
+        proveedorRepository.deleteAll();
+        articuloRepository.deleteAll();
+        unidadMedidaRepository.deleteAll();
+        usuarioRepository.deleteAll();
+        rolRepository.deleteAll();
+        permisoRepository.deleteAll();
     }
 }

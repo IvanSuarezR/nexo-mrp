@@ -27,4 +27,6 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
     @Query("SELECT COUNT(DISTINCT u) FROM Usuario u JOIN u.roles r WHERE r.nombre = 'ADMINISTRADOR' AND u.activo = true AND u.id <> :excludeId")
     long countOtrosAdminsActivos(@Param("excludeId") Long excludeId);
+
+    long countByEmpresaId(Long empresaId);
 }

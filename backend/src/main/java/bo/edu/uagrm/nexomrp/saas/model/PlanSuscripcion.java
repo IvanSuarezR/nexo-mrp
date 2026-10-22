@@ -1,0 +1,119 @@
+package bo.edu.uagrm.nexomrp.saas.model;
+
+import java.math.BigDecimal;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "plan_suscripcion")
+public class PlanSuscripcion {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_plan")
+    private Long id;
+
+    @Column(name = "nombre", nullable = false, unique = true, length = 50)
+    private String nombre;
+
+    @Column(name = "max_usuarios")
+    private Integer maxUsuarios;
+
+    @Column(name = "max_articulos")
+    private Integer maxArticulos;
+
+    @Column(name = "max_almacenes")
+    private Integer maxAlmacenes;
+
+    @Column(name = "backups_automaticos", nullable = false)
+    private boolean backupsAutomaticos = false;
+
+    @Column(name = "reportes_voz_ia", nullable = false)
+    private boolean reportesVozIa = false;
+
+    @Column(name = "precio_mensual", nullable = false, precision = 10, scale = 2)
+    private BigDecimal precioMensual = BigDecimal.ZERO;
+
+    public PlanSuscripcion() {
+    }
+
+    public PlanSuscripcion(String nombre, Integer maxUsuarios, Integer maxArticulos, Integer maxAlmacenes,
+            boolean backupsAutomaticos, boolean reportesVozIa, BigDecimal precioMensual) {
+        this.nombre = nombre;
+        this.maxUsuarios = maxUsuarios;
+        this.maxArticulos = maxArticulos;
+        this.maxAlmacenes = maxAlmacenes;
+        this.backupsAutomaticos = backupsAutomaticos;
+        this.reportesVozIa = reportesVozIa;
+        this.precioMensual = precioMensual;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getNombre() {
+        return nombre;
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
+    public Integer getMaxUsuarios() {
+        return maxUsuarios;
+    }
+
+    public void setMaxUsuarios(Integer maxUsuarios) {
+        this.maxUsuarios = maxUsuarios;
+    }
+
+    public Integer getMaxArticulos() {
+        return maxArticulos;
+    }
+
+    public void setMaxArticulos(Integer maxArticulos) {
+        this.maxArticulos = maxArticulos;
+    }
+
+    public Integer getMaxAlmacenes() {
+        return maxAlmacenes;
+    }
+
+    public void setMaxAlmacenes(Integer maxAlmacenes) {
+        this.maxAlmacenes = maxAlmacenes;
+    }
+
+    public boolean isBackupsAutomaticos() {
+        return backupsAutomaticos;
+    }
+
+    public void setBackupsAutomaticos(boolean backupsAutomaticos) {
+        this.backupsAutomaticos = backupsAutomaticos;
+    }
+
+    public boolean isReportesVozIa() {
+        return reportesVozIa;
+    }
+
+    public void setReportesVozIa(boolean reportesVozIa) {
+        this.reportesVozIa = reportesVozIa;
+    }
+
+    public BigDecimal getPrecioMensual() {
+        return precioMensual;
+    }
+
+    public void setPrecioMensual(BigDecimal precioMensual) {
+        this.precioMensual = precioMensual;
+    }
+}

@@ -9,14 +9,20 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 public class WebMvcTenantConfig implements WebMvcConfigurer {
 
     private final TenantInterceptor tenantInterceptor;
+    private final bo.edu.uagrm.nexomrp.saas.security.SuscripcionInterceptor suscripcionInterceptor;
 
-    public WebMvcTenantConfig(TenantInterceptor tenantInterceptor) {
+    public WebMvcTenantConfig(
+            TenantInterceptor tenantInterceptor,
+            bo.edu.uagrm.nexomrp.saas.security.SuscripcionInterceptor suscripcionInterceptor) {
         this.tenantInterceptor = tenantInterceptor;
+        this.suscripcionInterceptor = suscripcionInterceptor;
     }
 
     @Override
     public void addInterceptors(@NonNull InterceptorRegistry registry) {
         registry.addInterceptor(tenantInterceptor)
+                .addPathPatterns("/api/**");
+        registry.addInterceptor(suscripcionInterceptor)
                 .addPathPatterns("/api/**");
     }
 }

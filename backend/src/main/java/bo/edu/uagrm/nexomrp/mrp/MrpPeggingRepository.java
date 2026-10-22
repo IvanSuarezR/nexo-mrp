@@ -17,10 +17,10 @@ public interface MrpPeggingRepository extends JpaRepository<MrpPegging, Long> {
     @Query("""
         SELECT pg FROM MrpPegging pg
           JOIN FETCH pg.ordenPlanificada o
-          JOIN FETCH o.corrida
+          JOIN FETCH o.corrida c
           JOIN FETCH o.articulo a
           LEFT JOIN FETCH pg.articuloPadre ap
-         WHERE o.corrida.id = :corridaId
+         WHERE c.id = :corridaId
            AND (:idArticulo = -1L OR a.id = :idArticulo)
          ORDER BY a.codigo ASC, o.semanaPeriodo ASC, pg.id ASC
         """)

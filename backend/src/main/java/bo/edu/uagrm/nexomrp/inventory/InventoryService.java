@@ -263,8 +263,11 @@ public class InventoryService {
             stock.setCantidadDisponible(stock.getCantidadDisponible().add(cantidad));
             stock = stockRepository.save(stock);
         } else {
-            // SALIDA o AJUSTE_NEGATIVO: validación de stock disponible atómica
-            int actualizados = stockRepository.descontarStockDisponible(articulo.getId(), almacen.getId(), cantidad);
+            Long empresaId = stock.getIdEmpresa() != null ? stock.getIdEmpresa()
+                    : (bo.edu.uagrm.nexomrp.config.tenant.TenantContext.getTenantId() != null
+                            ? bo.edu.uagrm.nexomrp.config.tenant.TenantContext.getTenantId()
+                            : bo.edu.uagrm.nexomrp.config.tenant.TenantContext.DEFAULT_TENANT_ID);
+            int actualizados = stockRepository.descontarStockDisponible(empresaId, articulo.getId(), almacen.getId(), cantidad);
             if (actualizados == 0) {
                 throw new ConflictException("Stock insuficiente para movimiento " + tipo +
                         " (artículo " + articulo.getCodigo() + ", almacén " + almacen.getNombre() +

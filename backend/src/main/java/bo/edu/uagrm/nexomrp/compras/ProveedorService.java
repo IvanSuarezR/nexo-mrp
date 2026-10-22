@@ -118,7 +118,7 @@ public class ProveedorService {
         Proveedor proveedor = buscarPorId(idProveedor);
         Articulo articulo = validarArticulo(idEmpresa, request.idArticulo());
         if (articuloProveedorRepository
-                .findByProveedorIdAndArticuloId(proveedor.getId(), articulo.getId()).isPresent()) {
+                .findByProveedorIdAndArticuloId(idEmpresa, proveedor.getId(), articulo.getId()).isPresent()) {
             throw new ConflictException("El artículo " + articulo.getCodigo()
                 + " ya está asociado al proveedor " + proveedor.getRazonSocial());
         }

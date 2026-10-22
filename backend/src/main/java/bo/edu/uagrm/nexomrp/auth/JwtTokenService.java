@@ -69,6 +69,7 @@ public class JwtTokenService {
                 .expiresAt(expiresAt)
                 .subject(user.getEmail())
                 .claim("name", user.getFullName())
+                .claim("userId", user.getId())
                 .claim("roles", roleNames)
                 .claim("permisos", permissionNames);
 

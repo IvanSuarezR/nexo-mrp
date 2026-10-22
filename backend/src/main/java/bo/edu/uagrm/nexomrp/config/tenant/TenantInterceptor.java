@@ -45,12 +45,14 @@ public class TenantInterceptor implements HandlerInterceptor {
             }
         }
 
-        // Revisar cabecera HTTP si no vino en el JWT o si es superadmin operando sobre un tenant
-        String headerVal = request.getHeader(TENANT_HEADER);
-        if (headerVal != null && !headerVal.isBlank()) {
-            try {
-                tenantId = Long.parseLong(headerVal.trim());
-            } catch (NumberFormatException ignored) {
+        // Revisar cabecera HTTP SOLO si es superadmin operando sobre un tenant
+        if (isSuperAdmin) {
+            String headerVal = request.getHeader(TENANT_HEADER);
+            if (headerVal != null && !headerVal.isBlank()) {
+                try {
+                    tenantId = Long.parseLong(headerVal.trim());
+                } catch (NumberFormatException ignored) {
+                }
             }
         }
 

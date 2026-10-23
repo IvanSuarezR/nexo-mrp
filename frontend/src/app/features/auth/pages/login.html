@@ -22,7 +22,7 @@
     <div class="relative z-10 flex flex-col items-center justify-center text-center w-full max-w-lg px-4">
       <!-- Logo Principal Nexo MRP Grande y Limpio -->
       <img
-        src="/logo-nexo.png"
+        [src]="logoSrc() || '/logo-nexo.png'"
         alt="Nexo MRP Logo"
         class="w-full max-w-lg md:w-[30rem] object-contain drop-shadow-md mx-auto"
       />
@@ -37,15 +37,15 @@
     <div class="w-full max-w-[440px] bg-white rounded-[28px] shadow-2xl p-8 sm:p-10 flex flex-col items-center text-center">
       <!-- Icono Nexo Centrado -->
       <img
-        src="/logo-nexo2.png"
+        [src]="logoSrc() || '/logo-nexo2.png'"
         alt="Icono Nexo"
         class="w-24 mx-auto object-contain mb-3"
       />
 
       <!-- Título del Formulario Centrado -->
       <div class="text-center mb-6">
-        <h2 class="text-[22px] font-bold text-[#0C2340] tracking-tight">Iniciar sesión</h2>
-        <p class="text-xs text-slate-400 mt-1">Ingresa con tu cuenta para continuar</p>
+        <h2 class="text-[22px] font-bold text-[#0C2340] tracking-tight">{{ 'LOGIN.title' | translate }}</h2>
+        <p class="text-xs text-slate-400 mt-1">{{ 'LOGIN.subtitle' | translate }}</p>
       </div>
 
       <!-- Formulario Angular Reactivo Centrado -->
@@ -73,7 +73,7 @@
             id="email"
             type="email"
             formControlName="email"
-            placeholder="Correo electrónico"
+            [placeholder]="'LOGIN.email' | translate"
             class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-200 bg-white text-slate-800 placeholder-slate-400 text-xs focus:outline-none focus:border-[#0066D6] focus:ring-1 focus:ring-[#0066D6] transition"
           />
         </div>
@@ -101,7 +101,7 @@
             id="password"
             [type]="showPassword ? 'text' : 'password'"
             formControlName="password"
-            placeholder="Contraseña"
+            [placeholder]="'LOGIN.password' | translate"
             class="w-full pl-10 pr-10 py-2.5 rounded-lg border border-slate-200 bg-white text-slate-800 placeholder-slate-400 text-xs focus:outline-none focus:border-[#0066D6] focus:ring-1 focus:ring-[#0066D6] transition"
           />
           <button
@@ -155,7 +155,7 @@
               checked
               class="w-3.5 h-3.5 rounded text-[#0066D6] focus:ring-[#0066D6] border-slate-300"
             />
-            Recordarme
+            {{ 'LOGIN.remember' | translate }}
           </label>
         </div>
 
@@ -192,9 +192,9 @@
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
             </svg>
-            <span>Iniciando sesión...</span>
+            <span>{{ 'LOGIN.submitting' | translate }}</span>
           } @else {
-            <span>Iniciar sesión</span>
+            <span>{{ 'LOGIN.submit' | translate }}</span>
             <svg
               class="w-3.5 h-3.5"
               fill="none"

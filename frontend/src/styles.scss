@@ -7,11 +7,11 @@
 
 @theme {
   --font-sans: 'Open Sans', system-ui, sans-serif;
-  --color-brand: #2563eb;
-  --color-brand-hover: #1d4ed8;
+  --color-brand: var(--tenant-primary, #2563eb);
+  --color-brand-hover: var(--tenant-secondary, #1d4ed8);
   --color-app-bg: #eef2f7;
   --color-card: #ffffff;
-  --color-sidebar: #0f172a;
+  --color-sidebar: var(--tenant-secondary, #0f172a);
   --color-ink: #0f172a;
   --color-muted: #64748b;
   --color-line: #e2e8f0;
@@ -19,6 +19,41 @@
   --color-warning: #f59e0b;
   --color-danger: #dc2626;
   --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06);
+  --color-accent: var(--tenant-accent, #f59e0b);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-app-bg: #111827;
+  --color-card: #1f2937;
+  --color-ink: #f3f4f6;
+  --color-muted: #9ca3af;
+  --color-line: #374151;
+  --p-surface-0: #111827;
+  --p-surface-50: #1f2937;
+  --p-surface-100: #273449;
+  --p-surface-200: #374151;
+  --p-surface-700: #d1d5db;
+  --p-surface-800: #e5e7eb;
+  --p-surface-900: #f3f4f6;
+  --p-content-background: #1f2937;
+  --p-content-color: #f3f4f6;
+  --p-text-color: #f3f4f6;
+  --p-form-field-background: #111827;
+  --p-form-field-color: #f3f4f6;
+}
+
+:root[data-theme='dark'] .bg-white {
+  background-color: var(--color-card) !important;
+}
+
+:root[data-theme='dark'] .text-slate-800,
+:root[data-theme='dark'] .text-slate-900 {
+  color: #f3f4f6 !important;
+}
+
+:root[data-theme='dark'] .border-slate-200 {
+  border-color: var(--color-line) !important;
 }
 
 html,

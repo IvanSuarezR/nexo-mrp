@@ -10,6 +10,11 @@ export const routes: Routes = [
     path: 'login',
     loadChildren: () => import('./features/auth/auth.routes').then((m) => m.AUTH_ROUTES),
   },
+  // Rutas públicas SaaS (sin guard de autenticación)
+  {
+    path: '',
+    loadChildren: () => import('./features/saas/saas.routes').then((m) => m.SAAS_PUBLIC_ROUTES),
+  },
   {
     path: '',
     canActivate: [authGuard],
@@ -46,6 +51,16 @@ export const routes: Routes = [
         loadChildren: () =>
           import('./features/administracion/administracion.routes').then(
             (m) => m.ADMINISTRACION_ROUTES,
+          ),
+      },
+      // Suscripción SaaS (solo ADMINISTRADOR)
+      {
+        path: 'administracion/suscripcion',
+        canActivate: [roleGuard],
+        data: { roles: ['ADMINISTRADOR'] as AppRole[], title: 'Mi Suscripción' },
+        loadComponent: () =>
+          import('./features/administracion/suscripcion/suscripcion').then(
+            (m) => m.SuscripcionPage,
           ),
       },
       {

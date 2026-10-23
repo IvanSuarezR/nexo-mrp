@@ -191,6 +191,18 @@ export class AuthService {
   }
 
   /**
+   * Persiste una sesión recibida externamente (p. ej. tras el registro SaaS).
+   * Usa exactamente el mismo mecanismo que login().
+   */
+  setSession(loginResponse: LoginResponse): void {
+    sessionStorage.setItem(TOKEN_KEY, loginResponse.accessToken);
+    sessionStorage.setItem(USER_KEY, JSON.stringify(loginResponse.user));
+    this.tokenState.set(loginResponse.accessToken);
+    this.userState.set(loginResponse.user);
+    this.hasLoadedUser = true;
+  }
+
+  /**
    * Valida la sesión actual: GET /api/auth/me
    */
   refreshCurrentUser(): Observable<CurrentUser> {

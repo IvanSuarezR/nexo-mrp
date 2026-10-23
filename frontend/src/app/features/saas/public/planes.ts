@@ -56,7 +56,7 @@ import { PlanSuscripcionResponse } from '../data/saas.models';
           @for (plan of planes(); track plan.id) {
             <div
               [ngClass]="{
-                'ring-2 ring-primary-500 shadow-2xl scale-105': esMasPopular(plan),
+                'ring-2 ring-blue-500 shadow-2xl scale-105': esMasPopular(plan),
                 'shadow-lg': !esMasPopular(plan)
               }"
               class="relative rounded-2xl bg-white dark:bg-surface-800 border border-surface-200 dark:border-surface-700 p-8 flex flex-col transition-transform duration-200"
@@ -75,7 +75,7 @@ import { PlanSuscripcionResponse } from '../data/saas.models';
 
               <!-- Precio -->
               <div class="mt-2 mb-6">
-                <span class="text-4xl font-extrabold text-primary-600 dark:text-primary-400">
+                <span class="text-4xl font-extrabold text-blue-600 dark:text-blue-400">
                   &#36;{{ plan.precioMensual | number:'1.0-0' }}
                 </span>
                 <span class="text-surface-400 text-sm ml-1">/mes</span>

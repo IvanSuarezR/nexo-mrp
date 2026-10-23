@@ -63,7 +63,7 @@ const passwordMatchValidator: ValidatorFn = (group: AbstractControl): Validation
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="min-h-screen flex items-center justify-center px-4 py-12 bg-surface-50 dark:bg-surface-900">
+    <div class="flex-1 flex items-center justify-center px-4 py-12">
       <div class="w-full max-w-2xl">
         <!-- Cabecera -->
         <div class="text-center mb-8">
@@ -94,21 +94,32 @@ const passwordMatchValidator: ValidatorFn = (group: AbstractControl): Validation
                   <div
                     class="border-2 rounded-xl p-4 cursor-pointer transition-all flex items-center justify-between"
                     [ngClass]="planSeleccionado()?.id === plan.id
-                      ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20'
-                      : 'border-surface-200 dark:border-surface-700 hover:border-primary-300'"
+                      ? 'border-blue-600 bg-blue-50/70 shadow-sm ring-1 ring-blue-500/30'
+                      : 'border-slate-200 hover:border-blue-300 bg-white'"
                     (click)="seleccionarPlan(plan)"
                     (keydown.enter)="seleccionarPlan(plan)"
                     tabindex="0"
                   >
-                    <div>
-                      <p class="font-semibold text-surface-800 dark:text-surface-100">{{ plan.nombre }}</p>
-                      <p class="text-sm text-surface-400">
-                        {{ plan.maxUsuarios ?? '∞' }} usuarios ·
-                        {{ plan.maxArticulos ?? '∞' }} artículos ·
-                        {{ plan.maxAlmacenes ?? '∞' }} almacenes
-                      </p>
+                    <div class="flex items-center gap-3">
+                      <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors"
+                           [ngClass]="planSeleccionado()?.id === plan.id
+                             ? 'border-blue-600 bg-blue-600' : 'border-slate-300'">
+                        @if (planSeleccionado()?.id === plan.id) {
+                          <div class="w-2 h-2 rounded-full bg-white"></div>
+                        }
+                      </div>
+                      <div>
+                        <p class="font-semibold text-slate-800" [class.text-blue-700]="planSeleccionado()?.id === plan.id">
+                          {{ plan.nombre }}
+                        </p>
+                        <p class="text-sm text-slate-500">
+                          {{ plan.maxUsuarios ?? '∞' }} usuarios ·
+                          {{ plan.maxArticulos ?? '∞' }} artículos ·
+                          {{ plan.maxAlmacenes ?? '∞' }} almacenes
+                        </p>
+                      </div>
                     </div>
-                    <span class="font-bold text-primary-600 text-lg">&#36;{{ plan.precioMensual | number:'1.0-0' }}/mes</span>
+                    <span class="font-bold text-blue-600 text-lg">&#36;{{ plan.precioMensual | number:'1.0-0' }}/mes</span>
                   </div>
                 }
               </div>
@@ -125,68 +136,68 @@ const passwordMatchValidator: ValidatorFn = (group: AbstractControl): Validation
           <!-- ─── PASO 2: Datos empresa + admin ─── -->
           @if (paso() === 1) {
             <form [formGroup]="empresaForm">
-              <h2 class="text-xl font-semibold text-surface-700 dark:text-surface-200 mb-4">Datos de la empresa</h2>
+              <h2 class="text-xl font-semibold text-slate-800 dark:text-surface-200 mb-4">Datos de la empresa</h2>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
                 <div class="sm:col-span-2 flex flex-col gap-1">
-                  <label class="text-sm font-medium text-surface-600 dark:text-surface-300">Razón social *</label>
-                  <input pInputText formControlName="razonSocial" placeholder="Ej. Industrias Alfa S.R.L." class="w-full"/>
+                  <label for="razonSocial" class="text-sm font-medium text-slate-600 dark:text-surface-300">Razón social *</label>
+                  <input id="razonSocial" pInputText formControlName="razonSocial" placeholder="Ej. Industrias Alfa S.R.L." class="w-full"/>
                   @if (f['razonSocial'].invalid && f['razonSocial'].touched) {
                     <small class="text-red-500">La razón social es obligatoria.</small>
                   }
                 </div>
                 <div class="flex flex-col gap-1">
-                  <label class="text-sm font-medium text-surface-600 dark:text-surface-300">NIT *</label>
-                  <input pInputText formControlName="nit" placeholder="Ej. 1234567890"/>
+                  <label for="nit" class="text-sm font-medium text-slate-600 dark:text-surface-300">NIT *</label>
+                  <input id="nit" pInputText formControlName="nit" placeholder="Ej. 1234567890" class="w-full"/>
                   @if (f['nit'].invalid && f['nit'].touched) {
                     <small class="text-red-500">El NIT es obligatorio.</small>
                   }
                 </div>
                 <div class="flex flex-col gap-1">
-                  <label class="text-sm font-medium text-surface-600 dark:text-surface-300">Tipo de rubro</label>
-                  <input pInputText formControlName="tipoRubro" placeholder="Ej. MANUFACTURA"/>
+                  <label for="tipoRubro" class="text-sm font-medium text-slate-600 dark:text-surface-300">Tipo de rubro</label>
+                  <input id="tipoRubro" pInputText formControlName="tipoRubro" placeholder="Ej. MANUFACTURA" class="w-full"/>
                 </div>
               </div>
 
-              <h2 class="text-xl font-semibold text-surface-700 dark:text-surface-200 mb-4">Administrador de la cuenta</h2>
+              <h2 class="text-xl font-semibold text-slate-800 dark:text-surface-200 mb-4">Administrador de la cuenta</h2>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div class="flex flex-col gap-1">
-                  <label class="text-sm font-medium text-surface-600 dark:text-surface-300">Nombre *</label>
-                  <input pInputText formControlName="adminNombre" placeholder="Nombre"/>
+                  <label for="adminNombre" class="text-sm font-medium text-slate-600 dark:text-surface-300">Nombre *</label>
+                  <input id="adminNombre" pInputText formControlName="adminNombre" placeholder="Nombre" class="w-full"/>
                   @if (f['adminNombre'].invalid && f['adminNombre'].touched) {
                     <small class="text-red-500">El nombre es obligatorio.</small>
                   }
                 </div>
                 <div class="flex flex-col gap-1">
-                  <label class="text-sm font-medium text-surface-600 dark:text-surface-300">Apellido *</label>
-                  <input pInputText formControlName="adminApellido" placeholder="Apellido"/>
+                  <label for="adminApellido" class="text-sm font-medium text-slate-600 dark:text-surface-300">Apellido *</label>
+                  <input id="adminApellido" pInputText formControlName="adminApellido" placeholder="Apellido" class="w-full"/>
                   @if (f['adminApellido'].invalid && f['adminApellido'].touched) {
                     <small class="text-red-500">El apellido es obligatorio.</small>
                   }
                 </div>
                 <div class="sm:col-span-2 flex flex-col gap-1">
-                  <label class="text-sm font-medium text-surface-600 dark:text-surface-300">Correo electrónico *</label>
-                  <input pInputText formControlName="adminEmail" type="email" placeholder="admin@empresa.com"/>
+                  <label for="adminEmail" class="text-sm font-medium text-slate-600 dark:text-surface-300">Correo electrónico *</label>
+                  <input id="adminEmail" pInputText formControlName="adminEmail" type="email" placeholder="admin@empresa.com" class="w-full"/>
                   @if (f['adminEmail'].invalid && f['adminEmail'].touched) {
                     <small class="text-red-500">Ingresa un correo válido.</small>
                   }
                 </div>
                 <div class="flex flex-col gap-1">
-                  <label class="text-sm font-medium text-surface-600 dark:text-surface-300">Contraseña * (mín. 8 caracteres)</label>
-                  <input pInputText formControlName="adminPassword" type="password" placeholder="••••••••"/>
+                  <label for="adminPassword" class="text-sm font-medium text-slate-600 dark:text-surface-300">Contraseña * (mín. 8 caracteres)</label>
+                  <input id="adminPassword" pInputText formControlName="adminPassword" type="password" placeholder="••••••••" class="w-full"/>
                   @if (f['adminPassword'].invalid && f['adminPassword'].touched) {
                     <small class="text-red-500">Mínimo 8 caracteres.</small>
                   }
                 </div>
                 <div class="flex flex-col gap-1">
-                  <label class="text-sm font-medium text-surface-600 dark:text-surface-300">Confirmar contraseña *</label>
-                  <input pInputText formControlName="adminPasswordConfirm" type="password" placeholder="••••••••"/>
+                  <label for="adminPasswordConfirm" class="text-sm font-medium text-slate-600 dark:text-surface-300">Confirmar contraseña *</label>
+                  <input id="adminPasswordConfirm" pInputText formControlName="adminPasswordConfirm" type="password" placeholder="••••••••" class="w-full"/>
                   @if (empresaForm.errors?.['passwordMismatch'] && f['adminPasswordConfirm'].touched) {
                     <small class="text-red-500">Las contraseñas no coinciden.</small>
                   }
                 </div>
                 <div class="sm:col-span-2 flex flex-col gap-1">
-                  <label class="text-sm font-medium text-surface-600 dark:text-surface-300">Teléfono (opcional)</label>
-                  <input pInputText formControlName="adminTelefono" placeholder="+591 7XXXXXXX"/>
+                  <label for="adminTelefono" class="text-sm font-medium text-slate-600 dark:text-surface-300">Teléfono (opcional)</label>
+                  <input id="adminTelefono" pInputText formControlName="adminTelefono" placeholder="+591 7XXXXXXX" class="w-full"/>
                 </div>
               </div>
             </form>
@@ -204,12 +215,12 @@ const passwordMatchValidator: ValidatorFn = (group: AbstractControl): Validation
           @if (paso() === 2) {
             <!-- Resumen del plan elegido -->
             @if (planSeleccionado(); as plan) {
-              <div class="bg-primary-50 dark:bg-primary-900/20 rounded-xl p-4 mb-6 flex items-center justify-between">
+              <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-4 mb-6 flex items-center justify-between">
                 <div>
-                  <p class="text-sm text-surface-500">Plan seleccionado</p>
-                  <p class="font-semibold text-surface-800 dark:text-surface-100 text-lg">{{ plan.nombre }}</p>
+                  <p class="text-sm text-slate-500">Plan seleccionado</p>
+                  <p class="font-semibold text-slate-800 text-lg">{{ plan.nombre }}</p>
                 </div>
-                <span class="text-2xl font-bold text-primary-600">&#36;{{ plan.precioMensual | number:'1.0-0' }}/mes</span>
+                <span class="text-2xl font-bold text-blue-600">&#36;{{ plan.precioMensual | number:'1.0-0' }}/mes</span>
               </div>
             }
 
@@ -220,30 +231,31 @@ const passwordMatchValidator: ValidatorFn = (group: AbstractControl): Validation
                   <div
                     class="border-2 rounded-xl p-4 cursor-pointer transition-all flex items-center gap-3"
                     [ngClass]="pf['metodoPago'].value === metodo.value
-                      ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20'
-                      : 'border-surface-200 dark:border-surface-700 hover:border-primary-300'"
+                      ? 'border-blue-600 bg-blue-50/70 shadow-sm ring-1 ring-blue-500/30'
+                      : 'border-slate-200 hover:border-blue-300 bg-white'"
                     (click)="pagoForm.get('metodoPago')?.setValue(metodo.value)"
                     (keydown.enter)="pagoForm.get('metodoPago')?.setValue(metodo.value)"
                     tabindex="0"
                   >
                     <div class="w-4 h-4 rounded-full border-2 flex items-center justify-center"
                          [ngClass]="pf['metodoPago'].value === metodo.value
-                           ? 'border-primary-500' : 'border-surface-300'">
+                           ? 'border-blue-600' : 'border-slate-300'">
                       @if (pf['metodoPago'].value === metodo.value) {
-                        <div class="w-2 h-2 rounded-full bg-primary-500"></div>
+                        <div class="w-2 h-2 rounded-full bg-blue-600"></div>
                       }
                     </div>
-                    <span class="font-medium text-surface-700 dark:text-surface-200">{{ metodo.label }}</span>
+                    <span class="font-medium text-slate-700 dark:text-surface-200">{{ metodo.label }}</span>
                   </div>
                 }
               </div>
 
               <div class="flex flex-col gap-1 mb-4">
-                <label class="text-sm font-medium text-surface-600 dark:text-surface-300">
+                <label for="referenciaPago" class="text-sm font-medium text-surface-600 dark:text-surface-300">
                   Referencia de pago *
                   <span class="text-surface-400 ml-1">(código de transacción o voucher)</span>
                 </label>
                 <input
+                  id="referenciaPago"
                   pInputText
                   formControlName="referenciaPago"
                   placeholder="Ej. TX-98765432"
@@ -334,12 +346,14 @@ export class RegistroEmpresaPage implements OnInit {
       next: (data) => {
         this.planes.set(data);
         this.planesLoading.set(false);
-        // Preseleccionar plan desde ?plan=<id>
-        const planIdParam = this.route.snapshot.queryParamMap.get('plan');
-        if (planIdParam) {
-          const planPrev = data.find((p) => p.id === Number(planIdParam));
-          if (planPrev) this.planSeleccionado.set(planPrev);
-        }
+        // Preseleccionar plan desde ?plan=<id> y reaccionar a cambios
+        this.route.queryParamMap.subscribe((params) => {
+          const planIdParam = params.get('plan');
+          if (planIdParam) {
+            const planPrev = data.find((p) => p.id === Number(planIdParam));
+            if (planPrev) this.planSeleccionado.set(planPrev);
+          }
+        });
       },
       error: () => this.planesLoading.set(false),
     });
@@ -347,6 +361,11 @@ export class RegistroEmpresaPage implements OnInit {
 
   seleccionarPlan(plan: PlanSuscripcionResponse): void {
     this.planSeleccionado.set(plan);
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { plan: plan.id },
+      queryParamsHandling: 'merge',
+    });
   }
 
   siguientePaso(): void {

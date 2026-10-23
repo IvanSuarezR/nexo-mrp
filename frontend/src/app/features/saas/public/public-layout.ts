@@ -12,9 +12,9 @@ import { ButtonModule } from 'primeng/button';
   imports: [RouterOutlet, RouterLink, ButtonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="min-h-screen flex flex-col bg-surface-50 dark:bg-surface-900">
+    <div class="h-screen h-[100dvh] overflow-y-auto flex flex-col bg-slate-50 dark:bg-surface-900">
       <!-- Cabecera -->
-      <header class="sticky top-0 z-50 bg-white dark:bg-surface-800 shadow-sm border-b border-surface-200 dark:border-surface-700">
+      <header class="sticky top-0 z-50 bg-white dark:bg-surface-800 shadow-sm border-b border-surface-200 dark:border-surface-700 shrink-0">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <!-- Logo -->
           <a routerLink="/planes" class="flex items-center gap-2 text-primary-600 font-bold text-xl no-underline">
@@ -42,12 +42,12 @@ import { ButtonModule } from 'primeng/button';
       </header>
 
       <!-- Contenido de la ruta pública -->
-      <main class="flex-1">
+      <main class="flex-1 flex flex-col">
         <router-outlet />
       </main>
 
       <!-- Pie de página mínimo -->
-      <footer class="py-6 text-center text-surface-400 text-xs">
+      <footer class="py-6 text-center text-slate-400 text-xs shrink-0">
         © {{ year }} Nexo MRP — Sistema de Planificación de Requerimientos de Materiales
       </footer>
     </div>

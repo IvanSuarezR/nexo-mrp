@@ -89,16 +89,20 @@ const passwordMatchValidator: ValidatorFn = (group: AbstractControl): Validation
               <div class="flex justify-center py-10"><p-progress-spinner strokeWidth="4"/></div>
             }
             @if (!planesLoading()) {
-              <div class="grid gap-3">
-                @for (plan of planes(); track plan.id) {
+              <div role="radiogroup" aria-label="Planes de suscripción" class="grid gap-3">
+                @for (plan of planes(); track plan.id; let i = $index) {
                   <div
-                    class="border-2 rounded-xl p-4 cursor-pointer transition-all flex items-center justify-between"
+                    role="radio"
+                    [attr.aria-checked]="planSeleccionado()?.id === plan.id"
+                    [attr.tabindex]="isPlanFocused(plan, i)"
+                    [attr.aria-label]="plan.nombre + ', ' + (plan.precioMensual | number:'1.0-0') + ' dólares al mes'"
+                    data-radio-plan
+                    class="border-2 rounded-xl p-4 cursor-pointer transition-all flex items-center justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
                     [ngClass]="planSeleccionado()?.id === plan.id
                       ? 'border-blue-600 bg-blue-50/70 shadow-sm ring-1 ring-blue-500/30'
                       : 'border-slate-200 hover:border-blue-300 bg-white'"
                     (click)="seleccionarPlan(plan)"
-                    (keydown.enter)="seleccionarPlan(plan)"
-                    tabindex="0"
+                    (keydown)="onKeydownPlanes($event, i)"
                   >
                     <div class="flex items-center gap-3">
                       <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors"
@@ -226,16 +230,20 @@ const passwordMatchValidator: ValidatorFn = (group: AbstractControl): Validation
 
             <form [formGroup]="pagoForm">
               <h2 class="text-xl font-semibold text-surface-700 dark:text-surface-200 mb-4">Método de pago</h2>
-              <div class="grid gap-3 mb-6">
-                @for (metodo of metodosPago; track metodo.value) {
+              <div role="radiogroup" aria-label="Métodos de pago" class="grid gap-3 mb-6">
+                @for (metodo of metodosPago; track metodo.value; let i = $index) {
                   <div
-                    class="border-2 rounded-xl p-4 cursor-pointer transition-all flex items-center gap-3"
+                    role="radio"
+                    [attr.aria-checked]="pf['metodoPago'].value === metodo.value"
+                    [attr.tabindex]="isMetodoFocused(metodo.value, i)"
+                    [attr.aria-label]="metodo.label"
+                    data-radio-metodo
+                    class="border-2 rounded-xl p-4 cursor-pointer transition-all flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
                     [ngClass]="pf['metodoPago'].value === metodo.value
                       ? 'border-blue-600 bg-blue-50/70 shadow-sm ring-1 ring-blue-500/30'
                       : 'border-slate-200 hover:border-blue-300 bg-white'"
-                    (click)="pagoForm.get('metodoPago')?.setValue(metodo.value)"
-                    (keydown.enter)="pagoForm.get('metodoPago')?.setValue(metodo.value)"
-                    tabindex="0"
+                    (click)="seleccionarMetodoPago(metodo.value)"
+                    (keydown)="onKeydownMetodos($event, i)"
                   >
                     <div class="w-4 h-4 rounded-full border-2 flex items-center justify-center"
                          [ngClass]="pf['metodoPago'].value === metodo.value
@@ -366,6 +374,78 @@ export class RegistroEmpresaPage implements OnInit {
       queryParams: { plan: plan.id },
       queryParamsHandling: 'merge',
     });
+  }
+
+  isPlanFocused(plan: PlanSuscripcionResponse, index: number): number {
+    const sel = this.planSeleccionado();
+    if (sel) {
+      return sel.id === plan.id ? 0 : -1;
+    }
+    return index === 0 ? 0 : -1;
+  }
+
+  onKeydownPlanes(event: KeyboardEvent, index: number): void {
+    const list = this.planes();
+    if (!list.length) return;
+
+    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      const nextIndex = (index + 1) % list.length;
+      this.seleccionarPlan(list[nextIndex]);
+      setTimeout(() => {
+        const radios = document.querySelectorAll<HTMLElement>('[data-radio-plan]');
+        radios[nextIndex]?.focus();
+      });
+    } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      const prevIndex = (index - 1 + list.length) % list.length;
+      this.seleccionarPlan(list[prevIndex]);
+      setTimeout(() => {
+        const radios = document.querySelectorAll<HTMLElement>('[data-radio-plan]');
+        radios[prevIndex]?.focus();
+      });
+    } else if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      this.seleccionarPlan(list[index]);
+    }
+  }
+
+  isMetodoFocused(metodoValue: string, index: number): number {
+    const actual = this.pf['metodoPago']?.value;
+    if (actual) {
+      return actual === metodoValue ? 0 : -1;
+    }
+    return index === 0 ? 0 : -1;
+  }
+
+  seleccionarMetodoPago(metodoValue: string): void {
+    this.pagoForm.get('metodoPago')?.setValue(metodoValue);
+  }
+
+  onKeydownMetodos(event: KeyboardEvent, index: number): void {
+    const list = this.metodosPago;
+    if (!list.length) return;
+
+    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      const nextIndex = (index + 1) % list.length;
+      this.seleccionarMetodoPago(list[nextIndex].value);
+      setTimeout(() => {
+        const radios = document.querySelectorAll<HTMLElement>('[data-radio-metodo]');
+        radios[nextIndex]?.focus();
+      });
+    } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      const prevIndex = (index - 1 + list.length) % list.length;
+      this.seleccionarMetodoPago(list[prevIndex].value);
+      setTimeout(() => {
+        const radios = document.querySelectorAll<HTMLElement>('[data-radio-metodo]');
+        radios[prevIndex]?.focus();
+      });
+    } else if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      this.seleccionarMetodoPago(list[index].value);
+    }
   }
 
   siguientePaso(): void {

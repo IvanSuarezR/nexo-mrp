@@ -59,7 +59,13 @@ import { PlanSuscripcionResponse } from '../data/saas.models';
                 'ring-2 ring-blue-500 shadow-2xl scale-105': esMasPopular(plan),
                 'shadow-lg': !esMasPopular(plan)
               }"
-              class="relative rounded-2xl bg-white dark:bg-surface-800 border border-surface-200 dark:border-surface-700 p-8 flex flex-col transition-transform duration-200"
+              class="relative rounded-2xl bg-white dark:bg-surface-800 border border-surface-200 dark:border-surface-700 p-8 flex flex-col transition-all duration-200 cursor-pointer hover:border-blue-400 hover:shadow-xl hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/50"
+              tabindex="0"
+              role="button"
+              [attr.aria-label]="'Elegir plan ' + plan.nombre"
+              (click)="elegirPlan(plan)"
+              (keydown.enter)="elegirPlan(plan)"
+              (keydown.space)="$event.preventDefault(); elegirPlan(plan)"
             >
               <!-- Etiqueta "Más popular" -->
               @if (esMasPopular(plan)) {
@@ -137,8 +143,8 @@ import { PlanSuscripcionResponse } from '../data/saas.models';
               <p-button
                 [label]="esMasPopular(plan) ? 'Comenzar ahora' : 'Elegir plan'"
                 [severity]="esMasPopular(plan) ? 'primary' : 'secondary'"
-                styleClass="w-full justify-center"
-                (onClick)="elegirPlan(plan)"
+                styleClass="w-full justify-center pointer-events-none"
+                tabindex="-1"
               />
             </div>
           }

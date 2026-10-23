@@ -10,18 +10,18 @@ import {
   signal,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { NgClass } from '@angular/common';
+import { DecimalPipe, NgClass } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { TagModule } from 'primeng/tag';
-import { ProgressSpinnerModule } from 'primeng/progressspinner';
+import { ProgressSpinner } from 'primeng/progressspinner';
 import { SaasApiService } from '../data/saas-api.service';
 import { PlanSuscripcionResponse } from '../data/saas.models';
 
 @Component({
   selector: 'app-planes',
   standalone: true,
-  imports: [NgClass, RouterLink, ButtonModule, CardModule, TagModule, ProgressSpinnerModule],
+  imports: [DecimalPipe, NgClass, RouterLink, ButtonModule, CardModule, TagModule, ProgressSpinner],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="py-16 px-4">
@@ -38,7 +38,7 @@ import { PlanSuscripcionResponse } from '../data/saas.models';
       <!-- Carga -->
       @if (loading()) {
         <div class="flex justify-center py-20">
-          <p-progressSpinner strokeWidth="4" />
+          <p-progress-spinner strokeWidth="4" />
         </div>
       }
 
@@ -76,7 +76,7 @@ import { PlanSuscripcionResponse } from '../data/saas.models';
               <!-- Precio -->
               <div class="mt-2 mb-6">
                 <span class="text-4xl font-extrabold text-primary-600 dark:text-primary-400">
-                  ${{ plan.precioMensual | number:'1.0-0' }}
+                  &#36;{{ plan.precioMensual | number:'1.0-0' }}
                 </span>
                 <span class="text-surface-400 text-sm ml-1">/mes</span>
               </div>

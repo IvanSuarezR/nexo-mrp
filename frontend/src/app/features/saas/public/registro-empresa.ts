@@ -23,14 +23,14 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { NgClass } from '@angular/common';
+import { DecimalPipe, NgClass } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { StepsModule } from 'primeng/steps';
 import { MessageModule } from 'primeng/message';
-import { ProgressSpinnerModule } from 'primeng/progressspinner';
+import { ProgressSpinner } from 'primeng/progressspinner';
 import { TagModule } from 'primeng/tag';
 
 import { SaasApiService } from '../data/saas-api.service';
@@ -48,6 +48,7 @@ const passwordMatchValidator: ValidatorFn = (group: AbstractControl): Validation
   selector: 'app-registro-empresa',
   standalone: true,
   imports: [
+    DecimalPipe,
     NgClass,
     ReactiveFormsModule,
     RouterLink,
@@ -57,7 +58,7 @@ const passwordMatchValidator: ValidatorFn = (group: AbstractControl): Validation
     SelectModule,
     StepsModule,
     MessageModule,
-    ProgressSpinnerModule,
+    ProgressSpinner,
     TagModule,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -85,7 +86,7 @@ const passwordMatchValidator: ValidatorFn = (group: AbstractControl): Validation
           @if (paso() === 0) {
             <h2 class="text-xl font-semibold text-surface-700 dark:text-surface-200 mb-6">Selecciona tu plan</h2>
             @if (planesLoading()) {
-              <div class="flex justify-center py-10"><p-progressSpinner strokeWidth="4"/></div>
+              <div class="flex justify-center py-10"><p-progress-spinner strokeWidth="4"/></div>
             }
             @if (!planesLoading()) {
               <div class="grid gap-3">
@@ -107,7 +108,7 @@ const passwordMatchValidator: ValidatorFn = (group: AbstractControl): Validation
                         {{ plan.maxAlmacenes ?? '∞' }} almacenes
                       </p>
                     </div>
-                    <span class="font-bold text-primary-600 text-lg">${{ plan.precioMensual }}/mes</span>
+                    <span class="font-bold text-primary-600 text-lg">&#36;{{ plan.precioMensual | number:'1.0-0' }}/mes</span>
                   </div>
                 }
               </div>
@@ -208,7 +209,7 @@ const passwordMatchValidator: ValidatorFn = (group: AbstractControl): Validation
                   <p class="text-sm text-surface-500">Plan seleccionado</p>
                   <p class="font-semibold text-surface-800 dark:text-surface-100 text-lg">{{ plan.nombre }}</p>
                 </div>
-                <span class="text-2xl font-bold text-primary-600">${{ plan.precioMensual }}/mes</span>
+                <span class="text-2xl font-bold text-primary-600">&#36;{{ plan.precioMensual | number:'1.0-0' }}/mes</span>
               </div>
             }
 

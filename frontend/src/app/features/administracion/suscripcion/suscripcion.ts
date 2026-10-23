@@ -11,13 +11,13 @@ import {
   OnInit,
   signal,
 } from '@angular/core';
-import { DatePipe, NgClass } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
+
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { TagModule } from 'primeng/tag';
-import { ProgressBarModule } from 'primeng/progressbar';
-import { ProgressSpinnerModule } from 'primeng/progressspinner';
+import { ProgressBar } from 'primeng/progressbar';
+import { ProgressSpinner } from 'primeng/progressspinner';
 
 import { SaasApiService } from '../../saas/data/saas-api.service';
 import { SaasStore } from '../../saas/data/saas.store';
@@ -28,13 +28,13 @@ import { ConsumoRecursoDto, MiSuscripcionResponse } from '../../saas/data/saas.m
   standalone: true,
   imports: [
     NgClass,
+    DecimalPipe,
     DatePipe,
-    RouterLink,
     ButtonModule,
     CardModule,
     TagModule,
-    ProgressBarModule,
-    ProgressSpinnerModule,
+    ProgressBar,
+    ProgressSpinner,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -58,7 +58,7 @@ import { ConsumoRecursoDto, MiSuscripcionResponse } from '../../saas/data/saas.m
       <!-- Spinner de carga inicial -->
       @if (loading() && !datos()) {
         <div class="flex justify-center py-20">
-          <p-progressSpinner strokeWidth="4"/>
+          <p-progress-spinner strokeWidth="4"/>
         </div>
       }
 
@@ -78,7 +78,7 @@ import { ConsumoRecursoDto, MiSuscripcionResponse } from '../../saas/data/saas.m
               <p class="text-sm text-surface-400 mb-1">Plan actual</p>
               <h2 class="text-2xl font-bold text-surface-800 dark:text-surface-100">{{ d.plan.nombre }}</h2>
               <p class="text-primary-600 dark:text-primary-400 font-semibold mt-1">
-                ${{ d.plan.precioMensual }}/mes
+                &#36;{{ d.plan.precioMensual | number:'1.0-0' }}/mes
               </p>
             </div>
             <!-- Estado con p-tag según valor -->
@@ -138,10 +138,9 @@ import { ConsumoRecursoDto, MiSuscripcionResponse } from '../../saas/data/saas.m
                 </span>
               </div>
               @if (!d.usuarios.ilimitado && d.usuarios.limite) {
-                <p-progressBar
+                <p-progressbar
                   [value]="porcentaje(d.usuarios)"
-                  [style]="{ height: '10px' }"
-                  [styleClass]="progressClass(d.usuarios)"
+                  [color]="progressColor(d.usuarios)"
                 />
               } @else {
                 <div class="h-2.5 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center px-3">
@@ -159,10 +158,9 @@ import { ConsumoRecursoDto, MiSuscripcionResponse } from '../../saas/data/saas.m
                 </span>
               </div>
               @if (!d.articulos.ilimitado && d.articulos.limite) {
-                <p-progressBar
+                <p-progressbar
                   [value]="porcentaje(d.articulos)"
-                  [style]="{ height: '10px' }"
-                  [styleClass]="progressClass(d.articulos)"
+                  [color]="progressColor(d.articulos)"
                 />
               } @else {
                 <div class="h-2.5 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center px-3">
@@ -180,10 +178,9 @@ import { ConsumoRecursoDto, MiSuscripcionResponse } from '../../saas/data/saas.m
                 </span>
               </div>
               @if (!d.almacenes.ilimitado && d.almacenes.limite) {
-                <p-progressBar
+                <p-progressbar
                   [value]="porcentaje(d.almacenes)"
-                  [style]="{ height: '10px' }"
-                  [styleClass]="progressClass(d.almacenes)"
+                  [color]="progressColor(d.almacenes)"
                 />
               } @else {
                 <div class="h-2.5 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center px-3">
@@ -231,10 +228,11 @@ export class SuscripcionPage implements OnInit {
     return Math.min(100, Math.round((recurso.usados / recurso.limite) * 100));
   }
 
-  progressClass(recurso: ConsumoRecursoDto): string {
+
+  progressColor(recurso: ConsumoRecursoDto): string {
     const pct = this.porcentaje(recurso);
-    if (pct >= 90) return 'p-progressbar-danger';
-    if (pct >= 80) return 'p-progressbar-warning';
-    return '';
+    if (pct >= 90) return '#ef4444'; // red-500
+    if (pct >= 80) return '#f59e0b'; // amber-500
+    return '#22c55e'; // green-500
   }
 }

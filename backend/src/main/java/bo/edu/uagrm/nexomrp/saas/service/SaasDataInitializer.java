@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,6 +18,7 @@ import bo.edu.uagrm.nexomrp.saas.repository.PlanSuscripcionRepository;
 import bo.edu.uagrm.nexomrp.saas.repository.SuscripcionEmpresaRepository;
 
 @Component
+@Profile("test")
 public class SaasDataInitializer implements ApplicationRunner {
 
     private final EmpresaRepository empresaRepository;

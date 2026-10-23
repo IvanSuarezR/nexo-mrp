@@ -59,7 +59,7 @@ export const routes: Routes = [
         canActivate: [roleGuard],
         data: { roles: ['ADMINISTRADOR'] as AppRole[], title: 'Mi Suscripción' },
         loadComponent: () =>
-          import('./features/administracion/suscripcion/suscripcion').then(
+          import('./features/saas/admin/suscripcion/suscripcion').then(
             (m) => m.SuscripcionPage,
           ),
       },

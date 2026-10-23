@@ -6,7 +6,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  computed,
   inject,
   OnInit,
   signal,
@@ -19,9 +18,9 @@ import { TagModule } from 'primeng/tag';
 import { ProgressBar } from 'primeng/progressbar';
 import { ProgressSpinner } from 'primeng/progressspinner';
 
-import { SaasApiService } from '../../saas/data/saas-api.service';
-import { SaasStore } from '../../saas/data/saas.store';
-import { ConsumoRecursoDto, MiSuscripcionResponse } from '../../saas/data/saas.models';
+import { SaasApiService } from '../../data/saas-api.service';
+import { SaasStore } from '../../data/saas.store';
+import { ConsumoRecursoDto } from '../../data/saas.models';
 
 @Component({
   selector: 'app-suscripcion',

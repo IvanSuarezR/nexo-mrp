@@ -56,10 +56,16 @@
     "saved": "Personalización guardada.",
     "resetDone": "Se restablecieron los valores por defecto.",
     "invalidColor": "Usa un color hexadecimal válido con contraste legible.",
+    "contrastError": "El color de texto calculado no alcanza el contraste mínimo de 4.5:1. Ajusta el color para ver la vista previa.",
+    "topMenuCollapseUnavailable": "El menú superior no admite estado colapsado.",
+    "logoPreviewAlt": "Vista previa del logotipo de la empresa",
+    "moveUp": "Mover {{item}} hacia arriba",
+    "moveDown": "Mover {{item}} hacia abajo",
     "invalidLogo": "Selecciona un archivo PNG, JPG o SVG de hasta 2 MB.",
     "saveError": "No se pudo guardar la personalización. Intenta de nuevo."
   },
   "NAVBAR": {
+    "mainNavigation": "Navegación principal",
     "search": "Buscar usuario, artículo, BOM...",
     "closeMenu": "Cerrar menú lateral",
     "toggleMenu": "Alternar menú lateral",
@@ -73,7 +79,20 @@
     "myProfile": "Mi Perfil",
     "logout": "Cerrar sesión"
   },
+  "SIDEBAR": {
+    "closeMenu": "Cerrar menú lateral",
+    "logoAlt": "Logotipo de Nexo MRP",
+    "resourcePlanning": "Planificación de recursos",
+    "profile": "Ver mi perfil",
+    "user": "Usuario",
+    "noRole": "Sin rol",
+    "logout": "Cerrar sesión"
+  },
   "LOGIN": {
+    "logoAlt": "Logotipo de Nexo MRP",
+    "iconAlt": "Icono de Nexo MRP",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
     "title": "Iniciar sesión",
     "subtitle": "Ingresa con tu cuenta para continuar",
     "email": "Correo electrónico",
@@ -83,5 +102,10 @@
     "submitting": "Iniciando sesión...",
     "invalidCredentials": "Correo o contraseña incorrectos",
     "error": "No se pudo iniciar sesión. Intenta nuevamente en unos momentos."
+  },
+  "THEME": {
+    "loadError": "No se pudo cargar la personalización",
+    "loadErrorDetail": "Se aplicaron los valores por defecto. Verifica tu conexión e inténtalo de nuevo.",
+    "retry": "Reintentar"
   }
 }

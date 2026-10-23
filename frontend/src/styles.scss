@@ -8,7 +8,9 @@
 @theme {
   --font-sans: 'Open Sans', system-ui, sans-serif;
   --color-brand: var(--tenant-primary, #2563eb);
+  --color-brand-contrast: var(--tenant-primary-contrast, #ffffff);
   --color-brand-hover: var(--tenant-secondary, #1d4ed8);
+  --color-brand-hover-contrast: var(--tenant-secondary-contrast, #ffffff);
   --color-app-bg: #eef2f7;
   --color-card: #ffffff;
   --color-sidebar: var(--tenant-secondary, #0f172a);
@@ -20,6 +22,7 @@
   --color-danger: #dc2626;
   --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06);
   --color-accent: var(--tenant-accent, #f59e0b);
+  --color-accent-contrast: var(--tenant-accent-contrast, #000000);
 }
 
 :root[data-theme='dark'] {
@@ -56,6 +59,14 @@
   border-color: var(--color-line) !important;
 }
 
+:root .bg-brand.text-white {
+  color: var(--tenant-primary-contrast, #ffffff) !important;
+}
+
+:root .bg-brand.text-white:hover {
+  color: var(--tenant-secondary-contrast, #ffffff) !important;
+}
+
 html,
 body {
   font-family: 'Open Sans', system-ui, sans-serif;
@@ -68,10 +79,11 @@ body {
 
 /* Modal de detalle de articulo - Top Layer Dialog */
 dialog#modal-detalle-articulo {
-  border: 1px solid rgba(226, 232, 240, 0.9);
+  border: 1px solid var(--color-line);
   padding: 0;
   border-radius: 1rem;
-  background-color: #ffffff;
+  background-color: var(--color-card);
+  color: var(--color-ink);
   box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
   margin: auto;
   outline: none;
@@ -116,7 +128,7 @@ dialog#modal-detalle-articulo::backdrop {
 
   .p-paginator-current {
     font-size: 0.75rem !important;
-    color: #64748B !important;
+    color: var(--color-muted) !important;
     margin-right: 0.5rem !important;
   }
 
@@ -132,8 +144,8 @@ dialog#modal-detalle-articulo::backdrop {
   }
 
   .p-paginator-page.p-paginator-page-selected {
-    background-color: #DBEAFE !important;
-    color: #2563EB !important;
+    background-color: color-mix(in srgb, var(--tenant-primary, #2563eb) 16%, var(--color-card)) !important;
+    color: var(--tenant-primary, #2563eb) !important;
     font-weight: 700 !important;
   }
 

@@ -11,7 +11,12 @@ import {
 import { MessageService } from 'primeng/api';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { catchError, of, switchMap } from 'rxjs';
-import { DEFAULT_TENANT_UI_CONFIG, MenuItemPreference, TenantUiConfig } from '@core/theme/tenant-ui-config.model';
+import {
+  DEFAULT_TENANT_UI_CONFIG,
+  hasReadableContrast,
+  MenuItemPreference,
+  TenantUiConfig,
+} from '@core/theme/tenant-ui-config.model';
 import { TenantThemeService } from '@core/theme/tenant-theme.service';
 import { LayoutService } from '../../../../layout/layout.service';
 import { SIDEBAR_MENU } from '../../../../layout/sidebar/sidebar-menu.config';
@@ -28,11 +33,7 @@ interface EditableMenuItem {
 const contrastValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
   const value = String(control.value ?? '');
   if (!/^#[0-9a-fA-F]{6}$/.test(value)) return null;
-  const channels = [1, 3, 5].map((start) => Number.parseInt(value.slice(start, start + 2), 16) / 255)
-    .map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
-  const luminance = 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
-  const contrast = Math.max((luminance + 0.05) / 0.05, 1.05 / (luminance + 0.05));
-  return contrast >= 4.5 ? null : { contrast: true };
+  return hasReadableContrast(value) ? null : { contrast: true };
 };
 
 @Component({
@@ -101,9 +102,26 @@ export class Personalizacion implements OnInit {
   }
 
   protected onFieldChange(): void {
+    if (this.form.controls.posicionMenu.value === 'SUPERIOR'
+        && this.form.controls.menuColapsado.value) {
+      this.form.controls.menuColapsado.setValue(false, { emitEvent: false });
+    }
     const draft = this.draftConfig();
+    if (!this.colorsHaveReadableContrast(draft)) return;
     this.theme.preview(draft);
     this.layout.setCollapsed(draft.menuColapsado);
+  }
+
+  protected hasContrastError(): boolean {
+    const controls = this.form.controls;
+    return controls.colorPrimario.hasError('contrast')
+      || controls.colorSecundario.hasError('contrast')
+      || controls.colorAcento.hasError('contrast');
+  }
+
+  private colorsHaveReadableContrast(config: TenantUiConfig): boolean {
+    return [config.colorPrimario, config.colorSecundario, config.colorAcento]
+      .every((color) => /^#[0-9a-fA-F]{6}$/.test(color) && hasReadableContrast(color));
   }
 
   protected onColorInput(

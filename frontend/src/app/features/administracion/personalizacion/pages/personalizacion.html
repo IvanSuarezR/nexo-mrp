@@ -38,17 +38,20 @@
             </label>
           }
         </div>
+        @if (hasContrastError()) {
+          <p role="alert" class="text-sm text-danger">{{ 'CUSTOMIZATION.contrastError' | translate }}</p>
+        }
         <fieldset class="space-y-2">
           <legend class="text-sm font-medium text-ink">{{ 'CUSTOMIZATION.mode' | translate }}</legend>
           <div class="inline-flex rounded-md border border-line p-1" role="group">
             <button type="button" (click)="form.controls.modoTema.setValue('CLARO'); onFieldChange()"
               [attr.aria-pressed]="form.controls.modoTema.value === 'CLARO'"
-              class="rounded px-4 py-2 text-sm aria-pressed:bg-brand aria-pressed:text-white">
+              class="rounded px-4 py-2 text-sm aria-pressed:bg-brand aria-pressed:text-[var(--tenant-primary-contrast)]">
               {{ 'CUSTOMIZATION.light' | translate }}
             </button>
             <button type="button" (click)="form.controls.modoTema.setValue('OSCURO'); onFieldChange()"
               [attr.aria-pressed]="form.controls.modoTema.value === 'OSCURO'"
-              class="rounded px-4 py-2 text-sm aria-pressed:bg-brand aria-pressed:text-white">
+              class="rounded px-4 py-2 text-sm aria-pressed:bg-brand aria-pressed:text-[var(--tenant-primary-contrast)]">
               {{ 'CUSTOMIZATION.dark' | translate }}
             </button>
           </div>
@@ -59,7 +62,7 @@
         <h2 id="logo-section-title" class="text-base font-bold text-ink">{{ 'CUSTOMIZATION.logo' | translate }}</h2>
         <p class="text-xs text-muted">{{ 'CUSTOMIZATION.logoHelp' | translate }}</p>
         <div class="flex flex-wrap items-center gap-4">
-          <img [src]="logoSrc() || '/logo-nexo2.png'" alt="Vista previa del logotipo"
+          <img [src]="logoSrc() || '/logo-nexo2.png'" [alt]="'CUSTOMIZATION.logoPreviewAlt' | translate"
             class="h-16 w-40 rounded border border-line bg-white object-contain p-2" />
           <label class="inline-flex cursor-pointer items-center rounded-md border border-line px-3 py-2 text-sm font-semibold hover:bg-app-bg">
             {{ 'CUSTOMIZATION.upload' | translate }}
@@ -92,10 +95,16 @@
             <option value="SUPERIOR">{{ 'CUSTOMIZATION.top' | translate }}</option>
           </select>
         </label>
-        <label class="flex items-center gap-2 text-sm text-ink sm:col-span-2">
-          <input type="checkbox" formControlName="menuColapsado" (change)="onFieldChange()" class="accent-brand" />
-          {{ 'CUSTOMIZATION.collapsed' | translate }}
-        </label>
+        <div class="sm:col-span-2">
+          <label class="flex items-center gap-2 text-sm text-ink">
+            <input type="checkbox" formControlName="menuColapsado" (change)="onFieldChange()"
+              [disabled]="form.controls.posicionMenu.value === 'SUPERIOR'" class="accent-brand" />
+            {{ 'CUSTOMIZATION.collapsed' | translate }}
+          </label>
+          @if (form.controls.posicionMenu.value === 'SUPERIOR') {
+            <p class="ml-6 mt-1 text-xs text-muted">{{ 'CUSTOMIZATION.topMenuCollapseUnavailable' | translate }}</p>
+          }
+        </div>
       </section>
 
       <section class="space-y-3 border-t border-line pt-5" aria-labelledby="items-section-title">
@@ -110,11 +119,13 @@
                 <span class="truncate">{{ ('MENU.' + item.label) | translate }}</span>
               </label>
               <button type="button" (click)="moveMenuItem(item.key, -1)" [disabled]="index === 0"
-                [attr.aria-label]="'Move ' + item.label + ' up'" class="h-8 w-8 rounded hover:bg-app-bg disabled:opacity-30">
+                [attr.aria-label]="'CUSTOMIZATION.moveUp' | translate: { item: (('MENU.' + item.label) | translate) }"
+                class="h-8 w-8 rounded hover:bg-app-bg disabled:opacity-30">
                 <i class="pi pi-arrow-up" aria-hidden="true"></i>
               </button>
               <button type="button" (click)="moveMenuItem(item.key, 1)" [disabled]="index === orderedMenu().length - 1"
-                [attr.aria-label]="'Move ' + item.label + ' down'" class="h-8 w-8 rounded hover:bg-app-bg disabled:opacity-30">
+                [attr.aria-label]="'CUSTOMIZATION.moveDown' | translate: { item: (('MENU.' + item.label) | translate) }"
+                class="h-8 w-8 rounded hover:bg-app-bg disabled:opacity-30">
                 <i class="pi pi-arrow-down" aria-hidden="true"></i>
               </button>
             </li>
@@ -124,16 +135,20 @@
 
       <div class="flex flex-wrap justify-end gap-3 border-t border-line pt-5">
         <button type="submit" [disabled]="busy() || form.invalid"
-          class="rounded-md bg-brand px-4 py-2.5 text-sm font-bold text-white hover:opacity-90 disabled:opacity-50">
+          class="rounded-md bg-brand px-4 py-2.5 text-sm font-bold text-[var(--tenant-primary-contrast)] hover:opacity-90 disabled:opacity-50">
           {{ 'CUSTOMIZATION.save' | translate }}
         </button>
       </div>
     </form>
 
-    <aside class="h-fit space-y-4 rounded-md border border-line bg-card p-4 xl:sticky xl:top-5" aria-label="Vista previa">
+    <aside class="h-fit space-y-4 rounded-md border border-line bg-card p-4 xl:sticky xl:top-5"
+      [attr.aria-label]="'CUSTOMIZATION.preview' | translate">
       <h2 class="text-sm font-bold text-ink">{{ 'CUSTOMIZATION.preview' | translate }}</h2>
+      @if (hasContrastError()) {
+        <p role="alert" class="text-xs text-danger">{{ 'CUSTOMIZATION.contrastError' | translate }}</p>
+      }
       <div class="overflow-hidden rounded border border-line" [attr.data-theme]="preview().modoTema === 'OSCURO' ? 'dark' : 'light'">
-        <div class="flex items-center gap-2 bg-[var(--tenant-secondary)] px-3 py-3 text-white">
+        <div class="flex items-center gap-2 bg-[var(--tenant-secondary)] px-3 py-3 text-[var(--tenant-secondary-contrast)]">
           <img [src]="logoSrc() || '/logo-nexo2.png'" alt="" class="h-8 w-8 object-contain" />
           <span class="text-xs font-bold">Nexo MRP</span>
         </div>

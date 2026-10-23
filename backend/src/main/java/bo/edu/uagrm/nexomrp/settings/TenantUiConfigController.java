@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
@@ -34,8 +33,8 @@ public class TenantUiConfigController {
     }
 
     @GetMapping("/api/tenant/ui-config")
-    public ConfigResponse getCurrent(@AuthenticationPrincipal Jwt jwt) {
-        return configService.getCurrent(jwt);
+    public ConfigResponse getCurrent() {
+        return configService.getCurrent();
     }
 
     @PutMapping("/api/tenant/ui-config")

@@ -56,10 +56,16 @@
     "saved": "Personalization saved.",
     "resetDone": "Default values restored.",
     "invalidColor": "Use a valid hexadecimal color with readable contrast.",
+    "contrastError": "The calculated text color does not meet the 4.5:1 minimum contrast. Adjust the color to preview it.",
+    "topMenuCollapseUnavailable": "The top navigation does not support a collapsed state.",
+    "logoPreviewAlt": "Company logo preview",
+    "moveUp": "Move {{item}} up",
+    "moveDown": "Move {{item}} down",
     "invalidLogo": "Choose a PNG, JPG, or SVG file up to 2 MB.",
     "saveError": "Could not save personalization. Please try again."
   },
   "NAVBAR": {
+    "mainNavigation": "Main navigation",
     "search": "Search users, items, BOM...",
     "closeMenu": "Close sidebar",
     "toggleMenu": "Toggle sidebar",
@@ -73,7 +79,20 @@
     "myProfile": "My profile",
     "logout": "Sign out"
   },
+  "SIDEBAR": {
+    "closeMenu": "Close sidebar",
+    "logoAlt": "Nexo MRP logo",
+    "resourcePlanning": "Resource planning",
+    "profile": "View my profile",
+    "user": "User",
+    "noRole": "No role",
+    "logout": "Sign out"
+  },
   "LOGIN": {
+    "logoAlt": "Nexo MRP logo",
+    "iconAlt": "Nexo MRP icon",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "title": "Sign in",
     "subtitle": "Enter your account to continue",
     "email": "Email address",
@@ -83,5 +102,10 @@
     "submitting": "Signing in...",
     "invalidCredentials": "Invalid email or password",
     "error": "Could not sign in. Please try again in a moment."
+  },
+  "THEME": {
+    "loadError": "Could not load personalization",
+    "loadErrorDetail": "Default values are in use. Check your connection and try again.",
+    "retry": "Retry"
   }
 }

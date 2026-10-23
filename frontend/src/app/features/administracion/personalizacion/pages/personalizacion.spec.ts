@@ -92,4 +92,16 @@ describe('Personalizacion', () => {
       itemsMenu: expect.any(Object),
     }));
   });
+
+  it('deshabilita y normaliza el estado colapsado para el menú superior', () => {
+    page.form.controls.menuColapsado.setValue(true);
+    page.form.controls.posicionMenu.setValue('SUPERIOR');
+    page.onFieldChange();
+
+    expect(page.form.controls.menuColapsado.value).toBe(false);
+    expect(theme.preview).toHaveBeenCalledWith(expect.objectContaining({
+      posicionMenu: 'SUPERIOR',
+      menuColapsado: false,
+    }));
+  });
 });

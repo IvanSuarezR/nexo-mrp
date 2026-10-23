@@ -36,9 +36,14 @@ export class Login implements OnInit {
   protected showPassword = false;
 
   readonly logoSrc = this.theme.logoSrc;
+  readonly loadError = this.theme.loadError;
 
   ngOnInit(): void {
     this.theme.loadPublic().subscribe();
+  }
+
+  protected retryThemeLoad(): void {
+    this.theme.retryLoad().subscribe();
   }
 
   protected togglePassword(): void {
@@ -72,5 +77,4 @@ export class Login implements OnInit {
       });
   }
 }
-
 

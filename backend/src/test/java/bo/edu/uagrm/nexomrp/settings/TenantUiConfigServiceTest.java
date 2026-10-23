@@ -2,6 +2,7 @@ package bo.edu.uagrm.nexomrp.settings;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -56,7 +57,7 @@ class TenantUiConfigServiceTest {
         when(empresaRepository.findById(41L)).thenReturn(Optional.of(empresa));
         when(configRepository.findByEmpresaId(41L)).thenReturn(Optional.empty());
 
-        TenantUiConfigDtos.ConfigResponse response = service.getCurrent(null);
+        TenantUiConfigDtos.ConfigResponse response = service.getCurrent();
 
         assertEquals("#2563EB", response.colorPrimario());
         assertEquals("es", response.idiomaDefecto());
@@ -71,9 +72,45 @@ class TenantUiConfigServiceTest {
         when(empresaRepository.findById(41L)).thenReturn(Optional.of(empresa));
         when(configRepository.findByEmpresaId(41L)).thenReturn(Optional.empty());
 
-        service.getCurrent(null);
+        service.getCurrent();
 
         verify(configRepository).findByEmpresaId(41L);
+    }
+
+    @Test
+    void validatesContrastUsingTheAutomaticallySelectedForeground() {
+        assertEquals("#000000", TenantUiConfigService.contrastText("#FFFF00"));
+        assertEquals(19.56, TenantUiConfigService.contrastRatio("#FFFF00", "#000000"), 0.01);
+        assertEquals(1.0, TenantUiConfigService.contrastRatio("#FFFFFF", "#FFFFFF"), 0.01);
+        assertEquals(false, TenantUiConfigService.contrastRatio("#FFFFFF", "#FFFFFF") >= 4.5);
+        assertEquals("#FFFFFF", TenantUiConfigService.contrastText("#175A37"));
+        assertEquals(true, TenantUiConfigService.hasReadableForeground("#175A37"));
+        assertEquals(false, TenantUiConfigService.hasReadableForeground("not-a-color"));
+    }
+
+    @Test
+    void normalizesCollapsedStateForTopNavigation() {
+        assertEquals(false, TenantUiConfigService.normalizedMenuCollapsed("SUPERIOR", true));
+        assertEquals(true, TenantUiConfigService.normalizedMenuCollapsed("LATERAL", true));
+    }
+
+    @Test
+    void unknownPublicHostGetsNeutralBrandingWithoutDemoFallback() {
+        when(empresaRepository.findByDominioSlug("unknown")).thenReturn(Optional.empty());
+
+        TenantUiConfigDtos.PublicConfigResponse response = service.getPublicByHost("unknown.example.test");
+
+        assertEquals("#475569", response.colorPrimario());
+        assertEquals("#334155", response.colorSecundario());
+        assertEquals("#E2E8F0", response.colorAcento());
+        assertEquals(false, response.logoDisponible());
+        assertEquals(null, response.logoUrl());
+        verify(empresaRepository).findByDominioSlug("unknown");
+        when(empresaRepository.findByDominioSlug("localhost")).thenReturn(Optional.empty());
+        TenantUiConfigDtos.PublicConfigResponse localResponse = service.getPublicByHost("localhost:4200");
+        assertEquals("#475569", localResponse.colorPrimario());
+        verify(empresaRepository).findByDominioSlug("localhost");
+        verifyNoInteractions(configRepository);
     }
 
     @Test
@@ -89,6 +126,39 @@ class TenantUiConfigServiceTest {
 
         assertThrows(BadRequestException.class, () -> service.uploadLogo(file, jwt(), "127.0.0.1"));
         verifyNoInteractions(empresaRepository, configRepository);
+    }
+
+    @Test
+    void rejectsMaliciousSvgContent() {
+        String[] maliciousSvgs = {
+            "<svg xmlns=\"http://www.w3.org/2000/svg\"><script>alert(1)</script></svg>",
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" onload=\"alert(1)\"/>",
+            "<svg xmlns=\"http://www.w3.org/2000/svg\"><foreignObject><div/></foreignObject></svg>",
+            "<!DOCTYPE svg [<!ENTITY ext SYSTEM \"file:///etc/passwd\">]><svg>&ext;</svg>",
+            "<svg xmlns=\"http://www.w3.org/2000/svg\"><image href=\"https://example.test/x.png\"/></svg>",
+            "<svg xmlns=\"http://www.w3.org/2000/svg\"><image src=\"https://example.test/x.png\"/></svg>",
+            "<svg xmlns=\"http://www.w3.org/2000/svg\"><a href=\"javascript:alert(1)\"/></svg>",
+            "<svg xmlns=\"http://www.w3.org/2000/svg\"><image href=\"data:image/svg+xml,abc\"/></svg>",
+        };
+
+        for (String svg : maliciousSvgs) {
+            assertThrows(BadRequestException.class,
+                    () -> TenantUiConfigService.detectLogoType(svg.getBytes(java.nio.charset.StandardCharsets.UTF_8)),
+                    svg);
+        }
+    }
+
+    @Test
+    void acceptsSafeSvgWithInternalReferences() {
+        String safeSvg = """
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                  <defs><path id="mark" d="M1 1h10v10z"/></defs>
+                  <use href="#mark"/>
+                </svg>
+                """;
+
+        assertDoesNotThrow(() ->
+                TenantUiConfigService.detectLogoType(safeSvg.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
     }
 
     private Empresa empresa(Long id) {

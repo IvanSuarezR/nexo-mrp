@@ -1,10 +1,12 @@
 import { DOCUMENT } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
+import { MessageService } from 'primeng/api';
 import { TranslateService } from '@ngx-translate/core';
 import { catchError, map, Observable, of, switchMap, tap } from 'rxjs';
 import { environment } from '@env/environment';
 import {
+  contrastText,
   DEFAULT_TENANT_UI_CONFIG,
   PublicTenantUiConfig,
   TenantUiConfig,
@@ -14,30 +16,32 @@ import {
 export class TenantThemeService {
   private readonly http = inject(HttpClient);
   private readonly document = inject(DOCUMENT);
+  private readonly messages = inject(MessageService);
   private readonly translations = inject(TranslateService);
   private readonly apiUrl = `${environment.apiUrl}/api`;
   private readonly configState = signal<TenantUiConfig>(DEFAULT_TENANT_UI_CONFIG);
   private readonly logoState = signal<string | null>(null);
+  private readonly lastLoadWasPublic = signal(false);
+  readonly loadError = signal(false);
   private objectUrl: string | null = null;
 
   readonly config = this.configState.asReadonly();
   readonly logoSrc = this.logoState.asReadonly();
-  readonly isDark = computed(() => this.configState().modoTema === 'OSCURO');
-
   loadAuthenticated(): Observable<TenantUiConfig> {
+    this.lastLoadWasPublic.set(false);
+    this.loadError.set(false);
     return this.http.get<TenantUiConfig>(`${this.apiUrl}/tenant/ui-config`).pipe(
       switchMap((config) => this.loadLogo(config.logoDisponible, `${this.apiUrl}/tenant/ui-config/logo`).pipe(
         map(() => config),
       )),
       tap((config) => this.apply(config)),
-      catchError(() => {
-        this.apply(DEFAULT_TENANT_UI_CONFIG);
-        return of(DEFAULT_TENANT_UI_CONFIG);
-      }),
+      catchError(() => this.handleLoadError()),
     );
   }
 
   loadPublic(): Observable<TenantUiConfig> {
+    this.lastLoadWasPublic.set(true);
+    this.loadError.set(false);
     return this.http.get<PublicTenantUiConfig>(`${this.apiUrl}/public/tenant-ui-config`).pipe(
       switchMap((publicConfig) => {
         const config: TenantUiConfig = { ...DEFAULT_TENANT_UI_CONFIG, ...publicConfig };
@@ -47,11 +51,12 @@ export class TenantThemeService {
         ).pipe(map(() => config));
       }),
       tap((config) => this.apply(config)),
-      catchError(() => {
-        this.apply(DEFAULT_TENANT_UI_CONFIG);
-        return of(DEFAULT_TENANT_UI_CONFIG);
-      }),
+      catchError(() => this.handleLoadError()),
     );
+  }
+
+  retryLoad(): Observable<TenantUiConfig> {
+    return this.lastLoadWasPublic() ? this.loadPublic() : this.loadAuthenticated();
   }
 
   apply(config: TenantUiConfig): void {
@@ -62,11 +67,17 @@ export class TenantThemeService {
     root.style.setProperty('--tenant-primary', config.colorPrimario);
     root.style.setProperty('--tenant-secondary', config.colorSecundario);
     root.style.setProperty('--tenant-accent', config.colorAcento);
-    root.style.setProperty('--tenant-primary-contrast', this.contrastText(config.colorPrimario));
-    root.style.setProperty('--tenant-secondary-contrast', this.contrastText(config.colorSecundario));
-    root.style.setProperty('--tenant-accent-contrast', this.contrastText(config.colorAcento));
+    const primaryContrast = contrastText(config.colorPrimario);
+    const secondaryContrast = contrastText(config.colorSecundario);
+    const accentContrast = contrastText(config.colorAcento);
+    root.style.setProperty('--tenant-primary-contrast', primaryContrast);
+    root.style.setProperty('--tenant-secondary-contrast', secondaryContrast);
+    root.style.setProperty('--tenant-accent-contrast', accentContrast);
+    root.style.setProperty('--primary-contrast', primaryContrast);
+    root.style.setProperty('--secondary-contrast', secondaryContrast);
+    root.style.setProperty('--accent-contrast', accentContrast);
     root.style.setProperty('--p-primary-color', config.colorPrimario);
-    root.style.setProperty('--p-primary-contrast-color', this.contrastText(config.colorPrimario));
+    root.style.setProperty('--p-primary-contrast-color', primaryContrast);
     root.style.setProperty('--p-primary-hover-color', config.colorSecundario);
     root.style.setProperty('--p-primary-active-color', config.colorSecundario);
     if (this.translations.getCurrentLang() !== config.idiomaDefecto) {
@@ -102,11 +113,19 @@ export class TenantThemeService {
         this.logoState.set(this.objectUrl);
       }),
       map(() => undefined),
-      catchError(() => {
-        this.logoState.set(null);
-        return of(undefined);
-      }),
     );
+  }
+
+  private handleLoadError(): Observable<TenantUiConfig> {
+    this.apply(DEFAULT_TENANT_UI_CONFIG);
+    this.logoState.set(null);
+    this.loadError.set(true);
+    this.messages.add({
+      severity: 'error',
+      summary: this.translations.instant('THEME.loadError'),
+      detail: this.translations.instant('THEME.loadErrorDetail'),
+    });
+    return of(DEFAULT_TENANT_UI_CONFIG);
   }
 
   private releaseLogoUrl(): void {
@@ -116,14 +135,4 @@ export class TenantThemeService {
     }
   }
 
-  private contrastText(hex: string): string {
-    const red = Number.parseInt(hex.slice(1, 3), 16) / 255;
-    const green = Number.parseInt(hex.slice(3, 5), 16) / 255;
-    const blue = Number.parseInt(hex.slice(5, 7), 16) / 255;
-    const channels = [red, green, blue].map((channel) =>
-      channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4,
-    );
-    const luminance = 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
-    return luminance > 0.179 ? '#000000' : '#FFFFFF';
-  }
 }

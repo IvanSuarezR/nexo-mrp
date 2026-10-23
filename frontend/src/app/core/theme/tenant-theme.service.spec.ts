@@ -2,26 +2,37 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { TranslateService } from '@ngx-translate/core';
+import { MessageService } from 'primeng/api';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TenantThemeService } from './tenant-theme.service';
-import { DEFAULT_TENANT_UI_CONFIG, TenantUiConfig } from './tenant-ui-config.model';
+import {
+  contrastRatio,
+  contrastText,
+  DEFAULT_TENANT_UI_CONFIG,
+  hasReadableContrast,
+  TenantUiConfig,
+} from './tenant-ui-config.model';
 
 describe('TenantThemeService', () => {
   let service: TenantThemeService;
   let http: HttpTestingController;
+  let messageAdd: ReturnType<typeof vi.fn>;
   const translate = {
     getCurrentLang: vi.fn(() => 'es'),
+    instant: vi.fn((key: string) => key),
     use: vi.fn(() => ({ subscribe: vi.fn() })),
   };
 
   beforeEach(() => {
     translate.getCurrentLang.mockReturnValue('es');
     translate.use.mockClear();
+    messageAdd = vi.fn();
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: TranslateService, useValue: translate },
+        { provide: MessageService, useValue: { add: messageAdd } },
       ],
     });
     service = TestBed.inject(TenantThemeService);
@@ -64,5 +75,28 @@ describe('TenantThemeService', () => {
     expect(service.config().logoDisponible).toBe(false);
     expect(service.config().actualizadoPor).toBeNull();
     expect(service.logoSrc()).toBeNull();
+  });
+
+  it('elige blanco o negro con contraste legible para el color de fondo', () => {
+    expect(contrastText('#FFFF00')).toBe('#000000');
+    expect(contrastRatio('#FFFF00', contrastText('#FFFF00'))).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio('#FFFFFF', '#FFFFFF')).toBeLessThan(4.5);
+    expect(contrastText('#175A37')).toBe('#FFFFFF');
+    expect(hasReadableContrast('#175A37')).toBe(true);
+    expect(hasReadableContrast('invalid')).toBe(false);
+  });
+
+  it('aplica por defecto, notifica el error y permite reintentar la carga', () => {
+    service.loadAuthenticated().subscribe();
+    http.expectOne('/api/tenant/ui-config').flush('unavailable', { status: 503, statusText: 'Unavailable' });
+    expect(service.config()).toEqual(DEFAULT_TENANT_UI_CONFIG);
+    expect(service.loadError()).toBe(true);
+    expect(messageAdd).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error' }));
+    expect(translate.instant).toHaveBeenCalledWith('THEME.loadError');
+    expect(translate.instant).toHaveBeenCalledWith('THEME.loadErrorDetail');
+
+    service.retryLoad().subscribe();
+    http.expectOne('/api/tenant/ui-config').flush(DEFAULT_TENANT_UI_CONFIG);
+    expect(service.loadError()).toBe(false);
   });
 });

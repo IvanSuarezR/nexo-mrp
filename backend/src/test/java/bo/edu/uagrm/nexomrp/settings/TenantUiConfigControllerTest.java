@@ -34,7 +34,7 @@ class TenantUiConfigControllerTest {
 
     @Test
     void authenticatedTenantCanReadConfig() throws Exception {
-        when(configService.getCurrent(any())).thenReturn(response());
+        when(configService.getCurrent()).thenReturn(response());
 
         mockMvc.perform(get("/api/tenant/ui-config")
                 .with(SecurityMockMvcRequestPostProcessors.jwt()
@@ -42,7 +42,7 @@ class TenantUiConfigControllerTest {
                     .authorities(() -> "ROLE_PLANIFICADOR")))
                 .andExpect(status().isOk());
 
-        verify(configService).getCurrent(any());
+        verify(configService).getCurrent();
     }
 
     @Test

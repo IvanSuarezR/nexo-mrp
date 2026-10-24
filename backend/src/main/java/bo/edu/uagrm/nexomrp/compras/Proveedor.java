@@ -8,6 +8,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 /**
  * Proveedor de la empresa (HU-25). Mapea la tabla autoritativa {@code proveedor} de
@@ -17,7 +18,10 @@ import jakarta.persistence.Table;
  * ({@code uq_proveedor_empresa_razon}); no existe columna de código.</p>
  */
 @Entity
-@Table(name = "proveedor")
+@Table(
+    name = "proveedor",
+    uniqueConstraints = @UniqueConstraint(name = "uq_proveedor_empresa_razon", columnNames = {"id_empresa", "razon_social"})
+)
 public class Proveedor {
 
     @Id

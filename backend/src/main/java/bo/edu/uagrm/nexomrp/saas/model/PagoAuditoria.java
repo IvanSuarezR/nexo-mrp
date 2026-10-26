@@ -25,6 +25,9 @@ public class PagoAuditoria {
     @Column(name = "id_suscripcion", nullable = false)
     private Long idSuscripcion;
 
+    @Column(name = "id_solicitud_upgrade")
+    private Long idSolicitudUpgrade;
+
     @Column(name = "id_usuario")
     private Long idUsuario;
 
@@ -66,8 +69,25 @@ public class PagoAuditoria {
             String estadoPagoAnterior,
             String estadoPagoNuevo,
             String motivo) {
+        this(idEmpresa, idSuscripcion, null, idUsuario, ipOrigen, accion,
+                estadoAnterior, estadoNuevo, estadoPagoAnterior, estadoPagoNuevo, motivo);
+    }
+
+    public PagoAuditoria(
+            Long idEmpresa,
+            Long idSuscripcion,
+            Long idSolicitudUpgrade,
+            Long idUsuario,
+            String ipOrigen,
+            String accion,
+            String estadoAnterior,
+            String estadoNuevo,
+            String estadoPagoAnterior,
+            String estadoPagoNuevo,
+            String motivo) {
         this.idEmpresa = idEmpresa;
         this.idSuscripcion = idSuscripcion;
+        this.idSolicitudUpgrade = idSolicitudUpgrade;
         this.idUsuario = idUsuario;
         this.ipOrigen = ipOrigen;
         this.accion = accion;
@@ -88,6 +108,10 @@ public class PagoAuditoria {
 
     public Long getIdSuscripcion() {
         return idSuscripcion;
+    }
+
+    public Long getIdSolicitudUpgrade() {
+        return idSolicitudUpgrade;
     }
 
     public Long getIdUsuario() {

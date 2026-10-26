@@ -7,6 +7,7 @@ import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,17 +42,20 @@ import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.MiSuscripcionResponse;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.PaymentIntentResponse;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.PlanSuscripcionResponse;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.RegistroEmpresaRequest;
+import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.SolicitudUpgradeResponse;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.UpgradePlanRequest;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.TenantResumenDto;
 import bo.edu.uagrm.nexomrp.saas.model.ConfiguracionUiEmpresa;
 import bo.edu.uagrm.nexomrp.saas.model.Empresa;
 import bo.edu.uagrm.nexomrp.saas.model.PagoAuditoria;
 import bo.edu.uagrm.nexomrp.saas.model.PlanSuscripcion;
+import bo.edu.uagrm.nexomrp.saas.model.SolicitudUpgrade;
 import bo.edu.uagrm.nexomrp.saas.model.SuscripcionEmpresa;
 import bo.edu.uagrm.nexomrp.saas.repository.ConfiguracionUiEmpresaRepository;
 import bo.edu.uagrm.nexomrp.saas.repository.EmpresaRepository;
 import bo.edu.uagrm.nexomrp.saas.repository.PagoAuditoriaRepository;
 import bo.edu.uagrm.nexomrp.saas.repository.PlanSuscripcionRepository;
+import bo.edu.uagrm.nexomrp.saas.repository.SolicitudUpgradeRepository;
 import bo.edu.uagrm.nexomrp.saas.repository.SuscripcionEmpresaRepository;
 import bo.edu.uagrm.nexomrp.security.Rol;
 import bo.edu.uagrm.nexomrp.security.RolBaseService;
@@ -67,6 +71,7 @@ public class SaasService {
     private final EmpresaRepository empresaRepository;
     private final PlanSuscripcionRepository planSuscripcionRepository;
     private final SuscripcionEmpresaRepository suscripcionEmpresaRepository;
+    private final SolicitudUpgradeRepository solicitudUpgradeRepository;
     private final PagoAuditoriaRepository pagoAuditoriaRepository;
     private final ConfiguracionUiEmpresaRepository configuracionUiEmpresaRepository;
     private final UsuarioRepository usuarioRepository;
@@ -95,6 +100,7 @@ public class SaasService {
             EmpresaRepository empresaRepository,
             PlanSuscripcionRepository planSuscripcionRepository,
             SuscripcionEmpresaRepository suscripcionEmpresaRepository,
+            SolicitudUpgradeRepository solicitudUpgradeRepository,
             PagoAuditoriaRepository pagoAuditoriaRepository,
             ConfiguracionUiEmpresaRepository configuracionUiEmpresaRepository,
             UsuarioRepository usuarioRepository,
@@ -111,6 +117,7 @@ public class SaasService {
         this.empresaRepository = empresaRepository;
         this.planSuscripcionRepository = planSuscripcionRepository;
         this.suscripcionEmpresaRepository = suscripcionEmpresaRepository;
+        this.solicitudUpgradeRepository = solicitudUpgradeRepository;
         this.pagoAuditoriaRepository = pagoAuditoriaRepository;
         this.configuracionUiEmpresaRepository = configuracionUiEmpresaRepository;
         this.usuarioRepository = usuarioRepository;
@@ -188,10 +195,21 @@ public class SaasService {
                 .findFirstByEmpresaIdOrderByIdDesc(empresaId)
                 .orElseThrow(() -> new NotFoundException("No se encontró una suscripción para la empresa."));
 
-        if (!"PENDIENTE_VERIFICACION".equalsIgnoreCase(suscripcion.getEstado())) {
-            throw new ConflictException("La suscripción no está pendiente de verificación.");
+        if ("PENDIENTE_VERIFICACION".equalsIgnoreCase(suscripcion.getEstado())) {
+            aprobarPagoInicial(empresa, suscripcion, ipOrigen);
+            return;
         }
 
+        Optional<SolicitudUpgrade> solicitud = solicitudUpgradeRepository
+                .findFirstByIdEmpresaAndEstadoOrderByIdDesc(empresaId, "PENDIENTE_VERIFICACION");
+        if (solicitud.isEmpty()) {
+            throw new ConflictException(
+                    "La suscripción no está pendiente de verificación ni tiene una solicitud de upgrade pendiente.");
+        }
+        aprobarUpgrade(empresa, suscripcion, solicitud.get(), ipOrigen);
+    }
+
+    private void aprobarPagoInicial(Empresa empresa, SuscripcionEmpresa suscripcion, String ipOrigen) {
         String estadoAnterior = suscripcion.getEstado();
         String estadoPagoAnterior = suscripcion.getEstadoPago();
         LocalDate hoy = LocalDate.now();
@@ -204,6 +222,7 @@ public class SaasService {
         registrarAuditoriaPago(
                 empresa.getId(),
                 suscripcion.getId(),
+                null,
                 "APROBAR_PAGO",
                 estadoAnterior,
                 "ACTIVA",
@@ -213,6 +232,49 @@ public class SaasService {
                 ipOrigen);
 
         LOGGER.info("Pago SaaS aprobado para empresa {} por usuario {}.", empresa.getId(), usuarioActualId());
+    }
+
+    private void aprobarUpgrade(
+            Empresa empresa,
+            SuscripcionEmpresa suscripcion,
+            SolicitudUpgrade solicitud,
+            String ipOrigen) {
+        String estadoAnterior = suscripcion.getEstado();
+        String estadoPagoAnterior = suscripcion.getEstadoPago();
+        String planNombre = solicitud.getPlanSolicitado().getNombre();
+        LocalDate hoy = LocalDate.now();
+
+        suscripcion.setPlan(solicitud.getPlanSolicitado());
+        suscripcion.setPeriodicidad(solicitud.getPeriodicidad());
+        suscripcion.setFechaInicio(hoy);
+        suscripcion.setFechaFin(calcularFechaFin(hoy, solicitud.getPeriodicidad()));
+        suscripcion.setMontoPagado(solicitud.getMonto());
+        suscripcion.setMetodoPago(solicitud.getMetodoPago());
+        suscripcion.setPaymentIntentId(null);
+        suscripcion.setReferenciaPago(solicitud.getReferenciaPago());
+        suscripcion.setEstadoPago("PAGADO");
+        suscripcion.setEstado("ACTIVA");
+        suscripcionEmpresaRepository.save(suscripcion);
+
+        solicitud.setEstado("APROBADA");
+        solicitud.setFechaResolucion(java.time.OffsetDateTime.now(ZoneOffset.UTC));
+        solicitud.setMotivoRechazo(null);
+        solicitudUpgradeRepository.save(solicitud);
+
+        registrarAuditoriaPago(
+                empresa.getId(),
+                suscripcion.getId(),
+                solicitud.getId(),
+                "APROBAR_UPGRADE",
+                estadoAnterior,
+                "ACTIVA",
+                estadoPagoAnterior,
+                "PAGADO",
+                "Upgrade a " + planNombre + " aprobado por SUPER_ADMIN",
+                ipOrigen);
+
+        LOGGER.info("Solicitud de upgrade SaaS aprobada para empresa {} por usuario {}.",
+                empresa.getId(), usuarioActualId());
     }
 
     public void rechazarPago(Long empresaId, String motivo, String ipOrigen) {
@@ -226,10 +288,25 @@ public class SaasService {
                 .findFirstByEmpresaIdOrderByIdDesc(empresaId)
                 .orElseThrow(() -> new NotFoundException("No se encontró una suscripción para la empresa."));
 
-        if (!"PENDIENTE_VERIFICACION".equalsIgnoreCase(suscripcion.getEstado())) {
-            throw new ConflictException("La suscripción no está pendiente de verificación.");
+        if ("PENDIENTE_VERIFICACION".equalsIgnoreCase(suscripcion.getEstado())) {
+            rechazarPagoInicial(empresa, suscripcion, motivo, ipOrigen);
+            return;
         }
 
+        Optional<SolicitudUpgrade> solicitud = solicitudUpgradeRepository
+                .findFirstByIdEmpresaAndEstadoOrderByIdDesc(empresaId, "PENDIENTE_VERIFICACION");
+        if (solicitud.isEmpty()) {
+            throw new ConflictException(
+                    "La suscripción no está pendiente de verificación ni tiene una solicitud de upgrade pendiente.");
+        }
+        rechazarUpgrade(empresa, suscripcion, solicitud.get(), motivo, ipOrigen);
+    }
+
+    private void rechazarPagoInicial(
+            Empresa empresa,
+            SuscripcionEmpresa suscripcion,
+            String motivo,
+            String ipOrigen) {
         String estadoAnterior = suscripcion.getEstado();
         String estadoPagoAnterior = suscripcion.getEstadoPago();
         String motivoLimpio = motivo.trim();
@@ -240,6 +317,7 @@ public class SaasService {
         registrarAuditoriaPago(
                 empresa.getId(),
                 suscripcion.getId(),
+                null,
                 "RECHAZAR_PAGO",
                 estadoAnterior,
                 "CANCELADA",
@@ -252,6 +330,37 @@ public class SaasService {
                 empresa.getId(), usuarioActualId(), motivoLimpio);
     }
 
+    private void rechazarUpgrade(
+            Empresa empresa,
+            SuscripcionEmpresa suscripcion,
+            SolicitudUpgrade solicitud,
+            String motivo,
+            String ipOrigen) {
+        String estadoAnterior = suscripcion.getEstado();
+        String estadoPagoAnterior = suscripcion.getEstadoPago();
+        String motivoLimpio = motivo.trim();
+
+        solicitud.setEstado("RECHAZADA");
+        solicitud.setFechaResolucion(java.time.OffsetDateTime.now(ZoneOffset.UTC));
+        solicitud.setMotivoRechazo(motivoLimpio);
+        solicitudUpgradeRepository.save(solicitud);
+
+        registrarAuditoriaPago(
+                empresa.getId(),
+                suscripcion.getId(),
+                solicitud.getId(),
+                "RECHAZAR_UPGRADE",
+                estadoAnterior,
+                estadoAnterior,
+                estadoPagoAnterior,
+                estadoPagoAnterior,
+                motivoLimpio,
+                ipOrigen);
+
+        LOGGER.info("Solicitud de upgrade SaaS rechazada para empresa {} por usuario {}. Motivo: {}",
+                empresa.getId(), usuarioActualId(), motivoLimpio);
+    }
+
     private LocalDate calcularFechaFin(LocalDate fechaInicio, String periodicidad) {
         return "ANUAL".equalsIgnoreCase(periodicidad)
                 ? fechaInicio.plusYears(1)
@@ -261,6 +370,7 @@ public class SaasService {
     private void registrarAuditoriaPago(
             Long empresaId,
             Long suscripcionId,
+            Long solicitudUpgradeId,
             String accion,
             String estadoAnterior,
             String estadoNuevo,
@@ -275,6 +385,7 @@ public class SaasService {
         pagoAuditoriaRepository.save(new PagoAuditoria(
                 empresaId,
                 suscripcionId,
+                solicitudUpgradeId,
                 usuarioActualId(),
                 ip,
                 accion,
@@ -397,7 +508,8 @@ public class SaasService {
                     throw new BadRequestException(
                             "El N.° de comprobante es obligatorio (mínimo 6 caracteres alfanuméricos).");
                 }
-                if (suscripcionEmpresaRepository.existsByReferenciaPago(referencia)) {
+                if (suscripcionEmpresaRepository.existsByReferenciaPago(referencia)
+                        || solicitudUpgradeRepository.existsByReferenciaPago(referencia)) {
                     throw new ConflictException("Este comprobante ya fue utilizado en otra suscripción.");
                 }
                 PagoGateway.ResultadoPago resultado = pagoGateway.procesarPago(referencia, monto, metodo);
@@ -419,6 +531,7 @@ public class SaasService {
         SuscripcionEmpresa suscripcion = suscripcionEmpresaRepository
                 .findTopByEmpresaIdOrderByFechaFinDesc(empresaId)
                 .orElseThrow(() -> new NotFoundException("No se encontró una suscripción para la empresa."));
+        validarUpgradeSinPendientes(empresaId, suscripcion);
         PlanSuscripcion nuevoPlan = planSuscripcionRepository.findById(request.nuevoPlanId())
                 .orElseThrow(() -> new NotFoundException("Plan de suscripción no encontrado."));
 
@@ -446,6 +559,19 @@ public class SaasService {
                 ownerEmpresa(empresaId),
                 monto);
 
+        if ("PENDIENTE_VERIFICACION".equalsIgnoreCase(pago.estadoPago())) {
+            solicitudUpgradeRepository.save(new SolicitudUpgrade(
+                    empresaId,
+                    nuevoPlan,
+                    periodicidad,
+                    monto,
+                    pago.metodo(),
+                    pago.referencia()));
+            LOGGER.info("Solicitud de upgrade SaaS registrada para empresa {}: plan {} ({}).",
+                    empresaId, nuevoPlan.getNombre(), periodicidad);
+            return obtenerMiSuscripcion(empresaId);
+        }
+
         LocalDate fechaInicio = LocalDate.now();
         suscripcion.setPlan(nuevoPlan);
         suscripcion.setFechaInicio(fechaInicio);
@@ -458,13 +584,22 @@ public class SaasService {
         suscripcion.setPaymentIntentId(pago.paymentIntentId());
         suscripcion.setReferenciaPago(pago.referencia());
         suscripcion.setEstadoPago(pago.estadoPago());
-        String estadoUpgrade = "PENDIENTE_VERIFICACION".equalsIgnoreCase(pago.estadoPago())
-                ? "PENDIENTE_VERIFICACION"
-                : "ACTIVA";
-        suscripcion.setEstado(estadoUpgrade);
+        suscripcion.setEstado("ACTIVA");
         suscripcionEmpresaRepository.save(suscripcion);
 
         return obtenerMiSuscripcion(empresaId);
+    }
+
+    private void validarUpgradeSinPendientes(Long empresaId, SuscripcionEmpresa suscripcion) {
+        if ("PENDIENTE_VERIFICACION".equalsIgnoreCase(suscripcion.getEstado())) {
+            throw new ConflictException(
+                    "La suscripción tiene un pago pendiente de verificación; espera su aprobación antes de cambiar de plan.");
+        }
+        if (solicitudUpgradeRepository
+                .findFirstByIdEmpresaAndEstadoOrderByIdDesc(empresaId, "PENDIENTE_VERIFICACION")
+                .isPresent()) {
+            throw new ConflictException("Ya existe una solicitud de upgrade pendiente de verificación.");
+        }
     }
 
     public PlanSuscripcionResponse mapearPlanResponse(PlanSuscripcion plan) {
@@ -737,6 +872,11 @@ public class SaasService {
                 plan.getMaxAlmacenes() == null
         );
 
+        SolicitudUpgradeResponse solicitudPendiente = solicitudUpgradeRepository
+                .findFirstByIdEmpresaAndEstadoOrderByIdDesc(empresaId, "PENDIENTE_VERIFICACION")
+                .map(SolicitudUpgradeResponse::from)
+                .orElse(null);
+
         return new MiSuscripcionResponse(
                 mapearPlanResponse(plan),
                 suscripcion.getEstado(),
@@ -746,7 +886,8 @@ public class SaasService {
                 diasRestantes,
                 consumoUsuarios,
                 consumoArticulos,
-                consumoAlmacenes
+                consumoAlmacenes,
+                solicitudPendiente
         );
     }
 
@@ -759,6 +900,10 @@ public class SaasService {
                 .findAdministradoresByEmpresaId(empresaId, PageRequest.of(0, 1))
                 .stream()
                 .findFirst()
+                .orElse(null);
+        SolicitudUpgradeResponse solicitudPendiente = solicitudUpgradeRepository
+                .findFirstByIdEmpresaAndEstadoOrderByIdDesc(empresaId, "PENDIENTE_VERIFICACION")
+                .map(SolicitudUpgradeResponse::from)
                 .orElse(null);
 
         return new TenantResumenDto(
@@ -773,7 +918,8 @@ public class SaasService {
                 suscripcion == null ? "SIN_SUSCRIPCION" : suscripcion.getEstado(),
                 suscripcion == null ? null : suscripcion.getFechaFin(),
                 usuarioRepository.countByEmpresaId(empresaId),
-                articuloRepository.countGlobalByEmpresaId(empresaId)
+                articuloRepository.countGlobalByEmpresaId(empresaId),
+                solicitudPendiente
         );
     }
 

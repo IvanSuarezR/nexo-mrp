@@ -67,9 +67,11 @@ El ejemplo de Docker inicia Stripe en modo simulado (`STRIPE_MOCK_ENABLED=true`)
 
 Prueba con tarjeta (`/registro-empresa` con un plan de pago, o *Mejorar plan*): elige "Tarjeta", usa `4242 4242 4242 4242`, MM/AA `12/28`, CVC `123`. El backend verifica que el `PaymentIntent` esté `succeeded` (un intent no se reutiliza).
 
-Prueba con QR: elige "Transferencia Bancaria / QR", revisa el QR, los datos de cuenta y la glosa `NEXO-{NIT}-{PLAN}`, e ingresa un comprobante de al menos 6 caracteres alfanuméricos (p. ej. `TX-123456`). La suscripción queda en `PENDIENTE_VERIFICACION` y la empresa no puede operar hasta que un SUPER_ADMIN apruebe el pago. El plan GRATIS no solicita pago.
+Prueba con QR en el registro: elige "Transferencia Bancaria / QR", revisa el QR, los datos de cuenta y la glosa `NEXO-{NIT}-{PLAN}`, e ingresa un comprobante de al menos 6 caracteres alfanuméricos (p. ej. `TX-123456`). La suscripción queda en `PENDIENTE_VERIFICACION` y la empresa no puede operar hasta que un SUPER_ADMIN apruebe el pago. El plan GRATIS no solicita pago.
 
-En la consola de tenants, el SUPER_ADMIN puede aprobar el comprobante (la suscripción pasa a `ACTIVA/PAGADO` y renueva su vigencia) o rechazarlo con un motivo (`CANCELADA/RECHAZADO`). Ambas acciones quedan registradas en `saas_pago_auditoria` con usuario, IP y estados anterior/nuevo.
+En *Mejorar plan* con QR o transferencia, el upgrade **no cambia el plan ni la vigencia actuales**: se crea una solicitud en `solicitud_upgrade` y el diálogo muestra "Solicitud enviada, pendiente de verificación". La pantalla *Mi suscripción* mantiene el plan vigente y muestra la solicitud pendiente. Con tarjeta el upgrade sigue siendo inmediato.
+
+En la consola de tenants, el SUPER_ADMIN puede aprobar el comprobante inicial (la suscripción pasa a `ACTIVA/PAGADO` y renueva su vigencia) o rechazarlo con un motivo (`CANCELADA/RECHAZADO`). Para un upgrade pendiente, aprobarlo aplica el plan solicitado y renueva la vigencia; rechazarlo solo descarta la solicitud sin tocar la suscripción. Todas las acciones quedan registradas en `saas_pago_auditoria` con usuario, IP, estados anterior/nuevo y, cuando aplica, la solicitud de upgrade.
 
 Para levantar solamente PostgreSQL y desarrollar las aplicaciones desde VS Code:
 

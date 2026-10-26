@@ -32,10 +32,12 @@ import com.jayway.jsonpath.JsonPath;
 import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
 import bo.edu.uagrm.nexomrp.saas.model.Empresa;
 import bo.edu.uagrm.nexomrp.saas.model.PagoAuditoria;
+import bo.edu.uagrm.nexomrp.saas.model.SolicitudUpgrade;
 import bo.edu.uagrm.nexomrp.saas.model.SuscripcionEmpresa;
 import bo.edu.uagrm.nexomrp.saas.repository.EmpresaRepository;
 import bo.edu.uagrm.nexomrp.saas.repository.PagoAuditoriaRepository;
 import bo.edu.uagrm.nexomrp.saas.repository.PlanSuscripcionRepository;
+import bo.edu.uagrm.nexomrp.saas.repository.SolicitudUpgradeRepository;
 import bo.edu.uagrm.nexomrp.saas.repository.SuscripcionEmpresaRepository;
 import bo.edu.uagrm.nexomrp.saas.service.SaasDataInitializer;
 import bo.edu.uagrm.nexomrp.security.Permiso;
@@ -64,6 +66,9 @@ class SaasIntegrationTest {
 
     @Autowired
     private SuscripcionEmpresaRepository suscripcionEmpresaRepository;
+
+    @Autowired
+    private SolicitudUpgradeRepository solicitudUpgradeRepository;
 
     @Autowired
     private PagoAuditoriaRepository pagoAuditoriaRepository;
@@ -683,6 +688,260 @@ class SaasIntegrationTest {
         assertThat(suscripcion.getPaymentIntentId()).isEqualTo(paymentIntentId);
     }
 
+    @Test
+    @DisplayName("Upgrade QR crea solicitud pendiente sin alterar plan, fechas ni acceso")
+    void upgradeQr_creaSolicitudPendiente_sinCambiarPlanNiAcceso() throws Exception {
+        long seq = SEQ.incrementAndGet();
+        MvcResult registro = registrarGratisUpgrade(seq);
+        String token = JsonPath.read(registro.getResponse().getContentAsString(), "$.accessToken");
+        Empresa empresa = empresaRepository.findByNit("NIT-UPG-" + seq).orElseThrow();
+        SuscripcionEmpresa antes = suscripcionEmpresaRepository
+                .findFirstByEmpresaIdOrderByIdDesc(empresa.getId()).orElseThrow();
+        LocalDate fechaInicioOriginal = antes.getFechaInicio();
+        String referencia = "upg-qr-" + seq + "-aB";
+
+        mockMvc.perform(post("/api/saas/upgrade")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                          "nuevoPlanId": %d,
+                          "periodicidad": "MENSUAL",
+                          "metodoPago": "QR",
+                          "comprobantePago": "%s"
+                        }
+                        """.formatted(idPlanBasico, referencia)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.plan.nombre").value("GRATIS"))
+                .andExpect(jsonPath("$.estado").value("ACTIVA"))
+                .andExpect(jsonPath("$.solicitudUpgradePendiente.planSolicitadoNombre").value("BASICO"))
+                .andExpect(jsonPath("$.solicitudUpgradePendiente.periodicidad").value("MENSUAL"))
+                .andExpect(jsonPath("$.solicitudUpgradePendiente.referenciaPago")
+                        .value(referencia.toUpperCase(Locale.ROOT)))
+                .andExpect(jsonPath("$.solicitudUpgradePendiente.estado").value("PENDIENTE_VERIFICACION"));
+
+        SuscripcionEmpresa despues = suscripcionEmpresaRepository
+                .findFirstByEmpresaIdOrderByIdDesc(empresa.getId()).orElseThrow();
+        assertThat(despues.getPlan().getNombre()).isEqualTo("GRATIS");
+        assertThat(despues.getEstado()).isEqualTo("ACTIVA");
+        assertThat(despues.getFechaInicio()).isEqualTo(fechaInicioOriginal);
+        assertThat(despues.getFechaFin()).isNull();
+        assertThat(despues.getMetodoPago()).isEqualTo("GRATIS_PERMANENTE");
+        assertThat(despues.getReferenciaPago()).isNull();
+        assertThat(despues.getEstadoPago()).isNull();
+        assertThat(despues.getMontoPagado()).isEqualByComparingTo(BigDecimal.ZERO);
+
+        var solicitudes = solicitudUpgradeRepository.findByIdEmpresaOrderByIdDesc(empresa.getId());
+        assertThat(solicitudes).hasSize(1);
+        SolicitudUpgrade solicitud = solicitudes.get(0);
+        assertThat(solicitud.getPlanSolicitado().getNombre()).isEqualTo("BASICO");
+        assertThat(solicitud.getPeriodicidad()).isEqualTo("MENSUAL");
+        assertThat(solicitud.getMonto()).isEqualByComparingTo("9.00");
+        assertThat(solicitud.getMetodoPago()).isEqualTo("QR");
+        assertThat(solicitud.getReferenciaPago()).isEqualTo(referencia.toUpperCase(Locale.ROOT));
+        assertThat(solicitud.getEstado()).isEqualTo("PENDIENTE_VERIFICACION");
+        assertThat(solicitud.getFechaSolicitud()).isNotNull();
+        assertThat(solicitud.getFechaResolucion()).isNull();
+
+        mockMvc.perform(post("/api/saas/upgrade")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                          "nuevoPlanId": %d,
+                          "periodicidad": "ANUAL",
+                          "metodoPago": "TRANSFERENCIA",
+                          "comprobantePago": "upg-dup-%d-001"
+                        }
+                        """.formatted(idPlanEnterprise, seq)))
+                .andExpect(status().isConflict());
+        assertThat(solicitudUpgradeRepository.findByIdEmpresaOrderByIdDesc(empresa.getId())).hasSize(1);
+
+        mockMvc.perform(get("/api/articulos")
+                .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/saas/mi-suscripcion")
+                .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.plan.nombre").value("GRATIS"))
+                .andExpect(jsonPath("$.solicitudUpgradePendiente.planSolicitadoNombre").value("BASICO"));
+    }
+
+    @Test
+    @DisplayName("SUPER_ADMIN aprueba un upgrade QR, aplica plan y vigencia, y registra auditoría")
+    void superAdmin_apruebaUpgradeQr_aplicaPlanYAudita() throws Exception {
+        long seq = SEQ.incrementAndGet();
+        MvcResult registro = registrarGratisUpgrade(seq);
+        String token = JsonPath.read(registro.getResponse().getContentAsString(), "$.accessToken");
+        Empresa empresa = empresaRepository.findByNit("NIT-UPG-" + seq).orElseThrow();
+        String referencia = "upg-ok-" + seq + "-01";
+
+        mockMvc.perform(post("/api/saas/upgrade")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                          "nuevoPlanId": %d,
+                          "periodicidad": "ANUAL",
+                          "metodoPago": "QR",
+                          "comprobantePago": "%s"
+                        }
+                        """.formatted(idPlanBasico, referencia)))
+                .andExpect(status().isOk());
+        SolicitudUpgrade solicitud = solicitudUpgradeRepository
+                .findFirstByIdEmpresaAndEstadoOrderByIdDesc(empresa.getId(), "PENDIENTE_VERIFICACION")
+                .orElseThrow();
+
+        mockMvc.perform(patch("/api/saas/superadmin/tenants/{idEmpresa}/aprobar-pago", empresa.getId())
+                .with(SecurityMockMvcRequestPostProcessors.user("superadmin@nexomrp.com").roles("SUPER_ADMIN")))
+                .andExpect(status().isNoContent());
+
+        LocalDate hoy = LocalDate.now();
+        SuscripcionEmpresa actualizada = suscripcionEmpresaRepository
+                .findFirstByEmpresaIdOrderByIdDesc(empresa.getId()).orElseThrow();
+        assertThat(actualizada.getPlan().getNombre()).isEqualTo("BASICO");
+        assertThat(actualizada.getPeriodicidad()).isEqualTo("ANUAL");
+        assertThat(actualizada.getEstado()).isEqualTo("ACTIVA");
+        assertThat(actualizada.getEstadoPago()).isEqualTo("PAGADO");
+        assertThat(actualizada.getFechaInicio()).isEqualTo(hoy);
+        assertThat(actualizada.getFechaFin()).isEqualTo(hoy.plusYears(1));
+        assertThat(actualizada.getMontoPagado()).isEqualByComparingTo("86.40");
+        assertThat(actualizada.getMetodoPago()).isEqualTo("QR");
+        assertThat(actualizada.getReferenciaPago()).isEqualTo(referencia.toUpperCase(Locale.ROOT));
+        assertThat(actualizada.getPaymentIntentId()).isNull();
+
+        SolicitudUpgrade aprobada = solicitudUpgradeRepository.findById(solicitud.getId()).orElseThrow();
+        assertThat(aprobada.getEstado()).isEqualTo("APROBADA");
+        assertThat(aprobada.getFechaResolucion()).isNotNull();
+        assertThat(aprobada.getMotivoRechazo()).isNull();
+
+        var auditoria = pagoAuditoriaRepository.findByIdEmpresaOrderByIdDesc(empresa.getId());
+        assertThat(auditoria).hasSize(1);
+        PagoAuditoria log = auditoria.get(0);
+        assertThat(log.getAccion()).isEqualTo("APROBAR_UPGRADE");
+        assertThat(log.getIdSolicitudUpgrade()).isEqualTo(solicitud.getId());
+        assertThat(log.getEstadoAnterior()).isEqualTo("ACTIVA");
+        assertThat(log.getEstadoNuevo()).isEqualTo("ACTIVA");
+        assertThat(log.getEstadoPagoAnterior()).isNull();
+        assertThat(log.getEstadoPagoNuevo()).isEqualTo("PAGADO");
+
+        mockMvc.perform(get("/api/articulos")
+                .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("SUPER_ADMIN rechaza un upgrade QR sin alterar plan ni acceso y audita el motivo")
+    void superAdmin_rechazaUpgradeQr_noCambiaSuscripcion() throws Exception {
+        long seq = SEQ.incrementAndGet();
+        MvcResult registro = registrarGratisUpgrade(seq);
+        String token = JsonPath.read(registro.getResponse().getContentAsString(), "$.accessToken");
+        Empresa empresa = empresaRepository.findByNit("NIT-UPG-" + seq).orElseThrow();
+        SuscripcionEmpresa antes = suscripcionEmpresaRepository
+                .findFirstByEmpresaIdOrderByIdDesc(empresa.getId()).orElseThrow();
+        LocalDate fechaInicioOriginal = antes.getFechaInicio();
+
+        mockMvc.perform(post("/api/saas/upgrade")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                          "nuevoPlanId": %d,
+                          "periodicidad": "MENSUAL",
+                          "metodoPago": "TRANSFERENCIA",
+                          "comprobantePago": "upg-rej-%d-01"
+                        }
+                        """.formatted(idPlanBasico, seq)))
+                .andExpect(status().isOk());
+        SolicitudUpgrade solicitud = solicitudUpgradeRepository
+                .findFirstByIdEmpresaAndEstadoOrderByIdDesc(empresa.getId(), "PENDIENTE_VERIFICACION")
+                .orElseThrow();
+
+        mockMvc.perform(patch("/api/saas/superadmin/tenants/{idEmpresa}/rechazar-pago", empresa.getId())
+                .with(SecurityMockMvcRequestPostProcessors.user("superadmin").roles("SUPER_ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"motivo":"Comprobante de upgrade ilegible"}
+                        """))
+                .andExpect(status().isNoContent());
+
+        SuscripcionEmpresa despues = suscripcionEmpresaRepository
+                .findFirstByEmpresaIdOrderByIdDesc(empresa.getId()).orElseThrow();
+        assertThat(despues.getPlan().getNombre()).isEqualTo("GRATIS");
+        assertThat(despues.getEstado()).isEqualTo("ACTIVA");
+        assertThat(despues.getFechaInicio()).isEqualTo(fechaInicioOriginal);
+        assertThat(despues.getFechaFin()).isNull();
+        assertThat(despues.getMetodoPago()).isEqualTo("GRATIS_PERMANENTE");
+        assertThat(despues.getReferenciaPago()).isNull();
+        assertThat(despues.getEstadoPago()).isNull();
+        assertThat(despues.getMontoPagado()).isEqualByComparingTo(BigDecimal.ZERO);
+
+        SolicitudUpgrade rechazada = solicitudUpgradeRepository.findById(solicitud.getId()).orElseThrow();
+        assertThat(rechazada.getEstado()).isEqualTo("RECHAZADA");
+        assertThat(rechazada.getMotivoRechazo()).isEqualTo("Comprobante de upgrade ilegible");
+        assertThat(rechazada.getFechaResolucion()).isNotNull();
+
+        var auditoria = pagoAuditoriaRepository.findByIdEmpresaOrderByIdDesc(empresa.getId());
+        assertThat(auditoria).hasSize(1);
+        PagoAuditoria log = auditoria.get(0);
+        assertThat(log.getAccion()).isEqualTo("RECHAZAR_UPGRADE");
+        assertThat(log.getIdSolicitudUpgrade()).isEqualTo(solicitud.getId());
+        assertThat(log.getEstadoAnterior()).isEqualTo("ACTIVA");
+        assertThat(log.getEstadoNuevo()).isEqualTo("ACTIVA");
+        assertThat(log.getEstadoPagoAnterior()).isNull();
+        assertThat(log.getEstadoPagoNuevo()).isNull();
+        assertThat(log.getMotivo()).isEqualTo("Comprobante de upgrade ilegible");
+
+        mockMvc.perform(get("/api/articulos")
+                .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("Un comprobante de upgrade QR normalizado no puede reutilizarse en otra empresa")
+    void upgradeQr_comprobanteNormalizadoDuplicado_devuelve409() throws Exception {
+        long seqOriginal = SEQ.incrementAndGet();
+        MvcResult registroOriginal = registrarGratisUpgrade(seqOriginal);
+        String tokenOriginal = JsonPath.read(
+                registroOriginal.getResponse().getContentAsString(), "$.accessToken");
+        String referencia = "  dup-upg-" + seqOriginal + "-Ab  ";
+
+        mockMvc.perform(post("/api/saas/upgrade")
+                .header("Authorization", "Bearer " + tokenOriginal)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                          "nuevoPlanId": %d,
+                          "periodicidad": "MENSUAL",
+                          "metodoPago": "QR",
+                          "comprobantePago": "%s"
+                        }
+                        """.formatted(idPlanBasico, referencia)))
+                .andExpect(status().isOk());
+
+        long seqDuplicado = SEQ.incrementAndGet();
+        MvcResult registroDuplicado = registrarGratisUpgrade(seqDuplicado);
+        String tokenDuplicado = JsonPath.read(
+                registroDuplicado.getResponse().getContentAsString(), "$.accessToken");
+        Empresa empresaDuplicada = empresaRepository.findByNit("NIT-UPG-" + seqDuplicado).orElseThrow();
+
+        mockMvc.perform(post("/api/saas/upgrade")
+                .header("Authorization", "Bearer " + tokenDuplicado)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                          "nuevoPlanId": %d,
+                          "periodicidad": "ANUAL",
+                          "metodoPago": "TRANSFERENCIA",
+                          "comprobantePago": "%s"
+                        }
+                        """.formatted(idPlanBasico, referencia.trim().toUpperCase(Locale.ROOT))))
+                .andExpect(status().isConflict());
+
+        assertThat(solicitudUpgradeRepository.findByIdEmpresaOrderByIdDesc(empresaDuplicada.getId())).isEmpty();
+    }
+
     @ParameterizedTest(name = "{0} {1} -> monto {2}")
     @CsvSource({
         "BASICO,MENSUAL,9.00",
@@ -818,6 +1077,24 @@ class SaasIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(registroPagoJson(seq, "QR",
                         "\"comprobantePago\": \"qr-upgrade-" + seq + "\",")))
+                .andExpect(status().isCreated())
+                .andReturn();
+    }
+
+    private MvcResult registrarGratisUpgrade(long seq) throws Exception {
+        return mockMvc.perform(post("/api/saas/registro")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(String.format("""
+                        {
+                          "nit": "NIT-UPG-%d",
+                          "razonSocial": "Empresa Upgrade %d",
+                          "planId": %d,
+                          "adminNombre": "Mara",
+                          "adminApellido": "Vega",
+                          "adminEmail": "upg-%d@example.com",
+                          "adminPassword": "Password123!"
+                        }
+                        """, seq, seq, idPlanGratis, seq)))
                 .andExpect(status().isCreated())
                 .andReturn();
     }

@@ -50,7 +50,7 @@ import { UpgradePlanDialog } from './upgrade-plan-dialog';
           <p-button
             label="Mejorar plan"
             icon="pi pi-arrow-up"
-            [disabled]="!datos()"
+            [disabled]="!datos() || !!datos()?.solicitudUpgradePendiente"
             (onClick)="upgradeVisible.set(true)"
           />
           <p-button
@@ -137,6 +137,26 @@ import { UpgradePlanDialog } from './upgrade-plan-dialog';
             </div>
           </div>
         </div>
+
+        @if (d.solicitudUpgradePendiente; as solicitud) {
+          <div
+            class="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-6 dark:border-amber-800 dark:bg-amber-900/20"
+            data-testid="solicitud-upgrade-pendiente"
+          >
+            <p class="text-sm font-semibold text-amber-900 dark:text-amber-200">
+              Solicitud de upgrade pendiente
+            </p>
+            <p class="mt-2 text-sm text-amber-800 dark:text-amber-300">
+              Solicitaste el plan <strong>{{ solicitud.planSolicitadoNombre }}</strong>
+              ({{ solicitud.periodicidad === 'ANUAL' ? 'anual' : 'mensual' }}). Tu plan actual sigue
+              siendo <strong>{{ d.plan.nombre }}</strong> hasta que se verifique el comprobante.
+            </p>
+            <p class="mt-2 text-xs text-amber-700 dark:text-amber-400">
+              Comprobante: <span class="font-mono">{{ solicitud.referenciaPago }}</span> · Enviada:
+              {{ solicitud.fechaSolicitud | date:'dd/MM/yyyy' }}
+            </p>
+          </div>
+        }
 
         <!-- Consumo de recursos -->
         <div class="bg-white dark:bg-surface-800 rounded-2xl shadow border border-surface-200 dark:border-surface-700 p-6">

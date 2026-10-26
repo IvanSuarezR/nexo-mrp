@@ -40,6 +40,20 @@ export interface ConsumoRecursoDto {
   ilimitado: boolean;
 }
 
+export interface SolicitudUpgradeResponse {
+  id: number;
+  planSolicitadoId: number;
+  planSolicitadoNombre: string;
+  periodicidad: PeriodicidadSaas;
+  monto: number;
+  metodoPago: 'QR' | 'TRANSFERENCIA';
+  referenciaPago: string;
+  estado: 'PENDIENTE_VERIFICACION' | 'APROBADA' | 'RECHAZADA';
+  fechaSolicitud: string;
+  fechaResolucion?: string | null;
+  motivoRechazo?: string | null;
+}
+
 /** Respuesta de GET /api/saas/mi-suscripcion */
 export interface MiSuscripcionResponse {
   plan: PlanSuscripcionResponse;
@@ -51,6 +65,7 @@ export interface MiSuscripcionResponse {
   usuarios: ConsumoRecursoDto;
   articulos: ConsumoRecursoDto;
   almacenes: ConsumoRecursoDto;
+  solicitudUpgradePendiente?: SolicitudUpgradeResponse | null;
 }
 
 export type PeriodicidadSaas = 'MENSUAL' | 'ANUAL';
@@ -104,6 +119,7 @@ export interface TenantResumenDto {
   fechaVencimiento: string | null;
   totalUsuarios: number;
   totalArticulos: number;
+  solicitudUpgradePendiente?: SolicitudUpgradeResponse | null;
 }
 
 export interface CambiarEstadoTenantRequest {

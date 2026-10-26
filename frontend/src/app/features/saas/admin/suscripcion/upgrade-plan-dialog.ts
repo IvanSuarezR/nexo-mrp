@@ -46,7 +46,8 @@ import { PagoConfirmado, PagoSaasComponent } from '../../shared/pago-saas';
     >
       <div class="space-y-5">
         <p class="text-sm text-surface-500">
-          Elige un plan superior y su periodicidad. Los nuevos límites se aplican al confirmar el pago.
+          Elige un plan superior y su periodicidad. Con tarjeta los nuevos límites se aplican al
+          confirmar el pago; con QR o transferencia la solicitud queda pendiente de verificación.
         </p>
 
         @if (errorPago()) {
@@ -137,7 +138,7 @@ import { PagoConfirmado, PagoSaasComponent } from '../../shared/pago-saas';
               />
               <p-button
                 type="button"
-                label="Pagar y actualizar plan"
+                [label]="etiquetaBoton()"
                 icon="pi pi-check"
                 [loading]="procesando()"
                 [disabled]="procesando() || form.invalid"
@@ -252,7 +253,13 @@ export class UpgradePlanDialog {
       });
   }
 
+  etiquetaBoton(): string {
+    return this.pago()?.metodo() === 'QR' ? 'Enviar solicitud' : 'Pagar y actualizar plan';
+  }
+
   private aplicarUpgrade(planId: number, pago: PagoConfirmado): void {
+    const planSolicitado = this.planSeleccionado()?.nombre ?? 'seleccionado';
+    const requiereVerificacion = pago.metodoPago === 'QR' || pago.metodoPago === 'TRANSFERENCIA';
     this.api
       .actualizarPlan({
         nuevoPlanId: planId,
@@ -266,9 +273,11 @@ export class UpgradePlanDialog {
         next: (suscripcion) => {
           this.actualizada.emit(suscripcion);
           this.messages.add({
-            severity: 'success',
-            summary: 'Plan actualizado',
-            detail: `Tu suscripción ahora corresponde al plan ${suscripcion.plan.nombre}.`,
+            severity: requiereVerificacion ? 'info' : 'success',
+            summary: requiereVerificacion ? 'Solicitud enviada' : 'Plan actualizado',
+            detail: requiereVerificacion
+              ? `Tu solicitud para el plan ${planSolicitado} quedó pendiente de verificación. El plan actual no cambió.`
+              : `Tu suscripción ahora corresponde al plan ${suscripcion.plan.nombre}.`,
           });
           this.procesando.set(false);
           this.onVisibleChange(false);

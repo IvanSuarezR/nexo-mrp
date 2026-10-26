@@ -2,9 +2,11 @@ package bo.edu.uagrm.nexomrp.saas.dto;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.List;
 
 import bo.edu.uagrm.nexomrp.saas.model.PlanSuscripcion;
+import bo.edu.uagrm.nexomrp.saas.model.SolicitudUpgrade;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -117,7 +119,8 @@ public final class SaasDtos {
             Long diasRestantes,
             ConsumoRecursoDto usuarios,
             ConsumoRecursoDto articulos,
-            ConsumoRecursoDto almacenes
+            ConsumoRecursoDto almacenes,
+            SolicitudUpgradeResponse solicitudUpgradePendiente
     ) {
     }
 
@@ -155,6 +158,36 @@ public final class SaasDtos {
     ) {
     }
 
+    public record SolicitudUpgradeResponse(
+            Long id,
+            Long planSolicitadoId,
+            String planSolicitadoNombre,
+            String periodicidad,
+            BigDecimal monto,
+            String metodoPago,
+            String referenciaPago,
+            String estado,
+            OffsetDateTime fechaSolicitud,
+            OffsetDateTime fechaResolucion,
+            String motivoRechazo
+    ) {
+        public static SolicitudUpgradeResponse from(SolicitudUpgrade solicitud) {
+            PlanSuscripcion plan = solicitud.getPlanSolicitado();
+            return new SolicitudUpgradeResponse(
+                    solicitud.getId(),
+                    plan == null ? null : plan.getId(),
+                    plan == null ? null : plan.getNombre(),
+                    solicitud.getPeriodicidad(),
+                    solicitud.getMonto(),
+                    solicitud.getMetodoPago(),
+                    solicitud.getReferenciaPago(),
+                    solicitud.getEstado(),
+                    solicitud.getFechaSolicitud(),
+                    solicitud.getFechaResolucion(),
+                    solicitud.getMotivoRechazo());
+        }
+    }
+
     public record UpgradePlanRequest(
             @NotNull(message = "El nuevo plan es obligatorio")
             Long nuevoPlanId,
@@ -183,7 +216,8 @@ public final class SaasDtos {
             String estadoSuscripcion,
             LocalDate fechaVencimiento,
             long totalUsuarios,
-            long totalArticulos
+            long totalArticulos,
+            SolicitudUpgradeResponse solicitudUpgradePendiente
     ) {
     }
 

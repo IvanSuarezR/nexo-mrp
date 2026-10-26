@@ -106,6 +106,12 @@ import { TenantAuditContextService } from '@core/tenant/tenant-audit-context.ser
                     <td class="px-5 py-4">
                       <p class="font-semibold">{{ tenant.planActual || 'Sin plan' }}</p>
                       <p class="mt-1 text-xs text-surface-500">{{ tenant.periodicidad || '—' }}</p>
+                      @if (tenant.solicitudUpgradePendiente; as solicitud) {
+                        <p class="mt-2 text-xs font-semibold text-amber-700">
+                          Solicitud: {{ solicitud.planSolicitadoNombre }} ({{ solicitud.periodicidad }})
+                        </p>
+                        <p class="text-[11px] text-surface-500">Comprobante: {{ solicitud.referenciaPago }}</p>
+                      }
                     </td>
                     <td class="px-5 py-4">
                       <span class="rounded-full px-2.5 py-1 text-xs font-semibold" [class]="claseEstado(tenant.estadoSuscripcion)">
@@ -137,6 +143,23 @@ import { TenantAuditContextService } from '@core/tenant/tenant-audit-context.ser
                             (click)="abrirRechazo(tenant)"
                           >
                             Rechazar comprobante
+                          </button>
+                        } @else if (tenant.solicitudUpgradePendiente) {
+                          <button
+                            type="button"
+                            class="rounded-md border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
+                            [disabled]="saving()"
+                            (click)="aprobarComprobante(tenant)"
+                          >
+                            Aprobar upgrade
+                          </button>
+                          <button
+                            type="button"
+                            class="rounded-md border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
+                            [disabled]="saving()"
+                            (click)="abrirRechazo(tenant)"
+                          >
+                            Rechazar upgrade
                           </button>
                         }
                         <button
@@ -178,10 +201,16 @@ import { TenantAuditContextService } from '@core/tenant/tenant-audit-context.ser
           class="w-full max-w-lg space-y-4 rounded-xl bg-white p-6 shadow-xl dark:bg-surface-800"
         >
           <div>
-            <h2 id="rechazo-pago-title" class="text-xl font-bold">Rechazar comprobante</h2>
+            <h2 id="rechazo-pago-title" class="text-xl font-bold">
+              {{ tenant.solicitudUpgradePendiente ? 'Rechazar solicitud de upgrade' : 'Rechazar comprobante' }}
+            </h2>
             <p class="mt-1 text-sm text-surface-500">{{ tenant.razonSocial }}</p>
             <p class="mt-2 text-sm text-surface-500">
-              La suscripción quedará CANCELADA y el pago se marcará como RECHAZADO.
+              {{
+                tenant.solicitudUpgradePendiente
+                  ? 'La suscripción actual no se modificará; solo se descarta la solicitud de upgrade.'
+                  : 'La suscripción quedará CANCELADA y el pago se marcará como RECHAZADO.'
+              }}
             </p>
           </div>
           <label for="motivo-rechazo-pago" class="block text-sm font-medium">
@@ -210,7 +239,7 @@ import { TenantAuditContextService } from '@core/tenant/tenant-audit-context.ser
               [disabled]="saving() || !motivoRechazo().trim()"
               (click)="confirmarRechazo()"
             >
-              {{ saving() ? 'Guardando…' : 'Rechazar pago' }}
+              {{ saving() ? 'Guardando…' : (tenant.solicitudUpgradePendiente ? 'Rechazar upgrade' : 'Rechazar pago') }}
             </button>
           </div>
         </section>
@@ -370,8 +399,11 @@ export class TenantsDashboard implements OnInit {
     if (this.saving()) {
       return;
     }
+    const solicitud = tenant.solicitudUpgradePendiente;
     const confirmado = window.confirm(
-      `¿Aprobar el comprobante de pago de ${tenant.razonSocial}? La suscripción quedará ACTIVA.`,
+      solicitud
+        ? `¿Aprobar el upgrade de ${tenant.razonSocial} al plan ${solicitud.planSolicitadoNombre}? La suscripción renovará su vigencia.`
+        : `¿Aprobar el comprobante de pago de ${tenant.razonSocial}? La suscripción quedará ACTIVA.`,
     );
     if (!confirmado) {
       return;
@@ -386,8 +418,10 @@ export class TenantsDashboard implements OnInit {
           this.saving.set(false);
           this.messages.add({
             severity: 'success',
-            summary: 'Comprobante aprobado',
-            detail: `La empresa ${tenant.razonSocial} ahora está ACTIVA.`,
+            summary: solicitud ? 'Upgrade aprobado' : 'Comprobante aprobado',
+            detail: solicitud
+              ? `La empresa ${tenant.razonSocial} ahora usa el plan ${solicitud.planSolicitadoNombre}.`
+              : `La empresa ${tenant.razonSocial} ahora está ACTIVA.`,
           });
           this.cargar();
         },
@@ -395,7 +429,7 @@ export class TenantsDashboard implements OnInit {
           this.saving.set(false);
           this.messages.add({
             severity: 'error',
-            summary: 'No se pudo aprobar el comprobante',
+            summary: solicitud ? 'No se pudo aprobar el upgrade' : 'No se pudo aprobar el comprobante',
             detail: error.error?.detail ?? error.error?.message ?? 'Inténtalo de nuevo.',
           });
         },
@@ -426,6 +460,7 @@ export class TenantsDashboard implements OnInit {
     if (!tenant || !motivo || this.saving()) {
       return;
     }
+    const esUpgrade = !!tenant.solicitudUpgradePendiente;
 
     this.saving.set(true);
     this.api
@@ -437,8 +472,10 @@ export class TenantsDashboard implements OnInit {
           this.tenantRechazo.set(null);
           this.messages.add({
             severity: 'success',
-            summary: 'Comprobante rechazado',
-            detail: `La empresa ${tenant.razonSocial} quedó CANCELADA.`,
+            summary: esUpgrade ? 'Solicitud de upgrade rechazada' : 'Comprobante rechazado',
+            detail: esUpgrade
+              ? `La solicitud de ${tenant.razonSocial} se descartó; su plan actual no cambió.`
+              : `La empresa ${tenant.razonSocial} quedó CANCELADA.`,
           });
           this.cargar();
         },
@@ -446,7 +483,7 @@ export class TenantsDashboard implements OnInit {
           this.saving.set(false);
           this.messages.add({
             severity: 'error',
-            summary: 'No se pudo rechazar el comprobante',
+            summary: esUpgrade ? 'No se pudo rechazar el upgrade' : 'No se pudo rechazar el comprobante',
             detail: error.error?.detail ?? error.error?.message ?? 'Inténtalo de nuevo.',
           });
         },

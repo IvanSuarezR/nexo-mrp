@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -572,6 +573,7 @@ class SaasIntegrationTest {
         assertThat(susc.getFechaFin()).isNull();
         assertThat(susc.getMontoPagado()).isEqualByComparingTo(BigDecimal.ZERO);
         assertThat(susc.getMetodoPago()).isEqualTo("GRATIS_PERMANENTE");
+        assertThat(susc.getReferenciaPago()).isNull();
 
         // Debe poder operar endpoints protegidos sin bloqueo de permisos ni de suscripción
         mockMvc.perform(get("/api/almacenes")
@@ -762,6 +764,7 @@ class SaasIntegrationTest {
         assertThat(susc.getFechaFin()).isNull();
         assertThat(susc.getMontoPagado()).isEqualByComparingTo(BigDecimal.ZERO);
         assertThat(susc.getMetodoPago()).isEqualTo("GRATIS_PERMANENTE");
+        assertThat(susc.getReferenciaPago()).isNull();
     }
 
     @Test
@@ -829,20 +832,87 @@ class SaasIntegrationTest {
     }
 
     @Test
-    @DisplayName("QR con comprobante válido registra la referencia y marca el pago pendiente de verificación")
-    void registroQr_comprobanteValido_guardaReferencia() throws Exception {
+    @DisplayName("QR con comprobante válido normaliza la referencia y marca el pago pendiente de verificación")
+    void registroQr_comprobanteValido_guardaReferenciaNormalizada() throws Exception {
         long seq = SEQ.incrementAndGet();
+        String referencia = "bnk-" + seq + "-998877";
         mockMvc.perform(post("/api/saas/registro")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(registroPagoJson(seq, "QR", "\"comprobantePago\": \"BNK-998877\",")))
+                .content(registroPagoJson(seq, "QR", "\"comprobantePago\": \"" + referencia + "\",")))
                 .andExpect(status().isCreated());
 
         Empresa empresa = empresaRepository.findByNit("NIT-PAY-" + seq).orElseThrow();
         SuscripcionEmpresa susc = suscripcionEmpresaRepository
                 .findTopByEmpresaIdOrderByFechaFinDesc(empresa.getId()).orElseThrow();
         assertThat(susc.getMetodoPago()).isEqualTo("QR");
-        assertThat(susc.getReferenciaPago()).isEqualTo("BNK-998877");
+        assertThat(susc.getReferenciaPago()).isEqualTo(referencia.toUpperCase(Locale.ROOT));
         assertThat(susc.getEstadoPago()).isEqualTo("PENDIENTE_VERIFICACION");
+    }
+
+    @Test
+    @DisplayName("Comprobante QR duplicado y variante con mayúsculas/espacios devuelven 409")
+    void registroQr_comprobanteNormalizado_duplicado_devuelve409() throws Exception {
+        long seqOriginal = SEQ.incrementAndGet();
+        String referencia = "  ref-" + seqOriginal + "-abc  ";
+        mockMvc.perform(post("/api/saas/registro")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(registroPagoJson(seqOriginal, "QR",
+                        "\"comprobantePago\": \"" + referencia + "\",")))
+                .andExpect(status().isCreated());
+
+        Empresa empresaOriginal = empresaRepository.findByNit("NIT-PAY-" + seqOriginal).orElseThrow();
+        SuscripcionEmpresa suscOriginal = suscripcionEmpresaRepository
+                .findTopByEmpresaIdOrderByFechaFinDesc(empresaOriginal.getId()).orElseThrow();
+        assertThat(suscOriginal.getReferenciaPago())
+                .isEqualTo(referencia.trim().toUpperCase(Locale.ROOT));
+
+        long seqMayusculas = SEQ.incrementAndGet();
+        mockMvc.perform(post("/api/saas/registro")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(registroPagoJson(seqMayusculas, "QR",
+                        "\"comprobantePago\": \"" + referencia.toUpperCase(Locale.ROOT) + "\",")))
+                .andExpect(status().isConflict());
+
+        long seqExacto = SEQ.incrementAndGet();
+        mockMvc.perform(post("/api/saas/registro")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(registroPagoJson(seqExacto, "QR",
+                        "\"comprobantePago\": \"" + referencia + "\",")))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    @DisplayName("Dos registros GRATIS con la misma referencia se crean y guardan referencia nula")
+    void registroGratis_dosEmpresasConMismaReferencia_referenciaNula() throws Exception {
+        long referencia = SEQ.incrementAndGet();
+        for (int i = 0; i < 2; i++) {
+            long seq = SEQ.incrementAndGet();
+            String nit = "NIT-FREE-REF-" + seq;
+            String json = String.format("""
+                {
+                  "nit": "%s",
+                  "razonSocial": "Gratis Referencia %d",
+                  "planId": %d,
+                  "metodoPago": "GRATIS_PERMANENTE",
+                  "referenciaPago": "MISMA-REF-%d",
+                  "adminNombre": "Ana",
+                  "adminApellido": "Paz",
+                  "adminEmail": "free-ref-%d@example.com",
+                  "adminPassword": "Password123!"
+                }
+                """, nit, seq, idPlanGratis, referencia, seq);
+
+            mockMvc.perform(post("/api/saas/registro")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json))
+                    .andExpect(status().isCreated());
+
+            Empresa empresa = empresaRepository.findByNit(nit).orElseThrow();
+            SuscripcionEmpresa susc = suscripcionEmpresaRepository
+                    .findTopByEmpresaIdOrderByFechaFinDesc(empresa.getId()).orElseThrow();
+            assertThat(susc.getMetodoPago()).isEqualTo("GRATIS_PERMANENTE");
+            assertThat(susc.getReferenciaPago()).isNull();
+        }
     }
 
     @Test
@@ -878,6 +948,7 @@ class SaasIntegrationTest {
                 .findTopByEmpresaIdOrderByFechaFinDesc(empresa.getId()).orElseThrow();
         assertThat(susc.getPaymentIntentId()).isEqualTo(intentId);
         assertThat(susc.getEstadoPago()).isEqualTo("PAGADO");
+        assertThat(susc.getReferenciaPago()).isNull();
     }
 
     @Test

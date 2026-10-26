@@ -245,7 +245,9 @@ public class SaasService {
                 return new PagoValidado("TARJETA", intentId, null, "PAGADO");
             }
             case "QR", "TRANSFERENCIA" -> {
-                String referencia = comprobante == null ? "" : comprobante.trim();
+                String referencia = comprobante == null
+                        ? ""
+                        : comprobante.trim().toUpperCase(Locale.ROOT);
                 if (!COMPROBANTE.matcher(referencia).matches()) {
                     throw new BadRequestException(
                             "El N.° de comprobante es obligatorio (mínimo 6 caracteres alfanuméricos).");

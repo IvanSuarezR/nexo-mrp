@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import bo.edu.uagrm.nexomrp.security.Permiso;
+import bo.edu.uagrm.nexomrp.security.PermisoRepository;
 import bo.edu.uagrm.nexomrp.security.Rol;
 import bo.edu.uagrm.nexomrp.security.Usuario;
 import bo.edu.uagrm.nexomrp.security.UsuarioRepository;
@@ -21,9 +22,11 @@ import bo.edu.uagrm.nexomrp.security.UsuarioRepository;
 public class CustomUserDetailsService implements UserDetailsService {
 
     private final UsuarioRepository usuarioRepository;
+    private final PermisoRepository permisoRepository;
 
-    public CustomUserDetailsService(UsuarioRepository usuarioRepository) {
+    public CustomUserDetailsService(UsuarioRepository usuarioRepository, PermisoRepository permisoRepository) {
         this.usuarioRepository = usuarioRepository;
+        this.permisoRepository = permisoRepository;
     }
 
     @Override
@@ -34,10 +37,26 @@ public class CustomUserDetailsService implements UserDetailsService {
 
         Set<GrantedAuthority> authorities = new HashSet<>();
 
+        boolean isAdmin = usuario.getRoles().stream()
+                .anyMatch(rol -> "ADMINISTRADOR".equalsIgnoreCase(rol.getNombre()));
+
         for (Rol rol : usuario.getRoles()) {
             authorities.add(new SimpleGrantedAuthority("ROLE_" + rol.getNombre()));
-            for (Permiso permiso : rol.getPermisos()) {
+            authorities.add(new SimpleGrantedAuthority(rol.getNombre()));
+            if (rol.getPermisos() != null) {
+                for (Permiso permiso : rol.getPermisos()) {
+                    authorities.add(new SimpleGrantedAuthority(permiso.getAuthorityName()));
+                    authorities.add(new SimpleGrantedAuthority(permiso.getModulo() + "_" + permiso.getAccion()));
+                }
+            }
+        }
+
+        if (isAdmin) {
+            authorities.add(new SimpleGrantedAuthority("ROLE_ADMINISTRADOR"));
+            authorities.add(new SimpleGrantedAuthority("ADMINISTRADOR"));
+            for (Permiso permiso : permisoRepository.findAll()) {
                 authorities.add(new SimpleGrantedAuthority(permiso.getAuthorityName()));
+                authorities.add(new SimpleGrantedAuthority(permiso.getModulo() + "_" + permiso.getAccion()));
             }
         }
 

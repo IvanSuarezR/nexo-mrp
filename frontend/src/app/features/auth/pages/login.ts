@@ -1,22 +1,27 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { NgClass } from '@angular/common';
 import { finalize } from 'rxjs';
 import { ApiError } from '@core/auth/auth.models';
 import { AuthService } from '@core/auth/auth.service';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule],
+  standalone: true,
+  imports: [ReactiveFormsModule, RouterLink, NgClass],
   templateUrl: './login.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Login {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+
   protected readonly loading = signal(false);
   protected readonly error = signal('');
+  protected readonly showPassword = signal(false);
+  protected readonly year = new Date().getFullYear();
 
   protected readonly form = new FormGroup({
     email: new FormControl('', {
@@ -27,12 +32,13 @@ export class Login {
       nonNullable: true,
       validators: [Validators.required, Validators.minLength(8)],
     }),
+    rememberMe: new FormControl(true, {
+      nonNullable: true,
+    }),
   });
 
-  protected showPassword = false;
-
   protected togglePassword(): void {
-    this.showPassword = !this.showPassword;
+    this.showPassword.update((val) => !val);
   }
 
   protected submit(): void {

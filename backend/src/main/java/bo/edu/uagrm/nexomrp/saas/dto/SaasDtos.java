@@ -2,11 +2,13 @@ package bo.edu.uagrm.nexomrp.saas.dto;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 import bo.edu.uagrm.nexomrp.saas.model.PlanSuscripcion;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public final class SaasDtos {
@@ -31,11 +33,13 @@ public final class SaasDtos {
             @NotNull(message = "El ID del plan es obligatorio")
             Long planId,
 
-            @NotBlank(message = "El método de pago es obligatorio")
+            // Opcional: el plan GRATIS no requiere método ni comprobante de pago.
             String metodoPago,
 
-            @NotBlank(message = "La referencia de pago es obligatoria")
             String referenciaPago,
+
+            // Alias de referenciaPago usado por el frontend.
+            String comprobantePago,
 
             @NotBlank(message = "El nombre del administrador es obligatorio")
             @Size(max = 100)
@@ -54,30 +58,45 @@ public final class SaasDtos {
             @Size(min = 8, max = 100, message = "La contraseña debe tener al menos 8 caracteres")
             String adminPassword,
 
-            String adminTelefono
+            String adminTelefono,
+
+            String periodicidad,
+
+            // Id del PaymentIntent de Stripe (obligatorio cuando metodoPago = TARJETA).
+            String paymentIntentId
     ) {
     }
 
     public record PlanSuscripcionResponse(
             Long id,
             String nombre,
+            String descripcion,
             Integer maxUsuarios,
             Integer maxArticulos,
             Integer maxAlmacenes,
             boolean backupsAutomaticos,
             boolean reportesVozIa,
-            BigDecimal precioMensual
+            BigDecimal precioMensual,
+            BigDecimal precioAnual,
+            List<String> caracteristicas
     ) {
         public static PlanSuscripcionResponse from(PlanSuscripcion plan) {
+            return from(plan, null, null);
+        }
+
+        public static PlanSuscripcionResponse from(PlanSuscripcion plan, String descripcion, List<String> caracteristicas) {
             return new PlanSuscripcionResponse(
                     plan.getId(),
                     plan.getNombre(),
+                    descripcion,
                     plan.getMaxUsuarios(),
                     plan.getMaxArticulos(),
                     plan.getMaxAlmacenes(),
                     plan.isBackupsAutomaticos(),
                     plan.isReportesVozIa(),
-                    plan.getPrecioMensual()
+                    plan.getPrecioMensual(),
+                    plan.getPrecioAnual(),
+                    caracteristicas != null ? caracteristicas : List.of()
             );
         }
     }
@@ -92,12 +111,92 @@ public final class SaasDtos {
     public record MiSuscripcionResponse(
             PlanSuscripcionResponse plan,
             String estado,
+            String periodicidad,
             LocalDate fechaInicio,
             LocalDate fechaFin,
-            long diasRestantes,
+            Long diasRestantes,
             ConsumoRecursoDto usuarios,
             ConsumoRecursoDto articulos,
             ConsumoRecursoDto almacenes
+    ) {
+    }
+
+    public record CrearPaymentIntentRequest(
+            @NotNull(message = "El ID del plan es obligatorio")
+            Long planId,
+
+            @NotBlank(message = "La periodicidad es obligatoria")
+            String periodicidad,
+
+            // Obligatorio en el registro público (no hay empresa autenticada aún).
+            @Email(message = "Formato de correo inválido")
+            String email
+    ) {
+    }
+
+    public record InfoPagoQrResponse(
+            BigDecimal monto,
+            String moneda,
+            String banco,
+            String numeroCuenta,
+            String titular,
+            String glosa,
+            String qrPayload
+    ) {
+    }
+
+    public record PaymentIntentResponse(
+            String paymentIntentId,
+            String clientSecret,
+            BigDecimal amount,
+            String currency,
+            boolean simulated,
+            String publicKey
+    ) {
+    }
+
+    public record UpgradePlanRequest(
+            @NotNull(message = "El nuevo plan es obligatorio")
+            Long nuevoPlanId,
+
+            @NotBlank(message = "La periodicidad es obligatoria")
+            String periodicidad,
+
+            // TARJETA (por defecto), QR o TRANSFERENCIA.
+            String metodoPago,
+
+            String paymentIntentId,
+
+            String comprobantePago
+    ) {
+    }
+
+    public record TenantResumenDto(
+            Long idEmpresa,
+            String razonSocial,
+            String nit,
+            LocalDate fechaRegistro,
+            String adminNombre,
+            String adminEmail,
+            String planActual,
+            String periodicidad,
+            String estadoSuscripcion,
+            LocalDate fechaVencimiento,
+            long totalUsuarios,
+            long totalArticulos
+    ) {
+    }
+
+    public record CambiarEstadoTenantRequest(
+            @NotBlank(message = "El nuevo estado es obligatorio")
+            @Pattern(
+                    regexp = "(?i)ACTIVA|VENCIDA|CANCELADA|SUSPENDIDA|PENDIENTE_VERIFICACION",
+                    message = "El estado debe ser ACTIVA, VENCIDA, CANCELADA, SUSPENDIDA o PENDIENTE_VERIFICACION")
+            String nuevoEstado,
+
+            @NotBlank(message = "El motivo es obligatorio")
+            @Size(max = 500, message = "El motivo no puede superar 500 caracteres")
+            String motivo
     ) {
     }
 }

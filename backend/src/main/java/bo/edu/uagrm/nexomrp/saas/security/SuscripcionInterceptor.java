@@ -48,12 +48,29 @@ public class SuscripcionInterceptor implements HandlerInterceptor {
         }
 
         Optional<SuscripcionEmpresa> opt = suscripcionEmpresaRepository.findTopByEmpresaIdOrderByFechaFinDesc(tenantId);
-        boolean activa = opt.isPresent()
-                && "ACTIVA".equalsIgnoreCase(opt.get().getEstado())
-                && !opt.get().getFechaFin().isBefore(LocalDate.now());
+        if (opt.isEmpty()) {
+            enviarErrorSuscripcion(response, null);
+            return false;
+        }
+
+        SuscripcionEmpresa suscripcion = opt.get();
+        boolean esGratis = suscripcion.getPlan() != null
+                && "GRATIS".equalsIgnoreCase(suscripcion.getPlan().getNombre());
+        boolean esPerpetua = suscripcion.getFechaFin() == null;
+        boolean estadoActivo = "ACTIVA".equalsIgnoreCase(suscripcion.getEstado());
+
+        boolean activa;
+        if (!estadoActivo) {
+            activa = false;
+        } else if (esGratis || esPerpetua) {
+            // Plan GRATIS o suscripción sin fechaFin nunca se considera vencida ni bloquea peticiones
+            activa = true;
+        } else {
+            activa = !suscripcion.getFechaFin().isBefore(LocalDate.now());
+        }
 
         if (!activa) {
-            enviarErrorSuscripcion(response);
+            enviarErrorSuscripcion(response, suscripcion.getEstado());
             return false;
         }
 
@@ -68,17 +85,24 @@ public class SuscripcionInterceptor implements HandlerInterceptor {
                 || uri.startsWith("/h2-console");
     }
 
-    private void enviarErrorSuscripcion(HttpServletResponse response) throws IOException {
+    private void enviarErrorSuscripcion(HttpServletResponse response, String estado) throws IOException {
         response.setStatus(402); // HTTP 402 Payment Required
         response.setContentType("application/problem+json;charset=UTF-8");
+        boolean pendiente = "PENDIENTE_VERIFICACION".equalsIgnoreCase(estado);
+        String titulo = pendiente ? "Suscripción pendiente de verificación" : "Suscripción inactiva o vencida";
+        String detalle = pendiente
+                ? "El pago por QR/Transferencia está pendiente de verificación por el administrador. Regularice o espere la aprobación para operar."
+                : "La empresa no cuenta con una suscripción activa o ha vencido. Regularice su suscripción para continuar operando.";
+        String codigo = pendiente ? "SUSCRIPCION_PENDIENTE_VERIFICACION" : "SUSCRIPCION_INACTIVA";
+
         response.getWriter().write("""
             {
               "type": "about:blank",
-              "title": "Suscripción inactiva o vencida",
+              "title": "%s",
               "status": 402,
-              "detail": "La empresa no cuenta con una suscripción activa o ha vencido. Regularice su suscripción para continuar operando.",
-              "codigo": "SUSCRIPCION_INACTIVA"
+              "detail": "%s",
+              "codigo": "%s"
             }
-            """);
+            """.formatted(titulo, detalle, codigo));
     }
 }

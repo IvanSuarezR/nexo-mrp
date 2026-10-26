@@ -1,4 +1,4 @@
-import { ALL_ROLES, AppRole } from '@core/permissions/role.model';
+import { ALL_ROLES, AppRole, normalizeRole } from '@core/permissions/role.model';
 import { Permissions } from '@core/permissions/permission.constants';
 
 export interface NavItem {
@@ -22,6 +22,21 @@ export type SidebarMenuItem = NavItem;
 export type SidebarSection = NavGroup;
 
 export const SIDEBAR_MENU: NavGroup[] = [
+  {
+    title: 'Plataforma',
+    items: [
+      {
+        label: 'Consola SaaS (Superadmin)',
+        tooltip: 'Administración global SaaS',
+        route: '/saas-admin/tenants',
+        roles: ['SUPER_ADMIN'],
+        exactMatch: true,
+        iconPaths: [
+          'M3 7h18M5 7v12h14V7M9 7V4h6v3m-5 5h4m-4 4h4',
+        ],
+      },
+    ],
+  },
   {
     title: 'General',
     items: [
@@ -249,6 +264,9 @@ export function isNavItemVisible(
   userRoles: (AppRole | string)[],
   userPermissions: string[] | ((permission: string) => boolean) = []
 ): boolean {
+  if (item.roles?.length === 1 && normalizeRole(item.roles[0]) === 'SUPER_ADMIN') {
+    return userRoles.some((role) => normalizeRole(role) === 'SUPER_ADMIN');
+  }
   if (userRoles && userRoles.includes('ADMINISTRADOR')) {
     return true;
   }

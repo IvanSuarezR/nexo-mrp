@@ -1,6 +1,7 @@
 /* ===================================================================
    Página /planes  –  planes.ts
-   Tarjetas de precios con planes BASICO / PROFESIONAL / ENTERPRISE
+   Tarjetas de precios oficiales: GRATIS / BASICO / INTERMEDIO / AVANZADO
+   Con switch Mensual / Anual (-20%)
    =================================================================== */
 import {
   ChangeDetectionStrategy,
@@ -12,7 +13,6 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { DecimalPipe, NgClass } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
-import { CardModule } from 'primeng/card';
 import { TagModule } from 'primeng/tag';
 import { ProgressSpinner } from 'primeng/progressspinner';
 import { SaasApiService } from '../data/saas-api.service';
@@ -21,18 +21,52 @@ import { PlanSuscripcionResponse } from '../data/saas.models';
 @Component({
   selector: 'app-planes',
   standalone: true,
-  imports: [DecimalPipe, NgClass, RouterLink, ButtonModule, CardModule, TagModule, ProgressSpinner],
+  imports: [DecimalPipe, NgClass, RouterLink, ButtonModule, TagModule, ProgressSpinner],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="py-16 px-4">
+    <section class="py-16 px-4 bg-gradient-to-b from-blue-50/40 via-white to-slate-50 min-h-screen">
       <!-- Encabezado -->
-      <div class="text-center mb-12">
-        <h1 class="text-4xl font-bold text-surface-900 dark:text-surface-50 mb-4">
-          Elige tu plan
+      <div class="text-center mb-10 max-w-3xl mx-auto">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-blue-100/80 text-blue-700 mb-4">
+          <i class="pi pi-sparkles text-xs"></i>
+          Planes y Suscripciones Nexo MRP
+        </span>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight mb-4">
+          Elige el plan ideal para tu empresa
         </h1>
-        <p class="text-lg text-surface-500 dark:text-surface-400 max-w-xl mx-auto">
-          Comienza gratis y escala cuando lo necesites. Sin sorpresas en la factura.
+        <p class="text-base sm:text-lg text-slate-600 max-w-xl mx-auto">
+          Comienza gratis para siempre o escala con nuestros planes de alto rendimiento para manufactura.
         </p>
+
+        <!-- Switch Mensual / Anual -->
+        <div class="mt-8 inline-flex items-center p-1.5 rounded-2xl bg-slate-100 border border-slate-200/80 shadow-xs">
+          <button
+            type="button"
+            (click)="setPeriodo('MENSUAL')"
+            class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer"
+            [ngClass]="periodo() === 'MENSUAL'
+              ? 'bg-white text-slate-900 shadow-sm'
+              : 'text-slate-600 hover:text-slate-900'"
+          >
+            Facturación Mensual
+          </button>
+          <button
+            type="button"
+            (click)="setPeriodo('ANUAL')"
+            class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2"
+            [ngClass]="periodo() === 'ANUAL'
+              ? 'bg-blue-600 text-white shadow-sm'
+              : 'text-slate-600 hover:text-slate-900'"
+          >
+            <span>Facturación Anual</span>
+            <span
+              class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider"
+              [ngClass]="periodo() === 'ANUAL' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'"
+            >
+              Ahorra 20%
+            </span>
+          </button>
+        </div>
       </div>
 
       <!-- Carga -->
@@ -44,117 +78,118 @@ import { PlanSuscripcionResponse } from '../data/saas.models';
 
       <!-- Error -->
       @if (errorMsg()) {
-        <div class="max-w-md mx-auto bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 text-center">
-          <p class="text-red-600 dark:text-red-400 font-medium mb-4">{{ errorMsg() }}</p>
+        <div class="max-w-md mx-auto bg-red-50 border border-red-200 rounded-xl p-6 text-center">
+          <p class="text-red-600 font-medium mb-4">{{ errorMsg() }}</p>
           <p-button label="Reintentar" severity="danger" outlined (onClick)="cargarPlanes()" />
         </div>
       }
 
-      <!-- Tarjetas -->
+      <!-- Tarjetas de 4 planes -->
       @if (!loading() && !errorMsg()) {
-        <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+        <div class="page-container grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 items-stretch">
           @for (plan of planes(); track plan.id) {
             <div
               [ngClass]="{
-                'ring-2 ring-blue-500 shadow-2xl scale-105': esMasPopular(plan),
-                'shadow-lg': !esMasPopular(plan)
+                'border-2 border-blue-600 shadow-xl shadow-blue-500/10 scale-102 z-10': esMasPopular(plan),
+                'border border-slate-200/90 shadow-sm hover:border-blue-300 hover:shadow-lg': !esMasPopular(plan)
               }"
-              class="relative rounded-2xl bg-white dark:bg-surface-800 border border-surface-200 dark:border-surface-700 p-8 flex flex-col transition-all duration-200 cursor-pointer hover:border-blue-400 hover:shadow-xl hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/50"
-              tabindex="0"
-              role="button"
-              [attr.aria-label]="'Elegir plan ' + plan.nombre"
-              (click)="elegirPlan(plan)"
-              (keydown.enter)="elegirPlan(plan)"
-              (keydown.space)="$event.preventDefault(); elegirPlan(plan)"
+              class="relative rounded-2xl bg-white p-7 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1"
             >
-              <!-- Etiqueta "Más popular" -->
+              <!-- Etiqueta "Más Popular" -->
               @if (esMasPopular(plan)) {
-                <div class="absolute -top-4 left-1/2 -translate-x-1/2">
-                  <p-tag value="Más popular" severity="success" class="text-xs font-bold px-3 py-1" />
+                <div class="absolute -top-3.5 left-1/2 -translate-x-1/2">
+                  <span class="bg-blue-600 text-white text-[11px] font-black px-3.5 py-1 rounded-full shadow-md uppercase tracking-wider">
+                    Más Popular
+                  </span>
                 </div>
               }
 
-              <!-- Nombre del plan -->
-              <h2 class="text-2xl font-bold text-surface-800 dark:text-surface-100 mb-1">
-                {{ plan.nombre }}
-              </h2>
+              <div>
+                <!-- Encabezado de Plan -->
+                <div class="flex items-center justify-between mb-3">
+                  <h2 class="text-xl font-black text-slate-900 tracking-tight">
+                    {{ plan.nombre }}
+                  </h2>
+                  <div class="w-8 h-8 rounded-lg flex items-center justify-center text-sm"
+                    [ngClass]="esMasPopular(plan) ? 'bg-blue-100 text-blue-600' : 'bg-slate-100 text-slate-600'">
+                    <i [class]="getPlanIcon(plan.nombre)"></i>
+                  </div>
+                </div>
 
-              <!-- Precio -->
-              <div class="mt-2 mb-6">
-                <span class="text-4xl font-extrabold text-blue-600 dark:text-blue-400">
-                  &#36;{{ plan.precioMensual | number:'1.0-0' }}
-                </span>
-                <span class="text-surface-400 text-sm ml-1">/mes</span>
+                <!-- Descripción -->
+                <p class="text-xs text-slate-500 leading-relaxed min-h-[36px] mb-6">
+                  {{ plan.descripcion || 'Plan de gestión empresarial para manufactura.' }}
+                </p>
+
+                <!-- Bloque de Precio -->
+                <div class="mb-6 pt-4 border-t border-slate-100">
+                  @if (plan.nombre.toUpperCase() === 'GRATIS') {
+                    <div class="flex items-baseline gap-1">
+                      <span class="text-4xl font-black text-slate-900">&#36;0</span>
+                      <span class="text-xs font-bold text-slate-400">/ siempre</span>
+                    </div>
+                    <p class="text-[11px] text-emerald-600 font-semibold mt-1">Sin tarjeta de crédito</p>
+                  } @else {
+                    @if (periodo() === 'MENSUAL') {
+                      <div class="flex items-baseline gap-1">
+                        <span class="text-4xl font-black text-slate-900">
+                          &#36;{{ plan.precioMensual | number:'1.0-0' }}
+                        </span>
+                        <span class="text-xs font-medium text-slate-500">/mes</span>
+                      </div>
+                      <p class="text-[11px] text-slate-400 mt-1">Facturado mensualmente</p>
+                    } @else {
+                      <div class="flex items-baseline gap-1.5 flex-wrap">
+                        <span class="text-4xl font-black text-blue-600">
+                          &#36;{{ (plan.precioAnual ? (plan.precioAnual / 12) : (plan.precioMensual * 0.8)) | number:'1.2-2' }}
+                        </span>
+                        <span class="text-xs font-medium text-slate-500">/mes</span>
+                        <span class="text-xs text-slate-400 line-through">
+                          &#36;{{ plan.precioMensual | number:'1.0-0' }}
+                        </span>
+                      </div>
+                      <p class="text-[11px] text-emerald-600 font-semibold mt-1">
+                        &#36;{{ plan.precioAnual || (plan.precioMensual * 12 * 0.8) | number:'1.2-2' }} al año (-20%)
+                      </p>
+                    }
+                  }
+                </div>
+
+                <!-- Lista de Características -->
+                <div class="space-y-2.5 mb-8 text-xs">
+                  <p class="font-bold text-slate-700 uppercase tracking-wider text-[11px] mb-2">Incluye:</p>
+                  @for (caract of plan.caracteristicas; track caract) {
+                    <div class="flex items-start gap-2.5 text-slate-600">
+                      <i class="pi pi-check text-blue-600 font-bold text-[11px] mt-0.5 shrink-0"></i>
+                      <span class="leading-snug">{{ caract }}</span>
+                    </div>
+                  }
+                </div>
               </div>
 
-              <!-- Límites -->
-              <ul class="space-y-3 mb-8 flex-1">
-                <li class="flex items-center gap-2 text-sm text-surface-600 dark:text-surface-300">
-                  <svg class="w-5 h-5 text-green-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                  </svg>
-                  <span><strong>{{ plan.maxUsuarios ?? '∞' }}</strong> usuario{{ plan.maxUsuarios === 1 ? '' : 's' }}</span>
-                </li>
-                <li class="flex items-center gap-2 text-sm text-surface-600 dark:text-surface-300">
-                  <svg class="w-5 h-5 text-green-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                  </svg>
-                  <span><strong>{{ plan.maxArticulos ?? 'Ilimitado' }}</strong> artículo{{ plan.maxArticulos === 1 ? '' : 's' }}</span>
-                </li>
-                <li class="flex items-center gap-2 text-sm text-surface-600 dark:text-surface-300">
-                  <svg class="w-5 h-5 text-green-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                  </svg>
-                  <span><strong>{{ plan.maxAlmacenes ?? 'Ilimitado' }}</strong> almacén{{ plan.maxAlmacenes === 1 ? '' : 'es' }}</span>
-                </li>
-                <!-- Backups -->
-                <li class="flex items-center gap-2 text-sm"
-                    [ngClass]="plan.backupsAutomaticos
-                      ? 'text-surface-600 dark:text-surface-300'
-                      : 'text-surface-400 dark:text-surface-500 line-through'">
-                  <svg class="w-5 h-5 shrink-0"
-                       [ngClass]="plan.backupsAutomaticos ? 'text-green-500' : 'text-surface-300'"
-                       fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                          [attr.d]="plan.backupsAutomaticos
-                            ? 'M5 13l4 4L19 7'
-                            : 'M6 18L18 6M6 6l12 12'"/>
-                  </svg>
-                  Backups automáticos
-                </li>
-                <!-- Reportes/IA -->
-                <li class="flex items-center gap-2 text-sm"
-                    [ngClass]="plan.reportesVozIa
-                      ? 'text-surface-600 dark:text-surface-300'
-                      : 'text-surface-400 dark:text-surface-500 line-through'">
-                  <svg class="w-5 h-5 shrink-0"
-                       [ngClass]="plan.reportesVozIa ? 'text-green-500' : 'text-surface-300'"
-                       fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                          [attr.d]="plan.reportesVozIa
-                            ? 'M5 13l4 4L19 7'
-                            : 'M6 18L18 6M6 6l12 12'"/>
-                  </svg>
-                  Reportes con IA / voz
-                </li>
-              </ul>
+              <!-- Botón de Acción -->
+              <button
+                type="button"
+                (click)="elegirPlan(plan)"
+                class="w-full py-3 px-4 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer text-center"
+                [ngClass]="{
+                  'bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-500/25 hover:-translate-y-0.5': esMasPopular(plan),
+                  'bg-slate-900 hover:bg-slate-800 text-white': plan.nombre.toUpperCase() === 'GRATIS',
+                  'border border-blue-600 text-blue-600 hover:bg-blue-50': !esMasPopular(plan) && plan.nombre.toUpperCase() !== 'GRATIS'
+                }"
+              >
+                {{ plan.nombre.toUpperCase() === 'GRATIS' ? 'Comenzar gratis' : 'Elegir ' + plan.nombre }}
+              </button>
 
-              <!-- CTA -->
-              <p-button
-                [label]="esMasPopular(plan) ? 'Comenzar ahora' : 'Elegir plan'"
-                [severity]="esMasPopular(plan) ? 'primary' : 'secondary'"
-                styleClass="w-full justify-center pointer-events-none"
-                tabindex="-1"
-              />
             </div>
           }
         </div>
       }
 
       <!-- Enlace al login -->
-      <p class="text-center text-surface-400 text-sm mt-10">
-        ¿Ya tienes cuenta?
-        <a routerLink="/login" class="text-primary-600 hover:underline ml-1">Inicia sesión</a>
+      <p class="text-center text-slate-500 text-sm mt-12">
+        ¿Ya tienes cuenta en Nexo MRP?
+        <a routerLink="/login" class="text-blue-600 font-bold hover:underline ml-1">Inicia sesión</a>
       </p>
     </section>
   `,
@@ -166,9 +201,14 @@ export class PlanesPage implements OnInit {
   readonly planes = signal<PlanSuscripcionResponse[]>([]);
   readonly loading = signal(true);
   readonly errorMsg = signal<string | null>(null);
+  readonly periodo = signal<'MENSUAL' | 'ANUAL'>('MENSUAL');
 
   ngOnInit(): void {
     this.cargarPlanes();
+  }
+
+  setPeriodo(p: 'MENSUAL' | 'ANUAL'): void {
+    this.periodo.set(p);
   }
 
   cargarPlanes(): void {
@@ -187,10 +227,24 @@ export class PlanesPage implements OnInit {
   }
 
   esMasPopular(plan: PlanSuscripcionResponse): boolean {
-    return plan.nombre.toUpperCase() === 'PROFESIONAL';
+    return plan.nombre.toUpperCase() === 'INTERMEDIO';
+  }
+
+  getPlanIcon(nombre: string): string {
+    const n = nombre.toUpperCase();
+    if (n.includes('GRATIS')) return 'pi pi-gift';
+    if (n.includes('BASICO')) return 'pi pi-box';
+    if (n.includes('INTERMEDIO')) return 'pi pi-building';
+    return 'pi pi-crown';
   }
 
   elegirPlan(plan: PlanSuscripcionResponse): void {
-    void this.router.navigate(['/registro-empresa'], { queryParams: { plan: plan.id } });
+    void this.router.navigate(['/registro-empresa'], {
+      queryParams: {
+        planId: plan.id,
+        plan: plan.id,
+        periodo: this.periodo(),
+      },
+    });
   }
 }

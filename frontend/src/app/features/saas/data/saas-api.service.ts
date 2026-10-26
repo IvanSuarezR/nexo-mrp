@@ -1,13 +1,21 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '@env/environment';
 import { LoginResponse } from '@core/auth/auth.models';
 import {
+  CrearPaymentIntentRequest,
+  CambiarEstadoTenantRequest,
+  InfoPagoQrResponse,
   MiSuscripcionResponse,
+  PaymentIntentResponse,
   PlanSuscripcionResponse,
   RegistroEmpresaRequest,
+  TenantResumenDto,
+  UpgradePlanRequest,
 } from './saas.models';
+
+export type { RegistroEmpresaRequest } from './saas.models';
 
 @Injectable({ providedIn: 'root' })
 export class SaasApiService {
@@ -20,12 +28,42 @@ export class SaasApiService {
   }
 
   /** POST /api/saas/registro (público) → devuelve el mismo tipo que /login */
-  registrarEmpresa(request: RegistroEmpresaRequest): Observable<LoginResponse> {
-    return this.http.post<LoginResponse>(`${this.base}/registro`, request);
+  registrarEmpresa(req: RegistroEmpresaRequest): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(`${this.base}/registro`, req);
   }
 
   /** GET /api/saas/mi-suscripcion (autenticado, rol ADMINISTRADOR) */
   getMiSuscripcion(): Observable<MiSuscripcionResponse> {
     return this.http.get<MiSuscripcionResponse>(`${this.base}/mi-suscripcion`);
+  }
+
+  crearPaymentIntent(request: CrearPaymentIntentRequest): Observable<PaymentIntentResponse> {
+    return this.http.post<PaymentIntentResponse>(`${this.base}/pagos/crear-intent`, request);
+  }
+
+  /** GET /api/saas/pagos/info-qr (público): datos bancarios, glosa y payload del QR. */
+  getInfoQr(planId: number, periodo: string, nit?: string): Observable<InfoPagoQrResponse> {
+    let params = new HttpParams().set('planId', planId).set('periodo', periodo);
+    if (nit) params = params.set('nit', nit);
+    return this.http.get<InfoPagoQrResponse>(`${this.base}/pagos/info-qr`, { params });
+  }
+
+  actualizarPlan(request: UpgradePlanRequest): Observable<MiSuscripcionResponse> {
+    return this.http.post<MiSuscripcionResponse>(`${this.base}/upgrade`, request);
+  }
+
+  getTenantsSuperAdmin(): Observable<TenantResumenDto[]> {
+    return this.http.get<TenantResumenDto[]>(`${this.base}/superadmin/tenants`);
+  }
+
+  cambiarEstadoTenant(
+    idEmpresa: number,
+    estado: CambiarEstadoTenantRequest['nuevoEstado'],
+    motivo: string,
+  ): Observable<void> {
+    return this.http.patch<void>(`${this.base}/superadmin/tenants/${idEmpresa}/estado`, {
+      nuevoEstado: estado,
+      motivo,
+    } satisfies CambiarEstadoTenantRequest);
   }
 }

@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { authGuard } from '@core/guards/auth.guard';
 import { permissionGuard } from '@core/guards/permission.guard';
 import { roleGuard } from '@core/guards/role.guard';
+import { superAdminGuard } from '@core/guards/super-admin.guard';
 import { Permissions } from '@core/permissions/permission.constants';
 import { AppRole } from '@core/permissions/role.model';
 
@@ -61,6 +62,15 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/saas/admin/suscripcion/suscripcion').then(
             (m) => m.SuscripcionPage,
+          ),
+      },
+      {
+        path: 'saas-admin/tenants',
+        canActivate: [superAdminGuard],
+        data: { title: 'Consola SaaS — Tenants' },
+        loadComponent: () =>
+          import('./features/saas/admin/tenants-dashboard/tenants-dashboard').then(
+            (m) => m.TenantsDashboard,
           ),
       },
       {

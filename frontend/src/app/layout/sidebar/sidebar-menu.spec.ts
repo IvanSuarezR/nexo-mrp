@@ -23,14 +23,25 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
       (g) => g.title,
     );
 
-    // Debe ver todos los 8 grupos definidos en SIDEBAR_MENU
-    expect(visibleGroups).toEqual(SIDEBAR_MENU.map((g) => g.title));
+    // La consola SaaS queda reservada a SUPER_ADMIN y no forma parte del menú administrativo.
+    const gruposAdministrativos = SIDEBAR_MENU
+      .filter((group) =>
+        group.items.some(
+          (item) => item.roles?.length !== 1 || item.roles[0] !== 'SUPER_ADMIN',
+        ),
+      )
+      .map((group) => group.title);
+    expect(visibleGroups).toEqual(gruposAdministrativos);
     expect(visibleGroups.length).toBe(8);
 
-    // Debe ver la totalidad de los 18 ítems del menú
-    const allExpectedLabels = SIDEBAR_MENU.flatMap((g) => g.items.map((i) => i.label));
+    // Debe ver todos los ítems disponibles para roles de empresa.
+    const allExpectedLabels = SIDEBAR_MENU
+      .flatMap((group) => group.items)
+      .filter((item) => item.roles?.length !== 1 || item.roles[0] !== 'SUPER_ADMIN')
+      .map((item) => item.label);
     expect(labels).toEqual(allExpectedLabels);
-    expect(labels.length).toBe(18);
+    expect(labels.length).toBe(19);
+    expect(labels).not.toContain('Consola SaaS (Superadmin)');
 
     // Verificación explícita de rutas e ítems
     expect(labels).toContain('Artículos');
@@ -59,6 +70,12 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
     expect(labels).not.toContain('Registrar Consumo');
     expect(labels).not.toContain('Órdenes planificadas');
     expect(labels).not.toContain('Excepciones');
+  });
+
+  it('SUPER_ADMIN ve la consola SaaS y ADMINISTRADOR de empresa no la ve', () => {
+    expect(getVisibleLabels(['SUPER_ADMIN'])).toContain('Consola SaaS (Superadmin)');
+    expect(getVisibleRoutes(['SUPER_ADMIN'])).toContain('/saas-admin/tenants');
+    expect(getVisibleLabels(['ADMINISTRADOR'])).not.toContain('Consola SaaS (Superadmin)');
   });
 
   it('un usuario con ALMACENERO + permisos reales ve Almacenes y Saldos y no ve módulos ajenos', () => {

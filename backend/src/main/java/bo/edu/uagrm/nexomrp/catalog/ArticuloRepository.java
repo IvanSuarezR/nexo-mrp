@@ -26,6 +26,9 @@ public interface ArticuloRepository extends JpaRepository<Articulo, Long> {
 
     boolean existsByIdEmpresaAndCodigoIgnoreCaseAndIdNot(Long idEmpresa, String codigo, Long id);
 
+    @Query(value = "SELECT COUNT(*) FROM articulo WHERE id_empresa = :empresaId", nativeQuery = true)
+    long countGlobalByEmpresaId(@Param("empresaId") Long empresaId);
+
     @Query("SELECT a FROM Articulo a WHERE a.activo = true AND a.abcManual = false ORDER BY a.consumoAnual DESC")
     List<Articulo> findActivosForAbcRecalculation();
 }

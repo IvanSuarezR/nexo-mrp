@@ -26,6 +26,10 @@ services:
       DB_USERNAME: ${POSTGRES_USER:-nexomrp}
       DB_PASSWORD: ${POSTGRES_PASSWORD:-nexomrp_dev}
       JWT_SECRET: ${JWT_SECRET:-nexomrp-desarrollo-secreto-cambiar-antes-de-produccion}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-sk_test_mock}
+      STRIPE_PUBLIC_KEY: ${STRIPE_PUBLIC_KEY:-pk_test_mock}
+      STRIPE_CURRENCY: ${STRIPE_CURRENCY:-USD}
+      STRIPE_MOCK_ENABLED: ${STRIPE_MOCK_ENABLED:-true}
     ports:
       - "8080:8080"
     depends_on:

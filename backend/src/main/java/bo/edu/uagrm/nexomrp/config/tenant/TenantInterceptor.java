@@ -35,9 +35,10 @@ public class TenantInterceptor implements HandlerInterceptor {
         if (authentication != null && authentication.isAuthenticated()
                 && !(authentication instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)) {
             if (authentication.getPrincipal() instanceof Jwt jwt) {
-                // Revisar si es SUPER_ADMIN
                 String tipoUsuario = jwt.getClaimAsString("tipoUsuario");
-                if ("SUPER_ADMIN".equalsIgnoreCase(tipoUsuario)) {
+                var roles = jwt.getClaimAsStringList("roles");
+                if ("SUPER_ADMIN".equalsIgnoreCase(tipoUsuario)
+                        || (roles != null && roles.stream().anyMatch("SUPER_ADMIN"::equalsIgnoreCase))) {
                     isSuperAdmin = true;
                 }
 
@@ -62,6 +63,9 @@ public class TenantInterceptor implements HandlerInterceptor {
                         isSuperAdmin = "SUPER_ADMIN".equalsIgnoreCase(u.getTipoUsuario());
                     }
                 }
+                isSuperAdmin = isSuperAdmin || authentication.getAuthorities().stream()
+                        .anyMatch(authority -> "ROLE_SUPER_ADMIN".equals(authority.getAuthority())
+                                || "SUPER_ADMIN".equals(authority.getAuthority()));
             }
         }
 

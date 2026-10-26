@@ -160,6 +160,7 @@ public class MultiTenantIsolationIntegrationTest {
 
     private String tokenEmpresa1;
     private String tokenEmpresa2;
+    private String tokenSuperAdmin;
 
     private Long idArticuloT1;
     private Long idArticuloT2;
@@ -186,9 +187,10 @@ public class MultiTenantIsolationIntegrationTest {
             }
         }
 
-        Rol rolOperador = new Rol("OPERADOR_TOTAL");
+        Rol rolOperador = new Rol("ADMINISTRADOR");
         rolOperador.setPermisos(todosPermisos);
         rolOperador = rolRepository.save(rolOperador);
+        Rol rolSuperAdmin = rolRepository.save(new Rol("SUPER_ADMIN"));
 
         // 2. Usuarios para Empresa 1 y Empresa 2
         Usuario user1 = new Usuario("AdminT1", "Empresa1", "user1@empresa1.com", passwordEncoder.encode("Pass123!"));
@@ -203,8 +205,19 @@ public class MultiTenantIsolationIntegrationTest {
         user2 = usuarioRepository.save(user2);
         idUsuario2 = user2.getId();
 
+        Usuario superAdmin = new Usuario(
+                "Super",
+                "Admin",
+                "superadmin@test.com",
+                passwordEncoder.encode("Pass123!"));
+        superAdmin.setTipoUsuario("SUPER_ADMIN");
+        superAdmin.setEmpresaId(null);
+        superAdmin.setRoles(Set.of(rolSuperAdmin));
+        usuarioRepository.save(superAdmin);
+
         tokenEmpresa1 = obtenerToken("user1@empresa1.com", "Pass123!");
         tokenEmpresa2 = obtenerToken("user2@empresa2.com", "Pass123!");
+        tokenSuperAdmin = obtenerToken("superadmin@test.com", "Pass123!");
 
         // 3. Sembrar datos de Empresa 1
         TenantContext.setTenantId(1L);
@@ -343,6 +356,92 @@ public class MultiTenantIsolationIntegrationTest {
     // =========================================================================
     // 1. Aislamiento CRUD / 404 entre Tenants (Artículos, Almacenes, BOM, Pedidos, MPS, Proveedores, Corridas)
     // =========================================================================
+
+    @Test
+    @DisplayName("Administrador de Empresa 1 no puede consultar ni modificar usuarios de Empresa 2")
+    void administradorEmpresa1_recibe404ParaUsuarioDeEmpresa2() throws Exception {
+        mockMvc.perform(get("/api/users/" + idUsuario2)
+                .header("Authorization", bearer(tokenEmpresa1)))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(put("/api/users/" + idUsuario2)
+                .header("Authorization", bearer(tokenEmpresa1))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                          "nombre": "Intruso",
+                          "apellido": "Empresa1",
+                          "email": "intruso@empresa1.com",
+                          "password": null,
+                          "passwordConfirmation": null,
+                          "activo": true,
+                          "rolIds": null
+                        }
+                        """))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(delete("/api/users/" + idUsuario2)
+                .header("Authorization", bearer(tokenEmpresa1)))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(put("/api/users/" + idUsuario2 + "/roles")
+                .header("Authorization", bearer(tokenEmpresa1))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"rolIds\":[1]}"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("Administrador de Empresa 1 solo lista sus propios usuarios")
+    void administradorEmpresa1_listaSoloUsuariosDeSuEmpresa() throws Exception {
+        MvcResult result = mockMvc.perform(get("/api/users")
+                .header("Authorization", bearer(tokenEmpresa1)))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String body = result.getResponse().getContentAsString();
+        assertTrue(body.contains("user1@empresa1.com"));
+        assertFalse(body.contains("user2@empresa2.com"));
+        assertFalse(body.contains("superadmin@test.com"));
+    }
+
+    @Test
+    @DisplayName("GET /api/roles oculta SUPER_ADMIN a un administrador de empresa")
+    void roles_administradorDeEmpresa_noVeSuperAdmin() throws Exception {
+        String body = mockMvc.perform(get("/api/roles")
+                .header("Authorization", bearer(tokenEmpresa1)))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        assertTrue(body.contains("ADMINISTRADOR"));
+        assertFalse(body.contains("SUPER_ADMIN"));
+    }
+
+    @Test
+    @DisplayName("GET /api/roles incluye SUPER_ADMIN para el SUPER_ADMIN")
+    void roles_superAdmin_veSuperAdmin() throws Exception {
+        String body = mockMvc.perform(get("/api/roles")
+                .header("Authorization", bearer(tokenSuperAdmin)))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        assertTrue(body.contains("SUPER_ADMIN"));
+    }
+
+    @Test
+    @DisplayName("SUPER_ADMIN puede listar los usuarios del tenant indicado por X-Tenant-Id")
+    void superAdmin_listaUsuariosDelTenantSeleccionadoPorCabecera() throws Exception {
+        MvcResult result = mockMvc.perform(get("/api/users")
+                .header("Authorization", bearer(tokenSuperAdmin))
+                .header("X-Tenant-Id", "2"))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String body = result.getResponse().getContentAsString();
+        assertTrue(body.contains("user2@empresa2.com"));
+        assertFalse(body.contains("user1@empresa1.com"));
+        assertFalse(body.contains("superadmin@test.com"));
+    }
 
     @Test
     @DisplayName("Token Empresa 2 recibe 404 sobre entidades creadas por Empresa 1")

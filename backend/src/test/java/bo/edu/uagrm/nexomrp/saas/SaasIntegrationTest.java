@@ -2,6 +2,7 @@ package bo.edu.uagrm.nexomrp.saas;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -14,6 +15,8 @@ import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -21,6 +24,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 
 import com.jayway.jsonpath.JsonPath;
 
@@ -65,6 +69,9 @@ class SaasIntegrationTest {
     private RolRepository rolRepository;
 
     @Autowired
+    private bo.edu.uagrm.nexomrp.security.RolBaseService rolBaseService;
+
+    @Autowired
     private PermisoRepository permisoRepository;
 
     @Autowired
@@ -76,6 +83,7 @@ class SaasIntegrationTest {
     @Autowired
     private SaasDataInitializer saasDataInitializer;
 
+    private Long idPlanGratis;
     private Long idPlanBasico;
     private Long idPlanEnterprise;
 
@@ -103,21 +111,25 @@ class SaasIntegrationTest {
         rolAdmin.getPermisos().add(pMrpEjecutar);
         rolRepository.save(rolAdmin);
 
+        idPlanGratis = planSuscripcionRepository.findByNombreIgnoreCase("GRATIS")
+                .orElseThrow().getId();
         idPlanBasico = planSuscripcionRepository.findByNombreIgnoreCase("BASICO")
                 .orElseThrow().getId();
-        idPlanEnterprise = planSuscripcionRepository.findByNombreIgnoreCase("ENTERPRISE")
+        idPlanEnterprise = planSuscripcionRepository.findByNombreIgnoreCase("AVANZADO")
                 .orElseThrow().getId();
     }
 
     @Test
-    @DisplayName("GET /api/saas/planes es público y retorna los 3 planes estándar")
+    @DisplayName("GET /api/saas/planes es público y retorna los 4 planes estándar")
     void obtenerPlanes_publico_retornaPlanes() throws Exception {
         mockMvc.perform(get("/api/saas/planes"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(3))
-                .andExpect(jsonPath("$[?(@.nombre == 'BASICO')].maxUsuarios").value(3))
-                .andExpect(jsonPath("$[?(@.nombre == 'BASICO')].maxAlmacenes").value(1))
-                .andExpect(jsonPath("$[?(@.nombre == 'ENTERPRISE')].precioMensual").value(349.00));
+                .andExpect(jsonPath("$.length()").value(4))
+                .andExpect(jsonPath("$[?(@.nombre == 'GRATIS')].precioMensual").value(0.00))
+                .andExpect(jsonPath("$[?(@.nombre == 'BASICO')].precioMensual").value(9.00))
+                .andExpect(jsonPath("$[?(@.nombre == 'BASICO')].precioAnual").value(86.40))
+                .andExpect(jsonPath("$[?(@.nombre == 'INTERMEDIO')].precioMensual").value(19.00))
+                .andExpect(jsonPath("$[?(@.nombre == 'AVANZADO')].precioMensual").value(35.00));
     }
 
     @Test
@@ -135,7 +147,7 @@ class SaasIntegrationTest {
               "dominioSlug": "metalicas-norte-%d",
               "tipoRubro": "MANUFACTURA",
               "planId": %d,
-              "metodoPago": "TARJETA",
+              "metodoPago": "QR",
               "referenciaPago": "REF-PAY-OK-01",
               "adminNombre": "Carlos",
               "adminApellido": "Montaño",
@@ -166,7 +178,7 @@ class SaasIntegrationTest {
         assertThat(suscOpt).isPresent();
         assertThat(suscOpt.get().getEstado()).isEqualTo("ACTIVA");
         assertThat(suscOpt.get().getPlan().getNombre()).isEqualTo("BASICO");
-        assertThat(suscOpt.get().getMontoPagado()).isEqualByComparingTo(new BigDecimal("49.00"));
+        assertThat(suscOpt.get().getMontoPagado()).isEqualByComparingTo(new BigDecimal("9.00"));
 
         // Verificar Seed de ParametroSistema y CalendarioFabrica
         TenantContext.set(empresa.getId(), false);
@@ -284,7 +296,7 @@ class SaasIntegrationTest {
               "nit": "%s",
               "razonSocial": "Empresa Que Falla Pago",
               "planId": %d,
-              "metodoPago": "TARJETA",
+              "metodoPago": "QR",
               "referenciaPago": "RECHAZAR",
               "adminNombre": "Elena",
               "adminApellido": "Vega",
@@ -322,7 +334,7 @@ class SaasIntegrationTest {
               "adminEmail": "%s",
               "adminPassword": "Password123!"
             }
-            """, nit, idPlanBasico, email);
+            """, nit, idPlanGratis, email);
 
         MvcResult regResult = mockMvc.perform(post("/api/saas/registro")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -332,7 +344,7 @@ class SaasIntegrationTest {
 
         String token = JsonPath.read(regResult.getResponse().getContentAsString(), "$.accessToken");
 
-        // Crear el 1er almacén (permitido: límite en BASICO es 1)
+        // Crear el 1er almacén (permitido: límite en GRATIS es 1)
         mockMvc.perform(post("/api/almacenes")
                 .header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -362,7 +374,7 @@ class SaasIntegrationTest {
               "nit": "%s",
               "razonSocial": "Empresa Vencida S.A.",
               "planId": %d,
-              "metodoPago": "TARJETA",
+              "metodoPago": "QR",
               "referenciaPago": "REF-VENC-01",
               "adminNombre": "Rosa",
               "adminApellido": "Melgar",
@@ -394,6 +406,58 @@ class SaasIntegrationTest {
     }
 
     @Test
+    @DisplayName("SUPER_ADMIN audita tenants y suspender el plan GRATIS bloquea la operación")
+    void superAdmin_listaYcambiaEstadoTenant_suspendePlanGratis() throws Exception {
+        long seq = SEQ.incrementAndGet();
+        String nit = "NIT-SUPER-" + seq;
+        String email = "super-tenant-" + seq + "@example.com";
+        String json = String.format("""
+            {
+              "nit": "%s",
+              "razonSocial": "Empresa bajo auditoría",
+              "planId": %d,
+              "adminNombre": "Admin",
+              "adminApellido": "Tenant",
+              "adminEmail": "%s",
+              "adminPassword": "Password123!"
+            }
+            """, nit, idPlanGratis, email);
+
+        MvcResult registro = mockMvc.perform(post("/api/saas/registro")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String token = JsonPath.read(registro.getResponse().getContentAsString(), "$.accessToken");
+        Empresa empresa = empresaRepository.findByNit(nit).orElseThrow();
+
+        mockMvc.perform(get("/api/saas/superadmin/tenants")
+                .with(SecurityMockMvcRequestPostProcessors.user("superadmin").roles("SUPER_ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.idEmpresa == " + empresa.getId() + ")].totalUsuarios").value(1))
+                .andExpect(jsonPath("$[?(@.idEmpresa == " + empresa.getId() + ")].planActual").value("GRATIS"));
+
+        mockMvc.perform(patch("/api/saas/superadmin/tenants/{idEmpresa}/estado", empresa.getId())
+                .with(SecurityMockMvcRequestPostProcessors.user("superadmin").roles("SUPER_ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"nuevoEstado":"SUSPENDIDA","motivo":"Verificación de integración"}
+                    """))
+                .andExpect(status().isNoContent());
+
+        SuscripcionEmpresa suscripcion = suscripcionEmpresaRepository
+                .findFirstByEmpresaIdOrderByIdDesc(empresa.getId())
+                .orElseThrow();
+        assertThat(suscripcion.getEstado()).isEqualTo("SUSPENDIDA");
+        assertThat(suscripcion.getFechaFin()).isNull();
+
+        mockMvc.perform(get("/api/almacenes")
+                .header("Authorization", "Bearer " + token))
+                .andExpect(status().is(402))
+                .andExpect(jsonPath("$.codigo").value("SUSCRIPCION_INACTIVA"));
+    }
+
+    @Test
     @DisplayName("Empresa nueva con 0 artículos ejecuta MRP sin fallar por configuración")
     void empresaNueva_con0Articulos_mrpEjecutable() throws Exception {
         long seq = SEQ.incrementAndGet();
@@ -405,7 +469,7 @@ class SaasIntegrationTest {
               "nit": "%s",
               "razonSocial": "Empresa Nueva MRP S.A.",
               "planId": %d,
-              "metodoPago": "TARJETA",
+              "metodoPago": "QR",
               "referenciaPago": "REF-MRP-01",
               "adminNombre": "Luis",
               "adminApellido": "Camacho",
@@ -442,7 +506,7 @@ class SaasIntegrationTest {
               "nit": "%s",
               "razonSocial": "Empresa Monitoreo S.A.",
               "planId": %d,
-              "metodoPago": "TARJETA",
+              "metodoPago": "QR",
               "referenciaPago": "REF-MON-01",
               "adminNombre": "Hugo",
               "adminApellido": "Banzer",
@@ -469,6 +533,393 @@ class SaasIntegrationTest {
                 .andExpect(jsonPath("$.usuarios.limite").value(3))
                 .andExpect(jsonPath("$.usuarios.ilimitado").value(false))
                 .andExpect(jsonPath("$.almacenes.usados").value(0))
-                .andExpect(jsonPath("$.almacenes.limite").value(1));
+                .andExpect(jsonPath("$.almacenes.limite").value(2));
+    }
+
+    @Test
+    @DisplayName("Registro en Plan GRATIS crea suscripción permanente con fecha_fin nula y $0")
+    void registroGratis_creaEmpresaYSuscripcionPermanenteSinFechaFin() throws Exception {
+        long seq = SEQ.incrementAndGet();
+        String nit = "NIT-FREE-" + seq;
+        String email = "free-" + seq + "@example.com";
+
+        String json = String.format("""
+            {
+              "nit": "%s",
+              "razonSocial": "Empresa Gratuita Permanente",
+              "planId": %d,
+              "metodoPago": "GRATIS_PERMANENTE",
+              "referenciaPago": "FREE-NO-CARD",
+              "adminNombre": "Elena",
+              "adminApellido": "Paz",
+              "adminEmail": "%s",
+              "adminPassword": "Password123!"
+            }
+            """, nit, idPlanGratis, email);
+
+        MvcResult regResult = mockMvc.perform(post("/api/saas/registro")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json))
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        String token = JsonPath.read(regResult.getResponse().getContentAsString(), "$.accessToken");
+        Empresa empresa = empresaRepository.findByNit(nit).orElseThrow();
+
+        SuscripcionEmpresa susc = suscripcionEmpresaRepository.findTopByEmpresaIdOrderByFechaFinDesc(empresa.getId()).orElseThrow();
+        assertThat(susc.getPlan().getNombre()).isEqualTo("GRATIS");
+        assertThat(susc.getEstado()).isEqualTo("ACTIVA");
+        assertThat(susc.getFechaFin()).isNull();
+        assertThat(susc.getMontoPagado()).isEqualByComparingTo(BigDecimal.ZERO);
+        assertThat(susc.getMetodoPago()).isEqualTo("GRATIS_PERMANENTE");
+
+        // Debe poder operar endpoints protegidos sin bloqueo de permisos ni de suscripción
+        mockMvc.perform(get("/api/almacenes")
+                .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/users")
+                .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/articulos")
+                .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/configuracion")
+                .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/saas/mi-suscripcion")
+                .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.diasRestantes").isEmpty())
+                .andExpect(jsonPath("$.fechaFin").isEmpty());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "MENSUAL,9.00",
+        "ANUAL,86.40"
+    })
+    @DisplayName("PaymentIntent de prueba confirma un upgrade y aplica inmediatamente los nuevos límites")
+    void upgradePlan_conPagoSimulado_actualizaSuscripcionYLimites(String periodicidad, String monto) throws Exception {
+        long seq = SEQ.incrementAndGet();
+        String nit = "NIT-UPGRADE-" + seq;
+        String email = "upgrade-" + seq + "@example.com";
+        String jsonRegistro = String.format("""
+                {
+                  "nit": "%s",
+                  "razonSocial": "Empresa para Upgrade",
+                  "planId": %d,
+                  "adminNombre": "Lucía",
+                  "adminApellido": "Paz",
+                  "adminEmail": "%s",
+                  "adminPassword": "Password123!"
+                }
+                """, nit, idPlanGratis, email);
+
+        MvcResult registro = mockMvc.perform(post("/api/saas/registro")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(jsonRegistro))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String token = JsonPath.read(registro.getResponse().getContentAsString(), "$.accessToken");
+        Empresa empresa = empresaRepository.findByNit(nit).orElseThrow();
+
+        MvcResult intentResult = mockMvc.perform(post("/api/saas/pagos/crear-intent")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"planId": %d, "periodicidad": "%s"}
+                        """.formatted(idPlanBasico, periodicidad)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.simulated").value(true))
+                .andExpect(jsonPath("$.amount").value(Double.parseDouble(monto)))
+                .andExpect(jsonPath("$.currency").value("USD"))
+                .andReturn();
+        String paymentIntentId = JsonPath.read(
+                intentResult.getResponse().getContentAsString(), "$.paymentIntentId");
+
+        mockMvc.perform(post("/api/saas/upgrade")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                          "nuevoPlanId": %d,
+                          "periodicidad": "%s",
+                          "paymentIntentId": "%s"
+                        }
+                        """.formatted(idPlanBasico, periodicidad, paymentIntentId)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.plan.nombre").value("BASICO"))
+                .andExpect(jsonPath("$.usuarios.limite").value(3));
+
+        SuscripcionEmpresa suscripcion = suscripcionEmpresaRepository
+                .findTopByEmpresaIdOrderByFechaFinDesc(empresa.getId()).orElseThrow();
+        assertThat(suscripcion.getEstado()).isEqualTo("ACTIVA");
+        assertThat(suscripcion.getPeriodicidad()).isEqualTo(periodicidad);
+        assertThat(suscripcion.getFechaInicio()).isEqualTo(LocalDate.now());
+        LocalDate fechaEsperada = "ANUAL".equals(periodicidad)
+                ? LocalDate.now().plusYears(1)
+                : LocalDate.now().plusMonths(1);
+        assertThat(suscripcion.getFechaFin()).isEqualTo(fechaEsperada);
+        assertThat(suscripcion.getMontoPagado()).isEqualByComparingTo(monto);
+        assertThat(suscripcion.getMetodoPago()).isEqualTo("TARJETA");
+        assertThat(suscripcion.getPaymentIntentId()).isEqualTo(paymentIntentId);
+    }
+
+    @ParameterizedTest(name = "{0} {1} -> monto {2}")
+    @CsvSource({
+        "BASICO,MENSUAL,9.00",
+        "BASICO,ANUAL,86.40",
+        "INTERMEDIO,MENSUAL,19.00",
+        "INTERMEDIO,ANUAL,182.40",
+        "AVANZADO,MENSUAL,35.00",
+        "AVANZADO,ANUAL,336.00"
+    })
+    @DisplayName("Planes de pago: registro con payload del frontend (comprobantePago) respeta periodicidad y monto")
+    void registroPlanesDePago_periodicidadYMonto(String plan, String periodicidad, String monto) throws Exception {
+        long seq = SEQ.incrementAndGet();
+        String nit = "NIT-PAGO-" + seq;
+        Long planId = planSuscripcionRepository.findByNombreIgnoreCase(plan).orElseThrow().getId();
+
+        String json = String.format("""
+            {
+              "nit": "%s",
+              "razonSocial": "Empresa %s %s",
+              "tipoRubro": "MANUFACTURA",
+              "planId": %d,
+              "metodoPago": "QR",
+              "comprobantePago": "TX-%06d",
+              "periodicidad": "%s",
+              "adminNombre": "Ana",
+              "adminApellido": "Lima",
+              "adminEmail": "pago-%d@example.com",
+              "adminPassword": "Password123!"
+            }
+            """, nit, plan, periodicidad, planId, seq, periodicidad, seq);
+
+        mockMvc.perform(post("/api/saas/registro")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.accessToken").isNotEmpty());
+
+        Empresa empresa = empresaRepository.findByNit(nit).orElseThrow();
+        SuscripcionEmpresa susc = suscripcionEmpresaRepository
+                .findTopByEmpresaIdOrderByFechaFinDesc(empresa.getId()).orElseThrow();
+        assertThat(susc.getPlan().getNombre()).isEqualTo(plan);
+        assertThat(susc.getEstado()).isEqualTo("ACTIVA");
+        assertThat(susc.getPeriodicidad()).isEqualTo(periodicidad);
+        assertThat(susc.getMontoPagado()).isEqualByComparingTo(new BigDecimal(monto));
+        LocalDate esperado = "ANUAL".equals(periodicidad)
+                ? LocalDate.now().plusYears(1)
+                : LocalDate.now().plusMonths(1);
+        assertThat(susc.getFechaFin()).isEqualTo(esperado);
+    }
+
+    @Test
+    @DisplayName("asegurarRolesBase crea los roles base faltantes y es idempotente")
+    void rolesBase_seCreanSiFaltan() {
+        rolBaseService.asegurarRolesBase();
+        rolBaseService.asegurarRolesBase();
+        bo.edu.uagrm.nexomrp.security.RolBaseService.ROLES_BASE.forEach(nombre ->
+                assertThat(rolRepository.findByNombreIgnoreCase(nombre)).as(nombre).isPresent());
+
+        Rol admin = rolRepository.findWithPermisosByNombre("ADMINISTRADOR").orElseThrow();
+        assertThat(admin.getPermisos()).isNotEmpty();
+        assertThat(admin.getPermisos().size()).isGreaterThanOrEqualTo(bo.edu.uagrm.nexomrp.security.RolBaseService.PERMISOS_CATALOGO.size());
+    }
+
+    @Test
+    @DisplayName("Plan GRATIS sin método ni comprobante de pago se registra a costo $0 y fecha_fin nula")
+    void registroGratis_sinDatosDePago() throws Exception {
+        long seq = SEQ.incrementAndGet();
+        String nit = "NIT-FREE2-" + seq;
+
+        String json = String.format("""
+            {
+              "nit": "%s",
+              "razonSocial": "Gratis Sin Pago",
+              "planId": %d,
+              "periodicidad": "MENSUAL",
+              "adminNombre": "Luis",
+              "adminApellido": "Soto",
+              "adminEmail": "free2-%d@example.com",
+              "adminPassword": "Password123!"
+            }
+            """, nit, idPlanGratis, seq);
+
+        mockMvc.perform(post("/api/saas/registro")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json))
+                .andExpect(status().isCreated());
+
+        Empresa empresa = empresaRepository.findByNit(nit).orElseThrow();
+        SuscripcionEmpresa susc = suscripcionEmpresaRepository
+                .findTopByEmpresaIdOrderByFechaFinDesc(empresa.getId()).orElseThrow();
+        assertThat(susc.getFechaFin()).isNull();
+        assertThat(susc.getMontoPagado()).isEqualByComparingTo(BigDecimal.ZERO);
+        assertThat(susc.getMetodoPago()).isEqualTo("GRATIS_PERMANENTE");
+    }
+
+    @Test
+    @DisplayName("Registro sin planId devuelve 400 y NIT duplicado devuelve 409 con mensaje claro")
+    void registro_sinPlanId400_yDuplicado409ConMensaje() throws Exception {
+        long seq = SEQ.incrementAndGet();
+        String base = """
+            {
+              "nit": "%s",
+              "razonSocial": "Empresa Mensaje",
+              %s
+              "adminNombre": "Ivo",
+              "adminApellido": "Ruiz",
+              "adminEmail": "%s",
+              "adminPassword": "Password123!"
+            }
+            """;
+
+        mockMvc.perform(post("/api/saas/registro")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(String.format(base, "NIT-NP-" + seq, "", "np-" + seq + "@example.com")))
+                .andExpect(status().isBadRequest());
+
+        String conPlan = "\"planId\": " + idPlanGratis + ",";
+        mockMvc.perform(post("/api/saas/registro")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(String.format(base, "NIT-MSG-" + seq, conPlan, "msg-" + seq + "@example.com")))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/saas/registro")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(String.format(base, "NIT-MSG-" + seq, conPlan, "otro-" + seq + "@example.com")))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("El NIT o el correo ya están registrados"));
+    }
+
+    private String registroPagoJson(long seq, String metodo, String extra) {
+        return String.format("""
+            {
+              "nit": "NIT-PAY-%d",
+              "razonSocial": "Empresa Pago %d",
+              "planId": %d,
+              "metodoPago": "%s",
+              "periodicidad": "MENSUAL",
+              %s
+              "adminNombre": "Eva",
+              "adminApellido": "Rojas",
+              "adminEmail": "pay-%d@example.com",
+              "adminPassword": "Password123!"
+            }
+            """, seq, seq, idPlanBasico, metodo, extra, seq);
+    }
+
+    @Test
+    @DisplayName("QR/TRANSFERENCIA sin comprobante válido (<6 alfanuméricos) devuelve 400")
+    void registroQr_comprobanteInvalido_devuelve400() throws Exception {
+        long seq = SEQ.incrementAndGet();
+        for (String extra : new String[] {"", "\"comprobantePago\": \"12345\",", "\"comprobantePago\": \"AB 12 !!\","}) {
+            mockMvc.perform(post("/api/saas/registro")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(registroPagoJson(seq, "QR", extra)))
+                    .andExpect(status().isBadRequest());
+        }
+        assertThat(empresaRepository.findByNit("NIT-PAY-" + seq)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("QR con comprobante válido registra la referencia y marca el pago pendiente de verificación")
+    void registroQr_comprobanteValido_guardaReferencia() throws Exception {
+        long seq = SEQ.incrementAndGet();
+        mockMvc.perform(post("/api/saas/registro")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(registroPagoJson(seq, "QR", "\"comprobantePago\": \"BNK-998877\",")))
+                .andExpect(status().isCreated());
+
+        Empresa empresa = empresaRepository.findByNit("NIT-PAY-" + seq).orElseThrow();
+        SuscripcionEmpresa susc = suscripcionEmpresaRepository
+                .findTopByEmpresaIdOrderByFechaFinDesc(empresa.getId()).orElseThrow();
+        assertThat(susc.getMetodoPago()).isEqualTo("QR");
+        assertThat(susc.getReferenciaPago()).isEqualTo("BNK-998877");
+        assertThat(susc.getEstadoPago()).isEqualTo("PENDIENTE_VERIFICACION");
+    }
+
+    @Test
+    @DisplayName("TARJETA sin PaymentIntent válido devuelve 400; con intent público del mismo correo registra")
+    void registroTarjeta_requierePaymentIntentDelMismoCorreo() throws Exception {
+        long seq = SEQ.incrementAndGet();
+        mockMvc.perform(post("/api/saas/registro")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(registroPagoJson(seq, "TARJETA", "")))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(post("/api/saas/registro")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(registroPagoJson(seq, "TARJETA", "\"paymentIntentId\": \"pi_mock_inexistente\",")))
+                .andExpect(status().isBadRequest());
+
+        MvcResult intent = mockMvc.perform(post("/api/saas/pagos/crear-intent")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"planId": %d, "periodicidad": "MENSUAL", "email": "pay-%d@example.com"}
+                        """.formatted(idPlanBasico, seq)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.clientSecret").value(org.hamcrest.Matchers.startsWith("pi_mock_secret_")))
+                .andReturn();
+        String intentId = JsonPath.read(intent.getResponse().getContentAsString(), "$.paymentIntentId");
+
+        mockMvc.perform(post("/api/saas/registro")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(registroPagoJson(seq, "TARJETA", "\"paymentIntentId\": \"" + intentId + "\",")))
+                .andExpect(status().isCreated());
+
+        Empresa empresa = empresaRepository.findByNit("NIT-PAY-" + seq).orElseThrow();
+        SuscripcionEmpresa susc = suscripcionEmpresaRepository
+                .findTopByEmpresaIdOrderByFechaFinDesc(empresa.getId()).orElseThrow();
+        assertThat(susc.getPaymentIntentId()).isEqualTo(intentId);
+        assertThat(susc.getEstadoPago()).isEqualTo("PAGADO");
+    }
+
+    @Test
+    @DisplayName("crear-intent público exige correo y el PaymentIntent de otro correo es rechazado")
+    void crearIntentPublico_exigeCorreo_yNoSeReutilizaEntreCorreos() throws Exception {
+        long seq = SEQ.incrementAndGet();
+        mockMvc.perform(post("/api/saas/pagos/crear-intent")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"planId\": %d, \"periodicidad\": \"MENSUAL\"}".formatted(idPlanBasico)))
+                .andExpect(status().isBadRequest());
+
+        MvcResult intent = mockMvc.perform(post("/api/saas/pagos/crear-intent")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"planId": %d, "periodicidad": "MENSUAL", "email": "otro-%d@example.com"}
+                        """.formatted(idPlanBasico, seq)))
+                .andExpect(status().isOk())
+                .andReturn();
+        String intentId = JsonPath.read(intent.getResponse().getContentAsString(), "$.paymentIntentId");
+
+        mockMvc.perform(post("/api/saas/registro")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(registroPagoJson(seq, "TARJETA", "\"paymentIntentId\": \"" + intentId + "\",")))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("info-qr es público y devuelve monto, cuenta, titular, glosa NEXO-{NIT}-{PLAN} y payload")
+    void infoQr_publico_devuelveDatosDePago() throws Exception {
+        mockMvc.perform(get("/api/saas/pagos/info-qr")
+                .param("planId", String.valueOf(idPlanBasico))
+                .param("periodo", "ANUAL")
+                .param("nit", "123-456"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.monto").value(86.4))
+                .andExpect(jsonPath("$.titular").value("Nexo MRP S.R.L."))
+                .andExpect(jsonPath("$.glosa").value("NEXO-123456-BASICO"))
+                .andExpect(jsonPath("$.qrPayload").value(org.hamcrest.Matchers.containsString("NEXO-123456-BASICO")));
+
+        mockMvc.perform(get("/api/saas/pagos/info-qr")
+                .param("planId", String.valueOf(idPlanGratis))
+                .param("periodo", "MENSUAL"))
+                .andExpect(status().isBadRequest());
     }
 }

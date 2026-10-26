@@ -60,9 +60,10 @@ src/
     ├── app.routes.ts        # rutas raíz (login, shell autenticado, placeholders)
     ├── core/                # infraestructura transversal (SIN dependencias de features)
     │   ├── auth/            # AuthService, modelos, SessionResetService
-    │   ├── guards/          # authGuard, permissionGuard, roleGuard
+    │   ├── guards/          # authGuard, permissionGuard, roleGuard, superAdminGuard
     │   ├── interceptors/    # authInterceptor (Bearer + 401)
     │   ├── permissions/     # Permissions (constantes) y AppRole
+    │   ├── tenant/          # contexto temporal de auditoría global SUPER_ADMIN
     │   └── theme/           # NexoPreset (tema PrimeNG)
     ├── shared/              # reutilizable por cualquier feature
     │   ├── components/      # modal-base, placeholder
@@ -80,7 +81,8 @@ src/
         ├── mrp/             # ejecución, políticas, órdenes, excepciones
         ├── notificaciones/
         ├── perfil/
-        └── reportes/
+        ├── reportes/
+        └── saas/            # planes, registro, suscripción y consola global de tenants
 ```
 
 ---

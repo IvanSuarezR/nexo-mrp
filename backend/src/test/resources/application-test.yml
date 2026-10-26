@@ -13,4 +13,6 @@ app:
   jwt:
     secret: nexomrp-secreto-de-pruebas-automatizadas-1234567890
 
+stripe:
+  mock-enabled: true
 

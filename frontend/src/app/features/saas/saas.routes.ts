@@ -6,6 +6,11 @@ export const SAAS_PUBLIC_ROUTES: Routes = [
     loadComponent: () => import('./public/public-layout').then((m) => m.PublicLayout),
     children: [
       {
+        path: '',
+        loadComponent: () => import('./public/landing').then((m) => m.LandingPage),
+        data: { title: 'Nexo MRP — Planifica, controla y produce con eficiencia' },
+      },
+      {
         path: 'planes',
         loadComponent: () => import('./public/planes').then((m) => m.PlanesPage),
         data: { title: 'Planes y Precios' },

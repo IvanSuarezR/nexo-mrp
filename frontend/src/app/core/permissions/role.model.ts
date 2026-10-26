@@ -8,6 +8,7 @@
  * - COMPRADOR
  * - ALMACENERO
  * - JEFE_PRODUCCION
+ * - SUPER_ADMIN
  *
  * Rol de planta (frontend/operación):
  * - OPERADOR_DE_PLANTA
@@ -18,7 +19,8 @@ export type AppRole =
   | 'COMPRADOR'
   | 'ALMACENERO'
   | 'JEFE_PRODUCCION'
-  | 'OPERADOR_DE_PLANTA';
+  | 'OPERADOR_DE_PLANTA'
+  | 'SUPER_ADMIN';
 
 /** Alias para compatibilidad retroactiva */
 export type UserRole = AppRole;
@@ -30,6 +32,7 @@ export const ALL_ROLES: AppRole[] = [
   'ALMACENERO',
   'JEFE_PRODUCCION',
   'OPERADOR_DE_PLANTA',
+  'SUPER_ADMIN',
 ];
 
 /** Normaliza alias de roles para comparación uniforme */

@@ -6,6 +6,7 @@ import { AppRole, normalizeRole, normalizeRoles } from '@core/permissions/role.m
 import { CurrentUser, LoginResponse, UpdateProfileRequest } from '@core/auth/auth.models';
 import { SessionResetService } from './session-reset.service';
 import { getInitials } from '@shared/utils/initials.helper';
+import { TenantAuditContextService } from '@core/tenant/tenant-audit-context.service';
 
 export const TOKEN_KEY = 'nexomrp.accessToken';
 export const USER_KEY = 'nexomrp.currentUser';
@@ -33,6 +34,7 @@ interface BackendLoginResponse {
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly sessionResetService = inject(SessionResetService);
+  private readonly tenantAuditContext = inject(TenantAuditContextService);
   private readonly baseUrl = `${environment.apiUrl}/api/auth`;
 
   private readonly tokenState = signal<string | null>(sessionStorage.getItem(TOKEN_KEY));
@@ -143,6 +145,11 @@ export class AuthService {
       return true;
     }
     return allowedRoles.some((allowed) => normalizedUserRoles.includes(normalizeRole(allowed)));
+  }
+
+  hasRole(role: AppRole | string): boolean {
+    const expectedRole = normalizeRole(role);
+    return this.userRoles().some((userRole) => normalizeRole(userRole) === expectedRole);
   }
 
   /**
@@ -275,6 +282,7 @@ export class AuthService {
   clearSession(): void {
     sessionStorage.removeItem(TOKEN_KEY);
     sessionStorage.removeItem(USER_KEY);
+    this.tenantAuditContext.clear();
     this.tokenState.set(null);
     this.userState.set(null);
     this.hasLoadedUser = false;

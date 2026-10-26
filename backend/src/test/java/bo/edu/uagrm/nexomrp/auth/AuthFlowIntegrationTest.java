@@ -328,8 +328,7 @@ class AuthFlowIntegrationTest {
                         .content("""
                                 {"nombre":"ADMINISTRADOR","permisoIds":[%d]}
                                 """.formatted(articuloPermissionId)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.permisos.length()").value(3));
+                .andExpect(status().isNotFound());
 
         mockMvc.perform(post("/api/roles")
                         .header("Authorization", "Bearer " + adminToken)

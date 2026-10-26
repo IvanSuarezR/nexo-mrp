@@ -1,6 +1,7 @@
 package bo.edu.uagrm.nexomrp.saas.repository;
 
 import java.util.Optional;
+import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
@@ -21,4 +22,6 @@ public interface EmpresaRepository extends JpaRepository<Empresa, Long> {
     Optional<Empresa> findByCodigoEmpresa(String codigoEmpresa);
 
     Optional<Empresa> findByDominioSlug(String dominioSlug);
+
+    List<Empresa> findAllByActivoTrueOrderByIdAsc();
 }

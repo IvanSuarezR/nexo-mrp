@@ -33,11 +33,14 @@ public class SuscripcionEmpresa {
     @Column(name = "fecha_inicio", nullable = false)
     private LocalDate fechaInicio;
 
-    @Column(name = "fecha_fin", nullable = false)
+    @Column(name = "fecha_fin")
     private LocalDate fechaFin;
 
-    @Column(name = "estado", nullable = false, length = 20)
+    @Column(name = "estado", nullable = false, length = 30)
     private String estado = "ACTIVA";
+
+    @Column(name = "periodicidad", nullable = false, length = 20)
+    private String periodicidad = "MENSUAL";
 
     @Column(name = "metodo_pago", length = 50)
     private String metodoPago;
@@ -45,16 +48,31 @@ public class SuscripcionEmpresa {
     @Column(name = "monto_pagado", precision = 10, scale = 2)
     private BigDecimal montoPagado = BigDecimal.ZERO;
 
+    @Column(name = "payment_intent_id", length = 100)
+    private String paymentIntentId;
+
+    @Column(name = "referencia_pago", length = 100)
+    private String referenciaPago;
+
+    @Column(name = "estado_pago", length = 30)
+    private String estadoPago;
+
     public SuscripcionEmpresa() {
     }
 
     public SuscripcionEmpresa(Empresa empresa, PlanSuscripcion plan, LocalDate fechaInicio, LocalDate fechaFin,
             String estado, String metodoPago, BigDecimal montoPagado) {
+        this(empresa, plan, fechaInicio, fechaFin, estado, "MENSUAL", metodoPago, montoPagado);
+    }
+
+    public SuscripcionEmpresa(Empresa empresa, PlanSuscripcion plan, LocalDate fechaInicio, LocalDate fechaFin,
+            String estado, String periodicidad, String metodoPago, BigDecimal montoPagado) {
         this.empresa = empresa;
         this.plan = plan;
         this.fechaInicio = fechaInicio;
         this.fechaFin = fechaFin;
         this.estado = estado != null ? estado : "ACTIVA";
+        this.periodicidad = periodicidad != null ? periodicidad : "MENSUAL";
         this.metodoPago = metodoPago;
         this.montoPagado = montoPagado != null ? montoPagado : BigDecimal.ZERO;
     }
@@ -107,6 +125,14 @@ public class SuscripcionEmpresa {
         this.estado = estado;
     }
 
+    public String getPeriodicidad() {
+        return periodicidad;
+    }
+
+    public void setPeriodicidad(String periodicidad) {
+        this.periodicidad = periodicidad;
+    }
+
     public String getMetodoPago() {
         return metodoPago;
     }
@@ -121,5 +147,29 @@ public class SuscripcionEmpresa {
 
     public void setMontoPagado(BigDecimal montoPagado) {
         this.montoPagado = montoPagado;
+    }
+
+    public String getPaymentIntentId() {
+        return paymentIntentId;
+    }
+
+    public void setPaymentIntentId(String paymentIntentId) {
+        this.paymentIntentId = paymentIntentId;
+    }
+
+    public String getReferenciaPago() {
+        return referenciaPago;
+    }
+
+    public void setReferenciaPago(String referenciaPago) {
+        this.referenciaPago = referenciaPago;
+    }
+
+    public String getEstadoPago() {
+        return estadoPago;
+    }
+
+    public void setEstadoPago(String estadoPago) {
+        this.estadoPago = estadoPago;
     }
 }

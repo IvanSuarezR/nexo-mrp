@@ -57,6 +57,18 @@ docker compose up --build
 
 El frontend quedará disponible en <http://localhost:4200>. PostgreSQL se inicializa mediante Flyway y el backend valida el esquema al arrancar.
 
+El ejemplo de Docker inicia Stripe en modo simulado (`STRIPE_MOCK_ENABLED=true`) y no procesa cargos. Para probar Stripe Sandbox, reemplaza `STRIPE_SECRET_KEY` y `STRIPE_PUBLIC_KEY` en `.env` por claves `sk_test_...` y `pk_test_...`, y establece `STRIPE_MOCK_ENABLED=false`. El backend no convierte errores de Stripe en pagos simulados.
+
+### Pagos SaaS: Stripe Sandbox y Transferencia/QR
+
+- **`pk_test_...` (frontend):** pégala en `stripePublicKey` de `frontend/src/environments/environment.development.ts` (la usa `npm start`) y de `frontend/src/environments/environment.ts` (build de producción).
+- **`sk_test_...` (backend):** variable de entorno `STRIPE_SECRET_KEY` (o `.env`), junto con `STRIPE_PUBLIC_KEY`, `STRIPE_MOCK_ENABLED=false` y `STRIPE_CURRENCY` (`usd` por defecto).
+- **Datos bancarios del QR:** `PAGOS_BANCO`, `PAGOS_CUENTA`, `PAGOS_TITULAR`.
+
+Prueba con tarjeta (`/registro-empresa` con un plan de pago, o *Mejorar plan*): elige "Tarjeta", usa `4242 4242 4242 4242`, MM/AA `12/28`, CVC `123`. El backend verifica que el `PaymentIntent` esté `succeeded` (un intent no se reutiliza).
+
+Prueba con QR: elige "Transferencia Bancaria / QR", revisa el QR, los datos de cuenta y la glosa `NEXO-{NIT}-{PLAN}`, e ingresa un comprobante de al menos 6 caracteres alfanuméricos (p. ej. `TX-123456`). La suscripción queda activa con estado de pago `PENDIENTE_VERIFICACION`. El plan GRATIS no solicita pago.
+
 Para levantar solamente PostgreSQL y desarrollar las aplicaciones desde VS Code:
 
 ```powershell
@@ -91,4 +103,3 @@ nexo-mrp/
 La arquitectura comienza como un monolito modular. Cada área funcional se implementa en su propio paquete y puede evolucionar sin añadir la complejidad operativa de microservicios durante los primeros sprints.
 
 Consulta [la arquitectura](docs/architecture.md), [la API inicial](docs/api.md) y [las reglas de contribución](CONTRIBUTING.md) antes de agregar un módulo.
-

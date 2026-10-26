@@ -13,7 +13,7 @@ import bo.edu.uagrm.nexomrp.saas.model.SuscripcionEmpresa;
 @Repository
 public interface SuscripcionEmpresaRepository extends JpaRepository<SuscripcionEmpresa, Long> {
 
-    @Query("SELECT s FROM SuscripcionEmpresa s WHERE s.empresa.id = :empresaId AND s.estado = :estado ORDER BY s.fechaFin DESC")
+    @Query("SELECT s FROM SuscripcionEmpresa s WHERE s.empresa.id = :empresaId AND s.estado = :estado ORDER BY s.fechaFin DESC NULLS FIRST, s.id DESC")
     List<SuscripcionEmpresa> findByEmpresaIdAndEstadoOrderByFechaFinDesc(@Param("empresaId") Long empresaId, @Param("estado") String estado);
 
     default Optional<SuscripcionEmpresa> findTopByEmpresaIdAndEstadoOrderByFechaFinDesc(Long empresaId, String estado) {
@@ -21,11 +21,17 @@ public interface SuscripcionEmpresaRepository extends JpaRepository<SuscripcionE
         return list.isEmpty() ? Optional.empty() : Optional.of(list.get(0));
     }
 
-    @Query("SELECT s FROM SuscripcionEmpresa s WHERE s.empresa.id = :empresaId ORDER BY s.fechaFin DESC")
+    @Query("SELECT s FROM SuscripcionEmpresa s WHERE s.empresa.id = :empresaId ORDER BY s.fechaFin DESC NULLS FIRST, s.id DESC")
     List<SuscripcionEmpresa> findByEmpresaIdOrderByFechaFinDesc(@Param("empresaId") Long empresaId);
 
     default Optional<SuscripcionEmpresa> findTopByEmpresaIdOrderByFechaFinDesc(Long empresaId) {
         List<SuscripcionEmpresa> list = findByEmpresaIdOrderByFechaFinDesc(empresaId);
         return list.isEmpty() ? Optional.empty() : Optional.of(list.get(0));
     }
+
+    Optional<SuscripcionEmpresa> findFirstByEmpresaIdOrderByIdDesc(Long empresaId);
+
+    boolean existsByPaymentIntentId(String paymentIntentId);
+
+    boolean existsByReferenciaPago(String referenciaPago);
 }

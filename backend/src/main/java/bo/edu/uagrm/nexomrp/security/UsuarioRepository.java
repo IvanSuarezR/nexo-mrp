@@ -1,8 +1,10 @@
 package bo.edu.uagrm.nexomrp.security;
 
 import java.util.Optional;
+import java.util.List;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -17,7 +19,15 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     @Query("SELECT DISTINCT u FROM Usuario u LEFT JOIN FETCH u.roles ORDER BY u.nombre, u.apellido")
     java.util.List<Usuario> findAllWithRoles();
 
+    @EntityGraph(attributePaths = "roles")
+    java.util.List<Usuario> findAllByEmpresaIdOrderByNombreAscApellidoAsc(Long empresaId);
+
+    @EntityGraph(attributePaths = "roles")
+    Optional<Usuario> findByIdAndEmpresaId(Long id, Long empresaId);
+
     Optional<Usuario> findByEmailIgnoreCase(String email);
+
+    boolean existsByEmailAndEmpresaId(String email, Long empresaId);
 
     boolean existsByEmailIgnoreCase(String email);
 
@@ -25,8 +35,26 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
     boolean existsByEmailIgnoreCaseAndIdNot(String email, Long id);
 
-    @Query("SELECT COUNT(DISTINCT u) FROM Usuario u JOIN u.roles r WHERE r.nombre = 'ADMINISTRADOR' AND u.activo = true AND u.id <> :excludeId")
-    long countOtrosAdminsActivos(@Param("excludeId") Long excludeId);
+    @Query("""
+            SELECT COUNT(DISTINCT u)
+            FROM Usuario u JOIN u.roles r
+            WHERE r.nombre = 'ADMINISTRADOR'
+              AND u.activo = true
+              AND u.id <> :excludeId
+              AND ((:empresaId IS NULL AND u.empresaId IS NULL) OR u.empresaId = :empresaId)
+            """)
+    long countOtrosAdminsActivos(@Param("excludeId") Long excludeId, @Param("empresaId") Long empresaId);
 
     long countByEmpresaId(Long empresaId);
+
+    @Query("""
+            SELECT DISTINCT u
+            FROM Usuario u JOIN u.roles r
+            WHERE u.empresaId = :empresaId
+              AND r.nombre = 'ADMINISTRADOR'
+            ORDER BY u.id
+            """)
+    List<Usuario> findAdministradoresByEmpresaId(
+            @Param("empresaId") Long empresaId,
+            Pageable pageable);
 }

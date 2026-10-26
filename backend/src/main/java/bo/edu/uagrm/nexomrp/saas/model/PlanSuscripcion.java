@@ -39,11 +39,19 @@ public class PlanSuscripcion {
     @Column(name = "precio_mensual", nullable = false, precision = 10, scale = 2)
     private BigDecimal precioMensual = BigDecimal.ZERO;
 
+    @Column(name = "precio_anual", precision = 10, scale = 2)
+    private BigDecimal precioAnual = BigDecimal.ZERO;
+
     public PlanSuscripcion() {
     }
 
     public PlanSuscripcion(String nombre, Integer maxUsuarios, Integer maxArticulos, Integer maxAlmacenes,
             boolean backupsAutomaticos, boolean reportesVozIa, BigDecimal precioMensual) {
+        this(nombre, maxUsuarios, maxArticulos, maxAlmacenes, backupsAutomaticos, reportesVozIa, precioMensual, BigDecimal.ZERO);
+    }
+
+    public PlanSuscripcion(String nombre, Integer maxUsuarios, Integer maxArticulos, Integer maxAlmacenes,
+            boolean backupsAutomaticos, boolean reportesVozIa, BigDecimal precioMensual, BigDecimal precioAnual) {
         this.nombre = nombre;
         this.maxUsuarios = maxUsuarios;
         this.maxArticulos = maxArticulos;
@@ -51,6 +59,7 @@ public class PlanSuscripcion {
         this.backupsAutomaticos = backupsAutomaticos;
         this.reportesVozIa = reportesVozIa;
         this.precioMensual = precioMensual;
+        this.precioAnual = precioAnual != null ? precioAnual : BigDecimal.ZERO;
     }
 
     public Long getId() {
@@ -115,5 +124,13 @@ public class PlanSuscripcion {
 
     public void setPrecioMensual(BigDecimal precioMensual) {
         this.precioMensual = precioMensual;
+    }
+
+    public BigDecimal getPrecioAnual() {
+        return precioAnual;
+    }
+
+    public void setPrecioAnual(BigDecimal precioAnual) {
+        this.precioAnual = precioAnual;
     }
 }

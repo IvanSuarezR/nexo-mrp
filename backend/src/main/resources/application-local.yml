@@ -18,3 +18,8 @@ app:
   jwt:
     secret: ${JWT_SECRET:nexomrp-desarrollo-secreto-local-cambiar-antes-de-produccion}
 
+stripe:
+  secret-key: ${STRIPE_SECRET_KEY:sk_test_mock}
+  public-key: ${STRIPE_PUBLIC_KEY:pk_test_mock}
+  currency: ${STRIPE_CURRENCY:usd}
+  mock-enabled: ${STRIPE_MOCK_ENABLED:true}

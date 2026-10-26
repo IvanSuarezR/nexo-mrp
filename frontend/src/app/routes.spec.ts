@@ -8,6 +8,7 @@ import { AuthService } from '@core/auth/auth.service';
 import { authGuard } from '@core/guards/auth.guard';
 import { roleGuard } from '@core/guards/role.guard';
 import { permissionGuard } from '@core/guards/permission.guard';
+import { superAdminGuard } from '@core/guards/super-admin.guard';
 
 import { ALL_ROLES } from '@core/permissions/role.model';
 
@@ -17,6 +18,7 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
   const mockAuthService = {
     isAuthenticated: () => true,
     hasAnyRole: () => true,
+    hasRole: () => true,
     hasPermission: () => true,
     logout: () => {},
   };
@@ -63,12 +65,18 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
       expectedGuards: [],
     },
 
-    // 2. Dashboard y Perfil (authGuard en layout padre + roleGuard con ALL_ROLES)
+    // 2. La página de inicio SaaS es pública.
     {
       url: '/',
-      expectedUrl: '/dashboard',
-      expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ALL_ROLES,
+      expectedUrl: '/',
+      expectedGuards: [],
+    },
+
+    // 3. Dashboard y Perfil (authGuard en layout padre + roleGuard con ALL_ROLES)
+    {
+      url: '/saas-admin/tenants',
+      expectedUrl: '/saas-admin/tenants',
+      expectedGuards: [authGuard, superAdminGuard],
     },
     {
       url: '/dashboard',
@@ -89,7 +97,7 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
       expectedRoles: ALL_ROLES,
     },
 
-    // 3. Dominio Administración (usuarios, roles, parametros, calendario-fabrica)
+    // 4. Dominio Administración (usuarios, roles, parametros, calendario-fabrica)
     {
       url: '/users',
       expectedUrl: '/users',
@@ -115,7 +123,7 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
       expectedPermission: 'PARAMETROS_SISTEMA_CONSULTAR',
     },
 
-    // 4. Dominio Catálogo (artículos, bom)
+    // 5. Dominio Catálogo (artículos, bom)
     {
       url: '/articulos',
       expectedUrl: '/articulos',
@@ -263,7 +271,7 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
       expectedPermission: 'MPS_CONSULTAR',
     },
 
-    // 9. Reportes y Analítica
+    // 10. Reportes y Analítica
     {
       url: '/reportes',
       expectedUrl: '/reportes',
@@ -311,24 +319,23 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
     });
   }
 
-  // URLs retiradas en la Etapa 7 (placeholders HU-26..33): ya no existen.
+  // URLs retiradas y desconocidas regresan a la portada SaaS pública.
   for (const url of [
     '/solicitudes-compra',
     '/ordenes-compra',
     '/ordenes-produccion',
     '/registrar-consumo',
   ]) {
-    it(`debe redirigir "${url}" (retirada) a dashboard`, async () => {
+    it(`debe redirigir "${url}" (retirada) a la portada`, async () => {
       const success = await router.navigateByUrl(url);
       expect(success).toBe(true);
-      expect(router.url).toBe('/dashboard');
+      expect(router.url).toBe('/');
     });
   }
 
-  it('debe redirigir URLs desconocidas a dashboard ("/")', async () => {
+  it('debe redirigir URLs desconocidas a la portada pública ("/")', async () => {
     const success = await router.navigateByUrl('/ruta-inexistente');
     expect(success).toBe(true);
-    expect(router.url).toBe('/dashboard');
+    expect(router.url).toBe('/');
   });
 });
-

@@ -31,8 +31,10 @@ import com.jayway.jsonpath.JsonPath;
 
 import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
 import bo.edu.uagrm.nexomrp.saas.model.Empresa;
+import bo.edu.uagrm.nexomrp.saas.model.PagoAuditoria;
 import bo.edu.uagrm.nexomrp.saas.model.SuscripcionEmpresa;
 import bo.edu.uagrm.nexomrp.saas.repository.EmpresaRepository;
+import bo.edu.uagrm.nexomrp.saas.repository.PagoAuditoriaRepository;
 import bo.edu.uagrm.nexomrp.saas.repository.PlanSuscripcionRepository;
 import bo.edu.uagrm.nexomrp.saas.repository.SuscripcionEmpresaRepository;
 import bo.edu.uagrm.nexomrp.saas.service.SaasDataInitializer;
@@ -62,6 +64,9 @@ class SaasIntegrationTest {
 
     @Autowired
     private SuscripcionEmpresaRepository suscripcionEmpresaRepository;
+
+    @Autowired
+    private PagoAuditoriaRepository pagoAuditoriaRepository;
 
     @Autowired
     private UsuarioRepository usuarioRepository;
@@ -808,6 +813,15 @@ class SaasIntegrationTest {
                 .andExpect(jsonPath("$.message").value("El NIT o el correo ya están registrados"));
     }
 
+    private MvcResult registrarQrPendiente(long seq) throws Exception {
+        return mockMvc.perform(post("/api/saas/registro")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(registroPagoJson(seq, "QR",
+                        "\"comprobantePago\": \"qr-upgrade-" + seq + "\",")))
+                .andExpect(status().isCreated())
+                .andReturn();
+    }
+
     private String registroPagoJson(long seq, String metodo, String extra) {
         return String.format("""
             {
@@ -961,6 +975,183 @@ class SaasIntegrationTest {
                 .header("Authorization", "Bearer " + token))
                 .andExpect(status().is(402))
                 .andExpect(jsonPath("$.codigo").value("SUSCRIPCION_INACTIVA"));
+    }
+
+    @Test
+    @DisplayName("SUPER_ADMIN aprueba un pago QR pendiente, activa la suscripción y registra auditoría")
+    void superAdmin_apruebaPagoPendiente_activaYAudita() throws Exception {
+        long seq = SEQ.incrementAndGet();
+        MvcResult registro = registrarQrPendiente(seq);
+        String token = JsonPath.read(registro.getResponse().getContentAsString(), "$.accessToken");
+        Empresa empresa = empresaRepository.findByNit("NIT-PAY-" + seq).orElseThrow();
+        SuscripcionEmpresa pendiente = suscripcionEmpresaRepository
+                .findFirstByEmpresaIdOrderByIdDesc(empresa.getId()).orElseThrow();
+        assertThat(pendiente.getEstado()).isEqualTo("PENDIENTE_VERIFICACION");
+        assertThat(pendiente.getEstadoPago()).isEqualTo("PENDIENTE_VERIFICACION");
+
+        mockMvc.perform(patch("/api/saas/superadmin/tenants/{idEmpresa}/aprobar-pago", empresa.getId())
+                .with(SecurityMockMvcRequestPostProcessors.user("superadmin@nexomrp.com").roles("SUPER_ADMIN")))
+                .andExpect(status().isNoContent());
+
+        SuscripcionEmpresa activa = suscripcionEmpresaRepository
+                .findFirstByEmpresaIdOrderByIdDesc(empresa.getId()).orElseThrow();
+        LocalDate hoy = LocalDate.now();
+        assertThat(activa.getEstado()).isEqualTo("ACTIVA");
+        assertThat(activa.getEstadoPago()).isEqualTo("PAGADO");
+        assertThat(activa.getFechaInicio()).isEqualTo(hoy);
+        assertThat(activa.getFechaFin()).isEqualTo(hoy.plusMonths(1));
+
+        var auditoria = pagoAuditoriaRepository.findByIdEmpresaOrderByIdDesc(empresa.getId());
+        assertThat(auditoria).hasSize(1);
+        PagoAuditoria log = auditoria.get(0);
+        assertThat(log.getAccion()).isEqualTo("APROBAR_PAGO");
+        assertThat(log.getEstadoAnterior()).isEqualTo("PENDIENTE_VERIFICACION");
+        assertThat(log.getEstadoNuevo()).isEqualTo("ACTIVA");
+        assertThat(log.getEstadoPagoAnterior()).isEqualTo("PENDIENTE_VERIFICACION");
+        assertThat(log.getEstadoPagoNuevo()).isEqualTo("PAGADO");
+        assertThat(log.getIpOrigen()).isNotBlank();
+        assertThat(log.getFechaUtc()).isNotNull();
+
+        mockMvc.perform(get("/api/articulos")
+                .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("SUPER_ADMIN rechaza un pago pendiente con motivo, cancela la suscripción y audita")
+    void superAdmin_rechazaPagoPendiente_cancelaYAudita() throws Exception {
+        long seq = SEQ.incrementAndGet();
+        MvcResult registro = registrarQrPendiente(seq);
+        String token = JsonPath.read(registro.getResponse().getContentAsString(), "$.accessToken");
+        Empresa empresa = empresaRepository.findByNit("NIT-PAY-" + seq).orElseThrow();
+
+        mockMvc.perform(patch("/api/saas/superadmin/tenants/{idEmpresa}/rechazar-pago", empresa.getId())
+                .with(SecurityMockMvcRequestPostProcessors.user("superadmin@nexomrp.com").roles("SUPER_ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"motivo":"Comprobante ilegible"}
+                        """))
+                .andExpect(status().isNoContent());
+
+        SuscripcionEmpresa cancelada = suscripcionEmpresaRepository
+                .findFirstByEmpresaIdOrderByIdDesc(empresa.getId()).orElseThrow();
+        assertThat(cancelada.getEstado()).isEqualTo("CANCELADA");
+        assertThat(cancelada.getEstadoPago()).isEqualTo("RECHAZADO");
+
+        var auditoria = pagoAuditoriaRepository.findByIdEmpresaOrderByIdDesc(empresa.getId());
+        assertThat(auditoria).hasSize(1);
+        PagoAuditoria log = auditoria.get(0);
+        assertThat(log.getAccion()).isEqualTo("RECHAZAR_PAGO");
+        assertThat(log.getEstadoAnterior()).isEqualTo("PENDIENTE_VERIFICACION");
+        assertThat(log.getEstadoNuevo()).isEqualTo("CANCELADA");
+        assertThat(log.getEstadoPagoNuevo()).isEqualTo("RECHAZADO");
+        assertThat(log.getMotivo()).isEqualTo("Comprobante ilegible");
+
+        mockMvc.perform(get("/api/articulos")
+                .header("Authorization", "Bearer " + token))
+                .andExpect(status().is(402))
+                .andExpect(jsonPath("$.codigo").value("SUSCRIPCION_INACTIVA"));
+    }
+
+    @Test
+    @DisplayName("Aprobar pago exige SUPER_ADMIN y una suscripción pendiente")
+    void aprobarPago_exigeSuperAdminYPendiente() throws Exception {
+        long seq = SEQ.incrementAndGet();
+        registrarQrPendiente(seq);
+        Empresa empresa = empresaRepository.findByNit("NIT-PAY-" + seq).orElseThrow();
+
+        mockMvc.perform(patch("/api/saas/superadmin/tenants/{idEmpresa}/aprobar-pago", empresa.getId())
+                .with(SecurityMockMvcRequestPostProcessors.user("admin-" + seq).roles("ADMINISTRADOR")))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(patch("/api/saas/superadmin/tenants/{idEmpresa}/aprobar-pago", empresa.getId())
+                .with(SecurityMockMvcRequestPostProcessors.user("superadmin").roles("SUPER_ADMIN")))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(patch("/api/saas/superadmin/tenants/{idEmpresa}/aprobar-pago", empresa.getId())
+                .with(SecurityMockMvcRequestPostProcessors.user("superadmin").roles("SUPER_ADMIN")))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    @DisplayName("Rechazar pago exige motivo y una suscripción pendiente")
+    void rechazarPago_exigeMotivoYPendiente() throws Exception {
+        long seq = SEQ.incrementAndGet();
+        registrarQrPendiente(seq);
+        Empresa empresa = empresaRepository.findByNit("NIT-PAY-" + seq).orElseThrow();
+
+        mockMvc.perform(patch("/api/saas/superadmin/tenants/{idEmpresa}/rechazar-pago", empresa.getId())
+                .with(SecurityMockMvcRequestPostProcessors.user("superadmin").roles("SUPER_ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"motivo":"   "}
+                        """))
+                .andExpect(status().isBadRequest());
+        assertThat(pagoAuditoriaRepository.findByIdEmpresaOrderByIdDesc(empresa.getId())).isEmpty();
+
+        mockMvc.perform(patch("/api/saas/superadmin/tenants/{idEmpresa}/rechazar-pago", empresa.getId())
+                .with(SecurityMockMvcRequestPostProcessors.user("superadmin").roles("SUPER_ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"motivo":"Datos del depósito no coinciden"}
+                        """))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(patch("/api/saas/superadmin/tenants/{idEmpresa}/rechazar-pago", empresa.getId())
+                .with(SecurityMockMvcRequestPostProcessors.user("superadmin").roles("SUPER_ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"motivo":"Segundo intento"}
+                        """))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    @DisplayName("Reactivar una suscripción VENCIDA renueva fechas y suspender limpia el estado de pago")
+    void reactivarVencida_renuevaFechas_ySuspenderLimpiaPago() throws Exception {
+        long seq = SEQ.incrementAndGet();
+        registrarQrPendiente(seq);
+        Empresa empresa = empresaRepository.findByNit("NIT-PAY-" + seq).orElseThrow();
+
+        mockMvc.perform(patch("/api/saas/superadmin/tenants/{idEmpresa}/aprobar-pago", empresa.getId())
+                .with(SecurityMockMvcRequestPostProcessors.user("superadmin").roles("SUPER_ADMIN")))
+                .andExpect(status().isNoContent());
+
+        SuscripcionEmpresa suscripcion = suscripcionEmpresaRepository
+                .findFirstByEmpresaIdOrderByIdDesc(empresa.getId()).orElseThrow();
+        suscripcion.setEstado("VENCIDA");
+        suscripcion.setEstadoPago(null);
+        suscripcion.setFechaFin(LocalDate.now().minusMonths(2));
+        suscripcionEmpresaRepository.save(suscripcion);
+
+        mockMvc.perform(patch("/api/saas/superadmin/tenants/{idEmpresa}/estado", empresa.getId())
+                .with(SecurityMockMvcRequestPostProcessors.user("superadmin").roles("SUPER_ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"nuevoEstado":"ACTIVA","motivo":"Renovación verificada"}
+                        """))
+                .andExpect(status().isNoContent());
+
+        SuscripcionEmpresa reactivada = suscripcionEmpresaRepository
+                .findFirstByEmpresaIdOrderByIdDesc(empresa.getId()).orElseThrow();
+        LocalDate hoy = LocalDate.now();
+        assertThat(reactivada.getEstado()).isEqualTo("ACTIVA");
+        assertThat(reactivada.getEstadoPago()).isEqualTo("PAGADO");
+        assertThat(reactivada.getFechaInicio()).isEqualTo(hoy);
+        assertThat(reactivada.getFechaFin()).isEqualTo(hoy.plusMonths(1));
+
+        mockMvc.perform(patch("/api/saas/superadmin/tenants/{idEmpresa}/estado", empresa.getId())
+                .with(SecurityMockMvcRequestPostProcessors.user("superadmin").roles("SUPER_ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"nuevoEstado":"SUSPENDIDA","motivo":"Revisión interna"}
+                        """))
+                .andExpect(status().isNoContent());
+
+        SuscripcionEmpresa suspendida = suscripcionEmpresaRepository
+                .findFirstByEmpresaIdOrderByIdDesc(empresa.getId()).orElseThrow();
+        assertThat(suspendida.getEstado()).isEqualTo("SUSPENDIDA");
+        assertThat(suspendida.getEstadoPago()).isNull();
     }
 
     @Test

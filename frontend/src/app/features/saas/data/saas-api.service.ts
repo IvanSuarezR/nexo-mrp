@@ -66,4 +66,18 @@ export class SaasApiService {
       motivo,
     } satisfies CambiarEstadoTenantRequest);
   }
+
+  aprobarPago(idEmpresa: number): Observable<void> {
+    return this.http.patch<void>(
+      `${this.base}/superadmin/tenants/${idEmpresa}/aprobar-pago`,
+      null,
+    );
+  }
+
+  rechazarPago(idEmpresa: number, motivo: string): Observable<void> {
+    return this.http.patch<void>(
+      `${this.base}/superadmin/tenants/${idEmpresa}/rechazar-pago`,
+      { motivo },
+    );
+  }
 }

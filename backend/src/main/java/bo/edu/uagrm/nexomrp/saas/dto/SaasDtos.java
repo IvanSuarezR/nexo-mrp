@@ -187,6 +187,13 @@ public final class SaasDtos {
     ) {
     }
 
+    public record RechazarPagoRequest(
+            @NotBlank(message = "El motivo del rechazo es obligatorio")
+            @Size(max = 500, message = "El motivo no puede superar 500 caracteres")
+            String motivo
+    ) {
+    }
+
     public record CambiarEstadoTenantRequest(
             @NotBlank(message = "El nuevo estado es obligatorio")
             @Pattern(

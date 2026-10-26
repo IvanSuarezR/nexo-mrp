@@ -69,6 +69,8 @@ Prueba con tarjeta (`/registro-empresa` con un plan de pago, o *Mejorar plan*): 
 
 Prueba con QR: elige "Transferencia Bancaria / QR", revisa el QR, los datos de cuenta y la glosa `NEXO-{NIT}-{PLAN}`, e ingresa un comprobante de al menos 6 caracteres alfanuméricos (p. ej. `TX-123456`). La suscripción queda en `PENDIENTE_VERIFICACION` y la empresa no puede operar hasta que un SUPER_ADMIN apruebe el pago. El plan GRATIS no solicita pago.
 
+En la consola de tenants, el SUPER_ADMIN puede aprobar el comprobante (la suscripción pasa a `ACTIVA/PAGADO` y renueva su vigencia) o rechazarlo con un motivo (`CANCELADA/RECHAZADO`). Ambas acciones quedan registradas en `saas_pago_auditoria` con usuario, IP y estados anterior/nuevo.
+
 Para levantar solamente PostgreSQL y desarrollar las aplicaciones desde VS Code:
 
 ```powershell

@@ -22,10 +22,12 @@ import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.CambiarEstadoTenantRequest;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.InfoPagoQrResponse;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.PaymentIntentResponse;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.PlanSuscripcionResponse;
+import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.RechazarPagoRequest;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.RegistroEmpresaRequest;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.TenantResumenDto;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.UpgradePlanRequest;
 import bo.edu.uagrm.nexomrp.saas.service.SaasService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 @RestController
@@ -88,5 +90,34 @@ public class SaasController {
             @PathVariable Long idEmpresa,
             @Valid @RequestBody CambiarEstadoTenantRequest request) {
         saasService.cambiarEstadoTenant(idEmpresa, request);
+    }
+
+    @PatchMapping("/superadmin/tenants/{idEmpresa}/aprobar-pago")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void aprobarPago(@PathVariable Long idEmpresa, HttpServletRequest request) {
+        saasService.aprobarPago(idEmpresa, ipOrigen(request));
+    }
+
+    @PatchMapping("/superadmin/tenants/{idEmpresa}/rechazar-pago")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void rechazarPago(
+            @PathVariable Long idEmpresa,
+            @Valid @RequestBody RechazarPagoRequest body,
+            HttpServletRequest request) {
+        saasService.rechazarPago(idEmpresa, body.motivo(), ipOrigen(request));
+    }
+
+    private String ipOrigen(HttpServletRequest request) {
+        String forwarded = request.getHeader("X-Forwarded-For");
+        if (forwarded != null && !forwarded.isBlank()) {
+            return forwarded.split(",")[0].trim();
+        }
+        String realIp = request.getHeader("X-Real-IP");
+        if (realIp != null && !realIp.isBlank()) {
+            return realIp.trim();
+        }
+        return request.getRemoteAddr();
     }
 }

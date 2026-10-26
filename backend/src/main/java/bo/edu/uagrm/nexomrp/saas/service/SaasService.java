@@ -45,10 +45,12 @@ import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.UpgradePlanRequest;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.TenantResumenDto;
 import bo.edu.uagrm.nexomrp.saas.model.ConfiguracionUiEmpresa;
 import bo.edu.uagrm.nexomrp.saas.model.Empresa;
+import bo.edu.uagrm.nexomrp.saas.model.PagoAuditoria;
 import bo.edu.uagrm.nexomrp.saas.model.PlanSuscripcion;
 import bo.edu.uagrm.nexomrp.saas.model.SuscripcionEmpresa;
 import bo.edu.uagrm.nexomrp.saas.repository.ConfiguracionUiEmpresaRepository;
 import bo.edu.uagrm.nexomrp.saas.repository.EmpresaRepository;
+import bo.edu.uagrm.nexomrp.saas.repository.PagoAuditoriaRepository;
 import bo.edu.uagrm.nexomrp.saas.repository.PlanSuscripcionRepository;
 import bo.edu.uagrm.nexomrp.saas.repository.SuscripcionEmpresaRepository;
 import bo.edu.uagrm.nexomrp.security.Rol;
@@ -65,6 +67,7 @@ public class SaasService {
     private final EmpresaRepository empresaRepository;
     private final PlanSuscripcionRepository planSuscripcionRepository;
     private final SuscripcionEmpresaRepository suscripcionEmpresaRepository;
+    private final PagoAuditoriaRepository pagoAuditoriaRepository;
     private final ConfiguracionUiEmpresaRepository configuracionUiEmpresaRepository;
     private final UsuarioRepository usuarioRepository;
     private final RolBaseService rolBaseService;
@@ -92,6 +95,7 @@ public class SaasService {
             EmpresaRepository empresaRepository,
             PlanSuscripcionRepository planSuscripcionRepository,
             SuscripcionEmpresaRepository suscripcionEmpresaRepository,
+            PagoAuditoriaRepository pagoAuditoriaRepository,
             ConfiguracionUiEmpresaRepository configuracionUiEmpresaRepository,
             UsuarioRepository usuarioRepository,
             RolBaseService rolBaseService,
@@ -107,6 +111,7 @@ public class SaasService {
         this.empresaRepository = empresaRepository;
         this.planSuscripcionRepository = planSuscripcionRepository;
         this.suscripcionEmpresaRepository = suscripcionEmpresaRepository;
+        this.pagoAuditoriaRepository = pagoAuditoriaRepository;
         this.configuracionUiEmpresaRepository = configuracionUiEmpresaRepository;
         this.usuarioRepository = usuarioRepository;
         this.rolBaseService = rolBaseService;
@@ -143,15 +148,155 @@ public class SaasService {
                 .findFirstByEmpresaIdOrderByIdDesc(empresaId)
                 .orElseThrow(() -> new NotFoundException("No se encontró una suscripción para la empresa."));
 
+        String estadoAnterior = suscripcion.getEstado();
         String nuevoEstado = request.nuevoEstado().trim().toUpperCase(Locale.ROOT);
-        suscripcion.setEstado(nuevoEstado);
-        if ("ACTIVA".equalsIgnoreCase(nuevoEstado)) {
-            suscripcion.setEstadoPago("APROBADO");
+
+        if ("ACTIVA".equals(nuevoEstado) && "PENDIENTE_VERIFICACION".equalsIgnoreCase(estadoAnterior)) {
+            throw new ConflictException(
+                    "El pago pendiente debe aprobarse desde la acción de aprobación de comprobante.");
         }
+
+        if ("ACTIVA".equals(nuevoEstado)) {
+            LocalDate hoy = LocalDate.now();
+            boolean esGratis = suscripcion.getPlan() != null
+                    && "GRATIS".equalsIgnoreCase(suscripcion.getPlan().getNombre());
+            boolean sinVigencia = suscripcion.getFechaFin() != null
+                    && suscripcion.getFechaFin().isBefore(hoy);
+            if (!esGratis && ("VENCIDA".equalsIgnoreCase(estadoAnterior) || sinVigencia)) {
+                suscripcion.setFechaInicio(hoy);
+                suscripcion.setFechaFin(calcularFechaFin(hoy, suscripcion.getPeriodicidad()));
+            }
+            suscripcion.setEstadoPago("PAGADO");
+        } else if ("SUSPENDIDA".equals(nuevoEstado)
+                || "CANCELADA".equals(nuevoEstado)
+                || "VENCIDA".equals(nuevoEstado)) {
+            suscripcion.setEstadoPago(null);
+        }
+
+        suscripcion.setEstado(nuevoEstado);
         suscripcionEmpresaRepository.save(suscripcion);
 
         LOGGER.info("Estado SaaS actualizado para empresa {}: {}. Motivo: {}",
                 empresa.getId(), nuevoEstado, request.motivo().trim());
+    }
+
+    public void aprobarPago(Long empresaId, String ipOrigen) {
+        Empresa empresa = empresaRepository.findById(empresaId)
+                .filter(Empresa::isActivo)
+                .orElseThrow(() -> new NotFoundException("Empresa no encontrada."));
+        SuscripcionEmpresa suscripcion = suscripcionEmpresaRepository
+                .findFirstByEmpresaIdOrderByIdDesc(empresaId)
+                .orElseThrow(() -> new NotFoundException("No se encontró una suscripción para la empresa."));
+
+        if (!"PENDIENTE_VERIFICACION".equalsIgnoreCase(suscripcion.getEstado())) {
+            throw new ConflictException("La suscripción no está pendiente de verificación.");
+        }
+
+        String estadoAnterior = suscripcion.getEstado();
+        String estadoPagoAnterior = suscripcion.getEstadoPago();
+        LocalDate hoy = LocalDate.now();
+        suscripcion.setEstado("ACTIVA");
+        suscripcion.setEstadoPago("PAGADO");
+        suscripcion.setFechaInicio(hoy);
+        suscripcion.setFechaFin(calcularFechaFin(hoy, suscripcion.getPeriodicidad()));
+        suscripcionEmpresaRepository.save(suscripcion);
+
+        registrarAuditoriaPago(
+                empresa.getId(),
+                suscripcion.getId(),
+                "APROBAR_PAGO",
+                estadoAnterior,
+                "ACTIVA",
+                estadoPagoAnterior,
+                "PAGADO",
+                "Pago aprobado por SUPER_ADMIN",
+                ipOrigen);
+
+        LOGGER.info("Pago SaaS aprobado para empresa {} por usuario {}.", empresa.getId(), usuarioActualId());
+    }
+
+    public void rechazarPago(Long empresaId, String motivo, String ipOrigen) {
+        if (motivo == null || motivo.isBlank()) {
+            throw new BadRequestException("El motivo del rechazo es obligatorio.");
+        }
+        Empresa empresa = empresaRepository.findById(empresaId)
+                .filter(Empresa::isActivo)
+                .orElseThrow(() -> new NotFoundException("Empresa no encontrada."));
+        SuscripcionEmpresa suscripcion = suscripcionEmpresaRepository
+                .findFirstByEmpresaIdOrderByIdDesc(empresaId)
+                .orElseThrow(() -> new NotFoundException("No se encontró una suscripción para la empresa."));
+
+        if (!"PENDIENTE_VERIFICACION".equalsIgnoreCase(suscripcion.getEstado())) {
+            throw new ConflictException("La suscripción no está pendiente de verificación.");
+        }
+
+        String estadoAnterior = suscripcion.getEstado();
+        String estadoPagoAnterior = suscripcion.getEstadoPago();
+        String motivoLimpio = motivo.trim();
+        suscripcion.setEstado("CANCELADA");
+        suscripcion.setEstadoPago("RECHAZADO");
+        suscripcionEmpresaRepository.save(suscripcion);
+
+        registrarAuditoriaPago(
+                empresa.getId(),
+                suscripcion.getId(),
+                "RECHAZAR_PAGO",
+                estadoAnterior,
+                "CANCELADA",
+                estadoPagoAnterior,
+                "RECHAZADO",
+                motivoLimpio,
+                ipOrigen);
+
+        LOGGER.info("Pago SaaS rechazado para empresa {} por usuario {}. Motivo: {}",
+                empresa.getId(), usuarioActualId(), motivoLimpio);
+    }
+
+    private LocalDate calcularFechaFin(LocalDate fechaInicio, String periodicidad) {
+        return "ANUAL".equalsIgnoreCase(periodicidad)
+                ? fechaInicio.plusYears(1)
+                : fechaInicio.plusMonths(1);
+    }
+
+    private void registrarAuditoriaPago(
+            Long empresaId,
+            Long suscripcionId,
+            String accion,
+            String estadoAnterior,
+            String estadoNuevo,
+            String estadoPagoAnterior,
+            String estadoPagoNuevo,
+            String motivo,
+            String ipOrigen) {
+        String ip = ipOrigen == null || ipOrigen.isBlank() ? "desconocida" : ipOrigen.trim();
+        if (ip.length() > 45) {
+            ip = ip.substring(0, 45);
+        }
+        pagoAuditoriaRepository.save(new PagoAuditoria(
+                empresaId,
+                suscripcionId,
+                usuarioActualId(),
+                ip,
+                accion,
+                estadoAnterior,
+                estadoNuevo,
+                estadoPagoAnterior,
+                estadoPagoNuevo,
+                motivo));
+    }
+
+    private Long usuarioActualId() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken) {
+            return null;
+        }
+        String email = auth.getName();
+        if (email == null || email.isBlank()) {
+            return null;
+        }
+        return usuarioRepository.findByEmailIgnoreCase(email)
+                .map(Usuario::getId)
+                .orElse(null);
     }
 
     @Transactional(readOnly = true)

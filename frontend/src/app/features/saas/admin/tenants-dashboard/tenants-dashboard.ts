@@ -120,6 +120,7 @@ import { TenantAuditContextService } from '@core/tenant/tenant-audit-context.ser
                       <p class="mt-1 text-xs text-surface-500">{{ tenant.totalArticulos }} artículos</p>
                     </td>
                     <td class="px-5 py-4">
+                      <div class="flex flex-wrap gap-2">
                         @if (tenant.estadoSuscripcion === 'PENDIENTE_VERIFICACION') {
                           <button
                             type="button"
@@ -128,6 +129,14 @@ import { TenantAuditContextService } from '@core/tenant/tenant-audit-context.ser
                             (click)="aprobarComprobante(tenant)"
                           >
                             Aprobar comprobante
+                          </button>
+                          <button
+                            type="button"
+                            class="rounded-md border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
+                            [disabled]="saving()"
+                            (click)="abrirRechazo(tenant)"
+                          >
+                            Rechazar comprobante
                           </button>
                         }
                         <button
@@ -140,17 +149,16 @@ import { TenantAuditContextService } from '@core/tenant/tenant-audit-context.ser
                         <button
                           type="button"
                           class="rounded-md border px-3 py-1.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
-                          [class.border-red-300]="tenant.estadoSuscripcion !== 'SUSPENDIDA' && tenant.estadoSuscripcion !== 'CANCELADA'"
-                          [class.text-red-700]="tenant.estadoSuscripcion !== 'SUSPENDIDA' && tenant.estadoSuscripcion !== 'CANCELADA'"
-                          [class.border-green-300]="tenant.estadoSuscripcion === 'SUSPENDIDA' || tenant.estadoSuscripcion === 'CANCELADA'"
-                          [class.text-green-700]="tenant.estadoSuscripcion === 'SUSPENDIDA' || tenant.estadoSuscripcion === 'CANCELADA'"
+                          [class.border-red-300]="!esReactivacion(tenant.estadoSuscripcion)"
+                          [class.text-red-700]="!esReactivacion(tenant.estadoSuscripcion)"
+                          [class.border-green-300]="esReactivacion(tenant.estadoSuscripcion)"
+                          [class.text-green-700]="esReactivacion(tenant.estadoSuscripcion)"
                           [disabled]="tenant.estadoSuscripcion === 'SIN_SUSCRIPCION'"
                           (click)="abrirCambioEstado(tenant)"
                         >
-                          {{ tenant.estadoSuscripcion === 'SUSPENDIDA' || tenant.estadoSuscripcion === 'CANCELADA'
-                            ? 'Reactivar'
-                            : 'Suspender' }}
+                          {{ esReactivacion(tenant.estadoSuscripcion) ? 'Reactivar' : 'Suspender' }}
                         </button>
+                      </div>
                     </td>
                   </tr>
                 }
@@ -160,6 +168,54 @@ import { TenantAuditContextService } from '@core/tenant/tenant-audit-context.ser
         }
       </section>
     </main>
+
+    @if (tenantRechazo(); as tenant) {
+      <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <section
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="rechazo-pago-title"
+          class="w-full max-w-lg space-y-4 rounded-xl bg-white p-6 shadow-xl dark:bg-surface-800"
+        >
+          <div>
+            <h2 id="rechazo-pago-title" class="text-xl font-bold">Rechazar comprobante</h2>
+            <p class="mt-1 text-sm text-surface-500">{{ tenant.razonSocial }}</p>
+            <p class="mt-2 text-sm text-surface-500">
+              La suscripción quedará CANCELADA y el pago se marcará como RECHAZADO.
+            </p>
+          </div>
+          <label for="motivo-rechazo-pago" class="block text-sm font-medium">
+            Motivo del rechazo <span class="text-red-600">*</span>
+          </label>
+          <textarea
+            id="motivo-rechazo-pago"
+            rows="4"
+            maxlength="500"
+            class="w-full rounded-lg border border-surface-300 bg-white p-3 text-sm outline-none focus:border-primary-500 dark:bg-surface-900"
+            [value]="motivoRechazo()"
+            (input)="actualizarMotivoRechazo($event)"
+          ></textarea>
+          <div class="flex justify-end gap-2">
+            <button
+              type="button"
+              class="rounded-lg border border-surface-300 px-4 py-2 text-sm"
+              [disabled]="saving()"
+              (click)="cerrarRechazo()"
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+              [disabled]="saving() || !motivoRechazo().trim()"
+              (click)="confirmarRechazo()"
+            >
+              {{ saving() ? 'Guardando…' : 'Rechazar pago' }}
+            </button>
+          </div>
+        </section>
+      </div>
+    }
 
     @if (tenantSeleccionado(); as tenant) {
       <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
@@ -221,8 +277,10 @@ export class TenantsDashboard implements OnInit {
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
   readonly tenantSeleccionado = signal<TenantResumenDto | null>(null);
+  readonly tenantRechazo = signal<TenantResumenDto | null>(null);
   readonly estadoDestino = signal<'ACTIVA' | 'SUSPENDIDA'>('SUSPENDIDA');
   readonly motivo = signal('');
+  readonly motivoRechazo = signal('');
   readonly totalEmpresas = computed(() => this.tenants().length);
   readonly empresasGratis = computed(
     () => this.tenants().filter((tenant) => tenant.planActual?.toUpperCase() === 'GRATIS').length,
@@ -256,11 +314,13 @@ export class TenantsDashboard implements OnInit {
   }
 
   abrirCambioEstado(tenant: TenantResumenDto): void {
-    const reactivar = tenant.estadoSuscripcion === 'SUSPENDIDA'
-      || tenant.estadoSuscripcion === 'CANCELADA';
-    this.estadoDestino.set(reactivar ? 'ACTIVA' : 'SUSPENDIDA');
+    this.estadoDestino.set(this.esReactivacion(tenant.estadoSuscripcion) ? 'ACTIVA' : 'SUSPENDIDA');
     this.motivo.set('');
     this.tenantSeleccionado.set(tenant);
+  }
+
+  esReactivacion(estado: string): boolean {
+    return estado === 'SUSPENDIDA' || estado === 'CANCELADA' || estado === 'VENCIDA';
   }
 
   actualizarMotivo(event: Event): void {
@@ -319,11 +379,7 @@ export class TenantsDashboard implements OnInit {
 
     this.saving.set(true);
     this.api
-      .cambiarEstadoTenant(
-        tenant.idEmpresa,
-        'ACTIVA',
-        'Aprobación de comprobante de pago desde la consola de tenants',
-      )
+      .aprobarPago(tenant.idEmpresa)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
@@ -340,6 +396,57 @@ export class TenantsDashboard implements OnInit {
           this.messages.add({
             severity: 'error',
             summary: 'No se pudo aprobar el comprobante',
+            detail: error.error?.detail ?? error.error?.message ?? 'Inténtalo de nuevo.',
+          });
+        },
+      });
+  }
+
+  abrirRechazo(tenant: TenantResumenDto): void {
+    if (this.saving()) {
+      return;
+    }
+    this.motivoRechazo.set('');
+    this.tenantRechazo.set(tenant);
+  }
+
+  actualizarMotivoRechazo(event: Event): void {
+    this.motivoRechazo.set((event.target as HTMLTextAreaElement).value);
+  }
+
+  cerrarRechazo(): void {
+    if (!this.saving()) {
+      this.tenantRechazo.set(null);
+    }
+  }
+
+  confirmarRechazo(): void {
+    const tenant = this.tenantRechazo();
+    const motivo = this.motivoRechazo().trim();
+    if (!tenant || !motivo || this.saving()) {
+      return;
+    }
+
+    this.saving.set(true);
+    this.api
+      .rechazarPago(tenant.idEmpresa, motivo)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.saving.set(false);
+          this.tenantRechazo.set(null);
+          this.messages.add({
+            severity: 'success',
+            summary: 'Comprobante rechazado',
+            detail: `La empresa ${tenant.razonSocial} quedó CANCELADA.`,
+          });
+          this.cargar();
+        },
+        error: (error: { error?: { detail?: string; message?: string } }) => {
+          this.saving.set(false);
+          this.messages.add({
+            severity: 'error',
+            summary: 'No se pudo rechazar el comprobante',
             detail: error.error?.detail ?? error.error?.message ?? 'Inténtalo de nuevo.',
           });
         },

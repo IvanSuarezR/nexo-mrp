@@ -26,6 +26,7 @@ import {
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DecimalPipe, NgClass } from '@angular/common';
+import { MessageService } from 'primeng/api';
 
 import { SaasApiService } from '../data/saas-api.service';
 import { PlanSuscripcionResponse, RegistroEmpresaRequest } from '../data/saas.models';
@@ -747,9 +748,12 @@ const passwordMatchValidator: ValidatorFn = (group: AbstractControl): Validation
                             </div>
                             <p class="font-extrabold text-slate-900 text-xl">{{ plan.nombre }}</p>
                             <p class="text-xs text-slate-600 mt-1">
-                              {{ plan.maxUsuarios ?? '∞' }} usuarios &middot;
-                              {{ plan.maxArticulos ?? '∞' }} artículos &middot;
-                              {{ plan.maxAlmacenes ?? '∞' }} almacenes
+                              Hasta {{ plan.maxUsuarios ?? '∞' }}
+                              {{ plan.maxUsuarios === 1 ? 'usuario' : 'usuarios' }} &middot;
+                              {{ plan.maxArticulos ?? '∞' }}
+                              {{ plan.maxArticulos === 1 ? 'artículo' : 'artículos' }} &middot;
+                              {{ plan.maxAlmacenes ?? '∞' }}
+                              {{ plan.maxAlmacenes === 1 ? 'almacén' : 'almacenes' }}
                             </p>
                           </div>
                           <div
@@ -860,7 +864,7 @@ const passwordMatchValidator: ValidatorFn = (group: AbstractControl): Validation
                           </h5>
                           <p class="text-xs text-emerald-800 leading-relaxed font-normal">
                             Tu empresa se creará de inmediato con acceso completo al cálculo MRP
-                            básico, hasta 2 usuarios y 50 artículos para siempre.
+                            básico, hasta 1 usuario y 50 artículos para siempre.
                           </p>
                         </div>
                       </div>
@@ -997,6 +1001,7 @@ const passwordMatchValidator: ValidatorFn = (group: AbstractControl): Validation
 export class RegistroEmpresaPage implements OnInit {
   private readonly api = inject(SaasApiService);
   private readonly auth = inject(AuthService);
+  private readonly messages = inject(MessageService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly fb = inject(FormBuilder);
@@ -1183,6 +1188,9 @@ export class RegistroEmpresaPage implements OnInit {
       }
     }
 
+    const requiereVerificacion =
+      !gratis && (pagoDatos.metodoPago === 'QR' || pagoDatos.metodoPago === 'TRANSFERENCIA');
+
     this.api
       .registrarEmpresa({
         nit: f.nit,
@@ -1203,6 +1211,17 @@ export class RegistroEmpresaPage implements OnInit {
         next: (loginRes) => {
           this.auth.setSession(loginRes);
           this.enviando.set(false);
+          if (requiereVerificacion) {
+            this.messages.add({
+              severity: 'info',
+              summary: 'Pago pendiente de verificación',
+              detail:
+                'Registramos tu empresa y tu comprobante. Podrás operar cuando un SUPER_ADMIN lo apruebe; sigue el estado en Mi suscripción.',
+              life: 10000,
+            });
+            void this.router.navigate(['/administracion/suscripcion']);
+            return;
+          }
           void this.router.navigate(['/dashboard']);
         },
         error: (err) => {

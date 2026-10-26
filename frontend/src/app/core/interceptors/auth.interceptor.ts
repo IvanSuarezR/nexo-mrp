@@ -12,7 +12,8 @@ import { environment } from '@env/environment';
  *
  * - Adjunta el token JWT en todas las peticiones autenticadas.
  * - 401 (fuera de /login): cierra sesión y redirige a /login.
- * - 402: redirige a /administracion/suscripcion con toast de plan vencido
+ * - 402: redirige a /administracion/suscripcion distinguiendo pago pendiente de
+ *        verificación (SUSCRIPCION_PENDIENTE_VERIFICACION) de plan vencido/inactivo
  *        (sin bucle si ya estás en esa ruta).
  * - 403 con codigo=LIMITE_PLAN_EXCEDIDO: toast de límite de plan superado.
  */
@@ -44,15 +45,19 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
         return throwError(() => error);
       }
 
-      // 402 — suscripción vencida o inactiva
+      // 402 — pago pendiente de verificación o suscripción vencida/inactiva
       if (error.status === 402) {
+        const body = error.error as { codigo?: string } | null;
+        const pendiente = body?.codigo === 'SUSCRIPCION_PENDIENTE_VERIFICACION';
         const destino = '/administracion/suscripcion';
         if (!router.url.startsWith(destino)) {
           messages.add({
-            severity: 'warn',
-            summary: 'Suscripción inactiva',
-            detail: 'Tu plan ha vencido o no está activo. Renueva tu suscripción.',
-            life: 6000,
+            severity: pendiente ? 'info' : 'warn',
+            summary: pendiente ? 'Pago pendiente de verificación' : 'Suscripción inactiva',
+            detail: pendiente
+              ? 'Tu pago por QR o transferencia está pendiente de verificación. Podrás operar cuando un SUPER_ADMIN lo apruebe.'
+              : 'Tu plan ha vencido o no está activo. Renueva tu suscripción.',
+            life: pendiente ? 8000 : 6000,
           });
           void router.navigateByUrl(destino);
         }

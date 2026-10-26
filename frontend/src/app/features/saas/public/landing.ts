@@ -653,7 +653,7 @@ import { PublicFooter } from './public-footer';
                 <!-- Botón de acción -->
                 <button
                   type="button"
-                  (click)="seleccionarPlan(plan.id)"
+                  (click)="seleccionarPlan(plan)"
                   class="w-full py-2.5 px-4 rounded-xl font-semibold text-xs sm:text-sm transition-all cursor-pointer text-center"
                   [ngClass]="{
                     'bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-500/25': esMasPopular(plan) || esGratis(plan),
@@ -694,76 +694,75 @@ export class LandingPage implements OnInit {
     {
       id: 1,
       nombre: 'GRATIS',
-      descripcion: 'Para microempresas que inician su digitalización sin costo.',
+      descripcion: 'Ideal para empresas pequeñas que quieren probar el sistema sin pagar.',
       precioMensual: 0,
       precioAnual: 0,
-      maxUsuarios: 2,
+      maxUsuarios: 1,
       maxArticulos: 50,
       maxAlmacenes: 1,
       backupsAutomaticos: false,
       reportesVozIa: false,
       caracteristicas: [
-        'Hasta 2 usuarios',
+        'Hasta 1 usuario',
         'Hasta 50 artículos y 1 almacén',
-        'Cálculo MRP básico',
-        'Soporte comunitario',
-        'Permanente sin tarjeta bancaria',
+        'Inventario y movimientos de stock',
+        'Funciones MRP básicas',
+        'Sin tarjeta bancaria ni fecha de vencimiento',
       ],
     },
     {
       id: 2,
       nombre: 'BASICO',
-      descripcion: 'Para pequeños talleres con control de stock y producción.',
+      descripcion: 'Para pequeños negocios y talleres en crecimiento.',
       precioMensual: 9,
       precioAnual: 86.4,
-      maxUsuarios: 5,
-      maxArticulos: 300,
+      maxUsuarios: 3,
+      maxArticulos: 200,
       maxAlmacenes: 2,
       backupsAutomaticos: false,
       reportesVozIa: false,
       caracteristicas: [
-        'Hasta 5 usuarios',
-        'Hasta 300 artículos y 2 almacenes',
-        'Gestión de BOM y órdenes',
-        'Soporte por correo electrónico',
+        'Hasta 3 usuarios',
+        'Hasta 200 artículos y 2 almacenes',
+        'Inventario, órdenes y MRP básico',
+        'Reportes básicos',
       ],
     },
     {
       id: 3,
       nombre: 'INTERMEDIO',
-      descripcion: 'Para empresas en crecimiento con múltiples almacenes y pronósticos.',
+      descripcion: 'Control integral para medianas empresas de manufactura.',
       precioMensual: 19,
       precioAnual: 182.4,
-      maxUsuarios: 15,
-      maxArticulos: 1500,
+      maxUsuarios: 8,
+      maxArticulos: 1000,
       maxAlmacenes: 5,
       backupsAutomaticos: true,
       reportesVozIa: false,
       caracteristicas: [
-        'Hasta 15 usuarios',
-        'Hasta 1500 artículos y 5 almacenes',
-        'MRP completo con pegging y ATP',
-        'Copias de seguridad automáticas',
-        'Soporte prioritario',
+        'Hasta 8 usuarios',
+        'Hasta 1.000 artículos y 5 almacenes',
+        'Funciones MRP completas',
+        'Backups automáticos en la nube',
+        'Reportes avanzados',
       ],
     },
     {
       id: 4,
       nombre: 'AVANZADO',
-      descripcion: 'Para plantas de manufactura a gran escala y reportes de voz con IA.',
+      descripcion: 'Mayor capacidad para operaciones complejas y plantas industriales.',
       precioMensual: 35,
       precioAnual: 336,
-      maxUsuarios: 50,
-      maxArticulos: 10000,
-      maxAlmacenes: 20,
+      maxUsuarios: 20,
+      maxArticulos: 5000,
+      maxAlmacenes: 10,
       backupsAutomaticos: true,
       reportesVozIa: true,
       caracteristicas: [
-        'Hasta 50 usuarios',
-        'Hasta 10,000 artículos y 20 almacenes',
-        'Reportes inteligentes y voz con IA',
-        'Backups automáticos en la nube',
-        'SLA 99.9% y atención 24/7',
+        'Hasta 20 usuarios',
+        'Hasta 5.000 artículos y 10 almacenes',
+        'Mayor capacidad de planificación',
+        'Backups automáticos y reportes voz/IA',
       ],
     },
   ];
@@ -820,11 +819,10 @@ export class LandingPage implements OnInit {
     return Number((plan.precioMensual * 0.8).toFixed(2));
   }
 
-  seleccionarPlan(planId: number): void {
+  seleccionarPlan(plan: PlanSuscripcionResponse): void {
     void this.router.navigate(['/registro-empresa'], {
       queryParams: {
-        planId,
-        plan: planId,
+        plan: plan.nombre,
         periodo: this.periodo(),
       },
     });

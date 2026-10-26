@@ -80,6 +80,27 @@ import { UpgradePlanDialog } from './upgrade-plan-dialog';
       }
 
       @if (datos(); as d) {
+        @if (d.estado === 'PENDIENTE_VERIFICACION') {
+          <div
+            class="mb-6 rounded-2xl border border-amber-300 bg-amber-50 p-6 dark:border-amber-700 dark:bg-amber-900/20"
+            data-testid="suscripcion-pendiente-verificacion"
+          >
+            <div class="flex items-start gap-3">
+              <i class="pi pi-clock mt-0.5 text-xl text-amber-600"></i>
+              <div>
+                <p class="text-sm font-bold text-amber-900 dark:text-amber-200">
+                  Pago pendiente de verificación
+                </p>
+                <p class="mt-2 text-sm text-amber-800 dark:text-amber-300">
+                  Registramos tu empresa con el plan <strong>{{ d.plan.nombre }}</strong> y el
+                  comprobante enviado. Un SUPER_ADMIN debe verificarlo antes de que puedas operar.
+                  Te avisaremos cuando la suscripción quede activa.
+                </p>
+              </div>
+            </div>
+          </div>
+        }
+
         <!-- Tarjeta principal: Plan + Estado -->
         <div class="bg-white dark:bg-surface-800 rounded-2xl shadow border border-surface-200 dark:border-surface-700 p-6 mb-6">
           <div class="flex flex-wrap items-start justify-between gap-4">
@@ -94,7 +115,13 @@ import { UpgradePlanDialog } from './upgrade-plan-dialog';
             <div class="flex flex-col items-end gap-2">
               <p-tag
                 [value]="d.estado"
-                [severity]="d.estado === 'ACTIVA' ? 'success' : 'danger'"
+                [severity]="
+                  d.estado === 'ACTIVA'
+                    ? 'success'
+                    : d.estado === 'PENDIENTE_VERIFICACION'
+                      ? 'warn'
+                      : 'danger'
+                "
               />
             </div>
           </div>

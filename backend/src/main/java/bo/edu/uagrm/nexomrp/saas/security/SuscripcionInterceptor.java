@@ -56,15 +56,15 @@ public class SuscripcionInterceptor implements HandlerInterceptor {
         SuscripcionEmpresa suscripcion = opt.get();
         boolean esGratis = suscripcion.getPlan() != null
                 && "GRATIS".equalsIgnoreCase(suscripcion.getPlan().getNombre());
-        boolean esPerpetua = suscripcion.getFechaFin() == null;
         boolean estadoActivo = "ACTIVA".equalsIgnoreCase(suscripcion.getEstado());
 
         boolean activa;
         if (!estadoActivo) {
             activa = false;
-        } else if (esGratis || esPerpetua) {
-            // Plan GRATIS o suscripción sin fechaFin nunca se considera vencida ni bloquea peticiones
+        } else if (esGratis) {
             activa = true;
+        } else if (suscripcion.getFechaFin() == null) {
+            activa = false;
         } else {
             activa = !suscripcion.getFechaFin().isBefore(LocalDate.now());
         }

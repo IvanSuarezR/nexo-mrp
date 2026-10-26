@@ -67,7 +67,7 @@ El ejemplo de Docker inicia Stripe en modo simulado (`STRIPE_MOCK_ENABLED=true`)
 
 Prueba con tarjeta (`/registro-empresa` con un plan de pago, o *Mejorar plan*): elige "Tarjeta", usa `4242 4242 4242 4242`, MM/AA `12/28`, CVC `123`. El backend verifica que el `PaymentIntent` esté `succeeded` (un intent no se reutiliza).
 
-Prueba con QR: elige "Transferencia Bancaria / QR", revisa el QR, los datos de cuenta y la glosa `NEXO-{NIT}-{PLAN}`, e ingresa un comprobante de al menos 6 caracteres alfanuméricos (p. ej. `TX-123456`). La suscripción queda activa con estado de pago `PENDIENTE_VERIFICACION`. El plan GRATIS no solicita pago.
+Prueba con QR: elige "Transferencia Bancaria / QR", revisa el QR, los datos de cuenta y la glosa `NEXO-{NIT}-{PLAN}`, e ingresa un comprobante de al menos 6 caracteres alfanuméricos (p. ej. `TX-123456`). La suscripción queda en `PENDIENTE_VERIFICACION` y la empresa no puede operar hasta que un SUPER_ADMIN apruebe el pago. El plan GRATIS no solicita pago.
 
 Para levantar solamente PostgreSQL y desarrollar las aplicaciones desde VS Code:
 

@@ -174,10 +174,10 @@ class SaasIntegrationTest {
         Empresa empresa = empOpt.get();
         assertThat(empresa.getRazonSocial()).isEqualTo("Industrias Metalicas del Norte S.R.L.");
 
-        // Verificar Suscripción ACTIVA
+        // Verificar Suscripción pendiente de verificación del pago QR
         Optional<SuscripcionEmpresa> suscOpt = suscripcionEmpresaRepository.findTopByEmpresaIdOrderByFechaFinDesc(empresa.getId());
         assertThat(suscOpt).isPresent();
-        assertThat(suscOpt.get().getEstado()).isEqualTo("ACTIVA");
+        assertThat(suscOpt.get().getEstado()).isEqualTo("PENDIENTE_VERIFICACION");
         assertThat(suscOpt.get().getPlan().getNombre()).isEqualTo("BASICO");
         assertThat(suscOpt.get().getMontoPagado()).isEqualByComparingTo(new BigDecimal("9.00"));
 
@@ -486,6 +486,13 @@ class SaasIntegrationTest {
                 .andReturn();
 
         String token = JsonPath.read(regResult.getResponse().getContentAsString(), "$.accessToken");
+        Empresa empresa = empresaRepository.findByNit(nit).orElseThrow();
+        SuscripcionEmpresa suscripcion = suscripcionEmpresaRepository
+                .findTopByEmpresaIdOrderByFechaFinDesc(empresa.getId())
+                .orElseThrow();
+        suscripcion.setEstado("ACTIVA");
+        suscripcion.setEstadoPago("PAGADO");
+        suscripcionEmpresaRepository.save(suscripcion);
 
         // Ejecutar corrida MRP con 0 artículos
         mockMvc.perform(post("/api/mrp/ejecutar")
@@ -528,7 +535,7 @@ class SaasIntegrationTest {
                 .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.plan.nombre").value("BASICO"))
-                .andExpect(jsonPath("$.estado").value("ACTIVA"))
+                .andExpect(jsonPath("$.estado").value("PENDIENTE_VERIFICACION"))
                 .andExpect(jsonPath("$.diasRestantes").isNumber())
                 .andExpect(jsonPath("$.usuarios.usados").value(1))
                 .andExpect(jsonPath("$.usuarios.limite").value(3))
@@ -712,7 +719,7 @@ class SaasIntegrationTest {
         SuscripcionEmpresa susc = suscripcionEmpresaRepository
                 .findTopByEmpresaIdOrderByFechaFinDesc(empresa.getId()).orElseThrow();
         assertThat(susc.getPlan().getNombre()).isEqualTo(plan);
-        assertThat(susc.getEstado()).isEqualTo("ACTIVA");
+        assertThat(susc.getEstado()).isEqualTo("PENDIENTE_VERIFICACION");
         assertThat(susc.getPeriodicidad()).isEqualTo(periodicidad);
         assertThat(susc.getMontoPagado()).isEqualByComparingTo(new BigDecimal(monto));
         LocalDate esperado = "ANUAL".equals(periodicidad)
@@ -879,6 +886,81 @@ class SaasIntegrationTest {
                 .content(registroPagoJson(seqExacto, "QR",
                         "\"comprobantePago\": \"" + referencia + "\",")))
                 .andExpect(status().isConflict());
+    }
+
+    @Test
+    @DisplayName("QR pendiente bloquea rutas de negocio con 402 y permite consultar mi suscripción")
+    void registroQr_pendiente_bloqueaNegocioYPermiteMiSuscripcion() throws Exception {
+        long seq = SEQ.incrementAndGet();
+        MvcResult result = mockMvc.perform(post("/api/saas/registro")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(registroPagoJson(seq, "QR",
+                        "\"comprobantePago\": \"qr-pending-" + seq + "\",")))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String token = JsonPath.read(result.getResponse().getContentAsString(), "$.accessToken");
+
+        mockMvc.perform(get("/api/articulos")
+                .header("Authorization", "Bearer " + token))
+                .andExpect(status().is(402))
+                .andExpect(jsonPath("$.codigo").value("SUSCRIPCION_PENDIENTE_VERIFICACION"));
+
+        mockMvc.perform(get("/api/saas/mi-suscripcion")
+                .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("PENDIENTE_VERIFICACION"));
+    }
+
+    @Test
+    @DisplayName("Un estado de suscripción desconocido falla cerrado y bloquea la operación")
+    void estadoSuscripcionDesconocido_bloqueaOperacion() throws Exception {
+        long seq = SEQ.incrementAndGet();
+        MvcResult result = mockMvc.perform(post("/api/saas/registro")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(registroPagoJson(seq, "QR",
+                        "\"comprobantePago\": \"qr-unknown-" + seq + "\",")))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String token = JsonPath.read(result.getResponse().getContentAsString(), "$.accessToken");
+
+        Empresa empresa = empresaRepository.findByNit("NIT-PAY-" + seq).orElseThrow();
+        SuscripcionEmpresa suscripcion = suscripcionEmpresaRepository
+                .findTopByEmpresaIdOrderByFechaFinDesc(empresa.getId())
+                .orElseThrow();
+        suscripcion.setEstado("ESTADO_DESCONOCIDO");
+        suscripcionEmpresaRepository.save(suscripcion);
+
+        mockMvc.perform(get("/api/articulos")
+                .header("Authorization", "Bearer " + token))
+                .andExpect(status().is(402))
+                .andExpect(jsonPath("$.codigo").value("SUSCRIPCION_INACTIVA"));
+    }
+
+    @Test
+    @DisplayName("Un pago con fechaFin nula no se considera perpetuo")
+    void pagoConFechaFinNula_noEsPerpetuo() throws Exception {
+        long seq = SEQ.incrementAndGet();
+        MvcResult result = mockMvc.perform(post("/api/saas/registro")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(registroPagoJson(seq, "QR",
+                        "\"comprobantePago\": \"qr-null-fin-" + seq + "\",")))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String token = JsonPath.read(result.getResponse().getContentAsString(), "$.accessToken");
+
+        Empresa empresa = empresaRepository.findByNit("NIT-PAY-" + seq).orElseThrow();
+        SuscripcionEmpresa suscripcion = suscripcionEmpresaRepository
+                .findTopByEmpresaIdOrderByFechaFinDesc(empresa.getId())
+                .orElseThrow();
+        suscripcion.setEstado("ACTIVA");
+        suscripcion.setEstadoPago("PAGADO");
+        suscripcion.setFechaFin(null);
+        suscripcionEmpresaRepository.save(suscripcion);
+
+        mockMvc.perform(get("/api/articulos")
+                .header("Authorization", "Bearer " + token))
+                .andExpect(status().is(402))
+                .andExpect(jsonPath("$.codigo").value("SUSCRIPCION_INACTIVA"));
     }
 
     @Test

@@ -7,10 +7,12 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-/** Crea los roles base si faltan (por ejemplo en H2 local, donde Flyway está desactivado). */
+/** Crea los roles base y asegura el SUPER_ADMIN usando secretos inyectados del entorno. */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class RolBaseInitializer implements ApplicationRunner {
@@ -19,16 +21,19 @@ public class RolBaseInitializer implements ApplicationRunner {
 
     private final RolBaseService rolBaseService;
     private final PasswordEncoder passwordEncoder;
+    private final Environment environment;
     private final String superAdminEmail;
     private final String superAdminPassword;
 
     public RolBaseInitializer(
             RolBaseService rolBaseService,
             PasswordEncoder passwordEncoder,
-            @Value("${app.super-admin.email:superadmin@nexomrp.com}") String superAdminEmail,
-            @Value("${app.super-admin.password:}") String superAdminPassword) {
+            Environment environment,
+            @Value("${SUPERADMIN_EMAIL:superadmin@nexomrp.com}") String superAdminEmail,
+            @Value("${SUPERADMIN_PASSWORD:}") String superAdminPassword) {
         this.rolBaseService = rolBaseService;
         this.passwordEncoder = passwordEncoder;
+        this.environment = environment;
         this.superAdminEmail = superAdminEmail;
         this.superAdminPassword = superAdminPassword;
     }
@@ -37,7 +42,11 @@ public class RolBaseInitializer implements ApplicationRunner {
     public void run(ApplicationArguments args) {
         rolBaseService.asegurarRolesBase();
         if (superAdminPassword == null || superAdminPassword.isBlank()) {
-            LOGGER.warn("No se creó el usuario SUPER_ADMIN inicial; configure SUPER_ADMIN_PASSWORD.");
+            if (environment.acceptsProfiles(Profiles.of("prod"))) {
+                throw new IllegalStateException(
+                        "Falta la variable de entorno SUPERADMIN_PASSWORD; es obligatoria en el perfil prod.");
+            }
+            LOGGER.warn("No se creó el usuario SUPER_ADMIN inicial porque no se configuró SUPERADMIN_PASSWORD.");
             return;
         }
         rolBaseService.asegurarSuperAdmin(superAdminEmail, superAdminPassword, passwordEncoder);

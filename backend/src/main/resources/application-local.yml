@@ -23,3 +23,6 @@ stripe:
   public-key: ${STRIPE_PUBLIC_KEY:pk_test_mock}
   currency: ${STRIPE_CURRENCY:usd}
   mock-enabled: ${STRIPE_MOCK_ENABLED:true}
+  mock-allowed: ${STRIPE_MOCK_ALLOWED:true}
+  mock-ttl: ${STRIPE_MOCK_TTL:PT30M}
+  mock-max-intents: ${STRIPE_MOCK_MAX_INTENTS:10000}

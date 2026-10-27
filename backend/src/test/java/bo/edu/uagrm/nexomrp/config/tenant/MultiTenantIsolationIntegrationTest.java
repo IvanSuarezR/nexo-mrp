@@ -22,6 +22,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -33,6 +34,10 @@ import org.springframework.test.web.servlet.MvcResult;
 
 import com.jayway.jsonpath.JsonPath;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import bo.edu.uagrm.nexomrp.bom.Bom;
 import bo.edu.uagrm.nexomrp.bom.BomDetalle;
 import bo.edu.uagrm.nexomrp.bom.BomRepository;
@@ -441,6 +446,34 @@ public class MultiTenantIsolationIntegrationTest {
         assertTrue(body.contains("user2@empresa2.com"));
         assertFalse(body.contains("user1@empresa1.com"));
         assertFalse(body.contains("superadmin@test.com"));
+    }
+
+    @Test
+    @DisplayName("El uso de X-Tenant-Id por SUPER_ADMIN queda registrado en el log de auditoría")
+    void superAdmin_usoXTenantId_quedaRegistrado() throws Exception {
+        Logger logger = (Logger) LoggerFactory.getLogger(TenantInterceptor.class);
+        Level nivelAnterior = logger.getLevel();
+        ListAppender<ILoggingEvent> appender = new ListAppender<>();
+        appender.start();
+        logger.setLevel(Level.INFO);
+        logger.addAppender(appender);
+        try {
+            mockMvc.perform(get("/api/users")
+                    .header("Authorization", bearer(tokenSuperAdmin))
+                    .header("X-Tenant-Id", "2"))
+                    .andExpect(status().isOk());
+        } finally {
+            logger.detachAppender(appender);
+            logger.setLevel(nivelAnterior);
+        }
+
+        assertTrue(appender.list.stream()
+                .map(ILoggingEvent::getFormattedMessage)
+                .anyMatch(mensaje -> mensaje.contains("Auditoría SUPER_ADMIN")
+                        && mensaje.contains("usuario=superadmin@test.com")
+                        && mensaje.contains("tenant=2")
+                        && mensaje.contains("ruta=/api/users")),
+                "Debe quedar un registro con el usuario, tenant y ruta");
     }
 
     @Test

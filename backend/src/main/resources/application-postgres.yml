@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/nexomrp}
-    username: ${DB_USERNAME:nexomrp}
-    password: ${DB_PASSWORD:nexomrp_dev}
+    url: ${DB_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:${POSTGRES_PORT:5432}}/${DB_NAME:${POSTGRES_DB:nexomrp}}}
+    username: ${DB_USERNAME:${POSTGRES_USER:nexomrp}}
+    password: ${DB_PASSWORD:${POSTGRES_PASSWORD:nexomrp_dev}}
   flyway:
     enabled: true
   jpa:

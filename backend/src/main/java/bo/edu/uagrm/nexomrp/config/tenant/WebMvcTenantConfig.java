@@ -10,16 +10,21 @@ public class WebMvcTenantConfig implements WebMvcConfigurer {
 
     private final TenantInterceptor tenantInterceptor;
     private final bo.edu.uagrm.nexomrp.saas.security.SuscripcionInterceptor suscripcionInterceptor;
+    private final bo.edu.uagrm.nexomrp.config.rate.RateLimitInterceptor rateLimitInterceptor;
 
     public WebMvcTenantConfig(
             TenantInterceptor tenantInterceptor,
-            bo.edu.uagrm.nexomrp.saas.security.SuscripcionInterceptor suscripcionInterceptor) {
+            bo.edu.uagrm.nexomrp.saas.security.SuscripcionInterceptor suscripcionInterceptor,
+            bo.edu.uagrm.nexomrp.config.rate.RateLimitInterceptor rateLimitInterceptor) {
         this.tenantInterceptor = tenantInterceptor;
         this.suscripcionInterceptor = suscripcionInterceptor;
+        this.rateLimitInterceptor = rateLimitInterceptor;
     }
 
     @Override
     public void addInterceptors(@NonNull InterceptorRegistry registry) {
+        registry.addInterceptor(rateLimitInterceptor)
+                .addPathPatterns("/api/**");
         registry.addInterceptor(tenantInterceptor)
                 .addPathPatterns("/api/**");
         registry.addInterceptor(suscripcionInterceptor)

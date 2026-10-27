@@ -1,5 +1,7 @@
 package bo.edu.uagrm.nexomrp.config.tenant;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.lang.NonNull;
 import org.springframework.lang.Nullable;
 import org.springframework.security.core.Authentication;
@@ -15,6 +17,8 @@ import jakarta.servlet.http.HttpServletResponse;
 public class TenantInterceptor implements HandlerInterceptor {
 
     public static final String TENANT_HEADER = "X-Tenant-Id";
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(TenantInterceptor.class);
 
     private final org.springframework.beans.factory.ObjectProvider<bo.edu.uagrm.nexomrp.security.UsuarioRepository> usuarioRepositoryProvider;
 
@@ -75,7 +79,12 @@ public class TenantInterceptor implements HandlerInterceptor {
             if (headerVal != null && !headerVal.isBlank()) {
                 try {
                     tenantId = Long.parseLong(headerVal.trim());
+                    LOGGER.info("Auditoría SUPER_ADMIN: usuario={} tenant={} metodo={} ruta={} ip={}",
+                            authentication.getName(), tenantId, request.getMethod(),
+                            request.getRequestURI(), clientIp(request));
                 } catch (NumberFormatException ignored) {
+                    LOGGER.warn("Auditoría SUPER_ADMIN: cabecera X-Tenant-Id inválida ignorada; usuario={} ruta={}",
+                            authentication.getName(), request.getRequestURI());
                 }
             }
         }
@@ -91,6 +100,19 @@ public class TenantInterceptor implements HandlerInterceptor {
 
         TenantContext.set(tenantId, isSuperAdmin);
         return true;
+    }
+
+    private String clientIp(HttpServletRequest request) {
+        String forwarded = request.getHeader("X-Forwarded-For");
+        if (forwarded != null && !forwarded.isBlank()) {
+            return forwarded.split(",")[0].trim();
+        }
+        String realIp = request.getHeader("X-Real-IP");
+        if (realIp != null && !realIp.isBlank()) {
+            return realIp.trim();
+        }
+        String remote = request.getRemoteAddr();
+        return remote == null || remote.isBlank() ? "desconocida" : remote;
     }
 
     @Override

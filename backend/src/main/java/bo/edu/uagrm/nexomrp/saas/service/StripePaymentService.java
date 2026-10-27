@@ -2,6 +2,8 @@ package bo.edu.uagrm.nexomrp.saas.service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Duration;
+import java.util.Comparator;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -31,13 +33,18 @@ public class StripePaymentService {
     private final String publicKey;
     private final String currency;
     private final boolean simulated;
+    private final Duration mockTtl;
+    private final int mockMaxIntents;
     private final ConcurrentMap<String, MockIntent> mockIntents = new ConcurrentHashMap<>();
 
     public StripePaymentService(
             @Value("${stripe.secret-key:sk_test_mock}") String secretKey,
             @Value("${stripe.public-key:pk_test_mock}") String publicKey,
             @Value("${stripe.currency:USD}") String currency,
-            @Value("${stripe.mock-enabled:false}") boolean mockEnabled) {
+            @Value("${stripe.mock-enabled:false}") boolean mockEnabled,
+            @Value("${stripe.mock-allowed:false}") boolean mockAllowed,
+            @Value("${stripe.mock-ttl:PT30M}") Duration mockTtl,
+            @Value("${stripe.mock-max-intents:10000}") int mockMaxIntents) {
         this.secretKey = secretKey == null ? "" : secretKey.trim();
         this.publicKey = publicKey == null ? "" : publicKey.trim();
         this.currency = currency == null ? "" : currency.trim().toLowerCase();
@@ -46,6 +53,18 @@ public class StripePaymentService {
         if (!SUPPORTED_CURRENCIES.contains(this.currency)) {
             throw new IllegalStateException("STRIPE_CURRENCY debe ser USD o BOB.");
         }
+        if (simulated && !mockAllowed) {
+            throw new IllegalStateException(
+                    "STRIPE_MOCK_ENABLED=true requiere STRIPE_MOCK_ALLOWED=true y solo se permite en desarrollo.");
+        }
+        if (simulated && (mockTtl == null || mockTtl.isZero() || mockTtl.isNegative())) {
+            throw new IllegalStateException("STRIPE_MOCK_TTL debe ser una duración positiva.");
+        }
+        if (simulated && mockMaxIntents <= 0) {
+            throw new IllegalStateException("STRIPE_MOCK_MAX_INTENTS debe ser mayor que cero.");
+        }
+        this.mockTtl = mockTtl != null ? mockTtl : Duration.ofMinutes(30);
+        this.mockMaxIntents = mockMaxIntents;
         if (!simulated && (!this.secretKey.startsWith("sk_test_") || MOCK_PUBLIC.equals(this.publicKey)
                 || !this.publicKey.startsWith("pk_test_"))) {
             throw new IllegalStateException(
@@ -67,8 +86,10 @@ public class StripePaymentService {
             String suffix = UUID.randomUUID().toString().replace("-", "");
             String intentId = "pi_mock_" + suffix;
             String clientSecret = "pi_mock_secret_" + UUID.randomUUID().toString().replace("-", "");
-            mockIntents.put(intentId, new MockIntent(
-                    plan.getId(), periodicidad, owner, amountMinor, currency));
+            long createdAt = System.currentTimeMillis();
+            registrarMockIntent(intentId, new MockIntent(
+                    plan.getId(), periodicidad, owner, amountMinor, currency,
+                    createdAt, createdAt + mockTtl.toMillis()));
             return new PaymentIntentResponse(
                     intentId, clientSecret, amount, currency.toUpperCase(), true, MOCK_PUBLIC);
         }
@@ -104,7 +125,12 @@ public class StripePaymentService {
             BigDecimal amount) {
         long expectedAmount = aUnidadMenor(amount);
         if (simulated) {
+            long now = System.currentTimeMillis();
             MockIntent intent = mockIntents.get(paymentIntentId);
+            if (intent != null && intent.expirado(now)) {
+                mockIntents.remove(paymentIntentId, intent);
+                intent = null;
+            }
             if (intent == null || !intent.coincide(planId, periodicidad, owner, expectedAmount, currency)) {
                 throw new BadRequestException("El intento de pago simulado no existe o no corresponde a esta operación.");
             }
@@ -138,6 +164,20 @@ public class StripePaymentService {
         }
     }
 
+    private synchronized void registrarMockIntent(String paymentIntentId, MockIntent intent) {
+        purgarExpirados(intent.createdAtMillis());
+        if (mockIntents.size() >= mockMaxIntents) {
+            mockIntents.entrySet().stream()
+                    .min(Comparator.comparingLong(entry -> entry.getValue().createdAtMillis()))
+                    .ifPresent(entry -> mockIntents.remove(entry.getKey(), entry.getValue()));
+        }
+        mockIntents.put(paymentIntentId, intent);
+    }
+
+    private void purgarExpirados(long now) {
+        mockIntents.entrySet().removeIf(entry -> entry.getValue().expirado(now));
+    }
+
     private RequestOptions requestOptions() {
         Stripe.apiKey = secretKey;
         return RequestOptions.builder().setApiKey(secretKey).build();
@@ -148,7 +188,13 @@ public class StripePaymentService {
             String periodicidad,
             String owner,
             long amountMinor,
-            String currency) {
+            String currency,
+            long createdAtMillis,
+            long expiresAtMillis) {
+
+        boolean expirado(long now) {
+            return now >= expiresAtMillis;
+        }
 
         boolean coincide(
                 Long expectedPlanId,

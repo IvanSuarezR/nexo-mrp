@@ -156,6 +156,7 @@ public class RolBaseService {
                     passwordEncoder.encode(password));
             usuario.setTipoUsuario(SUPER_ADMIN);
             usuario.setEmpresaId(null);
+            usuario.setCredencialInicial(true);
             usuario.setRoles(new HashSet<>(List.of(rolSuperAdmin)));
             usuarioRepository.save(usuario);
             return;
@@ -166,10 +167,23 @@ public class RolBaseService {
                     "El correo configurado para SUPER_ADMIN ya pertenece a una cuenta que no es superadministradora.");
         }
         usuario.setEmpresaId(null);
+        if (usuario.isCredencialInicial()) {
+            usuario.setActivo(true);
+            if (!coincidePassword(password, usuario.getPasswordHash(), passwordEncoder)) {
+                usuario.setPasswordHash(passwordEncoder.encode(password));
+            }
+        }
         if (usuario.getRoles().stream().noneMatch(rol -> SUPER_ADMIN.equalsIgnoreCase(rol.getNombre()))) {
             usuario.getRoles().add(rolSuperAdmin);
         }
         usuarioRepository.save(usuario);
+    }
+
+    private boolean coincidePassword(String rawPassword, String passwordHash, PasswordEncoder passwordEncoder) {
+        if (passwordHash == null || passwordHash.length() < 60) {
+            return false;
+        }
+        return passwordEncoder.matches(rawPassword, passwordHash);
     }
 
     /** Devuelve el rol por nombre; si no existe lo crea y asegura que ADMINISTRADOR tenga todos los permisos. */

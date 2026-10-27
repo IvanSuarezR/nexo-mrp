@@ -12,6 +12,7 @@ import {
   PaymentIntentResponse,
   PlanSuscripcionResponse,
   RegistroEmpresaRequest,
+  StripeConfigResponse,
   TenantResumenDto,
   UpgradePlanRequest,
 } from './saas.models';
@@ -47,6 +48,11 @@ export class SaasApiService {
     return this.http.post<PaymentIntentResponse>(`${this.base}/pagos/crear-intent`, request);
   }
 
+  /** GET /api/saas/pagos/config (público): configuración pública de Stripe. */
+  getStripeConfig(): Observable<StripeConfigResponse> {
+    return this.http.get<StripeConfigResponse>(`${this.base}/pagos/config`);
+  }
+
   /** GET /api/saas/pagos/info-qr (público): datos bancarios, glosa y payload del QR. */
   getInfoQr(planId: number, periodo: string, nit?: string): Observable<InfoPagoQrResponse> {
     let params = new HttpParams().set('planId', planId).set('periodo', periodo);
@@ -74,16 +80,12 @@ export class SaasApiService {
   }
 
   aprobarPago(idEmpresa: number): Observable<void> {
-    return this.http.patch<void>(
-      `${this.base}/superadmin/tenants/${idEmpresa}/aprobar-pago`,
-      null,
-    );
+    return this.http.patch<void>(`${this.base}/superadmin/tenants/${idEmpresa}/aprobar-pago`, null);
   }
 
   rechazarPago(idEmpresa: number, motivo: string): Observable<void> {
-    return this.http.patch<void>(
-      `${this.base}/superadmin/tenants/${idEmpresa}/rechazar-pago`,
-      { motivo },
-    );
+    return this.http.patch<void>(`${this.base}/superadmin/tenants/${idEmpresa}/rechazar-pago`, {
+      motivo,
+    });
   }
 }

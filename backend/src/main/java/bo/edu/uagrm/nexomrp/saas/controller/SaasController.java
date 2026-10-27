@@ -24,6 +24,7 @@ import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.PaymentIntentResponse;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.PlanSuscripcionResponse;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.RechazarPagoRequest;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.RegistroEmpresaRequest;
+import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.StripeConfigResponse;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.TenantResumenDto;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.UpgradePlanRequest;
 import bo.edu.uagrm.nexomrp.saas.service.SaasService;
@@ -73,6 +74,11 @@ public class SaasController {
     @PostMapping("/pagos/crear-intent")
     public PaymentIntentResponse crearPaymentIntent(@Valid @RequestBody CrearPaymentIntentRequest request) {
         return saasService.crearPaymentIntent(request);
+    }
+
+    @GetMapping("/pagos/config")
+    public StripeConfigResponse obtenerConfiguracionPago() {
+        return saasService.obtenerConfiguracionPago();
     }
 
     @GetMapping("/pagos/info-qr")

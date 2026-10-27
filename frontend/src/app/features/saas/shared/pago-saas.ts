@@ -400,17 +400,8 @@ export class PagoSaasComponent implements OnDestroy {
   }
 
   private cargarConfiguracionStripe(): void {
-    const solicitud = this.api.getStripeConfig?.();
-    if (!solicitud) {
-      this.aplicarConfiguracionStripe({
-        simulated: false,
-        publicKey: environment.stripePublicKey,
-        currency: 'USD',
-      });
-      return;
-    }
-    solicitud.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (config) => this.aplicarConfiguracionStripe(config),
+    this.api.getStripeConfig().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (config: StripeConfigResponse) => this.aplicarConfiguracionStripe(config),
       error: () =>
         this.aplicarConfiguracionStripe({
           simulated: false,

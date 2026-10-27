@@ -57,7 +57,7 @@ docker compose up --build
 
 El frontend quedará disponible en <http://localhost:4200>. PostgreSQL se inicializa mediante Flyway y el backend valida el esquema al arrancar.
 
-El ejemplo de Docker inicia Stripe en modo simulado (`STRIPE_MOCK_ENABLED=true`) y no procesa cargos. Para probar Stripe Sandbox, reemplaza `STRIPE_SECRET_KEY` y `STRIPE_PUBLIC_KEY` en `.env` por claves `sk_test_...` y `pk_test_...`, y establece `STRIPE_MOCK_ENABLED=false`. El backend no convierte errores de Stripe en pagos simulados.
+El ejemplo de Docker inicia Stripe en modo simulado (`STRIPE_MOCK_ENABLED=true` y `STRIPE_MOCK_ALLOWED=true`) y no procesa cargos; ese modo solo se permite en desarrollo local. Para probar Stripe Sandbox, reemplaza `STRIPE_SECRET_KEY` y `STRIPE_PUBLIC_KEY` en `.env` por claves `sk_test_...` y `pk_test_...`, y establece `STRIPE_MOCK_ENABLED=false` y `STRIPE_MOCK_ALLOWED=false`. El backend no convierte errores de Stripe en pagos simulados.
 
 ### Pagos SaaS: Stripe Sandbox y Transferencia/QR
 

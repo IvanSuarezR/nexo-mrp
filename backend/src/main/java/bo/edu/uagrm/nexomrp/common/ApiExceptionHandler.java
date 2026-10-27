@@ -3,6 +3,8 @@ package bo.edu.uagrm.nexomrp.common;
 import java.time.Instant;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +21,8 @@ import jakarta.servlet.http.HttpServletRequest;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(ApiExceptionHandler.class);
 
     @ExceptionHandler(NotFoundException.class)
     ResponseEntity<ApiError> notFound(NotFoundException exception, HttpServletRequest request) {
@@ -60,6 +64,7 @@ public class ApiExceptionHandler {
         }
 
         String rawMessage = cause != null ? cause.getMessage() : exception.getMessage();
+        LOGGER.warn("Violación de integridad de datos en {}: {}", request.getRequestURI(), rawMessage, exception);
         String lower = rawMessage != null ? rawMessage.toLowerCase() : "";
 
         // Violación de Not-Null (SQLState 23502)
@@ -67,7 +72,7 @@ public class ApiExceptionHandler {
             return response(
                     HttpStatus.BAD_REQUEST,
                     "Datos incompletos: violación de restricción no nula en la base de datos.",
-                    rawMessage != null ? List.of(rawMessage) : List.of(),
+                    List.of(),
                     request
             );
         }
@@ -77,7 +82,7 @@ public class ApiExceptionHandler {
             return response(
                     HttpStatus.CONFLICT,
                     "El registro no puede procesarse porque está referenciado por otros datos o hace referencia a una entidad inexistente.",
-                    rawMessage != null ? List.of(rawMessage) : List.of(),
+                    List.of(),
                     request
             );
         }
@@ -87,7 +92,7 @@ public class ApiExceptionHandler {
             return response(
                     HttpStatus.CONFLICT,
                     "La operación viola una restricción de unicidad (código o registro duplicado).",
-                    rawMessage != null ? List.of(rawMessage) : List.of(),
+                    List.of(),
                     request
             );
         }
@@ -97,7 +102,7 @@ public class ApiExceptionHandler {
             return response(
                     HttpStatus.BAD_REQUEST,
                     "Los datos proporcionados no cumplen con las reglas de validación de la base de datos.",
-                    rawMessage != null ? List.of(rawMessage) : List.of(),
+                    List.of(),
                     request
             );
         }
@@ -105,7 +110,7 @@ public class ApiExceptionHandler {
         return response(
                 HttpStatus.CONFLICT,
                 "La operación viola una restricción de integridad de datos.",
-                rawMessage != null ? List.of(rawMessage) : List.of(),
+                List.of(),
                 request
         );
     }

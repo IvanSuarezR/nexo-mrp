@@ -21,6 +21,7 @@ interface BackendUser {
   telefono?: string | null;
   activo?: boolean;
   creadoEn?: string;
+  modulos?: string[];
 }
 
 interface BackendLoginResponse {
@@ -28,6 +29,7 @@ interface BackendLoginResponse {
   tokenType: string;
   expiresAt: string;
   user: BackendUser;
+  modulos?: string[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -56,6 +58,12 @@ export class AuthService {
     const token = this.tokenState();
     const fromToken = token ? this.extractPermissions(token) : null;
     return fromToken ?? this.userState()?.permissions ?? [];
+  });
+  /** Módulos SaaS contratados por la empresa (del claim "modulos" del JWT o del usuario). */
+  readonly userModules = computed<string[]>(() => {
+    const token = this.tokenState();
+    const fromToken = token ? this.extractModules(token) : null;
+    return fromToken ?? this.userState()?.modulos ?? [];
   });
 
   constructor() {
@@ -97,6 +105,7 @@ export class AuthService {
           role: roles[0],
           initials,
           permissions: this.userPermissions(),
+          modulos: this.userModules(),
         };
         return current;
       }),
@@ -129,6 +138,26 @@ export class AuthService {
       return true;
     }
     return this.userPermissions().includes(permission);
+  }
+
+  /**
+   * Verifica si el plan de suscripción de la empresa incluye el módulo funcional solicitado.
+   * Si no hay módulos declarados en el token, permite por defecto (retrocompatibilidad).
+   */
+  hasModule(moduleName: string): boolean {
+    const user = this.userState();
+    if (!user || !moduleName) {
+      return false;
+    }
+    const roles = user.roles.map(normalizeRole);
+    if (roles.includes('SUPER_ADMIN')) {
+      return true;
+    }
+    const mods = this.userModules();
+    if (!mods || mods.length === 0) {
+      return true;
+    }
+    return mods.includes(moduleName);
   }
 
   /**
@@ -315,6 +344,22 @@ export class AuthService {
       const claims = JSON.parse(new TextDecoder().decode(bytes)) as { permisos?: unknown };
       return Array.isArray(claims.permisos)
         ? claims.permisos.filter((p): p is string => typeof p === 'string')
+        : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Lee el claim "modulos" del payload del JWT; null si el token es inválido o no lo trae. */
+  private extractModules(token: string): string[] | null {
+    try {
+      const payload = token.split('.')[1];
+      if (!payload) return null;
+      const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+      const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+      const claims = JSON.parse(new TextDecoder().decode(bytes)) as { modulos?: unknown };
+      return Array.isArray(claims.modulos)
+        ? claims.modulos.filter((m): m is string => typeof m === 'string')
         : null;
     } catch {
       return null;

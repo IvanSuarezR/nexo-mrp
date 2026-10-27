@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { planModuleGuard } from '@core/guards/plan-module.guard';
 
 /**
  * Dominio de Producción: pedidos de clientes (HU-16), MPS (HU-17) y ATP (HU-18).
@@ -7,6 +8,8 @@ import { Routes } from '@angular/router';
 export const PRODUCCION_ROUTES: Routes = [
   {
     path: 'produccion/pedidos-clientes',
+    canActivate: [planModuleGuard],
+    data: { requiredModule: 'DEMANDA_PEDIDOS' },
     loadChildren: () =>
       import('./pedidos-clientes/pedidos-clientes.routes').then(
         (m) => m.PEDIDOS_CLIENTES_ROUTES,
@@ -14,6 +17,8 @@ export const PRODUCCION_ROUTES: Routes = [
   },
   {
     path: 'produccion/mps',
+    canActivate: [planModuleGuard],
+    data: { requiredModule: 'MPS' },
     loadChildren: () => import('./mps/mps.routes').then((m) => m.MPS_ROUTES),
   },
   {

@@ -10,6 +10,7 @@ export interface NavItem {
   permission?: string;
   exactMatch?: boolean;
   children?: NavItem[];
+  requiredModule?: string;
 }
 
 export interface NavGroup {
@@ -55,6 +56,7 @@ export const SIDEBAR_MENU: NavGroup[] = [
         tooltip: 'Notificaciones y Alertas',
         route: '/notificaciones',
         permission: Permissions.NOTIFICACIONES_CONSULTAR,
+        requiredModule: 'NOTIFICACIONES',
         iconPaths: [
           'M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9',
         ],
@@ -120,6 +122,7 @@ export const SIDEBAR_MENU: NavGroup[] = [
         tooltip: 'Artículos',
         route: '/articulos',
         permission: Permissions.ARTICULOS_CONSULTAR,
+        requiredModule: 'CATALOGO',
         iconPaths: [
           'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4',
         ],
@@ -129,6 +132,7 @@ export const SIDEBAR_MENU: NavGroup[] = [
         tooltip: 'Estructuras (BOM)',
         route: '/bom',
         permission: Permissions.BOM_CONSULTAR,
+        requiredModule: 'CATALOGO',
         iconPaths: ['M4 6h16M4 10h16M4 14h16M4 18h16'],
       },
     ],
@@ -141,6 +145,7 @@ export const SIDEBAR_MENU: NavGroup[] = [
         tooltip: 'Proveedores',
         route: '/compras/proveedores',
         permission: Permissions.PROVEEDORES_CONSULTAR,
+        requiredModule: 'PROVEEDORES',
         iconPaths: [
           'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z',
         ],
@@ -155,6 +160,7 @@ export const SIDEBAR_MENU: NavGroup[] = [
         tooltip: 'Almacenes',
         route: '/almacenes',
         permission: Permissions.ALMACENES_CONSULTAR,
+        requiredModule: 'INVENTARIOS',
         iconPaths: [
           'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4',
         ],
@@ -164,6 +170,7 @@ export const SIDEBAR_MENU: NavGroup[] = [
         tooltip: 'Saldos de inventario',
         route: '/inventario/saldos',
         permission: Permissions.INVENTARIO_CONSULTAR,
+        requiredModule: 'INVENTARIOS',
         iconPaths: [
           'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4',
         ],
@@ -178,6 +185,7 @@ export const SIDEBAR_MENU: NavGroup[] = [
         tooltip: 'Pedidos de clientes',
         route: '/produccion/pedidos-clientes',
         permission: Permissions.PEDIDOS_CONSULTAR,
+        requiredModule: 'DEMANDA_PEDIDOS',
         iconPaths: [
           'M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z',
         ],
@@ -187,6 +195,7 @@ export const SIDEBAR_MENU: NavGroup[] = [
         tooltip: 'Demanda y MPS',
         route: '/produccion/mps',
         permission: Permissions.MPS_CONSULTAR,
+        requiredModule: 'MPS',
         iconPaths: [
           'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z',
         ],
@@ -196,6 +205,7 @@ export const SIDEBAR_MENU: NavGroup[] = [
         tooltip: 'ATP (Capacidad de Promesa)',
         route: '/produccion/mps/atp',
         permission: Permissions.MPS_CONSULTAR,
+        requiredModule: 'MPS',
         iconPaths: [
           'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
         ],
@@ -210,6 +220,7 @@ export const SIDEBAR_MENU: NavGroup[] = [
         tooltip: 'Ejecución MRP',
         route: '/mrp/ejecucion',
         permission: Permissions.MRP_CONSULTAR,
+        requiredModule: 'MOTOR_MRP',
         iconPaths: [
           'M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z',
           'M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
@@ -220,6 +231,7 @@ export const SIDEBAR_MENU: NavGroup[] = [
         tooltip: 'Políticas de lote',
         route: '/mrp/politicas-lote',
         permission: Permissions.MRP_CONSULTAR,
+        requiredModule: 'MOTOR_MRP',
         iconPaths: [
           'M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4',
         ],
@@ -229,6 +241,7 @@ export const SIDEBAR_MENU: NavGroup[] = [
         tooltip: 'Pegging (rastreo de origen)',
         route: '/mrp/pegging',
         permission: Permissions.MRP_CONSULTAR,
+        requiredModule: 'MOTOR_MRP',
         iconPaths: [
           'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01',
         ],
@@ -243,6 +256,7 @@ export const SIDEBAR_MENU: NavGroup[] = [
         tooltip: 'Inventario proyectado y faltantes',
         route: '/reportes/inventario-proyectado',
         roles: ['ADMINISTRADOR', 'PLANIFICADOR', 'COMPRADOR', 'JEFE_PRODUCCION'],
+        requiredModule: 'REPORTES',
         iconPaths: [
           'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z',
         ],
@@ -252,18 +266,27 @@ export const SIDEBAR_MENU: NavGroup[] = [
 ];
 
 /**
- * Comprueba si un ítem del menú es visible para los roles y permisos del usuario.
- * Regla FASE 5d:
- * 1. Bypass de ADMINISTRADOR: Si userRoles incluye 'ADMINISTRADOR', siempre true.
- * 2. Si el ítem define 'permission', la visibilidad la decide auth.hasPermission / userPermissions.
- * 3. Si el ítem define 'roles', el criterio actual por rol (any-of).
- * 4. Si no define ni 'permission' ni 'roles', es visible por defecto.
+ * Comprueba si un ítem del menú es visible para los roles, permisos y módulos del usuario.
  */
 export function isNavItemVisible(
   item: NavItem,
   userRoles: (AppRole | string)[],
-  userPermissions: string[] | ((permission: string) => boolean) = []
+  userPermissions: string[] | ((permission: string) => boolean) = [],
+  userModules?: string[] | ((moduleName: string) => boolean)
 ): boolean {
+  // Gating por módulo contratado por la empresa
+  if (item.requiredModule && userModules) {
+    if (typeof userModules === 'function') {
+      if (!userModules(item.requiredModule)) {
+        return false;
+      }
+    } else if (Array.isArray(userModules) && userModules.length > 0) {
+      if (!userModules.includes(item.requiredModule)) {
+        return false;
+      }
+    }
+  }
+
   if (item.roles?.length === 1 && normalizeRole(item.roles[0]) === 'SUPER_ADMIN') {
     return userRoles.some((role) => normalizeRole(role) === 'SUPER_ADMIN');
   }
@@ -287,23 +310,25 @@ export function isNavItemVisible(
 
 /**
  * Comprueba si un grupo es visible.
- * Regla FASE 4: Un grupo es visible si el usuario tiene acceso a AL MENOS UNO de sus ítems.
+ * Regla: Un grupo es visible si el usuario tiene acceso a AL MENOS UNO de sus ítems.
  */
 export function isNavGroupVisible(
   group: NavGroup,
   userRoles: (AppRole | string)[],
-  userPermissions: string[] | ((permission: string) => boolean) = []
+  userPermissions: string[] | ((permission: string) => boolean) = [],
+  userModules?: string[] | ((moduleName: string) => boolean)
 ): boolean {
-  return group.items.some((item) => isNavItemVisible(item, userRoles, userPermissions));
+  return group.items.some((item) => isNavItemVisible(item, userRoles, userPermissions, userModules));
 }
 
 /**
- * Retorna los ítems visibles de un grupo para los roles y permisos del usuario.
+ * Retorna los ítems visibles de un grupo para los roles, permisos y módulos del usuario.
  */
 export function getVisibleNavItems(
   group: NavGroup,
   userRoles: (AppRole | string)[],
-  userPermissions: string[] | ((permission: string) => boolean) = []
+  userPermissions: string[] | ((permission: string) => boolean) = [],
+  userModules?: string[] | ((moduleName: string) => boolean)
 ): NavItem[] {
-  return group.items.filter((item) => isNavItemVisible(item, userRoles, userPermissions));
+  return group.items.filter((item) => isNavItemVisible(item, userRoles, userPermissions, userModules));
 }

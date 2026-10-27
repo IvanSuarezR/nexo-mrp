@@ -6,6 +6,7 @@ import { LoginResponse } from '@core/auth/auth.models';
 import {
   CrearPaymentIntentRequest,
   CambiarEstadoTenantRequest,
+  CuestionarioOnboardingResponse,
   InfoPagoQrResponse,
   MiSuscripcionResponse,
   PaymentIntentResponse,
@@ -35,6 +36,11 @@ export class SaasApiService {
   /** GET /api/saas/mi-suscripcion (autenticado, rol ADMINISTRADOR) */
   getMiSuscripcion(): Observable<MiSuscripcionResponse> {
     return this.http.get<MiSuscripcionResponse>(`${this.base}/mi-suscripcion`);
+  }
+
+  /** GET /api/saas/mi-onboarding (autenticado, rol ADMINISTRADOR) */
+  getMiOnboarding(): Observable<CuestionarioOnboardingResponse | null> {
+    return this.http.get<CuestionarioOnboardingResponse | null>(`${this.base}/mi-onboarding`);
   }
 
   crearPaymentIntent(request: CrearPaymentIntentRequest): Observable<PaymentIntentResponse> {

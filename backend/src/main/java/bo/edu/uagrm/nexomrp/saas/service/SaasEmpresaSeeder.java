@@ -29,24 +29,32 @@ public class SaasEmpresaSeeder {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void seedEmpresaNueva(Long nuevaEmpresaId) {
-        // 1. ParametroSistema por defecto
-        ParametroSistema param = new ParametroSistema(12, "SEMANA", "BOB");
+        seedEmpresaNueva(nuevaEmpresaId, 5, 12);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void seedEmpresaNueva(Long nuevaEmpresaId, Integer diasLaborales, Integer horizonteSemanas) {
+        int dias = (diasLaborales != null && diasLaborales >= 5 && diasLaborales <= 7) ? diasLaborales : 5;
+        int horizonte = (horizonteSemanas != null && horizonteSemanas > 0) ? horizonteSemanas : 12;
+
+        // 1. ParametroSistema según horizonte del onboarding
+        ParametroSistema param = new ParametroSistema(horizonte, "SEMANA", "BOB");
         param.setIdEmpresa(nuevaEmpresaId);
         parametroSistemaRepository.save(param);
 
-        // 2. Calendario de fábrica por defecto para el año actual
+        // 2. Calendario de fábrica según días laborables semanales elegidos
         int anioActual = LocalDate.now().getYear();
         LocalDate inicio = LocalDate.of(anioActual, 1, 1);
         LocalDate fin = LocalDate.of(anioActual, 12, 31);
 
-        List<CalendarioFabrica> dias = new ArrayList<>();
+        List<CalendarioFabrica> listaDias = new ArrayList<>();
         for (LocalDate fecha = inicio; !fecha.isAfter(fin); fecha = fecha.plusDays(1)) {
-            boolean laborable = fecha.getDayOfWeek().getValue() <= 5;
+            boolean laborable = fecha.getDayOfWeek().getValue() <= dias;
             String motivo = laborable ? null : "Fin de semana";
             CalendarioFabrica dia = new CalendarioFabrica(fecha, laborable, motivo);
             dia.setIdEmpresa(nuevaEmpresaId);
-            dias.add(dia);
+            listaDias.add(dia);
         }
-        calendarioFabricaRepository.saveAll(dias);
+        calendarioFabricaRepository.saveAll(listaDias);
     }
 }

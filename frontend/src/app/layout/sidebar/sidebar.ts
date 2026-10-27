@@ -44,12 +44,18 @@ export class Sidebar {
    */
   readonly menu = computed(() => {
     const roles = this.auth.userRoles();
-    // Suscripción reactiva explícita a la señal de permisos
+    // Suscripción reactiva explícita a la señal de permisos y módulos del plan
     this.auth.userPermissions();
+    this.auth.userModules();
     return SIDEBAR_MENU.map((group) => ({
       ...group,
       visibleItems: group.items.filter((item) =>
-        isNavItemVisible(item, roles, (perm) => this.auth.hasPermission(perm))
+        isNavItemVisible(
+          item,
+          roles,
+          (perm) => this.auth.hasPermission(perm),
+          (mod) => this.auth.hasModule(mod)
+        )
       ),
     })).filter((group) => group.visibleItems.length > 0);
   });

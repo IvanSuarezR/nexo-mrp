@@ -460,7 +460,7 @@ class SaasIntegrationTest {
                 .findFirstByEmpresaIdOrderByIdDesc(empresa.getId())
                 .orElseThrow();
         assertThat(suscripcion.getEstado()).isEqualTo("SUSPENDIDA");
-        assertThat(suscripcion.getFechaFin()).isNull();
+        assertThat(suscripcion.getFechaFin()).isEqualTo(LocalDate.now().plusDays(14));
 
         mockMvc.perform(get("/api/almacenes")
                 .header("Authorization", "Bearer " + token))
@@ -587,9 +587,9 @@ class SaasIntegrationTest {
         SuscripcionEmpresa susc = suscripcionEmpresaRepository.findTopByEmpresaIdOrderByFechaFinDesc(empresa.getId()).orElseThrow();
         assertThat(susc.getPlan().getNombre()).isEqualTo("GRATIS");
         assertThat(susc.getEstado()).isEqualTo("ACTIVA");
-        assertThat(susc.getFechaFin()).isNull();
+        assertThat(susc.getFechaFin()).isEqualTo(LocalDate.now().plusDays(14));
         assertThat(susc.getMontoPagado()).isEqualByComparingTo(BigDecimal.ZERO);
-        assertThat(susc.getMetodoPago()).isEqualTo("GRATIS_PERMANENTE");
+        assertThat(susc.getMetodoPago()).isEqualTo("TRIAL_14_DIAS");
         assertThat(susc.getReferenciaPago()).isNull();
 
         // Debe poder operar endpoints protegidos sin bloqueo de permisos ni de suscripción
@@ -612,8 +612,8 @@ class SaasIntegrationTest {
         mockMvc.perform(get("/api/saas/mi-suscripcion")
                 .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.diasRestantes").isEmpty())
-                .andExpect(jsonPath("$.fechaFin").isEmpty());
+                .andExpect(jsonPath("$.diasRestantes").value(14))
+                .andExpect(jsonPath("$.fechaFin").value(LocalDate.now().plusDays(14).toString()));
     }
 
     @ParameterizedTest
@@ -725,8 +725,8 @@ class SaasIntegrationTest {
         assertThat(despues.getPlan().getNombre()).isEqualTo("GRATIS");
         assertThat(despues.getEstado()).isEqualTo("ACTIVA");
         assertThat(despues.getFechaInicio()).isEqualTo(fechaInicioOriginal);
-        assertThat(despues.getFechaFin()).isNull();
-        assertThat(despues.getMetodoPago()).isEqualTo("GRATIS_PERMANENTE");
+        assertThat(despues.getFechaFin()).isEqualTo(LocalDate.now().plusDays(14));
+        assertThat(despues.getMetodoPago()).isEqualTo("TRIAL_14_DIAS");
         assertThat(despues.getReferenciaPago()).isNull();
         assertThat(despues.getEstadoPago()).isNull();
         assertThat(despues.getMontoPagado()).isEqualByComparingTo(BigDecimal.ZERO);
@@ -871,8 +871,8 @@ class SaasIntegrationTest {
         assertThat(despues.getPlan().getNombre()).isEqualTo("GRATIS");
         assertThat(despues.getEstado()).isEqualTo("ACTIVA");
         assertThat(despues.getFechaInicio()).isEqualTo(fechaInicioOriginal);
-        assertThat(despues.getFechaFin()).isNull();
-        assertThat(despues.getMetodoPago()).isEqualTo("GRATIS_PERMANENTE");
+        assertThat(despues.getFechaFin()).isEqualTo(LocalDate.now().plusDays(14));
+        assertThat(despues.getMetodoPago()).isEqualTo("TRIAL_14_DIAS");
         assertThat(despues.getReferenciaPago()).isNull();
         assertThat(despues.getEstadoPago()).isNull();
         assertThat(despues.getMontoPagado()).isEqualByComparingTo(BigDecimal.ZERO);
@@ -1032,9 +1032,9 @@ class SaasIntegrationTest {
         Empresa empresa = empresaRepository.findByNit(nit).orElseThrow();
         SuscripcionEmpresa susc = suscripcionEmpresaRepository
                 .findTopByEmpresaIdOrderByFechaFinDesc(empresa.getId()).orElseThrow();
-        assertThat(susc.getFechaFin()).isNull();
+        assertThat(susc.getFechaFin()).isEqualTo(LocalDate.now().plusDays(14));
         assertThat(susc.getMontoPagado()).isEqualByComparingTo(BigDecimal.ZERO);
-        assertThat(susc.getMetodoPago()).isEqualTo("GRATIS_PERMANENTE");
+        assertThat(susc.getMetodoPago()).isEqualTo("TRIAL_14_DIAS");
         assertThat(susc.getReferenciaPago()).isNull();
     }
 
@@ -1460,7 +1460,7 @@ class SaasIntegrationTest {
             Empresa empresa = empresaRepository.findByNit(nit).orElseThrow();
             SuscripcionEmpresa susc = suscripcionEmpresaRepository
                     .findTopByEmpresaIdOrderByFechaFinDesc(empresa.getId()).orElseThrow();
-            assertThat(susc.getMetodoPago()).isEqualTo("GRATIS_PERMANENTE");
+            assertThat(susc.getMetodoPago()).isEqualTo("TRIAL_14_DIAS");
             assertThat(susc.getReferenciaPago()).isNull();
         }
     }

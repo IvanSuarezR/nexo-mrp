@@ -58,6 +58,18 @@ public class SaasController {
         return saasService.obtenerMiSuscripcion(tenantId);
     }
 
+    @GetMapping("/mis-modulos")
+    public List<String> obtenerMisModulos() {
+        Long tenantId = TenantContext.getTenantId();
+        return saasService.obtenerModulosPorEmpresa(tenantId);
+    }
+
+    @GetMapping("/mi-onboarding")
+    public bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.CuestionarioOnboardingResponse obtenerMiOnboarding() {
+        Long tenantId = TenantContext.getTenantId();
+        return saasService.obtenerCuestionarioOnboarding(tenantId).orElse(null);
+    }
+
     @PostMapping("/pagos/crear-intent")
     public PaymentIntentResponse crearPaymentIntent(@Valid @RequestBody CrearPaymentIntentRequest request) {
         return saasService.crearPaymentIntent(request);

@@ -65,8 +65,24 @@ public final class SaasDtos {
             String periodicidad,
 
             // Id del PaymentIntent de Stripe (obligatorio cuando metodoPago = TARJETA).
-            String paymentIntentId
+            String paymentIntentId,
+
+            // Cuestionario de Onboarding Fabril (Opcional)
+            Integer diasLaborales,
+            Integer turnosTrabajo,
+            Integer horizonteSemanas,
+            String tipoManufactura,
+            String tamanoPersonal
     ) {
+        public RegistroEmpresaRequest(
+                String nit, String razonSocial, String codigoEmpresa, String dominioSlug, String tipoRubro,
+                Long planId, String metodoPago, String referenciaPago, String comprobantePago,
+                String adminNombre, String adminApellido, String adminEmail, String adminPassword,
+                String adminTelefono, String periodicidad, String paymentIntentId) {
+            this(nit, razonSocial, codigoEmpresa, dominioSlug, tipoRubro, planId, metodoPago, referenciaPago,
+                 comprobantePago, adminNombre, adminApellido, adminEmail, adminPassword, adminTelefono,
+                 periodicidad, paymentIntentId, 5, 1, 12, "POR_LOTES", null);
+        }
     }
 
     public record PlanSuscripcionResponse(
@@ -80,7 +96,8 @@ public final class SaasDtos {
             boolean reportesVozIa,
             BigDecimal precioMensual,
             BigDecimal precioAnual,
-            List<String> caracteristicas
+            List<String> caracteristicas,
+            List<String> modulos
     ) {
         public static PlanSuscripcionResponse from(PlanSuscripcion plan) {
             return from(plan, null, null);
@@ -98,7 +115,32 @@ public final class SaasDtos {
                     plan.isReportesVozIa(),
                     plan.getPrecioMensual(),
                     plan.getPrecioAnual(),
-                    caracteristicas != null ? caracteristicas : List.of()
+                    caracteristicas != null ? caracteristicas : List.of(),
+                    plan.getModulos() != null ? plan.getModulos().stream().sorted().toList() : List.of()
+            );
+        }
+    }
+
+    public record CuestionarioOnboardingResponse(
+            Long id,
+            Long idEmpresa,
+            String rubro,
+            int diasLaborales,
+            int turnosTrabajo,
+            int horizonteSemanas,
+            String tipoManufactura,
+            String tamanoPersonal
+    ) {
+        public static CuestionarioOnboardingResponse from(bo.edu.uagrm.nexomrp.saas.model.CuestionarioOnboarding c) {
+            return new CuestionarioOnboardingResponse(
+                    c.getId(),
+                    c.getIdEmpresa(),
+                    c.getRubro(),
+                    c.getDiasLaborales(),
+                    c.getTurnosTrabajo(),
+                    c.getHorizonteSemanas(),
+                    c.getTipoManufactura(),
+                    c.getTamanoPersonal()
             );
         }
     }

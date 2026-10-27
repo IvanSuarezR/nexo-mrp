@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from '@core/guards/auth.guard';
 import { permissionGuard } from '@core/guards/permission.guard';
+import { planModuleGuard } from '@core/guards/plan-module.guard';
 import { roleGuard } from '@core/guards/role.guard';
 import { superAdminGuard } from '@core/guards/super-admin.guard';
 import { Permissions } from '@core/permissions/permission.constants';
@@ -90,6 +91,8 @@ export const routes: Routes = [
       },
       {
         path: '',
+        canActivate: [planModuleGuard],
+        data: { requiredModule: 'MOTOR_MRP' },
         loadChildren: () =>
           import('./features/mrp/mrp.routes').then((m) => m.MRP_ROUTES),
       },
@@ -107,9 +110,10 @@ export const routes: Routes = [
       // 3. Reportes y Analítica
       {
         path: 'reportes',
-        canActivate: [roleGuard],
+        canActivate: [roleGuard, planModuleGuard],
         data: {
           roles: ['ADMINISTRADOR', 'PLANIFICADOR', 'COMPRADOR', 'JEFE_PRODUCCION'] as AppRole[],
+          requiredModule: 'REPORTES',
           title: 'Reportes y Analítica',
           description: 'Métricas clave, eficiencia de planta e informes de rendimiento.',
         },

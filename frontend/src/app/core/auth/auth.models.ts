@@ -22,6 +22,8 @@ export interface CurrentUser {
   initials?: string;
   /** Permisos granulares (claim "permisos" del JWT), formato MODULO_ACCION. */
   permissions?: string[];
+  /** Módulos SaaS habilitados para la empresa del usuario. */
+  modulos?: string[];
 }
 
 // ─── Respuestas de la API de autenticación ────────────────────────────────
@@ -31,6 +33,7 @@ export interface LoginResponse {
   tokenType: string;
   expiresAt: string;
   user: CurrentUser;
+  modulos?: string[];
 }
 
 export interface UpdateProfileRequest {

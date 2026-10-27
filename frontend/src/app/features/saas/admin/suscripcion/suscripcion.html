@@ -210,6 +210,89 @@
 
     </div>
 
+    <!-- Tarjeta 3: Módulos contratados por el plan -->
+    <div class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h3 class="text-sm font-black text-slate-900">Módulos habilitados en este Plan</h3>
+          <p class="text-xs text-slate-400">Funcionalidades del sistema activas según el nivel de tu suscripción.</p>
+        </div>
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+          {{ d.plan.modulos?.length || 0 }} activos
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        @for (mod of d.plan.modulos; track mod) {
+          @let info = moduloInfo(mod);
+          <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50/80 border border-slate-100">
+            <div class="w-8 h-8 rounded-lg bg-blue-100/70 text-[#2563eb] flex items-center justify-center shrink-0">
+              <i [class]="info.icon" class="text-xs"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-slate-800 truncate">{{ info.label }}</p>
+              <p class="text-[10px] font-mono text-slate-400 uppercase tracking-wider">{{ mod }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Tarjeta 4: Perfil Fabril y Onboarding Industrial -->
+    @if (onboarding(); as onb) {
+      <div class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div>
+            <h3 class="text-sm font-black text-slate-900">Perfil Fabril & Parámetros Industriales</h3>
+            <p class="text-xs text-slate-400">Configuración operativa definida en el onboarding de tu planta.</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            Parametrizado
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-slate-50/70 border border-slate-100 space-y-1">
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Sector Industrial</span>
+            <p class="text-sm font-bold text-slate-900">{{ onb.rubro }}</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50/70 border border-slate-100 space-y-1">
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Tipo de Manufactura</span>
+            <p class="text-sm font-bold text-slate-900">{{ tipoManufacturaLabel(onb.tipoManufactura) }}</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50/70 border border-slate-100 space-y-1">
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Jornada Laboral Semanal</span>
+            <p class="text-sm font-bold text-slate-900">
+              {{ onb.diasLaborales }} días semanales
+              <span class="text-xs text-slate-500 font-normal">
+                ({{ onb.diasLaborales === 6 ? 'Lunes a Sábado' : 'Lunes a Viernes' }})
+              </span>
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50/70 border border-slate-100 space-y-1">
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Turnos Diarios de Trabajo</span>
+            <p class="text-sm font-bold text-slate-900">{{ onb.turnosTrabajo }} {{ onb.turnosTrabajo === 1 ? 'Turno' : 'Turnos' }}</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50/70 border border-slate-100 space-y-1">
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Horizonte de Planificación MRP</span>
+            <p class="text-sm font-bold text-slate-900">{{ onb.horizonteSemanas }} semanas</p>
+          </div>
+
+          @if (onb.tamanoPersonal) {
+            <div class="p-4 rounded-xl bg-slate-50/70 border border-slate-100 space-y-1">
+              <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Tamaño de Personal</span>
+              <p class="text-sm font-bold text-slate-900">{{ onb.tamanoPersonal }} colaboradores</p>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
   }
 
   <app-upgrade-plan-dialog

@@ -12,7 +12,11 @@ import { ProgressSpinner } from 'primeng/progressspinner';
 
 import { SaasApiService } from '../../data/saas-api.service';
 import { SaasStore } from '../../data/saas.store';
-import { ConsumoRecursoDto, MiSuscripcionResponse } from '../../data/saas.models';
+import {
+  ConsumoRecursoDto,
+  CuestionarioOnboardingResponse,
+  MiSuscripcionResponse,
+} from '../../data/saas.models';
 import { UpgradePlanDialog } from './upgrade-plan-dialog';
 
 @Component({
@@ -37,10 +41,13 @@ export class SuscripcionPage implements OnInit {
   readonly errorMsg = signal<string | null>(null);
   readonly upgradeVisible = signal(false);
   readonly datos = this.store.suscripcion;
+  readonly onboarding = signal<CuestionarioOnboardingResponse | null>(null);
 
   ngOnInit(): void {
     if (!this.store.suscripcion()) {
       this.cargar();
+    } else {
+      this.cargarOnboarding();
     }
   }
 
@@ -57,6 +64,14 @@ export class SuscripcionPage implements OnInit {
         this.loading.set(false);
       },
     });
+    this.cargarOnboarding();
+  }
+
+  cargarOnboarding(): void {
+    this.api.getMiOnboarding().subscribe({
+      next: (onb) => this.onboarding.set(onb),
+      error: () => {},
+    });
   }
 
   actualizarStore(suscripcion: MiSuscripcionResponse): void {
@@ -68,4 +83,32 @@ export class SuscripcionPage implements OnInit {
     if (!recurso.limite || recurso.limite === 0) return 0;
     return Math.min(100, Math.round((recurso.usados / recurso.limite) * 100));
   }
+
+  moduloInfo(modulo: string): { label: string; icon: string } {
+    const map: Record<string, { label: string; icon: string }> = {
+      CATALOGO: { label: 'Catálogo de Artículos', icon: 'pi pi-box' },
+      INVENTARIOS: { label: 'Inventarios y Almacenes', icon: 'pi pi-database' },
+      PRODUCCION_BASICA: { label: 'Producción & Estructuras BOM', icon: 'pi pi-sitemap' },
+      DEMANDA_PEDIDOS: { label: 'Demanda & Pedidos de Clientes', icon: 'pi pi-shopping-bag' },
+      MPS: { label: 'Plan Maestro de Producción (MPS)', icon: 'pi pi-calendar' },
+      MOTOR_MRP: { label: 'Motor de Planificación MRP', icon: 'pi pi-cog' },
+      PROVEEDORES: { label: 'Gestión de Proveedores', icon: 'pi pi-truck' },
+      REPORTES: { label: 'Reportes y Analítica', icon: 'pi pi-chart-bar' },
+      NOTIFICACIONES: { label: 'Alertas & Notificaciones', icon: 'pi pi-bell' },
+      REPORTES_IA: { label: 'Consultas de Voz & IA', icon: 'pi pi-sparkles' },
+    };
+    return map[modulo] || { label: modulo, icon: 'pi pi-check-circle' };
+  }
+
+  tipoManufacturaLabel(tipo?: string): string {
+    const map: Record<string, string> = {
+      POR_LOTES: 'Por lotes continuos',
+      A_PEDIDO: 'A pedido (MTO)',
+      PARA_STOCK: 'Para stock continuo (MTS)',
+      DISCRETA: 'Manufactura discreta',
+      PROCESOS: 'Manufactura por procesos',
+    };
+    return (tipo && map[tipo]) || tipo || 'No especificado';
+  }
 }
+

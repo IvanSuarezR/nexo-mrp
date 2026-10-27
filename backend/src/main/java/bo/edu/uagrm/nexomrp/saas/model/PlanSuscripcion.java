@@ -1,12 +1,18 @@
 package bo.edu.uagrm.nexomrp.saas.model;
 
 import java.math.BigDecimal;
+import java.util.HashSet;
+import java.util.Set;
 
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 
 @Entity
@@ -41,6 +47,11 @@ public class PlanSuscripcion {
 
     @Column(name = "precio_anual", precision = 10, scale = 2)
     private BigDecimal precioAnual = BigDecimal.ZERO;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "plan_modulo", joinColumns = @JoinColumn(name = "id_plan"))
+    @Column(name = "modulo", length = 50, nullable = false)
+    private Set<String> modulos = new HashSet<>();
 
     public PlanSuscripcion() {
     }
@@ -132,5 +143,19 @@ public class PlanSuscripcion {
 
     public void setPrecioAnual(BigDecimal precioAnual) {
         this.precioAnual = precioAnual;
+    }
+
+    public Set<String> getModulos() {
+        return modulos;
+    }
+
+    public void setModulos(Set<String> modulos) {
+        if (this.modulos == null) {
+            this.modulos = new HashSet<>();
+        }
+        this.modulos.clear();
+        if (modulos != null) {
+            this.modulos.addAll(modulos);
+        }
     }
 }

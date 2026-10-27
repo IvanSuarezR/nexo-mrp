@@ -11,6 +11,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.stereotype.Service;
 
 import com.stripe.Stripe;
@@ -34,22 +37,58 @@ public class StripePaymentService {
     private final String publicKey;
     private final String currency;
     private final boolean simulated;
+    private final boolean production;
     private final Duration mockTtl;
     private final int mockMaxIntents;
     private final ConcurrentMap<String, MockIntent> mockIntents = new ConcurrentHashMap<>();
 
     public StripePaymentService(
-            @Value("${stripe.secret-key:sk_test_mock}") String secretKey,
-            @Value("${stripe.public-key:pk_test_mock}") String publicKey,
+            @Value("${stripe.secret-key}") String secretKey,
+            @Value("${stripe.public-key}") String publicKey,
             @Value("${stripe.currency:USD}") String currency,
             @Value("${stripe.mock-enabled:false}") boolean mockEnabled,
             @Value("${stripe.mock-allowed:false}") boolean mockAllowed,
             @Value("${stripe.mock-ttl:PT30M}") Duration mockTtl,
             @Value("${stripe.mock-max-intents:10000}") int mockMaxIntents) {
+        this(secretKey, publicKey, currency, mockEnabled, mockAllowed, mockTtl, mockMaxIntents, false);
+    }
+
+    @Autowired
+    public StripePaymentService(
+            Environment environment,
+            @Value("${stripe.secret-key}") String secretKey,
+            @Value("${stripe.public-key}") String publicKey,
+            @Value("${stripe.currency:USD}") String currency,
+            @Value("${stripe.mock-enabled:false}") boolean mockEnabled,
+            @Value("${stripe.mock-allowed:false}") boolean mockAllowed,
+            @Value("${stripe.mock-ttl:PT30M}") Duration mockTtl,
+            @Value("${stripe.mock-max-intents:10000}") int mockMaxIntents) {
+        this(secretKey, publicKey, currency, mockEnabled, mockAllowed, mockTtl, mockMaxIntents,
+                environment.acceptsProfiles(Profiles.of("prod")));
+    }
+
+    private StripePaymentService(
+            String secretKey,
+            String publicKey,
+            String currency,
+            boolean mockEnabled,
+            boolean mockAllowed,
+            Duration mockTtl,
+            int mockMaxIntents,
+            boolean production) {
         this.secretKey = secretKey == null ? "" : secretKey.trim();
         this.publicKey = publicKey == null ? "" : publicKey.trim();
         this.currency = currency == null ? "" : currency.trim().toLowerCase();
         this.simulated = mockEnabled;
+        this.production = production;
+
+        if (production && simulated) {
+            throw new IllegalStateException("STRIPE_MOCK_ENABLED no puede ser true en el perfil prod.");
+        }
+        if (production && (!this.secretKey.startsWith("sk_live_") || !this.publicKey.startsWith("pk_live_"))) {
+            throw new IllegalStateException(
+                    "En el perfil prod configure STRIPE_SECRET_KEY (sk_live_...) y STRIPE_PUBLIC_KEY (pk_live_...).");
+        }
 
         if (!SUPPORTED_CURRENCIES.contains(this.currency)) {
             throw new IllegalStateException("STRIPE_CURRENCY debe ser USD o BOB.");
@@ -66,7 +105,7 @@ public class StripePaymentService {
         }
         this.mockTtl = mockTtl != null ? mockTtl : Duration.ofMinutes(30);
         this.mockMaxIntents = mockMaxIntents;
-        if (!simulated && (!this.secretKey.startsWith("sk_test_") || MOCK_PUBLIC.equals(this.publicKey)
+        if (!production && !simulated && (!this.secretKey.startsWith("sk_test_") || MOCK_PUBLIC.equals(this.publicKey)
                 || !this.publicKey.startsWith("pk_test_"))) {
             throw new IllegalStateException(
                     "Configure una clave secreta y pública de Stripe Sandbox (sk_test_... y pk_test_...).");

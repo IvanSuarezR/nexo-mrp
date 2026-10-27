@@ -1,0 +1,23 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:${POSTGRES_PORT:5432}}/${DB_NAME:${POSTGRES_DB:nexomrp}}}
+    username: ${DB_USERNAME:${POSTGRES_USER:nexomrp}}
+    password: ${DB_PASSWORD:${POSTGRES_PASSWORD}}
+  flyway:
+    enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+stripe:
+  secret-key: ${STRIPE_SECRET_KEY}
+  public-key: ${STRIPE_PUBLIC_KEY}
+  currency: ${STRIPE_CURRENCY:usd}
+  mock-enabled: ${STRIPE_MOCK_ENABLED:false}
+  mock-allowed: false
+  mock-ttl: ${STRIPE_MOCK_TTL:PT30M}
+  mock-max-intents: ${STRIPE_MOCK_MAX_INTENTS:10000}
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}

@@ -133,7 +133,9 @@ public final class SaasDtos {
 
             // Obligatorio en el registro público (no hay empresa autenticada aún).
             @Email(message = "Formato de correo inválido")
-            String email
+            String email,
+
+            Long empresaId
     ) {
     }
 
@@ -155,6 +157,13 @@ public final class SaasDtos {
             String currency,
             boolean simulated,
             String publicKey
+    ) {
+    }
+
+    public record StripeConfigResponse(
+            boolean simulated,
+            String publicKey,
+            String currency
     ) {
     }
 

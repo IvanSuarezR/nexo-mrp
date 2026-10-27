@@ -94,7 +94,9 @@ export class UpgradePlanDialog {
   }
 
   etiquetaBoton(): string {
-    return this.pago()?.metodo() === 'QR' ? 'Confirmar y Enviar Solicitud' : 'Pagar con Tarjeta Segura';
+    const pago = this.pago();
+    if (pago?.metodo() === 'QR') return 'Confirmar y Enviar Solicitud';
+    return pago?.simulated() ? 'Confirmar pago simulado' : 'Pagar con Tarjeta Segura';
   }
 
   async confirmarPago(): Promise<void> {

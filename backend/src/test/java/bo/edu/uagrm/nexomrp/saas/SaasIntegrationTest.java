@@ -22,6 +22,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -30,6 +33,9 @@ import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequ
 import com.jayway.jsonpath.JsonPath;
 
 import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
+import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.CrearPaymentIntentRequest;
+import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.PaymentIntentResponse;
+import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.UpgradePlanRequest;
 import bo.edu.uagrm.nexomrp.saas.model.Empresa;
 import bo.edu.uagrm.nexomrp.saas.model.PagoAuditoria;
 import bo.edu.uagrm.nexomrp.saas.model.SolicitudUpgrade;
@@ -40,6 +46,8 @@ import bo.edu.uagrm.nexomrp.saas.repository.PlanSuscripcionRepository;
 import bo.edu.uagrm.nexomrp.saas.repository.SolicitudUpgradeRepository;
 import bo.edu.uagrm.nexomrp.saas.repository.SuscripcionEmpresaRepository;
 import bo.edu.uagrm.nexomrp.saas.service.SaasDataInitializer;
+import bo.edu.uagrm.nexomrp.saas.service.SaasService;
+import bo.edu.uagrm.nexomrp.saas.service.StripePaymentService;
 import bo.edu.uagrm.nexomrp.security.Permiso;
 import bo.edu.uagrm.nexomrp.security.PermisoRepository;
 import bo.edu.uagrm.nexomrp.security.Rol;
@@ -93,6 +101,12 @@ class SaasIntegrationTest {
 
     @Autowired
     private SaasDataInitializer saasDataInitializer;
+
+    @Autowired
+    private SaasService saasService;
+
+    @Autowired
+    private StripePaymentService stripePaymentService;
 
     private Long idPlanGratis;
     private Long idPlanBasico;
@@ -460,7 +474,7 @@ class SaasIntegrationTest {
                 .findFirstByEmpresaIdOrderByIdDesc(empresa.getId())
                 .orElseThrow();
         assertThat(suscripcion.getEstado()).isEqualTo("SUSPENDIDA");
-        assertThat(suscripcion.getFechaFin()).isNull();
+        assertThat(suscripcion.getFechaFin()).isEqualTo(LocalDate.now().plusDays(14));
 
         mockMvc.perform(get("/api/almacenes")
                 .header("Authorization", "Bearer " + token))
@@ -555,7 +569,7 @@ class SaasIntegrationTest {
     }
 
     @Test
-    @DisplayName("Registro en Plan GRATIS crea suscripción permanente con fecha_fin nula y $0")
+    @DisplayName("Registro en Plan GRATIS crea una prueba de 14 días a costo $0")
     void registroGratis_creaEmpresaYSuscripcionPermanenteSinFechaFin() throws Exception {
         long seq = SEQ.incrementAndGet();
         String nit = "NIT-FREE-" + seq;
@@ -584,12 +598,13 @@ class SaasIntegrationTest {
         String token = JsonPath.read(regResult.getResponse().getContentAsString(), "$.accessToken");
         Empresa empresa = empresaRepository.findByNit(nit).orElseThrow();
 
+        LocalDate fechaFinEsperada = LocalDate.now().plusDays(14);
         SuscripcionEmpresa susc = suscripcionEmpresaRepository.findTopByEmpresaIdOrderByFechaFinDesc(empresa.getId()).orElseThrow();
         assertThat(susc.getPlan().getNombre()).isEqualTo("GRATIS");
         assertThat(susc.getEstado()).isEqualTo("ACTIVA");
-        assertThat(susc.getFechaFin()).isNull();
+        assertThat(susc.getFechaFin()).isEqualTo(fechaFinEsperada);
         assertThat(susc.getMontoPagado()).isEqualByComparingTo(BigDecimal.ZERO);
-        assertThat(susc.getMetodoPago()).isEqualTo("GRATIS_PERMANENTE");
+        assertThat(susc.getMetodoPago()).isEqualTo("TRIAL_14_DIAS");
         assertThat(susc.getReferenciaPago()).isNull();
 
         // Debe poder operar endpoints protegidos sin bloqueo de permisos ni de suscripción
@@ -612,8 +627,18 @@ class SaasIntegrationTest {
         mockMvc.perform(get("/api/saas/mi-suscripcion")
                 .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.diasRestantes").isEmpty())
-                .andExpect(jsonPath("$.fechaFin").isEmpty());
+                .andExpect(jsonPath("$.diasRestantes").value(14))
+                .andExpect(jsonPath("$.fechaFin").value(fechaFinEsperada.toString()));
+    }
+
+    @Test
+    @DisplayName("La configuración pública de pagos expone el modo simulado y la clave pública")
+    void configuracionPago_exponeModoSimuladoYClavePublica() throws Exception {
+        mockMvc.perform(get("/api/saas/pagos/config"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.simulated").value(true))
+                .andExpect(jsonPath("$.publicKey").value(org.hamcrest.Matchers.startsWith("pk_test_")))
+                .andExpect(jsonPath("$.currency").value("USD"));
     }
 
     @ParameterizedTest
@@ -689,6 +714,84 @@ class SaasIntegrationTest {
     }
 
     @Test
+    @DisplayName("crear-intent usa empresa como owner cuando solo existe contexto de tenant")
+    void crearIntent_conContextoTenant_usaOwnerEmpresa() throws Exception {
+        long seq = SEQ.incrementAndGet();
+        registrarGratisUpgrade(seq);
+        Empresa empresa = empresaRepository.findByNit("NIT-UPG-" + seq).orElseThrow();
+
+        SecurityContextHolder.clearContext();
+        TenantContext.set(empresa.getId(), false);
+        try {
+            PaymentIntentResponse intent = saasService.crearPaymentIntent(
+                    new CrearPaymentIntentRequest(idPlanBasico, "MENSUAL", null, null));
+            stripePaymentService.verificarIntento(
+                    intent.paymentIntentId(), idPlanBasico, "MENSUAL",
+                    "empresa:" + empresa.getId(), new BigDecimal("9.00"));
+
+            saasService.actualizarPlan(new UpgradePlanRequest(
+                    idPlanBasico, "MENSUAL", "TARJETA", intent.paymentIntentId(), null));
+
+            SuscripcionEmpresa suscripcion = suscripcionEmpresaRepository
+                    .findTopByEmpresaIdOrderByFechaFinDesc(empresa.getId()).orElseThrow();
+            assertThat(suscripcion.getPlan().getNombre()).isEqualTo("BASICO");
+        } finally {
+            TenantContext.clear();
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
+    @DisplayName("crear-intent usa empresa como owner con JWT aunque no haya TenantContext ni correo coincidente")
+    void crearIntent_conJwt_usaOwnerEmpresa() throws Exception {
+        long seq = SEQ.incrementAndGet();
+        registrarGratisUpgrade(seq);
+        Empresa empresa = empresaRepository.findByNit("NIT-UPG-" + seq).orElseThrow();
+
+        Jwt jwt = Jwt.withTokenValue("token-prueba")
+                .header("alg", "HS256")
+                .subject("upg-" + seq + "@example.com")
+                .claim("empresaId", empresa.getId())
+                .build();
+        SecurityContextHolder.getContext().setAuthentication(
+                new JwtAuthenticationToken(jwt, java.util.List.of()));
+        TenantContext.clear();
+        try {
+            PaymentIntentResponse intent = saasService.crearPaymentIntent(
+                    new CrearPaymentIntentRequest(
+                            idPlanBasico, "MENSUAL", "otro-correo-" + seq + "@example.com", null));
+            stripePaymentService.verificarIntento(
+                    intent.paymentIntentId(), idPlanBasico, "MENSUAL",
+                    "empresa:" + empresa.getId(), new BigDecimal("9.00"));
+        } finally {
+            TenantContext.clear();
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
+    @DisplayName("crear-intent público acepta empresaId explícito y registra owner de empresa")
+    void crearIntent_publicoConEmpresaId_usaOwnerEmpresa() throws Exception {
+        long seq = SEQ.incrementAndGet();
+        registrarGratisUpgrade(seq);
+        Empresa empresa = empresaRepository.findByNit("NIT-UPG-" + seq).orElseThrow();
+
+        MvcResult intentResult = mockMvc.perform(post("/api/saas/pagos/crear-intent")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"planId": %d, "periodicidad": "MENSUAL", "empresaId": %d}
+                        """.formatted(idPlanBasico, empresa.getId())))
+                .andExpect(status().isOk())
+                .andReturn();
+        String paymentIntentId = JsonPath.read(
+                intentResult.getResponse().getContentAsString(), "$.paymentIntentId");
+
+        stripePaymentService.verificarIntento(
+                paymentIntentId, idPlanBasico, "MENSUAL",
+                "empresa:" + empresa.getId(), new BigDecimal("9.00"));
+    }
+
+    @Test
     @DisplayName("Upgrade QR crea solicitud pendiente sin alterar plan, fechas ni acceso")
     void upgradeQr_creaSolicitudPendiente_sinCambiarPlanNiAcceso() throws Exception {
         long seq = SEQ.incrementAndGet();
@@ -698,6 +801,7 @@ class SaasIntegrationTest {
         SuscripcionEmpresa antes = suscripcionEmpresaRepository
                 .findFirstByEmpresaIdOrderByIdDesc(empresa.getId()).orElseThrow();
         LocalDate fechaInicioOriginal = antes.getFechaInicio();
+        LocalDate fechaFinOriginal = antes.getFechaFin();
         String referencia = "upg-qr-" + seq + "-aB";
 
         mockMvc.perform(post("/api/saas/upgrade")
@@ -725,8 +829,8 @@ class SaasIntegrationTest {
         assertThat(despues.getPlan().getNombre()).isEqualTo("GRATIS");
         assertThat(despues.getEstado()).isEqualTo("ACTIVA");
         assertThat(despues.getFechaInicio()).isEqualTo(fechaInicioOriginal);
-        assertThat(despues.getFechaFin()).isNull();
-        assertThat(despues.getMetodoPago()).isEqualTo("GRATIS_PERMANENTE");
+        assertThat(despues.getFechaFin()).isEqualTo(fechaFinOriginal);
+        assertThat(despues.getMetodoPago()).isEqualTo("TRIAL_14_DIAS");
         assertThat(despues.getReferenciaPago()).isNull();
         assertThat(despues.getEstadoPago()).isNull();
         assertThat(despues.getMontoPagado()).isEqualByComparingTo(BigDecimal.ZERO);
@@ -841,6 +945,7 @@ class SaasIntegrationTest {
         SuscripcionEmpresa antes = suscripcionEmpresaRepository
                 .findFirstByEmpresaIdOrderByIdDesc(empresa.getId()).orElseThrow();
         LocalDate fechaInicioOriginal = antes.getFechaInicio();
+        LocalDate fechaFinOriginal = antes.getFechaFin();
 
         mockMvc.perform(post("/api/saas/upgrade")
                 .header("Authorization", "Bearer " + token)
@@ -871,8 +976,8 @@ class SaasIntegrationTest {
         assertThat(despues.getPlan().getNombre()).isEqualTo("GRATIS");
         assertThat(despues.getEstado()).isEqualTo("ACTIVA");
         assertThat(despues.getFechaInicio()).isEqualTo(fechaInicioOriginal);
-        assertThat(despues.getFechaFin()).isNull();
-        assertThat(despues.getMetodoPago()).isEqualTo("GRATIS_PERMANENTE");
+        assertThat(despues.getFechaFin()).isEqualTo(fechaFinOriginal);
+        assertThat(despues.getMetodoPago()).isEqualTo("TRIAL_14_DIAS");
         assertThat(despues.getReferenciaPago()).isNull();
         assertThat(despues.getEstadoPago()).isNull();
         assertThat(despues.getMontoPagado()).isEqualByComparingTo(BigDecimal.ZERO);
@@ -1006,7 +1111,7 @@ class SaasIntegrationTest {
     }
 
     @Test
-    @DisplayName("Plan GRATIS sin método ni comprobante de pago se registra a costo $0 y fecha_fin nula")
+    @DisplayName("Plan GRATIS sin método ni comprobante de pago se registra a costo $0 con prueba de 14 días")
     void registroGratis_sinDatosDePago() throws Exception {
         long seq = SEQ.incrementAndGet();
         String nit = "NIT-FREE2-" + seq;
@@ -1032,9 +1137,9 @@ class SaasIntegrationTest {
         Empresa empresa = empresaRepository.findByNit(nit).orElseThrow();
         SuscripcionEmpresa susc = suscripcionEmpresaRepository
                 .findTopByEmpresaIdOrderByFechaFinDesc(empresa.getId()).orElseThrow();
-        assertThat(susc.getFechaFin()).isNull();
+        assertThat(susc.getFechaFin()).isEqualTo(LocalDate.now().plusDays(14));
         assertThat(susc.getMontoPagado()).isEqualByComparingTo(BigDecimal.ZERO);
-        assertThat(susc.getMetodoPago()).isEqualTo("GRATIS_PERMANENTE");
+        assertThat(susc.getMetodoPago()).isEqualTo("TRIAL_14_DIAS");
         assertThat(susc.getReferenciaPago()).isNull();
     }
 
@@ -1460,7 +1565,7 @@ class SaasIntegrationTest {
             Empresa empresa = empresaRepository.findByNit(nit).orElseThrow();
             SuscripcionEmpresa susc = suscripcionEmpresaRepository
                     .findTopByEmpresaIdOrderByFechaFinDesc(empresa.getId()).orElseThrow();
-            assertThat(susc.getMetodoPago()).isEqualTo("GRATIS_PERMANENTE");
+            assertThat(susc.getMetodoPago()).isEqualTo("TRIAL_14_DIAS");
             assertThat(susc.getReferenciaPago()).isNull();
         }
     }

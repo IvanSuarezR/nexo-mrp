@@ -11,6 +11,7 @@ import {
   PaymentIntentResponse,
   PlanSuscripcionResponse,
   RegistroEmpresaRequest,
+  StripeConfigResponse,
   TenantResumenDto,
   UpgradePlanRequest,
 } from './saas.models';
@@ -35,6 +36,10 @@ export class SaasApiService {
   /** GET /api/saas/mi-suscripcion (autenticado, rol ADMINISTRADOR) */
   getMiSuscripcion(): Observable<MiSuscripcionResponse> {
     return this.http.get<MiSuscripcionResponse>(`${this.base}/mi-suscripcion`);
+  }
+
+  getStripeConfig(): Observable<StripeConfigResponse> {
+    return this.http.get<StripeConfigResponse>(`${this.base}/pagos/config`);
   }
 
   crearPaymentIntent(request: CrearPaymentIntentRequest): Observable<PaymentIntentResponse> {

@@ -21,6 +21,7 @@ import com.stripe.param.PaymentIntentCreateParams;
 
 import bo.edu.uagrm.nexomrp.common.BadRequestException;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.PaymentIntentResponse;
+import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.StripeConfigResponse;
 import bo.edu.uagrm.nexomrp.saas.model.PlanSuscripcion;
 
 @Service
@@ -70,6 +71,10 @@ public class StripePaymentService {
             throw new IllegalStateException(
                     "Configure una clave secreta y pública de Stripe Sandbox (sk_test_... y pk_test_...).");
         }
+    }
+
+    public StripeConfigResponse obtenerConfiguracion() {
+        return new StripeConfigResponse(simulated, publicKey, currency.toUpperCase());
     }
 
     public PaymentIntentResponse crearIntento(

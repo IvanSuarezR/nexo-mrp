@@ -27,18 +27,25 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import bo.edu.uagrm.nexomrp.config.tenant.TenantContextFilter;
+import bo.edu.uagrm.nexomrp.security.UsuarioRepository;
 
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationConverter jwtConverter)
-            throws Exception {
+    SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            JwtAuthenticationConverter jwtConverter,
+            UsuarioRepository usuarioRepository) throws Exception {
+        http.addFilterAfter(new TenantContextFilter(usuarioRepository), BearerTokenAuthenticationFilter.class);
         return http
                 .csrf(csrf -> csrf.disable())
                 .cors(cors -> { })
@@ -49,6 +56,7 @@ public class SecurityConfig {
                                 "/api/auth/recuperar-password",
                                 "/api/saas/planes",
                                 "/api/saas/registro",
+                                "/api/saas/pagos/config",
                                 "/api/saas/pagos/crear-intent",
                                 "/api/saas/pagos/info-qr",
                                 "/api/system/info",

@@ -17,6 +17,7 @@ import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Propagation;
@@ -43,6 +44,7 @@ import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.PaymentIntentResponse;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.PlanSuscripcionResponse;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.RegistroEmpresaRequest;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.SolicitudUpgradeResponse;
+import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.StripeConfigResponse;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.UpgradePlanRequest;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.TenantResumenDto;
 import bo.edu.uagrm.nexomrp.saas.model.ConfiguracionUiEmpresa;
@@ -411,6 +413,10 @@ public class SaasService {
                 .orElse(null);
     }
 
+    public StripeConfigResponse obtenerConfiguracionPago() {
+        return stripePaymentService.obtenerConfiguracion();
+    }
+
     @Transactional(readOnly = true)
     public PaymentIntentResponse crearPaymentIntent(CrearPaymentIntentRequest request) {
         PlanSuscripcion plan = planSuscripcionRepository.findById(request.planId())
@@ -425,13 +431,20 @@ public class SaasService {
             throw new BadRequestException("El plan seleccionado no tiene un importe cobrable.");
         }
 
-        String owner;
-        if (haySesionAutenticada()) {
-            Long empresaId = TenantContext.getTenantId();
-            if (empresaId == null) {
-                throw new BadRequestException("Se requiere una empresa para iniciar el pago.");
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        Long empresaId = resolverEmpresaId(authentication);
+        if (empresaId == null && !estaAutenticado(authentication)) {
+            empresaId = request.empresaId();
+            if (empresaId != null && !empresaRepository.existsById(empresaId)) {
+                throw new BadRequestException("La empresa indicada para el pago no existe.");
             }
+        }
+
+        String owner;
+        if (empresaId != null) {
             owner = ownerEmpresa(empresaId);
+        } else if (estaAutenticado(authentication)) {
+            throw new BadRequestException("Se requiere una empresa para iniciar el pago.");
         } else {
             if (request.email() == null || request.email().isBlank()) {
                 throw new BadRequestException("El correo es obligatorio para iniciar el pago.");
@@ -460,9 +473,44 @@ public class SaasService {
                 monto, moneda, bancoCorporativo, cuentaCorporativa, titularCorporativo, glosa, payload);
     }
 
-    private static boolean haySesionAutenticada() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        return auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken);
+    private Long resolverEmpresaId(Authentication authentication) {
+        Long tenantId = TenantContext.getTenantId();
+        if (tenantId != null) {
+            return tenantId;
+        }
+        if (!estaAutenticado(authentication)) {
+            return null;
+        }
+        if (authentication.getPrincipal() instanceof Jwt jwt) {
+            return empresaIdDesdeClaim(jwt.getClaim("empresaId"));
+        }
+        String email = authentication.getName();
+        if (email == null || email.isBlank()) {
+            return null;
+        }
+        return usuarioRepository.findByEmailIgnoreCase(email)
+                .map(Usuario::getEmpresaId)
+                .orElse(null);
+    }
+
+    private static Long empresaIdDesdeClaim(Object claim) {
+        if (claim instanceof Number number) {
+            return number.longValue();
+        }
+        if (claim instanceof String value && !value.isBlank()) {
+            try {
+                return Long.parseLong(value.trim());
+            } catch (NumberFormatException ignored) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    private static boolean estaAutenticado(Authentication authentication) {
+        return authentication != null
+                && authentication.isAuthenticated()
+                && !(authentication instanceof AnonymousAuthenticationToken);
     }
 
     private static String ownerEmpresa(Long empresaId) {

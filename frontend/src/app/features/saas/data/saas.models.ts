@@ -98,6 +98,12 @@ export interface PaymentIntentResponse {
   publicKey: string;
 }
 
+export interface StripeConfigResponse {
+  simulated: boolean;
+  publicKey: string;
+  currency: string;
+}
+
 export interface UpgradePlanRequest {
   nuevoPlanId: number;
   periodicidad: PeriodicidadSaas;

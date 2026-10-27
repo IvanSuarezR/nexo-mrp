@@ -1,5 +1,6 @@
 package bo.edu.uagrm.nexomrp.saas.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -26,6 +27,32 @@ class StripePaymentServiceTest {
                 true, false, Duration.ofMinutes(30), 100))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("STRIPE_MOCK_ALLOWED");
+    }
+
+    @Test
+    @DisplayName("La configuración refleja el modo simulado y la clave pública recibida")
+    void configuracion_reflejaModoSimuladoYClavePublica() {
+        StripePaymentService service = servicioMock(Duration.ofMinutes(30), 10);
+
+        var config = service.obtenerConfiguracion();
+
+        assertThat(config.simulated()).isTrue();
+        assertThat(config.publicKey()).isEqualTo("pk_test_demo");
+        assertThat(config.currency()).isEqualTo("USD");
+    }
+
+    @Test
+    @DisplayName("La configuración en modo real expone la clave pública de Stripe")
+    void configuracion_modoRealExponeClavePublica() {
+        StripePaymentService service = new StripePaymentService(
+                "sk_test_demo", "pk_test_demo", "usd",
+                false, false, Duration.ofMinutes(30), 100);
+
+        var config = service.obtenerConfiguracion();
+
+        assertThat(config.simulated()).isFalse();
+        assertThat(config.publicKey()).isEqualTo("pk_test_demo");
+        assertThat(config.currency()).isEqualTo("USD");
     }
 
     @Test

@@ -346,6 +346,75 @@ class ReportIntegrationTest {
                 .andExpect(status().isForbidden());
     }
 
+    @Test
+    void testQbeMetadatosYConsultaDinamica() throws Exception {
+        // 1. Obtener metadatos QBE
+        mockMvc.perform(get("/api/reportes/qbe/metadatos")
+                        .header("Authorization", "Bearer " + tokenReportes))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$[0].entidad").value("ARTICULOS"));
+
+        // 2. Ejecutar consulta dinámica QBE de artículos
+        String qbeBody = """
+                {
+                    "entidad": "ARTICULOS",
+                    "filtros": [
+                        { "campo": "clasificacionAbc", "operador": "IGUAL", "valor": "A" }
+                    ],
+                    "columnas": ["codigo", "descripcion", "clasificacionAbc"],
+                    "ordenCampo": "codigo",
+                    "ordenDireccion": "ASC",
+                    "pagina": 0,
+                    "tamano": 10
+                }
+                """;
+
+        mockMvc.perform(post("/api/reportes/qbe/consultar")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(qbeBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.entidad").value("ARTICULOS"))
+                .andExpect(jsonPath("$.filas").isArray());
+
+        // 3. Exportar consulta QBE a CSV
+        mockMvc.perform(post("/api/reportes/qbe/exportar")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(qbeBody))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", org.hamcrest.Matchers.containsString("text/csv")));
+    }
+
+    @Test
+    void testBiDashboardMetricas() throws Exception {
+        mockMvc.perform(get("/api/reportes/bi/dashboard")
+                        .header("Authorization", "Bearer " + tokenReportes))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.kpis").isArray())
+                .andExpect(jsonPath("$.inventarioPorClaseAbc").isArray())
+                .andExpect(jsonPath("$.stockPorAlmacen").isArray());
+    }
+
+    @Test
+    void testAsistenteIaConsultas() throws Exception {
+        String consultaBody = """
+                {
+                    "pregunta": "¿Cuáles son los productos con quiebre de stock urgente?"
+                }
+                """;
+
+        mockMvc.perform(post("/api/reportes/asistente-ia/consultar")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(consultaBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.intencion").exists())
+                .andExpect(jsonPath("$.mensajeTexto").isNotEmpty())
+                .andExpect(jsonPath("$.mensajeVoz").isNotEmpty());
+    }
+
     @org.junit.jupiter.api.AfterEach
     void tearDown() {
         ordenRepository.deleteAll();

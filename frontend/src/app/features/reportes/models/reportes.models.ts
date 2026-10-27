@@ -62,3 +62,105 @@ export interface FilaInventarioProyectadoUi {
   esCritico: boolean;
   accionRecomendada?: string;
 }
+
+// =============================================================================
+// Interfaces Nivel 2: QBE (Query By Example)
+// =============================================================================
+
+export interface QbeCampoMetadato {
+  campo: string;
+  etiqueta: string;
+  tipo: 'TEXTO' | 'NUMERO' | 'FECHA' | 'BOOLEANO' | 'OPCION';
+  opciones: string[];
+}
+
+export interface QbeEntidadMetadato {
+  entidad: string;
+  etiqueta: string;
+  descripcion: string;
+  campos: QbeCampoMetadato[];
+}
+
+export interface QbeFiltro {
+  campo: string;
+  operador: 'IGUAL' | 'DIFERENTE' | 'CONTIENE' | 'MAYOR_QUE' | 'MENOR_QUE' | 'ENTRE';
+  valor: string;
+  valorHasta?: string;
+}
+
+export interface QbeConsultaRequest {
+  entidad: string;
+  filtros: QbeFiltro[];
+  columnas?: string[];
+  ordenCampo?: string;
+  ordenDireccion?: 'ASC' | 'DESC';
+  pagina: number;
+  tamano: number;
+}
+
+export interface QbeResultadoResponse {
+  entidad: string;
+  totalRegistros: number;
+  pagina: number;
+  totalPaginas: number;
+  columnas: string[];
+  filas: Record<string, any>[];
+}
+
+// =============================================================================
+// Interfaces Nivel 3: BI y Tablero Analítico
+// =============================================================================
+
+export interface BiKpiItem {
+  clave: string;
+  etiqueta: string;
+  valor: number;
+  unidad: string;
+  tendencia: 'POSITIVA' | 'NEUTRA' | 'ATENCION';
+  estado: 'EXCELENTE' | 'NORMAL' | 'ALERTA';
+}
+
+export interface BiSerieDato {
+  etiqueta: string;
+  valor: number;
+  color: string;
+  detalle: string;
+}
+
+export interface BiArticuloDemandaItem {
+  articuloId: number;
+  codigo: string;
+  descripcion: string;
+  claseAbc: string;
+  cantidadDemanda: number;
+  valorEstimado: number;
+}
+
+export interface BiDashboardResponse {
+  kpis: BiKpiItem[];
+  inventarioPorClaseAbc: BiSerieDato[];
+  stockPorAlmacen: BiSerieDato[];
+  demandaVsMpsPorPeriodo: BiSerieDato[];
+  topFaltantesCriticos: FaltanteCriticoItem[];
+  topArticulosDemanda: BiArticuloDemandaItem[];
+}
+
+// =============================================================================
+// Interfaces Nivel 4: Asistente por Voz & IA
+// =============================================================================
+
+export interface AsistenteIaConsultaRequest {
+  pregunta: string;
+}
+
+export interface AsistenteIaConsultaResponse {
+  habilitadoPorPlan: boolean;
+  intencion: string;
+  preguntaOriginal: string;
+  mensajeTexto: string;
+  mensajeVoz: string;
+  tipoVisualizacion: 'TABLA' | 'KPI' | 'LISTA' | 'TEXTO';
+  metadata: Record<string, any>;
+  datos: Record<string, any>[];
+}
+

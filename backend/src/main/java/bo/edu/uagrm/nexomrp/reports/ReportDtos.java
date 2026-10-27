@@ -56,4 +56,117 @@ public final class ReportDtos {
             String tipoAccionRecomendada
     ) {
     }
+
+    // =========================================================================
+    // DTOs para Nivel 2: Consultas Dinámicas QBE (Query By Example)
+    // =========================================================================
+
+    public record QbeCampoMetadato(
+            String campo,
+            String etiqueta,
+            String tipo, // TEXTO, NUMERO, FECHA, BOOLEANO, OPCION
+            List<String> opciones
+    ) {
+    }
+
+    public record QbeEntidadMetadato(
+            String entidad,
+            String etiqueta,
+            String descripcion,
+            List<QbeCampoMetadato> campos
+    ) {
+    }
+
+    public record QbeFiltro(
+            String campo,
+            String operador, // IGUAL, DIFERENTE, CONTIENE, MAYOR_QUE, MENOR_QUE, ENTRE
+            String valor,
+            String valorHasta
+    ) {
+    }
+
+    public record QbeConsultaRequest(
+            String entidad,
+            List<QbeFiltro> filtros,
+            List<String> columnas,
+            String ordenCampo,
+            String ordenDireccion,
+            Integer pagina,
+            Integer tamano
+    ) {
+    }
+
+    public record QbeResultadoResponse(
+            String entidad,
+            long totalRegistros,
+            int pagina,
+            int totalPaginas,
+            List<String> columnas,
+            List<java.util.Map<String, Object>> filas
+    ) {
+    }
+
+    // =========================================================================
+    // DTOs para Nivel 3: Tablero Analítico y Business Intelligence (BI)
+    // =========================================================================
+
+    public record BiKpiItem(
+            String clave,
+            String etiqueta,
+            BigDecimal valor,
+            String unidad,
+            String tendencia, // POSITIVA, NEUTRA, ATENCION
+            String estado // EXCELENTE, NORMAL, ALERTA
+    ) {
+    }
+
+    public record BiSerieDato(
+            String etiqueta,
+            BigDecimal valor,
+            String color,
+            String detalle
+    ) {
+    }
+
+    public record BiArticuloDemandaItem(
+            Long articuloId,
+            String codigo,
+            String descripcion,
+            String claseAbc,
+            BigDecimal cantidadDemanda,
+            BigDecimal valorEstimado
+    ) {
+    }
+
+    public record BiDashboardResponse(
+            List<BiKpiItem> kpis,
+            List<BiSerieDato> inventarioPorClaseAbc,
+            List<BiSerieDato> stockPorAlmacen,
+            List<BiSerieDato> demandaVsMpsPorPeriodo,
+            List<FaltanteCriticoItem> topFaltantesCriticos,
+            List<BiArticuloDemandaItem> topArticulosDemanda
+    ) {
+    }
+
+    // =========================================================================
+    // DTOs para Nivel 4: Asistente de Reportes por Voz & IA
+    // =========================================================================
+
+    public record AsistenteIaConsultaRequest(
+            String pregunta
+    ) {
+    }
+
+    public record AsistenteIaConsultaResponse(
+            boolean habilitadoPorPlan,
+            String intencion,
+            String preguntaOriginal,
+            String mensajeTexto,
+            String mensajeVoz,
+            String tipoVisualizacion, // TABLA, KPI, LISTA, TEXTO
+            java.util.Map<String, Object> metadata,
+            List<java.util.Map<String, Object>> datos
+    ) {
+    }
 }
+

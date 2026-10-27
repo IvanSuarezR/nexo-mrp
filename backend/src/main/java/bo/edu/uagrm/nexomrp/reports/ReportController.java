@@ -9,22 +9,40 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import bo.edu.uagrm.nexomrp.mrp.MrpCorrida;
+import bo.edu.uagrm.nexomrp.reports.ReportDtos.AsistenteIaConsultaRequest;
+import bo.edu.uagrm.nexomrp.reports.ReportDtos.AsistenteIaConsultaResponse;
+import bo.edu.uagrm.nexomrp.reports.ReportDtos.BiDashboardResponse;
 import bo.edu.uagrm.nexomrp.reports.ReportDtos.FaltanteCriticoItem;
 import bo.edu.uagrm.nexomrp.reports.ReportDtos.InventarioProyectadoReportResponse;
+import bo.edu.uagrm.nexomrp.reports.ReportDtos.QbeConsultaRequest;
+import bo.edu.uagrm.nexomrp.reports.ReportDtos.QbeEntidadMetadato;
+import bo.edu.uagrm.nexomrp.reports.ReportDtos.QbeResultadoResponse;
 
 @RestController
 @RequestMapping("/api/reportes")
 public class ReportController {
 
     private final ReportService reportService;
+    private final QbeReportService qbeReportService;
+    private final BiReportService biReportService;
+    private final AsistenteIaReportService asistenteIaReportService;
 
-    public ReportController(ReportService reportService) {
+    public ReportController(
+            ReportService reportService,
+            QbeReportService qbeReportService,
+            BiReportService biReportService,
+            AsistenteIaReportService asistenteIaReportService) {
         this.reportService = reportService;
+        this.qbeReportService = qbeReportService;
+        this.biReportService = biReportService;
+        this.asistenteIaReportService = asistenteIaReportService;
     }
 
     @GetMapping("/inventario-proyectado")
@@ -118,4 +136,54 @@ public class ReportController {
                 .header(HttpHeaders.CONTENT_TYPE, contentType)
                 .body(contenido);
     }
+
+    // =========================================================================
+    // Endpoints Nivel 2: Consultas Dinámicas QBE (Query By Example)
+    // =========================================================================
+
+    @GetMapping("/qbe/metadatos")
+    @PreAuthorize("hasAuthority('PERMISO_REPORTES_CONSULTAR')")
+    public ResponseEntity<List<QbeEntidadMetadato>> obtenerMetadatosQbe() {
+        return ResponseEntity.ok(qbeReportService.getMetadatos());
+    }
+
+    @PostMapping("/qbe/consultar")
+    @PreAuthorize("hasAuthority('PERMISO_REPORTES_CONSULTAR')")
+    public ResponseEntity<QbeResultadoResponse> ejecutarConsultaQbe(@RequestBody QbeConsultaRequest request) {
+        return ResponseEntity.ok(qbeReportService.ejecutarConsulta(request));
+    }
+
+    @PostMapping("/qbe/exportar")
+    @PreAuthorize("hasAuthority('PERMISO_REPORTES_EXPORTAR')")
+    public ResponseEntity<byte[]> exportarConsultaQbeCsv(@RequestBody QbeConsultaRequest request) {
+        byte[] csv = qbeReportService.exportarCsv(request);
+        String timestamp = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss").format(Instant.now().atZone(java.time.ZoneOffset.UTC));
+        String filename = String.format("Consulta_QBE_%s_%s.csv", request.entidad(), timestamp);
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+                .header(HttpHeaders.CONTENT_TYPE, "text/csv; charset=UTF-8")
+                .body(csv);
+    }
+
+    // =========================================================================
+    // Endpoints Nivel 3: Tablero Analítico y Business Intelligence (BI)
+    // =========================================================================
+
+    @GetMapping("/bi/dashboard")
+    @PreAuthorize("hasAuthority('PERMISO_REPORTES_CONSULTAR')")
+    public ResponseEntity<BiDashboardResponse> obtenerDashboardBi() {
+        return ResponseEntity.ok(biReportService.obtenerDashboardBi());
+    }
+
+    // =========================================================================
+    // Endpoints Nivel 4: Asistente de Reportes por Voz & IA
+    // =========================================================================
+
+    @PostMapping("/asistente-ia/consultar")
+    @PreAuthorize("hasAuthority('PERMISO_REPORTES_CONSULTAR')")
+    public ResponseEntity<AsistenteIaConsultaResponse> consultarAsistenteIa(@RequestBody AsistenteIaConsultaRequest request) {
+        return ResponseEntity.ok(asistenteIaReportService.procesarConsulta(request));
+    }
 }
+

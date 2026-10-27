@@ -165,4 +165,54 @@ export class ReportesService {
     document.body.removeChild(link);
     window.URL.revokeObjectURL(url);
   }
+
+  // =========================================================================
+  // Métodos Nivel 2: Consultas Dinámicas QBE (Query By Example)
+  // =========================================================================
+
+  getMetadatosQbe(): Observable<import('../models/reportes.models').QbeEntidadMetadato[]> {
+    return this.http.get<import('../models/reportes.models').QbeEntidadMetadato[]>(
+      `${this.baseUrl}/qbe/metadatos`
+    );
+  }
+
+  consultarQbe(
+    request: import('../models/reportes.models').QbeConsultaRequest
+  ): Observable<import('../models/reportes.models').QbeResultadoResponse> {
+    return this.http.post<import('../models/reportes.models').QbeResultadoResponse>(
+      `${this.baseUrl}/qbe/consultar`,
+      request
+    );
+  }
+
+  exportarQbeCsv(
+    request: import('../models/reportes.models').QbeConsultaRequest
+  ): Observable<Blob> {
+    return this.http.post(`${this.baseUrl}/qbe/exportar`, request, {
+      responseType: 'blob',
+    });
+  }
+
+  // =========================================================================
+  // Métodos Nivel 3: Tablero Analítico y Business Intelligence (BI)
+  // =========================================================================
+
+  getDashboardBi(): Observable<import('../models/reportes.models').BiDashboardResponse> {
+    return this.http.get<import('../models/reportes.models').BiDashboardResponse>(
+      `${this.baseUrl}/bi/dashboard`
+    );
+  }
+
+  // =========================================================================
+  // Métodos Nivel 4: Asistente de Reportes por Voz & IA
+  // =========================================================================
+
+  consultarAsistenteIa(
+    pregunta: string
+  ): Observable<import('../models/reportes.models').AsistenteIaConsultaResponse> {
+    return this.http.post<import('../models/reportes.models').AsistenteIaConsultaResponse>(
+      `${this.baseUrl}/asistente-ia/consultar`,
+      { pregunta }
+    );
+  }
 }

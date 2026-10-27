@@ -4,6 +4,7 @@ import {
   Component,
   computed,
   inject,
+  OnDestroy,
   OnInit,
   signal,
 } from '@angular/core';
@@ -18,9 +19,15 @@ import { AuthService } from '@core/auth/auth.service';
 import { Permissions } from '@core/permissions/permission.constants';
 import { MrpCorridaResponse, MrpMatrizFilaResponse } from '../../mrp/models/mrp.models';
 import {
+  AsistenteIaConsultaResponse,
+  BiDashboardResponse,
   FaltanteCriticoItem,
   FilaInventarioProyectadoUi,
   InventarioProyectadoReportResponse,
+  QbeConsultaRequest,
+  QbeEntidadMetadato,
+  QbeFiltro,
+  QbeResultadoResponse,
 } from '../models/reportes.models';
 import { ReportesService } from '../services/reportes.service';
 
@@ -51,10 +58,13 @@ interface OpcionAbc {
   templateUrl: './informes.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class InformesComponent implements OnInit {
+export class InformesComponent implements OnInit, OnDestroy {
   private readonly reportesService = inject(ReportesService);
   private readonly auth = inject(AuthService);
   private readonly messageService = inject(MessageService);
+
+  // Navegación por pestañas de los 4 niveles de reporte
+  readonly pestanaActiva = signal<'inventario' | 'qbe' | 'bi' | 'asistente'>('inventario');
 
   // Permisos
   readonly canExportar = computed(() => {
@@ -64,26 +74,23 @@ export class InformesComponent implements OnInit {
     );
   });
 
-  // Estado reactivo principal
+  // =========================================================================
+  // ESTADO NIVEL 1: INVENTARIO PROYECTADO Y FALTANTES (HU-38 / HU-40)
+  // =========================================================================
   readonly loading = signal(false);
   readonly exportando = signal(false);
   readonly error = signal<string | null>(null);
 
-  // Corridas y selección
   readonly corridas = signal<MrpCorridaResponse[]>([]);
   readonly corridaSeleccionadaId = signal<number | null>(null);
-
-  // Datos sin procesar recibidos del backend
   readonly inventarioReporte = signal<InventarioProyectadoReportResponse | null>(null);
   readonly faltantesCriticos = signal<FaltanteCriticoItem[]>([]);
   readonly matrizMrp = signal<MrpMatrizFilaResponse[]>([]);
 
-  // Filtros de usuario (HU-38)
   readonly filtroTexto = signal('');
   readonly soloFaltantesCriticos = signal(false);
   readonly filtroAbc = signal('');
 
-  // Opciones para filtros
   readonly opcionesAbc: OpcionAbc[] = [
     { label: 'Todas las clases ABC', value: '' },
     { label: 'Clase A (Alto valor)', value: 'A' },
@@ -101,7 +108,6 @@ export class InformesComponent implements OnInit {
     });
   });
 
-  // Matriz unificada de inventario proyectado período a período
   readonly filasProyectadas = computed<FilaInventarioProyectadoUi[]>(() => {
     const reporte = this.inventarioReporte();
     if (!reporte || !reporte.items || reporte.items.length === 0) {
@@ -109,7 +115,6 @@ export class InformesComponent implements OnInit {
     }
 
     const matriz = this.matrizMrp();
-    // Indexar matriz por `articuloId_periodoSemana` para búsqueda O(1)
     const mapaMatriz = new Map<string, MrpMatrizFilaResponse>();
     for (const fila of matriz) {
       mapaMatriz.set(`${fila.articuloId}_${fila.periodoSemana}`, fila);
@@ -118,24 +123,23 @@ export class InformesComponent implements OnInit {
     const resultado: FilaInventarioProyectadoUi[] = [];
 
     for (const art of reporte.items) {
-      let balancePrevio = art.stockActual;
+      for (const p of art.periodos) {
+        const datosMatriz = mapaMatriz.get(`${art.articuloId}_${p.semana}`);
 
-      for (let i = 0; i < art.periodos.length; i++) {
-        const p = art.periodos[i];
-        const key = `${art.articuloId}_${p.semana}`;
-        const filaMatriz = mapaMatriz.get(key);
+        const invInicial = Number(art.stockActual);
+        const necBrutas = datosMatriz?.necesidadesBrutas != null ? Number(datosMatriz.necesidadesBrutas) : 0;
+        const recepciones = datosMatriz?.recepcionesProgramadas != null ? Number(datosMatriz.recepcionesProgramadas) : 0;
+        const invProyectado = Number(p.inventarioProyectado);
+        const stockSeguridad = Number(art.stockSeguridad);
 
-        const necesidadesBrutas = filaMatriz ? filaMatriz.necesidadesBrutas : 0;
-        const recepciones = filaMatriz
-          ? filaMatriz.recepcionesProgramadas + filaMatriz.recepcionOrdenesPlanificadas
-          : 0;
+        const esCritico = p.alerta === 'QUIEBRE' || invProyectado < 0;
 
-        const invInicial = i === 0 ? art.stockActual : balancePrevio;
-        const invProyectado = p.inventarioProyectado;
-        balancePrevio = invProyectado;
-
-        const esQuiebre = p.alerta === 'QUIEBRE' || invProyectado < 0;
-        const esBajoSeguridad = !esQuiebre && (p.alerta === 'SEGURIDAD' || invProyectado <= art.stockSeguridad);
+        let accionRecomendada = '-';
+        if (esCritico) {
+          accionRecomendada = art.clasificacionAbc === 'A' ? 'Adelantar LOP Urgente' : 'Revisar Proveedor';
+        } else if (p.alerta === 'SEGURIDAD') {
+          accionRecomendada = 'Monitorear Colchón SS';
+        }
 
         resultado.push({
           articuloId: art.articuloId,
@@ -147,13 +151,13 @@ export class InformesComponent implements OnInit {
           anio: p.anio,
           fechaInicio: p.fechaInicio,
           inventarioInicial: invInicial,
-          necesidadesBrutas,
-          recepciones,
+          necesidadesBrutas: necBrutas,
+          recepciones: recepciones,
           inventarioProyectado: invProyectado,
-          stockSeguridad: art.stockSeguridad,
-          alerta: esQuiebre ? 'QUIEBRE' : esBajoSeguridad ? 'SEGURIDAD' : 'NORMAL',
-          esCritico: esQuiebre || esBajoSeguridad,
-          accionRecomendada: art.clasificacionAbc?.includes('FABRICADO') ? 'PRODUCCIÓN' : 'COMPRA',
+          stockSeguridad: stockSeguridad,
+          alerta: p.alerta,
+          esCritico: esCritico,
+          accionRecomendada: accionRecomendada,
         });
       }
     }
@@ -161,184 +165,411 @@ export class InformesComponent implements OnInit {
     return resultado;
   });
 
-  // Filas finales aplicando los filtros dinámicos (HU-38)
   readonly filasFiltradas = computed<FilaInventarioProyectadoUi[]>(() => {
-    let filas = this.filasProyectadas();
-    const soloCriticos = this.soloFaltantesCriticos();
+    let lista = this.filasProyectadas();
     const texto = this.filtroTexto().trim().toLowerCase();
-    const abc = this.filtroAbc();
+    const soloQuiebres = this.soloFaltantesCriticos();
 
-    if (soloCriticos) {
-      filas = filas.filter((f) => f.esCritico);
-    }
-
-    if (abc) {
-      filas = filas.filter((f) => f.clasificacionAbc === abc);
+    if (soloQuiebres) {
+      lista = lista.filter((f) => f.esCritico || f.alerta === 'QUIEBRE');
     }
 
     if (texto) {
-      filas = filas.filter(
+      lista = lista.filter(
         (f) =>
           f.codigo.toLowerCase().includes(texto) ||
-          f.descripcion.toLowerCase().includes(texto)
+          f.descripcion.toLowerCase().includes(texto) ||
+          f.unidad.toLowerCase().includes(texto)
       );
     }
 
-    return filas;
+    return lista;
   });
 
-  // Métricas e indicadores de planta (KPI Cards)
   readonly metricas = computed(() => {
-    const filas = this.filasProyectadas();
-    const idsArticulos = new Set(filas.map((f) => f.articuloId));
-    const totalArticulos = idsArticulos.size;
+    const reporte = this.inventarioReporte();
+    const faltantes = this.faltantesCriticos();
 
-    const articulosConQuiebre = new Set(
-      filas.filter((f) => f.alerta === 'QUIEBRE').map((f) => f.articuloId)
-    ).size;
+    const totalArticulos = reporte?.items?.length ?? 0;
+    const totalQuiebres = faltantes.length;
+    const itemsEnSeguridad = (reporte?.items ?? []).filter((item) =>
+      item.periodos.some((p) => p.alerta === 'SEGURIDAD')
+    ).length;
 
-    const articulosBajoSeguridad = new Set(
-      filas.filter((f) => f.alerta === 'SEGURIDAD').map((f) => f.articuloId)
-    ).size;
-
-    const articulosEstables = Math.max(0, totalArticulos - articulosConQuiebre - articulosBajoSeguridad);
+    const articulosNormales = Math.max(0, totalArticulos - totalQuiebres - itemsEnSeguridad);
+    const tasaSalud = totalArticulos > 0 ? Math.round((articulosNormales / totalArticulos) * 100) : 100;
 
     return {
       totalArticulos,
-      articulosConQuiebre,
-      articulosBajoSeguridad,
-      articulosEstables,
-      totalRegistros: this.filasFiltradas().length,
+      totalQuiebres,
+      itemsEnSeguridad,
+      tasaSalud,
     };
   });
 
+  // =========================================================================
+  // ESTADO NIVEL 2: QBE (QUERY BY EXAMPLE)
+  // =========================================================================
+  readonly qbeLoading = signal(false);
+  readonly qbeExportando = signal(false);
+  readonly qbeEntidades = signal<QbeEntidadMetadato[]>([]);
+  readonly qbeEntidadSeleccionada = signal<string>('ARTICULOS');
+  readonly qbeFiltros = signal<QbeFiltro[]>([
+    { campo: 'clasificacionAbc', operador: 'IGUAL', valor: 'A' },
+  ]);
+  readonly qbeResultado = signal<QbeResultadoResponse | null>(null);
+
+  readonly qbeEntidadActual = computed(() => {
+    const id = this.qbeEntidadSeleccionada();
+    return this.qbeEntidades().find((e) => e.entidad === id) ?? null;
+  });
+
+  // =========================================================================
+  // ESTADO NIVEL 3: BUSINESS INTELLIGENCE (BI)
+  // =========================================================================
+  readonly biLoading = signal(false);
+  readonly biDashboard = signal<BiDashboardResponse | null>(null);
+
+  // =========================================================================
+  // ESTADO NIVEL 4: ASISTENTE POR VOZ & IA
+  // =========================================================================
+  readonly asistenteLoading = signal(false);
+  readonly asistentePregunta = signal('');
+  readonly asistenteRespuesta = signal<AsistenteIaConsultaResponse | null>(null);
+  readonly escuchandoVoz = signal(false);
+  readonly speechRecognitionDisponible = signal(false);
+  private recognitionInstance: any = null;
+
   ngOnInit(): void {
     this.cargarCorridas();
+    this.verificarSoporteVoz();
   }
 
+  ngOnDestroy(): void {
+    this.detenerEscuchaVoz();
+  }
+
+  cambiarPestana(p: 'inventario' | 'qbe' | 'bi' | 'asistente'): void {
+    this.pestanaActiva.set(p);
+    if (p === 'qbe' && this.qbeEntidades().length === 0) {
+      this.cargarMetadatosQbe();
+    } else if (p === 'bi' && !this.biDashboard()) {
+      this.cargarDashboardBi();
+    } else if (p === 'asistente' && !this.asistenteRespuesta()) {
+      this.consultarAsistente('Resumen de estado de inventario');
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Lógica Nivel 1: Inventario Proyectado
+  // ---------------------------------------------------------------------------
   cargarCorridas(): void {
     this.loading.set(true);
     this.error.set(null);
 
     this.reportesService.getCorridas().subscribe({
-      next: (corridas) => {
-        this.corridas.set(corridas);
-        // Seleccionar la corrida más reciente completada o la primera disponible
-        const completada = corridas.find((c) => c.estado === 'COMPLETADA') || corridas[0];
-        if (completada) {
-          this.corridaSeleccionadaId.set(completada.id);
+      next: (data) => {
+        const corridasCompletadas = (data ?? []).filter((c) => c.estado === 'COMPLETADA');
+        this.corridas.set(corridasCompletadas);
+
+        if (corridasCompletadas.length > 0) {
+          const seleccionada = this.corridaSeleccionadaId();
+          const corridaExiste = corridasCompletadas.some((c) => c.id === seleccionada);
+
+          if (!seleccionada || !corridaExiste) {
+            this.corridaSeleccionadaId.set(corridasCompletadas[0].id);
+          }
           this.cargarReporte();
         } else {
           this.loading.set(false);
+          this.error.set('No se encontraron ejecuciones MRP completadas en el sistema.');
         }
       },
       error: (err) => {
         this.loading.set(false);
-        this.error.set(
-          err.error?.message || 'Error al cargar las ejecuciones MRP disponibles.'
-        );
+        this.error.set(err?.error?.message ?? 'Error al consultar las ejecuciones MRP.');
       },
     });
-  }
-
-  onCorridaChange(nuevoId: number): void {
-    this.corridaSeleccionadaId.set(nuevoId);
-    this.cargarReporte();
   }
 
   cargarReporte(): void {
     const corridaId = this.corridaSeleccionadaId();
+    if (!corridaId) return;
+
     this.loading.set(true);
     this.error.set(null);
 
-    // Cargar Inventario Proyectado, Faltantes y Matriz APICS en paralelo
     this.reportesService.getInventarioProyectado(corridaId, this.filtroAbc()).subscribe({
-      next: (reporte) => {
-        this.inventarioReporte.set(reporte);
+      next: (data) => {
+        this.inventarioReporte.set(data);
 
-        if (corridaId != null) {
-          // Cargar matriz APICS para cruzar Necesidades Brutas y Recepciones
-          this.reportesService.getMatrizCorrida(corridaId).subscribe({
-            next: (matriz) => {
-              this.matrizMrp.set(matriz);
-              this.loading.set(false);
-            },
-            error: () => {
-              // Si falla matriz, mantenemos el reporte con valores en 0 sin bloquear la vista
-              this.matrizMrp.set([]);
-              this.loading.set(false);
-            },
-          });
+        this.reportesService.getMatrizCorrida(corridaId).subscribe({
+          next: (matrizData) => {
+            this.matrizMrp.set(matrizData ?? []);
+          },
+          error: () => {
+            this.matrizMrp.set([]);
+          },
+        });
 
-          // Cargar faltantes críticos analíticos
-          this.reportesService.getFaltantesCriticos(corridaId, this.filtroAbc()).subscribe({
-            next: (faltantes) => this.faltantesCriticos.set(faltantes),
-            error: () => this.faltantesCriticos.set([]),
-          });
-        } else {
-          this.loading.set(false);
-        }
+        this.reportesService.getFaltantesCriticos(corridaId, this.filtroAbc()).subscribe({
+          next: (faltantes) => {
+            this.faltantesCriticos.set(faltantes ?? []);
+            this.loading.set(false);
+          },
+          error: () => {
+            this.faltantesCriticos.set([]);
+            this.loading.set(false);
+          },
+        });
       },
       error: (err) => {
         this.loading.set(false);
-        this.error.set(
-          err.error?.message || 'Error al obtener los datos de inventario proyectado.'
-        );
+        this.error.set(err?.error?.message ?? 'No se pudo cargar el reporte de inventario.');
       },
     });
   }
 
-  /**
-   * Exporta a formato binario Excel o PDF (HU-40)
-   */
+  onCorridaChange(event: any): void {
+    const id = event?.value ?? event;
+    if (id) {
+      this.corridaSeleccionadaId.set(id);
+      this.cargarReporte();
+    }
+  }
+
+  onAbcChange(event: any): void {
+    const abc = event?.value ?? event ?? '';
+    this.filtroAbc.set(abc);
+    this.cargarReporte();
+  }
+
   exportar(formato: 'xlsx' | 'pdf'): void {
-    if (!this.canExportar() || this.exportando()) return;
-
     const corridaId = this.corridaSeleccionadaId();
-    const soloCriticos = this.soloFaltantesCriticos();
-    this.exportando.set(true);
+    if (!corridaId) return;
 
-    const accion$ = soloCriticos
+    this.exportando.set(true);
+    const soloQuiebres = this.soloFaltantesCriticos();
+
+    const request$ = soloQuiebres
       ? this.reportesService.exportarFaltantesCriticos(corridaId, formato, this.filtroAbc())
       : this.reportesService.exportarInventarioProyectado(corridaId, formato, this.filtroAbc());
 
-    accion$.subscribe({
+    const prefijo = soloQuiebres ? 'Faltantes_Criticos' : 'Inventario_Proyectado';
+    const timestamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 15);
+    const nombreArchivo = `${prefijo}_Corrida_${corridaId}_${timestamp}.${formato}`;
+
+    request$.subscribe({
       next: (blob) => {
-        this.exportando.set(false);
-        const prefijo = soloCriticos ? 'Faltantes_Criticos' : 'Inventario_Proyectado';
-        const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-        const nombreArchivo = `${prefijo}_Corrida_${corridaId || 'Auto'}_${timestamp}.${formato}`;
-
         this.reportesService.descargarArchivo(blob, nombreArchivo);
-
+        this.exportando.set(false);
         this.messageService.add({
           severity: 'success',
-          summary: 'Exportación completada',
-          detail: `Archivo ${nombreArchivo} generado y descargado correctamente.`,
+          summary: 'Descarga Completa',
+          detail: `Reporte descargado correctamente en formato ${formato.toUpperCase()}.`,
         });
       },
-      error: (err) => {
+      error: () => {
         this.exportando.set(false);
         this.messageService.add({
           severity: 'error',
-          summary: 'Error en la exportación',
-          detail: err.error?.message || `No fue posible exportar el reporte a ${formato.toUpperCase()}.`,
+          summary: 'Fallo de Exportación',
+          detail: 'No se pudo generar el archivo de exportación solicitado.',
         });
       },
     });
   }
 
-  limpiarFiltros(): void {
-    this.filtroTexto.set('');
-    this.filtroAbc.set('');
-    this.soloFaltantesCriticos.set(false);
+  // ---------------------------------------------------------------------------
+  // Lógica Nivel 2: QBE (Query By Example)
+  // ---------------------------------------------------------------------------
+  cargarMetadatosQbe(): void {
+    this.qbeLoading.set(true);
+    this.reportesService.getMetadatosQbe().subscribe({
+      next: (data) => {
+        this.qbeEntidades.set(data);
+        this.qbeLoading.set(false);
+        this.ejecutarConsultaQbe();
+      },
+      error: () => {
+        this.qbeLoading.set(false);
+      },
+    });
   }
 
-  hayFiltrosActivos(): boolean {
-    return (
-      this.filtroTexto().trim().length > 0 ||
-      this.filtroAbc().length > 0 ||
-      this.soloFaltantesCriticos()
-    );
+  cambiarEntidadQbe(entidad: string): void {
+    this.qbeEntidadSeleccionada.set(entidad);
+    const ent = this.qbeEntidades().find((e) => e.entidad === entidad);
+    if (ent && ent.campos.length > 0) {
+      this.qbeFiltros.set([
+        { campo: ent.campos[0].campo, operador: 'CONTIENE', valor: '' },
+      ]);
+    } else {
+      this.qbeFiltros.set([]);
+    }
+    this.ejecutarConsultaQbe();
+  }
+
+  agregarFiltroQbe(): void {
+    const ent = this.qbeEntidadActual();
+    if (!ent || ent.campos.length === 0) return;
+    this.qbeFiltros.update((f) => [
+      ...f,
+      { campo: ent.campos[0].campo, operador: 'CONTIENE', valor: '' },
+    ]);
+  }
+
+  eliminarFiltroQbe(index: number): void {
+    this.qbeFiltros.update((f) => f.filter((_, i) => i !== index));
+  }
+
+  ejecutarConsultaQbe(): void {
+    this.qbeLoading.set(true);
+    const request: QbeConsultaRequest = {
+      entidad: this.qbeEntidadSeleccionada(),
+      filtros: this.qbeFiltros().filter((f) => f.valor && f.valor.trim() !== ''),
+      pagina: 0,
+      tamano: 25,
+    };
+
+    this.reportesService.consultarQbe(request).subscribe({
+      next: (res) => {
+        this.qbeResultado.set(res);
+        this.qbeLoading.set(false);
+      },
+      error: () => {
+        this.qbeLoading.set(false);
+      },
+    });
+  }
+
+  exportarQbeCsv(): void {
+    this.qbeExportando.set(true);
+    const request: QbeConsultaRequest = {
+      entidad: this.qbeEntidadSeleccionada(),
+      filtros: this.qbeFiltros().filter((f) => f.valor && f.valor.trim() !== ''),
+      pagina: 0,
+      tamano: 5000,
+    };
+
+    this.reportesService.exportarQbeCsv(request).subscribe({
+      next: (blob) => {
+        const timestamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 15);
+        this.reportesService.descargarArchivo(blob, `Consulta_QBE_${request.entidad}_${timestamp}.csv`);
+        this.qbeExportando.set(false);
+      },
+      error: () => {
+        this.qbeExportando.set(false);
+      },
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Lógica Nivel 3: Business Intelligence (BI)
+  // ---------------------------------------------------------------------------
+  cargarDashboardBi(): void {
+    this.biLoading.set(true);
+    this.reportesService.getDashboardBi().subscribe({
+      next: (data) => {
+        this.biDashboard.set(data);
+        this.biLoading.set(false);
+      },
+      error: () => {
+        this.biLoading.set(false);
+      },
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Lógica Nivel 4: Asistente de Reportes por Voz & IA
+  // ---------------------------------------------------------------------------
+  verificarSoporteVoz(): void {
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    this.speechRecognitionDisponible.set(!!SpeechRecognition);
+  }
+
+  iniciarEscuchaVoz(): void {
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Micrófono No Soportado',
+        detail: 'Tu navegador no soporta Web Speech Recognition API.',
+      });
+      return;
+    }
+
+    try {
+      this.recognitionInstance = new SpeechRecognition();
+      this.recognitionInstance.lang = 'es-ES';
+      this.recognitionInstance.interimResults = false;
+      this.recognitionInstance.maxAlternatives = 1;
+
+      this.recognitionInstance.onstart = () => {
+        this.escuchandoVoz.set(true);
+      };
+
+      this.recognitionInstance.onresult = (event: any) => {
+        const transcript = event.results[0][0].transcript;
+        this.asistentePregunta.set(transcript);
+        this.escuchandoVoz.set(false);
+        this.consultarAsistente(transcript);
+      };
+
+      this.recognitionInstance.onerror = () => {
+        this.escuchandoVoz.set(false);
+      };
+
+      this.recognitionInstance.onend = () => {
+        this.escuchandoVoz.set(false);
+      };
+
+      this.recognitionInstance.start();
+    } catch {
+      this.escuchandoVoz.set(false);
+    }
+  }
+
+  detenerEscuchaVoz(): void {
+    if (this.recognitionInstance) {
+      this.recognitionInstance.stop();
+      this.escuchandoVoz.set(false);
+    }
+  }
+
+  consultarAsistente(preguntaPrevia?: string): void {
+    const pregunta = preguntaPrevia ?? this.asistentePregunta();
+    if (!pregunta.trim()) return;
+
+    this.asistenteLoading.set(true);
+    this.reportesService.consultarAsistenteIa(pregunta).subscribe({
+      next: (res) => {
+        this.asistenteRespuesta.set(res);
+        this.asistenteLoading.set(false);
+        if (res.mensajeVoz) {
+          this.reproducirAudio(res.mensajeVoz);
+        }
+      },
+      error: () => {
+        this.asistenteLoading.set(false);
+      },
+    });
+  }
+
+  reproducirAudio(texto: string): void {
+    if (!('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(texto);
+      utterance.lang = 'es-ES';
+      utterance.rate = 1.0;
+      window.speechSynthesis.speak(utterance);
+    } catch {
+      // Ignorar si el navegador bloquea la síntesis automática
+    }
+  }
+
+  getObjetoKeys(obj: any): string[] {
+    return obj ? Object.keys(obj) : [];
   }
 }

@@ -13,12 +13,16 @@ Get-Content $envFile | ForEach-Object {
     }
 }
 
-$database = if ($env:POSTGRES_DB) { $env:POSTGRES_DB } else { 'nexomrp' }
-$username = if ($env:POSTGRES_USER) { $env:POSTGRES_USER } else { 'nexomrp' }
-$password = if ($null -ne $env:POSTGRES_PASSWORD) { $env:POSTGRES_PASSWORD } else { 'nexomrp_dev' }
+$database = if ($env:POSTGRES_DB) { $env:POSTGRES_DB } elseif ($env:DB_NAME) { $env:DB_NAME } else { 'nexomrp' }
+$username = if ($env:POSTGRES_USER) { $env:POSTGRES_USER } elseif ($env:DB_USERNAME) { $env:DB_USERNAME } else { 'nexomrp' }
+$password = if ($null -ne $env:POSTGRES_PASSWORD) { $env:POSTGRES_PASSWORD } elseif ($null -ne $env:DB_PASSWORD) { $env:DB_PASSWORD } else { 'nexomrp_dev' }
+$hostName = if ($env:DB_HOST) { $env:DB_HOST } else { 'localhost' }
+$port = if ($env:DB_PORT) { $env:DB_PORT } elseif ($env:POSTGRES_PORT) { $env:POSTGRES_PORT } else { '5432' }
 
 $env:SPRING_PROFILES_ACTIVE = 'postgres'
-$env:DB_URL = "jdbc:postgresql://localhost:5432/$database"
+if (-not $env:DB_URL) {
+    $env:DB_URL = "jdbc:postgresql://${hostName}:${port}/$database"
+}
 $env:DB_USERNAME = $username
 $env:DB_PASSWORD = $password
 

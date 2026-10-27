@@ -8,7 +8,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-nexomrp}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nexomrp_dev}
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
     healthcheck:
@@ -26,10 +26,16 @@ services:
       DB_USERNAME: ${POSTGRES_USER:-nexomrp}
       DB_PASSWORD: ${POSTGRES_PASSWORD:-nexomrp_dev}
       JWT_SECRET: ${JWT_SECRET:-nexomrp-desarrollo-secreto-cambiar-antes-de-produccion}
+      SUPER_ADMIN_EMAIL: ${SUPER_ADMIN_EMAIL:-superadmin@nexomrp.com}
+      SUPER_ADMIN_PASSWORD: ${SUPER_ADMIN_PASSWORD:-}
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-sk_test_mock}
       STRIPE_PUBLIC_KEY: ${STRIPE_PUBLIC_KEY:-pk_test_mock}
       STRIPE_CURRENCY: ${STRIPE_CURRENCY:-USD}
+      # Mock solo para desarrollo local. En produccion use STRIPE_MOCK_ENABLED=false.
       STRIPE_MOCK_ENABLED: ${STRIPE_MOCK_ENABLED:-true}
+      STRIPE_MOCK_ALLOWED: ${STRIPE_MOCK_ALLOWED:-true}
+      STRIPE_MOCK_TTL: ${STRIPE_MOCK_TTL:-PT30M}
+      STRIPE_MOCK_MAX_INTENTS: ${STRIPE_MOCK_MAX_INTENTS:-10000}
     ports:
       - "8080:8080"
     depends_on:

@@ -96,6 +96,7 @@ public class SaasService {
 
     @Value("${stripe.currency:USD}")
     private String monedaCobro;
+
     public SaasService(
             EmpresaRepository empresaRepository,
             PlanSuscripcionRepository planSuscripcionRepository,
@@ -472,13 +473,16 @@ public class SaasService {
         return "email:" + email.trim().toLowerCase(Locale.ROOT);
     }
 
-    private static final java.util.regex.Pattern COMPROBANTE =
-            java.util.regex.Pattern.compile("^[A-Za-z0-9][A-Za-z0-9-]{5,59}$");
+    private static final java.util.regex.Pattern COMPROBANTE = java.util.regex.Pattern
+            .compile("^[A-Za-z0-9][A-Za-z0-9-]{5,59}$");
 
     private record PagoValidado(String metodo, String paymentIntentId, String referencia, String estadoPago) {
     }
 
-    /** Valida el pago según el método: Stripe (TARJETA) o comprobante bancario (QR/TRANSFERENCIA). */
+    /**
+     * Valida el pago según el método: Stripe (TARJETA) o comprobante bancario
+     * (QR/TRANSFERENCIA).
+     */
     private PagoValidado validarPago(
             String metodoSolicitado,
             String paymentIntentId,
@@ -618,8 +622,7 @@ public class SaasService {
                         "Registro de movimientos de stock",
                         "Acceso limitado a órdenes de producción y funciones MRP",
                         "Reportes básicos",
-                        "Sin tarjeta bancaria y sin fecha de vencimiento"
-                );
+                        "Sin tarjeta bancaria y sin fecha de vencimiento");
             }
             case "BASICO" -> {
                 descripcion = "Para pequeños negocios y talleres en crecimiento.";
@@ -628,8 +631,7 @@ public class SaasService {
                         "2 almacenes",
                         "Hasta 200 productos",
                         "Inventario, órdenes de producción y funciones MRP básicas",
-                        "Reportes básicos"
-                );
+                        "Reportes básicos");
             }
             case "INTERMEDIO" -> {
                 descripcion = "Control integral para medianas empresas de manufactura.";
@@ -639,8 +641,7 @@ public class SaasService {
                         "Hasta 1.000 productos",
                         "Funciones MRP disponibles",
                         "Gestión de permisos y reportes avanzados",
-                        "Backups automáticos en la nube"
-                );
+                        "Backups automáticos en la nube");
             }
             case "AVANZADO" -> {
                 descripcion = "Mayor capacidad para operaciones complejas y plantas industriales.";
@@ -651,8 +652,7 @@ public class SaasService {
                         "Funciones MRP disponibles",
                         "Reportes y análisis avanzados",
                         "Mayor capacidad de planificación",
-                        "Backups automáticos y reportes voz/IA"
-                );
+                        "Backups automáticos y reportes voz/IA");
             }
             default -> {
                 descripcion = "Plan de suscripción de Nexo MRP.";
@@ -677,7 +677,8 @@ public class SaasService {
             throw new BadRequestException("Debe indicar el plan de suscripción (planId).");
         }
         PlanSuscripcion plan = planSuscripcionRepository.findById(request.planId())
-                .orElseThrow(() -> new NotFoundException("Plan de suscripción no encontrado con ID: " + request.planId()));
+                .orElseThrow(
+                        () -> new NotFoundException("Plan de suscripción no encontrado con ID: " + request.planId()));
 
         // 4. Determinar vigencia, periodicidad y monto según tipo de plan
         boolean esGratis = plan.getNombre().equalsIgnoreCase("GRATIS");
@@ -745,8 +746,10 @@ public class SaasService {
                 ? request.tipoRubro().trim()
                 : "MANUFACTURA";
 
-        // 6-9. Persistencia principal en su propia transacción, confirmada antes del seed
-        // (el seed corre en otra sesión/tenant y necesita ver la empresa ya confirmada por la FK).
+        // 6-9. Persistencia principal en su propia transacción, confirmada antes del
+        // seed
+        // (el seed corre en otra sesión/tenant y necesita ver la empresa ya confirmada
+        // por la FK).
         final Long[] ids = new Long[2];
         final String finalCodigo = codigoEmpresa;
         final String finalSlug = dominioSlug;
@@ -755,9 +758,10 @@ public class SaasService {
             Empresa empresa = empresaRepository.save(
                     new Empresa(finalCodigo, request.razonSocial().trim(), finalSlug, tipoRubro, nitClean));
 
-            String estadoInicial = (pagoFinal != null && "PENDIENTE_VERIFICACION".equalsIgnoreCase(pagoFinal.estadoPago()))
-                    ? "PENDIENTE_VERIFICACION"
-                    : "ACTIVA";
+            String estadoInicial = (pagoFinal != null
+                    && "PENDIENTE_VERIFICACION".equalsIgnoreCase(pagoFinal.estadoPago()))
+                            ? "PENDIENTE_VERIFICACION"
+                            : "ACTIVA";
             SuscripcionEmpresa suscripcion = new SuscripcionEmpresa(
                     empresa, plan, fechaInicio, fechaFin, estadoInicial, periodicidad, metodoPago, montoACobrar);
             if (pagoFinal != null) {
@@ -789,7 +793,8 @@ public class SaasService {
         Long empresaId = ids[0];
         Long adminId = ids[1];
 
-        // 10. Seed obligatorio de parámetros y calendario en nueva empresa (REQUIRES_NEW)
+        // 10. Seed obligatorio de parámetros y calendario en nueva empresa
+        // (REQUIRES_NEW)
         TenantContext.set(empresaId, false);
         try {
             saasEmpresaSeeder.seedEmpresaNueva(empresaId);
@@ -844,33 +849,23 @@ public class SaasService {
         // Conteo de recursos
         long usuariosUsados = usuarioRepository.countByEmpresaId(empresaId);
 
-        TenantContext.set(empresaId, false);
-        long articulosUsados;
-        long almacenesUsados;
-        try {
-            articulosUsados = articuloRepository.count();
-            almacenesUsados = almacenRepository.count();
-        } finally {
-            TenantContext.clear();
-        }
+        long articulosUsados = articuloRepository.count();
+        long almacenesUsados = almacenRepository.count();
 
         ConsumoRecursoDto consumoUsuarios = new ConsumoRecursoDto(
                 usuariosUsados,
                 plan.getMaxUsuarios(),
-                plan.getMaxUsuarios() == null
-        );
+                plan.getMaxUsuarios() == null);
 
         ConsumoRecursoDto consumoArticulos = new ConsumoRecursoDto(
                 articulosUsados,
                 plan.getMaxArticulos(),
-                plan.getMaxArticulos() == null
-        );
+                plan.getMaxArticulos() == null);
 
         ConsumoRecursoDto consumoAlmacenes = new ConsumoRecursoDto(
                 almacenesUsados,
                 plan.getMaxAlmacenes(),
-                plan.getMaxAlmacenes() == null
-        );
+                plan.getMaxAlmacenes() == null);
 
         SolicitudUpgradeResponse solicitudPendiente = solicitudUpgradeRepository
                 .findFirstByIdEmpresaAndEstadoOrderByIdDesc(empresaId, "PENDIENTE_VERIFICACION")
@@ -887,8 +882,7 @@ public class SaasService {
                 consumoUsuarios,
                 consumoArticulos,
                 consumoAlmacenes,
-                solicitudPendiente
-        );
+                solicitudPendiente);
     }
 
     private TenantResumenDto mapearTenantResumen(Empresa empresa) {
@@ -919,8 +913,7 @@ public class SaasService {
                 suscripcion == null ? null : suscripcion.getFechaFin(),
                 usuarioRepository.countByEmpresaId(empresaId),
                 articuloRepository.countGlobalByEmpresaId(empresaId),
-                solicitudPendiente
-        );
+                solicitudPendiente);
     }
 
     private String slugificar(String input) {

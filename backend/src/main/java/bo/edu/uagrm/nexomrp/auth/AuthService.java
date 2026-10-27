@@ -61,4 +61,8 @@ public class AuthService {
     public CurrentUserResponse updateCurrentUser(String email, UpdateProfileRequest request) {
         return usuarioService.updateOwnProfile(email, request);
     }
+    @org.springframework.transaction.annotation.Transactional
+    public void resetPassword(AuthDtos.ResetPasswordRequest request) {
+        usuarioService.resetPasswordDirecto(request.email(), request.nuevaPassword());
+    }
 }

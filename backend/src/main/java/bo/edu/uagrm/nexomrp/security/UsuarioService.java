@@ -300,4 +300,14 @@ public class UsuarioService {
         return usuarioRepository.findByIdAndEmpresaId(id, empresaId)
                 .orElseThrow(() -> new NotFoundException("Usuario no encontrado"));
     }
+    public void resetPasswordDirecto(String email, String nuevaPassword) {
+        String emailClean = email == null ? "" : email.trim().toLowerCase();
+        Usuario usuario = usuarioRepository.findWithRolesAndPermisosByEmailIgnoreCase(emailClean)
+                .orElseThrow(() -> new NotFoundException("Usuario no encontrado con correo: " + emailClean));
+        usuario.setPasswordHash(passwordEncoder.encode(nuevaPassword));
+        usuario.setCredencialInicial(false);
+        usuario.setIntentosFallidos(0);
+        usuario.setBloqueadoHasta(null);
+        usuarioRepository.save(usuario);
+    }
 }

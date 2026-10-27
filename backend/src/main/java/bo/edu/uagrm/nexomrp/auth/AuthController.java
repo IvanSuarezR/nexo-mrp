@@ -49,4 +49,10 @@ public class AuthController {
     void logout(@AuthenticationPrincipal Jwt jwt) {
         authService.logout(jwt);
     }
+    @PostMapping("/recuperar-password")
+    @ResponseStatus(HttpStatus.OK)
+    public java.util.Map<String, String> resetPassword(@Valid @RequestBody AuthDtos.ResetPasswordRequest request) {
+        authService.resetPassword(request);
+        return java.util.Map.of("message", "Contraseña restablecida con éxito");
+    }
 }

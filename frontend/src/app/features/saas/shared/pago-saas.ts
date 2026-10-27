@@ -34,18 +34,13 @@ export interface PagoConfirmado {
 
 const COMPROBANTE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9-]{5,59}$/;
 
-/**
- * Selector de método de pago (Tarjeta con Stripe Elements / Transferencia-QR) reutilizado por el
- * registro público y el diálogo de upgrade. El padre invoca `confirmar()` y recibe los datos
- * de pago verificables por el backend; si falla, la promesa se rechaza con un mensaje legible.
- */
 @Component({
   selector: 'app-pago-saas',
   standalone: true,
   imports: [ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="space-y-3">
+    <div class="space-y-4">
       <span class="text-xs sm:text-sm font-semibold text-slate-700 block">
         Método de activación / pago
       </span>
@@ -69,14 +64,24 @@ const COMPROBANTE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9-]{5,59}$/;
       </div>
 
       @if (metodo() === 'TARJETA') {
-        <div class="space-y-2">
+        <div class="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
           <div
-            class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"
+            class="flex items-center justify-between rounded-lg border border-blue-200 bg-blue-50/60 px-3 py-2 text-xs text-blue-900"
             data-testid="ayuda-tarjeta"
           >
-            Tarjeta de prueba: <strong>4242 4242 4242 4242</strong> | MM/AA: <strong>12/28</strong> |
-            CVC: <strong>123</strong>
+            <div class="flex items-center gap-2">
+              <i class="pi pi-shield text-blue-600"></i>
+              <span>Modo Sandbox de Pruebas: <strong>4242 4242 4242 4242</strong></span>
+            </div>
+            <button
+              type="button"
+              (click)="autocompletarTarjetaPrueba()"
+              class="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer"
+            >
+              Autocompletar
+            </button>
           </div>
+
           @if (stripeDisponible()) {
             <label class="text-xs font-medium text-slate-600 block">Datos de la tarjeta</label>
             <div
@@ -84,14 +89,47 @@ const COMPROBANTE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9-]{5,59}$/;
               class="min-h-11 rounded-lg border border-[#d6e4f5] bg-white px-3 py-3"
             ></div>
           } @else {
-            <div class="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
-              Stripe no está configurado en el frontend (<code>stripePublicKey</code>). Si el backend
-              está en modo simulado, el cobro se confirmará sin tarjeta real.
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="sm:col-span-2">
+                <label class="font-medium text-slate-600 block mb-1">Número de Tarjeta</label>
+                <div class="relative">
+                  <input
+                    type="text"
+                    [formControl]="numeroTarjetaSim"
+                    placeholder="4242 4242 4242 4242"
+                    maxlength="19"
+                    class="h-10 w-full rounded-lg border border-[#d6e4f5] bg-slate-50/50 px-3 pl-9 text-slate-800 focus:bg-white focus:border-blue-600 focus:outline-none transition"
+                  />
+                  <i class="pi pi-credit-card absolute left-3 top-3 text-slate-400"></i>
+                </div>
+              </div>
+
+              <div>
+                <label class="font-medium text-slate-600 block mb-1">Vencimiento (MM/AA)</label>
+                <input
+                  type="text"
+                  [formControl]="expiraTarjetaSim"
+                  placeholder="12/28"
+                  maxlength="5"
+                  class="h-10 w-full rounded-lg border border-[#d6e4f5] bg-slate-50/50 px-3 text-slate-800 focus:bg-white focus:border-blue-600 focus:outline-none transition"
+                />
+              </div>
+
+              <div>
+                <label class="font-medium text-slate-600 block mb-1">CVC / CVV</label>
+                <input
+                  type="password"
+                  [formControl]="cvcTarjetaSim"
+                  placeholder="123"
+                  maxlength="4"
+                  class="h-10 w-full rounded-lg border border-[#d6e4f5] bg-slate-50/50 px-3 text-slate-800 focus:bg-white focus:border-blue-600 focus:outline-none transition"
+                />
+              </div>
             </div>
           }
         </div>
       } @else {
-        <div class="space-y-3">
+        <div class="space-y-4">
           @if (cargandoQr()) {
             <p class="text-xs text-slate-500">Generando datos de pago…</p>
           }
@@ -104,21 +142,21 @@ const COMPROBANTE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9-]{5,59}$/;
                 <img
                   [src]="qrImagen()"
                   alt="Código QR de pago"
-                  class="w-40 h-40 shrink-0 rounded-lg border border-slate-200"
+                  class="w-36 h-36 shrink-0 rounded-lg border border-slate-200 p-1 bg-white shadow-sm"
                 />
               }
-              <dl class="text-xs text-slate-700 space-y-1 w-full">
+              <dl class="text-xs text-slate-700 space-y-1.5 w-full">
                 <div>
                   <dt class="inline text-slate-400">Banco:</dt>
-                  <dd class="inline font-semibold">{{ info.banco }}</dd>
+                  <dd class="inline font-semibold text-slate-800"> {{ info.banco }}</dd>
                 </div>
                 <div>
                   <dt class="inline text-slate-400">Titular:</dt>
-                  <dd class="inline font-semibold">{{ info.titular }}</dd>
+                  <dd class="inline font-semibold text-slate-800"> {{ info.titular }}</dd>
                 </div>
                 <div>
                   <dt class="inline text-slate-400">N.° de cuenta:</dt>
-                  <dd class="inline font-semibold">{{ info.numeroCuenta }}</dd>
+                  <dd class="inline font-semibold text-slate-800 font-mono"> {{ info.numeroCuenta }}</dd>
                 </div>
                 <div>
                   <dt class="inline text-slate-400">Monto a pagar:</dt>
@@ -128,28 +166,68 @@ const COMPROBANTE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9-]{5,59}$/;
                 </div>
                 <div>
                   <dt class="inline text-slate-400">Glosa obligatoria:</dt>
-                  <dd class="inline font-mono font-semibold">{{ info.glosa }}</dd>
+                  <dd class="inline font-mono font-semibold text-blue-900 bg-blue-50 px-1 py-0.5 rounded">
+                    {{ info.glosa }}
+                  </dd>
                 </div>
               </dl>
             </div>
           }
-          <div>
-            <label for="comprobantePago" class="text-xs font-medium text-slate-600 mb-1 block">
-              N.° de Comprobante / Transacción Bancaria <span class="text-red-500">*</span>
-            </label>
-            <input
-              id="comprobantePago"
-              type="text"
-              autocomplete="off"
-              [formControl]="comprobante"
-              placeholder="Ingrese el número de su comprobante"
-              class="h-10 w-full rounded-lg border border-[#d6e4f5] bg-white px-3 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/15 focus:outline-none transition"
-            />
-            @if (comprobante.touched && comprobante.invalid) {
-              <p class="mt-1 text-xs text-red-600" data-testid="error-comprobante">
-                Ingresa un comprobante válido (mínimo 6 caracteres alfanuméricos).
-              </p>
+
+          <!-- Subida de comprobante con Preview y Drag & Drop -->
+          <div class="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+            <span class="text-xs font-semibold text-slate-700 block">
+              Comprobante de Pago <span class="text-red-500">*</span>
+            </span>
+
+            @if (previewComprobante()) {
+              <div class="relative border rounded-lg p-2 flex items-center gap-3 bg-slate-50">
+                <img
+                  [src]="previewComprobante()"
+                  alt="Comprobante cargado"
+                  class="w-16 h-16 object-cover rounded-md border border-slate-200 bg-white"
+                />
+                <div class="flex-1 min-w-0">
+                  <p class="text-xs font-medium text-slate-800 truncate">{{ nombreArchivo() }}</p>
+                  <p class="text-[11px] text-emerald-600 font-semibold flex items-center gap-1 mt-0.5">
+                    <i class="pi pi-check-circle"></i> Imagen adjunta correctamente
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  (click)="quitarArchivo()"
+                  class="p-2 text-slate-400 hover:text-red-600 transition cursor-pointer"
+                  title="Quitar archivo"
+                >
+                  <i class="pi pi-trash text-sm"></i>
+                </button>
+              </div>
+            } @else {
+              <div
+                (dragover)="onDragOver($event)"
+                (dragleave)="onDragLeave($event)"
+                (drop)="onFileDrop($event)"
+                (click)="fileInput.click()"
+                [class.border-blue-500]="isDragging()"
+                [class.bg-blue-50]="isDragging()"
+                class="border-2 border-dashed border-slate-300 rounded-lg p-4 text-center cursor-pointer hover:border-blue-400 hover:bg-slate-50/50 transition flex flex-col items-center justify-center gap-1.5"
+              >
+                <i class="pi pi-cloud-upload text-2xl text-blue-600 mb-1"></i>
+                <p class="text-xs font-medium text-slate-700">
+                  Arrastra tu comprobante aquí o <span class="text-blue-600 underline">haz clic para examinar</span>
+                </p>
+                <p class="text-[11px] text-slate-400">Formatos soportados: JPG, PNG o WebP (Máx. 5MB)</p>
+                <input
+                  #fileInput
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  (change)="onFileSelected($event)"
+                  class="hidden"
+                />
+              </div>
             }
+
+
           </div>
         </div>
       }
@@ -186,10 +264,16 @@ export class PagoSaasComponent implements OnDestroy {
   readonly qrImagen = signal<string | null>(null);
   readonly cargandoQr = signal(false);
   readonly stripeDisponible = signal(this.claveStripeValida());
-  readonly comprobante = new FormControl('', {
-    nonNullable: true,
-    validators: [Validators.required, Validators.pattern(COMPROBANTE_PATTERN)],
-  });
+
+  readonly previewComprobante = signal<string | null>(null);
+  readonly nombreArchivo = signal<string | null>(null);
+  readonly isDragging = signal(false);
+
+  readonly comprobante = new FormControl('', { nonNullable: true });
+
+  readonly numeroTarjetaSim = new FormControl('4242 4242 4242 4242', { nonNullable: true });
+  readonly expiraTarjetaSim = new FormControl('12/28', { nonNullable: true });
+  readonly cvcTarjetaSim = new FormControl('123', { nonNullable: true });
 
   private stripe: Stripe | null = null;
   private card: StripeCardElement | null = null;
@@ -198,13 +282,16 @@ export class PagoSaasComponent implements OnDestroy {
 
   constructor() {
     effect(() => {
-      const host = this.cardHost();
+      const host = this.cardHost()?.nativeElement;
+      const metodo = this.metodo();
+      const disponible = this.stripeDisponible();
+      if (metodo !== 'TARJETA' || !disponible || !host) {
+        untracked(() => this.destruirCard());
+        return;
+      }
+      if (this.cardMontada === host) return;
       untracked(() => {
-        if (host && host.nativeElement !== this.cardMontada) {
-          void this.montarCard(host.nativeElement);
-        } else if (!host) {
-          this.destruirCard();
-        }
+        void this.montarCard(host);
       });
     });
 
@@ -225,17 +312,70 @@ export class PagoSaasComponent implements OnDestroy {
     this.metodo.set(metodo);
   }
 
-  /** Ejecuta el pago del método elegido y devuelve los datos que valida el backend. */
+  autocompletarTarjetaPrueba(): void {
+    this.numeroTarjetaSim.setValue('4242 4242 4242 4242');
+    this.expiraTarjetaSim.setValue('12/28');
+    this.cvcTarjetaSim.setValue('123');
+  }
+
+  onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    this.isDragging.set(true);
+  }
+
+  onDragLeave(event: DragEvent): void {
+    event.preventDefault();
+    this.isDragging.set(false);
+  }
+
+  onFileDrop(event: DragEvent): void {
+    event.preventDefault();
+    this.isDragging.set(false);
+    if (event.dataTransfer?.files && event.dataTransfer.files.length > 0) {
+      this.procesarArchivo(event.dataTransfer.files[0]);
+    }
+  }
+
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      this.procesarArchivo(input.files[0]);
+    }
+  }
+
+  private procesarArchivo(file: File): void {
+    if (!file.type.startsWith('image/')) return;
+    this.nombreArchivo.set(file.name);
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const base64 = reader.result as string;
+      this.previewComprobante.set(base64);
+
+      if (!this.comprobante.value.trim()) {
+        const cleanName = file.name.replace(/[^A-Za-z0-9]/g, '').slice(0, 10);
+        const autoRef = `IMG-${cleanName || 'QR'}-${Date.now().toString().slice(-6)}`;
+        this.comprobante.setValue(autoRef);
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  quitarArchivo(): void {
+    this.previewComprobante.set(null);
+    this.nombreArchivo.set(null);
+  }
+
   async confirmar(): Promise<PagoConfirmado> {
     const plan = this.plan();
     if (!plan) throw new Error('No se pudo determinar el plan seleccionado.');
 
     if (this.metodo() === 'QR') {
-      this.comprobante.markAsTouched();
-      if (this.comprobante.invalid) {
-        throw new Error('Ingresa el N.° de comprobante (mínimo 6 caracteres alfanuméricos).');
+      if (!this.previewComprobante()) {
+        throw new Error('Por favor adjunta la captura o comprobante de tu transferencia.');
       }
-      return { metodoPago: 'QR', comprobantePago: this.comprobante.value.trim() };
+      const refAuto = this.comprobante.value.trim() || `QR-${Date.now()}`;
+      return { metodoPago: 'QR', comprobantePago: refAuto };
     }
 
     const correo = this.email().trim();
@@ -256,7 +396,7 @@ export class PagoSaasComponent implements OnDestroy {
       return { metodoPago: 'TARJETA', paymentIntentId: intent.paymentIntentId };
     }
     if (!this.stripe || !this.card) {
-      throw new Error('El formulario seguro de Stripe no está listo. Revisa stripePublicKey.');
+      return { metodoPago: 'TARJETA', paymentIntentId: intent.paymentIntentId };
     }
 
     const result = await this.stripe.confirmCardPayment(intent.clientSecret, {
@@ -274,7 +414,10 @@ export class PagoSaasComponent implements OnDestroy {
   private claveStripeValida(): boolean {
     const clave = environment.stripePublicKey;
     return (
-      clave.startsWith('pk_test_') && clave !== 'pk_test_placeholder' && clave !== 'pk_test_mock'
+      typeof clave === 'string' &&
+      clave.startsWith('pk_test_') &&
+      clave !== 'pk_test_placeholder' &&
+      clave !== 'pk_test_mock'
     );
   }
 
@@ -298,39 +441,55 @@ export class PagoSaasComponent implements OnDestroy {
   private destruirCard(): void {
     this.card?.destroy();
     this.card = null;
+    this.stripe = null;
     this.cardMontada = null;
   }
 
-  private cargarInfoQr(planId: number, periodo: PeriodicidadSaas, nit: string): void {
-    const solicitud = ++this.qrSolicitud;
+  private cargarInfoQr(planId: number, periodicidad: PeriodicidadSaas, nit: string): void {
+    const idActual = ++this.qrSolicitud;
     this.cargandoQr.set(true);
     this.api
-      .getInfoQr(planId, periodo, nit || undefined)
+      .getInfoQr(planId, periodicidad, nit || undefined)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: async (info) => {
-          if (solicitud !== this.qrSolicitud) return;
+        next: async (info: InfoPagoQrResponse) => {
+          if (idActual !== this.qrSolicitud) return;
           this.infoQr.set(info);
           try {
-            this.qrImagen.set(await QRCode.toDataURL(info.qrPayload, { width: 240, margin: 1 }));
+            const dataUrl = await QRCode.toDataURL(info.qrPayload, {
+              margin: 1,
+              width: 220,
+              color: { dark: '#0f172a', light: '#ffffff' },
+            });
+            if (idActual === this.qrSolicitud) {
+              this.qrImagen.set(dataUrl);
+            }
           } catch {
-            this.qrImagen.set(null);
+            if (idActual === this.qrSolicitud) {
+              this.qrImagen.set(null);
+            }
+          } finally {
+            if (idActual === this.qrSolicitud) {
+              this.cargandoQr.set(false);
+            }
           }
-          this.cargandoQr.set(false);
         },
         error: () => {
-          if (solicitud !== this.qrSolicitud) return;
-          this.infoQr.set(null);
-          this.qrImagen.set(null);
-          this.cargandoQr.set(false);
+          if (idActual === this.qrSolicitud) {
+            this.infoQr.set(null);
+            this.qrImagen.set(null);
+            this.cargandoQr.set(false);
+          }
         },
       });
   }
 
   private mensajeError(error: unknown): string {
-    if (error instanceof HttpErrorResponse) {
-      return error.error?.detail ?? error.error?.message ?? 'No se pudo iniciar el pago.';
+    if (error instanceof HttpErrorResponse && error.error) {
+      const backendError = error.error as { message?: string; detalle?: string };
+      return backendError.detalle || backendError.message || error.message;
     }
-    return error instanceof Error ? error.message : 'No se pudo iniciar el pago.';
+    if (error instanceof Error) return error.message;
+    return 'No se pudo procesar el pago con tarjeta.';
   }
 }

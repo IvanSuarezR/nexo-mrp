@@ -1,7 +1,3 @@
-/* ===================================================================
-   Pie de página corporativo SaaS – public-footer.ts
-   Componente standalone reutilizable con diseño azul marino #0a1a3a
-   =================================================================== */
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
@@ -11,62 +7,48 @@ import { RouterLink } from '@angular/router';
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <footer class="text-slate-400 text-sm pt-14 pb-10 relative overflow-hidden shrink-0"
-            style="background-color: #0a1a3a;">
-      
-      <!-- Círculo azul decorativo semitransparente en la esquina inferior derecha -->
-      <div class="absolute -bottom-24 -right-24 w-80 h-80 rounded-full pointer-events-none opacity-25"
-           style="background: radial-gradient(circle, #2563eb 0%, #1d4ed8 50%, transparent 70%);"></div>
-
-      <div class="page-container relative z-10">
+    <footer class="bg-[#050c17] text-slate-400 text-xs border-t border-slate-800/90 py-12">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         
-        <div class="flex flex-col md:flex-row items-center justify-between gap-8 pb-10 border-b border-slate-800">
-          
-          <!-- Logo y Lema -->
-          <div class="text-center md:text-left space-y-1">
-            <a routerLink="/" class="flex items-center justify-center md:justify-start gap-2.5 text-white no-underline group">
-              <img src="logo-nexo.png" alt="Nexo MRP" class="h-8 w-auto object-contain" />
-            </a>
-            <p class="text-slate-400 text-xs pt-1">Tu producción, nuestro propósito.</p>
+        <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+          <!-- Logo Footer -->
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-slate-950 font-black text-sm">
+              N
+            </div>
+            <span class="text-lg font-black text-white tracking-tight">
+              Nexo<span class="text-[#27e3ab]">MRP</span>
+            </span>
+            <span class="text-slate-500 ml-2 hidden sm:inline">| Tu producción, nuestro propósito.</span>
           </div>
 
-          <!-- Navegación central del Footer -->
-          <div class="flex flex-wrap items-center justify-center gap-8 text-sm text-slate-300">
-            <a routerLink="/" class="text-blue-400 font-semibold border-b border-blue-400 pb-0.5 no-underline">Inicio</a>
-            <a routerLink="/" fragment="caracteristicas" class="hover:text-white transition-colors no-underline">Características</a>
-            <a routerLink="/planes" class="hover:text-white transition-colors no-underline">Planes</a>
-            <a routerLink="/" fragment="multitenant" class="hover:text-white transition-colors no-underline">Contacto</a>
-          </div>
+          <!-- Links Footer -->
+          <nav class="flex items-center gap-6 font-medium text-slate-300">
+            <a routerLink="/" class="hover:text-[#27e3ab] transition-colors">Inicio</a>
+            <a href="#caracteristicas" class="hover:text-[#27e3ab] transition-colors">Características</a>
+            <a href="#planes" class="hover:text-[#27e3ab] transition-colors">Planes</a>
+            <a href="#contacto" class="hover:text-[#27e3ab] transition-colors">Contacto</a>
+          </nav>
 
           <!-- Redes Sociales -->
-          <div class="flex items-center gap-5 text-slate-300 text-sm">
-            <a href="#" class="hover:text-white cursor-pointer transition-colors text-inherit no-underline" title="LinkedIn">
-              <i class="pi pi-linkedin text-base"></i>
-            </a>
-            <a href="#" class="hover:text-white cursor-pointer transition-colors text-inherit no-underline" title="YouTube">
-              <i class="pi pi-youtube text-base"></i>
-            </a>
-            <a href="#" class="hover:text-white cursor-pointer transition-colors text-inherit no-underline" title="X">
-              <i class="pi pi-twitter text-base"></i>
-            </a>
+          <div class="flex items-center gap-4 text-slate-400">
+            <a href="#" class="hover:text-white transition-colors"><i class="pi pi-linkedin text-sm"></i></a>
+            <a href="#" class="hover:text-white transition-colors"><i class="pi pi-github text-sm"></i></a>
+            <a href="#" class="hover:text-white transition-colors"><i class="pi pi-youtube text-sm"></i></a>
           </div>
-
         </div>
 
-        <!-- Barra de Derechos y Legales -->
-        <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <p>© 2025 Nexo MRP. Todos los derechos reservados.</p>
-          <div class="flex items-center gap-3">
-            <span class="hover:underline cursor-pointer">Términos de servicio</span>
-            <span>|</span>
-            <span class="hover:underline cursor-pointer">Política de privacidad</span>
+        <div class="border-t border-slate-800/80 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
+          <p>© 2026 NexoMRP. Todos los derechos reservados.</p>
+          <div class="flex items-center gap-4">
+            <a href="#" class="hover:text-slate-400 transition-colors">Términos de servicio</a>
+            <span>•</span>
+            <a href="#" class="hover:text-slate-400 transition-colors">Política de privacidad</a>
           </div>
         </div>
 
       </div>
     </footer>
-  `,
+  `
 })
-export class PublicFooter {
-  readonly year = new Date().getFullYear();
-}
+export class PublicFooter {}

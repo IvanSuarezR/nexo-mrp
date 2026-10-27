@@ -46,6 +46,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/api/auth/login",
+                                "/api/auth/recuperar-password",
                                 "/api/saas/planes",
                                 "/api/saas/registro",
                                 "/api/saas/pagos/crear-intent",

@@ -1,463 +1,107 @@
-<main class="min-h-screen w-full flex flex-col lg:flex-row font-sans selection:bg-blue-100 selection:text-blue-900 bg-white">
+<div class="min-h-screen w-full flex items-center justify-center bg-slate-50 text-slate-800 font-sans selection:bg-emerald-400 selection:text-slate-950 p-4 sm:p-6">
   
-  <!-- ============================================================= -->
-  <!-- PANEL IZQUIERDO: MARCA, PROPUESTA DE VALOR Y DASHBOARD 3D     -->
-  <!-- ============================================================= -->
-  <section
-    class="hidden lg:flex lg:w-[56%] flex-col justify-between relative overflow-hidden select-none"
-    style="background: linear-gradient(180deg, #ffffff 0%, #f3f8ff 42%, #dbeafe 68%, #1d4ed8 88%, #0a1a3a 100%);"
-  >
-    <!-- Sutil textura industrial de almacén de fondo con mezcla tenue -->
-    <div
-      class="absolute inset-0 bg-cover bg-center pointer-events-none opacity-[0.06] mix-blend-multiply"
-      style="background-image: url('/login-bg.jpg');"
-    ></div>
+  <!-- Contenedor Centrado -->
+  <div class="w-full max-w-md mx-auto flex flex-col items-center">
 
-    <!-- Ola curva difuminada azul claro en el borde derecho -->
-    <div class="absolute top-1/4 -right-28 w-[450px] h-[720px] bg-gradient-to-l from-[#bfdbfe]/50 via-[#93c5fd]/25 to-transparent rounded-full blur-3xl pointer-events-none z-0"></div>
-
-    <!-- Arco luminoso con nodo brillante debajo del laptop -->
-    <svg class="absolute bottom-24 left-0 w-full h-80 pointer-events-none z-10 overflow-visible" viewBox="0 0 850 320" fill="none">
-      <path
-        d="M-50 280 C 220 310, 520 290, 780 130"
-        stroke="url(#login_arc_glow)"
-        stroke-width="3"
-        stroke-linecap="round"
-        filter="drop-shadow(0 0 12px rgba(56, 189, 248, 0.85))"
-      />
-      <defs>
-        <linearGradient id="login_arc_glow" x1="0%" y1="100%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#1d4ed8" stop-opacity="0.1"/>
-          <stop offset="45%" stop-color="#2563eb" stop-opacity="0.8"/>
-          <stop offset="85%" stop-color="#38bdf8"/>
-          <stop offset="100%" stop-color="#bae6fd"/>
-        </linearGradient>
-      </defs>
-      <!-- Nodo brillante en la curva -->
-      <circle cx="710" cy="165" r="5" fill="#38bdf8" filter="drop-shadow(0 0 10px #38bdf8)"/>
-      <circle cx="710" cy="165" r="2" fill="#ffffff"/>
-    </svg>
-
-    <!-- Contenido Superior: Logo, Titulares y Características -->
-    <div class="px-10 xl:px-16 pt-10 relative z-10 flex flex-col justify-start">
+    <!-- Tarjeta del Formulario -->
+    <div class="w-full bg-white border border-slate-200/80 rounded-3xl p-8 sm:p-10 shadow-xl shadow-slate-200/50">
       
-      <!-- Logo Superior Izquierdo -->
-      <a routerLink="/" class="inline-block mt-2 mb-10 w-fit no-underline">
-        <img
-          src="logo-nexo.png"
-          alt="Nexo MRP"
-          class="h-14 xl:h-16 w-auto object-contain transition-transform hover:scale-105"
-        />
-      </a>
-
-      <!-- Eyebrow -->
-      <span class="text-[12px] xl:text-[13px] font-bold tracking-[0.18em] text-blue-600 uppercase block mb-3">
-        TU PRODUCCIÓN, EN BUENAS MANOS
-      </span>
-
-      <!-- Título en 2 líneas con degradado en "inteligente" -->
-      <h1 class="font-extrabold text-[#0a1a3a] tracking-tight leading-[1.12]" style="font-size: clamp(2.1rem, 3.2vw, 3.15rem);">
-        Gestiona tu producción<br>
-        de forma <span class="bg-gradient-to-r from-sky-500 to-blue-600 bg-clip-text text-transparent">inteligente</span>
-      </h1>
-
-      <!-- Párrafo descriptivo -->
-      <p class="mt-4 max-w-[480px] text-xs xl:text-sm text-slate-600 leading-relaxed font-normal">
-        Nexo MRP te ayuda a planificar, controlar y optimizar tus procesos de manufactura, inventario y recursos, todo en una sola plataforma.
-      </p>
-
-      <!-- Fila de 4 características con iconos azules grandes -->
-      <div class="flex items-center gap-4 xl:gap-5 mt-8 py-2">
-        <!-- 1. Planificación MRP -->
-        <div class="flex items-center gap-2.5">
-          <i class="pi pi-calendar text-blue-600 text-2xl xl:text-[28px] shrink-0"></i>
-          <div class="flex flex-col text-left leading-tight">
-            <span class="font-bold text-[#0a1a3a] text-xs xl:text-sm">Planificación</span>
-            <span class="text-slate-500 text-[11px] xl:text-xs">MRP</span>
-          </div>
-        </div>
-
-        <div class="w-px h-8 bg-slate-300/80 shrink-0"></div>
-
-        <!-- 2. Inventario en tiempo real -->
-        <div class="flex items-center gap-2.5">
-          <i class="pi pi-box text-blue-600 text-2xl xl:text-[28px] shrink-0"></i>
-          <div class="flex flex-col text-left leading-tight">
-            <span class="font-bold text-[#0a1a3a] text-xs xl:text-sm">Inventario</span>
-            <span class="text-slate-500 text-[11px] xl:text-xs">en tiempo real</span>
-          </div>
-        </div>
-
-        <div class="w-px h-8 bg-slate-300/80 shrink-0"></div>
-
-        <!-- 3. Órdenes de producción -->
-        <div class="flex items-center gap-2.5">
-          <i class="pi pi-cog text-blue-600 text-2xl xl:text-[28px] shrink-0"></i>
-          <div class="flex flex-col text-left leading-tight">
-            <span class="font-bold text-[#0a1a3a] text-xs xl:text-sm">Órdenes de</span>
-            <span class="text-slate-500 text-[11px] xl:text-xs">producción</span>
-          </div>
-        </div>
-
-        <div class="w-px h-8 bg-slate-300/80 shrink-0"></div>
-
-        <!-- 4. Reportes y análisis -->
-        <div class="flex items-center gap-2.5">
-          <i class="pi pi-chart-bar text-blue-600 text-2xl xl:text-[28px] shrink-0"></i>
-          <div class="flex flex-col text-left leading-tight">
-            <span class="font-bold text-[#0a1a3a] text-xs xl:text-sm">Reportes</span>
-            <span class="text-slate-500 text-[11px] xl:text-xs">y análisis</span>
-          </div>
-        </div>
-      </div>
-
-    </div>
-
-    <!-- Mockup 3D de Laptop con Dashboard -->
-    <div class="px-8 xl:px-14 relative z-10 mt-6 mb-4 flex justify-center">
-      <div
-        class="w-full max-w-[530px] rounded-t-2xl shadow-[0_30px_60px_rgba(10,26,58,0.35)] transition-transform duration-500 hover:rotate-0"
-        style="transform: perspective(1200px) rotateY(-8deg) rotateX(4deg) rotate(-2deg);"
-      >
-        <!-- Laptop Bezel Oscuro -->
-        <div class="bg-slate-900 rounded-t-2xl p-2 shadow-2xl border border-slate-700">
-          <div class="flex justify-center pb-1">
-            <div class="w-1.5 h-1.5 rounded-full bg-slate-700"></div>
-          </div>
-
-          <!-- Display interior con Dashboard Nexo MRP -->
-          <div class="bg-white rounded-lg overflow-hidden flex h-[270px] text-[9px]">
-            
-            <!-- Sidebar Azul Marino -->
-            <div class="w-24 bg-[#0F172A] text-slate-300 flex flex-col justify-between p-2 shrink-0">
-              <div class="space-y-2">
-                <div class="flex items-center gap-1 text-white font-bold text-[10px] pb-1 border-b border-slate-800">
-                  <div class="w-3.5 h-3.5 rounded bg-blue-600 flex items-center justify-center text-[7px] font-black">N</div>
-                  <span>NEXO</span>
-                </div>
-                <div class="space-y-0.5">
-                  <div class="flex items-center gap-1.5 px-1.5 py-0.5 rounded bg-blue-600 text-white font-medium">
-                    <i class="pi pi-home text-[8px]"></i>
-                    <span>Inicio</span>
-                  </div>
-                  <div class="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-slate-400 hover:text-white">
-                    <i class="pi pi-calendar text-[8px]"></i>
-                    <span>Planificación</span>
-                  </div>
-                  <div class="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-slate-400 hover:text-white">
-                    <i class="pi pi-cog text-[8px]"></i>
-                    <span>Producción</span>
-                  </div>
-                  <div class="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-slate-400 hover:text-white">
-                    <i class="pi pi-box text-[8px]"></i>
-                    <span>Inventario</span>
-                  </div>
-                  <div class="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-slate-400 hover:text-white">
-                    <i class="pi pi-list text-[8px]"></i>
-                    <span>Órdenes</span>
-                  </div>
-                  <div class="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-slate-400 hover:text-white">
-                    <i class="pi pi-chart-bar text-[8px]"></i>
-                    <span>Reportes</span>
-                  </div>
-                </div>
-              </div>
-              <div class="text-[8px] text-slate-500 flex items-center gap-1 pt-1 border-t border-slate-800">
-                <i class="pi pi-cog text-[8px]"></i>
-                <span>Configuración</span>
-              </div>
-            </div>
-
-            <!-- Área principal de trabajo del Dashboard -->
-            <div class="flex-1 bg-slate-50/90 p-2.5 flex flex-col justify-between overflow-hidden">
-              
-              <!-- Header Dashboard -->
-              <div class="flex items-center justify-between pb-1 border-b border-slate-200">
-                <div>
-                  <h4 class="font-bold text-slate-900 text-[10px]">Hola, Usuario 👋</h4>
-                  <p class="text-[8px] text-slate-400">Aquí tienes un resumen de tu producción.</p>
-                </div>
-                <div class="flex items-center gap-1.5">
-                  <span class="text-[8px] bg-white border border-slate-200 px-1.5 py-0.5 rounded text-slate-600 font-medium">
-                    Empresa S.A. ▾
-                  </span>
-                  <div class="w-4 h-4 rounded-full bg-slate-900 text-white font-bold flex items-center justify-center text-[8px]">
-                    A
-                  </div>
-                </div>
-              </div>
-
-              <!-- 4 Métricas KPI -->
-              <div class="grid grid-cols-4 gap-1.5 my-1">
-                <div class="bg-white p-1.5 rounded border border-slate-200 shadow-xs">
-                  <span class="text-[7px] text-slate-400 block font-medium">Órdenes producción</span>
-                  <span class="text-[11px] font-bold text-slate-900 leading-tight">12</span>
-                  <span class="text-[6.5px] text-blue-600 font-bold block">↑ +20%</span>
-                </div>
-                <div class="bg-white p-1.5 rounded border border-slate-200 shadow-xs">
-                  <span class="text-[7px] text-slate-400 block font-medium">Stock total</span>
-                  <span class="text-[11px] font-bold text-slate-900 leading-tight">8,450</span>
-                  <span class="text-[6.5px] text-emerald-600 font-bold block">↑ +12%</span>
-                </div>
-                <div class="bg-white p-1.5 rounded border border-slate-200 shadow-xs">
-                  <span class="text-[7px] text-slate-400 block font-medium">Pedidos en espera</span>
-                  <span class="text-[11px] font-bold text-slate-900 leading-tight">5</span>
-                  <span class="text-[6.5px] text-red-500 font-bold block">↓ -40%</span>
-                </div>
-                <div class="bg-white p-1.5 rounded border border-slate-200 shadow-xs">
-                  <span class="text-[7px] text-slate-400 block font-medium">Producción en curso</span>
-                  <span class="text-[11px] font-bold text-slate-900 leading-tight">3</span>
-                  <span class="text-[6.5px] text-blue-600 font-bold block">↑ +50%</span>
-                </div>
-              </div>
-
-              <!-- Gráfico y Tabla lado a lado -->
-              <div class="grid grid-cols-12 gap-1.5 flex-1 items-stretch">
-                <!-- Gráfico Plan de Producción -->
-                <div class="col-span-7 bg-white p-2 rounded border border-slate-200 shadow-xs flex flex-col justify-between">
-                  <div class="flex items-center justify-between">
-                    <span class="font-bold text-[8px] text-slate-800">Plan de producción</span>
-                    <span class="text-[6.5px] text-slate-400">■ Planificado ■ Real</span>
-                  </div>
-                  <div class="flex items-end justify-between h-14 px-1 pt-1">
-                    <div class="w-1.5 bg-blue-500 rounded-t h-[40%]"></div>
-                    <div class="w-1.5 bg-blue-600 rounded-t h-[70%]"></div>
-                    <div class="w-1.5 bg-blue-500 rounded-t h-[60%]"></div>
-                    <div class="w-1.5 bg-blue-600 rounded-t h-[90%]"></div>
-                    <div class="w-1.5 bg-blue-500 rounded-t h-[75%]"></div>
-                    <div class="w-1.5 bg-blue-600 rounded-t h-[100%]"></div>
-                    <div class="w-1.5 bg-blue-500 rounded-t h-[80%]"></div>
-                  </div>
-                  <div class="flex justify-between text-[6.5px] text-slate-400 font-mono px-0.5">
-                    <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
-                  </div>
-                </div>
-
-                <!-- Mini tabla Órdenes Recientes -->
-                <div class="col-span-5 bg-white p-2 rounded border border-slate-200 shadow-xs flex flex-col justify-between">
-                  <span class="font-bold text-[8px] text-slate-800 mb-1 block">Órdenes recientes</span>
-                  <div class="space-y-1 text-[6.5px]">
-                    <div class="flex items-center justify-between bg-slate-50 p-0.5 rounded">
-                      <span class="font-medium text-slate-700">MO-0001</span>
-                      <span class="px-1 rounded bg-amber-100 text-amber-700 font-bold text-[5.5px]">En producción</span>
-                    </div>
-                    <div class="flex items-center justify-between bg-slate-50 p-0.5 rounded">
-                      <span class="font-medium text-slate-700">MO-0002</span>
-                      <span class="px-1 rounded bg-blue-100 text-blue-700 font-bold text-[5.5px]">Planificado</span>
-                    </div>
-                    <div class="flex items-center justify-between bg-slate-50 p-0.5 rounded">
-                      <span class="font-medium text-slate-700">MO-0003</span>
-                      <span class="px-1 rounded bg-emerald-100 text-emerald-700 font-bold text-[5.5px]">Completado</span>
-                    </div>
-                    <div class="flex items-center justify-between bg-slate-50 p-0.5 rounded">
-                      <span class="font-medium text-slate-700">MO-0004</span>
-                      <span class="px-1 rounded bg-amber-100 text-amber-700 font-bold text-[5.5px]">En producción</span>
-                    </div>
-                    <div class="flex items-center justify-between bg-slate-50 p-0.5 rounded">
-                      <span class="font-medium text-slate-700">MO-0005</span>
-                      <span class="px-1 rounded bg-blue-100 text-blue-700 font-bold text-[5.5px]">Planificado</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-            </div>
-          </div>
-        </div>
-
-        <!-- Base Metálica -->
-        <div class="h-3 bg-slate-800 rounded-b-xl relative shadow-xl mx-auto w-full">
-          <div class="w-14 h-1 bg-slate-700 rounded-full mx-auto mt-0.5"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Fila Inferior: Seguro | Rápido | Escalable -->
-    <div class="px-10 xl:px-16 pb-8 pt-3 relative z-10 flex items-center gap-3 text-white text-xs xl:text-sm font-medium">
-      <i class="pi pi-shield text-blue-400 text-xl xl:text-2xl"></i>
-      <div class="flex items-center gap-4">
-        <span>Seguro</span>
-        <span class="opacity-40">|</span>
-        <span>Rápido</span>
-        <span class="opacity-40">|</span>
-        <span>Escalable</span>
-      </div>
-    </div>
-
-  </section>
-
-  <!-- ============================================================= -->
-  <!-- COLUMNA DERECHA: FORMULARIO DE INICIO DE SESIÓN FLOTANTE       -->
-  <!-- ============================================================= -->
-  <section
-    class="w-full lg:w-[44%] min-h-screen flex flex-col justify-center items-center relative overflow-y-auto bg-[#f8fbff] p-4 sm:p-8 lg:p-12"
-    style="background: radial-gradient(circle at 20% 10%, #eaf3ff, #f8fbff 60%);"
-  >
-    
-    <!-- Tarjeta Blanca Flotante Elevada -->
-    <div
-      class="w-full max-w-[500px] bg-white rounded-2xl p-8 sm:p-10 xl:p-12 border border-slate-100 shadow-[0_20px_60px_rgba(37,99,235,0.08),0_2px_6px_rgba(15,23,42,0.04)] animate-in fade-in duration-300"
-    >
-      <!-- Logo centrado dentro de la tarjeta -->
-      <a routerLink="/" class="block mx-auto mb-7 text-center no-underline w-fit">
-        <img
-          src="logo-nexo.png"
-          alt="Nexo MRP"
-          class="h-14 sm:h-16 w-auto mx-auto object-contain transition-transform hover:scale-105"
-        />
-      </a>
-
-      <!-- Título y Subtítulo -->
-      <div class="text-left mb-6">
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0a1a3a] tracking-tight">
+      <div class="text-center mb-6">
+        <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
           Iniciar sesión
-        </h2>
-        <p class="text-xs sm:text-[14px] text-slate-500 mt-1.5 font-normal">
-          Accede a tu cuenta y continúa con tu producción.
+        </h1>
+        <p class="text-xs text-slate-500 mt-1">
+          Ingresa a tu espacio de trabajo de NexoMRP.
         </p>
       </div>
 
-      <!-- Mensaje de Error Reactivo -->
+      <!-- Mensaje de error -->
       @if (error()) {
-        <div class="p-3 mb-5 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs flex items-center gap-2.5 animate-in fade-in">
-          <i class="pi pi-times-circle text-red-500 text-sm shrink-0"></i>
+        <div class="mb-5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-center gap-2">
+          <i class="pi pi-exclamation-circle text-rose-600"></i>
           <span>{{ error() }}</span>
         </div>
       }
 
-      <!-- Formulario Reactivo Angular -->
-      <form (ngSubmit)="submit()" [formGroup]="form" class="space-y-4 text-left">
+      <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4">
         
-        <!-- Campo: Correo electrónico -->
         <div>
-          <label for="email" class="text-xs font-semibold text-[#0a1a3a] mb-1.5 block">
-            Correo electrónico
-          </label>
-          <div class="relative">
-            <i class="pi pi-envelope text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-sm pointer-events-none"></i>
-            <input
-              id="email"
-              type="email"
-              formControlName="email"
-              placeholder="usuario@empresa.com"
-              class="h-11 sm:h-12 w-full rounded-xl border border-[#dbe4f0] bg-white pl-10 pr-4 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/15 focus:outline-none transition-all"
-              [ngClass]="{
-                'border-red-400 focus:border-red-500 focus:ring-red-500/15': form.controls.email.invalid && form.controls.email.touched
-              }"
-            />
-          </div>
-          @if (form.controls.email.invalid && form.controls.email.touched) {
-            <span class="text-[11px] text-red-500 mt-1 block">Ingresa un correo electrónico válido</span>
-          }
+          <label class="block text-xs font-bold text-slate-700 mb-1">Correo de trabajo *</label>
+          <input
+            type="email"
+            formControlName="email"
+            placeholder="carlos@tuempresa.com"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs text-slate-900 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all"
+          />
         </div>
 
-        <!-- Campo: Contraseña -->
         <div>
-          <label for="password" class="text-xs font-semibold text-[#0a1a3a] mb-1.5 block">
-            Contraseña
-          </label>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-bold text-slate-700">Contraseña *</label>
+            <a routerLink="/recuperar-password" class="text-[11px] font-medium text-emerald-600 hover:text-emerald-700">
+              ¿Olvidaste tu contraseña?
+            </a>
+          </div>
           <div class="relative">
-            <i class="pi pi-lock text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-sm pointer-events-none"></i>
             <input
-              id="password"
               [type]="showPassword() ? 'text' : 'password'"
               formControlName="password"
-              placeholder="Ingresa tu contraseña"
-              class="h-11 sm:h-12 w-full rounded-xl border border-[#dbe4f0] bg-white pl-10 pr-11 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/15 focus:outline-none transition-all"
-              [ngClass]="{
-                'border-red-400 focus:border-red-500 focus:ring-red-500/15': form.controls.password.invalid && form.controls.password.touched
-              }"
+              placeholder="Tu contraseña de acceso"
+              class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-300 bg-white text-xs text-slate-900 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all"
             />
             <button
               type="button"
               (click)="togglePassword()"
-              class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer focus:outline-none p-1"
-              aria-label="Mostrar u ocultar contraseña"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs cursor-pointer focus:outline-none"
             >
-              <i [class]="showPassword() ? 'pi pi-eye' : 'pi pi-eye-slash'" class="text-sm"></i>
+              <i [class]="showPassword() ? 'pi pi-eye-slash' : 'pi pi-eye'"></i>
             </button>
           </div>
-          @if (form.controls.password.invalid && form.controls.password.touched) {
-            <span class="text-[11px] text-red-500 mt-1 block">La contraseña debe tener al menos 8 caracteres</span>
-          }
         </div>
 
-        <!-- Fila: Recordarme y ¿Olvidaste tu contraseña? -->
-        <div class="flex items-center justify-between pt-1 text-xs">
-          <label class="flex items-center gap-2 text-slate-600 font-medium select-none cursor-pointer">
+        <div class="flex items-center justify-between pt-1">
+          <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
             <input
               type="checkbox"
               formControlName="rememberMe"
-              class="w-4 h-4 rounded text-[#1463f3] focus:ring-[#1463f3] border-slate-300 cursor-pointer accent-blue-600"
+              class="w-4 h-4 rounded text-emerald-500 focus:ring-emerald-400 border-slate-300"
             />
-            <span>Recordarme</span>
+            <span>Recordarme en este equipo</span>
           </label>
-
-          <a
-            routerLink="/"
-            class="text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline no-underline"
-          >
-            ¿Olvidaste tu contraseña?
-          </a>
         </div>
 
-        <!-- Botón Principal: Iniciar sesión -->
-        <button
-          type="submit"
-          [disabled]="loading()"
-          class="w-full h-11 sm:h-12 mt-2 rounded-xl bg-[#1463f3] hover:bg-[#0f52d1] text-white font-semibold text-sm sm:text-base shadow-[0_8px_20px_rgba(37,99,235,0.30)] flex items-center justify-center gap-2.5 transition-all hover:-translate-y-0.5 active:scale-[0.99] disabled:opacity-60 cursor-pointer"
-        >
-          @if (loading()) {
-            <i class="pi pi-spin pi-spinner text-base"></i>
-            <span>Iniciando sesión...</span>
-          } @else {
-            <i class="pi pi-arrow-right text-sm"></i>
-            <span>Iniciar sesión</span>
-          }
-        </button>
+        <div class="pt-2">
+          <button
+            type="submit"
+            [disabled]="form.invalid || loading()"
+            class="w-full py-3.5 rounded-xl bg-[#27e3ab] hover:bg-[#20cf9b] text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-2"
+          >
+            @if (loading()) {
+              <i class="pi pi-spin pi-spinner text-xs"></i>
+              <span>Autenticando...</span>
+            } @else {
+              <span>Ingresar a la plataforma</span>
+              <i class="pi pi-arrow-right text-xs"></i>
+            }
+          </button>
+        </div>
 
       </form>
 
-      <!-- Separador con círculo centrado -->
-      <div class="relative my-7 flex items-center justify-center">
-        <div class="w-full border-t border-slate-200"></div>
-        <div class="absolute bg-white px-2">
-          <div class="w-2 h-2 rounded-full border border-slate-300 bg-white"></div>
-        </div>
-      </div>
-
-      <!-- Caja: ¿Eres una nueva empresa? -->
-      <div class="bg-[#f3f8ff] border border-blue-100/80 rounded-xl p-4 sm:p-5 flex items-start gap-4 text-left">
-        <!-- Ícono Escudo -->
-        <div class="w-10 h-10 rounded-lg bg-white shadow-xs border border-blue-100 flex items-center justify-center shrink-0 text-blue-800">
-          <i class="pi pi-shield text-lg text-blue-800"></i>
-        </div>
-
-        <!-- Textos y Link -->
-        <div class="space-y-1">
-          <h4 class="text-xs sm:text-sm font-bold text-[#0a1a3a]">
-            ¿Eres una nueva empresa?
-          </h4>
-          <p class="text-[12px] sm:text-[13px] text-slate-500 leading-relaxed font-normal">
-            Regístrate y comienza a gestionar tu producción en minutos.
-          </p>
-          <a
-            routerLink="/registro-empresa"
-            class="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-blue-600 hover:text-blue-700 pt-1 group no-underline"
-          >
-            <span>Crear una cuenta</span>
-            <i class="pi pi-arrow-right text-[11px] transition-transform group-hover:translate-x-0.5"></i>
-          </a>
-        </div>
+      <div class="mt-6 pt-5 border-t border-slate-100 text-center text-xs text-slate-500">
+        <span>¿No tienes una cuenta? </span>
+        <a routerLink="/registro-empresa" class="font-bold text-emerald-600 hover:text-emerald-700">
+          Regístrate →
+        </a>
       </div>
 
     </div>
 
-    <!-- Pie de Derechos de Autor debajo de la tarjeta -->
-    <div class="mt-6 text-center text-xs text-slate-500">
-      Nexo MRP © {{ year }}. Todos los derechos reservados.
+    <!-- Footer discreto inferior -->
+    <div class="mt-6 text-center text-[11px] text-slate-400">
+      &copy; {{ year }} NexoMRP. Todos los derechos reservados.
     </div>
 
-  </section>
+  </div>
 
-</main>
+</div>

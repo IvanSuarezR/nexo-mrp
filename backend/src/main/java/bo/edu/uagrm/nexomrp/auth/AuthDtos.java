@@ -46,4 +46,8 @@ public final class AuthDtos {
 
     public record LoginResponse(String accessToken, String tokenType, Instant expiresAt, CurrentUserResponse user) {
     }
+    public record ResetPasswordRequest(
+            @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Email String email,
+            @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(min = 8, message = "La contraseña debe tener al menos 8 caracteres") String nuevaPassword
+    ) {}
 }

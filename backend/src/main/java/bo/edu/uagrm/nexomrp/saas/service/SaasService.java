@@ -690,9 +690,9 @@ public class SaasService {
         PagoValidado pagoValidado = null;
 
         if (esGratis) {
-            fechaFin = null; // Sin fecha de vencimiento (permanente)
+            fechaFin = fechaInicio.plusDays(14); // Período de prueba de 14 días
             montoACobrar = BigDecimal.ZERO;
-            metodoPago = "GRATIS_PERMANENTE";
+            metodoPago = "TRIAL_14_DIAS";
             periodicidad = "MENSUAL";
         } else {
             if (request.periodicidad() != null && !request.periodicidad().isBlank()

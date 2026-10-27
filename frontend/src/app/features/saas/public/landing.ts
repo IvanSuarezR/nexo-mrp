@@ -1,671 +1,424 @@
-/* ===================================================================
-   Landing Page Pública  –  landing.ts
-   Diseño de alta fidelidad basado en referencia visual Nexo MRP:
-   - Hero Section con gradientes ambientales, orbe difuminado y laptop realista
-   - Características clave con tarjetas limpias y cajas de icono celestes
-   - Módulo Multitenant con diagrama de empresas y toggles activos
-   - Planes y Precios con tarjeta central destacada "Más popular"
-   - Footer corporativo en azul noche #0B1528
-   =================================================================== */
 import {
   ChangeDetectionStrategy,
   Component,
-  inject,
   OnInit,
+  inject,
   signal,
 } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
-import { DecimalPipe, NgClass } from '@angular/common';
-import { ButtonModule } from 'primeng/button';
+import { Router } from '@angular/router';
+import { DecimalPipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { SaasApiService } from '../data/saas-api.service';
 import { PlanSuscripcionResponse } from '../data/saas.models';
 import { PublicFooter } from './public-footer';
+import { HeroMockupComponent } from './components/hero-mockup.component';
+import {
+  FEATURES_DATA,
+  BENEFITS_DATA,
+} from './landing.data';
 
 @Component({
   selector: 'app-landing',
   standalone: true,
-  imports: [RouterLink, DecimalPipe, NgClass, ButtonModule, PublicFooter],
+  imports: [DecimalPipe, FormsModule, PublicFooter, HeroMockupComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <!-- Contenedor Raíz Aislado con Fondo Suave -->
-    <div class="relative w-full overflow-hidden bg-white text-slate-800 font-sans selection:bg-blue-100 selection:text-blue-900">
+    <div class="w-full bg-white text-slate-900 font-sans selection:bg-emerald-400 selection:text-slate-950">
       
-      <!-- ============================================================= -->
-      <!-- SECCIÓN 1: HERO SECTION -->
-      <!-- ============================================================= -->
-      <section class="relative pt-10 pb-20 lg:pt-14 lg:pb-24 w-full overflow-hidden"
-               style="background: linear-gradient(180deg, #eaf2ff 0%, #f5f9ff 60%, #ffffff 100%);">
-        
-        <div class="page-container relative">
-          
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+      <!-- HERO COMPLETO CON CAPTURA DE EMAIL NEXOMRP -->
+      <section class="relative min-h-[calc(100vh-5rem)] flex items-center py-8 lg:py-0 overflow-hidden bg-[#07111e] text-white">
+        <div
+          class="absolute inset-0 bg-cover bg-right lg:bg-center opacity-40 pointer-events-none"
+          style="background-image: url('https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=2200&q=90');"
+        ></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-[#07111e] via-[#07111e]/90 to-transparent pointer-events-none"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-[#07111e]/30 to-[#07111e] pointer-events-none"></div>
+
+        <div class="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             
-            <!-- Columna Izquierda: Copywriting y Llamados a la Acción -->
-            <div class="lg:col-span-6 text-center lg:text-left space-y-6">
-              
-              <!-- Badge superior píldora -->
-              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-100/70 text-blue-700 font-semibold text-xs tracking-wide shadow-xs transition-transform hover:scale-105">
-                <i class="pi pi-chart-bar text-blue-600 text-xs"></i>
-                <span>Sistema MRP para una producción más inteligente</span>
+            <div class="lg:col-span-5 space-y-6 text-center lg:text-left">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold backdrop-blur-md">
+                <span class="w-2 h-2 rounded-full bg-[#27e3ab] animate-pulse"></span>
+                <span>Sistema MRP en la nube • Multitenant</span>
               </div>
 
-              <!-- Título Principal H1 (clamp y en 2 líneas exactas) -->
-              <h1 class="font-extrabold text-slate-900 tracking-tight"
-                  style="font-size: clamp(2.1rem, 3.8vw, 3.1rem); line-height: 1.15;">
-                Planifica, controla y<br>
-                produce con <span class="text-[#1d4ed8]">eficiencia</span>
+              <h1 class="text-4xl sm:text-5xl lg:text-[44px] xl:text-5xl font-black text-white tracking-tight leading-[1.12]">
+                Planifica, controla y haz crecer tu <span class="text-[#27e3ab]">producción.</span>
               </h1>
 
-              <!-- Subtítulo -->
-              <p class="text-slate-600 text-sm sm:text-base max-w-xl mx-auto lg:mx-0 leading-relaxed font-normal">
-                Nexo MRP te ayuda a gestionar tu producción, inventario y recursos de forma integrada, para que tomes mejores decisiones y lleves tu empresa al siguiente nivel.
+              <p class="text-sm sm:text-base text-slate-300 max-w-xl mx-auto lg:mx-0 leading-relaxed font-normal">
+                NexoMRP es el sistema de gestión y planificación de recursos diseñado para manufactura y talleres. Controla inventario, órdenes y listas de materiales en una plataforma ágil.
               </p>
 
-              <!-- Botones de Acción -->
-              <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-1">
-                <a
-                  routerLink="/registro-empresa"
-                  class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-md shadow-blue-500/25 transition-all hover:scale-[1.02] active:scale-[0.98] no-underline"
-                >
-                  Comenzar ahora
-                  <i class="pi pi-arrow-right text-xs"></i>
-                </a>
-
-                <a
-                  routerLink="/planes"
-                  class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-slate-300 text-slate-700 font-medium bg-white hover:bg-slate-50 transition-colors shadow-xs text-sm hover:scale-[1.02] active:scale-[0.98] no-underline"
-                >
-                  <i class="pi pi-play text-blue-600 text-xs fill-current"></i>
-                  Ver demo
-                </a>
-              </div>
-
-              <!-- Micro-beneficios con iconos -->
-              <div class="pt-3 flex flex-wrap items-center justify-center lg:justify-start gap-y-3 gap-x-6 text-xs sm:text-sm text-slate-600 font-medium">
-                <span class="inline-flex items-center gap-2">
-                  <i class="pi pi-shield text-blue-600 text-sm"></i>
-                  Implementación rápida
-                </span>
-                <span class="inline-flex items-center gap-2">
-                  <i class="pi pi-headphones text-blue-600 text-sm"></i>
-                  Soporte especializado
-                </span>
-                <span class="inline-flex items-center gap-2">
-                  <i class="pi pi-check-circle text-blue-600 text-sm"></i>
-                  Sin complicaciones
-                </span>
-              </div>
-
-            </div>
-
-            <!-- Columna Derecha: Mockup Realista de Laptop Nexo MRP alineado al borde derecho -->
-            <div class="lg:col-span-6 relative flex justify-end">
-              
-              <!-- Círculo decorativo de ~600px detrás de la laptop -->
-              <div class="absolute -top-12 -right-8 w-[600px] h-[600px] rounded-full pointer-events-none -z-10"
-                   style="background: radial-gradient(circle, rgba(37,99,235,0.25) 0%, rgba(147,197,253,0.15) 50%, transparent 70%); filter: blur(40px);"></div>
-
-              <!-- Estructura de Laptop contenida exactamente dentro de la columna -->
-              <div class="w-full max-w-xl relative">
-                
-                <!-- Pantalla de Laptop con Bisel Oscuro -->
-                <div class="bg-slate-900 rounded-t-2xl p-2.5 shadow-2xl border border-slate-700">
-                  
-                  <!-- Cámara superior y bisel -->
-                  <div class="flex justify-center pb-1.5">
-                    <div class="w-1.5 h-1.5 rounded-full bg-slate-700"></div>
+              <!-- BARRA DE REGISTRO DIRECTO ESTILO NEXOMRP -->
+              <div class="pt-1">
+                <form (ngSubmit)="comenzarConEmail()" class="flex flex-col sm:flex-row items-center gap-2 max-w-md mx-auto lg:mx-0">
+                  <div class="relative w-full">
+                    <i class="pi pi-envelope absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input
+                      type="email"
+                      [(ngModel)]="correoLead"
+                      name="correoLead"
+                      placeholder="Ingresa tu correo de trabajo..."
+                      class="w-full pl-10 pr-4 py-3.5 rounded-full bg-slate-900/90 border border-slate-700 text-white text-xs placeholder:text-slate-400 focus:outline-none focus:border-[#27e3ab] focus:ring-2 focus:ring-[#27e3ab]/20 transition-all shadow-inner"
+                    />
                   </div>
+                  <button
+                    type="submit"
+                    class="w-full sm:w-auto shrink-0 px-6 py-3.5 rounded-full bg-[#27e3ab] hover:bg-[#20cf9b] text-slate-950 font-black text-xs shadow-xl shadow-emerald-500/30 transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                  >
+                    <span>Comenzar gratis</span>
+                    <i class="pi pi-arrow-right text-[10px]"></i>
+                  </button>
+                </form>
 
-                  <!-- Display interior -->
-                  <div class="bg-white rounded-lg overflow-hidden flex h-[310px] text-[10px]">
-                    
-                    <!-- Sidebar de la aplicación (Azul Oscuro Nexo) -->
-                    <div class="w-28 bg-[#0F172A] text-slate-300 flex flex-col justify-between p-2.5 shrink-0">
-                      <div class="space-y-3">
-                        <!-- Logo interior -->
-                        <div class="flex items-center gap-1.5 text-white font-bold text-xs pb-1 border-b border-slate-800">
-                          <div class="w-4 h-4 rounded bg-blue-600 flex items-center justify-center text-[8px] font-black">N</div>
-                          <span>NEXO</span>
-                        </div>
+                <!-- MICRO BADGES DE CONFIANZA NEXOMRP -->
+                <div class="flex items-center justify-center lg:justify-start gap-4 pt-3 text-[11px] text-slate-400">
+                  <span class="flex items-center gap-1">
+                    <i class="pi pi-check text-[#27e3ab] text-[10px]"></i> 14 días gratis
+                  </span>
+                  <span class="flex items-center gap-1">
+                    <i class="pi pi-check text-[#27e3ab] text-[10px]"></i> Sin tarjeta de crédito
+                  </span>
+                  <span class="flex items-center gap-1">
+                    <i class="pi pi-check text-[#27e3ab] text-[10px]"></i> Configuración en 1 min
+                  </span>
+                </div>
+              </div>
 
-                        <!-- Links del menú -->
-                        <div class="space-y-1">
-                          <div class="flex items-center gap-1.5 px-2 py-1 rounded bg-blue-600 text-white font-medium">
-                            <i class="pi pi-home text-[9px]"></i>
-                            <span>Inicio</span>
-                          </div>
-                          <div class="flex items-center gap-1.5 px-2 py-1 rounded text-slate-400 hover:text-white">
-                            <i class="pi pi-calendar text-[9px]"></i>
-                            <span>Planificación</span>
-                          </div>
-                          <div class="flex items-center gap-1.5 px-2 py-1 rounded text-slate-400 hover:text-white">
-                            <i class="pi pi-cog text-[9px]"></i>
-                            <span>Producción</span>
-                          </div>
-                          <div class="flex items-center gap-1.5 px-2 py-1 rounded text-slate-400 hover:text-white">
-                            <i class="pi pi-box text-[9px]"></i>
-                            <span>Inventario</span>
-                          </div>
-                          <div class="flex items-center gap-1.5 px-2 py-1 rounded text-slate-400 hover:text-white">
-                            <i class="pi pi-list text-[9px]"></i>
-                            <span>Órdenes</span>
-                          </div>
-                          <div class="flex items-center gap-1.5 px-2 py-1 rounded text-slate-400 hover:text-white">
-                            <i class="pi pi-chart-bar text-[9px]"></i>
-                            <span>Reportes</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div class="text-[9px] text-slate-500 flex items-center gap-1 pt-1 border-t border-slate-800">
-                        <i class="pi pi-cog text-[9px]"></i>
-                        <span>Configuración</span>
-                      </div>
-                    </div>
-
-                    <!-- Área principal de trabajo del Dashboard -->
-                    <div class="flex-1 bg-slate-50/80 p-3 flex flex-col justify-between overflow-hidden">
-                      
-                      <!-- Header superior del dashboard -->
-                      <div class="flex items-center justify-between pb-2 border-b border-slate-200">
-                        <div>
-                          <h4 class="font-bold text-slate-900 text-[11px]">Hola, Ana 👋</h4>
-                          <p class="text-[9px] text-slate-400">Aquí tienes un resumen de tu producción.</p>
-                        </div>
-                        <div class="flex items-center gap-2">
-                          <span class="text-[9px] bg-white border border-slate-200 px-2 py-0.5 rounded text-slate-600 font-medium">
-                            Empresa S.A. ▾
-                          </span>
-                          <div class="w-5 h-5 rounded-full bg-slate-900 text-white font-bold flex items-center justify-center text-[9px]">
-                            A
-                          </div>
-                        </div>
-                      </div>
-
-                      <!-- 4 Tarjetas de Métricas Rápidas -->
-                      <div class="grid grid-cols-4 gap-2 my-1">
-                        <div class="bg-white p-2 rounded-lg border border-slate-200 shadow-xs">
-                          <span class="text-[8px] text-slate-400 block font-medium">Órdenes producción</span>
-                          <span class="text-xs font-bold text-slate-900">12</span>
-                          <span class="text-[7px] text-blue-600 font-bold block">↑ 20%</span>
-                        </div>
-                        <div class="bg-white p-2 rounded-lg border border-slate-200 shadow-xs">
-                          <span class="text-[8px] text-slate-400 block font-medium">Stock total</span>
-                          <span class="text-xs font-bold text-slate-900">8,450</span>
-                          <span class="text-[7px] text-emerald-600 font-bold block">↑ 12%</span>
-                        </div>
-                        <div class="bg-white p-2 rounded-lg border border-slate-200 shadow-xs">
-                          <span class="text-[8px] text-slate-400 block font-medium">Pedidos en espera</span>
-                          <span class="text-xs font-bold text-slate-900">5</span>
-                          <span class="text-[7px] text-red-500 font-bold block">↓ 40%</span>
-                        </div>
-                        <div class="bg-white p-2 rounded-lg border border-slate-200 shadow-xs">
-                          <span class="text-[8px] text-slate-400 block font-medium">Producción en curso</span>
-                          <span class="text-xs font-bold text-slate-900">3</span>
-                          <span class="text-[7px] text-blue-600 font-bold block">↑ 50%</span>
-                        </div>
-                      </div>
-
-                      <!-- Gráfico y Tabla lado a lado -->
-                      <div class="grid grid-cols-12 gap-2 flex-1 items-stretch">
-                        
-                        <!-- Gráfico Plan de Producción -->
-                        <div class="col-span-7 bg-white p-2.5 rounded-lg border border-slate-200 shadow-xs flex flex-col justify-between">
-                          <div class="flex items-center justify-between">
-                            <span class="font-bold text-[9px] text-slate-800">Plan de producción</span>
-                            <span class="text-[7px] text-slate-400">■ Planificado ■ Real</span>
-                          </div>
-                          <div class="flex items-end justify-between h-16 px-1 pt-1">
-                            <div class="w-2 bg-blue-500 rounded-t h-[40%]"></div>
-                            <div class="w-2 bg-blue-600 rounded-t h-[70%]"></div>
-                            <div class="w-2 bg-blue-500 rounded-t h-[60%]"></div>
-                            <div class="w-2 bg-blue-600 rounded-t h-[90%]"></div>
-                            <div class="w-2 bg-blue-500 rounded-t h-[75%]"></div>
-                            <div class="w-2 bg-blue-600 rounded-t h-[100%]"></div>
-                            <div class="w-2 bg-blue-500 rounded-t h-[80%]"></div>
-                          </div>
-                          <div class="flex justify-between text-[7px] text-slate-400 font-mono px-0.5">
-                            <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
-                          </div>
-                        </div>
-
-                        <!-- Mini tabla Órdenes Recientes -->
-                        <div class="col-span-5 bg-white p-2 rounded-lg border border-slate-200 shadow-xs flex flex-col justify-between">
-                          <span class="font-bold text-[9px] text-slate-800 mb-1 block">Órdenes recientes</span>
-                          <div class="space-y-1 text-[7px]">
-                            <div class="flex items-center justify-between bg-slate-50 p-1 rounded">
-                              <span class="font-medium text-slate-700">ORD-00112</span>
-                              <span class="px-1 py-0.2 rounded bg-amber-100 text-amber-700 font-bold text-[6px]">En producción</span>
-                            </div>
-                            <div class="flex items-center justify-between bg-slate-50 p-1 rounded">
-                              <span class="font-medium text-slate-700">ORD-00111</span>
-                              <span class="px-1 py-0.2 rounded bg-blue-100 text-blue-700 font-bold text-[6px]">Planificada</span>
-                            </div>
-                            <div class="flex items-center justify-between bg-slate-50 p-1 rounded">
-                              <span class="font-medium text-slate-700">ORD-00110</span>
-                              <span class="px-1 py-0.2 rounded bg-emerald-100 text-emerald-700 font-bold text-[6px]">Completada</span>
-                            </div>
-                          </div>
-                        </div>
-
-                      </div>
-
-                    </div>
-
+              <!-- Tres bullets de pie del Hero -->
+              <div class="grid grid-cols-3 gap-3 pt-6 border-t border-slate-800/90 text-left text-xs text-slate-400">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[#27e3ab] flex items-center justify-center shrink-0">
+                    <i class="pi pi-building text-sm"></i>
                   </div>
-
+                  <div>
+                    <span class="font-bold text-white block text-xs">Multitenant</span>
+                    <span class="text-[10px] text-slate-400">Varias empresas</span>
+                  </div>
                 </div>
 
-                <!-- Base metálica y bisagra de la laptop contenida sin margen negativo -->
-                <div class="h-3.5 bg-slate-800 rounded-b-xl relative shadow-xl mx-auto w-full">
-                  <div class="w-16 h-1 bg-slate-700 rounded-full mx-auto mt-0.5"></div>
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[#27e3ab] flex items-center justify-center shrink-0">
+                    <i class="pi pi-shield text-sm"></i>
+                  </div>
+                  <div>
+                    <span class="font-bold text-white block text-xs">Seguro</span>
+                    <span class="text-[10px] text-slate-400">Roles y auditoría</span>
+                  </div>
                 </div>
 
-                <!-- Sombra de apoyo difuminada elíptica bajo la laptop -->
-                <div class="w-4/5 h-4 bg-slate-900/20 blur-md rounded-[100%] mx-auto mt-2"></div>
-
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[#27e3ab] flex items-center justify-center shrink-0">
+                    <i class="pi pi-cloud text-sm"></i>
+                  </div>
+                  <div>
+                    <span class="font-bold text-white block text-xs">En la nube</span>
+                    <span class="text-[10px] text-slate-400">Acceso 24/7</span>
+                  </div>
+                </div>
               </div>
 
             </div>
 
-          </div>
-
-        </div>
-      </section>
-
-      <!-- ============================================================= -->
-      <!-- SECCIÓN 2: CARACTERÍSTICAS ("Todo lo que necesitas en un solo lugar") -->
-      <!-- ============================================================= -->
-      <section id="caracteristicas" class="py-20 w-full">
-        <div class="page-container">
-        
-          <!-- Encabezado de Sección -->
-          <div class="space-y-3 mb-14 text-left">
-            <span class="text-blue-600 text-xs font-bold tracking-wider uppercase">
-              CARACTERÍSTICAS
-            </span>
-            <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-              Todo lo que necesitas<br>en un solo lugar
-            </h2>
-            <p class="text-slate-500 text-sm sm:text-base max-w-xl font-normal leading-relaxed">
-              Nexo MRP integra los procesos clave de tu cadena de suministro en una plataforma simple, moderna y poderosa.
-            </p>
-          </div>
-
-          <!-- Grid de 4 Tarjetas de Características -->
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            
-            <!-- Tarjeta 1: Planificación MRP -->
-            <div class="bg-white p-7 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1"
-                 style="border: 1px solid #e6edf7; border-radius: 14px; box-shadow: 0 4px 24px rgba(15,23,42,0.05);">
-              <div>
-                <div class="w-14 h-14 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-[28px] mb-5 border border-blue-100/70">
-                  <i class="pi pi-calendar"></i>
-                </div>
-                <h3 class="text-slate-900 font-bold text-lg mb-2">
-                  Planificación MRP
-                </h3>
-                <p class="text-slate-500 text-sm leading-relaxed font-normal">
-                  Calcula necesidades, optimiza recursos y evita quiebres de stock.
-                </p>
-              </div>
-            </div>
-
-            <!-- Tarjeta 2: Gestión de Almacenes -->
-            <div class="bg-white p-7 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1"
-                 style="border: 1px solid #e6edf7; border-radius: 14px; box-shadow: 0 4px 24px rgba(15,23,42,0.05);">
-              <div>
-                <div class="w-14 h-14 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-[28px] mb-5 border border-blue-100/70">
-                  <i class="pi pi-box"></i>
-                </div>
-                <h3 class="text-slate-900 font-bold text-lg mb-2">
-                  Gestión de almacenes
-                </h3>
-                <p class="text-slate-500 text-sm leading-relaxed font-normal">
-                  Controla tus inventarios en tiempo real y mejora la trazabilidad.
-                </p>
-              </div>
-            </div>
-
-            <!-- Tarjeta 3: Órdenes de Producción -->
-            <div class="bg-white p-7 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1"
-                 style="border: 1px solid #e6edf7; border-radius: 14px; box-shadow: 0 4px 24px rgba(15,23,42,0.05);">
-              <div>
-                <div class="w-14 h-14 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-[28px] mb-5 border border-blue-100/70">
-                  <i class="pi pi-chart-bar"></i>
-                </div>
-                <h3 class="text-slate-900 font-bold text-lg mb-2">
-                  Órdenes de producción
-                </h3>
-                <p class="text-slate-500 text-sm leading-relaxed font-normal">
-                  Organiza y da seguimiento a tus órdenes de principio a fin.
-                </p>
-              </div>
-            </div>
-
-            <!-- Tarjeta 4: Reportes y Análisis -->
-            <div class="bg-white p-7 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1"
-                 style="border: 1px solid #e6edf7; border-radius: 14px; box-shadow: 0 4px 24px rgba(15,23,42,0.05);">
-              <div>
-                <div class="w-14 h-14 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-[28px] mb-5 border border-blue-100/70">
-                  <i class="pi pi-chart-line"></i>
-                </div>
-                <h3 class="text-slate-900 font-bold text-lg mb-2">
-                  Reportes y análisis
-                </h3>
-                <p class="text-slate-500 text-sm leading-relaxed font-normal">
-                  Obtén información clave para decisiones más rápidas y precisas.
-                </p>
-              </div>
+            <div class="lg:col-span-7">
+              <app-hero-mockup />
             </div>
 
           </div>
         </div>
       </section>
 
-      <!-- ============================================================= -->
-      <!-- SECCIÓN 3: MULTITENANT / SAAS ("Una plataforma, múltiples empresas") -->
-      <!-- ============================================================= -->
-      <section id="multitenant" class="py-20 lg:py-28 w-full relative overflow-hidden"
-               style="background-color: #f5f8fd;">
-        
-        <div class="page-container relative">
-          
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-            
-            <!-- Columna Izquierda: Diagrama de Empresas Aisladas -->
-            <div class="lg:col-span-6 relative flex items-center justify-center">
-              
-              <!-- Esfera detrás de la tarjeta: radial-gradient azul claro a azul #2563eb con opacidad 0.3, blur(30px) -->
-              <div class="absolute -top-10 right-4 w-[340px] h-[340px] rounded-full pointer-events-none -z-10"
-                   style="background: radial-gradient(circle, rgba(147,197,253,0.7) 0%, rgba(37,99,235,0.3) 60%, transparent 75%); filter: blur(30px);"></div>
+      <!-- CARACTERÍSTICAS -->
+      <section class="py-24 bg-white text-slate-900" id="caracteristicas">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="max-w-3xl mb-14">
+            <span class="text-xs font-bold text-emerald-600 uppercase tracking-widest block mb-1">Módulos integrados</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">Todo lo que necesitas en un solo lugar</h2>
+            <p class="text-slate-500 text-sm mt-2">Módulos sencillos y potentes para coordinar tus compras, stock e inventario con la demanda real de fabricación.</p>
+          </div>
 
-              <div class="flex items-center gap-3 w-full max-w-md relative z-10">
-                
-                <!-- 3 Iconos de edificios a la izquierda con líneas conectoras -->
-                <div class="relative flex flex-col gap-6 shrink-0 py-2">
-                  <!-- Línea vertical conectora continua/discontinua -->
-                  <div class="absolute left-1/2 top-5 bottom-5 w-0.5 -translate-x-1/2 border-l-2 border-dashed border-blue-200"></div>
-
-                  <!-- Nodo 1 -->
-                  <div class="relative z-10 flex items-center">
-                    <div class="w-11 h-11 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 shadow-xs">
-                      <i class="pi pi-building text-lg"></i>
-                    </div>
-                    <div class="w-4 h-0.5 border-t-2 border-dashed border-blue-200"></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            @for (f of features; track f.title) {
+              <div class="rounded-2xl border border-slate-200/90 p-6 hover:shadow-xl hover:border-emerald-300 transition-all flex flex-col justify-between bg-white group">
+                <div>
+                  <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-5 group-hover:bg-[#27e3ab] group-hover:text-slate-950 transition-all">
+                    <i [class]="'pi ' + f.icon + ' text-xl'"></i>
                   </div>
-
-                  <!-- Nodo 2 -->
-                  <div class="relative z-10 flex items-center">
-                    <div class="w-11 h-11 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 shadow-xs">
-                      <i class="pi pi-building text-lg"></i>
-                    </div>
-                    <div class="w-4 h-0.5 border-t-2 border-dashed border-blue-200"></div>
-                  </div>
-
-                  <!-- Nodo 3 -->
-                  <div class="relative z-10 flex items-center">
-                    <div class="w-11 h-11 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 shadow-xs">
-                      <i class="pi pi-building text-lg"></i>
-                    </div>
-                    <div class="w-4 h-0.5 border-t-2 border-dashed border-blue-200"></div>
-                  </div>
+                  <h3 class="text-base font-bold text-slate-900 mb-2">{{ f.title }}</h3>
+                  <p class="text-xs text-slate-500 leading-relaxed">{{ f.description }}</p>
                 </div>
-
-                <!-- Tarjeta Blanca Central de Empresas -->
-                <div class="flex-1 bg-white p-6 space-y-4"
-                     style="border-radius: 16px; box-shadow: 0 10px 40px rgba(37,99,235,0.10); border: 1px solid #eef3fc;">
-                  <h3 class="text-slate-900 font-bold text-sm leading-snug">
-                    Varias empresas,<br>una sola plataforma
-                  </h3>
-
-                  <!-- Empresa A -->
-                  <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                    <div class="flex items-center gap-2.5">
-                      <div class="w-7 h-7 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-xs">
-                        <i class="pi pi-building"></i>
-                      </div>
-                      <span class="text-xs font-semibold text-slate-800">Empresa A</span>
-                    </div>
-                    <!-- Switch activo azul -->
-                    <div class="w-8 h-4.5 bg-blue-600 rounded-full flex items-center justify-end px-0.5 shadow-xs">
-                      <div class="w-3.5 h-3.5 rounded-full bg-white shadow-xs"></div>
-                    </div>
-                  </div>
-
-                  <!-- Empresa B -->
-                  <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                    <div class="flex items-center gap-2.5">
-                      <div class="w-7 h-7 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-xs">
-                        <i class="pi pi-building"></i>
-                      </div>
-                      <span class="text-xs font-semibold text-slate-800">Empresa B</span>
-                    </div>
-                    <!-- Switch activo azul -->
-                    <div class="w-8 h-4.5 bg-blue-600 rounded-full flex items-center justify-end px-0.5 shadow-xs">
-                      <div class="w-3.5 h-3.5 rounded-full bg-white shadow-xs"></div>
-                    </div>
-                  </div>
-
-                  <!-- Empresa C -->
-                  <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                    <div class="flex items-center gap-2.5">
-                      <div class="w-7 h-7 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-xs">
-                        <i class="pi pi-building"></i>
-                      </div>
-                      <span class="text-xs font-semibold text-slate-800">Empresa C</span>
-                    </div>
-                    <!-- Switch activo azul -->
-                    <div class="w-8 h-4.5 bg-blue-600 rounded-full flex items-center justify-end px-0.5 shadow-xs">
-                      <div class="w-3.5 h-3.5 rounded-full bg-white shadow-xs"></div>
-                    </div>
-                  </div>
-
-                </div>
-
               </div>
+            }
+          </div>
+        </div>
+      </section>
 
+      <!-- MULTITENANT (FONDO CLARO) -->
+      <section class="py-24 bg-slate-50 border-t border-slate-200 text-slate-900" id="multitenant">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            
+            <div class="lg:col-span-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-xl text-xs space-y-3">
+              <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                <span class="font-bold text-slate-800">Planificación de producción</span>
+                <span class="text-[10px] text-emerald-700 font-bold bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded">Gantt en vivo</span>
+              </div>
+              <div class="space-y-2.5 py-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-20 text-[9px] text-slate-400 font-medium">Mesa Oficina</span>
+                  <div class="flex-1 bg-slate-100 h-3 rounded overflow-hidden">
+                    <div class="w-2/3 bg-emerald-500 h-full"></div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-20 text-[9px] text-slate-400 font-medium">Silla Ergon.</span>
+                  <div class="flex-1 bg-slate-100 h-3 rounded overflow-hidden">
+                    <div class="w-1/2 bg-sky-400 h-full"></div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-20 text-[9px] text-slate-400 font-medium">Estantería</span>
+                  <div class="flex-1 bg-slate-100 h-3 rounded overflow-hidden">
+                    <div class="w-4/5 bg-amber-400 h-full"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2.5 pt-3 border-t border-slate-100">
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                  <i class="pi pi-building text-slate-500 text-lg"></i>
+                  <span class="block font-bold text-[10px] mt-1 text-slate-700">Empresa A</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center shadow-xs">
+                  <i class="pi pi-building text-emerald-600 text-lg"></i>
+                  <span class="block font-bold text-[10px] mt-1 text-emerald-950">Empresa B</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                  <i class="pi pi-building text-slate-500 text-lg"></i>
+                  <span class="block font-bold text-[10px] mt-1 text-slate-700">Empresa C</span>
+                </div>
+              </div>
             </div>
 
-            <!-- Columna Derecha: Beneficios de Aislamiento -->
-            <div class="lg:col-span-6 space-y-5 text-left">
-              <span class="text-blue-600 text-xs font-bold tracking-wider uppercase">
-                MULTITENANT / SAAS
+            <div class="lg:col-span-6 space-y-4">
+              <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full uppercase tracking-wider">
+                Multitenant
               </span>
-
-              <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
-                Una plataforma, múltiples empresas
+              <h2 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+                Cada empresa, su propio espacio de trabajo
               </h2>
-
-              <p class="text-slate-500 text-sm sm:text-base leading-relaxed font-normal">
-                Gestiona varias empresas del mismo sector con datos aislados y seguros. Cada cliente con su propio entorno, sin mezclar información.
+              <p class="text-slate-600 text-sm leading-relaxed">
+                NexoMRP te permite gestionar múltiples empresas en un solo sistema, con separación total de datos, usuarios y configuraciones.
               </p>
 
-              <div class="space-y-3.5 pt-2">
-                <div class="flex items-center">
-                  <div class="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs mr-3 shrink-0 shadow-xs">
-                    <i class="pi pi-check text-[10px] font-bold"></i>
-                  </div>
-                  <span class="text-slate-700 font-medium text-sm">Aislamiento de datos por empresa</span>
-                </div>
-
-                <div class="flex items-center">
-                  <div class="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs mr-3 shrink-0 shadow-xs">
-                    <i class="pi pi-check text-[10px] font-bold"></i>
-                  </div>
-                  <span class="text-slate-700 font-medium text-sm">Acceso seguro y controlado</span>
-                </div>
-
-                <div class="flex items-center">
-                  <div class="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs mr-3 shrink-0 shadow-xs">
-                    <i class="pi pi-check text-[10px] font-bold"></i>
-                  </div>
-                  <span class="text-slate-700 font-medium text-sm">Escalable y flexible</span>
-                </div>
-              </div>
-
+              <ul class="space-y-3 pt-2 text-xs sm:text-sm text-slate-700">
+                <li class="flex items-center gap-2.5">
+                  <i class="pi pi-check-circle text-emerald-500 font-bold"></i>
+                  <span>Datos aislados por empresa</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <i class="pi pi-check-circle text-emerald-500 font-bold"></i>
+                  <span>Configuración independiente</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <i class="pi pi-check-circle text-emerald-500 font-bold"></i>
+                  <span>Gestión de usuarios y roles por tenant</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <i class="pi pi-check-circle text-emerald-500 font-bold"></i>
+                  <span>Ideal para grupos empresariales</span>
+                </li>
+              </ul>
             </div>
 
           </div>
-
         </div>
       </section>
 
-      <!-- ============================================================= -->
-      <!-- SECCIÓN 4: PLANES Y PRECIOS -->
-      <!-- ============================================================= -->
-      <section id="planes" class="py-20 w-full bg-white">
-        <div class="page-container">
-          
-          <!-- Encabezado de Planes -->
-          <div class="text-center space-y-3 mb-10">
-            <span class="text-blue-600 text-xs font-bold tracking-wider uppercase">
-              PLANES Y PRECIOS
-            </span>
-            <h2 class="text-slate-900 font-extrabold text-3xl sm:text-4xl tracking-tight">
-              Elige el plan que se adapta a tu empresa
-            </h2>
-            <p class="text-slate-500 font-normal max-w-xl mx-auto text-sm sm:text-base">
-              Comienza gratis hoy mismo o elige un plan escalable según tus necesidades operativas.
-            </p>
-          </div>
+      <!-- BENEFICIOS (FONDO BLANCO) -->
+      <section class="py-24 bg-white text-slate-900 border-t border-slate-200" id="clientes">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div class="lg:col-span-6 space-y-6">
+              <div class="border-l-4 border-emerald-500 pl-4">
+                <h2 class="text-3xl font-black text-slate-900 tracking-tight">Beneficios que se notan desde el primer día</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">NexoMRP no solo organiza tu operación, sino que te da la información que necesitas para tomar decisiones estratégicas.</p>
+              </div>
 
-          <!-- Switch Interactivo Facturación Mensual / Anual (Ahorra 20%) -->
-          <div class="flex items-center justify-center gap-3 mb-14">
-            <span
-              class="text-sm font-semibold transition-colors cursor-pointer select-none"
-              [class.text-blue-600]="periodo() === 'MENSUAL'"
-              [class.text-slate-500]="periodo() !== 'MENSUAL'"
-              (click)="setPeriodo('MENSUAL')"
-            >
-              Facturación Mensual
-            </span>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2">
+                @for (b of benefits; track b.title) {
+                  <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                      <i [class]="'pi ' + b.icon + ' text-emerald-600 font-bold text-sm'"></i>
+                      <h4 class="font-bold text-xs text-slate-900">{{ b.title }}</h4>
+                    </div>
+                    <p class="text-[11px] text-slate-500 pl-5">{{ b.description }}</p>
+                  </div>
+                }
+              </div>
+            </div>
 
-            <button
-              type="button"
-              role="switch"
-              [attr.aria-checked]="periodo() === 'ANUAL'"
-              (click)="alternarPeriodo()"
-              class="relative inline-flex h-7 w-14 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none"
-              [ngClass]="periodo() === 'ANUAL' ? 'bg-blue-600' : 'bg-slate-300'"
-            >
-              <span
-                class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
-                [ngClass]="periodo() === 'ANUAL' ? 'translate-x-7' : 'translate-x-0'"
-              ></span>
-            </button>
-
-            <div
-              class="flex items-center gap-2 cursor-pointer select-none"
-              (click)="setPeriodo('ANUAL')"
-            >
-              <span
-                class="text-sm font-semibold transition-colors"
-                [class.text-blue-600]="periodo() === 'ANUAL'"
-                [class.text-slate-500]="periodo() !== 'ANUAL'"
-              >
-                Facturación Anual
-              </span>
-              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                Ahorra 20%
+            <div class="lg:col-span-6 relative">
+              <div class="rounded-3xl overflow-hidden shadow-2xl border border-slate-200">
+                <img
+                  src="https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=800&q=80"
+                  alt="NexoMRP en acción"
+                  class="w-full h-80 object-cover"
+                />
+              </div>
+              <span class="absolute -bottom-4 right-6 bg-[#07111e] text-[#27e3ab] border border-emerald-500/30 text-[11px] font-bold px-4 py-1.5 rounded-full shadow-lg">
+                Tu empresa, siempre conectada
               </span>
             </div>
           </div>
+        </div>
+      </section>
 
-          <!-- Grid de las 4 Tarjetas Oficiales -->
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch max-w-7xl mx-auto">
-            @for (plan of planesMostrados(); track plan.id) {
-              <div
-                class="relative bg-white p-7 flex flex-col justify-between transition-all duration-300 rounded-2xl"
-                [ngClass]="{
-                  'border-2 border-blue-600 shadow-[0_12px_32px_rgba(37,99,235,0.16)] lg:-translate-y-2 z-10': esMasPopular(plan),
-                  'border border-slate-200/80 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-lg': !esMasPopular(plan)
-                }"
+      <!-- SECCIÓN DE PLANES CON TARJETAS BLANCAS -->
+      <section class="py-24 bg-slate-50/80 border-t border-slate-200 text-slate-900" id="planes">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          
+          <div class="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6">
+            <div>
+              <span class="text-xs font-bold text-emerald-600 uppercase tracking-widest block mb-1">Precios transparentes</span>
+              <h2 class="text-3xl font-black text-slate-900 tracking-tight">Planes que escalan con tu manufactura</h2>
+              <p class="text-xs text-slate-500 mt-1">Sin compromisos forzados. Elige el plan que mejor se adapte a tu planta.</p>
+            </div>
+
+            <!-- Toggle Mensual / Anual -->
+            <div class="inline-flex items-center bg-slate-200/80 p-1.5 rounded-full border border-slate-300 self-start md:self-auto">
+              <button
+                type="button"
+                (click)="periodo.set('MENSUAL')"
+                [class.bg-white]="periodo() === 'MENSUAL'"
+                [class.text-slate-900]="periodo() === 'MENSUAL'"
+                [class.shadow-sm]="periodo() === 'MENSUAL'"
+                [class.text-slate-600]="periodo() !== 'MENSUAL'"
+                class="px-5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer"
               >
-                <!-- Badge "Más popular / Recomendado" para el plan Intermedio -->
-                @if (esMasPopular(plan)) {
-                  <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 bg-blue-600 text-white text-[11px] font-bold rounded-full shadow-md tracking-wide uppercase">
-                    Más Popular
-                  </div>
+                Mensual
+              </button>
+              <button
+                type="button"
+                (click)="periodo.set('ANUAL')"
+                [class.bg-white]="periodo() === 'ANUAL'"
+                [class.text-slate-900]="periodo() === 'ANUAL'"
+                [class.shadow-sm]="periodo() === 'ANUAL'"
+                [class.text-slate-600]="periodo() !== 'ANUAL'"
+                class="px-5 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+              >
+                <span>Anual</span>
+                <span class="bg-emerald-100 text-emerald-800 text-[9px] px-1.5 py-0.5 rounded-full font-black border border-emerald-200">-20%</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 TARJETAS CON FONDO BLANCO PURO -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch max-w-7xl mx-auto">
+            @for (p of planes(); track p.id) {
+              <div
+                class="relative rounded-2xl bg-white p-7 flex flex-col justify-between transition-all duration-300"
+                [class.border-2]="esPopular(p.nombre)"
+                [class.border-emerald-500]="esPopular(p.nombre)"
+                [class.shadow-xl]="esPopular(p.nombre)"
+                [class.border]="!esPopular(p.nombre)"
+                [class.border-slate-200]="!esPopular(p.nombre)"
+                [class.shadow-sm]="!esPopular(p.nombre)"
+              >
+                @if (esPopular(p.nombre)) {
+                  <span class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-emerald-500 text-slate-950 text-[10px] font-black px-4 py-1 rounded-full uppercase tracking-wider shadow-md">
+                    MÁS POPULAR
+                  </span>
                 }
 
                 <div>
-                  <!-- Icono de plan en caja azul celeste -->
-                  <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg mb-4 border border-blue-100">
-                    <i [class]="getIconoPlan(plan)"></i>
-                  </div>
-
-                  <!-- Título y descripción del plan -->
-                  <h3 class="text-slate-900 font-bold text-xl mb-1.5">{{ plan.nombre }}</h3>
-                  <p class="text-slate-500 text-xs mb-5 font-normal leading-relaxed min-h-[36px]">
-                    {{ plan.descripcion }}
-                  </p>
-
-                  <!-- Bloque de Precio -->
-                  <div class="mb-5 pb-5 border-b border-slate-100">
-                    @if (esGratis(plan)) {
-                      <div class="flex items-baseline gap-1">
-                        <span class="text-4xl font-black text-slate-900">&#36;0</span>
-                        <span class="text-slate-500 font-medium text-xs">/ siempre</span>
-                      </div>
-                      <p class="text-[11px] text-emerald-600 font-semibold mt-1 flex items-center gap-1">
-                        <i class="pi pi-check text-[10px]"></i> Sin tarjeta requerida
+                  <div class="flex items-start justify-between">
+                    <div>
+                      <h3 class="text-base font-black text-slate-900 tracking-wide uppercase">{{ p.nombre }}</h3>
+                      <p class="text-[11px] text-slate-500 mt-2 min-h-[34px] leading-relaxed">
+                        {{ p.descripcion || obtenerDescripcion(p.nombre) }}
                       </p>
+                    </div>
+                    <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 ml-2">
+                      <i [class]="'pi ' + obtenerIcono(p.nombre) + ' text-xs'"></i>
+                    </div>
+                  </div>
+
+                  <div class="mt-6 mb-4">
+                    <div class="flex items-baseline gap-1">
+                      <span class="text-3xl font-black text-slate-900">\${{ obtenerPrecio(p) | number:'1.0-0' }}</span>
+                      <span class="text-xs text-slate-400 font-medium">/ {{ esGratis(p) ? 'siempre' : 'mes' }}</span>
+                    </div>
+                    @if (esGratis(p)) {
+                      <p class="text-xs text-emerald-600 font-bold mt-1">Sin tarjeta de crédito</p>
                     } @else {
-                      @if (periodo() === 'MENSUAL') {
-                        <div class="flex items-baseline gap-1">
-                          <span class="text-4xl font-black text-slate-900">
-                            &#36;{{ plan.precioMensual | number:'1.0-0' }}
-                          </span>
-                          <span class="text-slate-400 font-medium text-xs">/mes</span>
-                        </div>
-                        <p class="text-[11px] text-slate-400 mt-1">Facturación mensual recurrente</p>
-                      } @else {
-                        <div class="space-y-1">
-                          <div class="flex items-baseline gap-2">
-                            <span class="text-4xl font-black text-slate-900">
-                              &#36;{{ getPrecioEquivalenteMensual(plan) | number:'1.2-2' }}
-                            </span>
-                            <span class="text-slate-500 font-medium text-xs">/mes</span>
-                            <span class="text-xs text-slate-400 line-through">
-                              &#36;{{ plan.precioMensual | number:'1.0-0' }}
-                            </span>
-                          </div>
-                          <p class="text-[11px] font-semibold text-blue-600">
-                            &#36;{{ (plan.precioAnual || 0) | number:'1.2-2' }} facturado al año
-                          </p>
-                        </div>
-                      }
+                      <p class="text-xs text-slate-400 mt-1">Facturado mensualmente</p>
                     }
                   </div>
 
-                  <!-- Lista de características -->
-                  <div class="space-y-2.5 text-xs text-slate-600 mb-8">
-                    @for (item of plan.caracteristicas; track item) {
-                      <div class="flex items-start gap-2">
-                        <i class="pi pi-check text-blue-600 font-bold text-xs mt-0.5 shrink-0"></i>
-                        <span class="leading-snug">{{ item }}</span>
-                      </div>
-                    }
+                  <div class="border-t border-slate-100 pt-5 mb-8">
+                    <span class="text-[10px] font-black text-slate-800 tracking-wider uppercase block mb-3">INCLUYE:</span>
+                    <ul class="space-y-2.5 text-xs text-slate-600">
+                      <li class="flex items-start gap-2">
+                        <span class="text-emerald-500 font-black text-xs leading-none">✓</span>
+                        <span>{{ p.maxUsuarios ? p.maxUsuarios + ' usuarios' : 'Usuarios ilimitados' }}</span>
+                      </li>
+                      <li class="flex items-start gap-2">
+                        <span class="text-emerald-500 font-black text-xs leading-none">✓</span>
+                        <span>{{ p.maxAlmacenes ? p.maxAlmacenes + ' almacenes' : 'Almacenes ilimitados' }}</span>
+                      </li>
+                      <li class="flex items-start gap-2">
+                        <span class="text-emerald-500 font-black text-xs leading-none">✓</span>
+                        <span>{{ p.maxArticulos ? 'Hasta ' + p.maxArticulos + ' productos' : 'Productos ilimitados' }}</span>
+                      </li>
+                      <li class="flex items-start gap-2">
+                        <span class="text-emerald-500 font-black text-xs leading-none">✓</span>
+                        <span>Inventario y órdenes de producción</span>
+                      </li>
+                      @if (p.reportesVozIa) {
+                        <li class="flex items-start gap-2">
+                          <span class="text-emerald-500 font-black text-xs leading-none">✓</span>
+                          <span>Reportes avanzados con IA</span>
+                        </li>
+                      }
+                      @if (p.backupsAutomaticos) {
+                        <li class="flex items-start gap-2">
+                          <span class="text-emerald-500 font-black text-xs leading-none">✓</span>
+                          <span>Backups automáticos en la nube</span>
+                        </li>
+                      }
+                    </ul>
                   </div>
                 </div>
 
-                <!-- Botón de acción -->
-                <button
-                  type="button"
-                  (click)="seleccionarPlan(plan)"
-                  class="w-full py-2.5 px-4 rounded-xl font-semibold text-xs sm:text-sm transition-all cursor-pointer text-center"
-                  [ngClass]="{
-                    'bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-500/25': esMasPopular(plan) || esGratis(plan),
-                    'border border-blue-600 text-blue-600 hover:bg-blue-50': !esMasPopular(plan) && !esGratis(plan)
-                  }"
-                >
-                  @if (esGratis(plan)) {
-                    Comenzar gratis
+                <div>
+                  @if (esGratis(p)) {
+                    <button
+                      type="button"
+                      (click)="seleccionarPlan(p)"
+                      class="w-full py-3 rounded-xl bg-[#0c1424] hover:bg-slate-800 text-white font-bold text-xs transition-all cursor-pointer shadow-md"
+                    >
+                      Comenzar gratis
+                    </button>
+                  } @else if (esPopular(p.nombre)) {
+                    <button
+                      type="button"
+                      (click)="seleccionarPlan(p)"
+                      class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition-all cursor-pointer shadow-lg shadow-emerald-500/25"
+                    >
+                      Elegir {{ p.nombre }}
+                    </button>
                   } @else {
-                    Elegir {{ plan.nombre }}
+                    <button
+                      type="button"
+                      (click)="seleccionarPlan(p)"
+                      class="w-full py-3 rounded-xl bg-white border border-slate-300 hover:border-emerald-500 hover:text-emerald-600 text-slate-700 font-bold text-xs transition-all cursor-pointer"
+                    >
+                      Elegir {{ p.nombre }}
+                    </button>
                   }
-                </button>
+                </div>
 
               </div>
             }
@@ -674,9 +427,7 @@ import { PublicFooter } from './public-footer';
         </div>
       </section>
 
-      <!-- ============================================================= -->
-      <!-- SECCIÓN 5: FOOTER PROFESIONAL CORPORATIVO (#0a1a3a) -->
-      <!-- ============================================================= -->
+      <!-- FOOTER -->
       <app-public-footer />
 
     </div>
@@ -686,145 +437,66 @@ export class LandingPage implements OnInit {
   private readonly api = inject(SaasApiService);
   private readonly router = inject(Router);
 
-  readonly year = new Date().getFullYear();
+  correoLead = '';
   readonly periodo = signal<'MENSUAL' | 'ANUAL'>('MENSUAL');
+  readonly planes = signal<PlanSuscripcionResponse[]>([]);
 
-  // Fallback exhaustivo de los 4 planes oficiales según el backend
-  private readonly planesOficialesFallback: PlanSuscripcionResponse[] = [
-    {
-      id: 1,
-      nombre: 'GRATIS',
-      descripcion: 'Ideal para empresas pequeñas que quieren probar el sistema sin pagar.',
-      precioMensual: 0,
-      precioAnual: 0,
-      maxUsuarios: 1,
-      maxArticulos: 50,
-      maxAlmacenes: 1,
-      backupsAutomaticos: false,
-      reportesVozIa: false,
-      caracteristicas: [
-        'Hasta 1 usuario',
-        'Hasta 50 artículos y 1 almacén',
-        'Inventario y movimientos de stock',
-        'Funciones MRP básicas',
-        'Sin tarjeta bancaria ni fecha de vencimiento',
-      ],
-    },
-    {
-      id: 2,
-      nombre: 'BASICO',
-      descripcion: 'Para pequeños negocios y talleres en crecimiento.',
-      precioMensual: 9,
-      precioAnual: 86.4,
-      maxUsuarios: 3,
-      maxArticulos: 200,
-      maxAlmacenes: 2,
-      backupsAutomaticos: false,
-      reportesVozIa: false,
-      caracteristicas: [
-        'Hasta 3 usuarios',
-        'Hasta 200 artículos y 2 almacenes',
-        'Inventario, órdenes y MRP básico',
-        'Reportes básicos',
-      ],
-    },
-    {
-      id: 3,
-      nombre: 'INTERMEDIO',
-      descripcion: 'Control integral para medianas empresas de manufactura.',
-      precioMensual: 19,
-      precioAnual: 182.4,
-      maxUsuarios: 8,
-      maxArticulos: 1000,
-      maxAlmacenes: 5,
-      backupsAutomaticos: true,
-      reportesVozIa: false,
-      caracteristicas: [
-        'Hasta 8 usuarios',
-        'Hasta 1.000 artículos y 5 almacenes',
-        'Funciones MRP completas',
-        'Backups automáticos en la nube',
-        'Reportes avanzados',
-      ],
-    },
-    {
-      id: 4,
-      nombre: 'AVANZADO',
-      descripcion: 'Mayor capacidad para operaciones complejas y plantas industriales.',
-      precioMensual: 35,
-      precioAnual: 336,
-      maxUsuarios: 20,
-      maxArticulos: 5000,
-      maxAlmacenes: 10,
-      backupsAutomaticos: true,
-      reportesVozIa: true,
-      caracteristicas: [
-        'Hasta 20 usuarios',
-        'Hasta 5.000 artículos y 10 almacenes',
-        'Mayor capacidad de planificación',
-        'Backups automáticos y reportes voz/IA',
-      ],
-    },
-  ];
-
-  readonly planesMostrados = signal<PlanSuscripcionResponse[]>(this.planesOficialesFallback);
+  readonly features = FEATURES_DATA;
+  readonly benefits = BENEFITS_DATA;
 
   ngOnInit(): void {
-    this.cargarPlanesBackend();
+    this.cargarPlanes();
   }
 
-  private cargarPlanesBackend(): void {
+  private cargarPlanes(): void {
     this.api.getPlanes().subscribe({
-      next: (data: PlanSuscripcionResponse[]) => {
-        if (data && data.length > 0) {
-          this.planesMostrados.set(data);
-        }
-      },
-      error: () => {
-        // Mantiene el fallback oficial
-      },
+      next: (planes: PlanSuscripcionResponse[]) => this.planes.set(planes),
+      error: (err: unknown) => console.error('Error al cargar planes en landing:', err),
     });
   }
 
-  alternarPeriodo(): void {
-    this.periodo.update((p) => (p === 'MENSUAL' ? 'ANUAL' : 'MENSUAL'));
+  comenzarConEmail(): void {
+    const email = this.correoLead?.trim();
+    const queryParams: Record<string, string> = {};
+    if (email) queryParams['email'] = email;
+    this.router.navigate(['/registro-empresa'], { queryParams });
   }
 
-  setPeriodo(p: 'MENSUAL' | 'ANUAL'): void {
-    this.periodo.set(p);
+  esPopular(nombre: string): boolean {
+    const n = (nombre || '').toUpperCase();
+    return n.includes('INTERMEDIO') || n.includes('PROFESIONAL') || n.includes('PRO');
   }
 
-  esGratis(plan: PlanSuscripcionResponse): boolean {
-    return plan.nombre.toUpperCase() === 'GRATIS' || plan.precioMensual === 0;
+  esGratis(p: PlanSuscripcionResponse): boolean {
+    return (p.precioMensual === 0) || p.nombre.toUpperCase().includes('GRATIS') || p.nombre.toUpperCase().includes('FREE');
   }
 
-  esMasPopular(plan: PlanSuscripcionResponse): boolean {
-    const nombre = plan.nombre.toUpperCase();
-    return nombre.includes('INTERMEDIO');
+  obtenerIcono(nombre: string): string {
+    const n = (nombre || '').toUpperCase();
+    if (n.includes('GRATIS') || n.includes('FREE')) return 'pi-gift';
+    if (n.includes('BASICO')) return 'pi-box';
+    if (n.includes('INTERMEDIO') || n.includes('PRO')) return 'pi-server';
+    return 'pi-database';
   }
 
-  getIconoPlan(plan: PlanSuscripcionResponse): string {
-    const nombre = plan.nombre.toUpperCase();
-    if (nombre.includes('GRATIS')) return 'pi pi-heart';
-    if (nombre.includes('BASICO')) return 'pi pi-comment';
-    if (nombre.includes('INTERMEDIO')) return 'pi pi-building';
-    return 'pi pi-chart-line';
+  obtenerDescripcion(nombre: string): string {
+    const n = (nombre || '').toUpperCase();
+    if (n.includes('GRATIS')) return 'Ideal para empresas pequeñas que quieren probar el sistema sin pagar.';
+    if (n.includes('BASICO')) return 'Para pequeños negocios y talleres en crecimiento.';
+    if (n.includes('INTERMEDIO') || n.includes('PRO')) return 'Control integral para medianas empresas de manufactura.';
+    return 'Mayor capacidad para operaciones complejas y plantas industriales.';
   }
 
-  getPrecioEquivalenteMensual(plan: PlanSuscripcionResponse): number {
-    if (this.esGratis(plan)) return 0;
-    if (plan.precioAnual && plan.precioAnual > 0) {
-      return Number((plan.precioAnual / 12).toFixed(2));
+  obtenerPrecio(p: PlanSuscripcionResponse): number {
+    if (this.periodo() === 'ANUAL') {
+      return p.precioAnual ?? p.precioMensual * 10;
     }
-    return Number((plan.precioMensual * 0.8).toFixed(2));
+    return p.precioMensual;
   }
 
   seleccionarPlan(plan: PlanSuscripcionResponse): void {
-    void this.router.navigate(['/registro-empresa'], {
-      queryParams: {
-        plan: plan.nombre,
-        periodo: this.periodo(),
-      },
+    this.router.navigate(['/registro-empresa'], {
+      queryParams: { planId: plan.id, periodo: this.periodo() },
     });
   }
 }

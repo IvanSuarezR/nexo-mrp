@@ -16,6 +16,7 @@ import {
   UpdateUsuarioRequest,
   UsuarioResponse,
 } from '@shared/models/usuario.model';
+import { SuscripcionResumenResponse } from '@shared/models/suscripcion-resumen.model';
 import { RolResponse } from '../models/rol.model';
 import { RolesService } from '../services/roles.service';
 import { UsuariosService } from '../services/usuarios.service';
@@ -60,6 +61,20 @@ export class Users implements OnInit {
   readonly loading = signal(false);
   readonly saving = signal(false);
   readonly errorMessage = signal<string | null>(null);
+
+  // Cuotas de suscripción SaaS del Tenant
+  readonly suscripcion = signal<SuscripcionResumenResponse | null>(null);
+  readonly usuariosConsumo = computed(() => this.suscripcion()?.usuarios ?? null);
+  readonly limiteAlcanzado = computed(() => {
+    const u = this.usuariosConsumo();
+    if (!u || u.ilimitado || u.limite === null) return false;
+    return u.usados >= u.limite;
+  });
+  readonly porcentajeUso = computed(() => {
+    const u = this.usuariosConsumo();
+    if (!u || !u.limite || u.ilimitado) return 0;
+    return Math.min(100, Math.round((u.usados / u.limite) * 100));
+  });
 
   // Filtros
   readonly searchTerm = signal('');
@@ -129,6 +144,14 @@ export class Users implements OnInit {
   ngOnInit(): void {
     this.cargarRoles();
     this.cargar();
+    this.cargarSuscripcion();
+  }
+
+  cargarSuscripcion(): void {
+    this.usuariosService.getSuscripcion().subscribe({
+      next: (sub) => this.suscripcion.set(sub),
+      error: () => {},
+    });
   }
 
   setSearch(value: string): void {
@@ -175,6 +198,7 @@ export class Users implements OnInit {
         this.loading.set(false);
       },
     });
+    this.cargarSuscripcion();
   }
 
   // Detalle flotante modal (Requisito 5b)
@@ -207,6 +231,14 @@ export class Users implements OnInit {
   // Modal de creación / edición
   abrirCrear(): void {
     if (!this.canCrear()) return;
+    if (this.limiteAlcanzado()) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Límite de usuarios alcanzado',
+        detail: 'Has alcanzado la cantidad máxima de usuarios permitida por tu plan. Mejora tu suscripción para agregar más.',
+      });
+      return;
+    }
     this.isEditing.set(false);
     this.editingId.set(null);
     this.formNombre = '';

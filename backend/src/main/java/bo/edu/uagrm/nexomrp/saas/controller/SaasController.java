@@ -24,7 +24,6 @@ import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.PaymentIntentResponse;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.PlanSuscripcionResponse;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.RechazarPagoRequest;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.RegistroEmpresaRequest;
-import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.StripeConfigResponse;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.TenantResumenDto;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.UpgradePlanRequest;
 import bo.edu.uagrm.nexomrp.saas.service.SaasService;
@@ -59,9 +58,16 @@ public class SaasController {
         return saasService.obtenerMiSuscripcion(tenantId);
     }
 
-    @GetMapping("/pagos/config")
-    public StripeConfigResponse obtenerConfiguracionPago() {
-        return saasService.obtenerConfiguracionPago();
+    @GetMapping("/mis-modulos")
+    public List<String> obtenerMisModulos() {
+        Long tenantId = TenantContext.getTenantId();
+        return saasService.obtenerModulosPorEmpresa(tenantId);
+    }
+
+    @GetMapping("/mi-onboarding")
+    public bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.CuestionarioOnboardingResponse obtenerMiOnboarding() {
+        Long tenantId = TenantContext.getTenantId();
+        return saasService.obtenerCuestionarioOnboarding(tenantId).orElse(null);
     }
 
     @PostMapping("/pagos/crear-intent")

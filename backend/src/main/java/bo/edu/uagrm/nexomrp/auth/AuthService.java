@@ -22,13 +22,16 @@ public class AuthService {
     private final UsuarioService usuarioService;
     private final JwtTokenService tokenService;
     private final TokenRevocadoRepository tokenRevocadoRepository;
+    private final bo.edu.uagrm.nexomrp.saas.repository.SuscripcionEmpresaRepository suscripcionEmpresaRepository;
 
     public AuthService(AuthenticationManager authenticationManager, UsuarioService usuarioService,
-            JwtTokenService tokenService, TokenRevocadoRepository tokenRevocadoRepository) {
+            JwtTokenService tokenService, TokenRevocadoRepository tokenRevocadoRepository,
+            bo.edu.uagrm.nexomrp.saas.repository.SuscripcionEmpresaRepository suscripcionEmpresaRepository) {
         this.authenticationManager = authenticationManager;
         this.usuarioService = usuarioService;
         this.tokenService = tokenService;
         this.tokenRevocadoRepository = tokenRevocadoRepository;
+        this.suscripcionEmpresaRepository = suscripcionEmpresaRepository;
     }
 
     public LoginResponse login(LoginRequest request) {
@@ -45,7 +48,8 @@ public class AuthService {
         usuarioService.resetFailedLogins(request.email());
         Usuario user = usuarioService.findWithRolesAndPermisosByEmail(request.email());
         IssuedToken token = tokenService.issue(user);
-        return new LoginResponse(token.value(), "Bearer", token.expiresAt(), CurrentUserResponse.from(user));
+        return new LoginResponse(token.value(), "Bearer", token.expiresAt(),
+                CurrentUserResponse.from(user, obtenerModulosEmpresa(user.getEmpresaId())));
     }
 
     public void logout(Jwt jwt) {
@@ -55,7 +59,18 @@ public class AuthService {
     }
 
     public CurrentUserResponse currentUser(String email) {
-        return CurrentUserResponse.from(usuarioService.findWithRolesAndPermisosByEmail(email));
+        Usuario user = usuarioService.findWithRolesAndPermisosByEmail(email);
+        return CurrentUserResponse.from(user, obtenerModulosEmpresa(user.getEmpresaId()));
+    }
+
+    private java.util.Set<String> obtenerModulosEmpresa(Long empresaId) {
+        if (empresaId == null) {
+            return java.util.Set.of();
+        }
+        return suscripcionEmpresaRepository.findTopByEmpresaIdOrderByFechaFinDesc(empresaId)
+                .map(bo.edu.uagrm.nexomrp.saas.model.SuscripcionEmpresa::getPlan)
+                .map(bo.edu.uagrm.nexomrp.saas.model.PlanSuscripcion::getModulos)
+                .orElse(java.util.Set.of());
     }
 
     public CurrentUserResponse updateCurrentUser(String email, UpdateProfileRequest request) {

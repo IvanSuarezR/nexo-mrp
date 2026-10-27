@@ -64,6 +64,10 @@ import bo.edu.uagrm.nexomrp.security.RolBaseService;
 import bo.edu.uagrm.nexomrp.security.Usuario;
 import bo.edu.uagrm.nexomrp.security.UsuarioRepository;
 
+import bo.edu.uagrm.nexomrp.saas.model.CuestionarioOnboarding;
+import bo.edu.uagrm.nexomrp.saas.repository.CuestionarioOnboardingRepository;
+import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.CuestionarioOnboardingResponse;
+
 @Service
 @Transactional
 public class SaasService {
@@ -76,6 +80,7 @@ public class SaasService {
     private final SolicitudUpgradeRepository solicitudUpgradeRepository;
     private final PagoAuditoriaRepository pagoAuditoriaRepository;
     private final ConfiguracionUiEmpresaRepository configuracionUiEmpresaRepository;
+    private final CuestionarioOnboardingRepository cuestionarioOnboardingRepository;
     private final UsuarioRepository usuarioRepository;
     private final RolBaseService rolBaseService;
     private final PasswordEncoder passwordEncoder;
@@ -106,6 +111,7 @@ public class SaasService {
             SolicitudUpgradeRepository solicitudUpgradeRepository,
             PagoAuditoriaRepository pagoAuditoriaRepository,
             ConfiguracionUiEmpresaRepository configuracionUiEmpresaRepository,
+            CuestionarioOnboardingRepository cuestionarioOnboardingRepository,
             UsuarioRepository usuarioRepository,
             RolBaseService rolBaseService,
             PasswordEncoder passwordEncoder,
@@ -123,6 +129,7 @@ public class SaasService {
         this.solicitudUpgradeRepository = solicitudUpgradeRepository;
         this.pagoAuditoriaRepository = pagoAuditoriaRepository;
         this.configuracionUiEmpresaRepository = configuracionUiEmpresaRepository;
+        this.cuestionarioOnboardingRepository = cuestionarioOnboardingRepository;
         this.usuarioRepository = usuarioRepository;
         this.rolBaseService = rolBaseService;
         this.passwordEncoder = passwordEncoder;
@@ -821,6 +828,15 @@ public class SaasService {
 
             configuracionUiEmpresaRepository.save(new ConfiguracionUiEmpresa(empresa));
 
+            int dias = request.diasLaborales() != null && request.diasLaborales() > 0 ? request.diasLaborales() : 5;
+            int turnos = request.turnosTrabajo() != null && request.turnosTrabajo() > 0 ? request.turnosTrabajo() : 1;
+            int horizonte = request.horizonteSemanas() != null && request.horizonteSemanas() > 0 ? request.horizonteSemanas() : 12;
+            String rubro = request.tipoRubro() != null && !request.tipoRubro().isBlank() ? request.tipoRubro().trim() : "MANUFACTURA";
+            String manufactura = request.tipoManufactura() != null && !request.tipoManufactura().isBlank() ? request.tipoManufactura().trim() : "POR_LOTES";
+
+            cuestionarioOnboardingRepository.save(new CuestionarioOnboarding(
+                    empresa.getId(), rubro, dias, turnos, horizonte, manufactura, request.tamanoPersonal()));
+
             Usuario admin = new Usuario(
                     request.adminNombre().trim(),
                     request.adminApellido().trim(),
@@ -845,7 +861,9 @@ public class SaasService {
         // (REQUIRES_NEW)
         TenantContext.set(empresaId, false);
         try {
-            saasEmpresaSeeder.seedEmpresaNueva(empresaId);
+            int dias = request.diasLaborales() != null && request.diasLaborales() > 0 ? request.diasLaborales() : 5;
+            int horizonte = request.horizonteSemanas() != null && request.horizonteSemanas() > 0 ? request.horizonteSemanas() : 12;
+            saasEmpresaSeeder.seedEmpresaNueva(empresaId, dias, horizonte);
         } catch (RuntimeException ex) {
             TenantContext.clear();
             eliminarEmpresaRecienCreada(empresaId, adminId);
@@ -1007,5 +1025,34 @@ public class SaasService {
             case "AVANZADO" -> 3;
             default -> -1;
         };
+    }
+
+    @Transactional(readOnly = true)
+    public List<String> obtenerModulosPorEmpresa(Long empresaId) {
+        if (empresaId == null) {
+            return List.of();
+        }
+        return suscripcionEmpresaRepository.findTopByEmpresaIdOrderByFechaFinDesc(empresaId)
+                .map(SuscripcionEmpresa::getPlan)
+                .map(PlanSuscripcion::getModulos)
+                .map(modulos -> modulos.stream().sorted().toList())
+                .orElse(List.of());
+    }
+
+    @Transactional(readOnly = true)
+    public boolean tieneModulo(Long empresaId, String modulo) {
+        if (empresaId == null || modulo == null) {
+            return false;
+        }
+        return obtenerModulosPorEmpresa(empresaId).contains(modulo.toUpperCase(Locale.ROOT));
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<CuestionarioOnboardingResponse> obtenerCuestionarioOnboarding(Long empresaId) {
+        if (empresaId == null) {
+            return Optional.empty();
+        }
+        return cuestionarioOnboardingRepository.findByIdEmpresa(empresaId)
+                .map(CuestionarioOnboardingResponse::from);
     }
 }

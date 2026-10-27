@@ -20,6 +20,7 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
     hasAnyRole: () => true,
     hasRole: () => true,
     hasPermission: () => true,
+    hasModule: () => true,
     logout: () => {},
   };
 

@@ -6,12 +6,12 @@ import { LoginResponse } from '@core/auth/auth.models';
 import {
   CrearPaymentIntentRequest,
   CambiarEstadoTenantRequest,
+  CuestionarioOnboardingResponse,
   InfoPagoQrResponse,
   MiSuscripcionResponse,
   PaymentIntentResponse,
   PlanSuscripcionResponse,
   RegistroEmpresaRequest,
-  StripeConfigResponse,
   TenantResumenDto,
   UpgradePlanRequest,
 } from './saas.models';
@@ -38,8 +38,9 @@ export class SaasApiService {
     return this.http.get<MiSuscripcionResponse>(`${this.base}/mi-suscripcion`);
   }
 
-  getStripeConfig(): Observable<StripeConfigResponse> {
-    return this.http.get<StripeConfigResponse>(`${this.base}/pagos/config`);
+  /** GET /api/saas/mi-onboarding (autenticado, rol ADMINISTRADOR) */
+  getMiOnboarding(): Observable<CuestionarioOnboardingResponse | null> {
+    return this.http.get<CuestionarioOnboardingResponse | null>(`${this.base}/mi-onboarding`);
   }
 
   crearPaymentIntent(request: CrearPaymentIntentRequest): Observable<PaymentIntentResponse> {

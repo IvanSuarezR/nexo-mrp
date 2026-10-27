@@ -11,6 +11,7 @@ export interface PlanSuscripcionResponse {
   precioMensual: number;
   precioAnual?: number;
   caracteristicas?: string[];
+  modulos?: string[];
 }
 
 /** Body de POST /api/saas/registro */
@@ -31,6 +32,24 @@ export interface RegistroEmpresaRequest {
   paymentIntentId?: string;
   codigoEmpresa?: string;
   dominioSlug?: string;
+  // Campos del cuestionario de Onboarding fabril
+  rubro?: string;
+  diasLaborales?: number;
+  turnosTrabajo?: number;
+  horizonteSemanas?: number;
+  tipoManufactura?: string;
+}
+
+/** Respuesta de GET /api/saas/mi-onboarding */
+export interface CuestionarioOnboardingResponse {
+  id: number;
+  idEmpresa: number;
+  rubro: string;
+  diasLaborales: number;
+  turnosTrabajo: number;
+  horizonteSemanas: number;
+  tipoManufactura: string;
+  tamanoPersonal?: string;
 }
 
 /** Elemento de consumo de recurso dentro de MiSuscripcionResponse */

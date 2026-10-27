@@ -344,10 +344,11 @@ export class PagoSaasComponent implements OnDestroy {
     if (!plan) throw new Error('No se pudo determinar el plan seleccionado.');
 
     if (this.metodo() === 'QR') {
-      if (!this.previewComprobante()) {
-        throw new Error('Por favor adjunta la captura o comprobante de tu transferencia.');
+      const comprobanteValor = this.comprobante.value.trim();
+      if (!this.previewComprobante() && !comprobanteValor) {
+        throw new Error('Por favor adjunta la captura o ingresa el código de comprobante de tu transferencia.');
       }
-      const refAuto = this.comprobante.value.trim() || `QR-${Date.now()}`;
+      const refAuto = comprobanteValor || `QR-${Date.now()}`;
       return { metodoPago: 'QR', comprobantePago: refAuto };
     }
 

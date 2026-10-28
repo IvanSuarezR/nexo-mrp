@@ -1,0 +1,65 @@
+# 9. Planificación MRP
+
+El MRP calcula, semana por semana, qué materiales hacen falta para cumplir el plan maestro: parte de
+lo que se planea producir, lo baja por las estructuras (BOM), descuenta el inventario y sugiere
+órdenes de compra o de producción con su fecha de liberación. Está en el grupo **Motor MRP** del menú
+(planes Intermedio o Avanzado).
+
+Antes de ejecutarlo conviene tener al día el plan maestro ([8.2](08-produccion.md#82-plan-maestro-de-producción-mps)),
+las estructuras ([6.2](06-catalogo-y-compras.md#62-estructuras-bom)) y los movimientos de inventario
+([7.2](07-inventario.md#72-registrar-un-movimiento)).
+
+## 9.1 Políticas de lote
+
+**Motor MRP › Políticas de lote** muestra, por artículo, la política de lote, sus parámetros, el
+stock de seguridad y el punto de reorden.
+
+1. En la fila del artículo pulsa **Configuración avanzada**.
+2. Elige la política:
+   - **Lote a Lote (Lot-for-Lot)**: pide exactamente lo que falta cada semana.
+   - **Cantidad Fija (Mínimo y Múltiplo)**: pide al menos el lote mínimo y en múltiplos del lote de
+     empaque.
+   - **POQ (Period Order Quantity)**: junta en un solo pedido las necesidades de varias semanas
+     (indica cuántas, 1 o más).
+3. Escribe el **stock de seguridad** (colchón contra imprevistos) y el **punto de reorden** (nivel
+   que dispara la reposición; debe ser mayor o igual al stock de seguridad).
+4. Pulsa **Guardar Parámetros**.
+
+## 9.2 Ejecutar el MRP
+
+1. Abre **Motor MRP › Ejecución MRP** y pulsa **Ejecutar MRP**.
+2. Elige el tipo de corrida:
+   - **OFICIAL**: el cálculo que se usa para comprar y producir.
+   - **SIMULACIÓN**: una prueba para analizar escenarios.
+3. Escribe **Observaciones** si quieres (por ejemplo, "corrida semanal") y pulsa **Iniciar
+   Cálculo**.
+4. Al terminar aparece "Cálculo completado" y la corrida se agrega al historial con su código,
+   fecha, tipo, estado, artículos procesados y órdenes generadas.
+
+## 9.3 Revisar una corrida
+
+En el historial pulsa **Explorar corrida**. Arriba están los artículos procesados, las órdenes
+planificadas y las excepciones; abajo, tres pestañas:
+
+- **Órdenes Planificadas**: cada orden sugerida con su artículo, tipo (compra o producción),
+  cantidad, fecha de **Liberación** (cuándo pedirla o empezar a fabricar), fecha **Requerida** y
+  semana. Filtra por tipo y estado.
+- **Matriz APICS**: por artículo y semana, las necesidades brutas, recepciones programadas,
+  inventario proyectado, necesidades netas y recepciones planificadas. Filtra por artículo.
+- **Excepciones**: avisos que requieren atención; por ejemplo, una orden cuya fecha de liberación ya
+  pasó (hay que acelerarla). Cada excepción también llega como alerta
+  ([1.7](01-primeros-pasos.md#17-notificaciones-y-alertas)).
+
+## 9.4 Pegging (rastreo)
+
+El pegging responde "¿por qué el MRP pide este material?": muestra la cadena desde el pedido del
+cliente hasta el producto terminado y sus componentes.
+
+1. Abre **Motor MRP › Pegging (rastreo)**.
+2. Elige la **Corrida MRP** y, si quieres, un **Artículo**.
+3. Pulsa **Consultar**.
+
+## 9.5 Inventario proyectado y faltantes
+
+Los reportes de inventario proyectado y de faltantes críticos de cada corrida están en
+**Informes › Reportes** ([10.1](10-reportes.md#101-catálogo-de-reportes)).

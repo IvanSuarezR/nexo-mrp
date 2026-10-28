@@ -26,12 +26,16 @@ paso a producción es un PR `staging-main` → `main`, que despliega a Cloud Run
 | HU-48 | `ev-H` + `staging-main` | Cuatro planes con capacidad y módulos crecientes (`V41`, tabla en [saas/bitacora-onboarding-y-modulos.md](saas/bitacora-onboarding-y-modulos.md#2-matriz-de-módulos-por-plan-de-suscripción)), registro con 14 días gratis y, si se eligió un plan de pago, paso directo al cobro (Stripe sandbox o QR con número de transacción, aprobado por el Super Admin), suscripción mensual o anual, aislamiento con `@TenantId`, "Mi suscripción" con el aviso de la solicitud pendiente, consola de empresas. El registro pide ciudad, correo y teléfono de la empresa (`V39`) | [saas/](saas/) |
 | HU-49 | rama `ivan` | Super Admin, Admin y Usuario; el Super Admin administra la plataforma y no entra a los datos de las empresas | [niveles-usuario/hu49-tres-niveles-de-usuario.md](niveles-usuario/hu49-tres-niveles-de-usuario.md) |
 | HU-50 | `staging-main` (no había código) | Filtro HTTP, cadena SHA-256 por empresa, tabla inmutable (`V37`), copia cifrada en Cloud Storage y lector en Python | [auditoria/hu50-bitacora-de-auditoria.md](auditoria/hu50-bitacora-de-auditoria.md) |
-| HU-51 | `bruno` + `staging-main` | Catálogo de reportes, QBE con consultas guardadas (`V35`), tablero BI, exportación Excel/PDF, asistente de consultas por voz (plan Avanzado) y reportes de la plataforma para el Super Admin | [reportes/reportes-avanzados-qbe-bi.md](reportes/reportes-avanzados-qbe-bi.md) |
+| HU-51 | `bruno` + `staging-main` | Catálogo de reportes, QBE en lenguaje natural (escrito o dictado) o con criterios manuales, tablero BI, exportación Excel/PDF, pestaña del asistente de consultas por voz (solo con el plan Avanzado) y reportes de la plataforma para el Super Admin. Las consultas QBE guardadas tienen API (`V35`) pero todavía no pantalla | [reportes/reportes-avanzados-qbe-bi.md](reportes/reportes-avanzados-qbe-bi.md) |
 | HU-52 | `Martinez`, portada; rediseñada en `staging-main` | Temas de color listos o propios, modo claro u oscuro en toda la aplicación, logo, idioma es/en y menú por empresa (`V36`) | [personalizacion/hu52-personalizacion-de-interfaz.md](personalizacion/hu52-personalizacion-de-interfaz.md) |
 | HU-53 | `staging-main` (no había código) | Respaldos por empresa, totales o por módulo, restauración y respaldos automáticos según el plan (`V38`) | [respaldos/hu53-respaldo-y-restauracion.md](respaldos/hu53-respaldo-y-restauracion.md) |
-| HU-54 | `staging-main` (no había código) | App Android (`mobile/`) según roles y plan, con escaneo de códigos de barras y QR; registra movimientos, artículos y pedidos, ejecuta el MRP y, para el Super Admin, aprueba pagos | [movil/hu54-app-movil-y-escaneo.md](movil/hu54-app-movil-y-escaneo.md) |
+| HU-54 | `staging-main` (no había código) | App Android (`mobile/`) según roles y plan, con escaneo de códigos de barras y QR; registra movimientos, artículos y pedidos, ejecuta el MRP y, para el Super Admin, aprueba pagos. Incluye la guía **Ayuda**, que responde "¿cómo hago…?" con los pasos del manual según el rol y el plan | [movil/hu54-app-movil-y-escaneo.md](movil/hu54-app-movil-y-escaneo.md) |
 
 La interfaz no muestra etiquetas de proceso (HU, sprint): solo lo que usa el usuario.
+
+**Manual de usuario** (punto 7 del enunciado): [../manual-usuario/README.md](../manual-usuario/README.md),
+con un capítulo por nivel (Super Admin, Admin, Usuario), uno por módulo, la app móvil y los problemas
+frecuentes. La guía de la app usa los mismos pasos.
 
 Para presentar los siete puntos, con qué cuenta entrar y qué mostrar en cada uno:
 [guion-presentacion.md](guion-presentacion.md). Los datos de demostración los carga
@@ -51,10 +55,10 @@ recrearse.
 | Qué | Resultado |
 |---|---|
 | Backend `./mvnw -B -ntp verify` | 232 pruebas, 0 fallos, 0 omitidas (incluye las 3 sobre PostgreSQL: bitácora, recuperación de contraseña y respaldos) |
-| Frontend | 231/231 pruebas, compilación correcta, lint sin errores |
+| Frontend | 234/234 pruebas, compilación correcta, lint sin errores |
 | Recorrido de la interfaz | Todas las pantallas como Admin (modo claro y oscuro, con sus pestañas y diálogos), Almacenero y Super Admin con Chrome sin ventana: sin errores en consola ni respuestas fallidas de la API |
 | E2E de la API sobre PostgreSQL (Flyway V1–V39) | 89/89 con `scripts/e2e-sprint2.py` (Sprint 1 y 2, segunda empresa y aislamiento, niveles, contacto de empresa y reportes de la plataforma) |
-| App móvil | `flutter analyze` sin problemas, 9/9 pruebas; probada en MEmu con Admin, Almacenero y Super Admin (depuración y release): movimientos, alta de artículos y pedidos, cancelación, ejecución del MRP y aprobación de un pago QR |
+| App móvil | `flutter analyze` sin problemas, 18/18 pruebas; probada en MEmu con Admin, Almacenero y Super Admin (depuración y release): movimientos, alta de artículos y pedidos, cancelación, ejecución del MRP, aprobación de un pago QR y la guía **Ayuda** por rol (claro y oscuro) |
 | Cloud Storage | Bitácora cifrada leída y verificada con el lector en Python; respaldos y restauraciones contra el bucket real |
 | Flujo de la presentación | Los siete puntos del [guion](guion-presentacion.md) recorridos en local: registro con plan elegido y pago con tarjeta, pago por QR aprobado por el Super Admin, menús por nivel y rol propio, bitácora y su lector, reportes con faltantes y asistente por voz, respaldo y restauración de un módulo, y la app móvil con la empresa de demostración |
 
@@ -64,6 +68,6 @@ recrearse.
   GitHub `STRIPE_SECRET_KEY`, `STRIPE_PUBLIC_KEY`, `SUPER_ADMIN_EMAIL` y `SUPER_ADMIN_PASSWORD`.
 - **Cloud Scheduler** para los respaldos automáticos con Cloud Run sin instancias activas: habilitar la
   API y crear el job (comando en la guía de respaldos).
-- Fuera del alcance de este sprint: librería de Python para análisis de datos, manual de usuario y
-  agente de guía en la app móvil, RLS de PostgreSQL (comentada en `V14`) y RBAC por componente de
-  interfaz (tablas `formulario_vista` / `componente_ui` sin API).
+- Fuera del alcance de este sprint: librería de Python para análisis de datos, pantalla para guardar
+  y reutilizar consultas QBE (la API existe), RLS de PostgreSQL (comentada en `V14`) y RBAC por
+  componente de interfaz (tablas `formulario_vista` / `componente_ui` sin API).

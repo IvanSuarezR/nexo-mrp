@@ -230,6 +230,8 @@ a `Long`, entidades `compras`). Ver Fase 1.
   `docs/base-de-datos/historico/sprint2_actualizada.sql` es una versión previa incompleta (sin tablas MRP).
 - `docs/sprint-2/mrp/hu19-hu20-calculo-mrp-y-lotes.md`, `docs/sprint-2/reportes/hu38-hu40-reportes-y-exportacion.md`, `docs/sprint-2/guia-integracion-mrp-reportes.md`: especificación técnica de HU-19/20/38/40
   (endpoints, fórmulas APICS). `docs/sprint-2/guia-integracion-mrp-reportes.md` es la guía de integración backend↔frontend.
+- `docs/manual-usuario/`: **manual de usuario** (por nivel y por módulo, web y app móvil). Escrito con
+  los textos reales de las pantallas: si cambias un botón o un flujo, actualiza el capítulo.
 - `docs/arquitectura/frontend-guia.md`: **guía de arquitectura y patrones del frontend** (stack, carpetas, fronteras,
   routing, señales/stores, diseño y tokens, tablas, diálogos/formularios, pruebas y checklist).
   Obligatoria para cualquier vista nueva en `frontend/`.
@@ -335,10 +337,13 @@ Backend y UI terminados (UI en los commits `8e0e522`…`606f96b`); lo pendiente 
 - **HU-34..36** IA (pronóstico, recomendación, anomalías) — no implementadas.
 - **HU-41** Bitácora de auditoría — cubierta por la bitácora inmutable de la HU-50 (`V37`).
 - **Sprint Especial**: HU-48…54 integradas en `staging-main` (`V35`–`V41`; `V41` amplía los planes).
-  El asistente de reportes por voz (`/api/reportes/asistente-ia/consultar`, plan Avanzado) interpreta
-  la pregunta por palabras clave, sin un modelo de IA. Fuera de alcance: RBAC por componente de
-  interfaz (tablas `formulario_vista`/`componente_ui` sin API), librería de Python para análisis,
-  manual de usuario, agente de guía en la app móvil y la RLS de PostgreSQL (**comentada** en `V14` y
+  El asistente de reportes por voz (`/api/reportes/asistente-ia/consultar`, pestaña visible solo con
+  el plan Avanzado) interpreta la pregunta por palabras clave, sin un modelo de IA. Manual de usuario
+  en `docs/manual-usuario/`; la guía **Ayuda** de la app (`mobile/assets/guia.json` +
+  `mobile/lib/guia.dart`) responde con esos pasos según rol y plan: si cambia una pantalla, actualiza
+  el capítulo del manual y el tema de la guía. Fuera de alcance: RBAC por componente de interfaz
+  (tablas `formulario_vista`/`componente_ui` sin API), librería de Python para análisis, pantalla de
+  consultas QBE guardadas (la API de `V35` existe) y la RLS de PostgreSQL (**comentada** en `V14` y
   `docs/base-de-datos/db2.5.txt`, PASO 9). Guion de presentación en
   `docs/sprint-especial/guion-presentacion.md`.
 

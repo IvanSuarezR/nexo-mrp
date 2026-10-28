@@ -53,6 +53,28 @@ Cada acción aparece solo si el usuario tiene el permiso; el servidor lo vuelve 
   ajuste + / −), cantidad y motivo. Muestra la existencia actual y no deja sacar más de lo disponible;
   al registrar muestra el saldo resultante y queda listo para el siguiente artículo.
 
+## Guía de ayuda
+
+El punto 7 del enunciado pide un manual de usuario y un agente de guía en el celular. El manual está
+en [docs/manual-usuario/](../../manual-usuario/README.md); la app lo lleva en la opción **Ayuda** del
+inicio (tarjeta al pie y botón **?** de la barra):
+
+- El usuario escribe o elige una pregunta ("¿cómo registro una entrada?", "olvidé mi contraseña") y la
+  guía responde con los pasos del manual. Si la tarea es de la app, el botón **Abrir…** lleva a esa
+  pantalla; si es de la web, la respuesta lo marca **En la web**. **Todos los temas** lista lo que
+  sabe responder.
+- Los temas están en `mobile/assets/guia.json` (no en el código de cada pantalla): título,
+  preguntas de ejemplo, palabras clave, pasos, pantalla de destino, permisos, módulo del plan y
+  alcance (`empresa`, `admin`, `plataforma`, `gestion` o `todos`).
+- `lib/guia.dart` empareja la pregunta sin tildes, mayúsculas ni signos, por raíz de palabra
+  ("registro" con "registrar", "pedidos" con "pedido"). Cada palabra suma según cuántos temas usan
+  esa clave (una clave que distingue un tema vale más que "crear") y un punto más si aparece en el
+  título o en las preguntas de ejemplo. Sin una clave que distinga el tema, la guía dice que no
+  encontró respuesta en vez de inventarla. No usa un modelo de IA ni sale a internet.
+- Solo responde sobre lo que el usuario puede hacer: mismo criterio que el menú (nivel, claim
+  `permisos` del JWT y módulos del plan). Un almacenero no recibe los pasos para crear pedidos ni
+  usuarios; el Super Admin solo los de la plataforma.
+
 ## Seguridad
 
 - La sesión (token, usuario, servidor y apariencia) se guarda en el almacenamiento cifrado del
@@ -106,6 +128,10 @@ Notas para MEmu (x86_64):
 - `test/login_test.dart`: inicio de sesión y validación de campos.
 - `test/formularios_test.dart`: el pedido no se registra sin cliente ni productos, y detección de pagos
   por verificar (alta o cambio de plan) en la consola de empresas.
+- `test/guia_test.dart`: normalización y raíces, respuestas a preguntas escritas de otra forma, sin
+  respuesta inventada, filtrado por rol, plan y nivel, sugerencias de la bienvenida, cada tema de
+  `guia.json` completo y con una pantalla que existe, y la pantalla **Ayuda** respondiendo con pasos y
+  el botón **Abrir Movimientos**.
 - Probado en MEmu (Android 9) contra el backend local con tres perfiles:
 
   | Perfil | Ve | Probado |
@@ -116,3 +142,12 @@ Notas para MEmu (x86_64):
 
   También: sesión conservada al reabrir la app, cierre de sesión, cámara abierta con permiso concedido y
   lectura de una etiqueta QR desde una foto (ML Kit) que selecciona el artículo.
+
+- Guía **Ayuda** probada en MEmu (28/10/2026) con la empresa de demostración:
+
+  | Perfil | Probado |
+  |---|---|
+  | Almacenero | Sugerencias de su rol; "¿Cómo registro una entrada?" con **Abrir Movimientos**; "¿cómo creo un pedido?" sin respuesta (su rol no lo permite); **Todos los temas** y un tema **En la web** |
+  | Admin (plan Intermedio) | Pregunta escrita "como creo un pedido" con **Abrir Nuevo pedido** y temas relacionados; "como doy acceso a un empleado" responde **Crear un usuario** (**En la web**) |
+  | Admin (plan Avanzado, modo oscuro) | Respuesta legible en modo oscuro |
+  | Super Admin | Solo temas de la plataforma; "¿Cómo apruebo un pago?" con **Abrir Empresas** |

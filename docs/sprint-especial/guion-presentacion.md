@@ -96,7 +96,8 @@ eliminar…). Detalle en [niveles-usuario/hu49-tres-niveles-de-usuario.md](nivel
    la bitácora como `ACCESO_DENEGADO`. Ana Suárez (Planificador) sí ve pedidos, plan maestro y MRP.
 5. En vivo: *Nuevo rol* "Catalogador" con *Consultar* y *Crear* en Artículos; en *Usuarios*, asígnalo a
    Luis junto con Almacenero (un usuario puede tener varios roles). Cuando Luis vuelve a entrar aparece
-   *Nuevo artículo*.
+   *Nuevo artículo*. Un usuario cuyo único rol es propio también entra: ve el tablero y solo las
+   opciones de ese rol (Reportes, por ejemplo, aparece solo con el permiso de consultar reportes).
 
 ## 3. Datos inalterables, bitácora y caja negra
 
@@ -134,13 +135,16 @@ de negocios y consultas por voz. Detalle en [reportes/reportes-avanzados-qbe-bi.
    proyectado y faltantes críticos, con filtros y exportación a Excel y PDF. Los faltantes indican la
    semana y la cantidad que faltaría sin las órdenes planificadas (por ejemplo, 110 sillas en la
    semana 46) y si se compra o se fabrica.
-2. **QBE**: elegir campos y condiciones de ejemplo, agrupar, guardar la consulta y exportarla.
+2. **QBE**: escribir la consulta en lenguaje natural (por ejemplo, "artículos fabricados clase A con
+   lead time mayor a 3 días") o dictarla con el micrófono, ver los criterios que entendió, ajustarlos
+   con *Ajustar Filtros Manualmente*, exportar a CSV y pasarla al tablero BI.
 3. **Tablero BI**: indicadores, inventario por clase ABC, stock por almacén, demanda frente al plan
    maestro y artículos críticos.
-4. **Por voz**: con Intermedio aparece "Función de Plan Avanzado". Entra con `NEXO_ADMIN` (Avanzado),
-   pulsa el micrófono y pregunta "¿Qué artículos tienen quiebre de stock?" o "¿Cuánto vale mi
-   inventario?": responde en voz alta y con tabla. Usa Chrome o Edge (reconocimiento de voz del
-   navegador).
+4. **Por voz**: la pestaña *4. Asistente por voz* solo aparece con el plan Avanzado (María Rojas,
+   con Intermedio, no la tiene). Entra con `NEXO_ADMIN` (Avanzado) y ábrela: muestra un resumen del
+   inventario. Pulsa *Hablar* y pregunta "¿Qué artículos tienen quiebre de stock?" o "¿Cuánto vale
+   mi inventario?", o usa las consultas rápidas: responde en texto y con tabla, y *Escuchar* lo lee
+   en voz alta. Usa Chrome o Edge (reconocimiento de voz del navegador).
 5. Super Admin: reportes de la plataforma (empresas, planes, ingresos) en Excel y PDF.
 
 ## 5. Personalización
@@ -162,17 +166,20 @@ restaurar a un cliente sin pisar a los demás: cada respaldo contiene **solo las
 
 **Qué mostrar** (María Rojas → *Respaldos*).
 
-1. *Generar respaldo* completo o de módulos (catálogo, BOM, inventario, demanda, producción, compras,
-   configuración, MRP) y *Descargar*.
+1. *Respaldar todo*, o marcar módulos (catálogo, BOM, inventario, pedidos, plan maestro,
+   proveedores, configuración, MRP) y *Respaldar módulos elegidos*; luego *Descargar*.
 2. Dar de baja un artículo (por ejemplo, Barniz para madera) y *Restaurar* solo el catálogo de ese
    respaldo: el artículo vuelve activo y los demás módulos no cambian.
-3. *Programación*: activar respaldos diarios a las 02:00 conservando 7.
+3. *Respaldos automáticos*: activar respaldos diarios a las 02:00 conservando 7.
 
 ## 7. App móvil
 
 **Qué decir.** La app Android usa las mismas cuentas y muestra solo lo que permiten el rol y el plan.
 Lo que la distingue de la web es el trabajo en planta: escanear códigos de barras y QR con la cámara
-para registrar entradas y salidas al momento. Detalle en [movil/hu54-app-movil-y-escaneo.md](movil/hu54-app-movil-y-escaneo.md).
+para registrar entradas y salidas al momento. El punto 7 también pide manual y agente de guía: el
+[manual de usuario](../manual-usuario/README.md) tiene un capítulo por nivel y por módulo, y la app
+trae la guía *Ayuda*, que responde "¿cómo hago…?" con esos pasos según el rol y el plan. Detalle en
+[movil/hu54-app-movil-y-escaneo.md](movil/hu54-app-movil-y-escaneo.md).
 
 **Qué mostrar.**
 
@@ -181,13 +188,17 @@ para registrar entradas y salidas al momento. Detalle en [movil/hu54-app-movil-y
 2. María Rojas: *Nuevo artículo* (si un código escaneado no existe, la app ofrece registrarlo), Pedidos
    (nuevo pedido con productos escaneados), Planificación MRP (ejecutar una corrida) y Alertas.
 3. Super Admin: aprobar o rechazar desde el teléfono un pago por QR.
+4. *Ayuda* (en el inicio): Luis pregunta "¿cómo registro una entrada?" y recibe los pasos con el
+   botón *Abrir Movimientos*; si pregunta "¿cómo creo un pedido?" no hay respuesta, porque su rol no
+   lo permite. María recibe esos pasos con *Abrir Nuevo pedido*, y las tareas de la web (crear
+   usuarios, mejorar el plan) marcadas *En la web*.
 
 ## Lo que no está y cómo responder
 
 | Pedido del docente | Estado |
 |---|---|
 | Librería de Python para análisis dinámico de datos (punto 4) | No hay; Python se usa en el lector de la bitácora y en los scripts. El análisis dinámico está en QBE y el tablero BI |
-| Manual de usuario y agente de guía en el celular (punto 7) | No hay manual ni asistente de ayuda en la app |
+| Guardar consultas QBE para reutilizarlas (punto 4) | La API existe (`V35`), pero la pantalla todavía no guarda consultas: se vuelven a escribir o se exportan |
 | Permisos por componente de interfaz (punto 2) | Los permisos llegan a módulo y acción; las tablas `formulario_vista` y `componente_ui` del esquema no tienen API |
 | Seguridad a nivel de fila en PostgreSQL | Comentada en `V14`; el aislamiento lo hace `@TenantId` más el claim del token |
 

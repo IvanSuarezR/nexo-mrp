@@ -135,7 +135,13 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
 
   it('PLANIFICADOR con permisos de catálogo ve Artículos, BOM, Demanda y MPS, MOTOR MRP, y Reportes', () => {
     const roles: AppRole[] = ['PLANIFICADOR'];
-    const permissions = ['ARTICULOS_CONSULTAR', 'BOM_CONSULTAR', 'MPS_CONSULTAR', 'MRP_CONSULTAR'];
+    const permissions = [
+      'ARTICULOS_CONSULTAR',
+      'BOM_CONSULTAR',
+      'MPS_CONSULTAR',
+      'MRP_CONSULTAR',
+      'REPORTES_CONSULTAR',
+    ];
     const labels = getVisibleLabels(roles, permissions);
 
     expect(labels).toEqual([
@@ -158,17 +164,24 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
     expect(labels).not.toContain('Registrar Consumo');
   });
 
-  it('COMPRADOR ve Proveedores (por permiso) y Reportes por rol', () => {
+  it('COMPRADOR ve Proveedores por permiso', () => {
     const roles: AppRole[] = ['COMPRADOR'];
     const permissions = ['PROVEEDORES_CONSULTAR'];
     const labels = getVisibleLabels(roles, permissions);
 
-    expect(labels).toEqual(['Tablero', 'Proveedores', 'Reportes']);
-    expect(labels.length).toBe(3);
+    expect(labels).toEqual(['Tablero', 'Proveedores']);
+    expect(labels.length).toBe(2);
     expect(labels).not.toContain('Artículos');
     expect(labels).not.toContain('Almacenes');
     expect(labels).not.toContain('Usuarios');
     expect(labels).not.toContain('Órdenes Producción');
+  });
+
+  it('Reportes requiere permiso: sin REPORTES_CONSULTAR no se ve aunque el rol sea de negocio', () => {
+    expect(getVisibleLabels(['COMPRADOR'], ['PROVEEDORES_CONSULTAR'])).not.toContain('Reportes');
+    expect(getVisibleLabels(['JEFE_PRODUCCION'], ['PEDIDOS_CONSULTAR'])).not.toContain('Reportes');
+    // Un rol propio de la empresa con el permiso sí lo ve.
+    expect(getVisibleLabels(['ANALISTA'], ['REPORTES_CONSULTAR'])).toEqual(['Tablero', 'Reportes']);
   });
 
   it('Proveedores requiere permiso: un COMPRADOR sin PROVEEDORES_CONSULTAR no lo ve', () => {
@@ -179,19 +192,13 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
     expect(routes).not.toContain('/compras/proveedores');
   });
 
-  it('JEFE_PRODUCCION ve sus 5 ítems (Pedidos por permiso) y no ve módulos ajenos', () => {
+  it('JEFE_PRODUCCION ve sus 4 ítems (Pedidos por permiso) y no ve módulos ajenos', () => {
     const roles: AppRole[] = ['JEFE_PRODUCCION'];
     const permissions = ['PEDIDOS_CONSULTAR', 'MPS_CONSULTAR'];
     const labels = getVisibleLabels(roles, permissions);
 
-    expect(labels).toEqual([
-      'Tablero',
-      'Pedidos Clientes',
-      'Demanda y MPS',
-      'ATP (Promesa)',
-      'Reportes',
-    ]);
-    expect(labels.length).toBe(5);
+    expect(labels).toEqual(['Tablero', 'Pedidos Clientes', 'Demanda y MPS', 'ATP (Promesa)']);
+    expect(labels.length).toBe(4);
     expect(labels).not.toContain('Artículos');
     expect(labels).not.toContain('Almacenes');
     expect(labels).not.toContain('Usuarios');
@@ -244,6 +251,7 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
       'PEDIDOS_CONSULTAR',
       'MPS_CONSULTAR',
       'MRP_CONSULTAR',
+      'REPORTES_CONSULTAR',
     ];
     const labels = getVisibleLabels(roles, permissions);
 
@@ -277,8 +285,8 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
     expect(visibleGroups).not.toContain('Operación Planta');
   });
 
-  it('Usuario sin roles ni permisos no ve ningún ítem con restricción', () => {
+  it('Usuario sin roles ni permisos no ve ningún ítem con restricción (solo el Tablero)', () => {
     const labels = getVisibleLabels([], []);
-    expect(labels.length).toBe(0);
+    expect(labels).toEqual(['Tablero']);
   });
 });

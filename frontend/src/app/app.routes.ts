@@ -112,9 +112,10 @@ export const routes: Routes = [
       // 3. Reportes y Analítica
       {
         path: 'reportes',
-        canActivate: [roleGuard, planModuleGuard],
+        canActivate: [permissionGuard, planModuleGuard],
         data: {
-          roles: ['ADMINISTRADOR', 'PLANIFICADOR', 'COMPRADOR', 'JEFE_PRODUCCION'] as AppRole[],
+          // El servidor exige este permiso en cada consulta de reportes.
+          permission: Permissions.REPORTES_CONSULTAR,
           requiredModule: 'REPORTES',
           title: 'Reportes y Analítica',
           description: 'Métricas clave, eficiencia de planta e informes de rendimiento.',

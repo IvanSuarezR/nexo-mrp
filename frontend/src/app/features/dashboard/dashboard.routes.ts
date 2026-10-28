@@ -1,12 +1,12 @@
 import { Routes } from '@angular/router';
-import { roleGuard } from '@core/guards/role.guard';
-import { ALL_ROLES } from '@core/permissions/role.model';
 
+/**
+ * Lo abre cualquier usuario de empresa, también con roles propios; cada tarjeta se muestra según
+ * sus permisos. Al Super Admin lo devuelve a su consola el nivelGuard del layout.
+ */
 export const DASHBOARD_ROUTES: Routes = [
   {
     path: '',
-    canActivate: [roleGuard],
-    data: { roles: ALL_ROLES },
     loadComponent: () =>
       import('./pages/dashboard').then((m) => m.Dashboard),
   },

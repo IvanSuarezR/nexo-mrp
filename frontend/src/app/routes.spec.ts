@@ -10,7 +10,6 @@ import { roleGuard } from '@core/guards/role.guard';
 import { permissionGuard } from '@core/guards/permission.guard';
 import { superAdminGuard } from '@core/guards/super-admin.guard';
 
-import { ALL_ROLES } from '@core/permissions/role.model';
 
 describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => {
   let router: Router;
@@ -75,7 +74,7 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
       expectedGuards: [],
     },
 
-    // 3. Dashboard y Perfil (authGuard en layout padre + roleGuard con ALL_ROLES)
+    // 3. Dashboard y Perfil: basta la sesión (también para roles propios de la empresa)
     {
       url: '/saas-admin/tenants',
       expectedUrl: '/saas-admin/tenants',
@@ -84,20 +83,17 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
     {
       url: '/dashboard',
       expectedUrl: '/dashboard',
-      expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ALL_ROLES,
+      expectedGuards: [authGuard],
     },
     {
       url: '/perfil',
       expectedUrl: '/perfil',
-      expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ALL_ROLES,
+      expectedGuards: [authGuard],
     },
     {
       url: '/profile', // Alias
       expectedUrl: '/perfil',
-      expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ALL_ROLES,
+      expectedGuards: [authGuard],
     },
 
     // 4. Dominio Administración (usuarios, roles, parametros, calendario-fabrica)
@@ -284,8 +280,8 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
     {
       url: '/reportes',
       expectedUrl: '/reportes',
-      expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ['ADMINISTRADOR', 'PLANIFICADOR', 'COMPRADOR', 'JEFE_PRODUCCION'],
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'REPORTES_CONSULTAR',
     },
   ];
 

@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { MessageService } from 'primeng/api';
 import { AuthService } from '@core/auth/auth.service';
+import { Permissions } from '@core/permissions/permission.constants';
 import { UsuariosService } from '../../administracion/usuarios/services/usuarios.service';
 import { ArticulosService } from '../../catalogo/articulos/services/articulos.service';
 import { MovimientosService } from '../../inventario/saldos/services/movimientos.service';
@@ -72,11 +73,12 @@ export class Dashboard implements OnInit {
 
   // --- ROLES Y PERMISOS ---
   readonly isAdmin = computed(() => this.auth.hasAnyRole(['ADMINISTRADOR']));
-  readonly canViewArticulos = computed(() =>
-    this.auth.hasAnyRole(['ADMINISTRADOR', 'PLANIFICADOR', 'JEFE_PRODUCCION', 'COMPRADOR'])
-  );
-  readonly canViewInventario = computed(() =>
-    this.auth.hasAnyRole(['ADMINISTRADOR', 'ALMACENERO', 'PLANIFICADOR', 'COMPRADOR', 'JEFE_PRODUCCION'])
+  // Por permiso y no por rol: así también funcionan los roles propios de cada empresa.
+  readonly canViewArticulos = computed(() => this.auth.hasPermission(Permissions.ARTICULOS_CONSULTAR));
+  readonly canViewInventario = computed(
+    () =>
+      this.auth.hasPermission(Permissions.INVENTARIO_CONSULTAR) &&
+      this.auth.hasPermission(Permissions.ALMACENES_CONSULTAR)
   );
 
   // --- CÁLCULOS KPI ---

@@ -2,6 +2,7 @@ package bo.edu.uagrm.nexomrp.saas;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -138,10 +139,30 @@ class SaasIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(4))
                 .andExpect(jsonPath("$[?(@.nombre == 'GRATIS')].precioMensual").value(0.00))
-                .andExpect(jsonPath("$[?(@.nombre == 'BASICO')].precioMensual").value(9.00))
-                .andExpect(jsonPath("$[?(@.nombre == 'BASICO')].precioAnual").value(86.40))
-                .andExpect(jsonPath("$[?(@.nombre == 'INTERMEDIO')].precioMensual").value(19.00))
-                .andExpect(jsonPath("$[?(@.nombre == 'AVANZADO')].precioMensual").value(35.00));
+                .andExpect(jsonPath("$[?(@.nombre == 'BASICO')].precioMensual").value(19.00))
+                .andExpect(jsonPath("$[?(@.nombre == 'BASICO')].precioAnual").value(182.40))
+                .andExpect(jsonPath("$[?(@.nombre == 'INTERMEDIO')].precioMensual").value(49.00))
+                .andExpect(jsonPath("$[?(@.nombre == 'AVANZADO')].precioMensual").value(99.00));
+    }
+
+    @Test
+    @DisplayName("Los beneficios de cada plan salen de sus límites y módulos reales")
+    void obtenerPlanes_beneficiosSegunLimitesYModulos() throws Exception {
+        mockMvc.perform(get("/api/saas/planes"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.nombre == 'GRATIS')].maxUsuarios").value(5))
+                .andExpect(jsonPath("$[?(@.nombre == 'GRATIS')].caracteristicas[*]", hasItem("Hasta 5 usuarios")))
+                .andExpect(jsonPath("$[?(@.nombre == 'GRATIS')].caracteristicas[*]", hasItem("14 días de prueba, sin tarjeta")))
+                .andExpect(jsonPath("$[?(@.nombre == 'GRATIS')].caracteristicas[*]",
+                        not(hasItem("Cálculo MRP con políticas de lote, excepciones y pegging"))))
+                .andExpect(jsonPath("$[?(@.nombre == 'BASICO')].caracteristicas[*]", hasItem("Hasta 2.000 artículos")))
+                .andExpect(jsonPath("$[?(@.nombre == 'BASICO')].caracteristicas[*]",
+                        hasItem("Respaldos manuales y automáticos, con restauración por módulo")))
+                .andExpect(jsonPath("$[?(@.nombre == 'INTERMEDIO')].caracteristicas[*]",
+                        hasItem("Cálculo MRP con políticas de lote, excepciones y pegging")))
+                .andExpect(jsonPath("$[?(@.nombre == 'AVANZADO')].caracteristicas[*]", hasItem("Usuarios ilimitados")))
+                .andExpect(jsonPath("$[?(@.nombre == 'AVANZADO')].caracteristicas[*]",
+                        hasItem("Consultas de reportes en lenguaje natural y por voz")));
     }
 
     @Test
@@ -196,7 +217,7 @@ class SaasIntegrationTest {
         assertThat(suscOpt).isPresent();
         assertThat(suscOpt.get().getEstado()).isEqualTo("PENDIENTE_VERIFICACION");
         assertThat(suscOpt.get().getPlan().getNombre()).isEqualTo("BASICO");
-        assertThat(suscOpt.get().getMontoPagado()).isEqualByComparingTo(new BigDecimal("9.00"));
+        assertThat(suscOpt.get().getMontoPagado()).isEqualByComparingTo(new BigDecimal("19.00"));
 
         // Verificar Seed de ParametroSistema y CalendarioFabrica
         TenantContext.set(empresa.getId(), false);
@@ -362,14 +383,16 @@ class SaasIntegrationTest {
 
         String token = JsonPath.read(regResult.getResponse().getContentAsString(), "$.accessToken");
 
-        // Crear el 1er almacén (permitido: límite en GRATIS es 1)
-        mockMvc.perform(post("/api/almacenes")
-                .header("Authorization", "Bearer " + token)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"nombre\":\"Almacen Permitido " + seq + "\"}"))
-                .andExpect(status().isCreated());
+        // Crear los 2 almacenes permitidos (límite en GRATIS)
+        for (int i = 1; i <= 2; i++) {
+            mockMvc.perform(post("/api/almacenes")
+                    .header("Authorization", "Bearer " + token)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"nombre\":\"Almacen Permitido " + i + "-" + seq + "\"}"))
+                    .andExpect(status().isCreated());
+        }
 
-        // Intentar crear el 2do almacén (debe ser bloqueado por límite de plan)
+        // Intentar crear el 3er almacén (debe ser bloqueado por límite de plan)
         mockMvc.perform(post("/api/almacenes")
                 .header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -377,7 +400,7 @@ class SaasIntegrationTest {
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.codigo").value("LIMITE_PLAN_EXCEDIDO"))
                 .andExpect(jsonPath("$.recurso").value("almacenes"))
-                .andExpect(jsonPath("$.limite").value(1));
+                .andExpect(jsonPath("$.limite").value(2));
     }
 
     @Test
@@ -584,10 +607,10 @@ class SaasIntegrationTest {
                 .andExpect(jsonPath("$.estado").value("PENDIENTE_VERIFICACION"))
                 .andExpect(jsonPath("$.diasRestantes").isNumber())
                 .andExpect(jsonPath("$.usuarios.usados").value(1))
-                .andExpect(jsonPath("$.usuarios.limite").value(3))
+                .andExpect(jsonPath("$.usuarios.limite").value(15))
                 .andExpect(jsonPath("$.usuarios.ilimitado").value(false))
                 .andExpect(jsonPath("$.almacenes.usados").value(0))
-                .andExpect(jsonPath("$.almacenes.limite").value(2));
+                .andExpect(jsonPath("$.almacenes.limite").value(5));
     }
 
     @Test
@@ -654,8 +677,8 @@ class SaasIntegrationTest {
 
     @ParameterizedTest
     @CsvSource({
-        "MENSUAL,9.00",
-        "ANUAL,86.40"
+        "MENSUAL,19.00",
+        "ANUAL,182.40"
     })
     @DisplayName("PaymentIntent de prueba confirma un upgrade y aplica inmediatamente los nuevos límites")
     void upgradePlan_conPagoSimulado_actualizaSuscripcionYLimites(String periodicidad, String monto) throws Exception {
@@ -708,7 +731,7 @@ class SaasIntegrationTest {
                         """.formatted(idPlanBasico, periodicidad, paymentIntentId)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.plan.nombre").value("BASICO"))
-                .andExpect(jsonPath("$.usuarios.limite").value(3));
+                .andExpect(jsonPath("$.usuarios.limite").value(15));
 
         SuscripcionEmpresa suscripcion = suscripcionEmpresaRepository
                 .findTopByEmpresaIdOrderByFechaFinDesc(empresa.getId()).orElseThrow();
@@ -724,15 +747,15 @@ class SaasIntegrationTest {
         assertThat(suscripcion.getPaymentIntentId()).isEqualTo(paymentIntentId);
 
         // El token del registro trae los módulos del plan anterior; al renovarlo llegan los nuevos.
-        assertThat(modulosDelToken(token)).doesNotContain("RESPALDOS");
+        assertThat(modulosDelToken(token)).doesNotContain("DEMANDA_PEDIDOS");
         MvcResult renovado = mockMvc.perform(post("/api/auth/refresh")
                 .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.user.modulos", hasItem("RESPALDOS")))
+                .andExpect(jsonPath("$.user.modulos", hasItem("DEMANDA_PEDIDOS")))
                 .andReturn();
         String nuevoToken = JsonPath.read(renovado.getResponse().getContentAsString(), "$.accessToken");
-        assertThat(modulosDelToken(nuevoToken)).contains("RESPALDOS", "PRODUCCION_BASICA");
-        mockMvc.perform(get("/api/respaldos").header("Authorization", "Bearer " + nuevoToken))
+        assertThat(modulosDelToken(nuevoToken)).contains("DEMANDA_PEDIDOS", "PROVEEDORES");
+        mockMvc.perform(get("/api/pedidos-clientes").header("Authorization", "Bearer " + nuevoToken))
                 .andExpect(status().isOk());
     }
 
@@ -797,7 +820,7 @@ class SaasIntegrationTest {
         SolicitudUpgrade solicitud = solicitudes.get(0);
         assertThat(solicitud.getPlanSolicitado().getNombre()).isEqualTo("BASICO");
         assertThat(solicitud.getPeriodicidad()).isEqualTo("MENSUAL");
-        assertThat(solicitud.getMonto()).isEqualByComparingTo("9.00");
+        assertThat(solicitud.getMonto()).isEqualByComparingTo("19.00");
         assertThat(solicitud.getMetodoPago()).isEqualTo("QR");
         assertThat(solicitud.getReferenciaPago()).isEqualTo(referencia.toUpperCase(Locale.ROOT));
         assertThat(solicitud.getEstado()).isEqualTo("PENDIENTE_VERIFICACION");
@@ -867,7 +890,7 @@ class SaasIntegrationTest {
         assertThat(actualizada.getEstadoPago()).isEqualTo("PAGADO");
         assertThat(actualizada.getFechaInicio()).isEqualTo(hoy);
         assertThat(actualizada.getFechaFin()).isEqualTo(hoy.plusYears(1));
-        assertThat(actualizada.getMontoPagado()).isEqualByComparingTo("86.40");
+        assertThat(actualizada.getMontoPagado()).isEqualByComparingTo("182.40");
         assertThat(actualizada.getMetodoPago()).isEqualTo("QR");
         assertThat(actualizada.getReferenciaPago()).isEqualTo(referencia.toUpperCase(Locale.ROOT));
         assertThat(actualizada.getPaymentIntentId()).isNull();
@@ -1005,12 +1028,12 @@ class SaasIntegrationTest {
 
     @ParameterizedTest(name = "{0} {1} -> monto {2}")
     @CsvSource({
-        "BASICO,MENSUAL,9.00",
-        "BASICO,ANUAL,86.40",
-        "INTERMEDIO,MENSUAL,19.00",
-        "INTERMEDIO,ANUAL,182.40",
-        "AVANZADO,MENSUAL,35.00",
-        "AVANZADO,ANUAL,336.00"
+        "BASICO,MENSUAL,19.00",
+        "BASICO,ANUAL,182.40",
+        "INTERMEDIO,MENSUAL,49.00",
+        "INTERMEDIO,ANUAL,470.40",
+        "AVANZADO,MENSUAL,99.00",
+        "AVANZADO,ANUAL,950.40"
     })
     @DisplayName("Planes de pago: registro con payload del frontend (comprobantePago) respeta periodicidad y monto")
     void registroPlanesDePago_periodicidadYMonto(String plan, String periodicidad, String monto) throws Exception {
@@ -1594,7 +1617,7 @@ class SaasIntegrationTest {
                 .param("periodo", "ANUAL")
                 .param("nit", "123-456"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.monto").value(86.4))
+                .andExpect(jsonPath("$.monto").value(182.4))
                 .andExpect(jsonPath("$.titular").value("Nexo MRP S.R.L."))
                 .andExpect(jsonPath("$.glosa").value("NEXO-123456-BASICO"))
                 .andExpect(jsonPath("$.qrPayload").value(org.hamcrest.Matchers.containsString("NEXO-123456-BASICO")));

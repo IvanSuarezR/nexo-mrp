@@ -80,70 +80,20 @@ public class SaasDataInitializer implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-        // 1. Asegurar Plan GRATIS
-        PlanSuscripcion gratis = planSuscripcionRepository.findByNombreIgnoreCase("GRATIS")
-                .orElseGet(() -> planSuscripcionRepository.save(new PlanSuscripcion(
-                        "GRATIS", 1, 50, 1, false, false, new BigDecimal("0.00"), new BigDecimal("0.00"))));
-        gratis.setMaxUsuarios(1);
-        gratis.setMaxArticulos(50);
-        gratis.setMaxAlmacenes(1);
-        gratis.setBackupsAutomaticos(false);
-        gratis.setReportesVozIa(false);
-        gratis.setPrecioMensual(new BigDecimal("0.00"));
-        gratis.setPrecioAnual(new BigDecimal("0.00"));
-        gratis.setModulos(java.util.Set.of("CATALOGO", "INVENTARIOS"));
-        planSuscripcionRepository.save(gratis);
+        // Mismos planes que la migración V41: todos incluyen catálogo, BOM, inventario, alertas y respaldos;
+        // cada nivel agrega módulos. Un límite null es ilimitado.
+        java.util.Set<String> base = java.util.Set.of(
+                "CATALOGO", "PRODUCCION_BASICA", "INVENTARIOS", "NOTIFICACIONES", "RESPALDOS");
+        java.util.Set<String> operacion = union(base, "DEMANDA_PEDIDOS", "PROVEEDORES");
+        java.util.Set<String> planificacion = union(operacion, "MPS", "MOTOR_MRP", "REPORTES");
 
-        // 2. Asegurar Plan BASICO
-        PlanSuscripcion basico = planSuscripcionRepository.findByNombreIgnoreCase("BASICO")
-                .orElseGet(() -> planSuscripcionRepository.save(new PlanSuscripcion(
-                        "BASICO", 3, 200, 2, false, false, new BigDecimal("9.00"), new BigDecimal("86.40"))));
-        basico.setMaxUsuarios(3);
-        basico.setMaxArticulos(200);
-        basico.setMaxAlmacenes(2);
-        basico.setBackupsAutomaticos(false);
-        basico.setReportesVozIa(false);
-        basico.setPrecioMensual(new BigDecimal("9.00"));
-        basico.setPrecioAnual(new BigDecimal("86.40"));
-        basico.setModulos(java.util.Set.of("CATALOGO", "INVENTARIOS", "PRODUCCION_BASICA", "RESPALDOS"));
-        planSuscripcionRepository.save(basico);
-
-        // 3. Asegurar Plan INTERMEDIO (migra PROFESIONAL si existía)
-        PlanSuscripcion intermedio = planSuscripcionRepository.findByNombreIgnoreCase("INTERMEDIO")
-                .or(() -> planSuscripcionRepository.findByNombreIgnoreCase("PROFESIONAL"))
-                .orElseGet(() -> new PlanSuscripcion(
-                        "INTERMEDIO", 8, 1000, 5, true, false, new BigDecimal("19.00"), new BigDecimal("182.40")));
-        intermedio.setNombre("INTERMEDIO");
-        intermedio.setMaxUsuarios(8);
-        intermedio.setMaxArticulos(1000);
-        intermedio.setMaxAlmacenes(5);
-        intermedio.setBackupsAutomaticos(true);
-        intermedio.setReportesVozIa(false);
-        intermedio.setPrecioMensual(new BigDecimal("19.00"));
-        intermedio.setPrecioAnual(new BigDecimal("182.40"));
-        intermedio.setModulos(java.util.Set.of(
-                "CATALOGO", "INVENTARIOS", "PRODUCCION_BASICA",
-                "DEMANDA_PEDIDOS", "MPS", "MOTOR_MRP", "PROVEEDORES", "REPORTES", "RESPALDOS"));
-        planSuscripcionRepository.save(intermedio);
-
-        // 4. Asegurar Plan AVANZADO (migra ENTERPRISE si existía)
-        PlanSuscripcion avanzado = planSuscripcionRepository.findByNombreIgnoreCase("AVANZADO")
-                .or(() -> planSuscripcionRepository.findByNombreIgnoreCase("ENTERPRISE"))
-                .orElseGet(() -> new PlanSuscripcion(
-                        "AVANZADO", 20, 5000, 10, true, true, new BigDecimal("35.00"), new BigDecimal("336.00")));
-        avanzado.setNombre("AVANZADO");
-        avanzado.setMaxUsuarios(20);
-        avanzado.setMaxArticulos(5000);
-        avanzado.setMaxAlmacenes(10);
-        avanzado.setBackupsAutomaticos(true);
-        avanzado.setReportesVozIa(true);
-        avanzado.setPrecioMensual(new BigDecimal("35.00"));
-        avanzado.setPrecioAnual(new BigDecimal("336.00"));
-        avanzado.setModulos(java.util.Set.of(
-                "CATALOGO", "INVENTARIOS", "PRODUCCION_BASICA",
-                "DEMANDA_PEDIDOS", "MPS", "MOTOR_MRP", "PROVEEDORES",
-                "REPORTES", "NOTIFICACIONES", "REPORTES_IA", "RESPALDOS"));
-        planSuscripcionRepository.save(avanzado);
+        asegurarPlan(new String[] {"GRATIS"}, 5, 300, 2, false, false,
+                "0.00", "0.00", base);
+        asegurarPlan(new String[] {"BASICO"}, 15, 2000, 5, true, false, "19.00", "182.40", operacion);
+        asegurarPlan(new String[] {"INTERMEDIO", "PROFESIONAL"}, 40, 10000, 15, true, false,
+                "49.00", "470.40", planificacion);
+        PlanSuscripcion avanzado = asegurarPlan(new String[] {"AVANZADO", "ENTERPRISE"}, null, null, 50, true, true,
+                "99.00", "950.40", union(planificacion, "REPORTES_IA"));
 
         // Asegurar Empresa 1 (DEFAULT)
         Empresa empresaDefault = empresaRepository.findById(1L).orElseGet(() -> {
@@ -320,5 +270,31 @@ public class SaasDataInitializer implements ApplicationRunner {
             s.setFechaFin(LocalDate.now().plusYears(10));
             suscripcionEmpresaRepository.save(s);
         }
+    }
+
+    /** Crea o actualiza un plan; el primer nombre es el vigente y los demás, nombres anteriores. */
+    private PlanSuscripcion asegurarPlan(String[] nombres, Integer usuarios, Integer articulos, Integer almacenes,
+            boolean backups, boolean vozIa, String mensual, String anual, java.util.Set<String> modulos) {
+        PlanSuscripcion plan = java.util.Arrays.stream(nombres)
+                .map(planSuscripcionRepository::findByNombreIgnoreCase)
+                .flatMap(Optional::stream)
+                .findFirst()
+                .orElseGet(PlanSuscripcion::new);
+        plan.setNombre(nombres[0]);
+        plan.setMaxUsuarios(usuarios);
+        plan.setMaxArticulos(articulos);
+        plan.setMaxAlmacenes(almacenes);
+        plan.setBackupsAutomaticos(backups);
+        plan.setReportesVozIa(vozIa);
+        plan.setPrecioMensual(new BigDecimal(mensual));
+        plan.setPrecioAnual(new BigDecimal(anual));
+        plan.setModulos(new java.util.HashSet<>(modulos));
+        return planSuscripcionRepository.save(plan);
+    }
+
+    private static java.util.Set<String> union(java.util.Set<String> base, String... extra) {
+        java.util.Set<String> resultado = new java.util.HashSet<>(base);
+        resultado.addAll(java.util.List.of(extra));
+        return java.util.Set.copyOf(resultado);
     }
 }

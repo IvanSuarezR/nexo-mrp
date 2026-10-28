@@ -2,12 +2,17 @@ package bo.edu.uagrm.nexomrp.saas.service;
 
 import java.math.BigDecimal;
 import java.text.Normalizer;
+import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -661,60 +666,70 @@ public class SaasService {
         }
     }
 
+    /** Beneficio de cada módulo, en el orden en que se muestra. */
+    private static final Map<String, String> BENEFICIO_MODULO = new LinkedHashMap<>();
+    static {
+        BENEFICIO_MODULO.put("CATALOGO", "Catálogo de artículos con clasificación ABC");
+        BENEFICIO_MODULO.put("PRODUCCION_BASICA", "Listas de materiales (BOM) con explosión e implosión");
+        BENEFICIO_MODULO.put("INVENTARIOS", "Almacenes, ubicaciones, movimientos y kárdex");
+        BENEFICIO_MODULO.put("NOTIFICACIONES", "Alertas de stock bajo y de excepciones");
+        BENEFICIO_MODULO.put("DEMANDA_PEDIDOS", "Pedidos de clientes con fecha comprometida");
+        BENEFICIO_MODULO.put("PROVEEDORES", "Proveedores y artículos que suministran");
+        BENEFICIO_MODULO.put("MPS", "Plan maestro de producción y promesa de entrega (ATP)");
+        BENEFICIO_MODULO.put("MOTOR_MRP", "Cálculo MRP con políticas de lote, excepciones y pegging");
+        BENEFICIO_MODULO.put("REPORTES", "Reportes, consultas QBE y tablero BI con exportación a Excel y PDF");
+        BENEFICIO_MODULO.put("REPORTES_IA", "Consultas de reportes en lenguaje natural y por voz");
+    }
+
+    /** Lo que trae todo plan, sin importar el nivel. */
+    private static final List<String> BENEFICIOS_COMUNES = List.of(
+            "Roles y permisos por módulo para tu equipo",
+            "Bitácora de auditoría con verificación de integridad",
+            "Personalización de colores, logo, idioma y menú",
+            "App móvil con escáner de códigos de barras y QR");
+
+    /**
+     * Descripción y beneficios de un plan armados con sus límites y módulos reales, así lo que se
+     * ofrece coincide siempre con lo que el plan habilita.
+     */
     public PlanSuscripcionResponse mapearPlanResponse(PlanSuscripcion plan) {
         String nombre = plan.getNombre() != null ? plan.getNombre().toUpperCase(Locale.ROOT) : "";
-        String descripcion;
-        List<String> caracteristicas;
-
-        switch (nombre) {
-            case "GRATIS" -> {
-                descripcion = "Ideal para empresas pequeñas que quieren probar el sistema sin pagar.";
-                caracteristicas = List.of(
-                        "1 usuario administrador",
-                        "1 almacén",
-                        "Hasta 50 productos",
-                        "Gestión básica de inventario",
-                        "Registro de movimientos de stock",
-                        "Acceso limitado a órdenes de producción y funciones MRP",
-                        "Reportes básicos",
-                        "Sin tarjeta bancaria y sin fecha de vencimiento");
+        String descripcion = switch (nombre) {
+            case "GRATIS" -> "Prueba NexoMRP 14 días sin tarjeta: catálogo, BOM e inventario para todo tu equipo.";
+            case "BASICO" -> "Para talleres y pymes que venden por pedido y controlan su inventario.";
+            case "INTERMEDIO" -> "Planificación completa: plan maestro, MRP y reportes para la mediana industria.";
+            case "AVANZADO" -> "Todo NexoMRP sin límite de usuarios ni artículos, con consultas de reportes por voz.";
+            default -> "Plan de suscripción de NexoMRP.";
+        };
+        Set<String> modulos = plan.getModulos() != null ? plan.getModulos() : Set.of();
+        List<String> caracteristicas = new ArrayList<>();
+        caracteristicas.add(capacidad(plan.getMaxUsuarios(), "usuario", "usuarios"));
+        caracteristicas.add(capacidad(plan.getMaxAlmacenes(), "almacén", "almacenes"));
+        caracteristicas.add(capacidad(plan.getMaxArticulos(), "artículo", "artículos"));
+        BENEFICIO_MODULO.forEach((modulo, beneficio) -> {
+            if (modulos.contains(modulo)) {
+                caracteristicas.add(beneficio);
             }
-            case "BASICO" -> {
-                descripcion = "Para pequeños negocios y talleres en crecimiento.";
-                caracteristicas = List.of(
-                        "3 usuarios",
-                        "2 almacenes",
-                        "Hasta 200 productos",
-                        "Inventario, órdenes de producción y funciones MRP básicas",
-                        "Reportes básicos");
-            }
-            case "INTERMEDIO" -> {
-                descripcion = "Control integral para medianas empresas de manufactura.";
-                caracteristicas = List.of(
-                        "8 usuarios",
-                        "5 almacenes",
-                        "Hasta 1.000 productos",
-                        "Funciones MRP disponibles",
-                        "Gestión de permisos y reportes avanzados",
-                        "Backups automáticos en la nube");
-            }
-            case "AVANZADO" -> {
-                descripcion = "Mayor capacidad para operaciones complejas y plantas industriales.";
-                caracteristicas = List.of(
-                        "20 usuarios",
-                        "10 almacenes",
-                        "Hasta 5.000 productos",
-                        "Funciones MRP disponibles",
-                        "Reportes y análisis avanzados",
-                        "Mayor capacidad de planificación",
-                        "Backups automáticos y reportes voz/IA");
-            }
-            default -> {
-                descripcion = "Plan de suscripción de Nexo MRP.";
-                caracteristicas = List.of();
-            }
+        });
+        if (modulos.contains("RESPALDOS")) {
+            caracteristicas.add(plan.isBackupsAutomaticos()
+                    ? "Respaldos manuales y automáticos, con restauración por módulo"
+                    : "Respaldos manuales con restauración por módulo");
+        }
+        caracteristicas.addAll(BENEFICIOS_COMUNES);
+        if ("GRATIS".equals(nombre)) {
+            caracteristicas.add("14 días de prueba, sin tarjeta");
         }
         return PlanSuscripcionResponse.from(plan, descripcion, caracteristicas);
+    }
+
+    /** "Hasta 2.000 artículos" o "Artículos ilimitados" si el plan no tiene tope. */
+    private static String capacidad(Integer limite, String singular, String plural) {
+        if (limite == null) {
+            return Character.toUpperCase(plural.charAt(0)) + plural.substring(1) + " ilimitados";
+        }
+        String cantidad = NumberFormat.getIntegerInstance(Locale.forLanguageTag("es-BO")).format(limite);
+        return "Hasta " + cantidad + " " + (limite == 1 ? singular : plural);
     }
 
     @Transactional(propagation = Propagation.NOT_SUPPORTED)

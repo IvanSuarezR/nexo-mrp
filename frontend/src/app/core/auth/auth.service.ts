@@ -53,7 +53,7 @@ export class AuthService {
   });
   readonly isAuthenticated = computed(() => Boolean(this.tokenState() && this.userState()));
 
-  /** Nivel de la cuenta (HU-49); las sesiones antiguas sin el campo se deducen de los roles. */
+  /** Nivel de la cuenta; las sesiones antiguas sin el campo se deducen de los roles. */
   readonly nivel = computed<NivelUsuario | null>(() => {
     const user = this.userState();
     if (!user) {

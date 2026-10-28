@@ -40,7 +40,8 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
       .filter((item) => item.roles?.length !== 1 || item.roles[0] !== 'SUPER_ADMIN')
       .map((item) => item.label);
     expect(labels).toEqual(allExpectedLabels);
-    expect(labels.length).toBe(20);
+    expect(labels.length).toBe(21);
+    expect(routes).toContain('/bitacora');
     expect(labels).not.toContain('Consola SaaS (Superadmin)');
     expect(labels).toContain('Personalización');
     expect(routes).toContain('/personalizacion');
@@ -82,7 +83,7 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
 
   it('SUPER_ADMIN solo ve opciones de plataforma, nunca módulos operativos de una empresa', () => {
     const rutas = getVisibleRoutes(['SUPER_ADMIN']);
-    expect(rutas).toEqual(expect.arrayContaining(['/saas-admin/tenants', '/users']));
+    expect(rutas).toEqual(expect.arrayContaining(['/saas-admin/tenants', '/users', '/bitacora']));
     expect(rutas).not.toContain('/dashboard');
     expect(rutas).not.toContain('/articulos');
     expect(rutas).not.toContain('/mrp/ejecucion');

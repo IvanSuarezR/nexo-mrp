@@ -74,7 +74,16 @@ def leer_registros(aes, carpeta):
                 ilegibles += 1
                 print(f"Línea ilegible (clave incorrecta o alterada): {archivo.name}:{numero}", file=sys.stderr)
     registros.sort(key=lambda r: r["id"])
-    return registros, ilegibles
+    # Si el backend se cae justo después de escribir un archivo, ese tramo se vuelve a copiar: las copias
+    # idénticas se descartan. Dos versiones distintas de un mismo registro se conservan y la verificación
+    # las marca.
+    unicos, vistos = [], set()
+    for r in registros:
+        clave = (r["id"], r.get("hash"))
+        if clave not in vistos:
+            vistos.add(clave)
+            unicos.append(r)
+    return unicos, ilegibles
 
 
 def valor(registro, campo):

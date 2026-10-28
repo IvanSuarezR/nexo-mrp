@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -11,12 +11,17 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MessageService } from 'primeng/api';
 import { SaasApiService } from '../../data/saas-api.service';
-import { TenantResumenDto } from '../../data/saas.models';
+import {
+  ConteoPlataforma,
+  FiltroReportePlataforma,
+  ReportePlataformaResponse,
+  TenantResumenDto,
+} from '../../data/saas.models';
 
 @Component({
   selector: 'app-tenants-dashboard',
   standalone: true,
-  imports: [DatePipe],
+  imports: [DatePipe, DecimalPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="mx-auto max-w-7xl space-y-6 p-6">
@@ -64,16 +69,135 @@ import { TenantResumenDto } from '../../data/saas.models';
         </article>
       </section>
 
+      <section
+        aria-label="Reporte de la plataforma"
+        class="space-y-5 rounded-xl border border-surface-200 bg-white p-5 shadow-sm dark:bg-surface-800"
+      >
+        <div class="flex flex-wrap items-end gap-3">
+          <label class="flex min-w-56 flex-1 flex-col gap-1 text-sm font-medium">
+            Buscar
+            <input
+              type="search"
+              class="rounded-lg border border-surface-300 bg-white px-3 py-2 font-normal outline-none focus:border-primary-500 dark:bg-surface-900"
+              placeholder="Empresa, NIT o ciudad"
+              [value]="filtroTexto()"
+              (input)="buscar($event)"
+            />
+          </label>
+          <label class="flex flex-col gap-1 text-sm font-medium">
+            Plan
+            <select
+              class="rounded-lg border border-surface-300 bg-white px-3 py-2 font-normal dark:bg-surface-900"
+              [value]="filtroPlan()"
+              (change)="filtrarPlan($event)"
+            >
+              <option value="">Todos</option>
+              @for (plan of planes(); track plan) {
+                <option [value]="plan">{{ plan }}</option>
+              }
+            </select>
+          </label>
+          <label class="flex flex-col gap-1 text-sm font-medium">
+            Estado
+            <select
+              class="rounded-lg border border-surface-300 bg-white px-3 py-2 font-normal dark:bg-surface-900"
+              [value]="filtroEstado()"
+              (change)="filtrarEstado($event)"
+            >
+              <option value="">Todos</option>
+              @for (estado of estados(); track estado) {
+                <option [value]="estado">{{ estado }}</option>
+              }
+            </select>
+          </label>
+          <div class="ml-auto flex gap-2">
+            <button
+              type="button"
+              class="rounded-lg border border-surface-300 px-4 py-2 text-sm font-medium hover:bg-surface-100 disabled:opacity-50"
+              [disabled]="exportando() !== null"
+              (click)="exportar('xlsx')"
+            >
+              {{ exportando() === 'xlsx' ? 'Exportando…' : 'Exportar Excel' }}
+            </button>
+            <button
+              type="button"
+              class="rounded-lg border border-surface-300 px-4 py-2 text-sm font-medium hover:bg-surface-100 disabled:opacity-50"
+              [disabled]="exportando() !== null"
+              (click)="exportar('pdf')"
+            >
+              {{ exportando() === 'pdf' ? 'Exportando…' : 'Exportar PDF' }}
+            </button>
+          </div>
+        </div>
+
+        @if (reporte(); as r) {
+          <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <article class="rounded-lg bg-surface-50 p-4 dark:bg-surface-700">
+              <p class="text-sm text-surface-500">Suscripciones activas</p>
+              <p class="mt-1 text-2xl font-bold">{{ r.empresasActivas }} de {{ r.empresas }}</p>
+            </article>
+            <article class="rounded-lg bg-surface-50 p-4 dark:bg-surface-700">
+              <p class="text-sm text-surface-500">Ingreso mensual estimado</p>
+              <p class="mt-1 text-2xl font-bold">USD {{ r.ingresoMensualEstimado | number: '1.2-2' }}</p>
+            </article>
+            <article class="rounded-lg bg-surface-50 p-4 dark:bg-surface-700">
+              <p class="text-sm text-surface-500">Vencen en los próximos 30 días</p>
+              <p class="mt-1 text-2xl font-bold">{{ r.vencenEn30Dias }}</p>
+            </article>
+            <article class="rounded-lg bg-surface-50 p-4 dark:bg-surface-700">
+              <p class="text-sm text-surface-500">Registradas en los últimos 30 días</p>
+              <p class="mt-1 text-2xl font-bold">{{ r.nuevasEn30Dias }}</p>
+            </article>
+          </div>
+          <div class="grid gap-6 lg:grid-cols-2">
+            <div>
+              <h2 class="mb-3 text-sm font-semibold text-surface-700 dark:text-surface-200">Empresas por plan</h2>
+              @for (conteo of r.porPlan; track conteo.clave) {
+                <div class="mb-2">
+                  <div class="flex justify-between text-sm">
+                    <span>{{ conteo.clave }}</span>
+                    <span class="font-semibold">{{ conteo.empresas }}</span>
+                  </div>
+                  <div class="mt-1 h-2 rounded-full bg-surface-100 dark:bg-surface-700">
+                    <div class="h-2 rounded-full bg-primary-500" [style.width.%]="porcentaje(conteo, r.porPlan)"></div>
+                  </div>
+                </div>
+              } @empty {
+                <p class="text-sm text-surface-500">Sin empresas para este filtro.</p>
+              }
+            </div>
+            <div>
+              <h2 class="mb-3 text-sm font-semibold text-surface-700 dark:text-surface-200">Suscripciones por estado</h2>
+              @for (conteo of r.porEstado; track conteo.clave) {
+                <div class="mb-2">
+                  <div class="flex justify-between text-sm">
+                    <span>{{ conteo.clave }}</span>
+                    <span class="font-semibold">{{ conteo.empresas }}</span>
+                  </div>
+                  <div class="mt-1 h-2 rounded-full bg-surface-100 dark:bg-surface-700">
+                    <div class="h-2 rounded-full bg-emerald-500" [style.width.%]="porcentaje(conteo, r.porEstado)"></div>
+                  </div>
+                </div>
+              } @empty {
+                <p class="text-sm text-surface-500">Sin empresas para este filtro.</p>
+              }
+            </div>
+          </div>
+        }
+      </section>
+
       <section class="overflow-hidden rounded-xl border border-surface-200 bg-white shadow-sm dark:bg-surface-800">
         <div class="flex items-center justify-between border-b border-surface-200 px-5 py-4">
           <h2 class="text-lg font-semibold">Empresas</h2>
-          <span class="text-sm text-surface-500">{{ tenants().length }} tenants activos</span>
+          <span class="text-sm text-surface-500">{{ tenantsFiltrados().length }} de {{ tenants().length }} empresas</span>
         </div>
 
         @if (loading() && tenants().length === 0) {
           <div class="p-10 text-center text-surface-500">Cargando empresas…</div>
         } @else if (tenants().length === 0 && !error()) {
           <div class="p-10 text-center text-surface-500">No hay empresas activas registradas.</div>
+        } @else if (tenantsFiltrados().length === 0) {
+          <div class="p-10 text-center text-surface-500">Ninguna empresa coincide con los filtros.</div>
         } @else {
           <div class="overflow-x-auto">
             <table class="w-full min-w-[950px] text-left text-sm">
@@ -88,7 +212,7 @@ import { TenantResumenDto } from '../../data/saas.models';
                 </tr>
               </thead>
               <tbody class="divide-y divide-surface-200">
-                @for (tenant of tenants(); track tenant.idEmpresa) {
+                @for (tenant of tenantsFiltrados(); track tenant.idEmpresa) {
                   <tr>
                     <td class="px-5 py-4">
                       <p class="font-semibold text-surface-900 dark:text-surface-100">{{ tenant.razonSocial }}</p>
@@ -315,8 +439,97 @@ export class TenantsDashboard implements OnInit {
     () => this.tenants().reduce((total, tenant) => total + tenant.totalUsuarios, 0),
   );
 
+  readonly filtroTexto = signal('');
+  readonly filtroPlan = signal('');
+  readonly filtroEstado = signal('');
+  readonly reporte = signal<ReportePlataformaResponse | null>(null);
+  readonly exportando = signal<'xlsx' | 'pdf' | null>(null);
+  readonly planes = computed(() =>
+    [...new Set(this.tenants().map((tenant) => tenant.planActual).filter((plan): plan is string => !!plan))].sort(),
+  );
+  readonly estados = computed(() => [...new Set(this.tenants().map((tenant) => tenant.estadoSuscripcion))].sort());
+  /** Mismos criterios que aplica el backend al reporte y a la exportación. */
+  readonly tenantsFiltrados = computed(() => {
+    const texto = this.filtroTexto().trim().toLowerCase();
+    const plan = this.filtroPlan().toUpperCase();
+    const estado = this.filtroEstado().toUpperCase();
+    return this.tenants().filter(
+      (tenant) =>
+        (!plan || tenant.planActual?.toUpperCase() === plan) &&
+        (!estado || tenant.estadoSuscripcion?.toUpperCase() === estado) &&
+        (!texto ||
+          [tenant.razonSocial, tenant.nit, tenant.ciudad].some((valor) => valor?.toLowerCase().includes(texto))),
+    );
+  });
+  private busquedaPendiente?: ReturnType<typeof setTimeout>;
+
+  constructor() {
+    this.destroyRef.onDestroy(() => clearTimeout(this.busquedaPendiente));
+  }
+
   ngOnInit(): void {
     this.cargar();
+  }
+
+  private filtros(): FiltroReportePlataforma {
+    return { plan: this.filtroPlan(), estado: this.filtroEstado(), texto: this.filtroTexto().trim() };
+  }
+
+  cargarReporte(): void {
+    this.api
+      .getReportePlataforma(this.filtros())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (reporte) => this.reporte.set(reporte),
+        error: () => this.reporte.set(null),
+      });
+  }
+
+  buscar(event: Event): void {
+    this.filtroTexto.set((event.target as HTMLInputElement).value);
+    clearTimeout(this.busquedaPendiente);
+    this.busquedaPendiente = setTimeout(() => this.cargarReporte(), 300);
+  }
+
+  filtrarPlan(event: Event): void {
+    this.filtroPlan.set((event.target as HTMLSelectElement).value);
+    this.cargarReporte();
+  }
+
+  filtrarEstado(event: Event): void {
+    this.filtroEstado.set((event.target as HTMLSelectElement).value);
+    this.cargarReporte();
+  }
+
+  porcentaje(conteo: ConteoPlataforma, todos: ConteoPlataforma[]): number {
+    const maximo = Math.max(...todos.map((c) => c.empresas), 1);
+    return Math.round((conteo.empresas * 100) / maximo);
+  }
+
+  exportar(formato: 'xlsx' | 'pdf'): void {
+    this.exportando.set(formato);
+    this.api
+      .exportarReportePlataforma(formato, this.filtros())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (archivo) => {
+          const url = URL.createObjectURL(archivo);
+          const enlace = document.createElement('a');
+          enlace.href = url;
+          enlace.download = `reporte-plataforma.${formato}`;
+          enlace.click();
+          URL.revokeObjectURL(url);
+          this.exportando.set(null);
+        },
+        error: () => {
+          this.exportando.set(null);
+          this.messages.add({
+            severity: 'error',
+            summary: 'No se pudo exportar el reporte',
+            detail: 'Inténtalo de nuevo en unos segundos.',
+          });
+        },
+      });
   }
 
   cargar(): void {
@@ -329,6 +542,7 @@ export class TenantsDashboard implements OnInit {
         next: (tenants) => {
           this.tenants.set(tenants);
           this.loading.set(false);
+          this.cargarReporte();
         },
         error: (error: { error?: { detail?: string; message?: string } }) => {
           this.error.set(error.error?.detail ?? error.error?.message ?? 'No se pudieron cargar las empresas.');

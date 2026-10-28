@@ -153,6 +153,31 @@ export interface TenantResumenDto {
   solicitudUpgradePendiente?: SolicitudUpgradeResponse | null;
 }
 
+export interface ConteoPlataforma {
+  clave: string;
+  empresas: number;
+}
+
+/** Indicadores globales de la plataforma (respetan los filtros aplicados). */
+export interface ReportePlataformaResponse {
+  fecha: string;
+  empresas: number;
+  empresasActivas: number;
+  usuarios: number;
+  articulos: number;
+  ingresoMensualEstimado: number;
+  vencenEn30Dias: number;
+  nuevasEn30Dias: number;
+  porPlan: ConteoPlataforma[];
+  porEstado: ConteoPlataforma[];
+}
+
+export interface FiltroReportePlataforma {
+  plan?: string;
+  estado?: string;
+  texto?: string;
+}
+
 export interface CambiarEstadoTenantRequest {
   nuevoEstado: 'ACTIVA' | 'VENCIDA' | 'CANCELADA' | 'SUSPENDIDA';
   motivo: string;

@@ -1,4 +1,4 @@
-# front.md — Arquitectura y patrones del frontend (NexoMRP)
+# Guía de arquitectura y patrones del frontend (NexoMRP)
 
 > Guía de referencia para **cualquier desarrollo en `frontend/`**. El objetivo es que todo lo
 > nuevo se vea, se estructure y se pruebe igual que lo existente. Si algo de este documento
@@ -553,7 +553,7 @@ TestBed.configureTestingModule({
 8. Añadir el ítem al `SIDEBAR_MENU` con `permission` (o `roles`) e ícono `pi-*`.
 9. Declarar el permiso en `core/permissions/permission.constants.ts` si es nuevo.
 10. `./mvnw -B -ntp verify` (backend) y `npm test && npm run build && npm run lint` en verde.
-11. Actualizar `routes.spec.ts` y los specs de página; si cambia el diseño, actualizar `front.md`.
+11. Actualizar `routes.spec.ts` y los specs de página; si cambia el diseño, actualizar `docs/arquitectura/frontend-guia.md`.
 
 ---
 
@@ -618,9 +618,9 @@ TestBed.configureTestingModule({
 **Estado:** las 7 etapas de §22 están cerradas. Verificación E2E por HTTP contra `postgres`:
 64/64. Pendiente: prueba en navegador (§22.11.8) y el Sprint 2.5.
 
-**Contratos de referencia (no duplicar aquí):** `docs/sprint2-hu16-pedidos-cliente.md`,
-`docs/sprint2-hu17-mps.md`, `docs/sprint2-hu18-atp.md`, `docs/sprint2-hu23-pegging.md`,
-`docs/sprint2-hu25-proveedores.md`.
+**Contratos de referencia (no duplicar aquí):** `docs/sprint-2/demanda/hu16-pedidos-cliente.md`,
+`docs/sprint-2/produccion/hu17-mps.md`, `docs/sprint-2/produccion/hu18-atp.md`, `docs/sprint-2/mrp/hu23-pegging.md`,
+`docs/sprint-2/compras/hu25-proveedores.md`.
 
 ### 22.2 Decisiones estructurales (no negociables)
 
@@ -852,7 +852,7 @@ features/mrp/
   param, de modo que desde `mrp/ejecucion` un botón **"Ver pegging"** navegue con ese id.
 - Render del árbol con `p-treetable` o `p-table` con `rowExpansion`; columnas: artículo, cantidad,
   padre y `pedidoOrigenId`. Es un pegging **agregado** (no desagrega por número de orden padre,
-  ver `docs/sprint2-hu23-pegging.md`); reflejarlo en un texto de ayuda.
+  ver `docs/sprint-2/mrp/hu23-pegging.md`); reflejarlo en un texto de ayuda.
 - Registrar la ruta en `mrp.routes.ts` y añadir el ítem al grupo **MOTOR MRP** del menú.
 
 ### 22.9 Etapa 6 — Verificación de las HU con UI existente
@@ -910,7 +910,7 @@ Además: migrar los `roleGuard` de `mrp/*` a `permissionGuard` (los permisos `MR
   (base limpia: Flyway aplicó **V1..V17 de cero sin colisiones**). El E2E por HTTP —las mismas
   llamadas que hace la UI— cubrió **64/64** verificaciones (HU-16, 17, 18, 19/21/22/37, 23, 25, 38,
   40 y 42). Halló y corrigió un 500 real en `GET /api/notificaciones`
-  (`NotificacionRepository.filtrar`), invisible en H2. Detalle en `documentacion2.md` (Fase 4).
+  (`NotificacionRepository.filtrar`), invisible en H2. Detalle en `docs/sprint-2/bitacora-integracion.md` (Fase 4).
   Falta solo la prueba **en navegador** (§22.11.8).
 
 - **Permisos sembrados vs. base existente:** `V15`–`V17` asignan los permisos al aplicar Flyway;

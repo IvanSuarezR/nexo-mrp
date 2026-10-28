@@ -2,7 +2,7 @@
 
 > **Responsable original:** Yavita Cardozo Jose Daniel (Sp2-01 / Sp2-02).
 > **Integración (Fase 1):** livi. Se alineó el módulo `demand` al esquema autoritativo
-> `pedido_cliente` de `V14__sprint2_5_saas.sql` / `db2.5.txt` y se le añadió multi-tenant.
+> `pedido_cliente` de `V14__sprint2_5_saas.sql` / `docs/base-de-datos/db2.5.txt` y se le añadió multi-tenant.
 
 | Tarea Jira | Descripción | Estado |
 |---|---|---|
@@ -16,7 +16,7 @@
 La propuesta original de Sp2-01/02 definía una tabla `pedido_cliente` propia
 (`cliente_nombre`, `cliente_contacto`, `fecha_registro`, `creado_en`, estados `FIRME`/`CANCELADO`).
 Al integrar sobre `ev-H` se detectó que **`V14__sprint2_5_saas.sql` ya crea `pedido_cliente` y
-`pedido_cliente_detalle`** con el esquema de `db2.5.txt`, y que la tabla `mrp_pegging` referencia
+`pedido_cliente_detalle`** con el esquema de `docs/base-de-datos/db2.5.txt`, y que la tabla `mrp_pegging` referencia
 `pedido_cliente(id_pedido)`. Para no duplicar/romper el esquema se **alineó el código Java a V14**:
 
 - Columnas canónicas: `id_empresa`, `codigo_pedido`, `cliente`, `fecha_emision`,

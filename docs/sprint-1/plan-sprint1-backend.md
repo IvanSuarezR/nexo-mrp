@@ -23,7 +23,7 @@ Completar el backend del Sprint 1 (HU-04 a HU-13) según `sprin1.sql.txt`, compa
 
 1. **Cerrar pendiente de la Fase 1**: validar `V1`/`V2` contra PostgreSQL real con `ddl-auto: validate`. Si Docker responde:
    `docker compose up -d postgres` + `.\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=postgres`. Si no responde, registrar el pendiente y continuar.
-2. **Actualizar `docs/api.md`**: documentar `DELETE /api/users/{id}` y el mapeo nuevo (nombre/apellido/roles/activo/rolIds).
+2. **Actualizar `docs/api/api-sprint1.md`**: documentar `DELETE /api/users/{id}` y el mapeo nuevo (nombre/apellido/roles/activo/rolIds).
 3. **Crear migraciones V3–V5** (definen todo el esquema MRP restante de una vez):
 
 ### `backend/src/main/resources/db/migration/V3__sprint1_mrp_schema.sql`
@@ -245,9 +245,9 @@ Tareas del sprint: Sp-36, Sp-37, Sp-39, Sp-40, Sp-41, Sp-42, Sp-44, Sp-45, Sp-46
 ## Fase 7 · Integración (Sp-53)
 
 - Verificar **toda** la suite: `.\mvnw.cmd -B -ntp test` en verde.
-- Cumplimiento de `docs/architecture.md`: ningún módulo accede directamente a repositorios/tablas de otro módulo (grep de referencias cruzadas — el revisor la ejecuta).
+- Cumplimiento de `docs/arquitectura/arquitectura.md`: ningún módulo accede directamente a repositorios/tablas de otro módulo (grep de referencias cruzadas — el revisor la ejecuta).
 - Validación real con PostgreSQL/Flyway: `docker compose up -d postgres` + perfil `postgres` (`ddl-auto: validate`) aplicando V1→V5 y smoke test de login.
-- Actualizar `docs/api.md` con todos los endpoints nuevos y sus permisos.
+- Actualizar `docs/api/api-sprint1.md` con todos los endpoints nuevos y sus permisos.
 - Dejar el incremento listo (sin commit salvo instrucción explícita).
 
 ---

@@ -4,10 +4,15 @@ NexoMRP: monolito modular (Spring Boot 4 + Angular 22) para planificación de re
 de materiales (MRP). **El idioma de trabajo del proyecto es español**: documentación, commits,
 comentarios y respuestas deben ir en español.
 
-> ⚠️ **Estado de integración del Sprint 2: INCOMPLETO.** `main`/`staging-main` NO reflejan el
-> trabajo del Sprint 2. El código del sprint está repartido en varias ramas divergentes que
-> todavía no se unificaron. Lee la sección "Estado de ramas y unificación" antes de asumir que
-> una funcionalidad "no existe" mirando solo `main`.
+> **Estado al 28/10/2026.** El Sprint 2 está integrado en `staging-main` (y desplegado desde
+> `main` el 21/10): backend y UI de las 13 HU, verificados de punta a punta en
+> `docs/sprint-2/verificacion-2026-10-28.md`. El **Sprint Especial (2.5)** todavía NO está
+> integrado: su código está en `ev-H`, `bruno` y `Martinez`, y la HU-49 se trabaja en `ivan`.
+> Estado por HU y riesgos de integración en `docs/sprint-especial/README.md`. Las secciones
+> "Estado de ramas" y "Plan de implementación" de abajo son el registro histórico de la
+> unificación del Sprint 2.
+>
+> Documentación: índice en `docs/README.md` (por tema y por sprint/módulo).
 
 ---
 
@@ -115,24 +120,26 @@ Datos clave:
 
 | HU | Requerimiento | PHU | Estado real | Falta |
 |---|---|---:|---|---|
-| HU-16 | Registro de pedidos de clientes | 5 | ✅ backend en `integration/sprint2` (`demand`, con `id_empresa`, `V15` permisos) | UI (Sp2-03) |
-| HU-17 | Plan Maestro de Producción (MPS) | 8 | ✅ backend (`/api/mps` + consolidación de pedidos firmes; `V16` permisos) | UI (Sp2-08) |
-| HU-18 | Disponible para prometer (ATP) | — | ✅ backend (`GET /api/mps/atp`, persistido al consolidar) | UI (Sp2-08) |
+| HU-16 | Registro de pedidos de clientes | 5 | ✅ backend (`demand`, con `id_empresa`, `V15` permisos) + UI `/produccion/pedidos-clientes` | — |
+| HU-17 | Plan Maestro de Producción (MPS) | 8 | ✅ backend (`/api/mps` + consolidación de pedidos firmes; `V16` permisos) + UI `/produccion/mps` | — |
+| HU-18 | Disponible para prometer (ATP) | — | ✅ backend (`GET /api/mps/atp`, persistido al consolidar) + pestaña ATP del MPS | — |
 | HU-19 | Cálculo MRP | 13 | ✅ `bruno`/`ev-H` (`MrpController`, 6 endpoints) | — |
 | HU-20 | Políticas de dimensionamiento de lote | 5 | ✅ `bruno`/`ev-H` | — |
 | HU-21 | Órdenes planificadas con desfase | 5 | ✅ `bruno`/`ev-H` | — |
 | HU-22 | Mensajes de excepción | 5 | ✅ `bruno`/`ev-H` | — |
-| HU-23 | Pegging visible | — | ✅ backend (`/api/mrp/corridas/{id}/pegging`, agregado) | UI |
-| HU-25 | Gestión de proveedores | 5 | ✅ backend (`/api/proveedores` + artículos; `V17` permisos) | UI |
+| HU-23 | Pegging visible | — | ✅ backend (`/api/mrp/corridas/{id}/pegging`, agregado) + UI `/mrp/pegging` | — |
+| HU-25 | Gestión de proveedores | 5 | ✅ backend (`/api/proveedores` + artículos; `V17` permisos) + UI `/compras/proveedores` | — |
 | HU-37 | Matriz MRP por artículo | 5 | ✅ `bruno`/`ev-H` (`/api/mrp/corridas/{id}/matriz`) | — |
 | HU-38 | Inventario proyectado y faltantes | 5 | ✅ `bruno`/`ev-H` (backend + UI) | — |
 | HU-40 | Exportación Excel/PDF | 5 | ✅ `bruno`/`ev-H` (backend + UI) | — |
 | HU-42 | Notificaciones y alertas | 8 | ✅ `main`/`ev-H`/`Martinez`/`sp2-*` (`NotificacionController`) | — |
 | 2.5 | Base SaaS / multi-tenant | — | ⚠️ tablas V14 + `Long idEmpresa` + `config/tenant` (sin RBAC 2 niveles, backup ni personalización) | Sprint 2.5 |
 
-Resumen: en `integration/sprint2` el **backend de las 11 HU del Sprint 2 está completo**
-(16, 17, 18, 19, 20, 21, 22, 23, 25, 37, 38, 40, 42). Lo pendiente es **frontend** (pedidos, MPS,
-proveedores, ATP y pegging) y el **Sprint 2.5**.
+Resumen: en `staging-main` el **Sprint 2 está completo, backend y UI**
+(16, 17, 18, 19, 20, 21, 22, 23, 25, 37, 38, 40, 42). Lo pendiente es el **Sprint 2.5**.
+La verificación del 28/10 corrigió cuatro defectos (conteo de artículos por corrida, orden de la
+matriz al cruzar el año, acción recomendada de faltantes y alertas de excepción MRP); detalle en
+`docs/sprint-2/verificacion-2026-10-28.md`.
 
 ## Sprint 1 (verificado: COMPLETO en `main`)
 
@@ -193,14 +200,16 @@ a `Long`, entidades `compras`). Ver Fase 1.
 
 ## Documentación del proyecto (fuentes de verdad)
 
+Índice completo en `docs/README.md`. Los documentos nuevos van en `docs/<sprint>/<módulo>/`.
+
 - `sprint2_grupo8.pdf` (117 pág.): documento integral. Sprint 2 en §10.3; backlog HU-01..47 en §10.1.7.
-- `sprint2.5.txt`: los 7 requisitos del Sprint Especial/2.5 (SaaS, RBAC, auditoría, reportes,
+- `docs/sprint-especial/requisitos-docente.txt`: los 7 requisitos del Sprint Especial/2.5 (SaaS, RBAC, auditoría, reportes,
   personalización, backup, app móvil).
-- `db2.5.txt`: **DDL de referencia del esquema 2.5** (SaaS + RBAC + bitácora + tablas MRP).
-  `scripts/sprint2_actualizada.sql` es una versión previa incompleta (sin tablas MRP).
-- `hu19 y 20.md`, `hu38 y 40.md`, `feedback.md`: especificación técnica de HU-19/20/38/40
-  (endpoints, fórmulas APICS). `feedback.md` es la guía de integración backend↔frontend.
-- `front.md`: **guía de arquitectura y patrones del frontend** (stack, carpetas, fronteras,
+- `docs/base-de-datos/db2.5.txt`: **DDL de referencia del esquema 2.5** (SaaS + RBAC + bitácora + tablas MRP).
+  `docs/base-de-datos/historico/sprint2_actualizada.sql` es una versión previa incompleta (sin tablas MRP).
+- `docs/sprint-2/mrp/hu19-hu20-calculo-mrp-y-lotes.md`, `docs/sprint-2/reportes/hu38-hu40-reportes-y-exportacion.md`, `docs/sprint-2/guia-integracion-mrp-reportes.md`: especificación técnica de HU-19/20/38/40
+  (endpoints, fórmulas APICS). `docs/sprint-2/guia-integracion-mrp-reportes.md` es la guía de integración backend↔frontend.
+- `docs/arquitectura/frontend-guia.md`: **guía de arquitectura y patrones del frontend** (stack, carpetas, fronteras,
   routing, señales/stores, diseño y tokens, tablas, diálogos/formularios, pruebas y checklist).
   Obligatoria para cualquier vista nueva en `frontend/`.
 
@@ -240,7 +249,7 @@ Secuencia Flyway destino (una sola):
    # renombrar V12__sprint2_pedidos_cliente.sql -> V15__sprint2_pedidos_cliente.sql
    ```
    > **Hallazgo:** `V14__sprint2_5_saas.sql` **ya crea** `pedido_cliente` y `pedido_cliente_detalle`
-   > (esquema de `db2.5.txt`), y `mrp_pegging` referencia `pedido_cliente(id_pedido)`. Por tanto el
+   > (esquema de `docs/base-de-datos/db2.5.txt`), y `mrp_pegging` referencia `pedido_cliente(id_pedido)`. Por tanto el
    > `CREATE TABLE` de `sp2-02` colisiona y su esquema es distinto. **El esquema de V14 es autoritativo**:
    - V15 se reduce a **sembrar permisos** del módulo `PEDIDOS` (las tablas ya existen).
    - **Alinear el Java de `demand` al esquema de V14**: `codigo_pedido`, `cliente`, `fecha_emision`,
@@ -279,28 +288,27 @@ Criterio de terminado (Fase 1): `ev-H` + `main` + pedidos integrados, una sola s
 - **Backend**: unificar nombres de paquetes; evitar duplicados de `mrp`/`reports` entre `bruno`
   y el `mrp` parcial de `Martinez` (un solo `MrpService`/`MrpController`). Reconciliar el
   multi-tenant en **una única** clase `TenantContext` (`config/tenant`).
-- Consolidar `scripts/sprint2_actualizada.sql` → `db2.5.txt` como única referencia.
+- Consolidar `docs/base-de-datos/historico/sprint2_actualizada.sql` → `docs/base-de-datos/db2.5.txt` como única referencia.
 - Revisar `pizarro`: eliminar la rama (ya está en `main`).
 - Actualizar `staging-main` (hoy desactualizada) tras integrar.
 
-## Fase 3 — HU del Sprint 2 (backend completo)
+## Fase 3 — HU del Sprint 2 (completo)
 
-Backend terminado; lo pendiente de esta fase es **frontend** y el **Sprint 2.5**:
+Backend y UI terminados (UI en los commits `8e0e522`…`606f96b`); lo pendiente es el **Sprint 2.5**:
 
 - **HU-16 backend**: ✅ `demand` alineado al esquema SaaS de `V14`, multi-tenant y permisos `PEDIDOS` en `V15`.
-  **Falta la UI (Sp2-03)**: la ruta `/pedidos-clientes` sigue siendo *placeholder*.
+  UI en `/produccion/pedidos-clientes`.
 - **HU-17 MPS**: ✅ CRUD `/api/mps` (`MpsController`/`MpsService`/`MpsDtos`), consolidación de
-  pedidos firmes (`POST /api/mps/consolidar`) y permisos `MPS` en `V16`.
-  **Falta la UI (Sp2-08)**.
+  pedidos firmes (`POST /api/mps/consolidar`) y permisos `MPS` en `V16`. UI en `/produccion/mps`.
 - **HU-18 ATP**: ✅ `GET /api/mps/atp` (ATP discreto APICS por bandas, stock vía
   `InventoryService.disponibleTotal`); se persiste en `disponible_para_prometer` al consolidar.
-  Ver `docs/sprint2-hu18-atp.md`.
+  Ver `docs/sprint-2/produccion/hu18-atp.md`.
 - **HU-23 Pegging**: ✅ `GET /api/mrp/corridas/{id}/pegging`; pasada posterior sobre las órdenes
   persistidas, con cadena pedido → PT → componentes (aproximación agregada documentada).
-  Ver `docs/sprint2-hu23-pegging.md`.
+  Ver `docs/sprint-2/mrp/hu23-pegging.md`.
 - **HU-25 Proveedores**: ✅ API completa `/api/proveedores` (+ artículos suministrados), baja
-  lógica y permisos `PROVEEDORES` en `V17`. **Falta la UI**.
-  Ver `docs/sprint2-hu25-proveedores.md`.
+  lógica y permisos `PROVEEDORES` en `V17`. UI en `/compras/proveedores`.
+  Ver `docs/sprint-2/compras/hu25-proveedores.md`.
 - **HU-24** Simulación de escenarios — no implementada.
 - **HU-26..33** Órdenes de compra reales, recepción, producción — no implementadas.
 - **HU-34..36** IA (pronóstico, recomendación, anomalías) — no implementadas.
@@ -308,7 +316,7 @@ Backend terminado; lo pendiente de esta fase es **frontend** y el **Sprint 2.5**
 - **Sprint 2.5 pendiente**: RBAC de 2 niveles (tablas `formulario_vista`/`componente_ui`/
   `rol_permiso_*` creadas, sin API ni UI), personalización de interfaz
   (`configuracion_ui_empresa`), backup/restore (`backup_empresa_registro`), reportes QBE/BI/voz,
-  app móvil (HU-43..46). La RLS está **comentada** en `V14` y `db2.5.txt` (PASO 9), pendiente de
+  app móvil (HU-43..46). La RLS está **comentada** en `V14` y `docs/base-de-datos/db2.5.txt` (PASO 9), pendiente de
   activar tras el `TenantInterceptor`.
 
 ## Correcciones aplicadas en la integración (Fase 1)
@@ -334,9 +342,9 @@ Backend terminado; lo pendiente de esta fase es **frontend** y el **Sprint 2.5**
 ## Riesgos y notas
 
 - No mergear a `main` hasta que `staging-main` esté estable: `main` despliega a producción.
-- Los `.md` de HU y `feedback.md` describen el estado de `bruno`; verifica contra el código
+- Los `.md` de HU y `docs/sprint-2/guia-integracion-mrp-reportes.md` describen el estado de `bruno`; verifica contra el código
   antes de confiar en ellos.
-- `db2.5.txt` y las migraciones de `bruno` crean las tablas del 2.5, pero **no hay Java que las
+- `docs/base-de-datos/db2.5.txt` y las migraciones de `bruno` crean las tablas del 2.5, pero **no hay Java que las
   use**: no asumas que la funcionalidad SaaS/RBAC está operativa (el multi-tenant básico sí se usa
   mediante `config/tenant`).
 - **`feature/sp2-02` ya está integrada** en `integration/sprint2` con multi-tenant canónico

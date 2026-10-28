@@ -1,4 +1,4 @@
-# documentacion2.md — Bitácora de integración del Sprint 2
+# Bitácora de integración del Sprint 2
 
 Registro cronológico de la **Fase 1 (Unificación)** del plan descrito en `AGENTS.md`.
 Rama de trabajo: `integration/sprint2` (base `origin/ev-H` + `origin/main` + pedidos).
@@ -19,7 +19,7 @@ Rama de trabajo: `integration/sprint2` (base `origin/ev-H` + `origin/main` + ped
 | `Martinez` | **No** se fusiona en bloque (multi-tenant incompatible + HU-25 sin API) |
 | Secuencia Flyway destino | V11 notificaciones · V12 permisos MRP/reportes · V13 POQ · V14 SaaS · **V15 pedidos** |
 | Modelo multi-tenant canónico | El de `bruno`/`ev-H`: `Long idEmpresa` + `config/tenant` + `X-Tenant-Id` |
-| Esquema de pedidos | El **autoritativo es V14** (`db2.5.txt`), no el de Sp2-01/02 → se alineó el Java al esquema SaaS |
+| Esquema de pedidos | El **autoritativo es V14** (`docs/base-de-datos/db2.5.txt`), no el de Sp2-01/02 → se alineó el Java al esquema SaaS |
 
 ---
 
@@ -29,7 +29,7 @@ Rama de trabajo: `integration/sprint2` (base `origin/ev-H` + `origin/main` + ped
 - Identidad de git local del repo: `livi <brunohidalgo763@gmail.com>`.
 - `AGENTS.md` no existe en ninguna rama remota → los untracked (`AGENTS.md`,
   `sprint2_grupo8.pdf`) se conservan al cambiar de rama.
-- Restaurado `grupo_8_sprint_N1 (2).docx` (venía borrado en el árbol de `bruno`).
+- Restaurado `docs/entregables/grupo_8_sprint_N1.docx` (venía borrado en el árbol de `bruno`).
 
 ## Paso 1 — Crear la rama de integración
 
@@ -58,7 +58,7 @@ git merge origin/feature/sp2-02-crud-pedidos --no-edit   # merge c467a30
 ```
 
 - **Limpio.** Aporta solo 9 archivos: el paquete `demand` (7 clases), la migración de pedidos y
-  `docs/sprint2-hu16-pedidos-cliente.md`.
+  `docs/sprint-2/demanda/hu16-pedidos-cliente.md`.
 - Dato: el merge-base con `sp2-02` es `main`; `sp2-02` **no** añade rutas frontend (las rutas
   *placeholder* `mps`/`proveedores`/`pedidos-clientes` ya existen en `main` y en `ev-H`).
 
@@ -72,7 +72,7 @@ git mv .../V12__sprint2_pedidos_cliente.sql .../V15__sprint2_pedidos_cliente.sql
 
 ## Paso 5 — Hallazgo clave: V14 ya crea el esquema de pedidos
 
-Al revisar `V14__sprint2_5_saas.sql` (y contrastarlo con `db2.5.txt`) se confirmó que **V14 ya
+Al revisar `V14__sprint2_5_saas.sql` (y contrastarlo con `docs/base-de-datos/db2.5.txt`) se confirmó que **V14 ya
 crea** `pedido_cliente`, `pedido_cliente_detalle`, `proveedor`, `articulo_proveedor` y
 `plan_maestro_produccion`, con el esquema del documento. Además `mrp_pegging` referencia
 `pedido_cliente(id_pedido)`.
@@ -82,7 +82,7 @@ Consecuencias:
 1. El `CREATE TABLE pedido_cliente` de `sp2-02` **colisionaba** con V14 (tabla ya existente) y su
    esquema era distinto (`cliente_nombre`, `cliente_contacto`, `fecha_registro`, `creado_en`,
    estados `FIRME/CANCELADO`).
-2. **Decisión:** V14/`db2.5.txt` es autoritativo → se alineó el Java de `demand` al esquema SaaS y **V15 se
+2. **Decisión:** V14/`docs/base-de-datos/db2.5.txt` es autoritativo → se alineó el Java de `demand` al esquema SaaS y **V15 se
    redujo a la siembra de permisos**.
 3. El `MrpService` **no** lee `pedido_cliente` (consume `plan_maestro_produccion`), así que el
    cambio no afecta al motor.
@@ -111,7 +111,7 @@ Cambios en `backend/.../demand/`:
 
 ## Paso 8 — Documentación
 
-- `docs/sprint2-hu16-pedidos-cliente.md` reescrito para reflejar el diseño integrado (esquema
+- `docs/sprint-2/demanda/hu16-pedidos-cliente.md` reescrito para reflejar el diseño integrado (esquema
   V14, permisos `PEDIDOS`, multi-tenant, migración V15).
 
 ---
@@ -315,8 +315,8 @@ porque `ev-H` (la base) ya venía ordenada:
 
 **Ítems pendientes de decisión** (no ejecutados unilateralmente):
 
-1. **Consolidar `scripts/sprint2_actualizada.sql` → `db2.5.txt`.** El `.sql` (364 líneas) es una
-   versión previa incompleta (sin tablas MRP); `db2.5.txt` (480 líneas) es la referencia completa.
+1. **Consolidar `docs/base-de-datos/historico/sprint2_actualizada.sql` → `docs/base-de-datos/db2.5.txt`.** El `.sql` (364 líneas) es una
+   versión previa incompleta (sin tablas MRP); `docs/base-de-datos/db2.5.txt` (480 líneas) es la referencia completa.
    Opciones: eliminar el `.sql` o marcarlo como obsoleto en su cabecera.
 2. **Rama `pizarro`**: obsoleta (Sprint 1, ya contenida en `main`). Borrarla es una operación de
    remoto destructiva → requiere confirmación.
@@ -340,7 +340,7 @@ punta**: había entidad y repositorio, pero ninguna forma de cargar el plan.
 
 - El PDF (`sprint2_grupo8.pdf`, tareas Sp2-05…Sp2-09) da HU-17 por **"Completado"**, pero se
   verificó que **no existe CRUD de MPS en ninguna rama** (solo la entidad en `bruno`/`ev-H`).
-- El esquema autoritativo es el de `V14`/`db2.5.txt`: tabla **plana** `plan_maestro_produccion`
+- El esquema autoritativo es el de `V14`/`docs/base-de-datos/db2.5.txt`: tabla **plana** `plan_maestro_produccion`
   (`artículo × período`), **sin columna de estado ni cabecera de plan**. Por eso el "aprobar" de
   Sp2-07 se materializó como **consolidación**, no como estado persistido.
 
@@ -373,7 +373,7 @@ punta**: había entidad y repositorio, pero ninguna forma de cargar el plan.
 - `./mvnw -B -ntp test -Dtest=MpsIntegrationTest` → **16/16 en verde**.
 - `./mvnw -B -ntp verify` completo → **64/64** (48 previas + 16 nuevas), BUILD SUCCESS.
 - Perfil `postgres` (PostgreSQL 16.4): `V16` aplicada y `ddl-auto=validate` OK; `GET /api/mps` → `200`.
-- Documentación: `docs/sprint2-hu17-mps.md`.
+- Documentación: `docs/sprint-2/produccion/hu17-mps.md`.
 
 _(Se irá actualizando a medida que avance el trabajo.)_
 
@@ -436,14 +436,14 @@ Se creó `config/tenant/TenantEntity` (`@MappedSuperclass` con `id_empresa` y as
   pedido firme → consolidación (ATP `100 → 60`) → MRP → órdenes + matriz + **pegging**
   (PT 40 contra pedido 1; MP 80 contra pedido 1 y 120 de pronóstico) → CRUD de proveedores con
   baja lógica y reactivación.
-- Documentación: `docs/sprint2-hu25-proveedores.md`, `docs/sprint2-hu18-atp.md`,
-  `docs/sprint2-hu23-pegging.md`.
+- Documentación: `docs/sprint-2/compras/hu25-proveedores.md`, `docs/sprint-2/produccion/hu18-atp.md`,
+  `docs/sprint-2/mrp/hu23-pegging.md`.
 
 ---
 
 ## Fase 4 — Frontend del Sprint 2 (UI de las HU)
 
-Plan por etapas en `front.md` §22 (estructura y patrones en `front.md` §1–§21).
+Plan por etapas en `docs/arquitectura/frontend-guia.md` §22 (estructura y patrones en `docs/arquitectura/frontend-guia.md` §1–§21).
 
 | Etapa | Alcance | Verificación | Commit |
 |---|---|---|---|

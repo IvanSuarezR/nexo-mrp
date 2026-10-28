@@ -136,7 +136,7 @@ Adaptar lo existente en `auth`:
 - `application.yml`: quitar bloque `app.bootstrap-admin`.
 - `.env.example`: quitar `NEXO_ADMIN_*`, conservar `POSTGRES_DB`/`USER`/`PASSWORD` y `JWT_SECRET`.
 - `compose.yaml`: eliminar las variables `NEXO_ADMIN_*` del servicio `backend`.
-- `docs/api.md`: actualizar ejemplos si referencian `full_name`/`role` único (usar `nombre`/`apellido`/`roles`).
+- `docs/api/api-sprint1.md`: actualizar ejemplos si referencian `full_name`/`role` único (usar `nombre`/`apellido`/`roles`).
 
 ## Pruebas
 

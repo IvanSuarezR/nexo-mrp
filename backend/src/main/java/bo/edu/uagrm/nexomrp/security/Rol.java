@@ -30,7 +30,7 @@ public class Rol {
     @Column(name = "id_empresa")
     private Long empresaId;
 
-    @Column(name = "es_personalizado", nullable = false)
+    @Column(name = "es_personalizado", nullable = false, columnDefinition = "boolean default false")
     private boolean esPersonalizado = false;
 
     @ManyToMany(fetch = FetchType.LAZY)

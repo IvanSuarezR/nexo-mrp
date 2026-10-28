@@ -36,6 +36,25 @@ El usuario inicial es `admin@nexomrp.local`. El backend sincroniza esta cuenta c
 
 La cuenta de servicio necesita permisos para Cloud Run Admin, Cloud SQL Admin, Artifact Registry Writer, Secret Manager Admin/Accessor, Cloud Build Editor y Service Account User. Workload Identity Federation es preferible a una clave JSON permanente.
 
+## Bitacora y respaldos en Cloud Storage
+
+| Recurso | Uso | Configuracion |
+|---|---|---|
+| `gs://grupo8-mrp-bitacora` | Bitacora de auditoria cifrada (AES-256-GCM) | `us-central1`, acceso uniforme, sin acceso publico, retencion de 30 dias (no se puede borrar ni sobrescribir antes) |
+| `gs://grupo8-mrp-respaldos` | Respaldos por empresa (`.json.gz`) | `us-central1`, acceso uniforme, sin acceso publico, versionado |
+
+El workflow crea, si faltan, los secretos `nexomrp-bitacora-clave` (clave AES de 256 bits) y
+`nexomrp-respaldos-token` (token de Cloud Scheduler) y los entrega a Cloud Run como `BITACORA_CLAVE` y
+`RESPALDOS_TOKEN_PROGRAMADOR`. La cuenta de Cloud Run (`354900214948-compute@developer.gserviceaccount.com`)
+lee los secretos con `roles/secretmanager.secretAccessor` del proyecto y escribe en los buckets
+(`objectCreator` en la bitacora, `objectAdmin` en respaldos).
+
+- Leer la bitacora: `python scripts/leer-bitacora.py --bucket grupo8-mrp-bitacora` (guia en
+  [../sprint-especial/auditoria/hu50-bitacora-de-auditoria.md](../sprint-especial/auditoria/hu50-bitacora-de-auditoria.md)).
+- Respaldos automaticos con Cloud Run sin instancias activas: crear el job de Cloud Scheduler descrito en
+  [../sprint-especial/respaldos/hu53-respaldo-y-restauracion.md](../sprint-especial/respaldos/hu53-respaldo-y-restauracion.md)
+  (requiere habilitar la API `cloudscheduler.googleapis.com`).
+
 ## Costos aproximados
 
 Durante las presentaciones del 12 y 13 de octubre de 2026, la variable de GitHub Actions `CLOUD_RUN_MIN_INSTANCES` vale `1` y Cloud Run mantiene una instancia de cada servicio lista. Ambos usan facturacion por solicitud: las instancias inactivas se cobran a la tarifa reducida de reposo. Con 1 vCPU y 512 MiB para el backend, la tarifa de reposo es aproximadamente **0,32 USD por dia antes de la capa gratuita**; con 1 vCPU y 256 MiB para el frontend es aproximadamente **0,27 USD por dia antes de la capa gratuita**. El cargo real depende de los creditos gratuitos disponibles y del trafico. Cloud Build y Artifact Registry tienen cuotas gratuitas pequenas, pero pueden cobrar si se exceden.

@@ -4,6 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import java.time.Instant;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -50,6 +53,9 @@ class PostgresPasswordRecoveryIntegrationTest {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private PasswordRecoveryCodeSupport codeSupport;
+
     private Usuario usuario;
 
     @DynamicPropertySource
@@ -61,8 +67,10 @@ class PostgresPasswordRecoveryIntegrationTest {
                     "NEXOMRP_TEST_POSTGRES_URL debe apuntar a una base de datos aislada cuyo nombre incluya 'test'.");
         }
         registry.add("spring.datasource.url", () -> url);
-        registry.add("spring.datasource.username", () -> System.getenv().getOrDefault("NEXOMRP_TEST_POSTGRES_USERNAME", ""));
-        registry.add("spring.datasource.password", () -> System.getenv().getOrDefault("NEXOMRP_TEST_POSTGRES_PASSWORD", ""));
+        registry.add("spring.datasource.username",
+                () -> System.getenv().getOrDefault("NEXOMRP_TEST_POSTGRES_USERNAME", ""));
+        registry.add("spring.datasource.password",
+                () -> System.getenv().getOrDefault("NEXOMRP_TEST_POSTGRES_PASSWORD", ""));
         registry.add("spring.flyway.enabled", () -> true);
         registry.add("spring.jpa.hibernate.ddl-auto", () -> "validate");
     }
@@ -78,31 +86,35 @@ class PostgresPasswordRecoveryIntegrationTest {
     }
 
     @Test
-    void postgresConsumeTokenConcurrentementeUnaSolaVez() throws Exception {
-        String token = "token-postgres-" + UUID.randomUUID();
+    void postgresConsumeCodigoConcurrentementeUnaSolaVez() throws Exception {
+        String codigo = "482913";
+        String email = usuario.getEmail().trim().toLowerCase(Locale.ROOT);
         Instant ahora = Instant.now();
         tokenRepository.save(new PasswordRecoveryToken(
-                PasswordRecoveryService.hashToken(token), usuario, ahora, ahora.plusSeconds(1800)));
+                HexFormat.of().formatHex(codeSupport.hashCodigo(codigo, email)),
+                usuario, ahora, ahora.plusSeconds(600)));
 
         CountDownLatch preparadas = new CountDownLatch(2);
         CountDownLatch iniciar = new CountDownLatch(1);
         try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
-            var primera = executor.submit(() -> confirmar(token, preparadas, iniciar));
-            var segunda = executor.submit(() -> confirmar(token, preparadas, iniciar));
+            var primera = executor.submit(() -> confirmar(email, codigo, preparadas, iniciar));
+            var segunda = executor.submit(() -> confirmar(email, codigo, preparadas, iniciar));
             assertThat(preparadas.await(5, TimeUnit.SECONDS)).isTrue();
             iniciar.countDown();
-            assertThat(java.util.List.of(primera.get(15, TimeUnit.SECONDS), segunda.get(15, TimeUnit.SECONDS)))
+            assertThat(List.of(primera.get(15, TimeUnit.SECONDS), segunda.get(15, TimeUnit.SECONDS)))
                     .containsExactlyInAnyOrder(200, 400);
         }
     }
 
-    private int confirmar(String token, CountDownLatch preparadas, CountDownLatch iniciar) throws Exception {
+    private int confirmar(String email, String codigo, CountDownLatch preparadas, CountDownLatch iniciar)
+            throws Exception {
         preparadas.countDown();
         assertThat(iniciar.await(5, TimeUnit.SECONDS)).isTrue();
-        String body = "{\"token\":\"%s\",\"nuevaPassword\":\"NuevaSegura456!\"}".formatted(token);
+        String body = "{\"email\":\"%s\",\"codigo\":\"%s\",\"nuevaPassword\":\"NuevaSegura456!\"}"
+                .formatted(email, codigo);
         return mockMvc.perform(post("/api/auth/confirmar-recuperacion")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(body))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body))
                 .andReturn().getResponse().getStatus();
     }
 }

@@ -71,15 +71,18 @@ public final class AuthDtos {
     public record RequestPasswordRecovery(
             @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Email
             @jakarta.validation.constraints.Size(max = 150) String email) {
+        @Override
+        public String toString() { return "RequestPasswordRecovery[email=[REDACTED]]"; }
     }
 
     public record ConfirmPasswordRecovery(
-            @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max = 128) String token,
-            @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(min = 8, max = 100)
+            @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Email
+            @jakarta.validation.constraints.Size(max = 150) String email,
+            String codigo,
             String nuevaPassword) {
         @Override
         public String toString() {
-            return "ConfirmPasswordRecovery[token=[REDACTED], nuevaPassword=[REDACTED]]";
+            return "ConfirmPasswordRecovery[email=[REDACTED], codigo=[REDACTED], nuevaPassword=[REDACTED]]";
         }
     }
 }

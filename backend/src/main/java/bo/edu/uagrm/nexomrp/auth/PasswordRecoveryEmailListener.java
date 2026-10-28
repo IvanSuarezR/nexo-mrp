@@ -10,9 +10,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 
 @Component
 public class PasswordRecoveryEmailListener {
-
     private static final Logger LOGGER = LoggerFactory.getLogger(PasswordRecoveryEmailListener.class);
-
     private final ObjectProvider<PasswordRecoveryEmailSender> emailSenderProvider;
 
     public PasswordRecoveryEmailListener(ObjectProvider<PasswordRecoveryEmailSender> emailSenderProvider) {
@@ -22,14 +20,24 @@ public class PasswordRecoveryEmailListener {
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void enviar(PasswordRecoveryRequestedEvent event) {
-        PasswordRecoveryEmailSender emailSender = emailSenderProvider.getIfAvailable();
-        if (emailSender == null) {
-            return;
-        }
+        PasswordRecoveryEmailSender sender = emailSenderProvider.getIfAvailable();
+        if (sender == null) return;
         try {
-            emailSender.enviar(event.correoDestino(), event.token());
+            sender.enviarCodigo(event.correoDestino(), event.codigo());
         } catch (RuntimeException exception) {
-            LOGGER.warn("No se pudo enviar el correo de recuperación de contraseña.");
+            LOGGER.warn("No se pudo enviar el correo de recuperacion de contrasena.");
+        }
+    }
+
+    @Async
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void enviarAviso(PasswordChangedEvent event) {
+        PasswordRecoveryEmailSender sender = emailSenderProvider.getIfAvailable();
+        if (sender == null) return;
+        try {
+            sender.enviarAvisoCambioPassword(event.correoDestino());
+        } catch (RuntimeException exception) {
+            LOGGER.warn("No se pudo enviar el aviso de cambio de contrasena.");
         }
     }
 }

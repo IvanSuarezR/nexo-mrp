@@ -8,7 +8,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MapsId;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
@@ -16,12 +17,16 @@ import jakarta.persistence.Table;
 public class PasswordRecoveryToken {
 
     @Id
-    @Column(name = "token_hash", nullable = false, length = 64)
-    private String tokenHash;
+    @Column(name = "id_usuario")
+    private Long idUsuario;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @MapsId
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_usuario", nullable = false)
     private Usuario usuario;
+
+    @Column(name = "codigo_hash", nullable = false, length = 64)
+    private String codigoHash;
 
     @Column(name = "creado_en", nullable = false)
     private Instant creadoEn;
@@ -32,29 +37,38 @@ public class PasswordRecoveryToken {
     @Column(name = "consumido_en")
     private Instant consumidoEn;
 
-    protected PasswordRecoveryToken() {
-    }
+    @Column(name = "intentos", nullable = false)
+    private int intentos;
 
-    public PasswordRecoveryToken(String tokenHash, Usuario usuario, Instant creadoEn, Instant expiraEn) {
-        this.tokenHash = tokenHash;
+    @Column(name = "ultimo_envio_en", nullable = false)
+    private Instant ultimoEnvioEn;
+
+    protected PasswordRecoveryToken() {}
+
+    public PasswordRecoveryToken(String codigoHash, Usuario usuario, Instant ahora, Instant expiraEn) {
+        this.codigoHash = codigoHash;
         this.usuario = usuario;
-        this.creadoEn = creadoEn;
+        this.creadoEn = ahora;
+        this.ultimoEnvioEn = ahora;
         this.expiraEn = expiraEn;
+        this.intentos = 0;
     }
 
-    public String getTokenHash() {
-        return tokenHash;
-    }
+    public Long getIdUsuario() { return idUsuario; }
+    public Usuario getUsuario() { return usuario; }
+    public String getCodigoHash() { return codigoHash; }
+    public Instant getCreadoEn() { return creadoEn; }
+    public Instant getExpiraEn() { return expiraEn; }
+    public Instant getConsumidoEn() { return consumidoEn; }
+    public int getIntentos() { return intentos; }
+    public Instant getUltimoEnvioEn() { return ultimoEnvioEn; }
 
-    public Usuario getUsuario() {
-        return usuario;
-    }
-
-    public Instant getExpiraEn() {
-        return expiraEn;
-    }
-
-    public Instant getConsumidoEn() {
-        return consumidoEn;
+    public void reemplazarCodigo(String hash, Instant ahora, Instant expira) {
+        this.codigoHash = hash;
+        this.creadoEn = ahora;
+        this.ultimoEnvioEn = ahora;
+        this.expiraEn = expira;
+        this.consumidoEn = null;
+        this.intentos = 0;
     }
 }

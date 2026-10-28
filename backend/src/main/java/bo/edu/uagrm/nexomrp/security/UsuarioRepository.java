@@ -35,8 +35,8 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     Optional<Usuario> findByEmailIgnoreCase(String email);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT u FROM Usuario u WHERE LOWER(u.email) = LOWER(:email)")
-    Optional<Usuario> findByEmailIgnoreCaseParaRecuperacion(@Param("email") String email);
+    @Query("SELECT u FROM Usuario u WHERE LOWER(u.email) = LOWER(:email) ORDER BY u.id")
+    List<Usuario> findByEmailIgnoreCaseParaRecuperacion(@Param("email") String email);
 
     @Query("SELECT u.tokenVersion FROM Usuario u WHERE LOWER(u.email) = LOWER(:email) AND u.activo = true")
     Optional<Integer> findTokenVersionActivoPorEmail(@Param("email") String email);

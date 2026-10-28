@@ -84,6 +84,6 @@ public class AuthService {
     }
 
     public void confirmarRecuperacion(AuthDtos.ConfirmPasswordRecovery request) {
-        passwordRecoveryService.confirmar(request.token(), request.nuevaPassword());
+        passwordRecoveryService.confirmar(request.email(), request.codigo(), request.nuevaPassword());
     }
 }

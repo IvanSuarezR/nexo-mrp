@@ -280,8 +280,8 @@ export const SIDEBAR_MENU: NavGroup[] = [
     items: [
       {
         label: 'Reportes',
-        tooltip: 'Inventario proyectado y faltantes',
-        route: '/reportes/inventario-proyectado',
+        tooltip: 'Reportes, consultas QBE y tablero BI',
+        route: '/reportes',
         roles: ['ADMINISTRADOR', 'PLANIFICADOR', 'COMPRADOR', 'JEFE_PRODUCCION'],
         requiredModule: 'REPORTES',
         iconPaths: [

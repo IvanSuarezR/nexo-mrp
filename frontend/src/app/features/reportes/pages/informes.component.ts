@@ -421,9 +421,8 @@ export class InformesComponent implements OnInit, OnDestroy {
   readonly qbeDictandoPrompt = signal(false);
   readonly qbeEntidades = signal<QbeEntidadMetadato[]>([]);
   readonly qbeEntidadSeleccionada = signal<string>('ARTICULOS');
-  readonly qbeFiltros = signal<QbeFiltro[]>([
-    { campo: 'clasificacionAbc', operador: 'IGUAL', valor: 'A' },
-  ]);
+  // Sin filtros al abrir: la consulta y el tablero BI muestran todos los registros de la empresa.
+  readonly qbeFiltros = signal<QbeFiltro[]>([]);
   readonly qbeResultado = signal<QbeResultadoResponse | null>(null);
 
   // Configuración del Graficador Dinámico QBE
@@ -1156,12 +1155,15 @@ export class InformesComponent implements OnInit, OnDestroy {
       next: (res) => {
         this.qbeResultado.set(res);
         this.qbeLoading.set(false);
+        // Al cambiar de conjunto de datos se agrupa por un campo con pocas categorías (clase ABC,
+        // tipo, estado...) en lugar del código, que daría una barra por registro.
         const categs = this.qbeCamposCategoricos();
-        if (!this.qbeCampoAgrupacion() && categs.length > 0) {
-          this.qbeCampoAgrupacion.set(categs[0]);
+        if (!categs.includes(this.qbeCampoAgrupacion()) && categs.length > 0) {
+          const preferidos = ['clasificacionAbc', 'tipo', 'estado', 'nombreAlmacen', 'almacen', 'cliente', 'origen'];
+          this.qbeCampoAgrupacion.set(preferidos.find((c) => categs.includes(c)) ?? categs[0]);
         }
         const nums = this.qbeCamposNumericos();
-        if (!this.qbeCampoMetrica() && nums.length > 0) {
+        if (!nums.includes(this.qbeCampoMetrica()) && nums.length > 0) {
           this.qbeCampoMetrica.set(nums[0]);
         }
       },

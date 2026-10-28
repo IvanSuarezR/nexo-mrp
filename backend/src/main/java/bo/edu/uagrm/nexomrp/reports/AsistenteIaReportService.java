@@ -89,7 +89,7 @@ public class AsistenteIaReportService {
                         faltantes.size(),
                         top.codigo(),
                         top.descripcion(),
-                        top.cantidadFaltante(),
+                        top.cantidadFaltante().stripTrailingZeros().toPlainString(),
                         top.unidad(),
                         top.semanaPrimerQuiebre(),
                         top.fechaEstimada() != null ? top.fechaEstimada().toString() : "próxima"
@@ -98,7 +98,7 @@ public class AsistenteIaReportService {
                         "Atención: se han detectado %d artículos en riesgo de quiebre. El artículo más urgente es %s con un faltante de %s unidades.",
                         faltantes.size(),
                         top.codigo(),
-                        top.cantidadFaltante()
+                        top.cantidadFaltante().stripTrailingZeros().toPlainString()
                 );
                 for (FaltanteCriticoItem item : faltantes) {
                     Map<String, Object> row = new HashMap<>();

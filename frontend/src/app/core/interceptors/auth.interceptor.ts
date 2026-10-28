@@ -48,7 +48,7 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
             severity: pendiente ? 'info' : 'warn',
             summary: pendiente ? 'Pago pendiente de verificación' : 'Suscripción inactiva',
             detail: pendiente
-              ? 'Tu pago por QR o transferencia está pendiente de verificación. Podrás operar cuando un SUPER_ADMIN lo apruebe.'
+              ? 'Tu pago por QR o transferencia está pendiente de verificación. Podrás operar cuando el equipo de NexoMRP lo apruebe.'
               : 'Tu plan ha vencido o no está activo. Renueva tu suscripción.',
             life: pendiente ? 8000 : 6000,
           });

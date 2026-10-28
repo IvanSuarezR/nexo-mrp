@@ -8,13 +8,19 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
         <div class="flex items-center gap-2">
-          <h1 class="text-lg sm:text-xl font-bold text-[#0F172A] tracking-tight">Usuarios</h1>
+          <h1 class="text-lg sm:text-xl font-bold text-[#0F172A] tracking-tight">
+            {{ esSuperAdmin() ? 'Cuentas de plataforma' : 'Usuarios' }}
+          </h1>
           <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-[#64748B] border border-slate-200 font-mono">
             {{ usuarios().length }}
           </span>
         </div>
         <p class="text-xs text-[#64748B] mt-0.5">
-          Administración de cuentas, asignación de roles y accesos al sistema.
+          @if (esSuperAdmin()) {
+            Equipo que administra la plataforma. Los usuarios de cada empresa los gestiona su Admin.
+          } @else {
+            Administración de cuentas, asignación de roles y accesos al sistema.
+          }
         </p>
       </div>
 
@@ -182,6 +188,7 @@
             <th class="py-2.5 px-3.5 w-16 text-center">ID</th>
             <th class="py-2.5 px-3.5 min-w-[200px]">Usuario</th>
             <th class="py-2.5 px-3.5 min-w-[200px]">Correo electrónico</th>
+            <th class="py-2.5 px-3.5 w-28 text-center">Nivel</th>
             <th class="py-2.5 px-3.5 min-w-[160px]">Roles</th>
             <th class="py-2.5 px-3.5 w-28 text-center">Estado</th>
             <th class="py-2.5 px-3.5 w-24 text-center">Acciones</th>
@@ -236,6 +243,13 @@
                 <!-- Correo electrónico -->
                 <td class="py-2.5 px-3.5 font-mono text-xs text-[#0F172A]">
                   {{ u.email }}
+                </td>
+
+                <!-- Nivel de la cuenta -->
+                <td class="py-2.5 px-3.5 text-center">
+                  <span [class]="'px-2 py-0.5 rounded-md text-[11px] font-semibold border ' + nivelClass(u.nivel)">
+                    {{ nivelLabel(u.nivel) }}
+                  </span>
                 </td>
 
                 <!-- Roles: Pastillas de color -->
@@ -315,7 +329,7 @@
               </tr>
             } @empty {
               <tr>
-                <td colspan="6" class="py-12 text-center text-[#64748B]">
+                <td colspan="7" class="py-12 text-center text-[#64748B]">
                   <div class="flex flex-col items-center justify-center space-y-2">
                     <i class="pi pi-users text-2xl text-slate-300"></i>
                     <p class="font-medium text-slate-700">No se encontraron usuarios</p>

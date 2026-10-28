@@ -8,6 +8,9 @@ export type UserRole = AppRole;
 
 // ─── Interfaces de usuario ─────────────────────────────────────────────────
 
+/** Nivel de la cuenta: plataforma, administrador de empresa o usuario con roles. */
+export type NivelUsuario = 'SUPER_ADMIN' | 'ADMIN' | 'USUARIO';
+
 export interface CurrentUser {
   id: string;
   fullName: string;
@@ -24,6 +27,7 @@ export interface CurrentUser {
   permissions?: string[];
   /** Módulos SaaS habilitados para la empresa del usuario. */
   modulos?: string[];
+  nivel?: NivelUsuario;
 }
 
 // ─── Respuestas de la API de autenticación ────────────────────────────────

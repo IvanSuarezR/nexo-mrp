@@ -9,11 +9,9 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { SaasApiService } from '../../data/saas-api.service';
 import { TenantResumenDto } from '../../data/saas.models';
-import { TenantAuditContextService } from '@core/tenant/tenant-audit-context.service';
 
 @Component({
   selector: 'app-tenants-dashboard',
@@ -164,13 +162,6 @@ import { TenantAuditContextService } from '@core/tenant/tenant-audit-context.ser
                         }
                         <button
                           type="button"
-                          class="rounded-md border border-surface-300 px-3 py-1.5 text-xs font-semibold hover:bg-surface-100"
-                          (click)="auditar(tenant)"
-                        >
-                          Auditar
-                        </button>
-                        <button
-                          type="button"
                           class="rounded-md border px-3 py-1.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
                           [class.border-red-300]="!esReactivacion(tenant.estadoSuscripcion)"
                           [class.text-red-700]="!esReactivacion(tenant.estadoSuscripcion)"
@@ -297,8 +288,6 @@ import { TenantAuditContextService } from '@core/tenant/tenant-audit-context.ser
 export class TenantsDashboard implements OnInit {
   private readonly api = inject(SaasApiService);
   private readonly messages = inject(MessageService);
-  private readonly router = inject(Router);
-  private readonly auditContext = inject(TenantAuditContextService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly tenants = signal<TenantResumenDto[]>([]);
@@ -320,7 +309,6 @@ export class TenantsDashboard implements OnInit {
   );
 
   ngOnInit(): void {
-    this.auditContext.clear();
     this.cargar();
   }
 
@@ -488,11 +476,6 @@ export class TenantsDashboard implements OnInit {
           });
         },
       });
-  }
-
-  auditar(tenant: TenantResumenDto): void {
-    this.auditContext.selectTenant(tenant.idEmpresa);
-    void this.router.navigateByUrl('/dashboard');
   }
 
   claseEstado(estado: string): string {

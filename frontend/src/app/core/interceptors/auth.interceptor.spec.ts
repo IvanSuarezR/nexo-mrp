@@ -12,7 +12,6 @@ import { Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthService } from '@core/auth/auth.service';
-import { TenantAuditContextService } from '@core/tenant/tenant-audit-context.service';
 import { authInterceptor } from './auth.interceptor';
 
 describe('authInterceptor 402', () => {
@@ -35,15 +34,19 @@ describe('authInterceptor 402', () => {
           provide: AuthService,
           useValue: { token: () => null, hasRole: () => false, logout: vi.fn() },
         },
-        {
-          provide: TenantAuditContextService,
-          useValue: { selectedTenantId: () => null },
-        },
       ],
     });
 
     http = TestBed.inject(HttpClient);
     httpTesting = TestBed.inject(HttpTestingController);
+  });
+
+  it('nunca envía X-Tenant-Id: ningún nivel cambia de empresa desde el navegador', () => {
+    http.get('/api/articulos').subscribe();
+
+    const req = httpTesting.expectOne('/api/articulos');
+    expect(req.request.headers.has('X-Tenant-Id')).toBe(false);
+    req.flush([]);
   });
 
   it('distingue un pago QR pendiente de verificación de un plan vencido', () => {

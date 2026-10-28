@@ -45,7 +45,8 @@ export const SIDEBAR_MENU: NavGroup[] = [
         label: 'Tablero',
         tooltip: 'Tablero',
         route: '/dashboard',
-        roles: ALL_ROLES,
+        // El tablero muestra datos operativos: es de los roles de empresa, no del Super Admin.
+        roles: ALL_ROLES.filter((role) => role !== 'SUPER_ADMIN'),
         exactMatch: true,
         iconPaths: [
           'M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10-4a1 1 0 011-1h4a1 1 0 011 1v8a1 1 0 01-1 1h-4a1 1 0 01-1-1v-8z',
@@ -70,7 +71,7 @@ export const SIDEBAR_MENU: NavGroup[] = [
         label: 'Usuarios',
         tooltip: 'Usuarios',
         route: '/users',
-        roles: ['ADMINISTRADOR'],
+        roles: ['ADMINISTRADOR', 'SUPER_ADMIN'],
         iconPaths: [
           'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z',
         ],
@@ -281,6 +282,11 @@ export function isNavItemVisible(
   userPermissions: string[] | ((permission: string) => boolean) = [],
   userModules?: string[] | ((moduleName: string) => boolean)
 ): boolean {
+  // El Super Admin solo ve opciones de plataforma: no trabaja dentro de ninguna empresa.
+  if (userRoles.some((role) => normalizeRole(role) === 'SUPER_ADMIN')) {
+    return Boolean(item.roles?.some((role) => normalizeRole(role) === 'SUPER_ADMIN'));
+  }
+
   // Gating por módulo contratado por la empresa
   if (item.requiredModule && userModules) {
     if (typeof userModules === 'function') {

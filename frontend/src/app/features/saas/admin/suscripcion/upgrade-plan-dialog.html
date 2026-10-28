@@ -61,13 +61,15 @@
           @for (plan of planes(); track plan.id) {
             <div
               (click)="seleccionarPlan(plan.id)"
-              class="rounded-2xl border-2 p-5 flex flex-col justify-between transition-all cursor-pointer relative"
+              class="rounded-2xl border-2 p-5 flex flex-col justify-between transition-all relative"
+              [class.cursor-pointer]="esSuperior(plan)"
               [class.border-emerald-500]="selectedPlanId() === plan.id"
               [class.bg-emerald-50/20]="selectedPlanId() === plan.id"
               [class.shadow-md]="selectedPlanId() === plan.id"
               [class.border-slate-200]="selectedPlanId() !== plan.id"
               [class.bg-white]="selectedPlanId() !== plan.id"
-              [class.opacity-50]="planActual()?.id === plan.id"
+              [class.opacity-50]="!esSuperior(plan)"
+              [class.cursor-not-allowed]="!esSuperior(plan)"
             >
               @if (planActual()?.id === plan.id) {
                 <span class="absolute top-3 right-3 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">
@@ -128,7 +130,7 @@
                   [class.bg-slate-100]="selectedPlanId() !== plan.id"
                   [class.text-slate-600]="selectedPlanId() !== plan.id"
                 >
-                  {{ planActual()?.id === plan.id ? 'Plan en uso' : (selectedPlanId() === plan.id ? 'Seleccionado' : 'Elegir plan') }}
+                  {{ planActual()?.id === plan.id ? 'Plan en uso' : !esSuperior(plan) ? 'Plan inferior' : (selectedPlanId() === plan.id ? 'Seleccionado' : 'Elegir plan') }}
                 </button>
               </div>
             </div>

@@ -3,8 +3,10 @@ package bo.edu.uagrm.nexomrp.reports;
 import java.awt.Color;
 import java.io.ByteArrayOutputStream;
 import java.math.BigDecimal;
+import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.temporal.WeekFields;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -354,12 +356,12 @@ public class CatalogoReportesService {
         long totalRegistros = ((Number) countQ.getSingleResult()).longValue();
         int totalPaginas = (int) Math.ceil((double) totalRegistros / tamanio);
 
-        String sql = "SELECT m.id_mps, m.semana, m.anio, a.codigo, a.descripcion, " +
+        String sql = "SELECT m.id_mps, m.semana_periodo, m.anio, a.codigo, a.descripcion, " +
                 "COALESCE(m.cantidad_pronosticada, 0), COALESCE(m.cantidad_pedidos_firmes, 0), " +
                 "m.cantidad_mps_final, COALESCE(m.disponible_para_prometer, 0) " +
                 "FROM plan_maestro_produccion m " +
                 "JOIN articulo a ON a.id_articulo = m.id_articulo " +
-                where + " ORDER BY m.anio ASC, m.semana ASC, a.codigo ASC";
+                where + " ORDER BY m.anio ASC, m.semana_periodo ASC, a.codigo ASC";
 
         Query query = entityManager.createNativeQuery(sql);
         query.setParameter("tenantId", tenantId);
@@ -721,10 +723,10 @@ public class CatalogoReportesService {
 
         String sql;
         if (articuloId != null) {
-            sql = "SELECT m.periodo_semana, m.anio, CAST(m.fecha_inicio AS VARCHAR), " +
+            sql = "SELECT m.periodo_semana, m.anio, NULL, " +
                     "COALESCE(m.inventario_proyectado, 0), COALESCE(p.stock_seguridad, 0), " +
                     "COALESCE(m.necesidades_brutas, 0), COALESCE(m.recepciones_programadas, 0), " +
-                    "CASE WHEN m.alerta = 'QUIEBRE' OR m.inventario_proyectado < 0 THEN 1 ELSE 0 END AS es_quiebre, " +
+                    "CASE WHEN m.inventario_proyectado < 0 THEN 1 ELSE 0 END AS es_quiebre, " +
                     "a.codigo, a.descripcion " +
                     "FROM mrp_matriz_periodo m " +
                     "JOIN articulo a ON a.id_articulo = m.id_articulo " +
@@ -732,10 +734,10 @@ public class CatalogoReportesService {
                     "WHERE m.id_corrida = :corridaId AND m.id_articulo = :articuloId " +
                     "ORDER BY m.anio ASC, m.periodo_semana ASC";
         } else {
-            sql = "SELECT m.periodo_semana, m.anio, MIN(CAST(m.fecha_inicio AS VARCHAR)), " +
+            sql = "SELECT m.periodo_semana, m.anio, NULL, " +
                     "COALESCE(SUM(m.inventario_proyectado), 0), COALESCE(SUM(p.stock_seguridad), 0), " +
                     "COALESCE(SUM(m.necesidades_brutas), 0), COALESCE(SUM(m.recepciones_programadas), 0), " +
-                    "COALESCE(SUM(CASE WHEN m.alerta = 'QUIEBRE' OR m.inventario_proyectado < 0 THEN 1 ELSE 0 END), 0) AS total_quiebres, " +
+                    "COALESCE(SUM(CASE WHEN m.inventario_proyectado < 0 THEN 1 ELSE 0 END), 0) AS total_quiebres, " +
                     "'CONSOLIDADO', 'Inventario Total de Fábrica' " +
                     "FROM mrp_matriz_periodo m " +
                     "JOIN mrp_corrida c ON c.id_corrida = m.id_corrida AND c.id_empresa = :tenantId " +
@@ -766,7 +768,7 @@ public class CatalogoReportesService {
             periodos.add(new ItemEvolucionSemanal(
                     ((Number) r[0]).intValue(),
                     ((Number) r[1]).intValue(),
-                    r[2] != null ? r[2].toString() : "",
+                    inicioSemana(((Number) r[1]).intValue(), ((Number) r[0]).intValue()),
                     new BigDecimal(r[3].toString()).setScale(2, RoundingMode.HALF_UP),
                     new BigDecimal(r[4].toString()).setScale(2, RoundingMode.HALF_UP),
                     new BigDecimal(r[5].toString()).setScale(2, RoundingMode.HALF_UP),
@@ -782,6 +784,14 @@ public class CatalogoReportesService {
                 articuloDescripcion != null ? articuloDescripcion : "Planta Consolidada",
                 periodos
         );
+    }
+
+    /** Lunes de la semana ISO: la matriz MRP guarda el año y la semana, no la fecha. */
+    private static String inicioSemana(int anio, int semana) {
+        return LocalDate.of(anio, 1, 4)
+                .with(WeekFields.ISO.weekOfWeekBasedYear(), semana)
+                .with(WeekFields.ISO.dayOfWeek(), DayOfWeek.MONDAY.getValue())
+                .toString();
     }
 
     public AnaliticaParetoAbcDto obtenerAnaliticaParetoAbc() {

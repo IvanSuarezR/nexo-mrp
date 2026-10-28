@@ -72,7 +72,7 @@ function puntoReordenValidator(control: AbstractControl): ValidationErrors | nul
               @if (articulo(); as a) {
                 {{ a.codigo }} · {{ a.descripcion }}
               } @else {
-                Configura los parámetros deterministas APICS (HU-20)
+                Configura cómo se calcula el tamaño de lote en el MRP
               }
             </p>
           </div>

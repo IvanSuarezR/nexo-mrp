@@ -13,7 +13,7 @@ import {
 } from '../models/mps.models';
 
 /**
- * Acceso HTTP al Plan Maestro de Producción (HU-17) y al ATP (HU-18).
+ * Acceso HTTP al Plan Maestro de Producción y al ATP.
  *
  * Nota de arquitectura: el selector de artículos usa `getArticulos` de este mismo servicio
  * (patrón ya empleado por `MrpService`). No se importa `ArticulosService` de la feature

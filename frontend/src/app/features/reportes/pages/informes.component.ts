@@ -78,7 +78,7 @@ export class InformesComponent implements OnInit {
   readonly faltantesCriticos = signal<FaltanteCriticoItem[]>([]);
   readonly matrizMrp = signal<MrpMatrizFilaResponse[]>([]);
 
-  // Filtros de usuario (HU-38)
+  // Filtros de usuario
   readonly filtroTexto = signal('');
   readonly soloFaltantesCriticos = signal(false);
   readonly filtroAbc = signal('');
@@ -161,7 +161,7 @@ export class InformesComponent implements OnInit {
     return resultado;
   });
 
-  // Filas finales aplicando los filtros dinámicos (HU-38)
+  // Filas finales aplicando los filtros dinámicos
   readonly filasFiltradas = computed<FilaInventarioProyectadoUi[]>(() => {
     let filas = this.filasProyectadas();
     const soloCriticos = this.soloFaltantesCriticos();
@@ -289,7 +289,7 @@ export class InformesComponent implements OnInit {
   }
 
   /**
-   * Exporta a formato binario Excel o PDF (HU-40)
+   * Exporta a formato binario Excel o PDF
    */
   exportar(formato: 'xlsx' | 'pdf'): void {
     if (!this.canExportar() || this.exportando()) return;

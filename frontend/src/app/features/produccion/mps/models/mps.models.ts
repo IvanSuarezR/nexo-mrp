@@ -1,5 +1,5 @@
 /**
- * Modelos del Plan Maestro de Producción (HU-17) y del ATP (HU-18).
+ * Modelos del Plan Maestro de Producción y del ATP.
  *
  * Espejo de `bo.edu.uagrm.nexomrp.mrp.MpsDtos`. El MPS es una grilla de filas
  * (artículo × período semanal); la demanda que consume el motor MRP es `cantidadMpsFinal`.

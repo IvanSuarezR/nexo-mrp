@@ -52,7 +52,7 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
     expect(labels).toContain('Pegging');
     expect(routes).toContain('/mrp/pegging');
 
-    // Etapa 7: los placeholders HU-26..33 y los stubs de HU-21/22 ya no están
+    // Los placeholders de compras y producción y los stubs de órdenes/excepciones ya no están
     expect(labels).not.toContain('Solicitudes Compra');
     expect(labels).not.toContain('Órdenes de Compra');
     expect(labels).not.toContain('Órdenes Producción');

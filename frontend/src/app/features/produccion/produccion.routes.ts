@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 
 /**
- * Dominio de Producción: pedidos de clientes (HU-16), MPS (HU-17) y ATP (HU-18).
+ * Dominio de Producción: pedidos de clientes, MPS y ATP.
  * Mantiene alias de URL compatibles con los placeholders previos.
  */
 export const PRODUCCION_ROUTES: Routes = [

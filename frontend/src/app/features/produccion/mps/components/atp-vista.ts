@@ -21,7 +21,7 @@ interface OpcionFiltro {
 }
 
 /**
- * Disponible para prometer (HU-18): bandas ATP de un producto terminado.
+ * Disponible para prometer: bandas ATP de un producto terminado.
  *
  * Vista presentacional + consulta directa a `MpsService.getAtp` (endpoint `GET /api/mps/atp`).
  * El ATP puede ser negativo (sobreventa) y se pinta en rojo con tooltip explicativo.

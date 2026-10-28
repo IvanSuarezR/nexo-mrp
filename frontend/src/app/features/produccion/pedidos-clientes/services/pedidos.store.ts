@@ -7,7 +7,7 @@ import { PedidosService } from './pedidos.service';
 export type CampoOrdenacionPedido = 'codigoPedido' | 'cliente' | 'fechaComprometida';
 
 /**
- * Estado de la vista de pedidos de clientes (HU-16).
+ * Estado de la vista de pedidos de clientes.
  *
  * A diferencia de otros catálogos, aquí los filtros (cliente, estado y rango de fechas) se
  * resuelven en el backend porque `GET /api/pedidos-clientes` ya los soporta; el orden se aplica

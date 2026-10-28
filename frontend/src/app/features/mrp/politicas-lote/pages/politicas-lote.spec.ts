@@ -8,7 +8,7 @@ import { ParametroPlanificacionResponse } from '@shared/models/planificacion.mod
 import { MrpService } from '../../services/mrp.service';
 import { PoliticasLotePage } from './politicas-lote';
 
-describe('PoliticasLotePage Component (HU-20)', () => {
+describe('PoliticasLotePage Component', () => {
   let component: PoliticasLotePage;
   let mockMrpService: {
     getArticulos: ReturnType<typeof vi.fn>;

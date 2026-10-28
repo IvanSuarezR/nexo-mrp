@@ -2,7 +2,7 @@
   <p-toast position="top-right" />
 
   <!-- ========================================================================= -->
-  <!-- 1. CABECERA PRINCIPAL Y ACCIONES GLOBALES (HU-40)                        -->
+  <!-- 1. CABECERA PRINCIPAL Y ACCIONES GLOBALES                                 -->
   <!-- ========================================================================= -->
   <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
     <div>
@@ -15,9 +15,6 @@
             <h1 class="text-lg sm:text-xl font-bold text-[#0F172A] tracking-tight">
               Reporte de Inventario Proyectado y Faltantes
             </h1>
-            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-[#64748B] border border-slate-200 font-mono">
-              HU-38 / HU-40
-            </span>
           </div>
           <p class="text-xs text-[#64748B] mt-0.5">
             Análisis de stock proyectado período a período y detección de quiebres por ejecución MRP
@@ -26,7 +23,7 @@
       </div>
     </div>
 
-    <!-- Botones de Acción Global (Exportación Binaria HU-40) -->
+    <!-- Botones de Acción Global (exportación a Excel y PDF) -->
     <div class="flex items-center gap-2 self-start md:self-auto">
       <!-- Botón Refrescar -->
       <button
@@ -149,11 +146,11 @@
   </div>
 
   <!-- ========================================================================= -->
-  <!-- 3. BARRA DE FILTROS DINÁMICOS (HU-38)                                     -->
+  <!-- 3. BARRA DE FILTROS DINÁMICOS                                             -->
   <!-- ========================================================================= -->
   <div class="bg-white rounded-xl border border-[#E2E8F0] p-3 sm:p-4 shadow-xs">
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
-      <!-- Selector de Corrida MRP (HU-38) -->
+      <!-- Selector de Corrida MRP -->
       <div class="sm:col-span-2 lg:col-span-4">
         <label class="block text-[11px] font-semibold text-slate-700 mb-1">
           Ejecución MRP
@@ -204,7 +201,7 @@
         />
       </div>
 
-      <!-- Interruptor / Toggle "Solo Faltantes Críticos" (HU-38) -->
+      <!-- Interruptor / Toggle "Solo Faltantes Críticos" -->
       <div class="sm:col-span-1 lg:col-span-2 flex flex-col justify-end pt-2 sm:pt-0">
         <label class="block text-[11px] font-semibold text-slate-700 mb-1">
           Filtro de Riesgo
@@ -252,7 +249,7 @@
   }
 
   <!-- ========================================================================= -->
-  <!-- 4. MATRIZ TABULAR DE DATOS (p-table de PrimeNG con Semáforo Visual)        -->
+  <!-- 4. MATRIZ TABULAR DE DATOS (p-table de PrimeNG con Semáforo Visual)       -->
   <!-- ========================================================================= -->
   <div class="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
     <div class="overflow-x-auto w-full">
@@ -338,7 +335,7 @@
               {{ fila.recepciones | number: '1.0-2' }}
             </td>
 
-            <!-- Inventario Proyectado con resaltado de quiebre (HU-38) -->
+            <!-- Inventario Proyectado con resaltado de quiebre -->
             <td
               class="py-2 px-3 text-right font-mono font-bold"
               [ngClass]="{

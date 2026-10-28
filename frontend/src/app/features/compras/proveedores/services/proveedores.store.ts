@@ -9,7 +9,7 @@ import {
 import { ProveedoresService } from './proveedores.service';
 
 /**
- * Estado de la vista de proveedores (HU-25).
+ * Estado de la vista de proveedores.
  * Filtra el estado en cliente (como `ArticulosStore`) y busca por razón social en backend.
  */
 @Injectable({ providedIn: 'root' })

@@ -1,5 +1,5 @@
 /**
- * Modelos de pedidos de clientes (HU-16).
+ * Modelos de pedidos de clientes.
  *
  * Espejo de `bo.edu.uagrm.nexomrp.demand.PedidoClienteDtos` y `EstadoPedido`.
  * Reglas del backend a reflejar en la UI:

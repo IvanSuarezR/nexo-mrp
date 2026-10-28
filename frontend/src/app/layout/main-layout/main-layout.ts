@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Sidebar } from '../sidebar/sidebar';
@@ -6,6 +7,7 @@ import { Navbar } from '../header/navbar';
 import { LayoutService } from '../layout.service';
 import { TenantThemeService } from '@core/theme/tenant-theme.service';
 import { TopMenu } from '../top-menu/top-menu';
+import { AuthService } from '@core/auth/auth.service';
 
 @Component({
   selector: 'app-main-layout',
@@ -18,11 +20,34 @@ import { TopMenu } from '../top-menu/top-menu';
 export class MainLayout implements OnInit {
   protected readonly layout = inject(LayoutService);
   protected readonly theme = inject(TenantThemeService);
+  private readonly auth = inject(AuthService);
+  private readonly document = inject(DOCUMENT);
+  private readonly destroyRef = inject(DestroyRef);
+  private ultimaRevisionPlan = 0;
 
   ngOnInit(): void {
     this.theme.loadAuthenticated().subscribe((config) => {
       this.layout.setCollapsed(config.menuColapsado);
     });
+    // Un cambio de plan aprobado mientras la sesión estaba abierta trae módulos nuevos: se revisa al
+    // entrar y cada vez que el usuario vuelve a la pestaña (como mucho una vez por minuto).
+    this.revisarPlan();
+    const alVolver = () => {
+      if (this.document.visibilityState === 'visible') {
+        this.revisarPlan();
+      }
+    };
+    this.document.addEventListener('visibilitychange', alVolver);
+    this.destroyRef.onDestroy(() => this.document.removeEventListener('visibilitychange', alVolver));
+  }
+
+  private revisarPlan(): void {
+    const ahora = Date.now();
+    if (ahora - this.ultimaRevisionPlan < 60_000) {
+      return;
+    }
+    this.ultimaRevisionPlan = ahora;
+    this.auth.syncPlanModules().subscribe();
   }
 
   protected retryThemeLoad(): void {

@@ -1,6 +1,7 @@
 package bo.edu.uagrm.nexomrp.saas;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -721,6 +722,31 @@ class SaasIntegrationTest {
         assertThat(suscripcion.getMontoPagado()).isEqualByComparingTo(monto);
         assertThat(suscripcion.getMetodoPago()).isEqualTo("TARJETA");
         assertThat(suscripcion.getPaymentIntentId()).isEqualTo(paymentIntentId);
+
+        // El token del registro trae los módulos del plan anterior; al renovarlo llegan los nuevos.
+        assertThat(modulosDelToken(token)).doesNotContain("RESPALDOS");
+        MvcResult renovado = mockMvc.perform(post("/api/auth/refresh")
+                .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.user.modulos", hasItem("RESPALDOS")))
+                .andReturn();
+        String nuevoToken = JsonPath.read(renovado.getResponse().getContentAsString(), "$.accessToken");
+        assertThat(modulosDelToken(nuevoToken)).contains("RESPALDOS", "PRODUCCION_BASICA");
+        mockMvc.perform(get("/api/respaldos").header("Authorization", "Bearer " + nuevoToken))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("Renovar la sesión exige un token válido")
+    void refresh_sinToken_devuelve401() throws Exception {
+        mockMvc.perform(post("/api/auth/refresh")).andExpect(status().isUnauthorized());
+    }
+
+    @SuppressWarnings("unchecked")
+    private static java.util.List<String> modulosDelToken(String token) {
+        String carga = new String(java.util.Base64.getUrlDecoder().decode(token.split("\\.")[1]),
+                java.nio.charset.StandardCharsets.UTF_8);
+        return (java.util.List<String>) JsonPath.read(carga, "$.modulos");
     }
 
     @Test

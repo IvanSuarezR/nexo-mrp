@@ -10,6 +10,7 @@ import { DatePipe, DecimalPipe, CommonModule } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
 import { ProgressSpinner } from 'primeng/progressspinner';
 
+import { AuthService } from '@core/auth/auth.service';
 import { SaasApiService } from '../../data/saas-api.service';
 import { SaasStore } from '../../data/saas.store';
 import {
@@ -36,6 +37,7 @@ import { UpgradePlanDialog } from './upgrade-plan-dialog';
 export class SuscripcionPage implements OnInit {
   private readonly api = inject(SaasApiService);
   private readonly store = inject(SaasStore);
+  private readonly auth = inject(AuthService);
 
   readonly loading = signal(false);
   readonly errorMsg = signal<string | null>(null);
@@ -77,6 +79,8 @@ export class SuscripcionPage implements OnInit {
   actualizarStore(suscripcion: MiSuscripcionResponse): void {
     this.store.setSuscripcion(suscripcion);
     this.errorMsg.set(null);
+    // El token guarda los módulos del plan: se renueva para que el menú muestre los nuevos.
+    this.auth.syncPlanModules().subscribe();
   }
 
   porcentaje(recurso: ConsumoRecursoDto): number {

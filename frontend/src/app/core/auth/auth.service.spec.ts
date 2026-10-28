@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { HasPermissionDirective } from '@shared/directives/has-permission.directive';
 import { AuthService, TOKEN_KEY, USER_KEY } from '@core/auth/auth.service';
@@ -76,5 +77,56 @@ describe('appHasPermission', () => {
 
   it('muestra el elemento a ADMINISTRADOR', () => {
     expect(render(['ADMINISTRADOR'], []).querySelector('#crear')).not.toBeNull();
+  });
+});
+
+describe('AuthService.syncPlanModules', () => {
+  let auth: AuthService;
+  let http: HttpTestingController;
+
+  function seedModules(modulos: string[]): void {
+    sessionStorage.setItem(TOKEN_KEY, fakeJwt({ roles: ['ADMINISTRADOR'], permisos: [], modulos }));
+    sessionStorage.setItem(
+      USER_KEY,
+      JSON.stringify({ id: '1', fullName: 'Ana Admin', email: 'a@a.com', roles: ['ADMINISTRADOR'] }),
+    );
+  }
+
+  function prepare(modulos: string[]): void {
+    sessionStorage.clear();
+    seedModules(modulos);
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    auth = TestBed.inject(AuthService);
+    http = TestBed.inject(HttpTestingController);
+    http.match(() => true).forEach((pendiente) => pendiente.flush({}));
+  }
+
+  it('renueva la sesión cuando el plan trae módulos nuevos', () => {
+    prepare(['CATALOGO']);
+    let cambio: boolean | undefined;
+    auth.syncPlanModules().subscribe((valor) => (cambio = valor));
+
+    http.expectOne((r) => r.url.endsWith('/api/saas/mis-modulos')).flush(['CATALOGO', 'RESPALDOS']);
+    const nuevoToken = fakeJwt({ roles: ['ADMINISTRADOR'], permisos: [], modulos: ['CATALOGO', 'RESPALDOS'] });
+    http.expectOne((r) => r.url.endsWith('/api/auth/refresh') && r.method === 'POST').flush({
+      accessToken: nuevoToken,
+      tokenType: 'Bearer',
+      expiresAt: '2099-01-01T00:00:00Z',
+      user: { id: 1, fullName: 'Ana Admin', email: 'a@a.com', roles: ['ADMINISTRADOR'] },
+    });
+
+    expect(cambio).toBe(true);
+    expect(auth.userModules()).toEqual(['CATALOGO', 'RESPALDOS']);
+    expect(sessionStorage.getItem(TOKEN_KEY)).toBe(nuevoToken);
+  });
+
+  it('no renueva la sesión si los módulos no cambiaron', () => {
+    prepare(['CATALOGO', 'INVENTARIOS']);
+    let cambio: boolean | undefined;
+    auth.syncPlanModules().subscribe((valor) => (cambio = valor));
+
+    http.expectOne((r) => r.url.endsWith('/api/saas/mis-modulos')).flush(['INVENTARIOS', 'CATALOGO']);
+    http.expectNone((r) => r.url.endsWith('/api/auth/refresh'));
+    expect(cambio).toBe(false);
   });
 });

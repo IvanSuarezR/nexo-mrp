@@ -1,6 +1,7 @@
 package bo.edu.uagrm.nexomrp.auth;
 
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.LockedException;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -50,6 +51,20 @@ public class AuthService {
         }
         usuarioService.resetFailedLogins(request.email());
         Usuario user = usuarioService.findWithRolesAndPermisosByEmail(request.email());
+        IssuedToken token = tokenService.issue(user);
+        return new LoginResponse(token.value(), "Bearer", token.expiresAt(),
+                CurrentUserResponse.from(user, obtenerModulosEmpresa(user.getEmpresaId())));
+    }
+
+    /**
+     * Emite un token con los permisos y módulos vigentes, por ejemplo después de cambiar de plan.
+     * El token anterior sigue válido hasta vencer para no cortar las peticiones en curso.
+     */
+    public LoginResponse refresh(String email) {
+        Usuario user = usuarioService.findWithRolesAndPermisosByEmail(email);
+        if (!user.isActivo()) {
+            throw new DisabledException("La cuenta está desactivada");
+        }
         IssuedToken token = tokenService.issue(user);
         return new LoginResponse(token.value(), "Bearer", token.expiresAt(),
                 CurrentUserResponse.from(user, obtenerModulosEmpresa(user.getEmpresaId())));

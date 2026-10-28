@@ -44,6 +44,11 @@ public class AuthController {
         return authService.updateCurrentUser(principal.getName(), request);
     }
 
+    @PostMapping("/refresh")
+    LoginResponse refresh(Principal principal) {
+        return authService.refresh(principal.getName());
+    }
+
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void logout(@AuthenticationPrincipal Jwt jwt) {

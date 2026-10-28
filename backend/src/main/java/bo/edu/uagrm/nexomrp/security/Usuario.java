@@ -48,6 +48,9 @@ public class Usuario {
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
+    @Column(name = "token_version", nullable = false)
+    private int tokenVersion;
+
     @Column(name = "credencial_inicial", nullable = false)
     private boolean credencialInicial;
 
@@ -137,6 +140,15 @@ public class Usuario {
 
     public void setPasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
+    }
+
+    public void cambiarPasswordHashYRevocarTokens(String passwordHash) {
+        this.passwordHash = passwordHash;
+        this.tokenVersion++;
+    }
+
+    public int getTokenVersion() {
+        return tokenVersion;
     }
 
     public boolean isCredencialInicial() {

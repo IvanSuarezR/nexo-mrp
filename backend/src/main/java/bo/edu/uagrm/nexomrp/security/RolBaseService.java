@@ -170,7 +170,7 @@ public class RolBaseService {
         if (usuario.isCredencialInicial()) {
             usuario.setActivo(true);
             if (!coincidePassword(password, usuario.getPasswordHash(), passwordEncoder)) {
-                usuario.setPasswordHash(passwordEncoder.encode(password));
+                usuario.cambiarPasswordHashYRevocarTokens(passwordEncoder.encode(password));
             }
         }
         if (usuario.getRoles().stream().noneMatch(rol -> SUPER_ADMIN.equalsIgnoreCase(rol.getNombre()))) {

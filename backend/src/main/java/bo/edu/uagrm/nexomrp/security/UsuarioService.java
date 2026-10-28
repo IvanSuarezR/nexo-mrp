@@ -141,7 +141,7 @@ public class UsuarioService {
 
         if (request.password() != null || request.passwordConfirmation() != null) {
             validatePasswordsMatch(request.password(), request.passwordConfirmation());
-            usuario.setPasswordHash(passwordEncoder.encode(request.password()));
+            usuario.cambiarPasswordHashYRevocarTokens(passwordEncoder.encode(request.password()));
             usuario.setCredencialInicial(false);
             usuario.setIntentosFallidos(0);
             usuario.setBloqueadoHasta(null);
@@ -173,7 +173,7 @@ public class UsuarioService {
 
         if (request.password() != null || request.passwordConfirmation() != null) {
             validatePasswordsMatch(request.password(), request.passwordConfirmation());
-            usuario.setPasswordHash(passwordEncoder.encode(request.password()));
+            usuario.cambiarPasswordHashYRevocarTokens(passwordEncoder.encode(request.password()));
             usuario.setCredencialInicial(false);
             usuario.setIntentosFallidos(0);
             usuario.setBloqueadoHasta(null);
@@ -310,14 +310,5 @@ public class UsuarioService {
         }
         return usuarioRepository.findByIdAndEmpresaId(id, empresaId)
                 .orElseThrow(() -> new NotFoundException("Usuario no encontrado"));
-    }
-    public void resetPasswordDirecto(String email, String nuevaPassword) {
-        String emailClean = email == null ? "" : email.trim().toLowerCase();
-        Usuario usuario = findWithRolesAndPermisosByEmail(emailClean);
-        usuario.setPasswordHash(passwordEncoder.encode(nuevaPassword));
-        usuario.setCredencialInicial(false);
-        usuario.setIntentosFallidos(0);
-        usuario.setBloqueadoHasta(null);
-        usuarioRepository.save(usuario);
     }
 }

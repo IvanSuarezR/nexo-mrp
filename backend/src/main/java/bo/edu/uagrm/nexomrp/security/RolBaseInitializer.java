@@ -2,7 +2,6 @@ package bo.edu.uagrm.nexomrp.security;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.Ordered;
@@ -30,14 +29,12 @@ public class RolBaseInitializer implements ApplicationRunner {
     public RolBaseInitializer(
             RolBaseService rolBaseService,
             PasswordEncoder passwordEncoder,
-            Environment environment,
-            @Value("${SUPERADMIN_EMAIL:superadmin@nexomrp.com}") String superAdminEmail,
-            @Value("${SUPERADMIN_PASSWORD:}") String superAdminPassword) {
+            Environment environment) {
         this.rolBaseService = rolBaseService;
         this.passwordEncoder = passwordEncoder;
         this.environment = environment;
-        this.superAdminEmail = superAdminEmail;
-        this.superAdminPassword = superAdminPassword;
+        this.superAdminEmail = SuperAdminConfiguration.email(environment);
+        this.superAdminPassword = SuperAdminConfiguration.password(environment);
     }
 
     @Override
@@ -47,11 +44,12 @@ public class RolBaseInitializer implements ApplicationRunner {
             if (superAdminPassword == null || superAdminPassword.isBlank()) {
                 if (environment.acceptsProfiles(Profiles.of("prod"))) {
                     throw new IllegalStateException(
-                            "Falta la variable de entorno SUPERADMIN_PASSWORD; es obligatoria en el perfil prod.");
+                            "Falta SUPER_ADMIN_PASSWORD (o el alias SUPERADMIN_PASSWORD); es obligatoria en el perfil prod.");
                 }
-            LOGGER.warn("No se creó el usuario SUPER_ADMIN inicial porque no se configuró SUPERADMIN_PASSWORD.");
-            return;
-        }
+                LOGGER.warn("La cuenta SUPER_ADMIN queda desactivada porque no se configuró "
+                        + "SUPER_ADMIN_PASSWORD (también se acepta el alias SUPERADMIN_PASSWORD).");
+                return;
+            }
             rolBaseService.asegurarSuperAdmin(superAdminEmail, superAdminPassword, passwordEncoder);
         });
     }

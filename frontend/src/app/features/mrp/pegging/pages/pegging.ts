@@ -15,7 +15,7 @@ interface OpcionSelect {
 }
 
 /**
- * Pegging (HU-23): rastreo de origen de una corrida MRP.
+ * Pegging: rastreo de origen de una corrida MRP.
  *
  * Reutiliza `MrpService.getCorridas()` para el selector de corrida y admite `?corrida=` por query
  * param, de modo que desde `mrp/ejecucion` el botón "Ver pegging" navegue con el id elegido.

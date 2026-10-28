@@ -90,7 +90,7 @@ export class MrpService {
   }
 
   /**
-   * Rastreo de origen (pegging) de una corrida, opcionalmente filtrado por artículo (HU-23).
+   * Rastreo de origen (pegging) de una corrida, opcionalmente filtrado por artículo.
    * GET /api/mrp/corridas/{id}/pegging?articuloId=...
    */
   getPegging(corridaId: number, articuloId?: number | null): Observable<PeggingFilaResponse[]> {
@@ -120,7 +120,7 @@ export class MrpService {
 
   /**
    * Consulta los parámetros de planificación y política de dimensionamiento de lote de un artículo.
-   * GET /api/articulos/{id}/parametros-planificacion (HU-20)
+   * GET /api/articulos/{id}/parametros-planificacion
    */
   getParametrosPlanificacion(articuloId: number): Observable<ParametroPlanificacionResponse> {
     return this.http.get<ParametroPlanificacionResponse>(
@@ -130,7 +130,7 @@ export class MrpService {
 
   /**
    * Actualiza la política de dimensionamiento de lote y parámetros de inventario.
-   * PUT /api/articulos/{id}/parametros-planificacion (HU-20)
+   * PUT /api/articulos/{id}/parametros-planificacion
    */
   updateParametrosPlanificacion(
     articuloId: number,

@@ -1,5 +1,5 @@
 /**
- * Modelos de la gestión de proveedores (HU-25).
+ * Modelos de la gestión de proveedores.
  *
  * Espejo de `bo.edu.uagrm.nexomrp.compras.ProveedorDtos`. El identificador funcional del
  * proveedor es la razón social (única por empresa, `uq_proveedor_empresa_razon`); no existe

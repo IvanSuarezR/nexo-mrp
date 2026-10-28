@@ -26,7 +26,7 @@ const atpConSobreventa: AtpResponse = {
   ],
 };
 
-describe('AtpVista - Disponible para prometer (HU-18)', () => {
+describe('AtpVista - Disponible para prometer', () => {
   let mpsServiceMock: Partial<MpsService>;
 
   function render() {

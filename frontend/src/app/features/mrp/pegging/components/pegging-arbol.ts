@@ -13,7 +13,7 @@ export interface PeggingGrupo {
 }
 
 /**
- * Árbol de pegging (HU-23): pedido de cliente → producto terminado → componentes.
+ * Árbol de pegging: pedido de cliente → producto terminado → componentes.
  *
  * La agrupación es por `pedidoOrigenId`; el backend entrega un pegging **agregado** (no
  * desagrega la cantidad por número de orden padre), por eso cada grupo lista sus componentes

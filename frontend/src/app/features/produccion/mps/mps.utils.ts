@@ -1,5 +1,5 @@
 /**
- * Utilidades compartidas por la grilla MPS (HU-17) y la vista ATP (HU-18).
+ * Utilidades compartidas por la grilla MPS y la vista ATP.
  *
  * El backend exige `anio >= 2026` y `semanaPeriodo` entre 1 y 53 (`MpsDtos`), por lo que las
  * opciones de los selectores se construyen a partir de estas constantes.

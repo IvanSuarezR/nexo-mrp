@@ -161,7 +161,7 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
       expectedPermission: 'INVENTARIO_CONSULTAR',
     },
 
-    // 6. Dominio MRP (ejecución, políticas, pegging y alias de HU-21/22 redirigidos)
+    // 6. Dominio MRP (ejecución, políticas, pegging y alias de órdenes/excepciones redirigidos)
     {
       url: '/mrp',
       expectedUrl: '/mrp/ejecucion',
@@ -181,19 +181,19 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
       expectedPermission: 'MRP_CONSULTAR',
     },
     {
-      url: '/mrp/ordenes-planificadas', // HU-21: redirige al detalle de corrida
+      url: '/mrp/ordenes-planificadas', // Redirige al detalle de corrida
       expectedUrl: '/mrp/ejecucion',
       expectedGuards: [authGuard, permissionGuard],
       expectedPermission: 'MRP_CONSULTAR',
     },
     {
-      url: '/mrp/excepciones', // HU-22: redirige al detalle de corrida
+      url: '/mrp/excepciones', // Redirige al detalle de corrida
       expectedUrl: '/mrp/ejecucion',
       expectedGuards: [authGuard, permissionGuard],
       expectedPermission: 'MRP_CONSULTAR',
     },
     {
-      url: '/mrp/pegging', // HU-23: pegging usa permissionGuard (MRP_CONSULTAR)
+      url: '/mrp/pegging', // Pegging usa permissionGuard (MRP_CONSULTAR)
       expectedUrl: '/mrp/pegging',
       expectedGuards: [authGuard, permissionGuard],
       expectedPermission: 'MRP_CONSULTAR',
@@ -311,7 +311,7 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
     });
   }
 
-  // URLs retiradas en la Etapa 7 (placeholders HU-26..33): ya no existen.
+  // URLs de placeholders retiradas: ya no existen.
   for (const url of [
     '/solicitudes-compra',
     '/ordenes-compra',

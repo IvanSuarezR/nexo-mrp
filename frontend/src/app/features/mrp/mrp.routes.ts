@@ -17,13 +17,13 @@ export const MRP_ROUTES: Routes = [
       import('./politicas-lote/politicas-lote.routes').then((m) => m.POLITICAS_LOTE_ROUTES),
   },
   {
-    // HU-21: las órdenes planificadas se ven en el detalle de la corrida (/mrp/ejecucion).
+    // Las órdenes planificadas se ven en el detalle de la corrida (/mrp/ejecucion).
     path: 'mrp/ordenes-planificadas',
     pathMatch: 'full',
     redirectTo: 'mrp/ejecucion',
   },
   {
-    // HU-22: las excepciones se ven en el detalle de la corrida (/mrp/ejecucion).
+    // Las excepciones se ven en el detalle de la corrida (/mrp/ejecucion).
     path: 'mrp/excepciones',
     pathMatch: 'full',
     redirectTo: 'mrp/ejecucion',

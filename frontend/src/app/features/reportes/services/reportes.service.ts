@@ -23,7 +23,7 @@ export class ReportesService {
   }
 
   /**
-   * Obtiene el reporte de inventario proyectado período a período (HU-38).
+   * Obtiene el reporte de inventario proyectado período a período.
    * GET /api/reportes/inventario-proyectado?corridaId={id}&clasificacionAbc={...}&origen={...}
    */
   getInventarioProyectado(
@@ -57,7 +57,7 @@ export class ReportesService {
   }
 
   /**
-   * Obtiene el reporte de faltantes críticos y riesgos de rotura de stock (HU-38).
+   * Obtiene el reporte de faltantes críticos y riesgos de rotura de stock.
    * GET /api/reportes/faltantes-criticos?corridaId={id}
    */
   getFaltantesCriticos(
@@ -99,7 +99,7 @@ export class ReportesService {
   }
 
   /**
-   * Exporta el reporte de inventario proyectado en formato binario Excel (.xlsx) o PDF (.pdf) (HU-40).
+   * Exporta el reporte de inventario proyectado en formato binario Excel (.xlsx) o PDF (.pdf).
    * GET /api/reportes/inventario-proyectado/export?formato={xlsx|pdf}&corridaId={id}
    */
   exportarInventarioProyectado(
@@ -126,7 +126,7 @@ export class ReportesService {
   }
 
   /**
-   * Exporta el reporte de faltantes críticos en formato binario Excel o PDF (HU-40).
+   * Exporta el reporte de faltantes críticos en formato binario Excel o PDF.
    * GET /api/reportes/faltantes-criticos/export?formato={xlsx|pdf}&corridaId={id}
    */
   exportarFaltantesCriticos(

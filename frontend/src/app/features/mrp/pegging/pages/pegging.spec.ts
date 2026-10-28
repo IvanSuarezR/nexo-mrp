@@ -61,7 +61,7 @@ const filas: PeggingFilaResponse[] = [
   },
 ];
 
-describe('Pegging (HU-23)', () => {
+describe('Pegging', () => {
   let mrpServiceMock: Partial<MrpService>;
 
   function renderPage(corridaParam: string | null = null) {

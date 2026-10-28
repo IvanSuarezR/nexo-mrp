@@ -1,6 +1,14 @@
 spring:
   application:
     name: NexoMRP Backend
+  mail:
+    host: ${SMTP_HOST:}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${SMTP_AUTH:true}
+      mail.smtp.starttls.enable: ${SMTP_STARTTLS_ENABLE:true}
   config:
     import:
       - optional:file:.env[.properties]
@@ -16,6 +24,11 @@ spring:
   jackson:
     time-zone: UTC
 
+logging:
+  level:
+    org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor: WARN
+    org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver: WARN
+
 server:
   port: ${PORT:8080}
 
@@ -26,6 +39,8 @@ management:
         include: health,info
   endpoint:
     health:
+      mail:
+        enabled: false
       probes:
         enabled: true
 
@@ -48,6 +63,13 @@ app:
     enabled: ${RATE_LIMIT_ENABLED:true}
     max-requests: ${RATE_LIMIT_MAX_REQUESTS:30}
     window: ${RATE_LIMIT_WINDOW:PT1M}
+  password-recovery:
+    mail-enabled: ${PASSWORD_RECOVERY_MAIL_ENABLED:false}
+    from: ${PASSWORD_RECOVERY_FROM:}
+    frontend-url: ${PASSWORD_RECOVERY_FRONTEND_URL:}
+    rate-limit:
+      max-requests: ${PASSWORD_RECOVERY_RATE_LIMIT_MAX_REQUESTS:5}
+      window: ${PASSWORD_RECOVERY_RATE_LIMIT_WINDOW:PT15M}
 
 stripe:
   secret-key: ${STRIPE_SECRET_KEY:sk_test_mock}

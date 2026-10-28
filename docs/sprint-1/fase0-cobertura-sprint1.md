@@ -2,7 +2,7 @@
 
 > **Fecha:** 2026-09-17 · **Modo:** solo lectura (no se modificó código).
 > **Alcance:** verificar que el backend del Sprint 1 implementa todas las tareas de backend del cronograma (Sp-01..53) y registrar bugs/discrepancias encontradas para el plan de pulido.
-> **Fuentes:** `proyecto_si2_grupo8.docx (1).pdf` (cronograma), `docs/api-sprint1.md` (doc canónica), código en `backend/src/main/java`, migraciones `V1..V5`, suite de tests (17 tests).
+> **Fuentes:** `proyecto_si2_grupo8.docx (1).pdf` (cronograma), `docs/api/api-sprint1.md` (doc canónica), código en `backend/src/main/java`, migraciones `V1..V5`, suite de tests (17 tests).
 
 ---
 
@@ -148,7 +148,7 @@ Leyenda: `OK` = implementado y probado; `IMPL` = implementado pero sin test; `GA
 | R4 | MENOR | Paridad H2/prod: unicidades de V3 no declaradas en entidades | `Stock`, `Ubicacion` |
 | R5 | MENOR | Detección de trigger solo por nombre de motor (doble invariante Java/SQL) | `InventoryService`, `V5` |
 
-### Discrepancias doc vs código (`docs/api-sprint1.md`)
+### Discrepancias doc vs código (`docs/api/api-sprint1.md`)
 | # | Doc | Código | Estado |
 |---|---|---|---|
 | D1 | "Todos los endpoints excepto login/health asegurados" (línea 12) | `/api/system/info` público y `/h2-console/**` público | Actualizar doc tras fix S1 |
@@ -173,7 +173,7 @@ Leyenda: `OK` = implementado y probado; `IMPL` = implementado pero sin test; `GA
 
 1. **Seguridad (nuevos):** restringir/eliminar H2-console (`S1`); secret JWT desde variable de entorno con fallback solo para dev y fallo en prod (`S2`); handler `DisabledException` → 401 (`S3`/`R1`); validar `usuario.activo` por request o acortar TTL (`S4`); guarda anti-autodesactivación y mantener ≥1 admin (`S5`).
 2. **Tests nuevos (Fase 5):** G1 CRUD usuarios, G2 implosión, G3 login inactivo 401, G4 token vencido 401, G5 401 masivo; más regresión por fix (BOM duplicado 409, kardex saldo absoluto, merma).
-3. **Doc (`docs/api-sprint1.md`):** corregir D1, D2, D3; reflejar cambio de permisos de unidades-de-medida a `PARAMETROS_SISTEMA_*`; reflejar requerimiento de segmento en kardex y permisos DESACTIVAR al cambiar estado en PUT.
+3. **Doc (`docs/api/api-sprint1.md`):** corregir D1, D2, D3; reflejar cambio de permisos de unidades-de-medida a `PARAMETROS_SISTEMA_*`; reflejar requerimiento de segmento en kardex y permisos DESACTIVAR al cambiar estado en PUT.
 4. **Plan de pulido Fase 1-4 actualizado:** incorporar hallazgos A7-A10, R1-R5, S3-S5 y los que ya constaban (ABC, GET readOnly, updateBom, BOM validaciones, kardex absoluto, matriz least-privilege P1).
 
 ---

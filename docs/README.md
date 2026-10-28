@@ -1,0 +1,51 @@
+# Documentación de NexoMRP
+
+Índice de la documentación técnica, ordenada por tema y por sprint. Las guías para agentes de IA y
+contribuidores están en la raíz: [AGENTS.md](../AGENTS.md) y [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+```text
+docs/
+├── arquitectura/        visión general, guía y mapa del frontend, modelo de datos
+├── api/                 contratos REST
+├── base-de-datos/       DDL de referencia del esquema 2.5 (y versiones históricas)
+├── despliegue/          Google Cloud Run + Cloud SQL
+├── sprint-1/            planes y auditoría de cobertura del Sprint 1
+├── sprint-2/            una carpeta por módulo (demanda, producción, mrp, compras, reportes)
+├── sprint-especial/     requisitos SaaS del Sprint 2.5 y estado por HU
+└── entregables/         documentos .docx entregados al docente
+```
+
+## Arquitectura
+
+- [arquitectura/arquitectura.md](arquitectura/arquitectura.md): monolito modular, módulos y reglas de seguridad.
+- [arquitectura/frontend-guia.md](arquitectura/frontend-guia.md): **obligatoria** para cualquier
+  vista nueva (estructura, fronteras, routing, stores, diseño, pruebas).
+- [arquitectura/frontend-mapa.md](arquitectura/frontend-mapa.md): mapa de rutas, roles y endpoints del frontend.
+- [arquitectura/modelo-datos.png](arquitectura/modelo-datos.png): diagrama del modelo de datos.
+
+## API y base de datos
+
+- [api/api-sprint1.md](api/api-sprint1.md): endpoints del Sprint 1. Los del Sprint 2 están en
+  los documentos de cada HU dentro de [sprint-2/](sprint-2/README.md).
+- [base-de-datos/db2.5.txt](base-de-datos/db2.5.txt): DDL de referencia del esquema SaaS 2.5. El
+  esquema real lo mandan las migraciones de `backend/src/main/resources/db/migration/`.
+- [base-de-datos/historico/](base-de-datos/historico/): versiones previas, solo como referencia.
+
+## Despliegue
+
+- [despliegue/deploy-gcp.md](despliegue/deploy-gcp.md): pipeline `deploy-gcp.yml` (push a `main`).
+
+## Sprints
+
+| Sprint | Índice | Contenido |
+|---|---|---|
+| Sprint 1 | [sprint-1/](sprint-1/) | planes de backend y seguridad, auditoría de cobertura (HU-01…13) |
+| Sprint 2 | [sprint-2/README.md](sprint-2/README.md) | HU-16…25, 37, 38, 40 y 42 por módulo, bitácora de integración, verificación |
+| Sprint Especial | [sprint-especial/README.md](sprint-especial/README.md) | HU-48…54 (SaaS, niveles de usuario, auditoría, BI, personalización, respaldos, escaneo) |
+
+## Convenciones para documentos nuevos
+
+- Español, Markdown, nombre en minúsculas con guiones: `huNN-nombre-corto.md`.
+- Ubicación: `docs/<sprint>/<módulo>/`. Si el módulo no existe, crea la carpeta.
+- Enlaces relativos al repositorio; nunca rutas locales (`file:///C:/Users/...`).
+- Actualiza el índice del sprint y, si cambia la estructura, este archivo.

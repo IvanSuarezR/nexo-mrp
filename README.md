@@ -43,7 +43,7 @@ Frontend, en otra terminal:
 
 La API se publica en <http://localhost:8080>, la aplicación en <http://localhost:4200> y la consola H2 local en <http://localhost:8080/h2-console>.
 
-El despliegue automatico a Google Cloud y sus requisitos estan documentados en [docs/deploy-gcp.md](docs/deploy-gcp.md).
+El despliegue automatico a Google Cloud y sus requisitos estan documentados en [docs/despliegue/deploy-gcp.md](docs/despliegue/deploy-gcp.md).
 
 ## Ejecución con PostgreSQL y Docker
 
@@ -81,7 +81,7 @@ La comprobación ejecuta las pruebas de Spring, las pruebas de Angular y la comp
 nexo-mrp/
 ├── backend/              API Spring Boot y migraciones
 ├── frontend/             Aplicación Angular
-├── docs/                 Arquitectura y contratos de la API
+├── docs/                 Documentación por tema y por sprint/módulo (índice: docs/README.md)
 ├── scripts/              Preparación y ejecución local
 ├── .github/workflows/    Integración continua
 ├── .vscode/              Tareas y extensiones del equipo
@@ -90,5 +90,5 @@ nexo-mrp/
 
 La arquitectura comienza como un monolito modular. Cada área funcional se implementa en su propio paquete y puede evolucionar sin añadir la complejidad operativa de microservicios durante los primeros sprints.
 
-Consulta [la arquitectura](docs/architecture.md), [la API inicial](docs/api.md) y [las reglas de contribución](CONTRIBUTING.md) antes de agregar un módulo.
+Consulta [el índice de documentación](docs/README.md), [la arquitectura](docs/arquitectura/arquitectura.md), [la API inicial](docs/api/api-sprint1.md) y [las reglas de contribución](CONTRIBUTING.md) antes de agregar un módulo.
 

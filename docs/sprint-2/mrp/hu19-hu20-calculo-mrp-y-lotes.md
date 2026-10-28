@@ -289,14 +289,14 @@ nexo-mrp/
 
 ### 3.1 Controladores (`*Controller.java`)
 
-#### [`MrpController.java`](file:///c:/Users/Livi/OneDrive/Documentos/SI2proyectoMRP/nexo-mrp/backend/src/main/java/bo/edu/uagrm/nexomrp/mrp/MrpController.java)
+#### [`MrpController.java`](../../../backend/src/main/java/bo/edu/uagrm/nexomrp/mrp/MrpController.java)
 * **Anotaciones:** `@RestController`, `@RequestMapping("/api/mrp")`.
 * **Seguridad:** Utiliza `@PreAuthorize` evaluando autoridades individuales:
   * `PERMISO_MRP_EJECUTAR`: en el método `ejecutar(...)`.
   * `PERMISO_MRP_CONSULTAR`: en `listarCorridas()`, `obtenerCorrida(id)`, `obtenerMatriz(id, articuloId)`, `obtenerOrdenes(id, tipo, estado)` y `obtenerExcepciones(id)`.
-* **Inyección:** Depende de [`MrpService`](file:///c:/Users/Livi/OneDrive/Documentos/SI2proyectoMRP/nexo-mrp/backend/src/main/java/bo/edu/uagrm/nexomrp/mrp/MrpService.java) vía inyección por constructor.
+* **Inyección:** Depende de [`MrpService`](../../../backend/src/main/java/bo/edu/uagrm/nexomrp/mrp/MrpService.java) vía inyección por constructor.
 
-#### [`CatalogController.java`](file:///c:/Users/Livi/OneDrive/Documentos/SI2proyectoMRP/nexo-mrp/backend/src/main/java/bo/edu/uagrm/nexomrp/catalog/CatalogController.java)
+#### [`CatalogController.java`](../../../backend/src/main/java/bo/edu/uagrm/nexomrp/catalog/CatalogController.java)
 * **Endpoints de Planificación:**
   * `GET /api/articulos/{id}/parametros-planificacion`: Retorna los parámetros de lote y stock de seguridad.
   * `PUT /api/articulos/{id}/parametros-planificacion`: Recibe el DTO validado con `@Valid` y actualiza la política de lote y los periodos POQ.
@@ -305,7 +305,7 @@ nexo-mrp/
 
 ### 3.2 Lógica de Negocio y Servicios (`*Service.java`)
 
-#### [`MrpService.java`](file:///c:/Users/Livi/OneDrive/Documentos/SI2proyectoMRP/nexo-mrp/backend/src/main/java/bo/edu/uagrm/nexomrp/mrp/MrpService.java)
+#### [`MrpService.java`](../../../backend/src/main/java/bo/edu/uagrm/nexomrp/mrp/MrpService.java)
 Contiene la implementación algorítmica completa del motor determinista APICS.
 
 1. **Resolución de Inquilino:**
@@ -319,7 +319,7 @@ Contiene la implementación algorítmica completa del motor determinista APICS.
    Garantiza que ningún artículo hijo o materia prima se procese antes de que todos sus artículos padres hayan cerrado su cálculo y emitido sus liberaciones ($LOP$).
 4. **Cálculo de las 6 Filas APICS por Artículo y Periodo:**
    * **Necesidades Brutas ($NB_t$):**
-     * Si `lowLevelCode == 0`: Toma la demanda independiente del MPS ([`PlanMaestroProduccion`](file:///c:/Users/Livi/OneDrive/Documentos/SI2proyectoMRP/nexo-mrp/backend/src/main/java/bo/edu/uagrm/nexomrp/mrp/PlanMaestroProduccion.java)).
+     * Si `lowLevelCode == 0`: Toma la demanda independiente del MPS ([`PlanMaestroProduccion`](../../../backend/src/main/java/bo/edu/uagrm/nexomrp/mrp/PlanMaestroProduccion.java)).
      * Si `lowLevelCode > 0`: Toma la suma acumulada de las liberaciones ($LOP$) de sus ensambles padres multiplicadas por el factor BOM y merma.
    * **Recepciones Programadas ($RP_t$):** Entradas programadas confirmadas (por defecto `0.00`).
    * **Inventario Proyectado Disponible ($Disp_t$):**
@@ -335,7 +335,7 @@ Contiene la implementación algorítmica completa del motor determinista APICS.
      $$\text{Fecha Liberación} = \text{Fecha Requerida} - LT \text{ (días)}$$
      Determina la semana en la que cae la liberación. Si la fecha calculada es anterior al día actual, persiste una excepción de tipo `LEAD_TIME_VENCIDO`.
 5. **Explosión de Materiales hacia abajo (BOM Explosion):**
-   Para artículos con lista de materiales activa ([`Bom`](file:///c:/Users/Livi/OneDrive/Documentos/SI2proyectoMRP/nexo-mrp/backend/src/main/java/bo/edu/uagrm/nexomrp/bom/Bom.java)):
+   Para artículos con lista de materiales activa ([`Bom`](../../../backend/src/main/java/bo/edu/uagrm/nexomrp/bom/Bom.java)):
    $$\text{factorMerma} = 1 + \left(\frac{\text{merma}}{100}\right)$$
    $$NB_{componente, t} += LOP_{padre, t} \times \text{cantBom} \times \text{factorMerma}$$
 6. **Persistencia Transaccional:**
@@ -345,7 +345,7 @@ Contiene la implementación algorítmica completa del motor determinista APICS.
 
 ## 4. Algoritmos de Dimensionamiento de Lote (HU-20)
 
-El método `dimensionarLote(...)` en [`MrpService.java:420-455`](file:///c:/Users/Livi/OneDrive/Documentos/SI2proyectoMRP/nexo-mrp/backend/src/main/java/bo/edu/uagrm/nexomrp/mrp/MrpService.java#L420-L455) implementa las tres políticas:
+El método `dimensionarLote(...)` en [`MrpService.java:420-455`](../../../backend/src/main/java/bo/edu/uagrm/nexomrp/mrp/MrpService.java#L420-L455) implementa las tres políticas:
 
 ### 4.1 `LOTE_A_LOTE` (Lot-for-Lot)
 * **Lógica:** Genera un pedido con la cantidad exacta requerida.
@@ -378,13 +378,13 @@ El método `dimensionarLote(...)` en [`MrpService.java:420-455`](file:///c:/User
 ## 5. Entidades y Esquema de Base de Datos
 
 ### Entidades Creadas / Modificadas:
-1. [`MrpCorrida`](file:///c:/Users/Livi/OneDrive/Documentos/SI2proyectoMRP/nexo-mrp/backend/src/main/java/bo/edu/uagrm/nexomrp/mrp/MrpCorrida.java): Registro maestro de cada corrida regenerativa (`codigo`, `tipo`, `estado`, `fechaEjecucion`, `id_empresa`).
-2. [`MrpMatrizPeriodo`](file:///c:/Users/Livi/OneDrive/Documentos/SI2proyectoMRP/nexo-mrp/backend/src/main/java/bo/edu/uagrm/nexomrp/mrp/MrpMatrizPeriodo.java): Persiste las 6 métricas estándar APICS (`necesidades_brutas`, `recepciones_programadas`, `inventario_proyectado`, `necesidades_netas`, `recepcion_ordenes_planificadas`, `liberacion_ordenes`) por corrida, artículo y semana.
-3. [`OrdenPlanificadaMrp`](file:///c:/Users/Livi/OneDrive/Documentos/SI2proyectoMRP/nexo-mrp/backend/src/main/java/bo/edu/uagrm/nexomrp/mrp/OrdenPlanificadaMrp.java): Órdenes sugeridas con cantidad, fecha requerida, fecha de liberación y tipo (`PRODUCCION` o `COMPRA`).
-4. [`MensajeExcepcionMrp`](file:///c:/Users/Livi/OneDrive/Documentos/SI2proyectoMRP/nexo-mrp/backend/src/main/java/bo/edu/uagrm/nexomrp/mrp/MensajeExcepcionMrp.java): Notificaciones de advertencia como `LEAD_TIME_VENCIDO`.
-5. [`MrpPegging`](file:///c:/Users/Livi/OneDrive/Documentos/SI2proyectoMRP/nexo-mrp/backend/src/main/java/bo/edu/uagrm/nexomrp/mrp/MrpPegging.java): Mapeo relacional entre órdenes planificadas de componentes y sus requerimientos de nivel superior.
-6. [`PlanMaestroProduccion`](file:///c:/Users/Livi/OneDrive/Documentos/SI2proyectoMRP/nexo-mrp/backend/src/main/java/bo/edu/uagrm/nexomrp/mrp/PlanMaestroProduccion.java): Almacena la demanda independiente por semana/año para artículos Nivel 0.
-7. [`ParametroPlanificacion`](file:///c:/Users/Livi/OneDrive/Documentos/SI2proyectoMRP/nexo-mrp/backend/src/main/java/bo/edu/uagrm/nexomrp/catalog/ParametroPlanificacion.java): Extendido con el campo `periodosPoq` (Migración `V13`).
+1. [`MrpCorrida`](../../../backend/src/main/java/bo/edu/uagrm/nexomrp/mrp/MrpCorrida.java): Registro maestro de cada corrida regenerativa (`codigo`, `tipo`, `estado`, `fechaEjecucion`, `id_empresa`).
+2. [`MrpMatrizPeriodo`](../../../backend/src/main/java/bo/edu/uagrm/nexomrp/mrp/MrpMatrizPeriodo.java): Persiste las 6 métricas estándar APICS (`necesidades_brutas`, `recepciones_programadas`, `inventario_proyectado`, `necesidades_netas`, `recepcion_ordenes_planificadas`, `liberacion_ordenes`) por corrida, artículo y semana.
+3. [`OrdenPlanificadaMrp`](../../../backend/src/main/java/bo/edu/uagrm/nexomrp/mrp/OrdenPlanificadaMrp.java): Órdenes sugeridas con cantidad, fecha requerida, fecha de liberación y tipo (`PRODUCCION` o `COMPRA`).
+4. [`MensajeExcepcionMrp`](../../../backend/src/main/java/bo/edu/uagrm/nexomrp/mrp/MensajeExcepcionMrp.java): Notificaciones de advertencia como `LEAD_TIME_VENCIDO`.
+5. [`MrpPegging`](../../../backend/src/main/java/bo/edu/uagrm/nexomrp/mrp/MrpPegging.java): Mapeo relacional entre órdenes planificadas de componentes y sus requerimientos de nivel superior.
+6. [`PlanMaestroProduccion`](../../../backend/src/main/java/bo/edu/uagrm/nexomrp/mrp/PlanMaestroProduccion.java): Almacena la demanda independiente por semana/año para artículos Nivel 0.
+7. [`ParametroPlanificacion`](../../../backend/src/main/java/bo/edu/uagrm/nexomrp/catalog/ParametroPlanificacion.java): Extendido con el campo `periodosPoq` (Migración `V13`).
 
 ---
 
@@ -394,6 +394,6 @@ Las pruebas se ejecutan de manera reproducible con Maven sobre H2 en memoria:
 
 | Clase de Prueba | Pruebas | Casos Verificados |
 | :--- | :---: | :--- |
-| [`MrpIntegrationTest.java`](file:///c:/Users/Livi/OneDrive/Documentos/SI2proyectoMRP/nexo-mrp/backend/src/test/java/bo/edu/uagrm/nexomrp/mrp/MrpIntegrationTest.java) | 2 | • **Flujo Determinista Multinivel:** Nivel 0 (PT Mesa) $\to$ Explosión BOM $25 \times 4 = 100$ hacia Nivel 1 (MP Tabla), cálculo neto $30+5-10=25$, generación de orden de `PRODUCCION` para mesa y orden de `COMPRA` para tabla, consulta de matriz 12 semanas.<br>• **Seguridad RBAC:** 401 Unauthorized sin token; 403 Forbidden para usuarios sin permisos `PERMISO_MRP_EJECUTAR` o `PERMISO_MRP_CONSULTAR`. |
-| [`MrpPoliticaLoteIntegrationTest.java`](file:///c:/Users/Livi/OneDrive/Documentos/SI2proyectoMRP/nexo-mrp/backend/src/test/java/bo/edu/uagrm/nexomrp/mrp/MrpPoliticaLoteIntegrationTest.java) | 4 | • **Caso A:** `CANTIDAD_FIJA` con $NN=15, L_{min}=50, L_{mult}=25 \implies Q=50, IP=35$.<br>• **Caso B:** `CANTIDAD_FIJA` con $NN=60, L_{min}=50, L_{mult}=25 \implies Q=75, IP=15$.<br>• **Caso C:** `POQ` con $P=3$ semanas, consolidación de 10+20+15 = 45 en una sola orden de liberación.<br>• **Configuración REST:** Endpoint `PUT` y `GET` para actualizar parámetros de planificación con `periodosPoq`. |
+| [`MrpIntegrationTest.java`](../../../backend/src/test/java/bo/edu/uagrm/nexomrp/mrp/MrpIntegrationTest.java) | 2 | • **Flujo Determinista Multinivel:** Nivel 0 (PT Mesa) $\to$ Explosión BOM $25 \times 4 = 100$ hacia Nivel 1 (MP Tabla), cálculo neto $30+5-10=25$, generación de orden de `PRODUCCION` para mesa y orden de `COMPRA` para tabla, consulta de matriz 12 semanas.<br>• **Seguridad RBAC:** 401 Unauthorized sin token; 403 Forbidden para usuarios sin permisos `PERMISO_MRP_EJECUTAR` o `PERMISO_MRP_CONSULTAR`. |
+| [`MrpPoliticaLoteIntegrationTest.java`](../../../backend/src/test/java/bo/edu/uagrm/nexomrp/mrp/MrpPoliticaLoteIntegrationTest.java) | 4 | • **Caso A:** `CANTIDAD_FIJA` con $NN=15, L_{min}=50, L_{mult}=25 \implies Q=50, IP=35$.<br>• **Caso B:** `CANTIDAD_FIJA` con $NN=60, L_{min}=50, L_{mult}=25 \implies Q=75, IP=15$.<br>• **Caso C:** `POQ` con $P=3$ semanas, consolidación de 10+20+15 = 45 en una sola orden de liberación.<br>• **Configuración REST:** Endpoint `PUT` y `GET` para actualizar parámetros de planificación con `periodosPoq`. |
 | **Suite Completa del Backend** | **40** | **40 exitosas / 0 fallos / 0 errores** (Auth, Expiración JWT, Sprint 1, Catálogo, Inventario, MRP). |

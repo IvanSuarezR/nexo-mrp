@@ -2,7 +2,7 @@
 
 > **Responsable original (PDF):** Martinez.
 > **Implementación (Fase 3):** livi. API REST completa sobre el esquema autoritativo
-> `proveedor` / `articulo_proveedor` de `V14__sprint2_5_saas.sql` / `db2.5.txt`.
+> `proveedor` / `articulo_proveedor` de `V14__sprint2_5_saas.sql` / `docs/base-de-datos/db2.5.txt`.
 > En `Martinez` solo existían las entidades JPA (`compras`), sin controller, service ni DTO.
 
 | Tarea Jira | Descripción | Estado |

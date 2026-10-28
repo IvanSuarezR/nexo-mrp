@@ -355,6 +355,30 @@ export class InformesComponent implements OnInit, OnDestroy {
     });
   });
 
+  // KPIs Dinámicos de BI calculados en vivo a partir de la consulta QBE
+  readonly qbeKpiTotalRegistros = computed(() => this.qbeResultado()?.totalRegistros ?? 0);
+
+  readonly qbeKpiSumaMetrica = computed(() => {
+    const datos = this.qbeDatosGrafico();
+    return Math.round(datos.reduce((acc, it) => acc + it.valor, 0) * 100) / 100;
+  });
+
+  readonly qbeKpiPromedio = computed(() => {
+    const datos = this.qbeDatosGrafico();
+    if (datos.length === 0) return 0;
+    return Math.round((this.qbeKpiSumaMetrica() / datos.length) * 100) / 100;
+  });
+
+  readonly qbeKpiCategoriaLider = computed(() => {
+    const datos = this.qbeDatosGrafico();
+    return datos.length > 0 ? datos[0].etiqueta : '-';
+  });
+
+  readonly qbeKpiPorcentajeLider = computed(() => {
+    const datos = this.qbeDatosGrafico();
+    return datos.length > 0 ? datos[0].porcentaje : 0;
+  });
+
   // =========================================================================
   // ESTADO NIVEL 3: BUSINESS INTELLIGENCE (BI)
   // =========================================================================
@@ -382,13 +406,30 @@ export class InformesComponent implements OnInit, OnDestroy {
 
   cambiarPestana(p: 'inventario' | 'qbe' | 'bi' | 'asistente'): void {
     this.pestanaActiva.set(p);
-    if (p === 'qbe' && this.qbeEntidades().length === 0) {
+    if ((p === 'qbe' || p === 'bi') && this.qbeEntidades().length === 0) {
       this.cargarMetadatosQbe();
-    } else if (p === 'bi' && !this.biDashboard()) {
-      this.cargarDashboardBi();
+    } else if (p === 'bi') {
+      if (this.qbeTipoGrafico() === 'tabla') {
+        this.qbeTipoGrafico.set('barras');
+      }
+      if (!this.qbeResultado()) {
+        this.ejecutarConsultaQbe();
+      }
     } else if (p === 'asistente' && !this.asistenteRespuesta()) {
       this.consultarAsistente('Resumen de estado de inventario');
     }
+  }
+
+  irATableroBi(tipoGrafico: 'barras' | 'donut' | 'lineas' = 'barras'): void {
+    this.qbeTipoGrafico.set(tipoGrafico);
+    this.pestanaActiva.set('bi');
+    if (!this.qbeResultado()) {
+      this.ejecutarConsultaQbe();
+    }
+  }
+
+  irAConsultaQbe(): void {
+    this.pestanaActiva.set('qbe');
   }
 
   // ---------------------------------------------------------------------------

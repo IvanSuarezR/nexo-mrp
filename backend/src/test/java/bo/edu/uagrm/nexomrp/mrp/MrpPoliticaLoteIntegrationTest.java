@@ -14,6 +14,9 @@ import java.time.temporal.WeekFields;
 import java.util.List;
 import java.util.Set;
 
+import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
+
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -109,6 +112,7 @@ class MrpPoliticaLoteIntegrationTest {
 
     @BeforeEach
     void setUp() throws Exception {
+        TenantContext.setTenantId(1L);
         ordenRepository.deleteAll();
         matrizRepository.deleteAll();
         excepcionRepository.deleteAll();
@@ -139,6 +143,7 @@ class MrpPoliticaLoteIntegrationTest {
         usuarioRepository.save(planificador);
 
         tokenPlanificador = obtenerToken("maria@nexomrp.com", "Pass123!");
+        TenantContext.setTenantId(1L);
         unidadPza = unidadMedidaRepository.save(new UnidadMedida("Pieza", "PZA"));
     }
 
@@ -336,4 +341,9 @@ class MrpPoliticaLoteIntegrationTest {
                 .andExpect(jsonPath("$.politicaLote").value("POQ"))
                 .andExpect(jsonPath("$.periodosPoq").value(4));
     }
+    @AfterEach
+    void limpiarTenantContextTest() {
+        TenantContext.clear();
+    }
+
 }

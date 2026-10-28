@@ -10,6 +10,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
 import bo.edu.uagrm.nexomrp.saas.model.Empresa;
 import bo.edu.uagrm.nexomrp.saas.model.PlanSuscripcion;
 import bo.edu.uagrm.nexomrp.saas.model.SuscripcionEmpresa;
@@ -111,7 +112,7 @@ public class SaasDataInitializer implements ApplicationRunner {
             Empresa emp = new Empresa("DEFAULT", "Empresa Principal Demo", "demo", "MANUFACTURA", "1020304050");
             return empresaRepository.save(emp);
         });
-        asegurarSuscripcionAvanzado(empresaDefault, avanzado);
+        TenantContext.runAs(empresaDefault.getId(), () -> asegurarSuscripcionAvanzado(empresaDefault, avanzado));
 
         // Asegurar Empresa 2 (Tenant de pruebas de aislamiento)
         Empresa empresa2 = empresaRepository.findById(2L).orElseGet(() -> {
@@ -122,7 +123,7 @@ public class SaasDataInitializer implements ApplicationRunner {
             Empresa emp = new Empresa("DEMO-T2", "Empresa Dos Demo", "demo-t2", "MANUFACTURA", "2030405060");
             return empresaRepository.save(emp);
         });
-        asegurarSuscripcionAvanzado(empresa2, avanzado);
+        TenantContext.runAs(empresa2.getId(), () -> asegurarSuscripcionAvanzado(empresa2, avanzado));
     }
 
     private void asegurarSuscripcionAvanzado(Empresa empresa, PlanSuscripcion plan) {

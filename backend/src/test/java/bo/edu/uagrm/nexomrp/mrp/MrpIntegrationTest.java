@@ -14,6 +14,8 @@ import java.util.List;
 import java.util.Set;
 
 import org.junit.jupiter.api.AfterEach;
+import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -123,6 +125,7 @@ class MrpIntegrationTest {
 
     @BeforeEach
     void setUp() throws Exception {
+        TenantContext.setTenantId(1L);
         peggingRepository.deleteAll();
         ordenRepository.deleteAll();
         matrizRepository.deleteAll();
@@ -167,6 +170,7 @@ class MrpIntegrationTest {
         // 4. Obtener tokens JWT
         tokenPlanificador = obtenerToken("plan@nexomrp.com", "Pass123!");
         tokenSinPermiso = obtenerToken("oper@nexomrp.com", "Pass123!");
+        TenantContext.setTenantId(1L);
     }
 
     /**
@@ -176,6 +180,7 @@ class MrpIntegrationTest {
      */
     @AfterEach
     void limpiarDatos() {
+        TenantContext.setTenantId(1L);
         peggingRepository.deleteAll();
         ordenRepository.deleteAll();
         matrizRepository.deleteAll();
@@ -441,4 +446,9 @@ class MrpIntegrationTest {
                         .header("Authorization", "Bearer " + tokenSinPermiso))
                 .andExpect(status().isForbidden());
     }
+    @AfterEach
+    void limpiarTenantContextTest() {
+        TenantContext.clear();
+    }
+
 }

@@ -7,30 +7,17 @@ import org.hibernate.context.spi.CurrentTenantIdentifierResolver;
 import org.springframework.boot.hibernate.autoconfigure.HibernatePropertiesCustomizer;
 import org.springframework.stereotype.Component;
 
-/**
- * Resuelve el identificador de tenant para el aislamiento automático de Hibernate vía {@code @TenantId}.
- * Si no hay tenant en el contexto actual, retorna el centinela {@code -1L} para garantizar
- * que una consulta no autorizada nunca coincida con filas de una empresa real.
- */
+/** Resuelve el tenant de Hibernate sin asignar nunca una empresa por defecto. */
 @Component
 public class TenantIdentifierResolver implements CurrentTenantIdentifierResolver<Long>, HibernatePropertiesCustomizer {
 
+    /** Tenant inexistente: mantiene vacías las lecturas tenant-aware fuera del contexto. */
     public static final Long NO_TENANT_SENTINEL = -1L;
 
     @Override
     public Long resolveCurrentTenantIdentifier() {
         Long tenantId = TenantContext.getTenantId();
-        if (tenantId != null) {
-            return tenantId;
-        }
-        var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
-        if (auth != null && auth.isAuthenticated()
-                && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)) {
-            // Petición autenticada sin tenant -> centinela fail-closed
-            return NO_TENANT_SENTINEL;
-        }
-        // Contexto de sistema / inicialización sin autenticar -> tenant por defecto
-        return TenantContext.DEFAULT_TENANT_ID;
+        return tenantId != null ? tenantId : NO_TENANT_SENTINEL;
     }
 
     @Override

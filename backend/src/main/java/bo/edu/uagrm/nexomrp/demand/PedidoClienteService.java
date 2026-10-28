@@ -175,7 +175,7 @@ public class PedidoClienteService {
                 && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)) {
             throw new IllegalStateException("No se puede operar pedidos sin un contexto de tenant activo");
         }
-        return TenantContext.DEFAULT_TENANT_ID;
+        return TenantContext.requireTenantId();
     }
 
     private PedidoCliente buscarConDetalle(Long id) {

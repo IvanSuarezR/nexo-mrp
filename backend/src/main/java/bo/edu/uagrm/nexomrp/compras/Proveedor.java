@@ -70,7 +70,7 @@ public class Proveedor {
                         && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)) {
                     throw new IllegalStateException("No se puede persistir Proveedor sin un contexto de tenant activo en una petición autenticada");
                 }
-                this.empresaId = TenantContext.DEFAULT_TENANT_ID;
+                this.empresaId = TenantContext.requireTenantId();
             }
         }
     }

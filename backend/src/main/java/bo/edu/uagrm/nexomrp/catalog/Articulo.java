@@ -115,7 +115,7 @@ public class Articulo {
                         && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)) {
                     throw new IllegalStateException("No se puede persistir Articulo sin un contexto de tenant activo en una petición autenticada");
                 }
-                this.idEmpresa = TenantContext.DEFAULT_TENANT_ID;
+                this.idEmpresa = TenantContext.requireTenantId();
             }
         }
     }

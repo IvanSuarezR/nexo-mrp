@@ -15,6 +15,9 @@ import java.time.temporal.WeekFields;
 import java.util.List;
 import java.util.Set;
 
+import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
+
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -126,6 +129,7 @@ class ReportIntegrationTest {
 
     @BeforeEach
     void setUp() throws Exception {
+        TenantContext.setTenantId(1L);
         ordenRepository.deleteAll();
         matrizRepository.deleteAll();
         excepcionRepository.deleteAll();
@@ -165,6 +169,7 @@ class ReportIntegrationTest {
 
         tokenReportes = obtenerToken("lucia@nexomrp.com", "Pass123!");
         tokenSinPermisos = obtenerToken("juan@nexomrp.com", "Pass123!");
+        TenantContext.setTenantId(1L);
 
         // 2. Datos Maestros para generar corrida
         UnidadMedida uPza = unidadMedidaRepository.save(new UnidadMedida("Pieza", "PZA"));
@@ -348,6 +353,7 @@ class ReportIntegrationTest {
 
     @org.junit.jupiter.api.AfterEach
     void tearDown() {
+        TenantContext.setTenantId(1L);
         ordenRepository.deleteAll();
         matrizRepository.deleteAll();
         excepcionRepository.deleteAll();
@@ -364,4 +370,9 @@ class ReportIntegrationTest {
         rolRepository.deleteAll();
         permisoRepository.deleteAll();
     }
+    @AfterEach
+    void limpiarTenantContextTest() {
+        TenantContext.clear();
+    }
+
 }

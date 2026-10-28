@@ -273,7 +273,7 @@ public class InventoryService {
             Long empresaId = stock.getIdEmpresa() != null ? stock.getIdEmpresa()
                     : (bo.edu.uagrm.nexomrp.config.tenant.TenantContext.getTenantId() != null
                             ? bo.edu.uagrm.nexomrp.config.tenant.TenantContext.getTenantId()
-                            : bo.edu.uagrm.nexomrp.config.tenant.TenantContext.DEFAULT_TENANT_ID);
+                            : bo.edu.uagrm.nexomrp.config.tenant.TenantContext.requireTenantId());
             int actualizados = stockRepository.descontarStockDisponible(empresaId, articulo.getId(), almacen.getId(), cantidad);
             if (actualizados == 0) {
                 throw new ConflictException("Stock insuficiente para movimiento " + tipo +

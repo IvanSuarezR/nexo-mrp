@@ -60,7 +60,7 @@ public class CatalogService {
                     && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)) {
                 throw new IllegalStateException("No se puede crear un artículo sin contexto de tenant activo");
             }
-            tenantId = TenantContext.DEFAULT_TENANT_ID;
+            tenantId = TenantContext.requireTenantId();
         }
         Long idEmpresa = tenantId;
         limiteService.validarAltaArticulo(idEmpresa);
@@ -103,7 +103,7 @@ public class CatalogService {
                     && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)) {
                 throw new IllegalStateException("No se puede actualizar un artículo sin contexto de tenant activo");
             }
-            idEmpresa = TenantContext.DEFAULT_TENANT_ID;
+            idEmpresa = TenantContext.requireTenantId();
         }
 
         String codigo = request.codigo().trim().toUpperCase();

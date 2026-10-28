@@ -87,8 +87,7 @@ public class Usuario {
             creadoEn = Instant.now();
         }
         if (empresaId == null && !"SUPER_ADMIN".equalsIgnoreCase(tipoUsuario)) {
-            Long tenantId = TenantContext.getTenantId();
-            this.empresaId = tenantId != null ? tenantId : 1L;
+            this.empresaId = TenantContext.requireTenantId();
         }
     }
 

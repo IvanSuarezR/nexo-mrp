@@ -13,6 +13,8 @@ import java.time.LocalDate;
 import java.util.Set;
 
 import org.junit.jupiter.api.AfterEach;
+import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -104,6 +106,7 @@ class MpsIntegrationTest {
 
     @BeforeEach
     void setUp() throws Exception {
+        TenantContext.setTenantId(1L);
         mpsRepository.deleteAll();
         pedidoClienteRepository.deleteAll();
         stockRepository.deleteAll();
@@ -146,6 +149,7 @@ class MpsIntegrationTest {
         tokenJefe = obtenerToken("jefe@nexomrp.com", "Pass123!");
         tokenPlanificador = obtenerToken("plan@nexomrp.com", "Pass123!");
         tokenPlanificadorTenant2 = obtenerToken("plan2@nexomrp.com", "Pass123!");
+        TenantContext.setTenantId(1L);
 
         unidad = unidadMedidaRepository.save(new UnidadMedida("Pieza", "PZA"));
         ptMesa = crearArticulo("PT-MESA", TipoArticulo.PRODUCTO_TERMINADO, 0);
@@ -158,6 +162,7 @@ class MpsIntegrationTest {
      */
     @AfterEach
     void limpiarDatos() {
+        TenantContext.setTenantId(1L);
         mpsRepository.deleteAll();
         pedidoClienteRepository.deleteAll();
         stockRepository.deleteAll();
@@ -564,4 +569,9 @@ class MpsIntegrationTest {
                 .andReturn();
         return JsonPath.read(result.getResponse().getContentAsString(), "$.accessToken");
     }
+    @AfterEach
+    void limpiarTenantContextTest() {
+        TenantContext.clear();
+    }
+
 }

@@ -14,6 +14,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.List;
 import java.util.Set;
 
+import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
+
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -64,6 +67,7 @@ class AuthFlowIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        TenantContext.setTenantId(1L);
         tokenRevocadoRepository.deleteAll();
         usuarioRepository.deleteAll();
         rolRepository.deleteAll();
@@ -551,4 +555,9 @@ class AuthFlowIntegrationTest {
                 .andReturn();
         return JsonPath.read(login.getResponse().getContentAsString(), "$.accessToken");
     }
+    @AfterEach
+    void limpiarTenantContextTest() {
+        TenantContext.clear();
+    }
+
 }

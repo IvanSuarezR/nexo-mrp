@@ -12,6 +12,8 @@ import org.springframework.core.env.Profiles;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
+
 /** Crea los roles base y asegura el SUPER_ADMIN usando secretos inyectados del entorno. */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
@@ -40,15 +42,17 @@ public class RolBaseInitializer implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        rolBaseService.asegurarRolesBase();
-        if (superAdminPassword == null || superAdminPassword.isBlank()) {
-            if (environment.acceptsProfiles(Profiles.of("prod"))) {
-                throw new IllegalStateException(
-                        "Falta la variable de entorno SUPERADMIN_PASSWORD; es obligatoria en el perfil prod.");
-            }
+        TenantContext.runAs(1L, () -> {
+            rolBaseService.asegurarRolesBase();
+            if (superAdminPassword == null || superAdminPassword.isBlank()) {
+                if (environment.acceptsProfiles(Profiles.of("prod"))) {
+                    throw new IllegalStateException(
+                            "Falta la variable de entorno SUPERADMIN_PASSWORD; es obligatoria en el perfil prod.");
+                }
             LOGGER.warn("No se creó el usuario SUPER_ADMIN inicial porque no se configuró SUPERADMIN_PASSWORD.");
             return;
         }
-        rolBaseService.asegurarSuperAdmin(superAdminEmail, superAdminPassword, passwordEncoder);
+            rolBaseService.asegurarSuperAdmin(superAdminEmail, superAdminPassword, passwordEncoder);
+        });
     }
 }

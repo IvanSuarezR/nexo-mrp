@@ -376,7 +376,7 @@ public class MpsService {
                 && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)) {
             throw new IllegalStateException("No se puede operar MPS sin un contexto de tenant activo");
         }
-        return TenantContext.DEFAULT_TENANT_ID;
+        return TenantContext.requireTenantId();
     }
 
     /** Lunes de la semana actual y domingo de la última semana del horizonte configurado. */

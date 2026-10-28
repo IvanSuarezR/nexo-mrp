@@ -89,6 +89,7 @@ class ProveedorIntegrationTest {
 
     @BeforeEach
     void setUp() throws Exception {
+        TenantContext.setTenantId(1L);
         articuloProveedorRepository.deleteAll();
         proveedorRepository.deleteAll();
         articuloRepository.deleteAll();
@@ -131,6 +132,7 @@ class ProveedorIntegrationTest {
         tokenComprador = obtenerToken("comprador@nexomrp.com", "Pass123!");
         tokenCompradorTenant2 = obtenerToken("comprador2@nexomrp.com", "Pass123!");
         tokenAlmacenero = obtenerToken("almacen@nexomrp.com", "Pass123!");
+        TenantContext.setTenantId(1L);
 
         unidad = unidadMedidaRepository.save(new UnidadMedida("Pieza", "PZA"));
         tornillo = crearArticulo(unidad, "ART-TORNILLO", 1L);
@@ -385,6 +387,7 @@ class ProveedorIntegrationTest {
         Long segundaId = asociarArticulo(maderas, tornillo.getId(), "9.5", 4, true);
 
         // Al marcar el segundo, el primero deja de ser predeterminado.
+        TenantContext.setTenantId(1L);
         ArticuloProveedor primera = articuloProveedorRepository.findById(primeraId).orElseThrow();
         ArticuloProveedor segunda = articuloProveedorRepository.findById(segundaId).orElseThrow();
         assertFalse(primera.isEsPredeterminado());
@@ -519,7 +522,7 @@ class ProveedorIntegrationTest {
 
     @AfterEach
     void tearDown() {
-        TenantContext.clear();
+        TenantContext.setTenantId(1L);
         articuloProveedorRepository.deleteAll();
         proveedorRepository.deleteAll();
         articuloRepository.deleteAll();
@@ -528,4 +531,9 @@ class ProveedorIntegrationTest {
         rolRepository.deleteAll();
         permisoRepository.deleteAll();
     }
+    @AfterEach
+    void limpiarTenantContextTest() {
+        TenantContext.clear();
+    }
+
 }

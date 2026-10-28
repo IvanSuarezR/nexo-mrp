@@ -101,7 +101,7 @@ public class MrpService {
                 && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)) {
             throw new IllegalStateException("No se puede ejecutar MRP sin un contexto de tenant activo");
         }
-        return TenantContext.DEFAULT_TENANT_ID;
+        return TenantContext.requireTenantId();
     }
 
     public List<MrpCorridaResponse> listarCorridas() {

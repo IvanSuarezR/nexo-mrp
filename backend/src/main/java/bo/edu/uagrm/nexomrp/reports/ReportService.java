@@ -92,7 +92,7 @@ public class ReportService {
                 && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)) {
             throw new IllegalStateException("No se pueden generar reportes sin un contexto de tenant activo");
         }
-        return TenantContext.DEFAULT_TENANT_ID;
+        return TenantContext.requireTenantId();
     }
 
     public MrpCorrida resolveCorrida(Long corridaId) {

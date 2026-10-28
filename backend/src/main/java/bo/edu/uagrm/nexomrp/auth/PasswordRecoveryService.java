@@ -115,7 +115,7 @@ public class PasswordRecoveryService {
         eventPublisher.publishEvent(new PasswordChangedEvent(usuario.getEmail()));
     }
 
-    private static void validarPassword(String password) {
+    public static void validarPassword(String password) {
         String value = password == null ? "" : password;
         if (value.length() < 8 || value.length() > 100 || !PASSWORD_LETTER.matcher(value).matches()
                 || !PASSWORD_DIGIT.matcher(value).matches()

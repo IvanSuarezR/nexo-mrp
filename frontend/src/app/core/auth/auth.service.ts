@@ -32,6 +32,13 @@ interface BackendLoginResponse {
   modulos?: string[];
 }
 
+interface BackendUpdateProfileResponse {
+  user: BackendUser;
+  accessToken: string | null;
+  tokenType: string | null;
+  expiresAt: string | null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
@@ -271,8 +278,13 @@ export class AuthService {
   }
 
   updateProfile(request: UpdateProfileRequest): Observable<CurrentUser> {
-    return this.http.put<BackendUser>(`${this.baseUrl}/me`, request).pipe(
-      map((user) => {
+    return this.http.put<BackendUpdateProfileResponse>(`${this.baseUrl}/me`, request).pipe(
+      map((res) => {
+        if (res.accessToken) {
+          sessionStorage.setItem(TOKEN_KEY, res.accessToken);
+          this.tokenState.set(res.accessToken);
+        }
+        const user = res.user;
         const roles = normalizeRoles(user.roles);
         return {
           id: String(user.id),

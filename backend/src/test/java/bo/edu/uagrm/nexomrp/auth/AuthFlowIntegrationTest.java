@@ -498,6 +498,85 @@ class AuthFlowIntegrationTest {
     }
 
     @Test
+    void updateOwnProfileRequiresCurrentPasswordWhenChangingPassword() throws Exception {
+        String token = loginAdmin();
+
+        mockMvc.perform(put("/api/auth/me")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nombre":"Administrador","apellido":"de prueba",
+                                 "password":"Nueva1234","passwordConfirmation":"Nueva1234"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message")
+                        .value("La contraseña actual es obligatoria para cambiarla."));
+    }
+
+    @Test
+    void updateOwnProfileRejectsIncorrectCurrentPassword() throws Exception {
+        String token = loginAdmin();
+
+        mockMvc.perform(put("/api/auth/me")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nombre":"Administrador","apellido":"de prueba",
+                                 "currentPassword":"Incorrecta123!","password":"Nueva1234",
+                                 "passwordConfirmation":"Nueva1234"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("La contraseña actual no es correcta."));
+    }
+
+    @Test
+    void updateOwnProfileReturnsNewTokenAfterPasswordChange() throws Exception {
+        String tokenAnterior = loginAdmin();
+
+        MvcResult actualizacion = mockMvc.perform(put("/api/auth/me")
+                        .header("Authorization", "Bearer " + tokenAnterior)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nombre":"Administrador","apellido":"de prueba",
+                                 "currentPassword":"Admin123!","password":"Nueva1234",
+                                 "passwordConfirmation":"Nueva1234"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.user.email").value("admin@nexomrp.test"))
+                .andExpect(jsonPath("$.accessToken").isNotEmpty())
+                .andReturn();
+
+        String tokenNuevo = JsonPath.read(
+                actualizacion.getResponse().getContentAsString(), "$.accessToken");
+        assertFalse(tokenNuevo.equals(tokenAnterior));
+
+        mockMvc.perform(get("/api/auth/me")
+                        .header("Authorization", "Bearer " + tokenAnterior))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(get("/api/auth/me")
+                        .header("Authorization", "Bearer " + tokenNuevo))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void updateOwnProfileRejectsWeakPassword() throws Exception {
+        String token = loginAdmin();
+
+        mockMvc.perform(put("/api/auth/me")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nombre":"Administrador","apellido":"de prueba",
+                                 "currentPassword":"Admin123!","password":"password1",
+                                 "passwordConfirmation":"password1"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(
+                        "La contraseña debe tener 8-100 caracteres, incluir una letra y un número, y no ser común."));
+    }
+
+    @Test
     void privateEndpointsRequireAuthentication() throws Exception {
         List<String> endpoints = List.of(
                 "/api/auth/me",

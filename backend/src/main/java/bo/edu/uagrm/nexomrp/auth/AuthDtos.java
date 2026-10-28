@@ -57,8 +57,16 @@ public final class AuthDtos {
             @NotBlank @jakarta.validation.constraints.Size(max = 100) String nombre,
             @NotBlank @jakarta.validation.constraints.Size(max = 100) String apellido,
             @jakarta.validation.constraints.Size(max = 30) String telefono,
+            @jakarta.validation.constraints.Size(max = 100) String currentPassword,
             @jakarta.validation.constraints.Size(min = 8, max = 100) String password,
             @jakarta.validation.constraints.Size(min = 8, max = 100) String passwordConfirmation) {
+    }
+
+    public record UpdateProfileResponse(
+            CurrentUserResponse user,
+            String accessToken,
+            String tokenType,
+            Instant expiresAt) {
     }
 
     public record LoginResponse(String accessToken, String tokenType, Instant expiresAt, CurrentUserResponse user) {

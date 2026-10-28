@@ -6,6 +6,7 @@ import org.springframework.security.authentication.LockedException;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import bo.edu.uagrm.nexomrp.auth.AuthDtos.CurrentUserResponse;
 import bo.edu.uagrm.nexomrp.auth.AuthDtos.LoginRequest;
@@ -76,8 +77,14 @@ public class AuthService {
                 .orElse(java.util.Set.of());
     }
 
-    public CurrentUserResponse updateCurrentUser(String email, UpdateProfileRequest request) {
-        return usuarioService.updateOwnProfile(email, request);
+    @Transactional
+    public AuthDtos.UpdateProfileResponse updateCurrentUser(String email, UpdateProfileRequest request) {
+        CurrentUserResponse user = usuarioService.updateOwnProfile(email, request);
+        if (request.password() == null && request.passwordConfirmation() == null) {
+            return new AuthDtos.UpdateProfileResponse(user, null, null, null);
+        }
+        IssuedToken token = tokenService.issue(usuarioService.findByEmail(email));
+        return new AuthDtos.UpdateProfileResponse(user, token.value(), "Bearer", token.expiresAt());
     }
     public void solicitarRecuperacion(AuthDtos.RequestPasswordRecovery request) {
         passwordRecoveryService.solicitar(request.email());

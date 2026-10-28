@@ -43,6 +43,14 @@ Frontend, en otra terminal:
 
 La API se publica en <http://localhost:8080>, la aplicación en <http://localhost:4200> y la consola H2 local en <http://localhost:8080/h2-console>.
 
+### Recuperar contraseña con Mailpit
+
+1. Ejecuta `docker compose up -d mailpit` para iniciar el SMTP en `localhost:1025` y la interfaz web en `localhost:8025`.
+2. Copia las variables `SMTP_*` y `PASSWORD_RECOVERY_*` desde `.env.example` a tu `.env` y reinicia el backend local.
+3. Abre `/recuperar-password`, ingresa el correo de una cuenta existente y solicita el código.
+4. Abre <http://localhost:8025> y selecciona el último correo enviado a esa cuenta.
+5. Copia el código de 6 dígitos, ingrésalo junto con la nueva contraseña y confirma el cambio.
+
 El despliegue automatico a Google Cloud y sus requisitos estan documentados en [docs/deploy-gcp.md](docs/deploy-gcp.md).
 
 ## Ejecución con PostgreSQL y Docker

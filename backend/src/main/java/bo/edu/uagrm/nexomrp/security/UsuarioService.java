@@ -10,6 +10,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import bo.edu.uagrm.nexomrp.auth.PasswordRecoveryService;
 import bo.edu.uagrm.nexomrp.common.ConflictException;
 import bo.edu.uagrm.nexomrp.common.BadRequestException;
 import bo.edu.uagrm.nexomrp.common.NotFoundException;
@@ -173,6 +174,13 @@ public class UsuarioService {
 
         if (request.password() != null || request.passwordConfirmation() != null) {
             validatePasswordsMatch(request.password(), request.passwordConfirmation());
+            if (request.currentPassword() == null || request.currentPassword().isBlank()) {
+                throw new BadRequestException("La contraseña actual es obligatoria para cambiarla.");
+            }
+            if (!passwordEncoder.matches(request.currentPassword(), usuario.getPasswordHash())) {
+                throw new BadRequestException("La contraseña actual no es correcta.");
+            }
+            PasswordRecoveryService.validarPassword(request.password());
             usuario.cambiarPasswordHashYRevocarTokens(passwordEncoder.encode(request.password()));
             usuario.setCredencialInicial(false);
             usuario.setIntentosFallidos(0);

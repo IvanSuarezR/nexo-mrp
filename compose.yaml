@@ -32,16 +32,25 @@ services:
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-sk_test_mock}
       STRIPE_PUBLIC_KEY: ${STRIPE_PUBLIC_KEY:-pk_test_mock}
       STRIPE_CURRENCY: ${STRIPE_CURRENCY:-USD}
-      # Mock solo para desarrollo local. En produccion use STRIPE_MOCK_ENABLED=false.
       STRIPE_MOCK_ENABLED: ${STRIPE_MOCK_ENABLED:-true}
       STRIPE_MOCK_ALLOWED: ${STRIPE_MOCK_ALLOWED:-true}
       STRIPE_MOCK_TTL: ${STRIPE_MOCK_TTL:-PT30M}
       STRIPE_MOCK_MAX_INTENTS: ${STRIPE_MOCK_MAX_INTENTS:-10000}
+      # Variables para recuperacion con Mailpit
+      PASSWORD_RECOVERY_MAIL_ENABLED: ${PASSWORD_RECOVERY_MAIL_ENABLED:-true}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_AUTH: ${SMTP_AUTH:-false}
+      SMTP_STARTTLS_ENABLE: ${SMTP_STARTTLS_ENABLE:-false}
+      PASSWORD_RECOVERY_FROM: ${PASSWORD_RECOVERY_FROM:-soporte@nexomrp.local}
+      PASSWORD_RECOVERY_CODE_PEPPER: ${PASSWORD_RECOVERY_CODE_PEPPER:-demo-pepper-clave-secreta-123}
     ports:
       - "8080:8080"
     depends_on:
       postgres:
         condition: service_healthy
+      mailpit:
+        condition: service_started
     healthcheck:
       test: [ "CMD", "curl", "--fail", "--silent", "http://localhost:8080/actuator/health" ]
       interval: 10s
@@ -58,6 +67,12 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+
+  mailpit:
+    image: axllent/mailpit:v1.32
+    ports:
+      - "1025:1025"
+      - "8025:8025"
 
 volumes:
   postgres_data:

@@ -39,8 +39,8 @@ public class AuthController {
     }
 
     @PutMapping("/me")
-    CurrentUserResponse updateCurrentUser(@Valid @RequestBody AuthDtos.UpdateProfileRequest request,
-            Principal principal) {
+    AuthDtos.UpdateProfileResponse updateCurrentUser(
+            @Valid @RequestBody AuthDtos.UpdateProfileRequest request, Principal principal) {
         return authService.updateCurrentUser(principal.getName(), request);
     }
 

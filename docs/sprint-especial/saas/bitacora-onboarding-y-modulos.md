@@ -30,23 +30,32 @@ Antes de esta intervención, la rama `ev-H` contaba con una base funcional del S
 
 ## 2. Matriz de Módulos por Plan de Suscripción
 
-Se formalizó la matriz cualitativa de capacidades por nivel de suscripción:
+Planes vigentes desde `V41__planes_mas_beneficios.sql` (en los perfiles `local` y `test` los siembra
+`SaasDataInitializer` con los mismos valores). Cada plan incluye todo lo del anterior.
 
-| Módulo del Sistema | Plan GRATIS (Trial 14d) | Plan BÁSICO ($9/mes) | Plan INTERMEDIO ($19/mes) | Plan AVANZADO ($35/mes) |
+| Módulo del Sistema | GRATIS (prueba 14 días) | BÁSICO | INTERMEDIO | AVANZADO |
 |---|:---:|:---:|:---:|:---:|
 | **Catálogo de Artículos** (`CATALOGO`) | ✅ | ✅ | ✅ | ✅ |
+| **Producción Básica y Estructuras BOM** (`PRODUCCION_BASICA`) | ✅ | ✅ | ✅ | ✅ |
 | **Gestión de Inventarios y Almacenes** (`INVENTARIOS`) | ✅ | ✅ | ✅ | ✅ |
-| **Producción Básica y Estructuras BOM** (`PRODUCCION_BASICA`) | ❌ | ✅ | ✅ | ✅ |
-| **Demanda y Pedidos de Clientes** (`DEMANDA_PEDIDOS`) | ❌ | ❌ | ✅ | ✅ |
-| **Plan Maestro de Producción** (`MPS`) | ❌ | ❌ | ✅ | ✅ |
+| **Notificaciones y Alertas** (`NOTIFICACIONES`) | ✅ | ✅ | ✅ | ✅ |
+| **Respaldos** (`RESPALDOS`) | Manuales | Manuales y automáticos | Manuales y automáticos | Manuales y automáticos |
+| **Demanda y Pedidos de Clientes** (`DEMANDA_PEDIDOS`) | ❌ | ✅ | ✅ | ✅ |
+| **Gestión de Proveedores** (`PROVEEDORES`) | ❌ | ✅ | ✅ | ✅ |
+| **Plan Maestro de Producción y ATP** (`MPS`) | ❌ | ❌ | ✅ | ✅ |
 | **Motor de Planificación MRP** (`MOTOR_MRP`) | ❌ | ❌ | ✅ | ✅ |
-| **Gestión de Proveedores** (`PROVEEDORES`) | ❌ | ❌ | ✅ | ✅ |
-| **Reportes e Informes Exportables** (`REPORTES`) | ❌ | ❌ | ✅ | ✅ |
-| **Notificaciones y Alertas** (`NOTIFICACIONES`) | ❌ | ❌ | ❌ | ✅ |
-| **Reportes Analíticos por Voz / IA** (`REPORTES_IA`) | ❌ | ❌ | ❌ | ✅ |
-| **Límite de Usuarios Concurrentes** | 1 | 3 | 8 | 20 |
-| **Límite de Artículos / Productos** | 50 | 200 | 1.000 | 5.000 |
-| **Límite de Almacenes Físicos** | 1 | 2 | 5 | 10 |
+| **Reportes, QBE y tablero BI** (`REPORTES`) | ❌ | ❌ | ✅ | ✅ |
+| **Reportes por Voz / Lenguaje Natural** (`REPORTES_IA`) | ❌ | ❌ | ❌ | ✅ |
+| **Usuarios** | 5 | 15 | 40 | Ilimitados |
+| **Artículos / Productos** | 300 | 2.000 | 10.000 | Ilimitados |
+| **Almacenes Físicos** | 2 | 5 | 15 | 50 |
+| **Precio mensual (USD)** | 0 | 19 | 49 | 99 |
+| **Precio anual (USD, 20 % menos)** | — | 182,40 | 470,40 | 950,40 |
+
+Todos los planes incluyen roles y permisos por módulo, bitácora de auditoría, personalización y la app
+móvil. `GET /api/saas/planes` devuelve en `caracteristicas` la lista de beneficios que muestran la
+página pública, el registro y el diálogo de cambio de plan: primero la capacidad (usuarios, almacenes
+y artículos) y luego los módulos.
 
 ---
 

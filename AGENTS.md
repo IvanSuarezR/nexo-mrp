@@ -334,9 +334,13 @@ Backend y UI terminados (UI en los commits `8e0e522`…`606f96b`); lo pendiente 
 - **HU-26..33** Órdenes de compra reales, recepción, producción — no implementadas.
 - **HU-34..36** IA (pronóstico, recomendación, anomalías) — no implementadas.
 - **HU-41** Bitácora de auditoría — cubierta por la bitácora inmutable de la HU-50 (`V37`).
-- **Sprint Especial**: HU-48…54 integradas en `staging-main` (`V35`–`V40`). Fuera de alcance: RBAC
-  por componente de interfaz (tablas `formulario_vista`/`componente_ui` sin API), reportes por voz o
-  chat con IA y la RLS de PostgreSQL (**comentada** en `V14` y `docs/base-de-datos/db2.5.txt`, PASO 9).
+- **Sprint Especial**: HU-48…54 integradas en `staging-main` (`V35`–`V41`; `V41` amplía los planes).
+  El asistente de reportes por voz (`/api/reportes/asistente-ia/consultar`, plan Avanzado) interpreta
+  la pregunta por palabras clave, sin un modelo de IA. Fuera de alcance: RBAC por componente de
+  interfaz (tablas `formulario_vista`/`componente_ui` sin API), librería de Python para análisis,
+  manual de usuario, agente de guía en la app móvil y la RLS de PostgreSQL (**comentada** en `V14` y
+  `docs/base-de-datos/db2.5.txt`, PASO 9). Guion de presentación en
+  `docs/sprint-especial/guion-presentacion.md`.
 
 ## Correcciones aplicadas en la integración (Fase 1)
 

@@ -118,6 +118,18 @@ export interface QbeInterpretacionResponse {
   sugerencias: string[];
 }
 
+export type TipoGraficoQbe = 'tabla' | 'barras' | 'donut' | 'lineas';
+export type TipoAgregacionQbe = 'CONTEO' | 'SUMA' | 'PROMEDIO';
+
+export interface QbeGraficoSerieItem {
+  etiqueta: string;
+  valor: number;
+  porcentaje: number;
+  color: string;
+  detalle?: string;
+  registros: number;
+}
+
 // =============================================================================
 // Interfaces Nivel 3: BI y Tablero Analítico
 // =============================================================================

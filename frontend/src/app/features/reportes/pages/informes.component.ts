@@ -27,7 +27,10 @@ import {
   QbeConsultaRequest,
   QbeEntidadMetadato,
   QbeFiltro,
+  QbeGraficoSerieItem,
   QbeResultadoResponse,
+  TipoAgregacionQbe,
+  TipoGraficoQbe,
 } from '../models/reportes.models';
 import { ReportesService } from '../services/reportes.service';
 
@@ -231,9 +234,125 @@ export class InformesComponent implements OnInit, OnDestroy {
   ]);
   readonly qbeResultado = signal<QbeResultadoResponse | null>(null);
 
+  // Configuración del Graficador Dinámico QBE
+  readonly qbeTipoGrafico = signal<TipoGraficoQbe>('tabla');
+  readonly qbeCampoAgrupacion = signal<string>('');
+  readonly qbeCampoMetrica = signal<string>('');
+  readonly qbeTipoAgregacion = signal<TipoAgregacionQbe>('CONTEO');
+  readonly qbeFiltroSeleccionGrafico = signal<string | null>(null);
+
   readonly qbeEntidadActual = computed(() => {
     const id = this.qbeEntidadSeleccionada();
     return this.qbeEntidades().find((e) => e.entidad === id) ?? null;
+  });
+
+  readonly qbeCamposCategoricos = computed(() => {
+    const cols = this.qbeResultado()?.columnas ?? [];
+    return cols.filter((c) =>
+      !['id', 'idArticulo', 'idAlmacen', 'idPedido', 'cantidadDisponible', 'cantidadReservada', 'cantidadSugerida', 'cantidadMpsFinal', 'disponibleParaPrometer', 'leadTime'].includes(c)
+    );
+  });
+
+  readonly qbeCamposNumericos = computed(() => {
+    const cols = this.qbeResultado()?.columnas ?? [];
+    return cols.filter((c) =>
+      ['cantidadDisponible', 'cantidadReservada', 'cantidadSugerida', 'cantidadMpsFinal', 'disponibleParaPrometer', 'leadTime', 'cantidadPronosticada', 'cantidadPedidosFirmes', 'anio', 'semanaPeriodo'].includes(c)
+    );
+  });
+
+  readonly qbeDatosGrafico = computed<QbeGraficoSerieItem[]>(() => {
+    const res = this.qbeResultado();
+    if (!res || !res.filas || res.filas.length === 0) return [];
+
+    let campoEje = this.qbeCampoAgrupacion();
+    if (!campoEje) {
+      const categ = this.qbeCamposCategoricos();
+      campoEje = categ.length > 0 ? categ[0] : res.columnas[0];
+    }
+
+    const tipoAgreg = this.qbeTipoAgregacion();
+    const campoMetr = this.qbeCampoMetrica();
+
+    const paleta = [
+      '#4F46E5', '#06B6D4', '#10B981', '#F59E0B', '#EF4444',
+      '#8B5CF6', '#EC4899', '#3B82F6', '#14B8A6', '#64748B'
+    ];
+
+    const grupos = new Map<string, { total: number; sum: number; count: number }>();
+    for (const f of res.filas) {
+      const rawKey = f[campoEje];
+      const key = rawKey !== undefined && rawKey !== null && String(rawKey).trim() !== ''
+        ? String(rawKey)
+        : '(Sin asignar)';
+
+      const entry = grupos.get(key) ?? { total: 0, sum: 0, count: 0 };
+      entry.count += 1;
+
+      let numVal = 0;
+      if (campoMetr && f[campoMetr] != null) {
+        numVal = Number(f[campoMetr]) || 0;
+      }
+      entry.sum += numVal;
+      grupos.set(key, entry);
+    }
+
+    let sumaTotalMetrica = 0;
+    const items: { key: string; valor: number; count: number }[] = [];
+
+    grupos.forEach((v, k) => {
+      let valFinal = 0;
+      if (tipoAgreg === 'CONTEO') {
+        valFinal = v.count;
+      } else if (tipoAgreg === 'SUMA') {
+        valFinal = Math.round(v.sum * 100) / 100;
+      } else if (tipoAgreg === 'PROMEDIO') {
+        valFinal = v.count > 0 ? Math.round((v.sum / v.count) * 100) / 100 : 0;
+      }
+      sumaTotalMetrica += valFinal;
+      items.push({ key: k, valor: valFinal, count: v.count });
+    });
+
+    items.sort((a, b) => b.valor - a.valor);
+
+    let colorIdx = 0;
+    return items.map((it) => {
+      const pct = sumaTotalMetrica > 0 ? Math.round((it.valor / sumaTotalMetrica) * 1000) / 10 : 0;
+      const color = paleta[colorIdx % paleta.length];
+      colorIdx++;
+      return {
+        etiqueta: it.key,
+        valor: it.valor,
+        porcentaje: pct,
+        color,
+        registros: it.count,
+        detalle: `${it.valor} (${pct}%)`,
+      };
+    });
+  });
+
+  readonly qbeValorMaximoGrafico = computed(() => {
+    const datos = this.qbeDatosGrafico();
+    if (datos.length === 0) return 1;
+    return Math.max(...datos.map((d) => d.valor), 1);
+  });
+
+  readonly qbeFilasFiltradasPorGrafico = computed(() => {
+    const res = this.qbeResultado();
+    if (!res || !res.filas) return [];
+    const filtro = this.qbeFiltroSeleccionGrafico();
+    if (!filtro) return res.filas;
+
+    let campoEje = this.qbeCampoAgrupacion();
+    if (!campoEje) {
+      const categ = this.qbeCamposCategoricos();
+      campoEje = categ.length > 0 ? categ[0] : res.columnas[0];
+    }
+
+    return res.filas.filter((f) => {
+      const raw = f[campoEje];
+      const val = raw !== undefined && raw !== null ? String(raw) : '(Sin asignar)';
+      return val === filtro;
+    });
   });
 
   // =========================================================================
@@ -539,22 +658,48 @@ export class InformesComponent implements OnInit, OnDestroy {
 
   ejecutarConsultaQbe(): void {
     this.qbeLoading.set(true);
+    this.qbeFiltroSeleccionGrafico.set(null);
     const request: QbeConsultaRequest = {
       entidad: this.qbeEntidadSeleccionada(),
       filtros: this.qbeFiltros().filter((f) => f.valor && f.valor.trim() !== ''),
       pagina: 0,
-      tamano: 25,
+      tamano: 100,
     };
 
     this.reportesService.consultarQbe(request).subscribe({
       next: (res) => {
         this.qbeResultado.set(res);
         this.qbeLoading.set(false);
+        const categs = this.qbeCamposCategoricos();
+        if (!this.qbeCampoAgrupacion() && categs.length > 0) {
+          this.qbeCampoAgrupacion.set(categs[0]);
+        }
+        const nums = this.qbeCamposNumericos();
+        if (!this.qbeCampoMetrica() && nums.length > 0) {
+          this.qbeCampoMetrica.set(nums[0]);
+        }
       },
       error: () => {
         this.qbeLoading.set(false);
       },
     });
+  }
+
+  seleccionarTipoGraficoQbe(tipo: TipoGraficoQbe): void {
+    this.qbeTipoGrafico.set(tipo);
+    this.qbeFiltroSeleccionGrafico.set(null);
+  }
+
+  filtrarPorCategoriaGrafico(categoria: string): void {
+    if (this.qbeFiltroSeleccionGrafico() === categoria) {
+      this.qbeFiltroSeleccionGrafico.set(null);
+    } else {
+      this.qbeFiltroSeleccionGrafico.set(categoria);
+    }
+  }
+
+  limpiarFiltroCategoriaGrafico(): void {
+    this.qbeFiltroSeleccionGrafico.set(null);
   }
 
   exportarQbeCsv(): void {

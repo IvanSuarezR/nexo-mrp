@@ -6,7 +6,8 @@ export const USERS_ROUTES: Routes = [
   {
     path: '',
     canActivate: [roleGuard],
-    data: { roles: ['ADMINISTRADOR'] as AppRole[] },
+    // El Admin gestiona los usuarios de su empresa; el Super Admin, las cuentas de plataforma.
+    data: { roles: ['ADMINISTRADOR', 'SUPER_ADMIN'] as AppRole[] },
     loadComponent: () => import('./pages/users').then((m) => m.Users),
   },
 ];

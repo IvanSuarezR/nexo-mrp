@@ -49,10 +49,19 @@ export class Users implements OnInit {
 
   readonly pageSize = 10;
 
+  /** El Super Admin administra aquí las cuentas de plataforma; el Admin, los usuarios de su empresa. */
+  readonly esSuperAdmin = this.auth.esSuperAdmin;
+
   // Permisos granulares (ADMINISTRADOR siempre tiene permiso garantizado en hasPermission)
-  readonly canCrear = computed(() => this.auth.hasPermission(Permissions.SEGURIDAD_CREAR));
-  readonly canEditar = computed(() => this.auth.hasPermission(Permissions.SEGURIDAD_EDITAR));
-  readonly canDesactivar = computed(() => this.auth.hasPermission(Permissions.SEGURIDAD_DESACTIVAR));
+  readonly canCrear = computed(
+    () => this.esSuperAdmin() || this.auth.hasPermission(Permissions.SEGURIDAD_CREAR),
+  );
+  readonly canEditar = computed(
+    () => this.esSuperAdmin() || this.auth.hasPermission(Permissions.SEGURIDAD_EDITAR),
+  );
+  readonly canDesactivar = computed(
+    () => this.esSuperAdmin() || this.auth.hasPermission(Permissions.SEGURIDAD_DESACTIVAR),
+  );
 
   // Estado reactivo con señales
   readonly usuarios = signal<UsuarioResponse[]>([]);
@@ -148,10 +157,36 @@ export class Users implements OnInit {
   }
 
   cargarSuscripcion(): void {
+    // Las cuentas de plataforma no consumen el cupo de usuarios de ningún plan.
+    if (this.esSuperAdmin()) {
+      return;
+    }
     this.usuariosService.getSuscripcion().subscribe({
       next: (sub) => this.suscripcion.set(sub),
       error: () => {},
     });
+  }
+
+  nivelLabel(nivel: UsuarioResponse['nivel']): string {
+    switch (nivel) {
+      case 'SUPER_ADMIN':
+        return 'Super Admin';
+      case 'ADMIN':
+        return 'Admin';
+      default:
+        return 'Usuario';
+    }
+  }
+
+  nivelClass(nivel: UsuarioResponse['nivel']): string {
+    switch (nivel) {
+      case 'SUPER_ADMIN':
+        return 'bg-violet-50 text-violet-700 border-violet-200';
+      case 'ADMIN':
+        return 'bg-blue-50 text-blue-700 border-blue-200';
+      default:
+        return 'bg-slate-50 text-slate-600 border-slate-200';
+    }
   }
 
   setSearch(value: string): void {

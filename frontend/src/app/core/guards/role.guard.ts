@@ -31,8 +31,8 @@ export const roleGuard: CanActivateFn = (route: ActivatedRouteSnapshot) => {
     return false;
   }
 
-  // Redirige al dashboard si no tiene permiso para la ruta actual
-  void router.navigate(['/dashboard']);
+  // Redirige a su pantalla de inicio si no tiene permiso para la ruta actual
+  void router.navigateByUrl(auth.inicio());
   return false;
 };
 

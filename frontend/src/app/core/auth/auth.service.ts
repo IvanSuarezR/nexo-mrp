@@ -3,10 +3,9 @@ import { HttpClient } from '@angular/common/http';
 import { catchError, map, Observable, of, tap } from 'rxjs';
 import { environment } from '@env/environment';
 import { AppRole, normalizeRole, normalizeRoles } from '@core/permissions/role.model';
-import { CurrentUser, LoginResponse, UpdateProfileRequest } from '@core/auth/auth.models';
+import { CurrentUser, LoginResponse, NivelUsuario, UpdateProfileRequest } from '@core/auth/auth.models';
 import { SessionResetService } from './session-reset.service';
 import { getInitials } from '@shared/utils/initials.helper';
-import { TenantAuditContextService } from '@core/tenant/tenant-audit-context.service';
 
 export const TOKEN_KEY = 'nexomrp.accessToken';
 export const USER_KEY = 'nexomrp.currentUser';
@@ -22,6 +21,7 @@ interface BackendUser {
   activo?: boolean;
   creadoEn?: string;
   modulos?: string[];
+  nivel?: NivelUsuario;
 }
 
 interface BackendLoginResponse {
@@ -36,7 +36,6 @@ interface BackendLoginResponse {
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly sessionResetService = inject(SessionResetService);
-  private readonly tenantAuditContext = inject(TenantAuditContextService);
   private readonly baseUrl = `${environment.apiUrl}/api/auth`;
 
   private readonly tokenState = signal<string | null>(sessionStorage.getItem(TOKEN_KEY));
@@ -53,6 +52,30 @@ export class AuthService {
     return roles && roles.length > 0 ? roles[0] : null;
   });
   readonly isAuthenticated = computed(() => Boolean(this.tokenState() && this.userState()));
+
+  /** Nivel de la cuenta (HU-49); las sesiones antiguas sin el campo se deducen de los roles. */
+  readonly nivel = computed<NivelUsuario | null>(() => {
+    const user = this.userState();
+    if (!user) {
+      return null;
+    }
+    if (user.nivel) {
+      return user.nivel;
+    }
+    const roles = user.roles.map(normalizeRole);
+    if (roles.includes('SUPER_ADMIN')) {
+      return 'SUPER_ADMIN';
+    }
+    return roles.includes('ADMINISTRADOR') ? 'ADMIN' : 'USUARIO';
+  });
+
+  /** El Super Admin administra la plataforma y no trabaja dentro de ninguna empresa. */
+  readonly esSuperAdmin = computed(() => this.nivel() === 'SUPER_ADMIN');
+
+  /** Pantalla de inicio según el nivel: consola de plataforma o tablero de la empresa. */
+  inicio(): string {
+    return this.esSuperAdmin() ? '/saas-admin/tenants' : '/dashboard';
+  }
   /** Permisos del claim "permisos" del JWT (fuente de verdad), con respaldo en el usuario almacenado. */
   readonly userPermissions = computed<string[]>(() => {
     const token = this.tokenState();
@@ -205,6 +228,7 @@ export class AuthService {
           role: roles[0],
           initials,
           permissions: this.extractPermissions(res.accessToken) ?? [],
+          nivel: res.user.nivel,
         };
 
         const response: LoginResponse = {
@@ -260,6 +284,7 @@ export class AuthService {
           role: roles[0],
           initials,
           permissions: this.userPermissions(),
+          nivel: user.nivel,
         } as CurrentUser;
       }),
       tap((u) => {
@@ -287,6 +312,7 @@ export class AuthService {
           role: roles[0],
           initials: this.extractInitials(user.fullName),
           permissions: this.userPermissions(),
+          nivel: user.nivel,
         };
       }),
       tap((user) => {
@@ -311,7 +337,6 @@ export class AuthService {
   clearSession(): void {
     sessionStorage.removeItem(TOKEN_KEY);
     sessionStorage.removeItem(USER_KEY);
-    this.tenantAuditContext.clear();
     this.tokenState.set(null);
     this.userState.set(null);
     this.hasLoadedUser = false;

@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '@core/auth/auth.service';
@@ -21,6 +21,17 @@ export class Navbar implements OnInit, OnDestroy {
   protected readonly auth = inject(AuthService);
   protected readonly sidebarService = inject(LayoutService);
   protected readonly theme = inject(TenantThemeService);
+
+  protected readonly nivelLabel = computed(() => {
+    switch (this.auth.nivel()) {
+      case 'SUPER_ADMIN':
+        return 'Super Admin';
+      case 'ADMIN':
+        return 'Admin de empresa';
+      default:
+        return 'Usuario';
+    }
+  });
   private readonly router = inject(Router);
   readonly notificacionesStore = inject(NotificacionesStore);
   private pollingId: ReturnType<typeof setInterval> | null = null;

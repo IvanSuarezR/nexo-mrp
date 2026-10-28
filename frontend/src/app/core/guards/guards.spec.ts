@@ -13,6 +13,7 @@ describe('Guards de Seguridad y Denegación (authGuard, roleGuard, permissionGua
     hasAnyRole: ReturnType<typeof vi.fn>;
     hasPermission: ReturnType<typeof vi.fn>;
     hasModule: ReturnType<typeof vi.fn>;
+    inicio: ReturnType<typeof vi.fn>;
     logout: ReturnType<typeof vi.fn>;
   };
   let router: Router;
@@ -24,6 +25,7 @@ describe('Guards de Seguridad y Denegación (authGuard, roleGuard, permissionGua
       hasAnyRole: vi.fn(),
       hasPermission: vi.fn(),
       hasModule: vi.fn(),
+      inicio: vi.fn().mockReturnValue('/dashboard'),
       logout: vi.fn(),
     };
 
@@ -35,6 +37,7 @@ describe('Guards de Seguridad y Denegación (authGuard, roleGuard, permissionGua
 
     router = TestBed.inject(Router);
     vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
   });
 
   function createRouteSnapshot(options: {
@@ -83,7 +86,7 @@ describe('Guards de Seguridad y Denegación (authGuard, roleGuard, permissionGua
       const result = TestBed.runInInjectionContext(() => roleGuard(route, mockState));
 
       expect(result).toBe(false);
-      expect(router.navigate).toHaveBeenCalledWith(['/dashboard']);
+      expect(router.navigateByUrl).toHaveBeenCalledWith('/dashboard');
     });
 
     it('con el rol correcto => permite el acceso (retorna true)', () => {

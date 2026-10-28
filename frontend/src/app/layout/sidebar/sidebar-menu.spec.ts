@@ -80,6 +80,15 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
     expect(getVisibleLabels(['ADMINISTRADOR'])).not.toContain('Consola SaaS (Superadmin)');
   });
 
+  it('SUPER_ADMIN solo ve opciones de plataforma, nunca módulos operativos de una empresa', () => {
+    const rutas = getVisibleRoutes(['SUPER_ADMIN']);
+    expect(rutas).toEqual(expect.arrayContaining(['/saas-admin/tenants', '/users']));
+    expect(rutas).not.toContain('/dashboard');
+    expect(rutas).not.toContain('/articulos');
+    expect(rutas).not.toContain('/mrp/ejecucion');
+    expect(rutas).not.toContain('/personalizacion');
+  });
+
   it('un usuario con ALMACENERO + permisos reales ve Almacenes y Saldos y no ve módulos ajenos', () => {
     const roles: AppRole[] = ['ALMACENERO'];
     const permissions = ['ALMACENES_CONSULTAR', 'INVENTARIO_CONSULTAR'];

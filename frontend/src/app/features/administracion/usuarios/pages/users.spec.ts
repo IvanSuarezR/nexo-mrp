@@ -93,6 +93,7 @@ describe('Users Component', () => {
       currentUser: vi.fn().mockReturnValue({ id: '1', email: 'admin@nexo.local' }),
       hasRole: vi.fn().mockReturnValue(true),
       hasPermission: vi.fn().mockReturnValue(true),
+      esSuperAdmin: vi.fn().mockReturnValue(false),
     };
 
     await TestBed.configureTestingModule({

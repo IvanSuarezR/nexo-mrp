@@ -156,8 +156,7 @@ public class PedidoClienteService {
 
     /** Cancelación lógica: el pedido se conserva con estado CANCELADO. */
     public void cancelar(Long id) {
-        PedidoCliente pedido = pedidoRepository.findById(id)
-            .filter(p -> p.getIdEmpresa().equals(idEmpresaActual()))
+        PedidoCliente pedido = pedidoRepository.findByIdAndIdEmpresa(id, idEmpresaActual())
             .orElseThrow(() -> new NotFoundException("Pedido no encontrado con ID: " + id));
         if (pedido.getEstado() == EstadoPedido.CANCELADO) {
             throw new ConflictException("El pedido ya está cancelado");

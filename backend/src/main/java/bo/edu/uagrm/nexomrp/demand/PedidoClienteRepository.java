@@ -21,6 +21,8 @@ public interface PedidoClienteRepository extends JpaRepository<PedidoCliente, Lo
         """)
     Optional<PedidoCliente> findConDetalleById(@Param("id") Long id, @Param("idEmpresa") Long idEmpresa);
 
+    Optional<PedidoCliente> findByIdAndIdEmpresa(Long id, Long idEmpresa);
+
     /**
      * Búsqueda con filtros acotada al tenant. Ningún parámetro es nulo (el servicio sustituye los
      * filtros ausentes por "todos los estados", "%" y un rango de fechas abierto) para evitar

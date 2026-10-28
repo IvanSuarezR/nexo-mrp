@@ -2,6 +2,7 @@ package bo.edu.uagrm.nexomrp.config.tenant;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -27,6 +28,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -102,6 +104,9 @@ public class MultiTenantIsolationIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Autowired
     private UsuarioRepository usuarioRepository;
@@ -186,8 +191,8 @@ public class MultiTenantIsolationIntegrationTest {
 
         // 1. Roles y permisos completos para pruebas
         Set<Permiso> todosPermisos = new HashSet<>();
-        for (String modulo : List.of("ARTICULOS", "ALMACENES", "INVENTARIO", "BOM", "PEDIDOS", "MPS", "MRP", "PROVEEDORES", "NOTIFICACIONES")) {
-            for (String accion : List.of("CONSULTAR", "CREAR", "EDITAR", "DESACTIVAR", "EJECUTAR")) {
+        for (String modulo : List.of("ARTICULOS", "ALMACENES", "INVENTARIO", "BOM", "PEDIDOS", "MPS", "MRP", "PROVEEDORES", "NOTIFICACIONES", "REPORTES")) {
+            for (String accion : List.of("CONSULTAR", "CREAR", "EDITAR", "DESACTIVAR", "ELIMINAR", "CANCELAR", "EJECUTAR")) {
                 todosPermisos.add(permisoRepository.save(new Permiso(modulo, accion)));
             }
         }
@@ -496,9 +501,21 @@ public class MultiTenantIsolationIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"nombre\":\"UBIC-HACK\"}"))
                 .andExpect(status().isNotFound());
+        mockMvc.perform(delete("/api/almacenes/" + idAlmacenT1)
+                .header("Authorization", bearer(tokenEmpresa2)))
+                .andExpect(status().isNotFound());
 
         // BOM
         mockMvc.perform(get("/api/boms/" + idBomT1)
+                .header("Authorization", bearer(tokenEmpresa2)))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(put("/api/boms/" + idBomT1)
+                .header("Authorization", bearer(tokenEmpresa2))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"fecha\":\"%s\",\"estado\":\"ACTIVO\",\"componentes\":[{\"idComponente\":%d,\"cantidad\":1,\"merma\":0}]}"
+                        .formatted(LocalDate.now(), idArticuloT2)))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(delete("/api/boms/" + idBomT1)
                 .header("Authorization", bearer(tokenEmpresa2)))
                 .andExpect(status().isNotFound());
 
@@ -511,9 +528,26 @@ public class MultiTenantIsolationIntegrationTest {
         mockMvc.perform(get("/api/mps/" + idMpsT1)
                 .header("Authorization", bearer(tokenEmpresa2)))
                 .andExpect(status().isNotFound());
+        mockMvc.perform(put("/api/mps/" + idMpsT1)
+                .header("Authorization", bearer(tokenEmpresa2))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"idArticulo\":%d,\"anio\":2026,\"semanaPeriodo\":1,\"cantidadPronosticada\":1,\"cantidadPedidosFirmes\":0,\"cantidadMpsFinal\":1,\"disponibleParaPrometer\":1}"
+                        .formatted(idArticuloT2)))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(delete("/api/mps/" + idMpsT1)
+                .header("Authorization", bearer(tokenEmpresa2)))
+                .andExpect(status().isNotFound());
 
         // Proveedores
         mockMvc.perform(get("/api/proveedores/" + idProveedorT1)
+                .header("Authorization", bearer(tokenEmpresa2)))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(put("/api/proveedores/" + idProveedorT1)
+                .header("Authorization", bearer(tokenEmpresa2))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"razonSocial\":\"Intruso\",\"contacto\":\"x\",\"telefono\":\"1\",\"email\":\"intruso@example.com\",\"leadTimeDias\":1}"))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(delete("/api/proveedores/" + idProveedorT1)
                 .header("Authorization", bearer(tokenEmpresa2)))
                 .andExpect(status().isNotFound());
 
@@ -521,6 +555,96 @@ public class MultiTenantIsolationIntegrationTest {
         mockMvc.perform(get("/api/mrp/corridas/" + idCorridaT1)
                 .header("Authorization", bearer(tokenEmpresa2)))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("Tenant B no puede leer ni mutar un artículo de A ni consultar sus extensiones")
+    void articuloAjeno_noEsAccesiblePorCrudNiOperaciones() throws Exception {
+        String authB = bearer(tokenEmpresa2);
+        String base = "/api/articulos/" + idArticuloT1;
+        Long idUnidad = unidadMedidaRepository.findAll().get(0).getId();
+        mockMvc.perform(get("/api/articulos").header("Authorization", authB))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                        .string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("PT-T1"))));
+        mockMvc.perform(put(base).header("Authorization", authB).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"idUnidad\":%d,\"codigo\":\"HACK\",\"descripcion\":\"HACK\",\"tipo\":\"PRODUCTO_TERMINADO\",\"origen\":\"FABRICADO\",\"leadTime\":1,\"consumoAnual\":1,\"activo\":true}".formatted(idUnidad)))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(delete(base).header("Authorization", authB)).andExpect(status().isNotFound());
+        mockMvc.perform(get(base + "/parametros-planificacion").header("Authorization", authB))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(put(base + "/clase-abc").header("Authorization", authB)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"clase\":\"A\"}"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("Un artículo creado por A mediante la API queda invisible para B")
+    void articuloCreadoPorApi_enTenantA_noApareceEnTenantB() throws Exception {
+        Long idUnidad = unidadMedidaRepository.findAll().get(0).getId();
+        MvcResult creado = mockMvc.perform(post("/api/articulos")
+                .header("Authorization", bearer(tokenEmpresa1))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"idUnidad\":%d,\"codigo\":\"API-T1-%d\",\"descripcion\":\"Articulo privado A\",\"tipo\":\"PRODUCTO_TERMINADO\",\"origen\":\"FABRICADO\",\"leadTime\":1,\"consumoAnual\":1}".formatted(idUnidad, System.nanoTime())))
+                .andExpect(status().isCreated()).andReturn();
+        Long id = ((Number) JsonPath.read(creado.getResponse().getContentAsString(), "$.id")).longValue();
+
+        mockMvc.perform(get("/api/articulos/" + id).header("Authorization", bearer(tokenEmpresa2)))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/articulos").header("Authorization", bearer(tokenEmpresa2)))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                        .string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("Articulo privado A"))));
+    }
+
+    @Test
+    @DisplayName("Tenant B no accede a corridas, matriz, órdenes ni reportes de A")
+    void mrpYReportes_noExponenCorridasDeOtroTenant() throws Exception {
+        String authB = bearer(tokenEmpresa2);
+        mockMvc.perform(get("/api/mrp/corridas/" + idCorridaT1 + "/ordenes").header("Authorization", authB))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/reportes/inventario-proyectado").param("corridaId", idCorridaT1.toString())
+                .header("Authorization", authB)).andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/reportes/faltantes-criticos").param("corridaId", idCorridaT1.toString())
+                .header("Authorization", authB)).andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("Cancelar pedido ajeno responde 404")
+    void pedidoAjeno_noPuedeCancelarse() throws Exception {
+        mockMvc.perform(delete("/api/pedidos-clientes/" + idPedidoT1)
+                .header("Authorization", bearer(tokenEmpresa2))).andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("Una relación artículo-proveedor no puede apuntar a un artículo de otro tenant")
+    void proveedorNoPuedeAsociarArticuloDeOtroTenant() throws Exception {
+        mockMvc.perform(post("/api/proveedores/" + idProveedorT1 + "/articulos")
+                .header("Authorization", bearer(tokenEmpresa1))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"idArticulo\":%d,\"precioUnitario\":1,\"tiempoEntregaDias\":1,\"esPredeterminado\":false}".formatted(idArticuloT2)))
+                .andExpect(status().is4xxClientError());
+    }
+
+    @Test
+    @DisplayName("Un pedido no puede crear un detalle que apunte a un artículo de otro tenant")
+    void pedidoNoPuedeReferenciarArticuloDeOtroTenant() throws Exception {
+        mockMvc.perform(post("/api/pedidos-clientes")
+                .header("Authorization", bearer(tokenEmpresa1))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"cliente\":\"Cliente de prueba\",\"fechaComprometida\":\"%s\",\"lineas\":[{\"idArticulo\":%d,\"cantidad\":2}]}"
+                        .formatted(LocalDate.now().plusWeeks(1), idArticuloT2)))
+                .andExpect(status().is4xxClientError());
+    }
+
+    @Test
+    @DisplayName("No se persiste una entidad tenant sin contexto ni se usa el tenant -1")
+    void entidadTenant_sinContextoFallaYNoUsaTenantNegativo() {
+        TenantContext.clear();
+        assertThrows(RuntimeException.class, () -> almacenRepository.saveAndFlush(new Almacen("SIN-TENANT")));
+        assertEquals(0L, jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM almacen WHERE id_empresa = -1", Long.class));
+        TenantContext.clear();
     }
 
     // =========================================================================
@@ -557,7 +681,8 @@ public class MultiTenantIsolationIntegrationTest {
         // Query Repository con JOIN al padre corrida anotado con @TenantId:
         TenantContext.setTenantId(2L);
         try {
-            List<MrpMatrizPeriodo> resultado = mrpMatrizPeriodoRepository.findByCorridaIdWithArticulo(idCorridaT1);
+            List<MrpMatrizPeriodo> resultado = mrpMatrizPeriodoRepository.findByCorridaIdWithArticulo(
+                    idCorridaT1, 2L);
             assertTrue(resultado.isEmpty(), "La consulta con JOIN al padre corrida debe retornar vacío para Tenant 2");
         } finally {
             TenantContext.clear();
@@ -579,7 +704,7 @@ public class MultiTenantIsolationIntegrationTest {
         // Query Repository con JOIN a orden/corrida con @TenantId:
         TenantContext.setTenantId(2L);
         try {
-            List<MrpPegging> resultado = mrpPeggingRepository.listarPorCorrida(idCorridaT1, -1L);
+            List<MrpPegging> resultado = mrpPeggingRepository.listarPorCorrida(idCorridaT1, 2L, -1L);
             assertTrue(resultado.isEmpty(), "La consulta con JOIN al padre corrida debe retornar vacío para Tenant 2");
         } finally {
             TenantContext.clear();

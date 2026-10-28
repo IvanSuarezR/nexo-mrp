@@ -92,7 +92,14 @@ import { TenantResumenDto } from '../../data/saas.models';
                   <tr>
                     <td class="px-5 py-4">
                       <p class="font-semibold text-surface-900 dark:text-surface-100">{{ tenant.razonSocial }}</p>
-                      <p class="mt-1 text-xs text-surface-500">NIT: {{ tenant.nit || '—' }}</p>
+                      <p class="mt-1 text-xs text-surface-500">
+                        NIT: {{ tenant.nit || '—' }}@if (tenant.ciudad) { · {{ tenant.ciudad }} }
+                      </p>
+                      @if (tenant.correoContacto || tenant.telefono) {
+                        <p class="mt-1 text-xs text-surface-500">
+                          {{ tenant.correoContacto || '—' }}@if (tenant.telefono) { · {{ tenant.telefono }} }
+                        </p>
+                      }
                       <p class="mt-1 text-xs text-surface-400">
                         Registrada: {{ tenant.fechaRegistro ? (tenant.fechaRegistro | date:'dd/MM/yyyy') : '—' }}
                       </p>

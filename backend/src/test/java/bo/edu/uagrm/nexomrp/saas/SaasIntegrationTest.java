@@ -164,7 +164,10 @@ class SaasIntegrationTest {
               "adminApellido": "Montaño",
               "adminEmail": "%s",
               "adminPassword": "Password123!",
-              "adminTelefono": "77889900"
+              "adminTelefono": "77889900",
+              "correoEmpresa": "Ventas@Metalicas-Norte.example.com",
+              "telefonoEmpresa": "+591 3 3456789",
+              "ciudad": "Santa Cruz"
             }
             """, nit, seq, seq, idPlanBasico, email);
 
@@ -183,6 +186,9 @@ class SaasIntegrationTest {
         assertThat(empOpt).isPresent();
         Empresa empresa = empOpt.get();
         assertThat(empresa.getRazonSocial()).isEqualTo("Industrias Metalicas del Norte S.R.L.");
+        assertThat(empresa.getCorreoContacto()).isEqualTo("ventas@metalicas-norte.example.com");
+        assertThat(empresa.getTelefono()).isEqualTo("+591 3 3456789");
+        assertThat(empresa.getCiudad()).isEqualTo("Santa Cruz");
 
         // Verificar Suscripción pendiente de verificación del pago QR
         Optional<SuscripcionEmpresa> suscOpt = suscripcionEmpresaRepository.findTopByEmpresaIdOrderByFechaFinDesc(empresa.getId());
@@ -417,6 +423,32 @@ class SaasIntegrationTest {
     }
 
     @Test
+    @DisplayName("Registro con correo o teléfono corporativo inválido devuelve 400 sin crear la empresa")
+    void registro_contactoCorporativoInvalido_devuelve400() throws Exception {
+        long seq = SEQ.incrementAndGet();
+        String nit = "NIT-CONTACTO-" + seq;
+        for (String contacto : new String[] {
+                "\"correoEmpresa\": \"no-es-un-correo\"", "\"telefonoEmpresa\": \"llamar al gerente\""}) {
+            mockMvc.perform(post("/api/saas/registro")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(String.format("""
+                        {
+                          "nit": "%s",
+                          "razonSocial": "Contacto inválido",
+                          "planId": %d,
+                          "adminNombre": "Admin",
+                          "adminApellido": "Contacto",
+                          "adminEmail": "contacto-%d@example.com",
+                          "adminPassword": "Password123!",
+                          %s
+                        }
+                        """, nit, idPlanGratis, seq, contacto)))
+                    .andExpect(status().isBadRequest());
+        }
+        assertThat(empresaRepository.findByNit(nit)).isEmpty();
+    }
+
+    @Test
     @DisplayName("SUPER_ADMIN audita tenants y suspender el plan GRATIS bloquea la operación")
     void superAdmin_listaYcambiaEstadoTenant_suspendePlanGratis() throws Exception {
         long seq = SEQ.incrementAndGet();
@@ -446,7 +478,9 @@ class SaasIntegrationTest {
                 .with(SecurityMockMvcRequestPostProcessors.user("superadmin").roles("SUPER_ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[?(@.idEmpresa == " + empresa.getId() + ")].totalUsuarios").value(1))
-                .andExpect(jsonPath("$[?(@.idEmpresa == " + empresa.getId() + ")].planActual").value("GRATIS"));
+                .andExpect(jsonPath("$[?(@.idEmpresa == " + empresa.getId() + ")].planActual").value("GRATIS"))
+                // Sin contacto corporativo en la solicitud, se usa el correo del administrador.
+                .andExpect(jsonPath("$[?(@.idEmpresa == " + empresa.getId() + ")].correoContacto").value(email));
 
         mockMvc.perform(patch("/api/saas/superadmin/tenants/{idEmpresa}/estado", empresa.getId())
                 .with(SecurityMockMvcRequestPostProcessors.user("superadmin").roles("SUPER_ADMIN"))

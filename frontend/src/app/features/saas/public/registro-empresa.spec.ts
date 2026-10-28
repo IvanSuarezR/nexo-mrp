@@ -34,6 +34,9 @@ function completarCampos(page: RegistroEmpresaPage, nit: string): void {
     adminPassword: 'ClaveSegura123!',
     razonSocial: 'Industrias META',
     nit,
+    ciudad: 'Cochabamba',
+    correoEmpresa: 'Ventas@Meta.example.test',
+    telefonoEmpresa: '+591 4 4123456',
   });
   // El NIT está en el segundo paso del registro: primero se validan los datos del administrador.
   page.avanzar();
@@ -81,6 +84,40 @@ describe('RegistroEmpresaPage NIT', () => {
     expect(api.registrarEmpresa).toHaveBeenCalledWith(expect.objectContaining({ nit: '1234567890' }));
     expect(setSession).toHaveBeenCalledWith(login);
     expect(navigate).toHaveBeenCalledWith(['/dashboard']);
+  });
+
+  it('envía la ciudad, el correo y el teléfono de la empresa', () => {
+    const login = { accessToken: 'token', tokenType: 'Bearer', expiresAt: '', user: { roles: [] } };
+    const api = {
+      getPlanes: vi.fn().mockReturnValue(of([{ id: 1, nombre: 'GRATIS' } as PlanSuscripcionResponse])),
+      registrarEmpresa: vi.fn().mockReturnValue(of(login as unknown as LoginResponse)),
+    };
+    const { fixture } = crear(api);
+    completarCampos(fixture.componentInstance, '1234567890');
+
+    fixture.componentInstance.enviarRegistro();
+
+    expect(api.registrarEmpresa).toHaveBeenCalledWith(expect.objectContaining({
+      ciudad: 'Cochabamba',
+      correoEmpresa: 'ventas@meta.example.test',
+      telefonoEmpresa: '+591 4 4123456',
+    }));
+  });
+
+  it('exige la ciudad y un correo y teléfono válidos de la empresa', () => {
+    const api = { getPlanes: vi.fn(), registrarEmpresa: vi.fn() };
+    const { fixture } = crear(api);
+    completarCampos(fixture.componentInstance, '1234567890');
+    fixture.componentInstance.form.patchValue({ ciudad: '', correoEmpresa: 'no-es-correo', telefonoEmpresa: 'llamar' });
+
+    fixture.componentInstance.enviarRegistro();
+    fixture.detectChanges();
+
+    const texto = fixture.nativeElement.textContent;
+    expect(texto).toContain('Indica la ciudad de la empresa.');
+    expect(texto).toContain('Ingresa un correo válido.');
+    expect(texto).toContain('Usa dígitos, espacios, +, - o paréntesis (mínimo 6).');
+    expect(api.getPlanes).not.toHaveBeenCalled();
   });
 
   it('muestra junto al campo el conflicto de NIT o correo devuelto por el backend', () => {

@@ -72,7 +72,18 @@ public final class SaasDtos {
             Integer turnosTrabajo,
             Integer horizonteSemanas,
             String tipoManufactura,
-            String tamanoPersonal
+            String tamanoPersonal,
+
+            // Contacto corporativo; si no se envían, se usan el correo y el teléfono del administrador.
+            @Email(message = "Formato de correo corporativo inválido")
+            @Size(max = 150)
+            String correoEmpresa,
+
+            @Pattern(regexp = "^$|^[0-9+()\s-]{6,30}$", message = "El teléfono solo admite dígitos, espacios, +, - y paréntesis")
+            String telefonoEmpresa,
+
+            @Size(max = 100)
+            String ciudad
     ) {
         public RegistroEmpresaRequest(
                 String nit, String razonSocial, String codigoEmpresa, String dominioSlug, String tipoRubro,
@@ -81,7 +92,7 @@ public final class SaasDtos {
                 String adminTelefono, String periodicidad, String paymentIntentId) {
             this(nit, razonSocial, codigoEmpresa, dominioSlug, tipoRubro, planId, metodoPago, referenciaPago,
                  comprobantePago, adminNombre, adminApellido, adminEmail, adminPassword, adminTelefono,
-                 periodicidad, paymentIntentId, 5, 1, 12, "POR_LOTES", null);
+                 periodicidad, paymentIntentId, 5, 1, 12, "POR_LOTES", null, null, null, null);
         }
     }
 
@@ -259,6 +270,9 @@ public final class SaasDtos {
             Long idEmpresa,
             String razonSocial,
             String nit,
+            String ciudad,
+            String correoContacto,
+            String telefono,
             LocalDate fechaRegistro,
             String adminNombre,
             String adminEmail,

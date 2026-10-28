@@ -10,6 +10,7 @@ import {
   input,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -74,6 +75,16 @@ export class UpgradePlanDialog {
         this.cargarPlanes();
       }
     });
+    // Los planes pueden llegar antes que la suscripción (al abrir desde el enlace del registro):
+    // cuando se conoce el plan actual, una elección que resultó inferior se reemplaza.
+    effect(() => {
+      const planes = this.planes();
+      const elegido = untracked(() => this.planSeleccionado());
+      if (planes.length === 0 || (elegido && this.esSuperior(elegido))) return;
+      const inicial = planes.find((p) => p.id === this.planInicial() && this.esSuperior(p));
+      const siguiente = inicial ?? planes.find((p) => this.esSuperior(p));
+      untracked(() => this.selectedPlanId.set(siguiente?.id ?? null));
+    });
   }
 
   onVisibleChange(visible: boolean): void {
@@ -134,14 +145,12 @@ export class UpgradePlanDialog {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (planes) => {
+          // El plan a elegir lo decide el efecto del constructor.
           this.planes.set(planes);
           this.plansLoaded = true;
-          const superior = planes.find((p) => this.esSuperior(p));
-          const elegido = planes.find((p) => p.id === this.planInicial() && this.esSuperior(p));
           if (this.periodoInicial()) {
             this.periodicidad.set(this.periodoInicial()!);
           }
-          this.selectedPlanId.set((elegido ?? superior)?.id ?? null);
           this.cargandoPlanes.set(false);
         },
         error: (error: unknown) => {

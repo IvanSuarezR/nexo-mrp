@@ -91,6 +91,9 @@ public class PlanModuleInterceptor implements HandlerInterceptor {
         if (uri.startsWith("/api/notificaciones")) {
             return "NOTIFICACIONES";
         }
+        if (uri.startsWith("/api/respaldos")) {
+            return "RESPALDOS";
+        }
         return null;
     }
 

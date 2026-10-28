@@ -64,6 +64,10 @@ public class TenantUiConfigService {
 
     @Transactional(readOnly = true)
     public ConfigResponse getCurrent() {
+        if (TenantContext.isSuperAdmin() && TenantContext.getTenantId() == null) {
+            // La consola de plataforma no pertenece a ninguna empresa: usa la apariencia por defecto.
+            return defaultResponse();
+        }
         Empresa empresa = currentEmpresa();
         return configRepository.findByIdEmpresa(empresa.getId())
                 .map(this::toResponse)

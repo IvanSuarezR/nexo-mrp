@@ -48,7 +48,8 @@ public final class UsuarioDtos {
         String telefono,
         boolean activo,
         Set<String> roles,
-        Instant creadoEn
+        Instant creadoEn,
+        NivelUsuario nivel
     ) {
         public static UsuarioResponse from(Usuario usuario) {
             Set<String> roleNames = usuario.getRoles().stream()
@@ -62,7 +63,8 @@ public final class UsuarioDtos {
                 usuario.getTelefono(),
                 usuario.isActivo(),
                 roleNames,
-                usuario.getCreadoEn()
+                usuario.getCreadoEn(),
+                NivelUsuario.de(usuario)
             );
         }
     }

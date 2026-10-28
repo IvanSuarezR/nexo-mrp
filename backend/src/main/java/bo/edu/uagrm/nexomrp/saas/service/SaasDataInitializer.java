@@ -105,7 +105,7 @@ public class SaasDataInitializer implements ApplicationRunner {
         basico.setReportesVozIa(false);
         basico.setPrecioMensual(new BigDecimal("9.00"));
         basico.setPrecioAnual(new BigDecimal("86.40"));
-        basico.setModulos(java.util.Set.of("CATALOGO", "INVENTARIOS", "PRODUCCION_BASICA"));
+        basico.setModulos(java.util.Set.of("CATALOGO", "INVENTARIOS", "PRODUCCION_BASICA", "RESPALDOS"));
         planSuscripcionRepository.save(basico);
 
         // 3. Asegurar Plan INTERMEDIO (migra PROFESIONAL si existía)
@@ -123,7 +123,7 @@ public class SaasDataInitializer implements ApplicationRunner {
         intermedio.setPrecioAnual(new BigDecimal("182.40"));
         intermedio.setModulos(java.util.Set.of(
                 "CATALOGO", "INVENTARIOS", "PRODUCCION_BASICA",
-                "DEMANDA_PEDIDOS", "MPS", "MOTOR_MRP", "PROVEEDORES", "REPORTES"));
+                "DEMANDA_PEDIDOS", "MPS", "MOTOR_MRP", "PROVEEDORES", "REPORTES", "RESPALDOS"));
         planSuscripcionRepository.save(intermedio);
 
         // 4. Asegurar Plan AVANZADO (migra ENTERPRISE si existía)
@@ -142,7 +142,7 @@ public class SaasDataInitializer implements ApplicationRunner {
         avanzado.setModulos(java.util.Set.of(
                 "CATALOGO", "INVENTARIOS", "PRODUCCION_BASICA",
                 "DEMANDA_PEDIDOS", "MPS", "MOTOR_MRP", "PROVEEDORES",
-                "REPORTES", "NOTIFICACIONES", "REPORTES_IA"));
+                "REPORTES", "NOTIFICACIONES", "REPORTES_IA", "RESPALDOS"));
         planSuscripcionRepository.save(avanzado);
 
         // Asegurar Empresa 1 (DEFAULT)

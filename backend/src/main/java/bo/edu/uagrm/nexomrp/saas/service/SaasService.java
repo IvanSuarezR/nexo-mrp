@@ -1039,6 +1039,19 @@ public class SaasService {
                 .orElse(List.of());
     }
 
+    /** HU-53: si la suscripción activa de la empresa incluye respaldos automáticos. */
+    @Transactional(readOnly = true)
+    public boolean permiteRespaldosAutomaticos(Long empresaId) {
+        if (empresaId == null) {
+            return false;
+        }
+        return suscripcionEmpresaRepository.findTopByEmpresaIdOrderByFechaFinDesc(empresaId)
+                .filter(suscripcion -> "ACTIVA".equals(suscripcion.getEstado()))
+                .map(SuscripcionEmpresa::getPlan)
+                .map(PlanSuscripcion::isBackupsAutomaticos)
+                .orElse(false);
+    }
+
     @Transactional(readOnly = true)
     public boolean tieneModulo(Long empresaId, String modulo) {
         if (empresaId == null || modulo == null) {

@@ -69,6 +69,8 @@ public class SecurityConfig {
                                 "/api/system/info",
                                 "/api/public/tenant-ui-config",
                                 "/api/public/tenant-ui-config/logo",
+                                // Cloud Scheduler: se valida con X-Programador-Token en el controlador.
+                                "/api/plataforma/respaldos/programados",
                                 "/actuator/health/**"
                         ).permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/users/**").hasAnyRole("ADMINISTRADOR", "SUPER_ADMIN")

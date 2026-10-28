@@ -161,7 +161,7 @@ interface DayPoint {
       <!-- Leyenda inferior -->
       <div class="flex items-center justify-center gap-6 pt-3 mt-2 border-t border-slate-100 text-xs text-slate-600 font-medium select-none">
         <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-[#2563EB]"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-brand"></span>
           <span>Entradas de almacén</span>
         </div>
         <div class="flex items-center gap-2">

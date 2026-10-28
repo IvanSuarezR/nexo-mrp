@@ -304,29 +304,43 @@ Regla **contenedor + presentacional**:
 
 ### Tokens (`src/styles.scss`, `@theme`)
 
-| Token | Valor | Uso |
+| Token (clase) | Claro / oscuro | Uso |
 |---|---|---|
-| `--color-brand` | `#2563EB` | azul primario (acciones, links, activo) |
-| `--color-brand-hover` | `#1D4ED8` | hover del primario |
-| `--color-app-bg` | `#eef2f7` | fondo de la app (`bg-app-bg`) |
-| `--color-card` | `#ffffff` | tarjetas |
-| `--color-sidebar` | `#0f172a` | sidebar |
-| `--color-ink` | `#0f172a` | texto principal |
-| `--color-muted` | `#64748b` | texto secundario |
-| `--color-line` | `#e2e8f0` | bordes |
+| `--color-brand` (`bg-brand`, `text-brand`, `border-brand`) | color principal de la empresa | acciones, links, activo |
+| `--color-brand-strong` (`hover:bg-brand-strong`) | principal oscurecido | hover del primario |
+| `--color-brand-soft` (`bg-brand-soft`) | tinte del principal | seleccionado, fondos suaves |
+| `--color-app-bg` (`bg-app-bg`) | `#eef2f7` / `#0b1120` | fondo de la app |
+| `--color-card` (`bg-card`) | `#ffffff` / `#111a2e` | tarjetas, diálogos |
+| `--color-subtle` (`bg-subtle`) | `#f8fafc` / `#162036` | cabeceras de tabla, hover |
+| `--color-sidebar` | color del menú de la empresa | sidebar |
+| `--color-ink` (`text-ink`) | `#0f172a` / `#e6edf7` | texto principal |
+| `--color-muted` (`text-muted`) | `#64748b` / `#94a3b8` | texto secundario |
+| `--color-line` (`border-line`, `bg-line`) | `#e2e8f0` / `#23304a` | bordes |
 | `--color-success / warning / danger` | `#16a34a / #f59e0b / #dc2626` | estados |
 
-Además, en las vistas se usan directamente los grises de la paleta slate
-(`#F8FAFC`, `#E2E8F0`, `#CBD5E1`, `#64748B`, `#0F172A`) y radios `rounded-lg` (0.375rem) en
-controles, `rounded-xl` en tarjetas y `rounded-full` en pills.
+**No uses colores fijos** (`text-[#0F172A]`, `bg-[#2563EB]`…): no cambian con el color de la
+empresa ni con el modo oscuro. Usa los tokens de arriba o las clases de Tailwind (`slate`, `blue`,
+`emerald`…), que el modo oscuro ya adapta. Radios: `rounded-lg` (0.375rem) en controles,
+`rounded-xl` en tarjetas y `rounded-full` en pills.
+
+### Modo oscuro
+
+- Se activa con `data-theme="dark"` en `<html>` (lo pone `TenantThemeService` según la
+  personalización de la empresa). PrimeNG usa el mismo selector (`darkModeSelector` en
+  `app.config.ts`) y su esquema oscuro está en `nexo-preset.ts`.
+- `core/theme/_tema-oscuro.scss` adapta las clases de Tailwind: los grises y los tintes claros
+  (`bg-*-50/100/200`) se reasignan por variable y los textos oscuros de color (`text-*-600…900`) se
+  aclaran. Lo oscuro a propósito (`bg-slate-800/900`) conserva su paleta y se eleva sobre la tarjeta.
+- Un elemento que deba verse igual en ambos modos (por ejemplo, el fondo blanco de un logo) lleva la
+  clase `tema-fijo-claro`.
 
 ### PrimeNG
 
 - Preset Aura personalizado en `core/theme/nexo-preset.ts`: primario azul, `surface`, `content`,
   `focusRing`, botones `danger`, y tokens de `dialog`, `toast`, `message`, `tag`, `datatable`,
   `treetable`. **Los ajustes de tema van ahí**, no en CSS suelto por componente.
-- `styles.scss` solo contiene: tokens `@theme`, base (`html/body`, Open Sans 14px), el caso
-  especial del `<dialog id="modal-detalle-articulo">` y el paginador compacto
+- `styles.scss` solo contiene: tokens `@theme` (y sus valores oscuros), base (`html/body`, Open
+  Sans 14px), el caso especial del `<dialog id="modal-detalle-articulo">` y el paginador compacto
   (`.compact-paginator`).
 - Tamaños de control de la app: `h-8`/`h-9`, texto `text-xs` (12px) y `text-[11px]` para
   metadatos; títulos `text-lg sm:text-xl font-bold tracking-tight`.

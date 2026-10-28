@@ -6,14 +6,14 @@
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
     <div>
       <div class="flex items-center gap-2">
-        <h1 class="text-lg sm:text-xl font-bold text-[#0F172A] tracking-tight">Pegging (rastreo)</h1>
+        <h1 class="text-lg sm:text-xl font-bold text-ink tracking-tight">Pegging (rastreo)</h1>
         @if (consultado()) {
-          <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-[#64748B] border border-slate-200 font-mono">
+          <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-muted border border-slate-200 font-mono">
             {{ totalFilas() }}
           </span>
         }
       </div>
-      <p class="text-xs text-[#64748B] mt-0.5">
+      <p class="text-xs text-muted mt-0.5">
         Trazabilidad pedido de cliente → producto terminado → componentes de una corrida MRP.
       </p>
     </div>
@@ -26,15 +26,15 @@
         pTooltip="Recargar pegging"
         tooltipPosition="bottom"
         aria-label="Recargar pegging"
-        class="inline-flex items-center justify-center w-8 h-8 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer disabled:opacity-50 shrink-0">
+        class="inline-flex items-center justify-center w-8 h-8 bg-white hover:bg-slate-50 border border-line text-muted hover:text-ink rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer disabled:opacity-50 shrink-0">
         <i class="pi pi-refresh text-xs" [ngClass]="{ 'animate-spin': loading() }"></i>
       </button>
     </div>
   </div>
 
   <!-- Nota metodológica: el pegging es agregado (detalle en la documentación de MRP) -->
-  <div class="flex items-start gap-2 bg-blue-50/70 border border-blue-100 text-[#1E3A8A] rounded-xl px-3.5 py-2.5 text-[11px] shadow-2xs">
-    <i class="pi pi-info-circle text-[#2563EB] text-sm mt-0.5 shrink-0"></i>
+  <div class="flex items-start gap-2 bg-blue-50/70 border border-blue-100 text-blue-900 rounded-xl px-3.5 py-2.5 text-[11px] shadow-2xs">
+    <i class="pi pi-info-circle text-brand text-sm mt-0.5 shrink-0"></i>
     <p class="leading-relaxed">
       El pegging se reconstruye en una pasada posterior sobre las órdenes ya persistidas: agrupa por
       <strong>pedido de origen</strong> y muestra la cantidad asignada por componente. Es una
@@ -62,10 +62,10 @@
   <!-- ========================================================================= -->
   <!-- TARJETA DE FILTROS -->
   <!-- ========================================================================= -->
-  <div class="bg-white rounded-xl border border-[#E2E8F0] p-3 shadow-xs">
+  <div class="bg-white rounded-xl border border-line p-3 shadow-xs">
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
       <div class="lg:col-span-6">
-        <label for="pegging-corrida" class="block text-[10px] font-semibold text-[#64748B] uppercase tracking-wide mb-0.5">
+        <label for="pegging-corrida" class="block text-[10px] font-semibold text-muted uppercase tracking-wide mb-0.5">
           Corrida MRP <span class="text-red-500">*</span>
         </label>
         <p-select
@@ -85,7 +85,7 @@
       </div>
 
       <div class="lg:col-span-4">
-        <label for="pegging-articulo" class="block text-[10px] font-semibold text-[#64748B] uppercase tracking-wide mb-0.5">
+        <label for="pegging-articulo" class="block text-[10px] font-semibold text-muted uppercase tracking-wide mb-0.5">
           Artículo (opcional)
         </label>
         <p-select
@@ -108,7 +108,7 @@
           type="button"
           (click)="consultar()"
           [disabled]="loading() || corridaId() === null"
-          class="w-full h-9 inline-flex items-center justify-center gap-1.5 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-50 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer">
+          class="w-full h-9 inline-flex items-center justify-center gap-1.5 bg-brand hover:bg-brand-strong disabled:opacity-50 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer">
           <i class="pi text-xs" [ngClass]="loading() ? 'pi-spinner animate-spin' : 'pi-search'"></i>
           <span>Consultar</span>
         </button>
@@ -118,16 +118,16 @@
     @if (corridaSeleccionada(); as corrida) {
       <div class="pt-2.5 mt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500">
         <span>
-          Corrida <span class="font-mono font-semibold text-[#0F172A]">{{ corrida.codigo }}</span>
+          Corrida <span class="font-mono font-semibold text-ink">{{ corrida.codigo }}</span>
           ({{ corrida.tipo }})
         </span>
         <span>
           Órdenes generadas:
-          <span class="font-mono font-semibold text-[#0F172A]">{{ corrida.totalOrdenesGeneradas }}</span>
+          <span class="font-mono font-semibold text-ink">{{ corrida.totalOrdenesGeneradas }}</span>
         </span>
         <span>
           Cantidad asignada total:
-          <span class="font-mono font-semibold text-[#0F172A]">{{ totalAsignado() }}</span>
+          <span class="font-mono font-semibold text-ink">{{ totalAsignado() }}</span>
         </span>
       </div>
     }
@@ -139,7 +139,7 @@
   @if (corridaId() !== null) {
     <app-pegging-arbol [filas]="filas()" [loading]="loading()" />
   } @else {
-    <div class="bg-white rounded-xl border border-dashed border-[#E2E8F0] py-14 text-center">
+    <div class="bg-white rounded-xl border border-dashed border-line py-14 text-center">
       <div class="flex flex-col items-center justify-center gap-2">
         <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
           <i class="pi pi-sitemap text-xl"></i>

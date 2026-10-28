@@ -42,7 +42,7 @@ import { MpsService } from '../services/mps.service';
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
           <!-- Artículo -->
           <div class="sm:col-span-7">
-            <label for="mps-articulo" class="block text-xs font-semibold text-[#0F172A] mb-1">
+            <label for="mps-articulo" class="block text-xs font-semibold text-ink mb-1">
               Producto terminado <span class="text-red-500">*</span>
             </label>
             <p-select
@@ -65,7 +65,7 @@ import { MpsService } from '../services/mps.service';
 
           <!-- Año -->
           <div class="sm:col-span-2">
-            <label for="mps-anio" class="block text-xs font-semibold text-[#0F172A] mb-1">
+            <label for="mps-anio" class="block text-xs font-semibold text-ink mb-1">
               Año <span class="text-red-500">*</span>
             </label>
             <p-inputnumber
@@ -76,7 +76,7 @@ import { MpsService } from '../services/mps.service';
               [useGrouping]="false"
               placeholder="2026"
               styleClass="w-full !h-9 text-xs"
-              inputStyleClass="w-full h-9 px-3 bg-slate-50 border border-[#E2E8F0] rounded-lg text-xs font-mono text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB]"
+              inputStyleClass="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand"
             />
             @if (isInvalid('anio')) {
               <p class="text-[11px] text-red-500 mt-1">Año mínimo {{ anioMinimo }}.</p>
@@ -85,7 +85,7 @@ import { MpsService } from '../services/mps.service';
 
           <!-- Semana -->
           <div class="sm:col-span-3">
-            <label for="mps-semana" class="block text-xs font-semibold text-[#0F172A] mb-1">
+            <label for="mps-semana" class="block text-xs font-semibold text-ink mb-1">
               Semana <span class="text-red-500">*</span>
             </label>
             <p-inputnumber
@@ -96,7 +96,7 @@ import { MpsService } from '../services/mps.service';
               [useGrouping]="false"
               placeholder="1 - 53"
               styleClass="w-full !h-9 text-xs"
-              inputStyleClass="w-full h-9 px-3 bg-slate-50 border border-[#E2E8F0] rounded-lg text-xs font-mono text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB]"
+              inputStyleClass="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand"
             />
             @if (isInvalid('semanaPeriodo')) {
               <p class="text-[11px] text-red-500 mt-1">Semana entre 1 y 53.</p>
@@ -104,11 +104,11 @@ import { MpsService } from '../services/mps.service';
           </div>
         </div>
 
-        <div class="rounded-xl border border-[#E2E8F0] p-3 bg-slate-50/60">
-          <p class="text-[11px] font-semibold text-[#64748B] uppercase tracking-wide mb-2">Cantidades del período</p>
+        <div class="rounded-xl border border-line p-3 bg-slate-50/60">
+          <p class="text-[11px] font-semibold text-muted uppercase tracking-wide mb-2">Cantidades del período</p>
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
-              <label for="mps-pronostico" class="block text-xs font-semibold text-[#0F172A] mb-1">Pronóstico</label>
+              <label for="mps-pronostico" class="block text-xs font-semibold text-ink mb-1">Pronóstico</label>
               <p-inputnumber
                 inputId="mps-pronostico"
                 formControlName="cantidadPronosticada"
@@ -117,11 +117,11 @@ import { MpsService } from '../services/mps.service';
                 [maxFractionDigits]="4"
                 placeholder="0"
                 styleClass="w-full !h-9 text-xs"
-                inputStyleClass="w-full h-9 px-3 bg-white border border-[#E2E8F0] rounded-lg text-xs font-mono text-[#0F172A] text-right focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB]"
+                inputStyleClass="w-full h-9 px-3 bg-white border border-line rounded-lg text-xs font-mono text-ink text-right focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand"
               />
             </div>
             <div>
-              <label for="mps-firmes" class="block text-xs font-semibold text-[#0F172A] mb-1">Pedidos firmes</label>
+              <label for="mps-firmes" class="block text-xs font-semibold text-ink mb-1">Pedidos firmes</label>
               <p-inputnumber
                 inputId="mps-firmes"
                 formControlName="cantidadPedidosFirmes"
@@ -130,11 +130,11 @@ import { MpsService } from '../services/mps.service';
                 [maxFractionDigits]="4"
                 placeholder="0"
                 styleClass="w-full !h-9 text-xs"
-                inputStyleClass="w-full h-9 px-3 bg-white border border-[#E2E8F0] rounded-lg text-xs font-mono text-[#0F172A] text-right focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB]"
+                inputStyleClass="w-full h-9 px-3 bg-white border border-line rounded-lg text-xs font-mono text-ink text-right focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand"
               />
             </div>
             <div>
-              <label for="mps-final" class="block text-xs font-semibold text-[#0F172A] mb-1">MPS final</label>
+              <label for="mps-final" class="block text-xs font-semibold text-ink mb-1">MPS final</label>
               <p-inputnumber
                 inputId="mps-final"
                 formControlName="cantidadMpsFinal"
@@ -143,11 +143,11 @@ import { MpsService } from '../services/mps.service';
                 [maxFractionDigits]="4"
                 placeholder="0"
                 styleClass="w-full !h-9 text-xs"
-                inputStyleClass="w-full h-9 px-3 bg-white border border-[#E2E8F0] rounded-lg text-xs font-mono font-bold text-[#0F172A] text-right focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB]"
+                inputStyleClass="w-full h-9 px-3 bg-white border border-line rounded-lg text-xs font-mono font-bold text-ink text-right focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand"
               />
             </div>
             <div>
-              <label for="mps-atp" class="block text-xs font-semibold text-[#0F172A] mb-1">Disponible (ATP)</label>
+              <label for="mps-atp" class="block text-xs font-semibold text-ink mb-1">Disponible (ATP)</label>
               <p-inputnumber
                 inputId="mps-atp"
                 formControlName="disponibleParaPrometer"
@@ -156,7 +156,7 @@ import { MpsService } from '../services/mps.service';
                 [maxFractionDigits]="4"
                 placeholder="0"
                 styleClass="w-full !h-9 text-xs"
-                inputStyleClass="w-full h-9 px-3 bg-white border border-[#E2E8F0] rounded-lg text-xs font-mono text-[#0F172A] text-right focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB]"
+                inputStyleClass="w-full h-9 px-3 bg-white border border-line rounded-lg text-xs font-mono text-ink text-right focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand"
               />
             </div>
           </div>
@@ -173,18 +173,18 @@ import { MpsService } from '../services/mps.service';
           </div>
         }
 
-        <div class="flex items-center justify-end gap-2 pt-3 border-t border-[#E2E8F0]">
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-line">
           <button
             type="button"
             (click)="cerrar()"
             [disabled]="saving()"
-            class="px-3.5 py-2 text-xs font-semibold text-[#64748B] hover:text-[#0F172A] hover:bg-slate-100 rounded-lg transition-colors cursor-pointer">
+            class="px-3.5 py-2 text-xs font-semibold text-muted hover:text-ink hover:bg-slate-100 rounded-lg transition-colors cursor-pointer">
             Cancelar
           </button>
           <button
             type="submit"
             [disabled]="form.invalid || saving()"
-            class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-50 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer">
+            class="inline-flex items-center gap-1.5 px-4 py-2 bg-brand hover:bg-brand-strong disabled:opacity-50 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer">
             @if (saving()) {
               <i class="pi pi-spinner animate-spin text-xs"></i>
               <span>Guardando...</span>

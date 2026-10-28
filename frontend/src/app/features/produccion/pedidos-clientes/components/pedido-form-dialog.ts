@@ -63,7 +63,7 @@ function hoyIso(): string {
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
           <!-- Código (opcional al crear; inmutable al editar) -->
           <div class="sm:col-span-4">
-            <label for="pedido-codigo" class="block text-xs font-semibold text-[#0F172A] mb-1">
+            <label for="pedido-codigo" class="block text-xs font-semibold text-ink mb-1">
               Código del pedido
             </label>
             <input
@@ -72,11 +72,11 @@ function hoyIso(): string {
               formControlName="codigoPedido"
               maxlength="50"
               placeholder="Se genera automáticamente"
-              class="w-full h-9 px-3 bg-slate-50 border border-[#E2E8F0] rounded-lg text-xs font-mono text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] focus:bg-white transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+              class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all disabled:opacity-60 disabled:cursor-not-allowed"
               [class.border-red-400]="isInvalid('codigoPedido')"
             />
             @if (esEdicion()) {
-              <p class="text-[10px] text-[#64748B] mt-1">El código no se modifica al editar.</p>
+              <p class="text-[10px] text-muted mt-1">El código no se modifica al editar.</p>
             }
             @if (isInvalid('codigoPedido')) {
               <p class="text-[11px] text-red-500 mt-1">El código admite hasta 50 caracteres.</p>
@@ -85,7 +85,7 @@ function hoyIso(): string {
 
           <!-- Cliente -->
           <div class="sm:col-span-5">
-            <label for="pedido-cliente" class="block text-xs font-semibold text-[#0F172A] mb-1">
+            <label for="pedido-cliente" class="block text-xs font-semibold text-ink mb-1">
               Cliente <span class="text-red-500">*</span>
             </label>
             <input
@@ -94,7 +94,7 @@ function hoyIso(): string {
               formControlName="cliente"
               maxlength="150"
               placeholder="Nombre o razón social del cliente"
-              class="w-full h-9 px-3 bg-slate-50 border border-[#E2E8F0] rounded-lg text-xs text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] focus:bg-white transition-all"
+              class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
               [class.border-red-400]="isInvalid('cliente')"
             />
             @if (isInvalid('cliente')) {
@@ -104,7 +104,7 @@ function hoyIso(): string {
 
           <!-- Fecha comprometida -->
           <div class="sm:col-span-3">
-            <label for="pedido-fecha" class="block text-xs font-semibold text-[#0F172A] mb-1">
+            <label for="pedido-fecha" class="block text-xs font-semibold text-ink mb-1">
               Fecha comprometida <span class="text-red-500">*</span>
             </label>
             <input
@@ -112,7 +112,7 @@ function hoyIso(): string {
               id="pedido-fecha"
               formControlName="fechaComprometida"
               [min]="fechaMinima()"
-              class="w-full h-9 px-3 bg-slate-50 border border-[#E2E8F0] rounded-lg text-xs font-mono text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] focus:bg-white transition-all"
+              class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
               [class.border-red-400]="isInvalid('fechaComprometida')"
             />
             @if (isInvalid('fechaComprometida')) {
@@ -122,23 +122,23 @@ function hoyIso(): string {
         </div>
 
         <!-- Líneas del pedido -->
-        <div class="rounded-xl border border-[#E2E8F0] overflow-hidden">
-          <div class="flex items-center justify-between px-3 py-2 bg-[#F8FAFC] border-b border-[#E2E8F0]">
+        <div class="rounded-xl border border-line overflow-hidden">
+          <div class="flex items-center justify-between px-3 py-2 bg-subtle border-b border-line">
             <div>
-              <h3 class="text-xs font-bold text-[#0F172A]">Líneas del pedido</h3>
-              <p class="text-[10px] text-[#64748B]">Solo se admiten productos terminados activos.</p>
+              <h3 class="text-xs font-bold text-ink">Líneas del pedido</h3>
+              <p class="text-[10px] text-muted">Solo se admiten productos terminados activos.</p>
             </div>
             <button
               type="button"
               (click)="agregarLinea()"
-              class="inline-flex items-center gap-1 h-7 px-2.5 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#2563EB] rounded-lg text-[11px] font-semibold transition cursor-pointer">
+              class="inline-flex items-center gap-1 h-7 px-2.5 bg-white hover:bg-slate-50 border border-line text-brand rounded-lg text-[11px] font-semibold transition cursor-pointer">
               <i class="pi pi-plus text-[10px]"></i>
               <span>Agregar línea</span>
             </button>
           </div>
 
           @if (lineasValidas.length > 0) {
-            <div class="grid grid-cols-12 gap-3 px-3 pt-2.5 pb-1 text-[10px] font-semibold text-[#64748B] uppercase tracking-wide">
+            <div class="grid grid-cols-12 gap-3 px-3 pt-2.5 pb-1 text-[10px] font-semibold text-muted uppercase tracking-wide">
               <div class="col-span-7">Artículo (producto terminado)</div>
               <div class="col-span-3 text-right">Cantidad</div>
               <div class="col-span-2"></div>
@@ -176,7 +176,7 @@ function hoyIso(): string {
                     [maxFractionDigits]="4"
                     placeholder="0"
                     styleClass="w-full !h-9 text-xs"
-                    inputStyleClass="w-full h-9 px-3 bg-slate-50 border border-[#E2E8F0] rounded-lg text-xs font-mono text-[#0F172A] text-right focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB]"
+                    inputStyleClass="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink text-right focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand"
                   />
                   @if (esLineaInvalida(i, 'cantidad')) {
                     <p class="text-[11px] text-red-500 mt-1">Cantidad mayor a cero.</p>
@@ -197,7 +197,7 @@ function hoyIso(): string {
                 </div>
               </div>
             } @empty {
-              <p class="text-xs text-[#64748B] text-center py-4">
+              <p class="text-xs text-muted text-center py-4">
                 Agrega al menos una línea al pedido.
               </p>
             }
@@ -211,18 +211,18 @@ function hoyIso(): string {
           </div>
         }
 
-        <div class="flex items-center justify-end gap-2 pt-3 border-t border-[#E2E8F0]">
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-line">
           <button
             type="button"
             (click)="cerrar()"
             [disabled]="saving()"
-            class="px-3.5 py-2 text-xs font-semibold text-[#64748B] hover:text-[#0F172A] hover:bg-slate-100 rounded-lg transition-colors cursor-pointer">
+            class="px-3.5 py-2 text-xs font-semibold text-muted hover:text-ink hover:bg-slate-100 rounded-lg transition-colors cursor-pointer">
             Cancelar
           </button>
           <button
             type="submit"
             [disabled]="form.invalid || saving()"
-            class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-50 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer">
+            class="inline-flex items-center gap-1.5 px-4 py-2 bg-brand hover:bg-brand-strong disabled:opacity-50 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer">
             @if (saving()) {
               <i class="pi pi-spinner animate-spin text-xs"></i>
               <span>Guardando...</span>

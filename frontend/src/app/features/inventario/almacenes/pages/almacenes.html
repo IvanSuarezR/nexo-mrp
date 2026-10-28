@@ -11,14 +11,14 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
         <div class="flex items-center gap-2">
-          <h1 class="text-lg sm:text-xl font-bold text-[#0F172A] tracking-tight">
+          <h1 class="text-lg sm:text-xl font-bold text-ink tracking-tight">
             Almacenes
           </h1>
-          <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-[#64748B] border border-slate-200 font-mono">
+          <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-muted border border-slate-200 font-mono">
             {{ store.totalFiltrados() }}
           </span>
         </div>
-        <p class="text-xs text-[#64748B] mt-0.5">
+        <p class="text-xs text-muted mt-0.5">
           Almacenes de la planta y sus ubicaciones de almacenamiento.
         </p>
       </div>
@@ -32,7 +32,7 @@
           pTooltip="Recargar almacenes"
           tooltipPosition="bottom"
           aria-label="Recargar almacenes"
-          class="inline-flex items-center justify-center w-8 h-8 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer shrink-0">
+          class="inline-flex items-center justify-center w-8 h-8 bg-white hover:bg-slate-50 border border-line text-muted hover:text-ink rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer shrink-0">
           <i class="pi pi-refresh text-xs" [class.animate-spin]="store.loading()"></i>
         </button>
 
@@ -41,7 +41,7 @@
           <button
             type="button"
             (click)="abrirNuevoAlmacen()"
-            class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0">
+            class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-brand hover:bg-brand-strong active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0">
             <i class="pi pi-plus text-xs"></i>
             <span>Nuevo almacén</span>
           </button>
@@ -69,12 +69,12 @@
   <!-- ========================================================================= -->
   <!-- TARJETA DE FILTROS -->
   <!-- ========================================================================= -->
-  <div class="bg-white rounded-xl border border-[#E2E8F0] p-3 shadow-xs">
+  <div class="bg-white rounded-xl border border-line p-3 shadow-xs">
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
       
       <!-- Buscador con icono (debounce 300 ms) -->
       <div class="lg:col-span-7 space-y-1">
-        <label class="block text-[11px] font-semibold text-[#0F172A]">
+        <label class="block text-[11px] font-semibold text-ink">
           Buscar
         </label>
         <div class="relative">
@@ -84,14 +84,14 @@
             [ngModel]="searchInput()"
             (ngModelChange)="onSearchInput($event)"
             placeholder="Buscar por nombre..."
-            class="w-full h-9 pl-8 pr-3 bg-slate-50 border border-[#E2E8F0] rounded-lg text-xs text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] focus:bg-white transition-all"
+            class="w-full h-9 pl-8 pr-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
           />
         </div>
       </div>
 
       <!-- Filtro por Estado (p-select) -->
       <div class="lg:col-span-3 space-y-1">
-        <label class="block text-[11px] font-semibold text-[#0F172A]">
+        <label class="block text-[11px] font-semibold text-ink">
           Estado
         </label>
         <p-select
@@ -112,7 +112,7 @@
           <button
             type="button"
             (click)="limpiarFiltros()"
-            class="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:bg-blue-50 border border-blue-200 rounded-lg transition-all cursor-pointer">
+            class="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-semibold text-brand hover:text-brand-strong hover:bg-blue-50 border border-blue-200 rounded-lg transition-all cursor-pointer">
             <i class="pi pi-filter-slash text-xs"></i>
             <span>Limpiar filtros</span>
           </button>

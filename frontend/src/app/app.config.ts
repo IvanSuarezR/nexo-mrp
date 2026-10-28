@@ -28,7 +28,7 @@ export const appConfig: ApplicationConfig = {
         preset: NexoPreset,
         options: {
           cssLayer: { name: 'primeng', order: 'theme, base, primeng' },
-          darkModeSelector: false,
+          darkModeSelector: '[data-theme="dark"]',
         },
       },
     }),

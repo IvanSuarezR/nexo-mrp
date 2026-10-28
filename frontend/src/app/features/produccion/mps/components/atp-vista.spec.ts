@@ -93,7 +93,7 @@ describe('AtpVista - Disponible para prometer', () => {
     );
 
     expect(negativo).toBeDefined();
-    expect(negativo?.className).toContain('text-[#DC2626]');
+    expect(negativo?.className).toContain('text-danger');
     expect(el.textContent).toContain('15');
     expect(el.textContent).toContain('Mesa plegable');
   });

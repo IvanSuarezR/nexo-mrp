@@ -51,7 +51,7 @@ export type ModoConfirmacionAlmacen = 'DESACTIVAR' | 'REACTIVAR';
               <button
                 type="button"
                 (click)="irASaldosAlmacen()"
-                class="w-full sm:w-auto px-3.5 py-2 text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:bg-blue-50 border border-blue-200 rounded-lg transition-all cursor-pointer inline-flex items-center justify-center gap-1.5"
+                class="w-full sm:w-auto px-3.5 py-2 text-xs font-semibold text-brand hover:text-brand-strong hover:bg-blue-50 border border-blue-200 rounded-lg transition-all cursor-pointer inline-flex items-center justify-center gap-1.5"
               >
                 <i class="pi pi-box text-xs"></i>
                 <span>Ver saldos de este almacén</span>
@@ -106,7 +106,7 @@ export type ModoConfirmacionAlmacen = 'DESACTIVAR' | 'REACTIVAR';
               type="button"
               (click)="cerrar()"
               [disabled]="procesando()"
-              class="px-3.5 py-2 text-xs font-semibold text-[#64748B] hover:text-[#0F172A] hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+              class="px-3.5 py-2 text-xs font-semibold text-muted hover:text-ink hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
             >
               Cancelar
             </button>

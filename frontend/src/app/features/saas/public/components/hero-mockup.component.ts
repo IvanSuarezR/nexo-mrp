@@ -48,7 +48,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
             </div>
 
             <!-- Panel central app -->
-            <div class="col-span-9 p-3 bg-[#f8fafc] flex flex-col justify-between space-y-2">
+            <div class="col-span-9 p-3 bg-subtle flex flex-col justify-between space-y-2">
               
               <!-- Barra superior con breadcrumb y usuario -->
               <div class="flex items-center justify-between pb-1.5 border-b border-slate-200">

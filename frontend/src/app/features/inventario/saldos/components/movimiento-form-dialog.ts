@@ -61,7 +61,7 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
         
         <!-- 1. TIPO DE MOVIMIENTO (SelectButton semántico) -->
         <div class="space-y-1.5">
-          <label class="block text-xs font-semibold text-[#0F172A]">
+          <label class="block text-xs font-semibold text-ink">
             Tipo de movimiento <span class="text-red-500">*</span>
           </label>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-slate-100 rounded-xl">
@@ -96,7 +96,7 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
 
         <!-- 2. ARTÍCULO -->
         <div class="space-y-1">
-          <label class="block text-xs font-semibold text-[#0F172A]">
+          <label class="block text-xs font-semibold text-ink">
             Artículo <span class="text-red-500">*</span>
           </label>
           <p-select
@@ -138,7 +138,7 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <!-- Almacén -->
           <div class="space-y-1">
-            <label class="block text-xs font-semibold text-[#0F172A]">
+            <label class="block text-xs font-semibold text-ink">
               Almacén <span class="text-red-500">*</span>
             </label>
             <p-select
@@ -159,7 +159,7 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
 
           <!-- Ubicación (dependiente del almacén) -->
           <div class="space-y-1">
-            <label class="block text-xs font-semibold text-[#0F172A]">
+            <label class="block text-xs font-semibold text-ink">
               Ubicación <span class="text-slate-400 font-normal">(Opcional)</span>
             </label>
             <p-select
@@ -194,7 +194,7 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
 
         <!-- 5. CANTIDAD -->
         <div class="space-y-1">
-          <label class="block text-xs font-semibold text-[#0F172A]">
+          <label class="block text-xs font-semibold text-ink">
             Cantidad <span class="text-red-500">*</span>
           </label>
           <p-inputnumber
@@ -220,7 +220,7 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
         <!-- 6. MOTIVO -->
         <div class="space-y-1">
           <div class="flex items-center justify-between">
-            <label class="block text-xs font-semibold text-[#0F172A]">
+            <label class="block text-xs font-semibold text-ink">
               Motivo <span class="text-red-500">*</span>
             </label>
             <span class="text-[10px] text-slate-400 font-mono">
@@ -232,7 +232,7 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
             rows="2"
             maxlength="255"
             placeholder="Describe la razón del movimiento (ej. Recepción de OC #102, Ajuste por inventario físico, Consumo de taller...)"
-            class="w-full p-2.5 bg-slate-50 border border-[#E2E8F0] rounded-lg text-xs text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] focus:bg-white transition-all resize-none"
+            class="w-full p-2.5 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all resize-none"
           ></textarea>
           @if (form.get('motivo')?.touched && form.get('motivo')?.invalid) {
             <p class="text-[11px] text-red-600">El motivo es requerido (máx. 255 caracteres).</p>
@@ -259,14 +259,14 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
             type="button"
             (click)="cerrar()"
             [disabled]="guardando()"
-            class="px-3.5 py-2 text-xs font-semibold text-[#64748B] hover:text-[#0F172A] hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+            class="px-3.5 py-2 text-xs font-semibold text-muted hover:text-ink hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
           >
             Cancelar
           </button>
           <button
             type="submit"
             [disabled]="form.invalid || guardando() || !!errorStockInsuficiente()"
-            class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-xs transition-all cursor-pointer"
+            class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-brand hover:bg-brand-strong disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-xs transition-all cursor-pointer"
           >
             @if (guardando()) {
               <i class="pi pi-spinner animate-spin text-xs"></i>

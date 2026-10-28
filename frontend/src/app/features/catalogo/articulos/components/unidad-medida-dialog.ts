@@ -40,7 +40,7 @@ import { UnidadesMedidaService } from '../../unidades-medida/services/unidades-m
         
         <!-- Nombre -->
         <div>
-          <label class="block text-xs font-semibold text-[#0F172A] mb-1">
+          <label class="block text-xs font-semibold text-ink mb-1">
             Nombre <span class="text-red-500">*</span>
           </label>
           <input
@@ -48,7 +48,7 @@ import { UnidadesMedidaService } from '../../unidades-medida/services/unidades-m
             formControlName="nombre"
             placeholder="Ej. Kilogramo, Unidad, Litro"
             maxlength="50"
-            class="w-full h-9 px-3 bg-slate-50 border border-[#E2E8F0] rounded-lg text-xs text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] focus:bg-white transition-all"
+            class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
             [class.border-red-400]="isInvalid('nombre')"
           />
           @if (isInvalid('nombre')) {
@@ -58,7 +58,7 @@ import { UnidadesMedidaService } from '../../unidades-medida/services/unidades-m
 
         <!-- Símbolo -->
         <div>
-          <label class="block text-xs font-semibold text-[#0F172A] mb-1">
+          <label class="block text-xs font-semibold text-ink mb-1">
             Símbolo <span class="text-red-500">*</span>
           </label>
           <input
@@ -66,7 +66,7 @@ import { UnidadesMedidaService } from '../../unidades-medida/services/unidades-m
             formControlName="simbolo"
             placeholder="Ej. kg, un, l"
             maxlength="10"
-            class="w-full h-9 px-3 bg-slate-50 border border-[#E2E8F0] rounded-lg text-xs text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] focus:bg-white transition-all font-mono"
+            class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all font-mono"
             [class.border-red-400]="isInvalid('simbolo')"
           />
           @if (isInvalid('simbolo')) {
@@ -82,17 +82,17 @@ import { UnidadesMedidaService } from '../../unidades-medida/services/unidades-m
         }
 
         <!-- Botones de Acción -->
-        <div class="flex items-center justify-end gap-2 pt-3 border-t border-[#E2E8F0]">
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-line">
           <button
             type="button"
             (click)="cerrar()"
-            class="px-3.5 py-2 text-xs font-semibold text-[#64748B] hover:text-[#0F172A] hover:bg-slate-100 rounded-lg transition-colors cursor-pointer">
+            class="px-3.5 py-2 text-xs font-semibold text-muted hover:text-ink hover:bg-slate-100 rounded-lg transition-colors cursor-pointer">
             Cancelar
           </button>
           <button
             type="submit"
             [disabled]="form.invalid || saving()"
-            class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-50 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer">
+            class="inline-flex items-center gap-1.5 px-4 py-2 bg-brand hover:bg-brand-strong disabled:opacity-50 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer">
             @if (saving()) {
               <i class="pi pi-spinner animate-spin text-xs"></i>
               <span>Guardando...</span>

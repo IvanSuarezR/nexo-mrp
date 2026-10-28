@@ -8,14 +8,14 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
         <div class="flex items-center gap-2">
-          <h1 class="text-lg sm:text-xl font-bold text-[#0F172A] tracking-tight">
+          <h1 class="text-lg sm:text-xl font-bold text-ink tracking-tight">
             {{ esSuperAdmin() ? 'Cuentas de plataforma' : 'Usuarios' }}
           </h1>
-          <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-[#64748B] border border-slate-200 font-mono">
+          <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-muted border border-slate-200 font-mono">
             {{ usuarios().length }}
           </span>
         </div>
-        <p class="text-xs text-[#64748B] mt-0.5">
+        <p class="text-xs text-muted mt-0.5">
           @if (esSuperAdmin()) {
             Equipo que administra la plataforma. Los usuarios de cada empresa los gestiona su Admin.
           } @else {
@@ -31,7 +31,7 @@
           (click)="cargar()"
           pTooltip="Recargar listado"
           tooltipPosition="bottom"
-          class="inline-flex items-center justify-center w-8 h-8 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer shrink-0">
+          class="inline-flex items-center justify-center w-8 h-8 bg-white hover:bg-slate-50 border border-line text-muted hover:text-ink rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer shrink-0">
           <i class="pi pi-refresh text-xs" [class.animate-spin]="loading()"></i>
         </button>
 
@@ -42,7 +42,7 @@
             [disabled]="limiteAlcanzado()"
             [pTooltip]="limiteAlcanzado() ? 'Límite de usuarios del plan alcanzado' : ''"
             tooltipPosition="bottom"
-            class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed">
+            class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-brand hover:bg-brand-strong active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed">
             <i class="pi pi-plus text-xs"></i>
             <span>Nuevo usuario</span>
           </button>
@@ -129,7 +129,7 @@
   <!-- ========================================================================= -->
   <!-- BARRA DE FILTROS (CARD) -->
   <!-- ========================================================================= -->
-  <div class="bg-white rounded-xl border border-[#E2E8F0] p-3 shadow-xs">
+  <div class="bg-white rounded-xl border border-line p-3 shadow-xs">
     <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
       
       <!-- Buscador -->
@@ -140,7 +140,7 @@
           [ngModel]="searchTerm()"
           (ngModelChange)="setSearch($event)"
           placeholder="Buscar por nombre, email, teléfono o rol..."
-          class="w-full h-9 pl-8 pr-3 bg-slate-50 border border-[#E2E8F0] rounded-lg text-xs text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] focus:bg-white transition-all"
+          class="w-full h-9 pl-8 pr-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
         />
       </div>
 
@@ -180,11 +180,11 @@
   <!-- ========================================================================= -->
   <!-- TABLA DE USUARIOS (CARD) -->
   <!-- ========================================================================= -->
-  <div class="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+  <div class="bg-white rounded-xl border border-line shadow-xs overflow-hidden">
     <div class="overflow-x-auto">
       <table class="w-full text-left border-collapse text-[0.8125rem] min-w-[720px]">
         <thead>
-          <tr class="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[0.6875rem] font-semibold text-[#64748B] uppercase tracking-wider">
+          <tr class="border-b border-line bg-subtle text-[0.6875rem] font-semibold text-muted uppercase tracking-wider">
             <th class="py-2.5 px-3.5 w-16 text-center">ID</th>
             <th class="py-2.5 px-3.5 min-w-[200px]">Usuario</th>
             <th class="py-2.5 px-3.5 min-w-[200px]">Correo electrónico</th>
@@ -221,7 +221,7 @@
                 [class.bg-blue-50/50]="selected()?.id === u.id">
                 
                 <!-- ID -->
-                <td class="py-2.5 px-3.5 text-center font-mono text-[11px] text-[#64748B]">
+                <td class="py-2.5 px-3.5 text-center font-mono text-[11px] text-muted">
                   #{{ u.id }}
                 </td>
 
@@ -233,7 +233,7 @@
                       {{ getAvatarInitials(u.nombre, u.apellido) }}
                     </div>
                     <div class="min-w-0">
-                      <span class="font-semibold text-[#0F172A] hover:text-blue-600 transition-colors block leading-snug">
+                      <span class="font-semibold text-ink hover:text-blue-600 transition-colors block leading-snug">
                         {{ u.nombre }} {{ u.apellido }}
                       </span>
                     </div>
@@ -241,7 +241,7 @@
                 </td>
 
                 <!-- Correo electrónico -->
-                <td class="py-2.5 px-3.5 font-mono text-xs text-[#0F172A]">
+                <td class="py-2.5 px-3.5 font-mono text-xs text-ink">
                   {{ u.email }}
                 </td>
 
@@ -292,7 +292,7 @@
                         (click)="abrirEditar(u)"
                         pTooltip="Editar usuario"
                         tooltipPosition="top"
-                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#64748B] hover:text-[#2563EB] hover:bg-blue-50 transition cursor-pointer">
+                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-blue-50 transition cursor-pointer">
                         <i class="pi pi-pencil text-xs"></i>
                       </button>
                     }
@@ -329,7 +329,7 @@
               </tr>
             } @empty {
               <tr>
-                <td colspan="7" class="py-12 text-center text-[#64748B]">
+                <td colspan="7" class="py-12 text-center text-muted">
                   <div class="flex flex-col items-center justify-center space-y-2">
                     <i class="pi pi-users text-2xl text-slate-300"></i>
                     <p class="font-medium text-slate-700">No se encontraron usuarios</p>
@@ -352,7 +352,7 @@
     </div>
 
     <!-- Paginador Compacto -->
-    <div class="border-t border-[#E2E8F0] bg-white flex justify-end">
+    <div class="border-t border-line bg-white flex justify-end">
       <p-paginator
         [first]="first()"
         [rows]="pageSize"
@@ -383,16 +383,16 @@
       <div class="space-y-4 pt-1">
         
         <!-- Tarjeta de Perfil Superior -->
-        <div class="flex items-center gap-3.5 p-3.5 rounded-xl bg-slate-50 border border-[#E2E8F0]">
+        <div class="flex items-center gap-3.5 p-3.5 rounded-xl bg-slate-50 border border-line">
           <div
             [class]="'w-12 h-12 rounded-full border-2 flex items-center justify-center font-bold text-base shrink-0 select-none shadow-2xs ' + getAvatarBg(u.nombre, u.apellido)">
             {{ getAvatarInitials(u.nombre, u.apellido) }}
           </div>
           <div class="min-w-0 flex-1">
-            <h2 class="text-sm font-bold text-[#0F172A] truncate">
+            <h2 class="text-sm font-bold text-ink truncate">
               {{ u.nombre }} {{ u.apellido }}
             </h2>
-            <p class="text-xs font-mono text-[#64748B] truncate">
+            <p class="text-xs font-mono text-muted truncate">
               {{ u.email }}
             </p>
           </div>
@@ -415,34 +415,34 @@
         <div class="space-y-2.5 text-xs">
           <!-- ID -->
           <div class="flex items-center justify-between py-1 border-b border-slate-100">
-            <span class="text-[#64748B]">Identificador (ID)</span>
-            <span class="font-mono text-[#0F172A] font-semibold">#{{ u.id }}</span>
+            <span class="text-muted">Identificador (ID)</span>
+            <span class="font-mono text-ink font-semibold">#{{ u.id }}</span>
           </div>
 
           <!-- Correo -->
           <div class="flex items-center justify-between py-1 border-b border-slate-100">
-            <span class="text-[#64748B]">Correo electrónico</span>
-            <span class="font-mono text-[#0F172A]">{{ u.email }}</span>
+            <span class="text-muted">Correo electrónico</span>
+            <span class="font-mono text-ink">{{ u.email }}</span>
           </div>
 
           <!-- Teléfono (solo si existe) -->
           @if (u.telefono) {
             <div class="flex items-center justify-between py-1 border-b border-slate-100">
-              <span class="text-[#64748B]">Teléfono</span>
-              <span class="text-[#0F172A] font-medium">{{ u.telefono }}</span>
+              <span class="text-muted">Teléfono</span>
+              <span class="text-ink font-medium">{{ u.telefono }}</span>
             </div>
           }
 
           <!-- Roles -->
           <div class="flex items-center justify-between py-1 border-b border-slate-100">
-            <span class="text-[#64748B]">Roles asignados</span>
+            <span class="text-muted">Roles asignados</span>
             <div class="flex flex-wrap gap-1 justify-end">
               @for (r of u.roles; track r) {
                 <span [class]="'px-2 py-0.5 rounded-md text-[11px] font-semibold border ' + getRoleClass(r)">
                   {{ getRoleLabel(r) }}
                 </span>
               } @empty {
-                <span class="text-[#64748B]">Sin roles</span>
+                <span class="text-muted">Sin roles</span>
               }
             </div>
           </div>
@@ -450,8 +450,8 @@
           <!-- Fecha de Creación -->
           @if (u.creadoEn) {
             <div class="flex items-center justify-between py-1">
-              <span class="text-[#64748B]">Fecha de registro</span>
-              <span class="font-mono text-[#0F172A]">{{ u.creadoEn | date:'dd/MM/yyyy HH:mm' }}</span>
+              <span class="text-muted">Fecha de registro</span>
+              <span class="font-mono text-ink">{{ u.creadoEn | date:'dd/MM/yyyy HH:mm' }}</span>
             </div>
           }
         </div>
@@ -461,11 +461,11 @@
 
     <!-- Pie del Diálogo de Detalle -->
     <ng-template #footer>
-      <div class="flex items-center justify-end gap-2 pt-2 border-t border-[#E2E8F0]">
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-line">
         <button
           type="button"
           (click)="cerrarDetalleModal()"
-          class="h-8 px-3 rounded-lg border border-[#E2E8F0] text-xs font-semibold text-[#64748B] hover:text-[#0F172A] hover:bg-slate-50 transition cursor-pointer">
+          class="h-8 px-3 rounded-lg border border-line text-xs font-semibold text-muted hover:text-ink hover:bg-slate-50 transition cursor-pointer">
           Cerrar
         </button>
 
@@ -474,7 +474,7 @@
             <button
               type="button"
               (click)="editarDesdeDetalle(u)"
-              class="h-8 px-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-lg text-xs font-semibold transition cursor-pointer shadow-xs inline-flex items-center gap-1.5">
+              class="h-8 px-3.5 bg-brand hover:bg-brand-strong text-white rounded-lg text-xs font-semibold transition cursor-pointer shadow-xs inline-flex items-center gap-1.5">
               <i class="pi pi-pencil text-xs"></i>
               <span>Editar</span>
             </button>
@@ -501,32 +501,32 @@
       <!-- Nombre y Apellido -->
       <div class="grid grid-cols-2 gap-3">
         <div>
-          <label class="block font-semibold text-[#0F172A] mb-1">Nombre *</label>
+          <label class="block font-semibold text-ink mb-1">Nombre *</label>
           <input
             [(ngModel)]="formNombre"
             name="nombre"
             required
             maxlength="100"
             placeholder="Ej. Juan"
-            class="w-full h-9 border border-[#E2E8F0] rounded-lg px-3 text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] transition"
+            class="w-full h-9 border border-line rounded-lg px-3 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand transition"
           />
         </div>
         <div>
-          <label class="block font-semibold text-[#0F172A] mb-1">Apellido *</label>
+          <label class="block font-semibold text-ink mb-1">Apellido *</label>
           <input
             [(ngModel)]="formApellido"
             name="apellido"
             required
             maxlength="100"
             placeholder="Ej. Pérez"
-            class="w-full h-9 border border-[#E2E8F0] rounded-lg px-3 text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] transition"
+            class="w-full h-9 border border-line rounded-lg px-3 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand transition"
           />
         </div>
       </div>
 
       <!-- Correo electrónico -->
       <div>
-        <label class="block font-semibold text-[#0F172A] mb-1">
+        <label class="block font-semibold text-ink mb-1">
           Correo electrónico *
           @if (isEditing()) {
             <span class="text-[11px] font-normal text-slate-400">(editable)</span>
@@ -539,7 +539,7 @@
           required
           maxlength="150"
           placeholder="usuario@dominio.com"
-          class="w-full h-9 border border-[#E2E8F0] rounded-lg px-3 text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] transition"
+          class="w-full h-9 border border-line rounded-lg px-3 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand transition"
         />
       </div>
 
@@ -547,7 +547,7 @@
       <div class="space-y-1.5">
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block font-semibold text-[#0F172A] mb-1">
+            <label class="block font-semibold text-ink mb-1">
               Contraseña {{ isEditing() ? '(opcional)' : '*' }}
             </label>
             <input
@@ -559,11 +559,11 @@
               maxlength="100"
               autocomplete="new-password"
               placeholder="••••••••"
-              class="w-full h-9 border border-[#E2E8F0] rounded-lg px-3 text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] transition"
+              class="w-full h-9 border border-line rounded-lg px-3 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand transition"
             />
           </div>
           <div>
-            <label class="block font-semibold text-[#0F172A] mb-1">
+            <label class="block font-semibold text-ink mb-1">
               Confirmar contraseña {{ isEditing() ? '(opcional)' : '*' }}
             </label>
             <input
@@ -575,11 +575,11 @@
               maxlength="100"
               autocomplete="new-password"
               placeholder="••••••••"
-              class="w-full h-9 border border-[#E2E8F0] rounded-lg px-3 text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] transition"
+              class="w-full h-9 border border-line rounded-lg px-3 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand transition"
             />
           </div>
         </div>
-        <p class="text-[11px] text-[#64748B]">
+        <p class="text-[11px] text-muted">
           @if (isEditing()) {
             Déjala vacía para conservarla. Si la cambias, usa al menos 8 caracteres y confirma el nuevo valor.
           } @else {
@@ -590,23 +590,23 @@
 
       <!-- Teléfono -->
       <div>
-        <label class="block font-semibold text-[#0F172A] mb-1">Teléfono (opcional)</label>
+        <label class="block font-semibold text-ink mb-1">Teléfono (opcional)</label>
         <input
           type="tel"
           [(ngModel)]="formTelefono"
           name="telefono"
           maxlength="30"
           placeholder="+591 70000000"
-          class="w-full h-9 border border-[#E2E8F0] rounded-lg px-3 text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] transition"
+          class="w-full h-9 border border-line rounded-lg px-3 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand transition"
         />
       </div>
 
       <!-- Roles (Selector Múltiple) -->
       <div>
-        <label class="block font-semibold text-[#0F172A] mb-1">
+        <label class="block font-semibold text-ink mb-1">
           Roles asignados * <span class="text-xs font-normal text-slate-500">(selección múltiple)</span>
         </label>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-2.5 bg-slate-50 border border-[#E2E8F0] rounded-xl max-h-44 overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-2.5 bg-slate-50 border border-line rounded-xl max-h-44 overflow-y-auto">
           @for (rol of roles(); track rol.id) {
             <label
               class="flex items-center gap-2.5 p-2 rounded-lg border transition-all cursor-pointer select-none"
@@ -636,12 +636,12 @@
       <!-- Checkbox de Usuario Activo en edición -->
       @if (isEditing()) {
         <div class="pt-1">
-          <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#0F172A] cursor-pointer">
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-ink cursor-pointer">
             <input
               type="checkbox"
               [(ngModel)]="formActivo"
               name="activo"
-              class="rounded border-[#E2E8F0] text-blue-600 focus:ring-blue-500"
+              class="rounded border-line text-blue-600 focus:ring-blue-500"
             />
             <span>Usuario activo en el sistema</span>
           </label>
@@ -652,19 +652,19 @@
 
     <!-- Pie del Diálogo de Formulario -->
     <ng-template #footer>
-      <div class="flex items-center justify-end gap-2 pt-2 border-t border-[#E2E8F0]">
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-line">
         <button
           type="button"
           (click)="cerrarModal()"
           [disabled]="saving()"
-          class="h-8 px-3 rounded-lg border border-[#E2E8F0] text-xs font-semibold text-[#64748B] hover:text-[#0F172A] hover:bg-slate-50 transition cursor-pointer disabled:opacity-50">
+          class="h-8 px-3 rounded-lg border border-line text-xs font-semibold text-muted hover:text-ink hover:bg-slate-50 transition cursor-pointer disabled:opacity-50">
           Cancelar
         </button>
         <button
           type="submit"
           form="usuario-form"
           [disabled]="saving()"
-          class="h-8 px-4 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-lg text-xs font-semibold transition cursor-pointer shadow-xs inline-flex items-center gap-1.5 disabled:opacity-50">
+          class="h-8 px-4 bg-brand hover:bg-brand-strong text-white rounded-lg text-xs font-semibold transition cursor-pointer shadow-xs inline-flex items-center gap-1.5 disabled:opacity-50">
           @if (saving()) {
             <i class="pi pi-spinner animate-spin text-xs"></i>
             <span>Guardando...</span>

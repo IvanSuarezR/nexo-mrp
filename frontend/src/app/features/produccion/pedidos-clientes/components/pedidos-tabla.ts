@@ -12,13 +12,13 @@ import { CampoOrdenacionPedido } from '../services/pedidos.store';
   imports: [CommonModule, DatePipe, PaginatorModule, SkeletonModule, TooltipModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+    <div class="bg-white rounded-xl border border-line shadow-xs overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-[0.8125rem] min-w-[1040px]">
           <thead>
-            <tr class="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[0.6875rem] font-semibold text-[#64748B] uppercase tracking-wider">
+            <tr class="border-b border-line bg-subtle text-[0.6875rem] font-semibold text-muted uppercase tracking-wider">
               <th
-                class="py-2.5 px-3.5 min-w-[150px] cursor-pointer select-none hover:text-[#0F172A] transition-colors"
+                class="py-2.5 px-3.5 min-w-[150px] cursor-pointer select-none hover:text-ink transition-colors"
                 (click)="onSort('codigoPedido')"
                 title="Ordenar por código">
                 <div class="flex items-center gap-1.5">
@@ -28,7 +28,7 @@ import { CampoOrdenacionPedido } from '../services/pedidos.store';
               </th>
 
               <th
-                class="py-2.5 px-3.5 min-w-[180px] cursor-pointer select-none hover:text-[#0F172A] transition-colors"
+                class="py-2.5 px-3.5 min-w-[180px] cursor-pointer select-none hover:text-ink transition-colors"
                 (click)="onSort('cliente')"
                 title="Ordenar por cliente">
                 <div class="flex items-center gap-1.5">
@@ -40,7 +40,7 @@ import { CampoOrdenacionPedido } from '../services/pedidos.store';
               <th class="py-2.5 px-3.5 w-28">Emisión</th>
 
               <th
-                class="py-2.5 px-3.5 w-32 cursor-pointer select-none hover:text-[#0F172A] transition-colors"
+                class="py-2.5 px-3.5 w-32 cursor-pointer select-none hover:text-ink transition-colors"
                 (click)="onSort('fechaComprometida')"
                 title="Ordenar por fecha comprometida">
                 <div class="flex items-center gap-1.5">
@@ -76,23 +76,23 @@ import { CampoOrdenacionPedido } from '../services/pedidos.store';
                   (keydown.enter)="verDetalle.emit(p)"
                   class="hover:bg-slate-50/80 transition-colors cursor-pointer group focus:outline-none focus:bg-blue-50/40">
 
-                  <td class="py-2.5 px-3.5 text-xs font-mono font-semibold text-[#2563EB] group-hover:underline">
+                  <td class="py-2.5 px-3.5 text-xs font-mono font-semibold text-brand group-hover:underline">
                     {{ p.codigoPedido }}
                   </td>
 
-                  <td class="py-2.5 px-3.5 text-xs text-[#0F172A] font-semibold leading-snug">
+                  <td class="py-2.5 px-3.5 text-xs text-ink font-semibold leading-snug">
                     {{ p.cliente }}
                   </td>
 
-                  <td class="py-2.5 px-3.5 text-xs text-[#64748B] font-mono">
+                  <td class="py-2.5 px-3.5 text-xs text-muted font-mono">
                     {{ p.fechaEmision | date: 'dd/MM/yyyy' }}
                   </td>
 
-                  <td class="py-2.5 px-3.5 text-xs text-[#0F172A] font-mono">
+                  <td class="py-2.5 px-3.5 text-xs text-ink font-mono">
                     {{ p.fechaComprometida | date: 'dd/MM/yyyy' }}
                   </td>
 
-                  <td class="py-2.5 px-3.5 text-center text-xs text-[#0F172A] font-mono">
+                  <td class="py-2.5 px-3.5 text-center text-xs text-ink font-mono">
                     {{ p.lineas.length }}
                   </td>
 
@@ -112,7 +112,7 @@ import { CampoOrdenacionPedido } from '../services/pedidos.store';
                         pTooltip="Ver detalle"
                         tooltipPosition="top"
                         aria-label="Ver detalle del pedido"
-                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#64748B] hover:text-[#2563EB] hover:bg-blue-50 transition cursor-pointer">
+                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-blue-50 transition cursor-pointer">
                         <i class="pi pi-eye text-xs"></i>
                       </button>
 
@@ -123,7 +123,7 @@ import { CampoOrdenacionPedido } from '../services/pedidos.store';
                           pTooltip="Editar pedido"
                           tooltipPosition="top"
                           aria-label="Editar pedido"
-                          class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#64748B] hover:text-[#2563EB] hover:bg-blue-50 transition cursor-pointer">
+                          class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-blue-50 transition cursor-pointer">
                           <i class="pi pi-pencil text-xs"></i>
                         </button>
                       }
@@ -144,7 +144,7 @@ import { CampoOrdenacionPedido } from '../services/pedidos.store';
                 </tr>
               } @empty {
                 <tr>
-                  <td colspan="7" class="py-12 text-center text-[#64748B]">
+                  <td colspan="7" class="py-12 text-center text-muted">
                     <div class="flex flex-col items-center justify-center space-y-2">
                       <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-1">
                         <i class="pi pi-shopping-cart text-2xl"></i>
@@ -162,7 +162,7 @@ import { CampoOrdenacionPedido } from '../services/pedidos.store';
                           <button
                             type="button"
                             (click)="crearNuevo.emit()"
-                            class="px-3 py-1.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-lg text-xs font-semibold transition cursor-pointer">
+                            class="px-3 py-1.5 bg-brand hover:bg-brand-strong text-white rounded-lg text-xs font-semibold transition cursor-pointer">
                             + Nuevo pedido
                           </button>
                         }
@@ -176,7 +176,7 @@ import { CampoOrdenacionPedido } from '../services/pedidos.store';
         </table>
       </div>
 
-      <div class="border-t border-[#E2E8F0] bg-white flex justify-end">
+      <div class="border-t border-line bg-white flex justify-end">
         <p-paginator
           [first]="(page() - 1) * pageSize()"
           [rows]="pageSize()"
@@ -220,8 +220,8 @@ export class PedidosTabla {
       return 'pi pi-sort text-slate-300';
     }
     return this.sortOrder() === 1
-      ? 'pi pi-sort-amount-up-alt text-[#2563EB]'
-      : 'pi pi-sort-amount-down text-[#2563EB]';
+      ? 'pi pi-sort-amount-up-alt text-brand'
+      : 'pi pi-sort-amount-down text-brand';
   }
 
   estadoLabel(p: PedidoResponse): string {

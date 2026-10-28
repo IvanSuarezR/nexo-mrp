@@ -40,7 +40,7 @@ import { AlmacenesService } from '../services/almacenes.service';
         
         <!-- Campo Nombre -->
         <div class="space-y-1">
-          <label class="block text-xs font-semibold text-[#0F172A]">
+          <label class="block text-xs font-semibold text-ink">
             Nombre del almacén <span class="text-red-500">*</span>
           </label>
           <input
@@ -48,7 +48,7 @@ import { AlmacenesService } from '../services/almacenes.service';
             formControlName="nombre"
             maxlength="100"
             placeholder="Ej. Almacén Central de Materia Prima"
-            class="w-full h-9 px-3 bg-slate-50 border border-[#E2E8F0] rounded-lg text-xs text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] focus:bg-white transition-all"
+            class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
           />
           @if (errorNombre()) {
             <p class="text-[11px] text-red-600 font-medium flex items-center gap-1">
@@ -67,10 +67,10 @@ import { AlmacenesService } from '../services/almacenes.service';
           <div class="p-3 bg-slate-50 border border-slate-200/80 rounded-xl space-y-2">
             <div class="flex items-center justify-between">
               <div>
-                <span class="text-xs font-semibold text-[#0F172A] block">
+                <span class="text-xs font-semibold text-ink block">
                   Estado del almacén
                 </span>
-                <span class="text-[11px] text-[#64748B]">
+                <span class="text-[11px] text-muted">
                   {{ form.get('activo')?.value ? 'El almacén está activo y disponible' : 'Almacén inactivo' }}
                 </span>
               </div>
@@ -81,7 +81,7 @@ import { AlmacenesService } from '../services/almacenes.service';
             </div>
 
             <!-- Aviso bajo el toggle -->
-            <p class="text-[11px] text-[#64748B] flex items-center gap-1.5 pt-1 border-t border-slate-200/60">
+            <p class="text-[11px] text-muted flex items-center gap-1.5 pt-1 border-t border-slate-200/60">
               <i class="pi pi-info-circle text-slate-400 text-xs shrink-0"></i>
               <span>No se puede desactivar un almacén con stock disponible.</span>
             </p>
@@ -108,14 +108,14 @@ import { AlmacenesService } from '../services/almacenes.service';
             type="button"
             (click)="cerrar()"
             [disabled]="guardando()"
-            class="px-3.5 py-2 text-xs font-semibold text-[#64748B] hover:text-[#0F172A] hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+            class="px-3.5 py-2 text-xs font-semibold text-muted hover:text-ink hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
           >
             Cancelar
           </button>
           <button
             type="submit"
             [disabled]="form.invalid || guardando()"
-            class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-xs transition-all cursor-pointer"
+            class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-brand hover:bg-brand-strong disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-xs transition-all cursor-pointer"
           >
             @if (guardando()) {
               <i class="pi pi-spinner animate-spin text-xs"></i>

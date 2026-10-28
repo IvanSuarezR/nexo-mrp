@@ -3,12 +3,12 @@
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
     <div>
       <div class="flex items-center gap-2">
-        <h1 class="text-lg sm:text-xl font-bold text-[#0F172A] tracking-tight">Bitácora de auditoría</h1>
-        <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-[#64748B] border border-slate-200 font-mono">
+        <h1 class="text-lg sm:text-xl font-bold text-ink tracking-tight">Bitácora de auditoría</h1>
+        <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-muted border border-slate-200 font-mono">
           {{ total() }}
         </span>
       </div>
-      <p class="text-xs text-[#64748B] mt-0.5">
+      <p class="text-xs text-muted mt-0.5">
         @if (esSuperAdmin()) {
           Actividad de la plataforma: quién hizo cada operación, cuándo y desde dónde.
         } @else {
@@ -30,7 +30,7 @@
         type="button"
         (click)="verificar()"
         [disabled]="verificando()"
-        class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer disabled:opacity-60">
+        class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-brand hover:bg-brand-strong text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer disabled:opacity-60">
         <i class="pi pi-shield text-xs" [class.animate-pulse]="verificando()"></i>
         <span>{{ verificando() ? 'Verificando…' : 'Verificar integridad' }}</span>
       </button>
@@ -59,16 +59,16 @@
   <!-- FILTROS -->
   <form
     (ngSubmit)="buscar()"
-    class="bg-white rounded-xl border border-[#E2E8F0] p-3 sm:p-4 shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
-    <label class="flex flex-col gap-1 text-[11px] font-semibold text-[#64748B] lg:col-span-2">
+    class="bg-white rounded-xl border border-line p-3 sm:p-4 shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+    <label class="flex flex-col gap-1 text-[11px] font-semibold text-muted lg:col-span-2">
       Usuario
       <input
         name="usuario"
         [(ngModel)]="filtro.usuario"
         placeholder="Correo o parte de él"
-        class="h-9 px-3 rounded-lg border border-[#E2E8F0] text-xs text-[#0F172A] focus:outline-none focus:border-[#2563EB]" />
+        class="h-9 px-3 rounded-lg border border-line text-xs text-ink focus:outline-none focus:border-brand" />
     </label>
-    <label class="flex flex-col gap-1 text-[11px] font-semibold text-[#64748B]">
+    <label class="flex flex-col gap-1 text-[11px] font-semibold text-muted">
       Operación
       <p-select
         name="operacion"
@@ -78,7 +78,7 @@
         [(ngModel)]="filtro.operacion"
         styleClass="w-full text-xs" />
     </label>
-    <label class="flex flex-col gap-1 text-[11px] font-semibold text-[#64748B]">
+    <label class="flex flex-col gap-1 text-[11px] font-semibold text-muted">
       Resultado
       <p-select
         name="resultado"
@@ -88,35 +88,35 @@
         [(ngModel)]="filtro.resultado"
         styleClass="w-full text-xs" />
     </label>
-    <label class="flex flex-col gap-1 text-[11px] font-semibold text-[#64748B]">
+    <label class="flex flex-col gap-1 text-[11px] font-semibold text-muted">
       Desde
       <input
         type="date"
         name="desde"
         [(ngModel)]="filtro.desde"
-        class="h-9 px-3 rounded-lg border border-[#E2E8F0] text-xs text-[#0F172A] focus:outline-none focus:border-[#2563EB]" />
+        class="h-9 px-3 rounded-lg border border-line text-xs text-ink focus:outline-none focus:border-brand" />
     </label>
-    <label class="flex flex-col gap-1 text-[11px] font-semibold text-[#64748B]">
+    <label class="flex flex-col gap-1 text-[11px] font-semibold text-muted">
       Hasta
       <input
         type="date"
         name="hasta"
         [(ngModel)]="filtro.hasta"
-        class="h-9 px-3 rounded-lg border border-[#E2E8F0] text-xs text-[#0F172A] focus:outline-none focus:border-[#2563EB]" />
+        class="h-9 px-3 rounded-lg border border-line text-xs text-ink focus:outline-none focus:border-brand" />
     </label>
-    <label class="flex flex-col gap-1 text-[11px] font-semibold text-[#64748B] lg:col-span-2">
+    <label class="flex flex-col gap-1 text-[11px] font-semibold text-muted lg:col-span-2">
       IP
       <input
         name="ip"
         [(ngModel)]="filtro.ip"
         placeholder="Ej. 190.129."
-        class="h-9 px-3 rounded-lg border border-[#E2E8F0] text-xs text-[#0F172A] focus:outline-none focus:border-[#2563EB]" />
+        class="h-9 px-3 rounded-lg border border-line text-xs text-ink focus:outline-none focus:border-brand" />
     </label>
     <div class="flex gap-2 lg:col-span-4 lg:justify-end">
       <button
         type="button"
         (click)="limpiar()"
-        class="h-9 px-3.5 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#64748B] rounded-lg text-xs font-semibold cursor-pointer">
+        class="h-9 px-3.5 bg-white hover:bg-slate-50 border border-line text-muted rounded-lg text-xs font-semibold cursor-pointer">
         Limpiar
       </button>
       <button
@@ -132,10 +132,10 @@
   }
 
   <!-- TABLA -->
-  <div class="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+  <div class="bg-white rounded-xl border border-line shadow-xs overflow-hidden">
     <div class="overflow-x-auto">
       <table class="w-full text-left text-xs">
-        <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-[#64748B]">
+        <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-muted">
           <tr>
             <th class="py-2.5 px-3.5 w-40">Fecha y hora</th>
             <th class="py-2.5 px-3.5 min-w-[180px]">Usuario</th>
@@ -145,7 +145,7 @@
             <th class="py-2.5 px-3.5 w-24 text-center">Resultado</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-[#F1F5F9]">
+        <tbody class="divide-y divide-slate-100">
           @if (cargando()) {
             @for (fila of [1, 2, 3, 4, 5]; track fila) {
               <tr>
@@ -155,17 +155,17 @@
           } @else {
             @for (r of registros(); track r.id) {
               <tr class="hover:bg-slate-50 cursor-pointer" (click)="alternar(r.id)">
-                <td class="py-2.5 px-3.5 font-mono text-[11px] text-[#334155]">{{ r.fecha | date: 'dd/MM/yyyy HH:mm:ss' }}</td>
-                <td class="py-2.5 px-3.5 text-[#0F172A]">{{ r.usuario || 'Sin sesión' }}</td>
+                <td class="py-2.5 px-3.5 font-mono text-[11px] text-slate-700">{{ r.fecha | date: 'dd/MM/yyyy HH:mm:ss' }}</td>
+                <td class="py-2.5 px-3.5 text-ink">{{ r.usuario || 'Sin sesión' }}</td>
                 <td class="py-2.5 px-3.5">
                   <span [class]="'px-2 py-0.5 rounded-md text-[11px] font-semibold border ' + claseOperacion(r.operacion)">
                     {{ etiquetaOperacion(r.operacion) }}
                   </span>
                 </td>
-                <td class="py-2.5 px-3.5 font-mono text-[11px] text-[#334155]">
+                <td class="py-2.5 px-3.5 font-mono text-[11px] text-slate-700">
                   <span class="font-semibold">{{ r.metodo }}</span> {{ r.ruta }}
                 </td>
-                <td class="py-2.5 px-3.5 font-mono text-[11px] text-[#334155]">{{ r.ip }}</td>
+                <td class="py-2.5 px-3.5 font-mono text-[11px] text-slate-700">{{ r.ip }}</td>
                 <td class="py-2.5 px-3.5 text-center">
                   <span [class]="'px-2 py-0.5 rounded-md text-[11px] font-semibold border ' + claseResultado(r.resultado)">
                     {{ r.resultado }}
@@ -176,19 +176,19 @@
                 <tr class="bg-slate-50/70">
                   <td colspan="6" class="px-3.5 py-3">
                     <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1.5 text-[11px]">
-                      <div><dt class="inline font-semibold text-[#64748B]">Registro:</dt> <dd class="inline font-mono">#{{ r.id }}</dd></div>
-                      <div><dt class="inline font-semibold text-[#64748B]">Operación del sistema:</dt> <dd class="inline font-mono">{{ r.accion || '—' }}</dd></div>
-                      <div><dt class="inline font-semibold text-[#64748B]">Entidad:</dt> <dd class="inline">{{ r.entidad || '—' }}{{ r.idEntidad ? ' #' + r.idEntidad : '' }}</dd></div>
-                      <div><dt class="inline font-semibold text-[#64748B]">Equipo o navegador:</dt> <dd class="inline">{{ r.agente || '—' }}</dd></div>
-                      <div class="md:col-span-2"><dt class="inline font-semibold text-[#64748B]">Datos enviados:</dt> <dd class="inline font-mono break-all">{{ r.datos || '—' }}</dd></div>
-                      <div class="md:col-span-2"><dt class="inline font-semibold text-[#64748B]">Hash:</dt> <dd class="inline font-mono break-all text-[#94A3B8]">{{ r.hash }}</dd></div>
+                      <div><dt class="inline font-semibold text-muted">Registro:</dt> <dd class="inline font-mono">#{{ r.id }}</dd></div>
+                      <div><dt class="inline font-semibold text-muted">Operación del sistema:</dt> <dd class="inline font-mono">{{ r.accion || '—' }}</dd></div>
+                      <div><dt class="inline font-semibold text-muted">Entidad:</dt> <dd class="inline">{{ r.entidad || '—' }}{{ r.idEntidad ? ' #' + r.idEntidad : '' }}</dd></div>
+                      <div><dt class="inline font-semibold text-muted">Equipo o navegador:</dt> <dd class="inline">{{ r.agente || '—' }}</dd></div>
+                      <div class="md:col-span-2"><dt class="inline font-semibold text-muted">Datos enviados:</dt> <dd class="inline font-mono break-all">{{ r.datos || '—' }}</dd></div>
+                      <div class="md:col-span-2"><dt class="inline font-semibold text-muted">Hash:</dt> <dd class="inline font-mono break-all text-[#94A3B8]">{{ r.hash }}</dd></div>
                     </dl>
                   </td>
                 </tr>
               }
             } @empty {
               <tr>
-                <td colspan="6" class="py-12 text-center text-[#64748B]">No hay registros para estos filtros.</td>
+                <td colspan="6" class="py-12 text-center text-muted">No hay registros para estos filtros.</td>
               </tr>
             }
           }

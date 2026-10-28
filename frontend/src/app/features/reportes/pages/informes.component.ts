@@ -19,20 +19,52 @@ import { AuthService } from '@core/auth/auth.service';
 import { Permissions } from '@core/permissions/permission.constants';
 import { MrpCorridaResponse, MrpMatrizFilaResponse } from '../../mrp/models/mrp.models';
 import {
+  AnaliticaCarteraPedidosDto,
+  AnaliticaInventarioEvolucionDto,
+  AnaliticaKardexFlujoDto,
+  AnaliticaMpsCumplimientoDto,
+  AnaliticaParetoAbcDto,
+  ArticuloAbcReporteItem,
   AsistenteIaConsultaResponse,
   BiDashboardResponse,
+  CatalogoReporteItem,
   FaltanteCriticoItem,
   FilaInventarioProyectadoUi,
   InventarioProyectadoReportResponse,
+  KardexMovimientoItem,
+  MpsCumplimientoItem,
+  PedidoClienteReporteItem,
   QbeConsultaRequest,
   QbeEntidadMetadato,
   QbeFiltro,
   QbeGraficoSerieItem,
   QbeResultadoResponse,
+  ReportePaginadoResponse,
   TipoAgregacionQbe,
   TipoGraficoQbe,
 } from '../models/reportes.models';
 import { ReportesService } from '../services/reportes.service';
+
+export type CodigoReporteFijo =
+  | 'INVENTARIO_PROYECTADO'
+  | 'FALTANTES_CRITICOS'
+  | 'CATALOGO_ABC'
+  | 'KARDEX_MOVIMIENTOS'
+  | 'MPS_CUMPLIMIENTO'
+  | 'PEDIDOS_CLIENTES';
+
+export interface DefinicionReporteFijo {
+  codigo: CodigoReporteFijo;
+  titulo: string;
+  modulo: string;
+  descripcion: string;
+  icono: string;
+}
+
+export interface OpcionItem<T = string> {
+  label: string;
+  value: T;
+}
 
 interface OpcionCorrida {
   label: string;
@@ -76,6 +108,165 @@ export class InformesComponent implements OnInit, OnDestroy {
       this.auth.hasAnyRole(['ADMINISTRADOR', 'PLANIFICADOR', 'JEFE_PRODUCCION'])
     );
   });
+
+  // =========================================================================
+  // ESTADO SpE-25: CATÁLOGO DE REPORTES FIJOS / GENERALES
+  // =========================================================================
+  readonly catalogoReportes: DefinicionReporteFijo[] = [
+    {
+      codigo: 'INVENTARIO_PROYECTADO',
+      titulo: 'Inventario Proyectado MRP',
+      modulo: 'MRP / Planificación',
+      descripcion: 'Evolución período a período del inventario proyectado, necesidades brutas y recepciones.',
+      icono: 'pi-chart-line',
+    },
+    {
+      codigo: 'FALTANTES_CRITICOS',
+      titulo: 'Faltantes Críticos & Quiebres',
+      modulo: 'MRP / Alertas',
+      descripcion: 'Detección temprana de quiebres de stock con semana estimada y acción de mitigación.',
+      icono: 'pi-exclamation-triangle',
+    },
+    {
+      codigo: 'CATALOGO_ABC',
+      titulo: 'Catálogo de Artículos Valorizado ABC',
+      modulo: 'Catálogo',
+      descripcion: 'Padrón de artículos con clasificación ABC de Pareto, existencias y valoración estimada.',
+      icono: 'pi-tags',
+    },
+    {
+      codigo: 'KARDEX_MOVIMIENTOS',
+      titulo: 'Kártex de Movimientos',
+      modulo: 'Inventario',
+      descripcion: 'Trazabilidad de entradas, salidas, ajustes y transferencias con almacén y usuario.',
+      icono: 'pi-history',
+    },
+    {
+      codigo: 'MPS_CUMPLIMIENTO',
+      titulo: 'Programa Maestro de Producción (MPS)',
+      modulo: 'Producción',
+      descripcion: 'Plan Maestro consolidado con pronósticos, pedidos firmes, MPS final y cálculo ATP.',
+      icono: 'pi-calendar',
+    },
+    {
+      codigo: 'PEDIDOS_CLIENTES',
+      titulo: 'Cartera de Pedidos de Clientes',
+      modulo: 'Ventas / Demanda',
+      descripcion: 'Registro de compromisos comerciales, estados de entrega, líneas y cantidades demandadas.',
+      icono: 'pi-shopping-bag',
+    },
+  ];
+
+  readonly reporteFijoSeleccionado = signal<CodigoReporteFijo>('INVENTARIO_PROYECTADO');
+
+  readonly reporteFijoActual = computed(() => {
+    const cod = this.reporteFijoSeleccionado();
+    return this.catalogoReportes.find((r) => r.codigo === cod) ?? this.catalogoReportes[0];
+  });
+
+  // Resultados de datos para reportes generales
+  readonly reporteAbc = signal<ReportePaginadoResponse<ArticuloAbcReporteItem> | null>(null);
+  readonly reporteKardex = signal<ReportePaginadoResponse<KardexMovimientoItem> | null>(null);
+  readonly reporteMps = signal<ReportePaginadoResponse<MpsCumplimientoItem> | null>(null);
+  readonly reportePedidos = signal<ReportePaginadoResponse<PedidoClienteReporteItem> | null>(null);
+
+  // Señales analíticas de alto impacto para toma de decisiones
+  readonly analiticaInventario = signal<AnaliticaInventarioEvolucionDto | null>(null);
+  readonly analiticaParetoAbc = signal<AnaliticaParetoAbcDto | null>(null);
+  readonly analiticaMps = signal<AnaliticaMpsCumplimientoDto | null>(null);
+  readonly analiticaKardexFlujo = signal<AnaliticaKardexFlujoDto | null>(null);
+  readonly analiticaCarteraPedidos = signal<AnaliticaCarteraPedidosDto | null>(null);
+
+  // Filtros de reportes generales
+  readonly filtroAbcClase = signal<string>('');
+  readonly filtroAbcTipo = signal<string>('');
+  readonly filtroAbcOrigen = signal<string>('');
+  readonly filtroAbcSoloActivos = signal<boolean>(true);
+
+  readonly filtroKardexTipoMovimiento = signal<string>('');
+  readonly filtroKardexFechaInicio = signal<string>('');
+  readonly filtroKardexFechaFin = signal<string>('');
+
+  readonly filtroMpsAnio = signal<number | null>(new Date().getFullYear());
+
+  readonly filtroPedidosEstado = signal<string>('');
+  readonly filtroPedidosCliente = signal<string>('');
+
+  // Paginación común para reportes generales
+  readonly paginaGeneral = signal<number>(0);
+  readonly tamanoPaginaGeneral = signal<number>(15);
+
+  // Opciones para Selects de filtros generales
+  readonly opcionesTipoArticulo: OpcionItem[] = [
+    { label: 'Todos los tipos', value: '' },
+    { label: 'Producto Terminado', value: 'PRODUCTO_TERMINADO' },
+    { label: 'Materia Prima', value: 'MATERIA_PRIMA' },
+    { label: 'Componente / Subensamble', value: 'COMPONENTE' },
+    { label: 'Suministro', value: 'SUMINISTRO' },
+  ];
+
+  readonly opcionesOrigenArticulo: OpcionItem[] = [
+    { label: 'Todos los orígenes', value: '' },
+    { label: 'Fabricado (Interno)', value: 'FABRICADO' },
+    { label: 'Comprado (Proveedor)', value: 'COMPRADO' },
+  ];
+
+  readonly opcionesTipoMovimientoKardex: OpcionItem[] = [
+    { label: 'Todos los movimientos', value: '' },
+    { label: 'Entrada por Recepción / Compra', value: 'ENTRADA' },
+    { label: 'Salida a Producción / Despacho', value: 'SALIDA' },
+    { label: 'Ajuste de Inventario', value: 'AJUSTE' },
+    { label: 'Transferencia entre Almacenes', value: 'TRASLADO' },
+  ];
+
+  readonly opcionesEstadoPedido: OpcionItem[] = [
+    { label: 'Todos los estados', value: '' },
+    { label: 'Borrador', value: 'BORRADOR' },
+    { label: 'Confirmado', value: 'CONFIRMADO' },
+    { label: 'En Producción', value: 'EN_PRODUCCION' },
+    { label: 'Completado', value: 'COMPLETADO' },
+    { label: 'Cancelado', value: 'CANCELADO' },
+  ];
+
+  // Métricas computadas para los reportes generales
+  readonly metricasAbc = computed(() => {
+    const data = this.reporteAbc()?.datos ?? [];
+    const totalReg = this.reporteAbc()?.totalRegistros ?? 0;
+    const valorTotal = data.reduce((acc, it) => acc + (Number(it.valorTotalEstimado) || 0), 0);
+    const cantA = data.filter((it) => it.clasificacionAbc === 'A').length;
+    const cantB = data.filter((it) => it.clasificacionAbc === 'B').length;
+    const cantC = data.filter((it) => it.clasificacionAbc === 'C').length;
+    return { totalReg, valorTotal, cantA, cantB, cantC };
+  });
+
+  readonly metricasKardex = computed(() => {
+    const data = this.reporteKardex()?.datos ?? [];
+    const totalReg = this.reporteKardex()?.totalRegistros ?? 0;
+    const totalEntradas = data.filter((it) => it.tipoMovimiento === 'ENTRADA').length;
+    const totalSalidas = data.filter((it) => it.tipoMovimiento === 'SALIDA').length;
+    return { totalReg, totalEntradas, totalSalidas };
+  });
+
+  readonly metricasMps = computed(() => {
+    const data = this.reporteMps()?.datos ?? [];
+    const totalReg = this.reporteMps()?.totalRegistros ?? 0;
+    const totalMpsFinal = data.reduce((acc, it) => acc + (Number(it.mpsFinal) || 0), 0);
+    const totalPedidosFirmes = data.reduce((acc, it) => acc + (Number(it.pedidosFirmes) || 0), 0);
+    return { totalReg, totalMpsFinal, totalPedidosFirmes };
+  });
+
+  readonly metricasPedidos = computed(() => {
+    const data = this.reportePedidos()?.datos ?? [];
+    const totalReg = this.reportePedidos()?.totalRegistros ?? 0;
+    const totalUnidades = data.reduce((acc, it) => acc + (Number(it.cantidadTotal) || 0), 0);
+    const confirmados = data.filter((it) => it.estado === 'CONFIRMADO' || it.estado === 'EN_PRODUCCION').length;
+    return { totalReg, totalUnidades, confirmados };
+  });
+
+  readonly faltantesRequierenFabricacion = computed(() => {
+    return this.faltantesCriticos().filter((f) => f.tipoAccionRecomendada === 'PRODUCCION').length;
+  });
+
 
   // =========================================================================
   // ESTADO NIVEL 1: INVENTARIO PROYECTADO Y FALTANTES (HU-38 / HU-40)
@@ -138,6 +329,7 @@ export class InformesComponent implements OnInit, OnDestroy {
         const esCritico = p.alerta === 'QUIEBRE' || invProyectado < 0;
 
         let accionRecomendada = '-';
+
         if (esCritico) {
           accionRecomendada = art.clasificacionAbc === 'A' ? 'Adelantar LOP Urgente' : 'Revisar Proveedor';
         } else if (p.alerta === 'SEGURIDAD') {
@@ -484,6 +676,11 @@ export class InformesComponent implements OnInit, OnDestroy {
           },
         });
 
+        this.reportesService.getAnaliticaInventario(corridaId).subscribe({
+          next: (analitica) => this.analiticaInventario.set(analitica),
+          error: () => this.analiticaInventario.set(null),
+        });
+
         this.reportesService.getFaltantesCriticos(corridaId, this.filtroAbc()).subscribe({
           next: (faltantes) => {
             this.faltantesCriticos.set(faltantes ?? []);
@@ -551,6 +748,250 @@ export class InformesComponent implements OnInit, OnDestroy {
       },
     });
   }
+
+  // ---------------------------------------------------------------------------
+  // Lógica SpE-25: Catálogo de Reportes Fijos / Generales
+  // ---------------------------------------------------------------------------
+  seleccionarReporteFijo(codigo: CodigoReporteFijo): void {
+    this.reporteFijoSeleccionado.set(codigo);
+    this.paginaGeneral.set(0);
+    this.error.set(null);
+
+    switch (codigo) {
+      case 'INVENTARIO_PROYECTADO':
+      case 'FALTANTES_CRITICOS':
+        if (this.corridas().length === 0) {
+          this.cargarCorridas();
+        } else if (!this.inventarioReporte()) {
+          this.cargarReporte();
+        }
+        break;
+      case 'CATALOGO_ABC':
+        if (!this.reporteAbc()) {
+          this.cargarReporteAbc();
+        }
+        break;
+      case 'KARDEX_MOVIMIENTOS':
+        if (!this.reporteKardex()) {
+          this.cargarReporteKardex();
+        }
+        break;
+      case 'MPS_CUMPLIMIENTO':
+        if (!this.reporteMps()) {
+          this.cargarReporteMps();
+        }
+        break;
+      case 'PEDIDOS_CLIENTES':
+        if (!this.reportePedidos()) {
+          this.cargarReportePedidos();
+        }
+        break;
+    }
+  }
+
+  ejecutarReporteFijo(): void {
+    const cod = this.reporteFijoSeleccionado();
+    switch (cod) {
+      case 'INVENTARIO_PROYECTADO':
+      case 'FALTANTES_CRITICOS':
+        this.cargarReporte();
+        break;
+      case 'CATALOGO_ABC':
+        this.cargarReporteAbc();
+        break;
+      case 'KARDEX_MOVIMIENTOS':
+        this.cargarReporteKardex();
+        break;
+      case 'MPS_CUMPLIMIENTO':
+        this.cargarReporteMps();
+        break;
+      case 'PEDIDOS_CLIENTES':
+        this.cargarReportePedidos();
+        break;
+    }
+  }
+
+  cargarReporteAbc(): void {
+    this.loading.set(true);
+    this.error.set(null);
+
+    this.reportesService.getAnaliticaParetoAbc().subscribe({
+      next: (analitica) => this.analiticaParetoAbc.set(analitica),
+      error: () => this.analiticaParetoAbc.set(null),
+    });
+
+    this.reportesService
+      .getArticulosAbc({
+        page: this.paginaGeneral(),
+        size: this.tamanoPaginaGeneral(),
+        claseAbc: this.filtroAbcClase(),
+        tipo: this.filtroAbcTipo(),
+        origen: this.filtroAbcOrigen(),
+        soloActivos: this.filtroAbcSoloActivos(),
+      })
+      .subscribe({
+        next: (data) => {
+          this.reporteAbc.set(data);
+          this.loading.set(false);
+        },
+        error: (err) => {
+          this.loading.set(false);
+          this.error.set(err?.error?.message ?? 'Error al cargar el Catálogo Valorizado ABC.');
+        },
+      });
+  }
+
+  cargarReporteKardex(): void {
+    this.loading.set(true);
+    this.error.set(null);
+
+    this.reportesService.getAnaliticaKardexFlujo().subscribe({
+      next: (analitica) => this.analiticaKardexFlujo.set(analitica),
+      error: () => this.analiticaKardexFlujo.set(null),
+    });
+
+    this.reportesService
+      .getKardexMovimientos({
+        page: this.paginaGeneral(),
+        size: this.tamanoPaginaGeneral(),
+        tipoMovimiento: this.filtroKardexTipoMovimiento(),
+        fechaInicio: this.filtroKardexFechaInicio(),
+        fechaFin: this.filtroKardexFechaFin(),
+      })
+      .subscribe({
+        next: (data) => {
+          this.reporteKardex.set(data);
+          this.loading.set(false);
+        },
+        error: (err) => {
+          this.loading.set(false);
+          this.error.set(err?.error?.message ?? 'Error al cargar el Kártex de Movimientos.');
+        },
+      });
+  }
+
+  cargarReporteMps(): void {
+    this.loading.set(true);
+    this.error.set(null);
+
+    this.reportesService.getAnaliticaMpsCumplimiento(this.filtroMpsAnio() ?? undefined).subscribe({
+      next: (analitica) => this.analiticaMps.set(analitica),
+      error: () => this.analiticaMps.set(null),
+    });
+
+    this.reportesService
+      .getMpsCumplimiento({
+        page: this.paginaGeneral(),
+        size: this.tamanoPaginaGeneral(),
+        anio: this.filtroMpsAnio(),
+      })
+      .subscribe({
+        next: (data) => {
+          this.reporteMps.set(data);
+          this.loading.set(false);
+        },
+        error: (err) => {
+          this.loading.set(false);
+          this.error.set(err?.error?.message ?? 'Error al cargar el reporte de Cumplimiento MPS.');
+        },
+      });
+  }
+
+  cargarReportePedidos(): void {
+    this.loading.set(true);
+    this.error.set(null);
+
+    this.reportesService.getAnaliticaCarteraPedidos().subscribe({
+      next: (analitica) => this.analiticaCarteraPedidos.set(analitica),
+      error: () => this.analiticaCarteraPedidos.set(null),
+    });
+
+    this.reportesService
+      .getPedidosClientes({
+        page: this.paginaGeneral(),
+        size: this.tamanoPaginaGeneral(),
+        estado: this.filtroPedidosEstado(),
+        cliente: this.filtroPedidosCliente(),
+      })
+      .subscribe({
+        next: (data) => {
+          this.reportePedidos.set(data);
+          this.loading.set(false);
+        },
+        error: (err) => {
+          this.loading.set(false);
+          this.error.set(err?.error?.message ?? 'Error al cargar la Cartera de Pedidos.');
+        },
+      });
+  }
+
+  cambiarPaginaGeneral(delta: number): void {
+    const actual = this.paginaGeneral();
+    const nueva = Math.max(0, actual + delta);
+    if (nueva !== actual) {
+      this.paginaGeneral.set(nueva);
+      this.ejecutarReporteFijo();
+    }
+  }
+
+  cambiarTamanoGeneral(event: any): void {
+    const val = Number(event?.target?.value ?? event?.value ?? 15);
+    this.tamanoPaginaGeneral.set(val);
+    this.paginaGeneral.set(0);
+    this.ejecutarReporteFijo();
+  }
+
+  exportarReporteFijo(formato: 'xlsx' | 'pdf'): void {
+    const codigo = this.reporteFijoSeleccionado();
+
+    if (codigo === 'INVENTARIO_PROYECTADO' || codigo === 'FALTANTES_CRITICOS') {
+      this.exportar(formato);
+      return;
+    }
+
+    this.exportando.set(true);
+    const filtros: Record<string, any> = {};
+
+    if (codigo === 'CATALOGO_ABC') {
+      filtros['claseAbc'] = this.filtroAbcClase();
+      filtros['tipo'] = this.filtroAbcTipo();
+      filtros['origen'] = this.filtroAbcOrigen();
+      filtros['soloActivos'] = this.filtroAbcSoloActivos();
+    } else if (codigo === 'KARDEX_MOVIMIENTOS') {
+      filtros['tipoMovimiento'] = this.filtroKardexTipoMovimiento();
+      filtros['fechaInicio'] = this.filtroKardexFechaInicio();
+      filtros['fechaFin'] = this.filtroKardexFechaFin();
+    } else if (codigo === 'MPS_CUMPLIMIENTO') {
+      filtros['anio'] = this.filtroMpsAnio();
+    } else if (codigo === 'PEDIDOS_CLIENTES') {
+      filtros['estado'] = this.filtroPedidosEstado();
+      filtros['cliente'] = this.filtroPedidosCliente();
+    }
+
+    const timestamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 15);
+    const nombreArchivo = `Reporte_${codigo}_${timestamp}.${formato}`;
+
+    this.reportesService.exportarReporteGeneral(codigo, formato, filtros).subscribe({
+      next: (blob) => {
+        this.reportesService.descargarArchivo(blob, nombreArchivo);
+        this.exportando.set(false);
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Descarga Completa',
+          detail: `Reporte ${codigo} descargado en formato ${formato.toUpperCase()}.`,
+        });
+      },
+      error: () => {
+        this.exportando.set(false);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Fallo de Exportación',
+          detail: 'No se pudo generar el archivo de exportación solicitado.',
+        });
+      },
+    });
+  }
+
 
   // ---------------------------------------------------------------------------
   // Lógica Nivel 2: QBE (Query By Example) & Text-to-QBE con IA

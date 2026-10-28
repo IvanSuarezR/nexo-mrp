@@ -187,3 +187,201 @@ export interface AsistenteIaConsultaResponse {
   datos: Record<string, any>[];
 }
 
+// =============================================================================
+// Interfaces SpE-25: Catálogo de Reportes Generales con Filtros y Paginación
+// =============================================================================
+
+export interface FiltroDefinicion {
+  clave: string;
+  etiqueta: string;
+  tipo: 'TEXTO' | 'OPCION' | 'NUMERO' | 'FECHA' | 'BOOLEANO' | 'CORRIDA' | 'ALMACEN' | 'ARTICULO';
+  opciones: string[];
+  requerido: boolean;
+}
+
+export interface CatalogoReporteItem {
+  codigo: string;
+  nombre: string;
+  categoria: string;
+  descripcion: string;
+  filtros: FiltroDefinicion[];
+  formatosExportacion: string[];
+}
+
+export interface ReportePaginadoResponse<T> {
+  codigoReporte: string;
+  titulo: string;
+  totalRegistros: number;
+  paginaActual: number;
+  totalPaginas: number;
+  tamanioPagina: number;
+  datos: T[];
+}
+
+export interface KardexMovimientoItem {
+  idMovimiento: number;
+  fecha: string;
+  tipoMovimiento: string;
+  codigoArticulo: string;
+  nombreArticulo: string;
+  nombreAlmacen: string;
+  cantidad: number;
+  motivo: string;
+  usuarioNombre: string;
+}
+
+export interface ArticuloAbcReporteItem {
+  idArticulo: number;
+  codigo: string;
+  descripcion: string;
+  unidad: string;
+  tipo: string;
+  origen: string;
+  clasificacionAbc: string;
+  costoUnitario: number;
+  stockSeguridad: number;
+  loteMinimo: number;
+  stockActual: number;
+  valorTotalEstimado: number;
+}
+
+export interface MpsCumplimientoItem {
+  idMps: number;
+  semana: number;
+  anio: number;
+  codigoArticulo: string;
+  nombreArticulo: string;
+  pronostico: number;
+  pedidosFirmes: number;
+  mpsFinal: number;
+  disponibleParaPrometer: number;
+}
+
+export interface PedidoClienteReporteItem {
+  idPedido: number;
+  codigoPedido: string;
+  cliente: string;
+  fechaEmision: string;
+  fechaComprometida: string;
+  estado: string;
+  totalLineas: number;
+  cantidadTotal: number;
+}
+
+// =============================================================================
+// Interfaces SpE-26: Guardar y Reutilizar Consultas Dinámicas QBE
+// =============================================================================
+
+export interface GuardarConsultaQbeRequest {
+  nombre: string;
+  descripcion: string;
+  entidad: string;
+  configuracionJson: string;
+}
+
+export interface ConsultaQbeGuardadaItem {
+  id: number;
+  nombre: string;
+  descripcion: string;
+  entidad: string;
+  configuracionJson: string;
+  usuarioEmail: string;
+  fechaCreacion: string;
+}
+
+// =============================================================================
+// Interfaces Analítica para Toma de Decisiones (Catálogo de Reportes)
+// =============================================================================
+
+export interface ItemEvolucionSemanal {
+  semana: number;
+  inventarioProyectado: number;
+  esQuiebre: boolean;
+  esSeguridad: boolean;
+}
+
+export interface AnaliticaInventarioEvolucionDto {
+  corridaId: number;
+  corridaCodigo: string;
+  articuloId: number;
+  articuloCodigo: string;
+  articuloDescripcion: string;
+  periodos: ItemEvolucionSemanal[];
+}
+
+export interface CategoriaAbcResumen {
+  clase: string;
+  totalArticulos: number;
+  valorTotal: number;
+  porcentajeCapital: number;
+}
+
+export interface TopArticuloCapital {
+  codigo: string;
+  descripcion: string;
+  clase: string;
+  existencia: number;
+  costoUnitario: number;
+  valorTotal: number;
+  porcentajeAcumulado: number;
+}
+
+export interface AnaliticaParetoAbcDto {
+  capitalTotalInventario: number;
+  totalArticulos: number;
+  categorias: CategoriaAbcResumen[];
+  topArticulos: TopArticuloCapital[];
+}
+
+export interface SemanaMpsResumen {
+  semana: number;
+  anio: number;
+  pronosticoTotal: number;
+  pedidosFirmesTotal: number;
+  mpsFinalTotal: number;
+  atpTotal: number;
+  sobrecarga: boolean;
+}
+
+export interface AnaliticaMpsCumplimientoDto {
+  anio: number;
+  totalDemandaPronosticada: number;
+  totalPedidosFirmes: number;
+  totalMpsProgramado: number;
+  semanas: SemanaMpsResumen[];
+}
+
+export interface PeriodoFlujoKardex {
+  periodo: string;
+  entradas: number;
+  salidas: number;
+  balanceNeto: number;
+  ajustesMermas: number;
+}
+
+export interface AnaliticaKardexFlujoDto {
+  totalEntradas: number;
+  totalSalidas: number;
+  saldoNetoFlujo: number;
+  seriesFlujo: PeriodoFlujoKardex[];
+}
+
+export interface EstadoPedidoResumen {
+  estado: string;
+  cantidadPedidos: number;
+  totalUnidades: number;
+}
+
+export interface AnaliticaCarteraPedidosDto {
+  totalPedidos: number;
+  pedidosATiempo: number;
+  pedidosEnRiesgo: number;
+  pedidosAtrasados: number;
+  pedidosCompletados: number;
+  tasaCumplimiento: number;
+  unidadesTotalesComprometidas: number;
+  distribucionPorEstado: EstadoPedidoResumen[];
+}
+
+
+

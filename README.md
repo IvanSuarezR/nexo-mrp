@@ -16,17 +16,10 @@ Sistema web para la planificación de requerimientos de materiales y producción
 1. Abre esta carpeta en VS Code.
 2. Instala las extensiones recomendadas cuando VS Code las solicite.
 3. Presiona `Ctrl+Shift+P`, ejecuta **Tasks: Run Task** y selecciona `NexoMRP: Preparar entorno`.
-4. Ejecuta las tareas `Backend: Ejecutar local` y `Frontend: Ejecutar` en terminales separadas.
+4. Ejecuta las tareas `Backend: Ejecutar local` y `Frontend: Ejecutar` en terminales separadas. La tarea del backend usa PostgreSQL local (ver [Ejecución con PostgreSQL local](#ejecución-con-postgresql-local)); sin PostgreSQL usa la [ejecución manual con H2](#ejecución-manual-con-h2).
 5. Abre <http://localhost:4200>.
 
-Credenciales locales iniciales:
-
-- Correo: `admin@nexomrp.local`
-- Contraseña: `Admin123!`
-
-El perfil local usa una base H2 guardada en `backend/data/`, por lo que no necesitas instalar PostgreSQL ni Docker para la primera prueba. Cambia la contraseña inicial antes de utilizar el sistema fuera del equipo de desarrollo.
-
-## Ejecución manual
+## Ejecución manual con H2
 
 Backend:
 
@@ -42,6 +35,23 @@ Frontend, en otra terminal:
 ```
 
 La API se publica en <http://localhost:8080>, la aplicación en <http://localhost:4200> y la consola H2 local en <http://localhost:8080/h2-console>.
+
+Credenciales locales iniciales:
+
+- Correo: `admin@nexomrp.local`
+- Contraseña: `Admin123!`
+
+El perfil local usa una base H2 guardada en `backend/data/`, por lo que no necesitas instalar PostgreSQL ni Docker para la primera prueba. Si esa base es de una versión anterior y el backend falla al arrancar, borra `backend/data/nexomrp.mv.db` para que se cree de nuevo. Cambia la contraseña inicial antes de utilizar el sistema fuera del equipo de desarrollo.
+
+## Ejecución con PostgreSQL local
+
+Es la forma de ver todo como en producción: Flyway aplica las migraciones al arrancar y el backend valida el esquema.
+
+1. Copia `.env.example` como `.env` y completa la base (`POSTGRES_*`), `JWT_SECRET` y la cuenta `SUPER_ADMIN_*`.
+2. Opcional: en `.env.verify.local` (ignorado por git) van las variables que solo valen en tu equipo y reemplazan a las del `.env`; por ejemplo `DB_URL` para usar otra base, `NEXO_ADMIN_*`, `BITACORA_CLAVE` para la copia cifrada de la bitácora, o `STRIPE_MOCK_ENABLED=true` y `STRIPE_MOCK_ALLOWED=true` para simular los pagos con tarjeta.
+3. Ejecuta `.\scripts\run-backend.ps1` y, en otra terminal, `.\scripts\run-frontend.ps1`.
+
+Los archivos de la bitácora y de los respaldos se guardan en `backend/data/almacenamiento/`; en Cloud Run van a Cloud Storage.
 
 El despliegue automatico a Google Cloud y sus requisitos estan documentados en [docs/despliegue/deploy-gcp.md](docs/despliegue/deploy-gcp.md).
 

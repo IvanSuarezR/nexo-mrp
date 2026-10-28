@@ -27,9 +27,9 @@ paso a producción es un PR `staging-main` → `main`, que despliega a Cloud Run
 | HU-49 | rama `ivan` | Super Admin, Admin y Usuario; el Super Admin administra la plataforma y no entra a los datos de las empresas | [niveles-usuario/hu49-tres-niveles-de-usuario.md](niveles-usuario/hu49-tres-niveles-de-usuario.md) |
 | HU-50 | `staging-main` (no había código) | Filtro HTTP, cadena SHA-256 por empresa, tabla inmutable (`V37`), copia cifrada en Cloud Storage y lector en Python | [auditoria/hu50-bitacora-de-auditoria.md](auditoria/hu50-bitacora-de-auditoria.md) |
 | HU-51 | `bruno` + `staging-main` | Catálogo de reportes, QBE con consultas guardadas (`V35`), tablero BI, exportación Excel/PDF y reportes de la plataforma para el Super Admin | [reportes/reportes-avanzados-qbe-bi.md](reportes/reportes-avanzados-qbe-bi.md) |
-| HU-52 | `Martinez`, portada | Colores, modo, logo, idioma es/en y menú por empresa (`V36`) | [personalizacion/hu52-personalizacion-de-interfaz.md](personalizacion/hu52-personalizacion-de-interfaz.md) |
+| HU-52 | `Martinez`, portada; rediseñada en `staging-main` | Temas de color listos o propios, modo claro u oscuro en toda la aplicación, logo, idioma es/en y menú por empresa (`V36`) | [personalizacion/hu52-personalizacion-de-interfaz.md](personalizacion/hu52-personalizacion-de-interfaz.md) |
 | HU-53 | `staging-main` (no había código) | Respaldos por empresa, totales o por módulo, restauración y respaldos automáticos según el plan (`V38`) | [respaldos/hu53-respaldo-y-restauracion.md](respaldos/hu53-respaldo-y-restauracion.md) |
-| HU-54 | `staging-main` (no había código) | App Android (`mobile/`) según roles y plan, con escaneo de códigos de barras y QR | [movil/hu54-app-movil-y-escaneo.md](movil/hu54-app-movil-y-escaneo.md) |
+| HU-54 | `staging-main` (no había código) | App Android (`mobile/`) según roles y plan, con escaneo de códigos de barras y QR; registra movimientos, artículos y pedidos, ejecuta el MRP y, para el Super Admin, aprueba pagos | [movil/hu54-app-movil-y-escaneo.md](movil/hu54-app-movil-y-escaneo.md) |
 
 La interfaz no muestra etiquetas de proceso (HU, sprint): solo lo que usa el usuario.
 
@@ -37,7 +37,8 @@ La interfaz no muestra etiquetas de proceso (HU, sprint): solo lo que usa el usu
 
 `V11__hu42_notificaciones.sql` y `V14__sprint2_5_saas.sql` conservan los nombres aplicados en
 producción. Después: `V18`–`V34` (SaaS de `ev-H`), `V35` consultas QBE guardadas, `V36`
-personalización, `V37` bitácora de auditoría, `V38` respaldos y `V39` contacto de la empresa. Las bases
+personalización, `V37` bitácora de auditoría, `V38` respaldos, `V39` contacto de la empresa y `V40` avance
+de la copia cifrada de la bitácora. Las bases
 locales creadas con la numeración antigua de las ramas (`V11` SaaS / `V14` notificaciones) deben
 recrearse.
 
@@ -45,10 +46,11 @@ recrearse.
 
 | Qué | Resultado |
 |---|---|
-| Backend `./mvnw -B -ntp verify` | 228 pruebas, 0 fallos, 0 omitidas (incluye las 3 sobre PostgreSQL: bitácora, recuperación de contraseña y respaldos) |
-| Frontend | 217/217 pruebas, compilación correcta, lint sin errores |
+| Backend `./mvnw -B -ntp verify` | 231 pruebas, 0 fallos, 0 omitidas (incluye las 3 sobre PostgreSQL: bitácora, recuperación de contraseña y respaldos) |
+| Frontend | 224/224 pruebas, compilación correcta, lint sin errores |
+| Recorrido de la interfaz | Todas las pantallas como Admin (modo claro y oscuro, con sus pestañas y diálogos), Almacenero y Super Admin con Chrome sin ventana: sin errores en consola ni respuestas fallidas de la API |
 | E2E de la API sobre PostgreSQL (Flyway V1–V39) | 89/89 con `scripts/e2e-sprint2.py` (Sprint 1 y 2, segunda empresa y aislamiento, niveles, contacto de empresa y reportes de la plataforma) |
-| App móvil | `flutter analyze` sin problemas, 7/7 pruebas; probada en MEmu con Admin, Almacenero y Super Admin (depuración y release) |
+| App móvil | `flutter analyze` sin problemas, 9/9 pruebas; probada en MEmu con Admin, Almacenero y Super Admin (depuración y release): movimientos, alta de artículos y pedidos, cancelación, ejecución del MRP y aprobación de un pago QR |
 | Cloud Storage | Bitácora cifrada leída y verificada con el lector en Python; respaldos y restauraciones contra el bucket real |
 
 ## Pendiente fuera del código

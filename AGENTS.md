@@ -99,6 +99,10 @@ adb reverse tcp:8080 tcp:8080                 # el emulador o el teléfono usan 
   `PlanModuleInterceptor` (403 si el plan no incluye el módulo).
 - Convenciones de código: `.editorconfig` (Java 4 espacios, resto 2). Prettier del frontend:
   `printWidth 100`, `singleQuote`. Commits `feat(mrp): ...`, `fix(users): ...`, `docs: ...`.
+- Frontend: colores con los tokens del tema (`text-ink`, `bg-card`, `border-line`, `bg-brand`…), nunca
+  fijos (`text-[#0F172A]`): así siguen el color de la empresa y el modo oscuro
+  (`docs/arquitectura/frontend-guia.md`, sección 12). Las etiquetas del menú se traducen como
+  `MENU.<etiqueta>` en `public/i18n/es.json` y `en.json`.
 
 ## Flujo git
 
@@ -330,7 +334,7 @@ Backend y UI terminados (UI en los commits `8e0e522`…`606f96b`); lo pendiente 
 - **HU-26..33** Órdenes de compra reales, recepción, producción — no implementadas.
 - **HU-34..36** IA (pronóstico, recomendación, anomalías) — no implementadas.
 - **HU-41** Bitácora de auditoría — cubierta por la bitácora inmutable de la HU-50 (`V37`).
-- **Sprint Especial**: HU-48…54 integradas en `staging-main` (`V35`–`V39`). Fuera de alcance: RBAC
+- **Sprint Especial**: HU-48…54 integradas en `staging-main` (`V35`–`V40`). Fuera de alcance: RBAC
   por componente de interfaz (tablas `formulario_vista`/`componente_ui` sin API), reportes por voz o
   chat con IA y la RLS de PostgreSQL (**comentada** en `V14` y `docs/base-de-datos/db2.5.txt`, PASO 9).
 

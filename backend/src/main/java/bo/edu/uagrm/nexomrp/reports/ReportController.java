@@ -48,7 +48,7 @@ public class ReportController {
     }
 
     @GetMapping("/inventario-proyectado")
-    @PreAuthorize("hasAuthority('PERMISO_REPORTES_CONSULTAR') or hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('PERMISO_REPORTES_CONSULTAR')")
     public ResponseEntity<InventarioProyectadoReportResponse> obtenerInventarioProyectado(
             @RequestParam(required = false) Long corridaId,
             @RequestParam(required = false) String clasificacionAbc,
@@ -61,7 +61,7 @@ public class ReportController {
     }
 
     @GetMapping("/faltantes-criticos")
-    @PreAuthorize("hasAuthority('PERMISO_REPORTES_CONSULTAR') or hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('PERMISO_REPORTES_CONSULTAR')")
     public ResponseEntity<List<FaltanteCriticoItem>> obtenerFaltantesCriticos(
             @RequestParam(required = false) Long corridaId,
             @RequestParam(required = false) String clasificacionAbc,
@@ -74,7 +74,7 @@ public class ReportController {
     }
 
     @GetMapping("/inventario-proyectado/export")
-    @PreAuthorize("hasAuthority('PERMISO_REPORTES_EXPORTAR') or hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('PERMISO_REPORTES_EXPORTAR')")
     public ResponseEntity<byte[]> exportarInventarioProyectado(
             @RequestParam(required = false) Long corridaId,
             @RequestParam(defaultValue = "xlsx") String formato,
@@ -107,7 +107,7 @@ public class ReportController {
     }
 
     @GetMapping("/faltantes-criticos/export")
-    @PreAuthorize("hasAuthority('PERMISO_REPORTES_EXPORTAR') or hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('PERMISO_REPORTES_EXPORTAR')")
     public ResponseEntity<byte[]> exportarFaltantesCriticos(
             @RequestParam(required = false) Long corridaId,
             @RequestParam(defaultValue = "pdf") String formato,
@@ -144,25 +144,25 @@ public class ReportController {
     // =========================================================================
 
     @GetMapping("/qbe/metadatos")
-    @PreAuthorize("hasAuthority('PERMISO_REPORTES_CONSULTAR') or hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('PERMISO_REPORTES_CONSULTAR')")
     public ResponseEntity<List<QbeEntidadMetadato>> obtenerMetadatosQbe() {
         return ResponseEntity.ok(qbeReportService.getMetadatos());
     }
 
     @PostMapping("/qbe/consultar")
-    @PreAuthorize("hasAuthority('PERMISO_REPORTES_CONSULTAR') or hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('PERMISO_REPORTES_CONSULTAR')")
     public ResponseEntity<QbeResultadoResponse> ejecutarConsultaQbe(@RequestBody QbeConsultaRequest request) {
         return ResponseEntity.ok(qbeReportService.ejecutarConsulta(request));
     }
 
     @PostMapping("/qbe/interpretar")
-    @PreAuthorize("hasAuthority('PERMISO_REPORTES_CONSULTAR') or hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('PERMISO_REPORTES_CONSULTAR')")
     public ResponseEntity<QbeInterpretacionResponse> interpretarConsultaQbe(@RequestBody QbeInterpretacionRequest request) {
         return ResponseEntity.ok(qbeReportService.interpretarLenguajeNatural(request));
     }
 
     @PostMapping("/qbe/exportar")
-    @PreAuthorize("hasAuthority('PERMISO_REPORTES_EXPORTAR') or hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('PERMISO_REPORTES_EXPORTAR')")
     public ResponseEntity<byte[]> exportarConsultaQbeCsv(@RequestBody QbeConsultaRequest request) {
         byte[] csv = qbeReportService.exportarCsv(request);
         String timestamp = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss").format(Instant.now().atZone(java.time.ZoneOffset.UTC));
@@ -179,7 +179,7 @@ public class ReportController {
     // =========================================================================
 
     @GetMapping("/bi/dashboard")
-    @PreAuthorize("hasAuthority('PERMISO_REPORTES_CONSULTAR') or hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('PERMISO_REPORTES_CONSULTAR')")
     public ResponseEntity<BiDashboardResponse> obtenerDashboardBi() {
         return ResponseEntity.ok(biReportService.obtenerDashboardBi());
     }
@@ -189,7 +189,7 @@ public class ReportController {
     // =========================================================================
 
     @PostMapping("/asistente-ia/consultar")
-    @PreAuthorize("hasAuthority('PERMISO_REPORTES_CONSULTAR') or hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('PERMISO_REPORTES_CONSULTAR')")
     public ResponseEntity<AsistenteIaConsultaResponse> consultarAsistenteIa(@RequestBody AsistenteIaConsultaRequest request) {
         return ResponseEntity.ok(asistenteIaReportService.procesarConsulta(request));
     }

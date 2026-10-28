@@ -742,8 +742,13 @@ export class InformesComponent implements OnInit, OnDestroy {
         this.biDashboard.set(data);
         this.biLoading.set(false);
       },
-      error: () => {
+      error: (err) => {
         this.biLoading.set(false);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error al Cargar BI',
+          detail: err?.error?.message ?? 'No se pudieron obtener las métricas de inteligencia de negocios.',
+        });
       },
     });
   }

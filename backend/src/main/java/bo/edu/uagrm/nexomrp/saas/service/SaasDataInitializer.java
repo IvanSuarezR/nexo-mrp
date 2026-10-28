@@ -45,6 +45,9 @@ public class SaasDataInitializer implements ApplicationRunner {
     private final AlmacenRepository almacenRepository;
     private final StockRepository stockRepository;
     private final PedidoClienteRepository pedidoClienteRepository;
+    private final bo.edu.uagrm.nexomrp.security.UsuarioRepository usuarioRepository;
+    private final bo.edu.uagrm.nexomrp.security.RolRepository rolRepository;
+    private final org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
     private final org.springframework.core.env.Environment environment;
 
     public SaasDataInitializer(
@@ -56,6 +59,9 @@ public class SaasDataInitializer implements ApplicationRunner {
             AlmacenRepository almacenRepository,
             StockRepository stockRepository,
             PedidoClienteRepository pedidoClienteRepository,
+            bo.edu.uagrm.nexomrp.security.UsuarioRepository usuarioRepository,
+            bo.edu.uagrm.nexomrp.security.RolRepository rolRepository,
+            org.springframework.security.crypto.password.PasswordEncoder passwordEncoder,
             org.springframework.core.env.Environment environment) {
         this.empresaRepository = empresaRepository;
         this.planSuscripcionRepository = planSuscripcionRepository;
@@ -65,6 +71,9 @@ public class SaasDataInitializer implements ApplicationRunner {
         this.almacenRepository = almacenRepository;
         this.stockRepository = stockRepository;
         this.pedidoClienteRepository = pedidoClienteRepository;
+        this.usuarioRepository = usuarioRepository;
+        this.rolRepository = rolRepository;
+        this.passwordEncoder = passwordEncoder;
         this.environment = environment;
     }
 
@@ -163,6 +172,27 @@ public class SaasDataInitializer implements ApplicationRunner {
         boolean isTest = java.util.Arrays.asList(environment.getActiveProfiles()).contains("test");
         if (!isTest) {
             asegurarDatosFabrilesDemo(empresaDefault);
+
+            // Asegurar cuenta de Administrador de Inquilino Demo en local
+            bo.edu.uagrm.nexomrp.security.Rol rolAdmin = rolRepository.findByNombreIgnoreCase("ADMINISTRADOR")
+                    .orElseGet(() -> rolRepository.save(new bo.edu.uagrm.nexomrp.security.Rol("ADMINISTRADOR")));
+
+            String emailAdmin = "admin@nexomrp.local";
+            bo.edu.uagrm.nexomrp.security.Usuario adminTenant = usuarioRepository.findByEmailIgnoreCase(emailAdmin)
+                    .orElseGet(() -> new bo.edu.uagrm.nexomrp.security.Usuario("Admin", "Inquilino", emailAdmin, passwordEncoder.encode("Admin123!")));
+            adminTenant.setEmpresaId(empresaDefault.getId());
+            adminTenant.setPasswordHash(passwordEncoder.encode("Admin123!"));
+            adminTenant.setActivo(true);
+            adminTenant.setRoles(new java.util.HashSet<>(java.util.List.of(rolAdmin)));
+            usuarioRepository.save(adminTenant);
+
+            usuarioRepository.findByEmailIgnoreCase("brunohidalgo763@gmail.com").ifPresent(user -> {
+                user.setEmpresaId(empresaDefault.getId());
+                user.setPasswordHash(passwordEncoder.encode("Admin123!"));
+                user.setActivo(true);
+                user.setRoles(new java.util.HashSet<>(java.util.List.of(rolAdmin)));
+                usuarioRepository.save(user);
+            });
         }
     }
 

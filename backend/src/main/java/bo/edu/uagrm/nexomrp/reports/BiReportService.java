@@ -27,9 +27,11 @@ public class BiReportService {
     private EntityManager entityManager;
 
     private final ReportService reportService;
+    private final bo.edu.uagrm.nexomrp.mrp.MrpCorridaRepository corridaRepository;
 
-    public BiReportService(ReportService reportService) {
+    public BiReportService(ReportService reportService, bo.edu.uagrm.nexomrp.mrp.MrpCorridaRepository corridaRepository) {
         this.reportService = reportService;
+        this.corridaRepository = corridaRepository;
     }
 
     public BiDashboardResponse obtenerDashboardBi() {
@@ -61,8 +63,11 @@ public class BiReportService {
         qDemandaMes.setParameter("inicioMes", inicioMes);
         BigDecimal demandaMes = new BigDecimal(qDemandaMes.getSingleResult().toString());
 
-        // 4. Faltantes Críticos y Tasa de Riesgo
-        List<FaltanteCriticoItem> faltantes = reportService.obtenerFaltantesCriticos(null, null, null, 0, 10);
+        // 4. Faltantes Críticos y Tasa de Riesgo (solo si existe corrida MRP previa completada)
+        List<FaltanteCriticoItem> faltantes = List.of();
+        if (corridaRepository.findFirstByEmpresaIdAndEstadoOrderByFechaEjecucionDesc(tenantId, bo.edu.uagrm.nexomrp.mrp.EstadoCorrida.COMPLETADA).isPresent()) {
+            faltantes = reportService.obtenerFaltantesCriticos(null, null, null, 0, 10);
+        }
         long cantFaltantes = faltantes.size();
         BigDecimal tasaRiesgo = BigDecimal.ZERO;
         if (totalArticulos > 0) {

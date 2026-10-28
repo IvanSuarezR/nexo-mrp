@@ -50,12 +50,13 @@ recrearse.
 
 | Qué | Resultado |
 |---|---|
-| Backend `./mvnw -B -ntp verify` | 231 pruebas, 0 fallos, 0 omitidas (incluye las 3 sobre PostgreSQL: bitácora, recuperación de contraseña y respaldos) |
-| Frontend | 224/224 pruebas, compilación correcta, lint sin errores |
+| Backend `./mvnw -B -ntp verify` | 232 pruebas, 0 fallos, 0 omitidas (incluye las 3 sobre PostgreSQL: bitácora, recuperación de contraseña y respaldos) |
+| Frontend | 231/231 pruebas, compilación correcta, lint sin errores |
 | Recorrido de la interfaz | Todas las pantallas como Admin (modo claro y oscuro, con sus pestañas y diálogos), Almacenero y Super Admin con Chrome sin ventana: sin errores en consola ni respuestas fallidas de la API |
 | E2E de la API sobre PostgreSQL (Flyway V1–V39) | 89/89 con `scripts/e2e-sprint2.py` (Sprint 1 y 2, segunda empresa y aislamiento, niveles, contacto de empresa y reportes de la plataforma) |
 | App móvil | `flutter analyze` sin problemas, 9/9 pruebas; probada en MEmu con Admin, Almacenero y Super Admin (depuración y release): movimientos, alta de artículos y pedidos, cancelación, ejecución del MRP y aprobación de un pago QR |
 | Cloud Storage | Bitácora cifrada leída y verificada con el lector en Python; respaldos y restauraciones contra el bucket real |
+| Flujo de la presentación | Los siete puntos del [guion](guion-presentacion.md) recorridos en local: registro con plan elegido y pago con tarjeta, pago por QR aprobado por el Super Admin, menús por nivel y rol propio, bitácora y su lector, reportes con faltantes y asistente por voz, respaldo y restauración de un módulo, y la app móvil con la empresa de demostración |
 
 ## Pendiente fuera del código
 

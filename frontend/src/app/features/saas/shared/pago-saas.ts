@@ -142,63 +142,19 @@ export interface PagoConfirmado {
             </div>
           }
 
-          <!-- Subida de comprobante con Preview y Drag & Drop -->
+          <!-- Número de transacción: es lo que el Super Admin verifica antes de activar el plan -->
           <div class="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
-            <span class="text-xs font-semibold text-slate-700 block">
-              Comprobante de Pago <span class="text-red-500">*</span>
-            </span>
-
-            @if (previewComprobante()) {
-              <div class="relative border rounded-lg p-2 flex items-center gap-3 bg-slate-50">
-                <img
-                  [src]="previewComprobante()"
-                  alt="Comprobante cargado"
-                  class="w-16 h-16 object-cover rounded-md border border-slate-200 bg-white"
-                />
-                <div class="flex-1 min-w-0">
-                  <p class="text-xs font-medium text-slate-800 truncate">{{ nombreArchivo() }}</p>
-                  <p
-                    class="text-[11px] text-emerald-600 font-semibold flex items-center gap-1 mt-0.5"
-                  >
-                    <i class="pi pi-check-circle"></i> Imagen adjunta correctamente
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  (click)="quitarArchivo()"
-                  class="p-2 text-slate-400 hover:text-red-600 transition cursor-pointer"
-                  title="Quitar archivo"
-                >
-                  <i class="pi pi-trash text-sm"></i>
-                </button>
-              </div>
-            } @else {
-              <div
-                (dragover)="onDragOver($event)"
-                (dragleave)="onDragLeave($event)"
-                (drop)="onFileDrop($event)"
-                (click)="fileInput.click()"
-                [class.border-blue-500]="isDragging()"
-                [class.bg-blue-50]="isDragging()"
-                class="border-2 border-dashed border-slate-300 rounded-lg p-4 text-center cursor-pointer hover:border-blue-400 hover:bg-slate-50/50 transition flex flex-col items-center justify-center gap-1.5"
-              >
-                <i class="pi pi-cloud-upload text-2xl text-blue-600 mb-1"></i>
-                <p class="text-xs font-medium text-slate-700">
-                  Arrastra tu comprobante aquí o
-                  <span class="text-blue-600 underline">haz clic para examinar</span>
-                </p>
-                <p class="text-[11px] text-slate-400">
-                  Formatos soportados: JPG, PNG o WebP (Máx. 5MB)
-                </p>
-                <input
-                  #fileInput
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  (change)="onFileSelected($event)"
-                  class="hidden"
-                />
-              </div>
-            }
+            <label class="block space-y-1">
+              <span class="text-xs font-semibold text-slate-700 block">
+                Número de transacción <span class="text-red-500">*</span>
+              </span>
+              <input type="text" [formControl]="comprobante" maxlength="40" autocomplete="off"
+                placeholder="Ej. 45872190" data-testid="numero-comprobante"
+                class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:outline-none" />
+              <span class="text-[11px] text-slate-500 block">
+                Aparece en el comprobante de tu banco; con él se verifica el pago antes de activar el plan.
+              </span>
+            </label>
           </div>
         </div>
       }
@@ -238,10 +194,6 @@ export class PagoSaasComponent implements OnDestroy {
   readonly simulated = signal(false);
   readonly stripeDisponible = signal(false);
   readonly errorStripe = signal<string | null>(null);
-
-  readonly previewComprobante = signal<string | null>(null);
-  readonly nombreArchivo = signal<string | null>(null);
-  readonly isDragging = signal(false);
 
   readonly comprobante = new FormControl('', { nonNullable: true });
 
@@ -291,65 +243,16 @@ export class PagoSaasComponent implements OnDestroy {
     this.metodo.set(metodo);
   }
 
-  onDragOver(event: DragEvent): void {
-    event.preventDefault();
-    this.isDragging.set(true);
-  }
-
-  onDragLeave(event: DragEvent): void {
-    event.preventDefault();
-    this.isDragging.set(false);
-  }
-
-  onFileDrop(event: DragEvent): void {
-    event.preventDefault();
-    this.isDragging.set(false);
-    if (event.dataTransfer?.files && event.dataTransfer.files.length > 0) {
-      this.procesarArchivo(event.dataTransfer.files[0]);
-    }
-  }
-
-  onFileSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (input.files && input.files.length > 0) {
-      this.procesarArchivo(input.files[0]);
-    }
-  }
-
-  private procesarArchivo(file: File): void {
-    if (!file.type.startsWith('image/')) return;
-    this.nombreArchivo.set(file.name);
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      const base64 = reader.result as string;
-      this.previewComprobante.set(base64);
-
-      if (!this.comprobante.value.trim()) {
-        const cleanName = file.name.replace(/[^A-Za-z0-9]/g, '').slice(0, 10);
-        const autoRef = `IMG-${cleanName || 'QR'}-${Date.now().toString().slice(-6)}`;
-        this.comprobante.setValue(autoRef);
-      }
-    };
-    reader.readAsDataURL(file);
-  }
-
-  quitarArchivo(): void {
-    this.previewComprobante.set(null);
-    this.nombreArchivo.set(null);
-  }
-
   async confirmar(): Promise<PagoConfirmado> {
     const plan = this.plan();
     if (!plan) throw new Error('No se pudo determinar el plan seleccionado.');
 
     if (this.metodo() === 'QR') {
-      const comprobanteValor = this.comprobante.value.trim();
-      if (!this.previewComprobante() && !comprobanteValor) {
-        throw new Error('Por favor adjunta la captura o ingresa el código de comprobante de tu transferencia.');
+      const numero = this.comprobante.value.trim().toUpperCase();
+      if (!/^[A-Z0-9-]{6,40}$/.test(numero)) {
+        throw new Error('Escribe el número de transacción del comprobante (al menos 6 letras o dígitos).');
       }
-      const refAuto = comprobanteValor || `QR-${Date.now()}`;
-      return { metodoPago: 'QR', comprobantePago: refAuto };
+      return { metodoPago: 'QR', comprobantePago: numero };
     }
 
     await this.configuracionStripeLista;

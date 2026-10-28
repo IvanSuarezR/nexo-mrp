@@ -584,6 +584,8 @@ export class InformesComponent implements OnInit, OnDestroy {
   readonly asistenteRespuesta = signal<AsistenteIaConsultaResponse | null>(null);
   readonly escuchandoVoz = signal(false);
   readonly speechRecognitionDisponible = signal(false);
+  /** El asistente por voz es del plan Avanzado: sin el módulo no se muestra su pestaña. */
+  readonly asistenteVozDisponible = computed(() => this.auth.hasModule('REPORTES_IA'));
   private recognitionInstance: any = null;
 
   ngOnInit(): void {
@@ -1329,4 +1331,38 @@ export class InformesComponent implements OnInit, OnDestroy {
   getObjetoKeys(obj: any): string[] {
     return obj ? Object.keys(obj) : [];
   }
+
+  /** QUIEBRES_STOCK → Quiebres stock. */
+  etiquetaIntencion(intencion?: string): string {
+    const texto = (intencion ?? '').replace(/_/g, ' ').toLowerCase();
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
+  }
+
+  /** Nombre de columna legible: cantidadFaltante → Cantidad faltante. */
+  etiquetaCampo(campo: string): string {
+    const conocidas: Record<string, string> = {
+      accion: 'Acción',
+      atpDisponible: 'ATP disponible',
+      claseAbc: 'Clase ABC',
+      codigo: 'Código',
+      descripcion: 'Descripción',
+      mpsFinal: 'MPS final',
+      semanaQuiebre: 'Semana de quiebre',
+    };
+    if (conocidas[campo]) return conocidas[campo];
+    const texto = campo.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
+  }
+
+  /** El asistente marca énfasis con **negrita** y *cursiva*: se muestran sin los asteriscos. */
+  readonly mensajeAsistenteHtml = computed(() => {
+    const escapado = (this.asistenteRespuesta()?.mensajeTexto ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+    return escapado
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.+?)\*/g, '<em>$1</em>')
+      .replace(/^- /gm, '• ');
+  });
 }

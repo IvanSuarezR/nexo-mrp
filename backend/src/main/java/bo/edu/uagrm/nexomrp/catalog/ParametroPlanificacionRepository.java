@@ -11,4 +11,7 @@ public interface ParametroPlanificacionRepository extends JpaRepository<Parametr
 
     @Query("SELECT p FROM ParametroPlanificacion p JOIN FETCH p.articulo a LEFT JOIN FETCH a.unidadMedida")
     java.util.List<ParametroPlanificacion> findAllWithArticulo();
+
+    @Query("SELECT p FROM ParametroPlanificacion p JOIN FETCH p.articulo a LEFT JOIN FETCH a.unidadMedida WHERE p.idEmpresa = :empresaId")
+    java.util.List<ParametroPlanificacion> findAllByEmpresaIdWithArticulo(@Param("empresaId") Long empresaId);
 }

@@ -121,6 +121,12 @@ class ReportIntegrationTest {
     private PermisoRepository permisoRepository;
 
     @Autowired
+    private bo.edu.uagrm.nexomrp.demand.PedidoClienteRepository pedidoClienteRepository;
+
+    @Autowired
+    private QbeConsultaGuardadaRepository consultaGuardadaRepository;
+
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
     private String tokenReportes;
@@ -130,6 +136,7 @@ class ReportIntegrationTest {
     @BeforeEach
     void setUp() throws Exception {
         TenantContext.setTenantId(1L);
+        pedidoClienteRepository.deleteAll();
         ordenRepository.deleteAll();
         matrizRepository.deleteAll();
         excepcionRepository.deleteAll();
@@ -356,9 +363,157 @@ class ReportIntegrationTest {
                 .andExpect(status().isForbidden());
     }
 
+    @Test
+    void testQbeMetadatosYConsultaDinamica() throws Exception {
+        // 1. Obtener metadatos QBE
+        mockMvc.perform(get("/api/reportes/qbe/metadatos")
+                        .header("Authorization", "Bearer " + tokenReportes))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$[0].entidad").value("ARTICULOS"));
+
+        // 2. Ejecutar consulta dinámica QBE de artículos
+        String qbeBody = """
+                {
+                    "entidad": "ARTICULOS",
+                    "filtros": [
+                        { "campo": "clasificacionAbc", "operador": "IGUAL", "valor": "A" }
+                    ],
+                    "columnas": ["codigo", "descripcion", "clasificacionAbc"],
+                    "ordenCampo": "codigo",
+                    "ordenDireccion": "ASC",
+                    "pagina": 0,
+                    "tamano": 10
+                }
+                """;
+
+        mockMvc.perform(post("/api/reportes/qbe/consultar")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(qbeBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.entidad").value("ARTICULOS"))
+                .andExpect(jsonPath("$.filas").isArray());
+
+        // 3. Exportar consulta QBE a CSV
+        mockMvc.perform(post("/api/reportes/qbe/exportar")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(qbeBody))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", org.hamcrest.Matchers.containsString("text/csv")));
+    }
+
+    @Test
+    void testBiDashboardMetricas() throws Exception {
+        mockMvc.perform(get("/api/reportes/bi/dashboard")
+                        .header("Authorization", "Bearer " + tokenReportes))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.kpis").isArray())
+                .andExpect(jsonPath("$.inventarioPorClaseAbc").isArray())
+                .andExpect(jsonPath("$.stockPorAlmacen").isArray());
+    }
+
+    @Test
+    void testAsistenteIaConsultas() throws Exception {
+        String consultaBody = """
+                {
+                    "pregunta": "¿Cuáles son los productos con quiebre de stock urgente?"
+                }
+                """;
+
+        mockMvc.perform(post("/api/reportes/asistente-ia/consultar")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(consultaBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.intencion").exists())
+                .andExpect(jsonPath("$.mensajeTexto").isNotEmpty())
+                .andExpect(jsonPath("$.mensajeVoz").isNotEmpty());
+    }
+
+    @Test
+    void testQbeInterpretacionLenguajeNatural() throws Exception {
+        String promptBody = """
+                {
+                    "prompt": "Mostrar todos los artículos fabricados de clase A con lead time mayor a 3 días"
+                }
+                """;
+
+        mockMvc.perform(post("/api/reportes/qbe/interpretar")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(promptBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.entidadDetectada").value("ARTICULOS"))
+                .andExpect(jsonPath("$.consulta.entidad").value("ARTICULOS"))
+                .andExpect(jsonPath("$.consulta.filtros").isArray())
+                .andExpect(jsonPath("$.explicacion").isNotEmpty())
+                .andExpect(jsonPath("$.sugerencias").isArray());
+    }
+
+    @Test
+    void testObtenerCatalogoReportesPredefinidos() throws Exception {
+        mockMvc.perform(get("/api/reportes/catalogo")
+                        .header("Authorization", "Bearer " + tokenReportes))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(6))
+                .andExpect(jsonPath("$[0].codigo").value("INVENTARIO_PROYECTADO"))
+                .andExpect(jsonPath("$[1].codigo").value("FALTANTES_CRITICOS"))
+                .andExpect(jsonPath("$[2].codigo").value("KARDEX_VALORIZADO"))
+                .andExpect(jsonPath("$[3].codigo").value("CATALOGO_ABC"))
+                .andExpect(jsonPath("$[4].codigo").value("MPS_CUMPLIMIENTO"))
+                .andExpect(jsonPath("$[5].codigo").value("PEDIDOS_CLIENTES"));
+    }
+
+    @Test
+    void testObtenerReporteArticulosAbcPaginado() throws Exception {
+        mockMvc.perform(get("/api/reportes/catalogo/articulos-abc")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .param("page", "0")
+                        .param("size", "10"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.codigoReporte").value("CATALOGO_ABC"))
+                .andExpect(jsonPath("$.datos").isArray())
+                .andExpect(jsonPath("$.totalRegistros").value(2));
+    }
+
+    @Test
+    void testGuardarYListarConsultaQbe() throws Exception {
+        String requestBody = """
+                {
+                    "nombre": "Artículos Terminados A",
+                    "descripcion": "Consulta frecuente de productos clave",
+                    "entidad": "ARTICULOS",
+                    "configuracionJson": "{\\"entidad\\":\\"ARTICULOS\\",\\"filtros\\":[]}"
+                }
+                """;
+
+        // 1. Guardar consulta
+        mockMvc.perform(post("/api/reportes/qbe/consultas-guardadas")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.nombre").value("Artículos Terminados A"))
+                .andExpect(jsonPath("$.entidad").value("ARTICULOS"));
+
+        // 2. Listar consultas guardadas
+        mockMvc.perform(get("/api/reportes/qbe/consultas-guardadas")
+                        .header("Authorization", "Bearer " + tokenReportes))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].nombre").value("Artículos Terminados A"));
+    }
+
     @org.junit.jupiter.api.AfterEach
     void tearDown() {
         TenantContext.setTenantId(1L);
+        consultaGuardadaRepository.deleteAll();
+        pedidoClienteRepository.deleteAll();
         ordenRepository.deleteAll();
         matrizRepository.deleteAll();
         excepcionRepository.deleteAll();

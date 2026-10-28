@@ -192,11 +192,11 @@ public class ReportService {
     private List<ArticuloInventarioItem> generarItemsInventarioProyectado(
             MrpCorrida corrida, String clasificacionAbc, String origen) {
 
-        List<MrpMatrizPeriodo> matriz = matrizRepository.findByCorridaIdWithArticulo(
-                corrida.getId(), resolveTenantId());
+        Long empresaId = corrida.getEmpresaId();
+        List<MrpMatrizPeriodo> matriz = matrizRepository.findByCorridaIdWithArticulo(corrida.getId(), empresaId);
 
-        // 1. Cargar mapa de stock físico actual por artículo
-        List<Stock> allStocks = stockRepository.findAllWithArticuloAndAlmacen();
+        // 1. Cargar mapa de stock físico actual por artículo filtrado por empresa
+        List<Stock> allStocks = stockRepository.findAllByEmpresaIdWithArticuloAndAlmacen(empresaId);
         Map<Long, BigDecimal> stockMap = new HashMap<>();
         for (Stock s : allStocks) {
             if (s.getArticulo() != null) {
@@ -204,8 +204,8 @@ public class ReportService {
             }
         }
 
-        // 2. Cargar parámetros de planificación por artículo
-        List<ParametroPlanificacion> allParams = parametroPlanificacionRepository.findAllWithArticulo();
+        // 2. Cargar parámetros de planificación por artículo filtrados por empresa
+        List<ParametroPlanificacion> allParams = parametroPlanificacionRepository.findAllByEmpresaIdWithArticulo(empresaId);
         Map<Long, BigDecimal> ssMap = new HashMap<>();
         for (ParametroPlanificacion p : allParams) {
             if (p.getArticulo() != null) {

@@ -350,7 +350,7 @@
             [class.hover:bg-slate-100]="tabConsola() !== 'matriz'"
           >
             <i class="pi pi-table text-xs"></i>
-            <span>Matriz MRP por Artículo (HU-37)</span>
+            <span>Matriz MRP por Artículo</span>
             <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono"
                   [class.bg-blue-700]="tabConsola() === 'matriz'"
                   [class.text-white]="tabConsola() === 'matriz'"
@@ -372,7 +372,7 @@
             [class.hover:bg-slate-100]="tabConsola() !== 'ordenes'"
           >
             <i class="pi pi-calendar text-xs"></i>
-            <span>Órdenes Planificadas (HU-21)</span>
+            <span>Órdenes Planificadas</span>
             <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono"
                   [class.bg-blue-700]="tabConsola() === 'ordenes'"
                   [class.text-white]="tabConsola() === 'ordenes'"
@@ -394,7 +394,7 @@
             [class.hover:bg-slate-100]="tabConsola() !== 'excepciones'"
           >
             <i class="pi pi-exclamation-triangle text-xs"></i>
-            <span>Mensajes de Excepción (HU-22)</span>
+            <span>Mensajes de Excepción</span>
             <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono"
                   [class.bg-blue-700]="tabConsola() === 'excepciones'"
                   [class.text-white]="tabConsola() === 'excepciones'"
@@ -416,7 +416,7 @@
         } @else {
 
           <!-- ================================================================= -->
-          <!-- PESTAÑA 1: MATRIZ MRP POR ARTÍCULO (HU-37) -->
+          <!-- PESTAÑA 1: MATRIZ MRP POR ARTÍCULO -->
           <!-- ================================================================= -->
           @if (tabConsola() === 'matriz') {
             <div class="space-y-3">
@@ -523,7 +523,7 @@
           }
 
           <!-- ================================================================= -->
-          <!-- PESTAÑA 2: ÓRDENES PLANIFICADAS (HU-21) -->
+          <!-- PESTAÑA 2: ÓRDENES PLANIFICADAS -->
           <!-- ================================================================= -->
           @if (tabConsola() === 'ordenes') {
             <div class="space-y-3">
@@ -639,7 +639,7 @@
           }
 
           <!-- ================================================================= -->
-          <!-- PESTAÑA 3: MENSAJES DE EXCEPCIÓN (HU-22) -->
+          <!-- PESTAÑA 3: MENSAJES DE EXCEPCIÓN -->
           <!-- ================================================================= -->
           @if (tabConsola() === 'excepciones') {
             <div class="space-y-3">

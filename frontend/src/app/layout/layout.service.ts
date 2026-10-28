@@ -30,6 +30,10 @@ export class LayoutService {
     }
   }
 
+  setCollapsed(collapsed: boolean): void {
+    this.isCollapsed.set(collapsed);
+  }
+
   collapse(): void {
     this.isCollapsed.set(true);
   }

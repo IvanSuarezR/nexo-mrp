@@ -20,6 +20,8 @@
     "@angular/platform-browser": "^22.1.6",
     "@angular/router": "^22.1.6",
     "@fontsource/open-sans": "^5.3.0",
+    "@ngx-translate/core": "^18.0.0",
+    "@ngx-translate/http-loader": "^18.0.0",
     "@primeuix/themes": "^3.0.1",
     "@stripe/stripe-js": "^10.1.0",
     "primeicons": "^8.0.2",

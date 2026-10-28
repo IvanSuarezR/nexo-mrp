@@ -1,7 +1,9 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '@core/auth/auth.service';
+import { TenantThemeService } from '@core/theme/tenant-theme.service';
 import { LayoutService } from '../layout.service';
 
 import { getInitials } from '@shared/utils/initials.helper';
@@ -10,7 +12,7 @@ import { NotificacionesStore } from '../../features/notificaciones/services/noti
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, DatePipe, TranslatePipe],
   templateUrl: './navbar.html',
   styleUrl: './navbar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -18,6 +20,7 @@ import { NotificacionesStore } from '../../features/notificaciones/services/noti
 export class Navbar implements OnInit, OnDestroy {
   protected readonly auth = inject(AuthService);
   protected readonly sidebarService = inject(LayoutService);
+  protected readonly theme = inject(TenantThemeService);
   private readonly router = inject(Router);
   readonly notificacionesStore = inject(NotificacionesStore);
   private pollingId: ReturnType<typeof setInterval> | null = null;

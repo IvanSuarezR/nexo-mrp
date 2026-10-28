@@ -7,12 +7,26 @@
     <div class="w-full bg-white border border-slate-200/80 rounded-3xl p-8 sm:p-10 shadow-xl shadow-slate-200/50">
       
       <div class="text-center mb-6">
+        <!-- Logo de la empresa (personalización) o el de NexoMRP por defecto -->
+        <img
+          [src]="logoSrc() || '/logo-nexo2.png'"
+          [alt]="'LOGIN.iconAlt' | translate"
+          class="w-20 h-20 mx-auto object-contain mb-3"
+        />
         <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-          Iniciar sesión
+          {{ 'LOGIN.title' | translate }}
         </h1>
         <p class="text-xs text-slate-500 mt-1">
-          Ingresa a tu espacio de trabajo de NexoMRP.
+          {{ 'LOGIN.subtitle' | translate }}
         </p>
+        @if (loadError()) {
+          <div role="alert" class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-left text-xs text-amber-800">
+            <span>{{ 'THEME.loadErrorDetail' | translate }}</span>
+            <button type="button" (click)="retryThemeLoad()" class="ml-2 font-semibold underline">
+              {{ 'THEME.retry' | translate }}
+            </button>
+          </div>
+        }
       </div>
 
       <!-- Mensaje de error -->

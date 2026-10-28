@@ -61,6 +61,8 @@ public class SecurityConfig {
                                 "/api/saas/pagos/crear-intent",
                                 "/api/saas/pagos/info-qr",
                                 "/api/system/info",
+                                "/api/public/tenant-ui-config",
+                                "/api/public/tenant-ui-config/logo",
                                 "/actuator/health/**"
                         ).permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/users/**").hasAnyRole("ADMINISTRADOR", "SUPER_ADMIN")

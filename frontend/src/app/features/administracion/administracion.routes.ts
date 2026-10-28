@@ -17,6 +17,11 @@ export const ADMINISTRACION_ROUTES: Routes = [
       import('./parametros/parametros.routes').then((m) => m.PARAMETROS_ROUTES),
   },
   {
+    path: 'personalizacion',
+    loadChildren: () =>
+      import('./personalizacion/personalizacion.routes').then((m) => m.PERSONALIZACION_ROUTES),
+  },
+  {
     path: 'calendario-fabrica',
     loadChildren: () =>
       import('./calendario-fabrica/calendario-fabrica.routes').then(

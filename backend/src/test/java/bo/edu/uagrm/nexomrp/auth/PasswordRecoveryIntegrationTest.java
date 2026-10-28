@@ -83,6 +83,8 @@ class PasswordRecoveryIntegrationTest {
     @AfterEach
     void limpiarTenant() {
         TenantContext.clear();
+        // Los tokens apuntan a usuarios: si quedan, otras pruebas no pueden borrar los usuarios.
+        tokenRepository.deleteAll();
     }
 
     @Test

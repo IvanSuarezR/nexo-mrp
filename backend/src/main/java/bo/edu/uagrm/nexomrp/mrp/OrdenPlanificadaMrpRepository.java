@@ -19,5 +19,11 @@ public interface OrdenPlanificadaMrpRepository extends JpaRepository<OrdenPlanif
             @Param("tipo") TipoOrdenMrp tipo,
             @Param("estado") EstadoOrdenMrp estado);
 
+    @Query("SELECT o FROM OrdenPlanificadaMrp o JOIN FETCH o.articulo a "
+            + "WHERE o.corrida.id = :corridaId ORDER BY o.fechaRequerida ASC, a.id ASC, o.tipoOrden ASC")
+    List<OrdenPlanificadaMrp> findByCorridaIdWithArticulo(@Param("corridaId") Long corridaId);
+
     long countByCorridaId(Long corridaId);
+
+    java.util.Optional<OrdenPlanificadaMrp> findByIdAndEmpresaId(Long id, Long empresaId);
 }

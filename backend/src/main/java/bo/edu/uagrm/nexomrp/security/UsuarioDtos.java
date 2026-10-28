@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import bo.edu.uagrm.nexomrp.inventory.Almacen;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -21,7 +22,8 @@ public final class UsuarioDtos {
         @Size(max = 30) String telefono,
         @NotBlank @Size(min = 8, max = 100) String password,
         @NotBlank @Size(min = 8, max = 100) String passwordConfirmation,
-        Set<Long> rolIds
+        Set<Long> rolIds,
+        Set<Long> almacenIds
     ) {
     }
 
@@ -33,7 +35,8 @@ public final class UsuarioDtos {
         @Size(min = 8, max = 100) String password,
         @Size(min = 8, max = 100) String passwordConfirmation,
         Boolean activo,
-        Set<Long> rolIds
+        Set<Long> rolIds,
+        Set<Long> almacenIds
     ) {
     }
 
@@ -48,6 +51,7 @@ public final class UsuarioDtos {
         String telefono,
         boolean activo,
         Set<String> roles,
+        Set<Long> almacenIds,
         Instant creadoEn
     ) {
         public static UsuarioResponse from(Usuario usuario) {
@@ -62,6 +66,7 @@ public final class UsuarioDtos {
                 usuario.getTelefono(),
                 usuario.isActivo(),
                 roleNames,
+                usuario.getAlmacenes().stream().map(Almacen::getId).collect(Collectors.toSet()),
                 usuario.getCreadoEn()
             );
         }

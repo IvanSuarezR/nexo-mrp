@@ -1,0 +1,211 @@
+<div class="min-h-[calc(100vh-64px)] space-y-4 bg-app-bg p-4 sm:p-6">
+  <header class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+    <div>
+      <h1 class="text-xl font-bold text-slate-900">Solicitudes de materiales</h1>
+      <p class="mt-1 text-sm text-slate-600">Requerimientos y entregas parciales para producción.</p>
+    </div>
+    @if (canCrear()) {
+      <button type="button" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white"
+        (click)="toggleFormulario()">
+        {{ mostrarFormulario() ? 'Cerrar' : 'Nueva solicitud' }}
+      </button>
+    }
+  </header>
+
+  @if (mostrarFormulario() && canCrear()) {
+    <section class="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-[1fr_180px_auto] sm:items-end">
+      <label class="space-y-1 text-sm">
+        <span>Producto a fabricar</span>
+        <select class="w-full rounded border border-slate-300 p-2" [ngModel]="articuloFabricarId()"
+          (ngModelChange)="articuloFabricarId.set($event ? +$event : null)">
+          <option [ngValue]="null">Seleccionar producto</option>
+          @for (articulo of articulosFabricar(); track articulo.id) {
+            <option [ngValue]="articulo.id">{{ articulo.codigo }} — {{ articulo.descripcion }}</option>
+          }
+        </select>
+      </label>
+      <label class="space-y-1 text-sm">
+        <span>Cantidad planificada</span>
+        <input type="number" min="0.0001" step="0.0001"
+          class="w-full rounded border border-slate-300 p-2"
+          [ngModel]="cantidadPlanificada()"
+          (ngModelChange)="cantidadPlanificada.set(+$event)" />
+      </label>
+      <button type="button" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white"
+        [disabled]="saving() || loadingArticulos()" (click)="crearSolicitud()">
+        {{ saving() ? 'Calculando y guardando…' : 'Crear desde BOM' }}
+      </button>
+      <p class="text-xs text-slate-500 sm:col-span-3">
+        El servidor calcula los componentes desde la BOM activa y guarda una copia de las cantidades requeridas.
+      </p>
+      @if (loadingArticulos()) {
+        <p class="text-sm text-slate-500 sm:col-span-3">Cargando productos…</p>
+      }
+    </section>
+  }
+
+  <nav class="flex gap-2">
+    @if (canCrear()) {
+      <button type="button" class="rounded-lg border px-3 py-2 text-sm"
+        [class.bg-blue-600]="!mostrarHistorial()" [class.text-white]="!mostrarHistorial()"
+        (click)="cambiarVista(false)">Solicitudes</button>
+      <button type="button" class="rounded-lg border px-3 py-2 text-sm"
+        [class.bg-blue-600]="mostrarHistorial()" [class.text-white]="mostrarHistorial()"
+        (click)="cambiarVista(true)">Historial completo</button>
+    }
+    <button type="button" class="ml-auto rounded-lg border px-3 py-2 text-sm"
+      [disabled]="loading()" (click)="cargarSolicitudes()">Actualizar</button>
+  </nav>
+
+  @if (error(); as mensaje) {
+    <div role="alert" class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+      {{ mensaje }}
+      <button type="button" class="ml-2 underline" (click)="cargarSolicitudes()">Reintentar</button>
+    </div>
+  }
+  @if (loading()) {
+    <p class="rounded-xl bg-white p-5 text-sm text-slate-500">Cargando solicitudes…</p>
+  } @else if (solicitudes().length === 0) {
+    <p class="rounded-xl bg-white p-5 text-sm text-slate-500">
+      {{ mostrarHistorial() ? 'No hay solicitudes registradas.' : 'No hay solicitudes pendientes de entrega.' }}
+    </p>
+  } @else {
+    <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
+      <section class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div class="divide-y divide-slate-100">
+          @for (solicitud of solicitudes(); track solicitud.id) {
+            <button type="button"
+              class="flex w-full items-center justify-between gap-3 p-4 text-left hover:bg-slate-50"
+              [class.bg-blue-50]="solicitudSeleccionada()?.id === solicitud.id"
+              (click)="seleccionarSolicitud(solicitud)">
+              <span>
+                <strong class="block text-sm">Solicitud #{{ solicitud.id }} · {{ solicitud.codigoArticuloFabricar }}</strong>
+                <span class="text-xs text-slate-500">{{ solicitud.descripcionArticuloFabricar }} · {{ solicitud.cantidadPlanificada }} planificadas</span>
+              </span>
+              <span class="rounded-full px-2 py-1 text-xs font-semibold"
+                [class.bg-amber-100]="solicitud.estado === 'PENDIENTE'"
+                [class.text-amber-800]="solicitud.estado === 'PENDIENTE'"
+                [class.bg-blue-100]="solicitud.estado === 'PARCIAL'"
+                [class.text-blue-800]="solicitud.estado === 'PARCIAL'"
+                [class.bg-emerald-100]="solicitud.estado === 'COMPLETA'"
+                [class.text-emerald-800]="solicitud.estado === 'COMPLETA'">
+                {{ solicitud.estado }}
+              </span>
+            </button>
+          }
+        </div>
+        @if (canCrear()) {
+          <footer class="flex items-center justify-between border-t border-slate-100 p-3 text-xs text-slate-500">
+            <button type="button" class="rounded border px-2 py-1" [disabled]="pagina() === 0"
+              (click)="cambiarPagina(-1)">Anterior</button>
+            <span>Página {{ pagina() + 1 }} de {{ totalPaginas() || 1 }}</span>
+            <button type="button" class="rounded border px-2 py-1"
+              [disabled]="pagina() + 1 >= totalPaginas()" (click)="cambiarPagina(1)">Siguiente</button>
+          </footer>
+        }
+      </section>
+
+      <section class="space-y-4">
+        @if (detalleLoading()) {
+          <p class="rounded-xl bg-white p-5 text-sm text-slate-500">Cargando detalle…</p>
+        } @else if (detalleError(); as mensaje) {
+          <p role="alert" class="rounded-xl bg-red-50 p-4 text-sm text-red-700">{{ mensaje }}</p>
+        } @else if (solicitudSeleccionada(); as solicitud) {
+          <article class="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+            <header>
+              <h2 class="font-semibold text-slate-900">
+                Solicitud #{{ solicitud.id }} · {{ solicitud.codigoArticuloFabricar }}
+              </h2>
+              <p class="text-sm text-slate-500">
+                {{ solicitud.descripcionArticuloFabricar }} · {{ solicitud.cantidadPlanificada }} planificadas ·
+                <strong>{{ solicitud.estado }}</strong>
+              </p>
+              @if (solicitud.idOrdenPlanificada) {
+                <p class="text-xs text-slate-500">Orden planificada MRP #{{ solicitud.idOrdenPlanificada }}</p>
+              }
+            </header>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="text-xs text-slate-500">
+                  <tr><th class="py-2">Componente</th><th>Solicitado</th><th>Entregado</th><th>Pendiente</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  @for (linea of solicitud.detalles; track linea.id) {
+                    <tr>
+                      <td class="py-2 pr-3">{{ linea.codigoArticulo }} — {{ linea.descripcionArticulo }}</td>
+                      <td>{{ linea.cantidadSolicitada }} {{ linea.unidadMedida }}</td>
+                      <td>{{ linea.cantidadEntregada }}</td>
+                      <td>{{ linea.cantidadPendiente }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            @if (canEntregar() && solicitud.estado !== 'COMPLETA') {
+              <div class="space-y-3 border-t border-slate-100 pt-3">
+                @if (almacenError(); as mensaje) {
+                  <p role="alert" class="text-sm text-red-700">{{ mensaje }}</p>
+                } @else if (loadingAlmacenes()) {
+                  <p class="text-sm text-slate-500">Cargando almacenes autorizados…</p>
+                } @else if (almacenes().length === 0) {
+                  <p class="text-sm text-amber-700">No tienes almacenes asignados para registrar entregas.</p>
+                } @else {
+                  <label class="block space-y-1 text-sm">
+                    <span>Almacén asignado</span>
+                    <select class="w-full rounded border border-slate-300 p-2"
+                      [ngModel]="almacenId()"
+                      (ngModelChange)="actualizarAlmacen($event ? +$event : null)">
+                      <option [ngValue]="null">Seleccionar almacén</option>
+                      @for (almacen of almacenes(); track almacen.id) {
+                        <option [ngValue]="almacen.id">{{ almacen.nombre }}</option>
+                      }
+                    </select>
+                  </label>
+                  @for (linea of solicitud.detalles; track linea.id) {
+                    @if (linea.cantidadPendiente > 0) {
+                      <label class="grid grid-cols-[1fr_130px] items-center gap-3 text-sm">
+                        <span>{{ linea.codigoArticulo }} · Pendiente: {{ linea.cantidadPendiente }}</span>
+                        <input type="number" min="0" [max]="linea.cantidadPendiente" step="0.0001"
+                          class="rounded border border-slate-300 p-2"
+                          [ngModel]="cantidadesEntrega()[linea.id]"
+                          (ngModelChange)="actualizarCantidad(linea.id, +$event)" />
+                      </label>
+                    }
+                  }
+                  <button type="button" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white"
+                    [disabled]="saving()"
+                    (click)="confirmarEntrega()">
+                    {{ saving() ? 'Registrando…' : intentoEntrega() ? 'Reintentar entrega' : 'Confirmar entrega' }}
+                  </button>
+                }
+              </div>
+            }
+          </article>
+
+          <article class="rounded-xl border border-slate-200 bg-white p-4">
+            <h3 class="font-semibold text-slate-900">Historial de entregas</h3>
+            @if (entregas().length === 0) {
+              <p class="mt-2 text-sm text-slate-500">Esta solicitud aún no tiene entregas.</p>
+            } @else {
+              <div class="mt-3 space-y-3">
+                @for (entrega of entregas(); track entrega.id) {
+                  <div class="border-t border-slate-100 pt-3 text-sm">
+                    <p class="font-medium">Entrega #{{ entrega.id }} · {{ entrega.nombreAlmacen }}
+                      · {{ entrega.entregadaEn | date:'short' }} · {{ entrega.emailUsuario }}</p>
+                    <ul class="mt-1 list-inside list-disc text-slate-600">
+                      @for (detalle of entrega.detalles; track detalle.idDetalleSolicitud) {
+                        <li>{{ detalle.codigoArticulo }} — {{ detalle.cantidad }}
+                          · Movimiento #{{ detalle.idMovimiento }}</li>
+                      }
+                    </ul>
+                  </div>
+                }
+              </div>
+            }
+          </article>
+        }
+      </section>
+    </div>
+  }
+</div>

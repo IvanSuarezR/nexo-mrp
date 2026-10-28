@@ -114,6 +114,7 @@ public final class MrpDtos {
             Long articuloId,
             String articuloCodigo,
             String tipoExcepcion,
+            String severidad,
             String descripcion,
             Instant fechaGeneracion,
             boolean resuelto
@@ -125,6 +126,7 @@ public final class MrpDtos {
                     e.getArticulo().getId(),
                     e.getArticulo().getCodigo(),
                     e.getTipoExcepcion(),
+                    e.getSeveridad().name(),
                     e.getDescripcion(),
                     e.getFechaGeneracion(),
                     e.isResuelto()

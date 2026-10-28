@@ -216,6 +216,12 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
       expectedPermission: 'PROVEEDORES_CONSULTAR',
     },
     {
+      url: '/compras/recepciones',
+      expectedUrl: '/compras/recepciones',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'PROVEEDORES_CONSULTAR',
+    },
+    {
       url: '/proveedores', // Alias
       expectedUrl: '/compras/proveedores',
       expectedGuards: [authGuard, permissionGuard],

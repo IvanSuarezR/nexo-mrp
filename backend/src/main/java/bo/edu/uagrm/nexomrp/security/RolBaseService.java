@@ -199,6 +199,17 @@ public class RolBaseService {
                 rol.getPermisos().addAll(todos);
             }
             rol = rolRepository.save(rol);
+        } else if ("ALMACENERO".equalsIgnoreCase(nombre)) {
+            Permiso permisoConsultaProveedores = permisoRepository
+                    .findByModuloAndAccion("PROVEEDORES", "CONSULTAR")
+                    .orElseThrow(() -> new IllegalStateException(
+                            "No existe el permiso base PROVEEDORES_CONSULTAR."));
+            if (rol.getPermisos() == null) {
+                rol.setPermisos(new HashSet<>());
+            }
+            if (rol.getPermisos().add(permisoConsultaProveedores)) {
+                rol = rolRepository.save(rol);
+            }
         }
         return rol;
     }

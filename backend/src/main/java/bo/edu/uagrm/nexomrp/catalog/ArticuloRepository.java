@@ -13,7 +13,7 @@ public interface ArticuloRepository extends JpaRepository<Articulo, Long> {
     Optional<Articulo> findWithUnidadById(@Param("id") Long id);
 
     @Query("SELECT a FROM Articulo a JOIN FETCH a.unidadMedida WHERE LOWER(a.codigo) = LOWER(:codigo)")
-    Optional<Articulo> findWithUnidadByCodigoIgnoreCase(@Param("codigo") String codigo);
+    List<Articulo> findWithUnidadByCodigoIgnoreCase(@Param("codigo") String codigo);
 
     @Query("SELECT a FROM Articulo a JOIN FETCH a.unidadMedida ORDER BY a.codigo")
     List<Articulo> findAllWithUnidad();

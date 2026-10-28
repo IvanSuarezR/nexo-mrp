@@ -1,6 +1,6 @@
 spring:
   datasource:
-    url: jdbc:h2:mem:nexomrp-test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    url: jdbc:h2:mem:nexomrp-test-${random.uuid};MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
     username: sa
     password:
   flyway:
@@ -22,4 +22,3 @@ stripe:
   mock-allowed: true
   mock-ttl: PT5M
   mock-max-intents: 1000
-

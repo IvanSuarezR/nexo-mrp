@@ -40,7 +40,7 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
       .filter((item) => item.roles?.length !== 1 || item.roles[0] !== 'SUPER_ADMIN')
       .map((item) => item.label);
     expect(labels).toEqual(allExpectedLabels);
-    expect(labels.length).toBe(19);
+    expect(labels.length).toBe(21);
     expect(labels).not.toContain('Consola SaaS (Superadmin)');
 
     // Verificación explícita de rutas e ítems
@@ -50,6 +50,8 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
     expect(routes).toContain('/bom');
     expect(labels).toContain('Proveedores');
     expect(routes).toContain('/compras/proveedores');
+    expect(labels).toContain('Órdenes y recepciones');
+    expect(routes).toContain('/compras/recepciones');
     expect(labels).toContain('Almacenes');
     expect(routes).toContain('/almacenes');
     expect(labels).toContain('Saldos de inventario');
@@ -80,19 +82,31 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
 
   it('un usuario con ALMACENERO + permisos reales ve Almacenes y Saldos y no ve módulos ajenos', () => {
     const roles: AppRole[] = ['ALMACENERO'];
-    const permissions = ['ALMACENES_CONSULTAR', 'INVENTARIO_CONSULTAR'];
+    const permissions = [
+      'ALMACENES_CONSULTAR',
+      'INVENTARIO_CONSULTAR',
+      'PROVEEDORES_CONSULTAR',
+    ];
     const labels = getVisibleLabels(roles, permissions);
     const routes = getVisibleRoutes(roles, permissions);
 
-    expect(labels).toEqual(['Tablero', 'Almacenes', 'Saldos de inventario']);
-    expect(labels.length).toBe(3);
+    expect(labels).toEqual([
+      'Tablero',
+      'Proveedores',
+      'Órdenes y recepciones',
+      'Almacenes',
+      'Saldos de inventario',
+      'Solicitudes de materiales',
+    ]);
+    expect(labels.length).toBe(6);
+    expect(routes).toContain('/compras/proveedores');
+    expect(routes).toContain('/compras/recepciones');
     expect(routes).toContain('/almacenes');
     expect(routes).toContain('/inventario/saldos');
 
     // El bypass de ADMINISTRADOR no se filtra a ALMACENERO
     expect(labels).not.toContain('Artículos');
     expect(labels).not.toContain('Estructuras (BOM)');
-    expect(labels).not.toContain('Proveedores');
     expect(labels).not.toContain('Usuarios');
     expect(labels).not.toContain('Órdenes Producción');
     expect(labels).not.toContain('Reportes');
@@ -129,6 +143,7 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
       'Tablero',
       'Artículos',
       'Estructuras (BOM)',
+      'Solicitudes de materiales',
       'Demanda y MPS',
       'ATP (Promesa)',
       'Ejecución MRP',
@@ -136,7 +151,7 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
       'Pegging',
       'Reportes',
     ]);
-    expect(labels.length).toBe(9);
+    expect(labels.length).toBe(10);
 
     // El bypass de ADMINISTRADOR no se filtra a PLANIFICADOR
     expect(labels).not.toContain('Almacenes');
@@ -150,8 +165,8 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
     const permissions = ['PROVEEDORES_CONSULTAR'];
     const labels = getVisibleLabels(roles, permissions);
 
-    expect(labels).toEqual(['Tablero', 'Proveedores', 'Reportes']);
-    expect(labels.length).toBe(3);
+    expect(labels).toEqual(['Tablero', 'Proveedores', 'Órdenes y recepciones', 'Reportes']);
+    expect(labels.length).toBe(4);
     expect(labels).not.toContain('Artículos');
     expect(labels).not.toContain('Almacenes');
     expect(labels).not.toContain('Usuarios');
@@ -238,6 +253,7 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
       'Tablero',
       'Artículos',
       'Estructuras (BOM)',
+      'Solicitudes de materiales',
       'Pedidos Clientes',
       'Demanda y MPS',
       'ATP (Promesa)',
@@ -246,7 +262,7 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
       'Pegging',
       'Reportes',
     ]);
-    expect(labels.length).toBe(10);
+    expect(labels.length).toBe(11);
   });
 
   it('Grupos vacíos no son visibles', () => {

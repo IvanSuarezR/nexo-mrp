@@ -132,13 +132,13 @@ class Sprint1BusinessFlowIntegrationTest {
         stockRepository.deleteAll();
         bomRepository.deleteAll();
         parametroPlanificacionRepository.deleteAll();
+        usuarioRepository.deleteAll();
         ubicacionRepository.deleteAll();
         articuloRepository.deleteAll();
         almacenRepository.deleteAll();
         unidadMedidaRepository.deleteAll();
         parametroSistemaRepository.deleteAll();
         calendarioFabricaRepository.deleteAll();
-        usuarioRepository.deleteAll();
         rolRepository.deleteAll();
         permisoRepository.deleteAll();
 
@@ -197,7 +197,7 @@ class Sprint1BusinessFlowIntegrationTest {
                 pParamConsultar,
                 pArtConsultar,
                 pBomConsultar,
-                pAlmConsultar, pAlmCrear, pAlmEditar, pAlmDesactivar,
+                pAlmConsultar,
                 pInvConsultar, pInvCrear
         ));
         rolAlmacenero = rolRepository.save(rolAlmacenero);
@@ -503,14 +503,35 @@ class Sprint1BusinessFlowIntegrationTest {
         UnidadMedida und = unidadMedidaRepository.save(new UnidadMedida("Unidad", "und"));
         Articulo mat = articuloRepository.save(new Articulo(und, "MAT-X", "Material de Prueba", TipoArticulo.COMPONENTE, OrigenArticulo.COMPRADO, 1, BigDecimal.ZERO));
 
-        // ALMACENERO gestiona inventario: crea almacén y registra entradas
-        MvcResult res = mockMvc.perform(post("/api/almacenes")
+        // ALMACENERO no administra almacenes; un administrador lo crea y lo asigna.
+        mockMvc.perform(post("/api/almacenes")
                         .header("Authorization", "Bearer " + almaceneroToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nombre\":\"Almacén Almacenero\"}"))
+                .andExpect(status().isForbidden());
+
+        MvcResult res = mockMvc.perform(post("/api/almacenes")
+                        .header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"nombre\":\"Almacén Almacenero\"}"))
                 .andExpect(status().isCreated())
                 .andReturn();
         Long almId = ((Number) JsonPath.read(res.getResponse().getContentAsString(), "$.id")).longValue();
+        Long almaceneroId = usuarioRepository.findByEmailIgnoreCase("alma@nexo.test")
+                .orElseThrow().getId();
+        mockMvc.perform(put("/api/users/" + almaceneroId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(String.format("""
+                                {
+                                  "nombre": "Alma",
+                                  "apellido": "Nexo",
+                                  "email": "alma@nexo.test",
+                                  "activo": true,
+                                  "almacenIds": [%d]
+                                }
+                                """, almId)))
+                .andExpect(status().isOk());
 
         mockMvc.perform(post("/api/movimientos")
                         .header("Authorization", "Bearer " + almaceneroToken)
@@ -531,7 +552,13 @@ class Sprint1BusinessFlowIntegrationTest {
                         .header("Authorization", "Bearer " + almaceneroToken))
                 .andExpect(status().isOk());
 
-        // ALMACENERO no puede crear artículos ni editar configuración
+        // ALMACENERO no puede crear artículos, administrar almacenes ni editar configuración
+        mockMvc.perform(post("/api/almacenes")
+                        .header("Authorization", "Bearer " + almaceneroToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nombre\":\"Almacén no autorizado\"}"))
+                .andExpect(status().isForbidden());
+
         mockMvc.perform(post("/api/articulos")
                         .header("Authorization", "Bearer " + almaceneroToken)
                         .contentType(MediaType.APPLICATION_JSON)

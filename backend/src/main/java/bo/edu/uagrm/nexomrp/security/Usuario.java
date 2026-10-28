@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
+import bo.edu.uagrm.nexomrp.inventory.Almacen;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -70,6 +71,14 @@ public class Usuario {
         inverseJoinColumns = @JoinColumn(name = "id_rol", referencedColumnName = "id_rol")
     )
     private Set<Rol> roles = new HashSet<>();
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "usuario_almacen",
+        joinColumns = @JoinColumn(name = "id_usuario", referencedColumnName = "id_usuario"),
+        inverseJoinColumns = @JoinColumn(name = "id_almacen", referencedColumnName = "id_almacen")
+    )
+    private Set<Almacen> almacenes = new HashSet<>();
 
     public Usuario() {
     }
@@ -186,6 +195,14 @@ public class Usuario {
 
     public void setRoles(Set<Rol> roles) {
         this.roles = roles;
+    }
+
+    public Set<Almacen> getAlmacenes() {
+        return almacenes;
+    }
+
+    public void setAlmacenes(Set<Almacen> almacenes) {
+        this.almacenes = almacenes;
     }
 
     public Long getEmpresaId() {

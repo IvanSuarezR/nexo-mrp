@@ -14,6 +14,8 @@ import bo.edu.uagrm.nexomrp.common.ConflictException;
 import bo.edu.uagrm.nexomrp.common.BadRequestException;
 import bo.edu.uagrm.nexomrp.common.NotFoundException;
 import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
+import bo.edu.uagrm.nexomrp.inventory.Almacen;
+import bo.edu.uagrm.nexomrp.inventory.AlmacenRepository;
 
 @Service
 @Transactional
@@ -26,16 +28,19 @@ public class UsuarioService {
     private final RolRepository rolRepository;
     private final PasswordEncoder passwordEncoder;
     private final bo.edu.uagrm.nexomrp.saas.service.LimiteService limiteService;
+    private final AlmacenRepository almacenRepository;
 
     public UsuarioService(
             UsuarioRepository usuarioRepository,
             RolRepository rolRepository,
             PasswordEncoder passwordEncoder,
-            bo.edu.uagrm.nexomrp.saas.service.LimiteService limiteService) {
+            bo.edu.uagrm.nexomrp.saas.service.LimiteService limiteService,
+            AlmacenRepository almacenRepository) {
         this.usuarioRepository = usuarioRepository;
         this.rolRepository = rolRepository;
         this.passwordEncoder = passwordEncoder;
         this.limiteService = limiteService;
+        this.almacenRepository = almacenRepository;
     }
 
     @Transactional(readOnly = true)
@@ -99,6 +104,7 @@ public class UsuarioService {
         usuario.setTelefono(cleanOptional(request.telefono()));
 
         assignRolesByIds(usuario, request.rolIds());
+        assignAlmacenes(usuario, request.almacenIds(), true);
 
         return UsuarioDtos.UsuarioResponse.from(usuarioRepository.save(usuario));
     }
@@ -143,6 +149,7 @@ public class UsuarioService {
         if (request.rolIds() != null) {
             assignRolesByIds(usuario, request.rolIds());
         }
+        assignAlmacenes(usuario, request.almacenIds(), false);
 
         boolean esAdminActivo = usuario.isActivo() && esAdmin(usuario.getRoles());
         if (eraAdminActivo && !esAdminActivo
@@ -191,6 +198,7 @@ public class UsuarioService {
         boolean eraAdminActivo = usuario.isActivo() && esAdmin(usuario.getRoles());
 
         assignRolesByIds(usuario, rolIds);
+        assignAlmacenes(usuario, null, false);
 
         boolean esAdminActivo = usuario.isActivo() && esAdmin(usuario.getRoles());
         if (eraAdminActivo && !esAdminActivo
@@ -286,6 +294,41 @@ public class UsuarioService {
             throw new ConflictException("No se puede quitar el rol SUPER_ADMIN mediante esta operación.");
         }
         usuario.setRoles(roles);
+    }
+
+    private void assignAlmacenes(Usuario usuario, Set<Long> almacenIds, boolean creating) {
+        boolean esAlmacenero = usuario.getRoles().stream()
+                .anyMatch(rol -> "ALMACENERO".equalsIgnoreCase(rol.getNombre()));
+        if (!esAlmacenero) {
+            if (almacenIds != null && !almacenIds.isEmpty()) {
+                throw new BadRequestException("Solo se pueden asignar almacenes a usuarios con el rol ALMACENERO.");
+            }
+            usuario.getAlmacenes().clear();
+            return;
+        }
+        if (almacenIds == null) {
+            if (creating) {
+                usuario.getAlmacenes().clear();
+            }
+            return;
+        }
+        if (almacenIds.stream().anyMatch(java.util.Objects::isNull)) {
+            throw new BadRequestException("La lista de almacenes contiene un identificador inválido.");
+        }
+        if (almacenIds.isEmpty()) {
+            usuario.getAlmacenes().clear();
+            return;
+        }
+        Long empresaId = usuario.getEmpresaId();
+        if (empresaId == null) {
+            throw new BadRequestException("No se pueden asignar almacenes a un usuario sin empresa.");
+        }
+        Set<Almacen> almacenes = new HashSet<>(
+                almacenRepository.findAllByIdEmpresaAndIdIn(empresaId, almacenIds));
+        if (almacenes.size() != almacenIds.size()) {
+            throw new NotFoundException("Uno o más almacenes no existen en la empresa del usuario.");
+        }
+        usuario.setAlmacenes(almacenes);
     }
 
     private Usuario getUsuarioWithRolesOrThrow(Long id) {

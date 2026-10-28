@@ -150,6 +150,16 @@ export const SIDEBAR_MENU: NavGroup[] = [
           'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z',
         ],
       },
+      {
+        label: 'Órdenes y recepciones',
+        tooltip: 'Órdenes y recepciones de compra',
+        route: '/compras/recepciones',
+        permission: Permissions.PROVEEDORES_CONSULTAR,
+        requiredModule: 'PROVEEDORES',
+        iconPaths: [
+          'M3 3h18v18H3zM7 7h10M7 11h10M7 15h6',
+        ],
+      },
     ],
   },
   {
@@ -180,6 +190,16 @@ export const SIDEBAR_MENU: NavGroup[] = [
   {
     title: 'Producción',
     items: [
+      {
+        label: 'Solicitudes de materiales',
+        tooltip: 'Solicitudes y entregas de materiales a producción',
+        route: '/produccion/solicitudes-materiales',
+        roles: ['ADMINISTRADOR', 'PLANIFICADOR', 'ALMACENERO'],
+        requiredModule: 'INVENTARIOS',
+        iconPaths: [
+          'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 8h6m-6 4h6',
+        ],
+      },
       {
         label: 'Pedidos Clientes',
         tooltip: 'Pedidos de clientes',

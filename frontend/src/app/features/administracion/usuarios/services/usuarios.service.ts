@@ -8,6 +8,7 @@ import {
   UsuarioResponse,
 } from '@shared/models/usuario.model';
 import { SuscripcionResumenResponse } from '@shared/models/suscripcion-resumen.model';
+import { Almacen } from '@shared/models/almacen.model';
 
 @Injectable({ providedIn: 'root' })
 export class UsuariosService {
@@ -16,7 +17,9 @@ export class UsuariosService {
 
   /** GET /api/saas/mi-suscripcion — cuotas del tenant */
   getSuscripcion(): Observable<SuscripcionResumenResponse> {
-    return this.http.get<SuscripcionResumenResponse>(`${environment.apiUrl}/api/saas/mi-suscripcion`);
+    return this.http.get<SuscripcionResumenResponse>(
+      `${environment.apiUrl}/api/saas/mi-suscripcion`,
+    );
   }
 
   /** GET /api/users */
@@ -27,6 +30,11 @@ export class UsuariosService {
   /** GET /api/users/{id} */
   getUsuarioById(id: number): Observable<UsuarioResponse> {
     return this.http.get<UsuarioResponse>(`${this.baseUrl}/${id}`);
+  }
+
+  /** GET /api/almacenes — opciones para asignar almacenes a un ALMACENERO */
+  getAlmacenes(): Observable<Almacen[]> {
+    return this.http.get<Almacen[]>(`${environment.apiUrl}/api/almacenes`);
   }
 
   /** POST /api/users */

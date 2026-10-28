@@ -29,6 +29,7 @@ describe('Users Component', () => {
       telefono: '70011223',
       activo: true,
       roles: ['ADMINISTRADOR'],
+      almacenIds: [],
       creadoEn: '2026-10-01T10:00:00Z',
     },
     {
@@ -39,6 +40,7 @@ describe('Users Component', () => {
       telefono: '78899001',
       activo: true,
       roles: ['PLANIFICADOR'],
+      almacenIds: [],
       creadoEn: '2026-10-02T11:00:00Z',
     },
     {
@@ -49,6 +51,7 @@ describe('Users Component', () => {
       telefono: null,
       activo: false,
       roles: ['COMPRADOR'],
+      almacenIds: [],
       creadoEn: '2026-10-03T12:00:00Z',
     },
   ];
@@ -57,32 +60,40 @@ describe('Users Component', () => {
     { id: 1, nombre: 'ADMINISTRADOR', permisos: [] },
     { id: 2, nombre: 'PLANIFICADOR', permisos: [] },
     { id: 3, nombre: 'COMPRADOR', permisos: [] },
+    { id: 4, nombre: 'ALMACENERO', permisos: [] },
   ];
 
   beforeEach(async () => {
     usuariosService = {
       getUsuarios: vi.fn().mockReturnValue(of(mockUsers)),
       getUsuarioById: vi.fn().mockReturnValue(of(mockUsers[0])),
-      createUsuario: vi.fn().mockReturnValue(of({
-        id: 4,
-        nombre: 'Nuevo',
-        apellido: 'Usuario',
-        email: 'nuevo@nexo.local',
-        telefono: null,
-        activo: true,
-        roles: ['PLANIFICADOR'],
-        creadoEn: '2026-10-08T12:00:00Z',
-      })),
-      updateUsuario: vi.fn().mockReturnValue(of({
-        ...mockUsers[1],
-        nombre: 'Carlos Modificado',
-      })),
+      getAlmacenes: vi.fn().mockReturnValue(of([{ id: 7, nombre: 'Central', activo: true }])),
+      createUsuario: vi.fn().mockReturnValue(
+        of({
+          id: 4,
+          nombre: 'Nuevo',
+          apellido: 'Usuario',
+          email: 'nuevo@nexo.local',
+          telefono: null,
+          activo: true,
+          roles: ['PLANIFICADOR'],
+          creadoEn: '2026-10-08T12:00:00Z',
+        }),
+      ),
+      updateUsuario: vi.fn().mockReturnValue(
+        of({
+          ...mockUsers[1],
+          nombre: 'Carlos Modificado',
+        }),
+      ),
       disableUsuario: vi.fn().mockReturnValue(of(void 0)),
-      getSuscripcion: vi.fn().mockReturnValue(of({
-        plan: { id: 1, nombre: 'BASICO', maxUsuarios: 3 },
-        estado: 'ACTIVA',
-        usuarios: { usados: 3, limite: 3, ilimitado: false },
-      })),
+      getSuscripcion: vi.fn().mockReturnValue(
+        of({
+          plan: { id: 1, nombre: 'BASICO', maxUsuarios: 3 },
+          estado: 'ACTIVA',
+          usuarios: { usados: 3, limite: 3, ilimitado: false },
+        }),
+      ),
     };
 
     rolesService = {
@@ -119,7 +130,7 @@ describe('Users Component', () => {
   it('debe crearse y cargar la lista de usuarios y roles', () => {
     expect(component).toBeTruthy();
     expect(component.usuarios().length).toBe(3);
-    expect(component.roles().length).toBe(3);
+    expect(component.roles().length).toBe(4);
     expect(component.loading()).toBe(false);
   });
 
@@ -172,6 +183,29 @@ describe('Users Component', () => {
     expect(component.formNombre).toBe('Carlos');
   });
 
+  it('debe mostrar y guardar los almacenes seleccionados para ALMACENERO', () => {
+    const user: UsuarioResponse = {
+      ...mockUsers[1],
+      roles: ['ALMACENERO'],
+      almacenIds: [7],
+    };
+    component.abrirEditar(user);
+
+    expect(component.esAlmaceneroSeleccionado()).toBe(true);
+    expect(component.almacenes()).toEqual([{ id: 7, nombre: 'Central', activo: true }]);
+    expect(component.isAlmacenSelected(7)).toBe(true);
+
+    component.formNombre = 'Carlos';
+    component.formApellido = 'Planificador';
+    component.toggleAlmacen(7);
+    component.guardar();
+
+    expect(usuariosService.updateUsuario).toHaveBeenCalledWith(
+      user.id,
+      expect.objectContaining({ almacenIds: [] }),
+    );
+  });
+
   it('debe validar formulario antes de crear un usuario', () => {
     const toastSpy = vi.spyOn(messageService, 'add');
     component.abrirCrear();
@@ -179,7 +213,7 @@ describe('Users Component', () => {
     component.guardar();
 
     expect(toastSpy).toHaveBeenCalledWith(
-      expect.objectContaining({ severity: 'warn', summary: 'Revisa el formulario' })
+      expect.objectContaining({ severity: 'warn', summary: 'Revisa el formulario' }),
     );
     expect(usuariosService.createUsuario).not.toHaveBeenCalled();
   });
@@ -193,7 +227,7 @@ describe('Users Component', () => {
       expect.objectContaining({
         severity: 'warn',
         summary: 'Acción no permitida',
-      })
+      }),
     );
   });
 
@@ -222,7 +256,7 @@ describe('Users Component', () => {
     expect(confirmSpy).toHaveBeenCalled();
     expect(usuariosService.updateUsuario).toHaveBeenCalledWith(
       inactiveUser.id,
-      expect.objectContaining({ activo: true })
+      expect.objectContaining({ activo: true }),
     );
   });
 
@@ -237,7 +271,7 @@ describe('Users Component', () => {
       expect.objectContaining({
         severity: 'warn',
         summary: 'Límite de usuarios alcanzado',
-      })
+      }),
     );
     expect(component.showModal()).toBe(false);
   });

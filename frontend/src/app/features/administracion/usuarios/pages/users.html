@@ -1,5 +1,4 @@
 <div class="min-h-[calc(100vh-64px)] w-full bg-app-bg p-4 sm:p-5 lg:p-6 space-y-4">
-
   <!-- ========================================================================= -->
   <!-- ENCABEZADO -->
   <!-- ========================================================================= -->
@@ -9,7 +8,9 @@
       <div>
         <div class="flex items-center gap-2">
           <h1 class="text-lg sm:text-xl font-bold text-[#0F172A] tracking-tight">Usuarios</h1>
-          <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-[#64748B] border border-slate-200 font-mono">
+          <span
+            class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-[#64748B] border border-slate-200 font-mono"
+          >
             {{ usuarios().length }}
           </span>
         </div>
@@ -25,7 +26,8 @@
           (click)="cargar()"
           pTooltip="Recargar listado"
           tooltipPosition="bottom"
-          class="inline-flex items-center justify-center w-8 h-8 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer shrink-0">
+          class="inline-flex items-center justify-center w-8 h-8 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer shrink-0"
+        >
           <i class="pi pi-refresh text-xs" [class.animate-spin]="loading()"></i>
         </button>
 
@@ -36,7 +38,8 @@
             [disabled]="limiteAlcanzado()"
             [pTooltip]="limiteAlcanzado() ? 'Límite de usuarios del plan alcanzado' : ''"
             tooltipPosition="bottom"
-            class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed">
+            class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
             <i class="pi pi-plus text-xs"></i>
             <span>Nuevo usuario</span>
           </button>
@@ -47,7 +50,9 @@
 
   <!-- Mensaje de error general con reintentar -->
   @if (errorMessage()) {
-    <div class="flex items-center justify-between gap-3 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-2.5 text-xs shadow-2xs">
+    <div
+      class="flex items-center justify-between gap-3 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-2.5 text-xs shadow-2xs"
+    >
       <div class="flex items-center gap-2">
         <i class="pi pi-exclamation-circle text-red-600 text-sm"></i>
         <span>{{ errorMessage() }}</span>
@@ -55,7 +60,8 @@
       <button
         type="button"
         (click)="cargar()"
-        class="font-semibold underline hover:text-red-900 cursor-pointer">
+        class="font-semibold underline hover:text-red-900 cursor-pointer"
+      >
         Reintentar
       </button>
     </div>
@@ -71,11 +77,15 @@
           <div class="flex items-center gap-2">
             <span class="text-xs font-bold text-slate-800">Plan {{ sub.plan.nombre }}</span>
             @if (limiteAlcanzado()) {
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-50 text-rose-700 border border-rose-200">
+              <span
+                class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-50 text-rose-700 border border-rose-200"
+              >
                 CUOTA COMPLETA
               </span>
             } @else {
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span
+                class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"
+              >
                 CUOTA DISPONIBLE
               </span>
             }
@@ -84,7 +94,8 @@
             @if (sub.usuarios.ilimitado) {
               Usuarios ilimitados habilitados en este plan.
             } @else {
-              Utilizando <strong>{{ sub.usuarios.usados }}</strong> de <strong>{{ sub.usuarios.limite }}</strong> cuentas de usuario permitidas.
+              Utilizando <strong>{{ sub.usuarios.usados }}</strong> de
+              <strong>{{ sub.usuarios.limite }}</strong> cuentas de usuario permitidas.
             }
           </p>
         </div>
@@ -125,7 +136,6 @@
   <!-- ========================================================================= -->
   <div class="bg-white rounded-xl border border-[#E2E8F0] p-3 shadow-xs">
     <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
-      
       <!-- Buscador -->
       <div class="md:col-span-6 relative">
         <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
@@ -167,7 +177,6 @@
           size="small"
         />
       </div>
-
     </div>
   </div>
 
@@ -178,7 +187,9 @@
     <div class="overflow-x-auto">
       <table class="w-full text-left border-collapse text-[0.8125rem] min-w-[720px]">
         <thead>
-          <tr class="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[0.6875rem] font-semibold text-[#64748B] uppercase tracking-wider">
+          <tr
+            class="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[0.6875rem] font-semibold text-[#64748B] uppercase tracking-wider"
+          >
             <th class="py-2.5 px-3.5 w-16 text-center">ID</th>
             <th class="py-2.5 px-3.5 min-w-[200px]">Usuario</th>
             <th class="py-2.5 px-3.5 min-w-[200px]">Correo electrónico</th>
@@ -191,7 +202,9 @@
           @if (loading()) {
             @for (i of [1, 2, 3, 4, 5]; track i) {
               <tr class="h-12">
-                <td class="py-2.5 px-3.5 text-center"><p-skeleton width="2rem" height="1rem" styleClass="mx-auto" /></td>
+                <td class="py-2.5 px-3.5 text-center">
+                  <p-skeleton width="2rem" height="1rem" styleClass="mx-auto" />
+                </td>
                 <td class="py-2.5 px-3.5">
                   <div class="flex items-center gap-2.5">
                     <p-skeleton shape="circle" size="2rem" />
@@ -202,8 +215,12 @@
                 </td>
                 <td class="py-2.5 px-3.5"><p-skeleton width="10rem" height="0.875rem" /></td>
                 <td class="py-2.5 px-3.5"><p-skeleton width="6rem" height="1.25rem" /></td>
-                <td class="py-2.5 px-3.5 text-center"><p-skeleton width="4rem" height="1.25rem" styleClass="mx-auto" /></td>
-                <td class="py-2.5 px-3.5 text-center"><p-skeleton width="3.5rem" height="1.5rem" styleClass="mx-auto" /></td>
+                <td class="py-2.5 px-3.5 text-center">
+                  <p-skeleton width="4rem" height="1.25rem" styleClass="mx-auto" />
+                </td>
+                <td class="py-2.5 px-3.5 text-center">
+                  <p-skeleton width="3.5rem" height="1.5rem" styleClass="mx-auto" />
+                </td>
               </tr>
             }
           } @else {
@@ -211,8 +228,8 @@
               <tr
                 (click)="verDetalle(u)"
                 class="hover:bg-slate-50/80 transition-colors cursor-pointer group"
-                [class.bg-blue-50/50]="selected()?.id === u.id">
-                
+                [class.bg-blue-50/50]="selected()?.id === u.id"
+              >
                 <!-- ID -->
                 <td class="py-2.5 px-3.5 text-center font-mono text-[11px] text-[#64748B]">
                   #{{ u.id }}
@@ -222,11 +239,17 @@
                 <td class="py-2.5 px-3.5">
                   <div class="flex items-center gap-2.5">
                     <div
-                      [class]="'w-8 h-8 rounded-full border flex items-center justify-center font-bold text-xs shrink-0 select-none ' + getAvatarBg(u.nombre, u.apellido)">
+                      [class]="
+                        'w-8 h-8 rounded-full border flex items-center justify-center font-bold text-xs shrink-0 select-none ' +
+                        getAvatarBg(u.nombre, u.apellido)
+                      "
+                    >
                       {{ getAvatarInitials(u.nombre, u.apellido) }}
                     </div>
                     <div class="min-w-0">
-                      <span class="font-semibold text-[#0F172A] hover:text-blue-600 transition-colors block leading-snug">
+                      <span
+                        class="font-semibold text-[#0F172A] hover:text-blue-600 transition-colors block leading-snug"
+                      >
                         {{ u.nombre }} {{ u.apellido }}
                       </span>
                     </div>
@@ -243,7 +266,11 @@
                   <div class="flex flex-wrap gap-1 items-center">
                     @for (r of u.roles; track r) {
                       <span
-                        [class]="'px-2 py-0.5 rounded-md text-[11px] font-semibold border ' + getRoleClass(r)">
+                        [class]="
+                          'px-2 py-0.5 rounded-md text-[11px] font-semibold border ' +
+                          getRoleClass(r)
+                        "
+                      >
                         {{ getRoleLabel(r) }}
                       </span>
                     } @empty {
@@ -255,12 +282,16 @@
                 <!-- Estado: Pastilla con punto -->
                 <td class="py-2.5 px-3.5 text-center">
                   @if (u.activo) {
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span
+                      class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"
+                    >
                       <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                       <span>Activo</span>
                     </span>
                   } @else {
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                    <span
+                      class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200"
+                    >
                       <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
                       <span>Inactivo</span>
                     </span>
@@ -270,7 +301,6 @@
                 <!-- Acciones -->
                 <td class="py-2.5 px-3.5 text-center" (click)="$event.stopPropagation()">
                   <div class="flex items-center justify-center gap-1">
-                    
                     <!-- Editar -->
                     @if (canEditar()) {
                       <button
@@ -278,7 +308,8 @@
                         (click)="abrirEditar(u)"
                         pTooltip="Editar usuario"
                         tooltipPosition="top"
-                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#64748B] hover:text-[#2563EB] hover:bg-blue-50 transition cursor-pointer">
+                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#64748B] hover:text-[#2563EB] hover:bg-blue-50 transition cursor-pointer"
+                      >
                         <i class="pi pi-pencil text-xs"></i>
                       </button>
                     }
@@ -290,9 +321,14 @@
                           type="button"
                           (click)="desactivar(u)"
                           [disabled]="isCurrentUser(u)"
-                          [pTooltip]="isCurrentUser(u) ? 'No puedes desactivar tu propia cuenta' : 'Desactivar usuario'"
+                          [pTooltip]="
+                            isCurrentUser(u)
+                              ? 'No puedes desactivar tu propia cuenta'
+                              : 'Desactivar usuario'
+                          "
                           tooltipPosition="top"
-                          class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                          class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                        >
                           <i class="pi pi-ban text-xs"></i>
                         </button>
                       }
@@ -303,15 +339,14 @@
                           (click)="activar(u)"
                           pTooltip="Activar usuario"
                           tooltipPosition="top"
-                          class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition cursor-pointer">
+                          class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition cursor-pointer"
+                        >
                           <i class="pi pi-check-circle text-xs"></i>
                         </button>
                       }
                     }
-
                   </div>
                 </td>
-
               </tr>
             } @empty {
               <tr>
@@ -319,12 +354,15 @@
                   <div class="flex flex-col items-center justify-center space-y-2">
                     <i class="pi pi-users text-2xl text-slate-300"></i>
                     <p class="font-medium text-slate-700">No se encontraron usuarios</p>
-                    <p class="text-[11px] text-slate-400">Intenta con otros filtros o registra una cuenta nueva.</p>
+                    <p class="text-[11px] text-slate-400">
+                      Intenta con otros filtros o registra una cuenta nueva.
+                    </p>
                     @if (canCrear()) {
                       <button
                         type="button"
                         (click)="abrirCrear()"
-                        class="mt-1 px-3 py-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg text-xs font-semibold transition cursor-pointer">
+                        class="mt-1 px-3 py-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg text-xs font-semibold transition cursor-pointer"
+                      >
                         + Nuevo usuario
                       </button>
                     }
@@ -363,15 +401,18 @@
     [draggable]="false"
     [resizable]="false"
     [style]="{ width: '32rem', maxWidth: '95vw' }"
-    header="Detalle del usuario">
-
+    header="Detalle del usuario"
+  >
     @if (selected(); as u) {
       <div class="space-y-4 pt-1">
-        
         <!-- Tarjeta de Perfil Superior -->
         <div class="flex items-center gap-3.5 p-3.5 rounded-xl bg-slate-50 border border-[#E2E8F0]">
           <div
-            [class]="'w-12 h-12 rounded-full border-2 flex items-center justify-center font-bold text-base shrink-0 select-none shadow-2xs ' + getAvatarBg(u.nombre, u.apellido)">
+            [class]="
+              'w-12 h-12 rounded-full border-2 flex items-center justify-center font-bold text-base shrink-0 select-none shadow-2xs ' +
+              getAvatarBg(u.nombre, u.apellido)
+            "
+          >
             {{ getAvatarInitials(u.nombre, u.apellido) }}
           </div>
           <div class="min-w-0 flex-1">
@@ -384,12 +425,16 @@
           </div>
           <div>
             @if (u.activo) {
-              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span
+                class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"
+              >
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                 <span>Activo</span>
               </span>
             } @else {
-              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+              <span
+                class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200"
+              >
                 <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
                 <span>Inactivo</span>
               </span>
@@ -424,7 +469,11 @@
             <span class="text-[#64748B]">Roles asignados</span>
             <div class="flex flex-wrap gap-1 justify-end">
               @for (r of u.roles; track r) {
-                <span [class]="'px-2 py-0.5 rounded-md text-[11px] font-semibold border ' + getRoleClass(r)">
+                <span
+                  [class]="
+                    'px-2 py-0.5 rounded-md text-[11px] font-semibold border ' + getRoleClass(r)
+                  "
+                >
                   {{ getRoleLabel(r) }}
                 </span>
               } @empty {
@@ -437,11 +486,12 @@
           @if (u.creadoEn) {
             <div class="flex items-center justify-between py-1">
               <span class="text-[#64748B]">Fecha de registro</span>
-              <span class="font-mono text-[#0F172A]">{{ u.creadoEn | date:'dd/MM/yyyy HH:mm' }}</span>
+              <span class="font-mono text-[#0F172A]">{{
+                u.creadoEn | date: 'dd/MM/yyyy HH:mm'
+              }}</span>
             </div>
           }
         </div>
-
       </div>
     }
 
@@ -451,7 +501,8 @@
         <button
           type="button"
           (click)="cerrarDetalleModal()"
-          class="h-8 px-3 rounded-lg border border-[#E2E8F0] text-xs font-semibold text-[#64748B] hover:text-[#0F172A] hover:bg-slate-50 transition cursor-pointer">
+          class="h-8 px-3 rounded-lg border border-[#E2E8F0] text-xs font-semibold text-[#64748B] hover:text-[#0F172A] hover:bg-slate-50 transition cursor-pointer"
+        >
           Cerrar
         </button>
 
@@ -460,7 +511,8 @@
             <button
               type="button"
               (click)="editarDesdeDetalle(u)"
-              class="h-8 px-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-lg text-xs font-semibold transition cursor-pointer shadow-xs inline-flex items-center gap-1.5">
+              class="h-8 px-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-lg text-xs font-semibold transition cursor-pointer shadow-xs inline-flex items-center gap-1.5"
+            >
               <i class="pi pi-pencil text-xs"></i>
               <span>Editar</span>
             </button>
@@ -480,10 +532,9 @@
     [draggable]="false"
     [closable]="!saving()"
     [style]="{ width: '32rem', maxWidth: '95vw' }"
-    [header]="isEditing() ? 'Editar usuario' : 'Nuevo usuario'">
-
+    [header]="isEditing() ? 'Editar usuario' : 'Nuevo usuario'"
+  >
     <form id="usuario-form" (ngSubmit)="guardar()" class="space-y-3.5 text-xs pt-1">
-      
       <!-- Nombre y Apellido -->
       <div class="grid grid-cols-2 gap-3">
         <div>
@@ -567,7 +618,8 @@
         </div>
         <p class="text-[11px] text-[#64748B]">
           @if (isEditing()) {
-            Déjala vacía para conservarla. Si la cambias, usa al menos 8 caracteres y confirma el nuevo valor.
+            Déjala vacía para conservarla. Si la cambias, usa al menos 8 caracteres y confirma el
+            nuevo valor.
           } @else {
             Mínimo 8 caracteres y ambos campos deben coincidir.
           }
@@ -590,9 +642,12 @@
       <!-- Roles (Selector Múltiple) -->
       <div>
         <label class="block font-semibold text-[#0F172A] mb-1">
-          Roles asignados * <span class="text-xs font-normal text-slate-500">(selección múltiple)</span>
+          Roles asignados *
+          <span class="text-xs font-normal text-slate-500">(selección múltiple)</span>
         </label>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-2.5 bg-slate-50 border border-[#E2E8F0] rounded-xl max-h-44 overflow-y-auto">
+        <div
+          class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-2.5 bg-slate-50 border border-[#E2E8F0] rounded-xl max-h-44 overflow-y-auto"
+        >
           @for (rol of roles(); track rol.id) {
             <label
               class="flex items-center gap-2.5 p-2 rounded-lg border transition-all cursor-pointer select-none"
@@ -608,7 +663,12 @@
                 (change)="toggleRol(rol.id)"
                 class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 border-slate-300 cursor-pointer"
               />
-              <span [class]="'px-2 py-0.5 rounded-md text-[11px] font-semibold border ' + getRoleClass(rol.nombre)">
+              <span
+                [class]="
+                  'px-2 py-0.5 rounded-md text-[11px] font-semibold border ' +
+                  getRoleClass(rol.nombre)
+                "
+              >
                 {{ getRoleLabel(rol.nombre) }}
               </span>
             </label>
@@ -619,10 +679,48 @@
         }
       </div>
 
+      @if (esAlmaceneroSeleccionado()) {
+        <div>
+          <label class="block font-semibold text-[#0F172A] mb-1">
+            Almacenes asignados
+            <span class="text-xs font-normal text-slate-500">(selección múltiple)</span>
+          </label>
+          @if (loadingAlmacenes()) {
+            <p class="text-xs text-slate-500">Cargando almacenes...</p>
+          } @else if (almacenes().length === 0) {
+            <p class="text-xs text-amber-700">
+              No hay almacenes disponibles para asignar en esta empresa.
+            </p>
+          } @else {
+            <div
+              class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-2.5 bg-slate-50 border border-[#E2E8F0] rounded-xl max-h-36 overflow-y-auto"
+            >
+              @for (almacen of almacenes(); track almacen.id) {
+                <label
+                  class="flex items-center gap-2.5 p-2 rounded-lg border border-transparent hover:bg-white/70 cursor-pointer"
+                >
+                  <input
+                    type="checkbox"
+                    [checked]="isAlmacenSelected(almacen.id)"
+                    (change)="toggleAlmacen(almacen.id)"
+                    class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 border-slate-300 cursor-pointer"
+                  />
+                  <span class="text-xs text-slate-700"
+                    >{{ almacen.nombre }}{{ almacen.activo ? '' : ' (inactivo)' }}</span
+                  >
+                </label>
+              }
+            </div>
+          }
+        </div>
+      }
+
       <!-- Checkbox de Usuario Activo en edición -->
       @if (isEditing()) {
         <div class="pt-1">
-          <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#0F172A] cursor-pointer">
+          <label
+            class="inline-flex items-center gap-2 text-xs font-semibold text-[#0F172A] cursor-pointer"
+          >
             <input
               type="checkbox"
               [(ngModel)]="formActivo"
@@ -633,7 +731,6 @@
           </label>
         </div>
       }
-
     </form>
 
     <!-- Pie del Diálogo de Formulario -->
@@ -643,14 +740,16 @@
           type="button"
           (click)="cerrarModal()"
           [disabled]="saving()"
-          class="h-8 px-3 rounded-lg border border-[#E2E8F0] text-xs font-semibold text-[#64748B] hover:text-[#0F172A] hover:bg-slate-50 transition cursor-pointer disabled:opacity-50">
+          class="h-8 px-3 rounded-lg border border-[#E2E8F0] text-xs font-semibold text-[#64748B] hover:text-[#0F172A] hover:bg-slate-50 transition cursor-pointer disabled:opacity-50"
+        >
           Cancelar
         </button>
         <button
           type="submit"
           form="usuario-form"
           [disabled]="saving()"
-          class="h-8 px-4 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-lg text-xs font-semibold transition cursor-pointer shadow-xs inline-flex items-center gap-1.5 disabled:opacity-50">
+          class="h-8 px-4 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-lg text-xs font-semibold transition cursor-pointer shadow-xs inline-flex items-center gap-1.5 disabled:opacity-50"
+        >
           @if (saving()) {
             <i class="pi pi-spinner animate-spin text-xs"></i>
             <span>Guardando...</span>
@@ -660,7 +759,5 @@
         </button>
       </div>
     </ng-template>
-
   </p-dialog>
-
 </div>

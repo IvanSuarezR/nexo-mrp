@@ -311,27 +311,35 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
                       </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 font-mono">
-                      @for (m of matrizFiltrada(); track m.id) {
-                        <tr class="hover:bg-slate-50/70">
-                          <td class="py-2 px-3 font-sans font-medium text-slate-800" [title]="m.articuloDescripcion">
-                            {{ m.articuloCodigo }}
-                          </td>
-                          <td class="py-2 px-3">Sem {{ m.periodoSemana }} / {{ m.anio }}</td>
-                          <td class="py-2 px-3 text-right">{{ m.necesidadesBrutas | number:'1.0-2' }}</td>
-                          <td class="py-2 px-3 text-right">{{ m.recepcionesProgramadas | number:'1.0-2' }}</td>
-                          <td class="py-2 px-3 text-right font-semibold" [class.text-red-600]="m.inventarioProyectado < 0">
-                            {{ m.inventarioProyectado | number:'1.0-2' }}
-                          </td>
-                          <td class="py-2 px-3 text-right text-blue-700 font-semibold">{{ m.necesidadesNetas | number:'1.0-2' }}</td>
-                          <td class="py-2 px-3 text-right text-indigo-700 font-semibold">{{ m.recepcionOrdenesPlanificadas | number:'1.0-2' }}</td>
-                          <td class="py-2 px-3 text-right text-emerald-700 font-semibold">{{ m.liberacionOrdenes | number:'1.0-2' }}</td>
-                        </tr>
-                      } @empty {
+                      @if (errorMatriz()) {
                         <tr>
-                          <td colspan="8" class="text-center py-8 text-slate-400 font-sans">
-                            No hay registros de matriz APICS para el artículo seleccionado.
+                          <td colspan="8" class="text-center py-8 text-rose-600 font-sans" role="alert">
+                            No se pudo cargar la matriz MRP. Intenta nuevamente.
                           </td>
                         </tr>
+                      } @else {
+                        @for (m of matrizFiltrada(); track m.id) {
+                          <tr class="hover:bg-slate-50/70">
+                            <td class="py-2 px-3 font-sans font-medium text-slate-800" [title]="m.articuloDescripcion">
+                              {{ m.articuloCodigo }}
+                            </td>
+                            <td class="py-2 px-3">Sem {{ m.periodoSemana }} / {{ m.anio }}</td>
+                            <td class="py-2 px-3 text-right">{{ m.necesidadesBrutas | number:'1.0-2' }}</td>
+                            <td class="py-2 px-3 text-right">{{ m.recepcionesProgramadas | number:'1.0-2' }}</td>
+                            <td class="py-2 px-3 text-right font-semibold" [class.text-red-600]="m.inventarioProyectado < 0">
+                              {{ m.inventarioProyectado | number:'1.0-2' }}
+                            </td>
+                            <td class="py-2 px-3 text-right text-blue-700 font-semibold">{{ m.necesidadesNetas | number:'1.0-2' }}</td>
+                            <td class="py-2 px-3 text-right text-indigo-700 font-semibold">{{ m.recepcionOrdenesPlanificadas | number:'1.0-2' }}</td>
+                            <td class="py-2 px-3 text-right text-emerald-700 font-semibold">{{ m.liberacionOrdenes | number:'1.0-2' }}</td>
+                          </tr>
+                        } @empty {
+                          <tr>
+                            <td colspan="8" class="text-center py-8 text-slate-400 font-sans">
+                              No hay registros de matriz APICS para el artículo seleccionado.
+                            </td>
+                          </tr>
+                        }
                       }
                     </tbody>
                   </table>
@@ -341,18 +349,45 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
 
             <!-- Tab Excepciones -->
             @if (tabActiva() === 'excepciones') {
-              <div class="border border-[#E2E8F0] rounded-xl overflow-hidden max-h-[360px] overflow-y-auto">
+              <div class="space-y-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <select
+                    aria-label="Filtrar excepciones por tipo"
+                    class="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs"
+                    [ngModel]="filtroTipoExcepcion()"
+                    (ngModelChange)="filtroTipoExcepcion.set($event)"
+                  >
+                    @for (tipo of opcionesTipoExcepcion; track tipo.value) {
+                      <option [value]="tipo.value">{{ tipo.label }}</option>
+                    }
+                  </select>
+                  <select
+                    aria-label="Filtrar excepciones por severidad"
+                    class="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs"
+                    [ngModel]="filtroSeveridadExcepcion()"
+                    (ngModelChange)="filtroSeveridadExcepcion.set($event)"
+                  >
+                    @for (severidad of opcionesSeveridadExcepcion; track severidad.value) {
+                      <option [value]="severidad.value">{{ severidad.label }}</option>
+                    }
+                  </select>
+                  <span class="ml-auto text-[11px] text-slate-500">
+                    {{ excepcionesFiltradas().length }} mensajes
+                  </span>
+                </div>
+                <div class="border border-[#E2E8F0] rounded-xl overflow-hidden max-h-[360px] overflow-y-auto">
                 <table class="w-full text-xs text-left">
                   <thead class="bg-slate-50 text-[11px] font-semibold text-slate-500 uppercase tracking-wider sticky top-0 border-b border-[#E2E8F0]">
                     <tr>
                       <th class="py-2.5 px-3">Artículo</th>
                       <th class="py-2.5 px-3">Tipo de Excepción</th>
+                      <th class="py-2.5 px-3">Severidad</th>
                       <th class="py-2.5 px-3">Descripción</th>
                       <th class="py-2.5 px-3">Fecha</th>
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-slate-100">
-                    @for (e of excepciones(); track e.id) {
+                    @for (e of excepcionesFiltradas(); track e.id) {
                       <tr class="hover:bg-slate-50/70">
                         <td class="py-2.5 px-3 font-mono font-semibold text-slate-800">{{ e.articuloCodigo }}</td>
                         <td class="py-2.5 px-3">
@@ -360,19 +395,40 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
                             {{ e.tipoExcepcion }}
                           </span>
                         </td>
+                        <td class="py-2.5 px-3">
+                          <span
+                            class="px-2 py-0.5 rounded-full text-[10px] font-semibold border"
+                            [class.bg-blue-50]="e.severidad === 'INFORMATIVA'"
+                            [class.text-blue-700]="e.severidad === 'INFORMATIVA'"
+                            [class.border-blue-200]="e.severidad === 'INFORMATIVA'"
+                            [class.bg-amber-50]="e.severidad === 'ADVERTENCIA'"
+                            [class.text-amber-700]="e.severidad === 'ADVERTENCIA'"
+                            [class.border-amber-200]="e.severidad === 'ADVERTENCIA'"
+                            [class.bg-rose-50]="e.severidad === 'CRITICA'"
+                            [class.text-rose-700]="e.severidad === 'CRITICA'"
+                            [class.border-rose-200]="e.severidad === 'CRITICA'"
+                          >
+                            {{ e.severidad }}
+                          </span>
+                        </td>
                         <td class="py-2.5 px-3 text-slate-700">{{ e.descripcion }}</td>
                         <td class="py-2.5 px-3 text-slate-500">{{ e.fechaGeneracion | date:'dd/MM/yyyy HH:mm' }}</td>
                       </tr>
                     } @empty {
                       <tr>
-                        <td colspan="4" class="text-center py-8 text-slate-400">
-                          <i class="pi pi-check-circle text-emerald-500 text-lg mb-1 block"></i>
-                          No se encontraron excepciones ni alertas en esta corrida. Todo dentro del Lead Time.
+                        <td colspan="5" class="text-center py-8 text-slate-400">
+                          @if (excepciones().length === 0) {
+                            <i class="pi pi-check-circle text-emerald-500 text-lg mb-1 block"></i>
+                            No se encontraron excepciones ni alertas en esta corrida.
+                          } @else {
+                            No hay excepciones que coincidan con los filtros seleccionados.
+                          }
                         </td>
                       </tr>
                     }
                   </tbody>
                 </table>
+                </div>
               </div>
             }
           }
@@ -400,6 +456,7 @@ export class CorridaDetalleDialog {
 
   readonly tabActiva = signal<TabDetalle>('ordenes');
   readonly cargandoTab = signal(false);
+  readonly errorMatriz = signal(false);
 
   readonly ordenes = signal<OrdenPlanificadaResponse[]>([]);
   readonly matriz = signal<MrpMatrizFilaResponse[]>([]);
@@ -408,6 +465,8 @@ export class CorridaDetalleDialog {
   // Filtros internos de órdenes
   readonly filtroTipoOrden = signal<string>('');
   readonly filtroEstadoOrden = signal<string>('');
+  readonly filtroTipoExcepcion = signal('');
+  readonly filtroSeveridadExcepcion = signal('');
 
   readonly opcionesTipoOrden = [
     { label: 'Todos los tipos', value: '' },
@@ -421,6 +480,36 @@ export class CorridaDetalleDialog {
     { label: 'Liberada', value: 'LIBERADA' },
     { label: 'Cancelada', value: 'CANCELADA' },
   ];
+
+  readonly opcionesTipoExcepcion = [
+    { label: 'Todos los tipos', value: '' },
+    { label: 'Adelanto', value: 'ORDEN_ADELANTADA' },
+    { label: 'Retraso', value: 'ORDEN_RETRASADA' },
+    { label: 'Aumento de cantidad', value: 'AUMENTO_CANTIDAD' },
+    { label: 'Disminución de cantidad', value: 'DISMINUCION_CANTIDAD' },
+    { label: 'Cancelación', value: 'ORDEN_CANCELADA' },
+    { label: 'Lead time vencido', value: 'LEAD_TIME_VENCIDO' },
+  ];
+
+  readonly opcionesSeveridadExcepcion = [
+    { label: 'Todas las severidades', value: '' },
+    { label: 'Informativa', value: 'INFORMATIVA' },
+    { label: 'Advertencia', value: 'ADVERTENCIA' },
+    { label: 'Crítica', value: 'CRITICA' },
+  ];
+
+  readonly excepcionesFiltradas = computed(() => {
+    let result = this.excepciones();
+    const tipo = this.filtroTipoExcepcion();
+    const severidad = this.filtroSeveridadExcepcion();
+    if (tipo) {
+      result = result.filter((e) => e.tipoExcepcion === tipo);
+    }
+    if (severidad) {
+      result = result.filter((e) => e.severidad === severidad);
+    }
+    return result;
+  });
 
   readonly ordenesFiltradas = computed(() => {
     let result = this.ordenes();
@@ -488,6 +577,10 @@ export class CorridaDetalleDialog {
     this.filtroArticuloMatriz.set(null);
     this.filtroTipoOrden.set('');
     this.filtroEstadoOrden.set('');
+    this.filtroTipoExcepcion.set('');
+    this.filtroSeveridadExcepcion.set('');
+    this.matriz.set([]);
+    this.errorMatriz.set(false);
 
     this.mrpService.getOrdenes(corridaId).subscribe({
       next: (data) => this.ordenes.set(data),
@@ -495,8 +588,11 @@ export class CorridaDetalleDialog {
     });
 
     this.mrpService.getMatriz(corridaId).subscribe({
-      next: (data) => this.matriz.set(data),
-      error: () => this.matriz.set([]),
+      next: (data) => {
+        this.matriz.set(data);
+        this.errorMatriz.set(false);
+      },
+      error: () => this.errorMatriz.set(true),
     });
 
     this.mrpService.getExcepciones(corridaId).subscribe({

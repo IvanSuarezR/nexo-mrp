@@ -11,6 +11,7 @@ export interface UsuarioResponse {
   telefono?: string | null;
   activo: boolean;
   roles: string[];
+  almacenIds?: number[];
   creadoEn?: string;
 }
 
@@ -22,6 +23,7 @@ export interface CreateUsuarioRequest {
   password: string;
   passwordConfirmation: string;
   rolIds: number[];
+  almacenIds?: number[];
 }
 
 export interface UpdateUsuarioRequest {
@@ -33,4 +35,5 @@ export interface UpdateUsuarioRequest {
   passwordConfirmation?: string;
   activo: boolean;
   rolIds: number[];
+  almacenIds?: number[];
 }

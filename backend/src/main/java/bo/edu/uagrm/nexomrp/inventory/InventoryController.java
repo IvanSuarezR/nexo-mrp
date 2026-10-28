@@ -33,58 +33,61 @@ public class InventoryController {
     // --- Almacenes ---
     @GetMapping("/almacenes")
     @PreAuthorize("hasAuthority('PERMISO_ALMACENES_CONSULTAR')")
-    public List<InventoryDtos.AlmacenResponse> listAlmacenes() {
-        return inventoryService.listAlmacenes();
+    public List<InventoryDtos.AlmacenResponse> listAlmacenes(Principal principal) {
+        return inventoryService.listAlmacenes(principal.getName());
     }
 
     @PostMapping("/almacenes")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAuthority('PERMISO_ALMACENES_CREAR')")
-    public InventoryDtos.AlmacenResponse createAlmacen(@Valid @RequestBody InventoryDtos.CreateAlmacenRequest request) {
-        return inventoryService.createAlmacen(request);
+    public InventoryDtos.AlmacenResponse createAlmacen(
+            @Valid @RequestBody InventoryDtos.CreateAlmacenRequest request, Principal principal) {
+        return inventoryService.createAlmacen(request, principal.getName());
     }
 
     @PutMapping("/almacenes/{id}")
     @PreAuthorize("hasAuthority('PERMISO_ALMACENES_EDITAR')")
     public InventoryDtos.AlmacenResponse updateAlmacen(
-            @PathVariable Long id, @Valid @RequestBody InventoryDtos.UpdateAlmacenRequest request) {
-        return inventoryService.updateAlmacen(id, request);
+            @PathVariable Long id, @Valid @RequestBody InventoryDtos.UpdateAlmacenRequest request, Principal principal) {
+        return inventoryService.updateAlmacen(id, request, principal.getName());
     }
 
     @DeleteMapping("/almacenes/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasAuthority('PERMISO_ALMACENES_DESACTIVAR')")
-    public void disableAlmacen(@PathVariable Long id) {
-        inventoryService.disableAlmacen(id);
+    public void disableAlmacen(@PathVariable Long id, Principal principal) {
+        inventoryService.disableAlmacen(id, principal.getName());
     }
 
     // --- Ubicaciones ---
     @GetMapping("/almacenes/{almacenId}/ubicaciones")
     @PreAuthorize("hasAuthority('PERMISO_ALMACENES_CONSULTAR')")
-    public List<InventoryDtos.UbicacionResponse> listUbicaciones(@PathVariable Long almacenId) {
-        return inventoryService.listUbicaciones(almacenId);
+    public List<InventoryDtos.UbicacionResponse> listUbicaciones(@PathVariable Long almacenId, Principal principal) {
+        return inventoryService.listUbicaciones(almacenId, principal.getName());
     }
 
     @PostMapping("/almacenes/{almacenId}/ubicaciones")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAuthority('PERMISO_ALMACENES_CREAR')")
     public InventoryDtos.UbicacionResponse createUbicacion(
-            @PathVariable Long almacenId, @Valid @RequestBody InventoryDtos.CreateUbicacionRequest request) {
-        return inventoryService.createUbicacion(almacenId, request);
+            @PathVariable Long almacenId, @Valid @RequestBody InventoryDtos.CreateUbicacionRequest request,
+            Principal principal) {
+        return inventoryService.createUbicacion(almacenId, request, principal.getName());
     }
 
     @PutMapping("/almacenes/{almacenId}/ubicaciones/{id}")
     @PreAuthorize("hasAuthority('PERMISO_ALMACENES_EDITAR')")
     public InventoryDtos.UbicacionResponse updateUbicacion(
-            @PathVariable Long almacenId, @PathVariable Long id, @Valid @RequestBody InventoryDtos.UpdateUbicacionRequest request) {
-        return inventoryService.updateUbicacion(almacenId, id, request);
+            @PathVariable Long almacenId, @PathVariable Long id,
+            @Valid @RequestBody InventoryDtos.UpdateUbicacionRequest request, Principal principal) {
+        return inventoryService.updateUbicacion(almacenId, id, request, principal.getName());
     }
 
     @DeleteMapping("/almacenes/{almacenId}/ubicaciones/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasAuthority('PERMISO_ALMACENES_DESACTIVAR')")
-    public void deleteUbicacion(@PathVariable Long almacenId, @PathVariable Long id) {
-        inventoryService.deleteUbicacion(almacenId, id);
+    public void deleteUbicacion(@PathVariable Long almacenId, @PathVariable Long id, Principal principal) {
+        inventoryService.deleteUbicacion(almacenId, id, principal.getName());
     }
 
     // --- Saldos ---
@@ -92,8 +95,9 @@ public class InventoryController {
     @PreAuthorize("hasAuthority('PERMISO_INVENTARIO_CONSULTAR')")
     public List<InventoryDtos.StockResponse> listSaldos(
             @RequestParam(required = false) Long articuloId,
-            @RequestParam(required = false) Long almacenId) {
-        return inventoryService.listSaldos(articuloId, almacenId);
+            @RequestParam(required = false) Long almacenId,
+            Principal principal) {
+        return inventoryService.listSaldos(articuloId, almacenId, principal.getName());
     }
 
     // --- Movimientos (Kardex y Registro) ---
@@ -112,7 +116,8 @@ public class InventoryController {
             @RequestParam(required = false) Long articuloId,
             @RequestParam(required = false) Long almacenId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant desde,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant hasta) {
-        return inventoryService.getKardex(articuloId, almacenId, desde, hasta);
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant hasta,
+            Principal principal) {
+        return inventoryService.getKardex(articuloId, almacenId, desde, hasta, principal.getName());
     }
 }

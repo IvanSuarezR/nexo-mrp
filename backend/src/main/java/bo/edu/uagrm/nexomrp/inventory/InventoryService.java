@@ -6,6 +6,7 @@ import java.sql.SQLException;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import javax.sql.DataSource;
 
@@ -20,6 +21,8 @@ import bo.edu.uagrm.nexomrp.common.NotFoundException;
 import bo.edu.uagrm.nexomrp.notification.NotificacionService;
 import bo.edu.uagrm.nexomrp.security.Usuario;
 import bo.edu.uagrm.nexomrp.security.UsuarioRepository;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 @Service
 @Transactional
@@ -71,13 +74,24 @@ public class InventoryService {
 
     // --- Almacenes ---
     @Transactional(readOnly = true)
-    public List<InventoryDtos.AlmacenResponse> listAlmacenes() {
-        return almacenRepository.findAll().stream()
+    public List<InventoryDtos.AlmacenResponse> listAlmacenes(String userEmail) {
+        Set<Long> almacenesAsignados = obtenerAlmacenesAsignados(userEmail);
+        if (almacenesAsignados != null && almacenesAsignados.isEmpty()) {
+            return List.of();
+        }
+        List<Almacen> almacenes = almacenesAsignados == null
+                ? almacenRepository.findAll()
+                : almacenRepository.findAllByIdIn(almacenesAsignados);
+        return almacenes.stream()
                 .map(InventoryDtos.AlmacenResponse::from)
                 .toList();
     }
 
-    public InventoryDtos.AlmacenResponse createAlmacen(InventoryDtos.CreateAlmacenRequest request) {
+    public InventoryDtos.AlmacenResponse createAlmacen(
+            InventoryDtos.CreateAlmacenRequest request, String userEmail) {
+        if (obtenerAlmacenesAsignados(userEmail) != null) {
+            throw new AccessDeniedException("Los usuarios ALMACENERO no pueden crear almacenes.");
+        }
         Long tenantId = bo.edu.uagrm.nexomrp.config.tenant.TenantContext.getTenantId();
         if (tenantId != null) {
             limiteService.validarAltaAlmacen(tenantId);
@@ -90,7 +104,9 @@ public class InventoryService {
         return InventoryDtos.AlmacenResponse.from(almacenRepository.save(entity));
     }
 
-    public InventoryDtos.AlmacenResponse updateAlmacen(Long id, InventoryDtos.UpdateAlmacenRequest request) {
+    public InventoryDtos.AlmacenResponse updateAlmacen(
+            Long id, InventoryDtos.UpdateAlmacenRequest request, String userEmail) {
+        validarAlmacenAsignado(id, obtenerAlmacenesAsignados(userEmail));
         Almacen entity = almacenRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Almacén no encontrado con ID: " + id));
 
@@ -110,7 +126,8 @@ public class InventoryService {
         return InventoryDtos.AlmacenResponse.from(almacenRepository.save(entity));
     }
 
-    public void disableAlmacen(Long id) {
+    public void disableAlmacen(Long id, String userEmail) {
+        validarAlmacenAsignado(id, obtenerAlmacenesAsignados(userEmail));
         Almacen entity = almacenRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Almacén no encontrado con ID: " + id));
         validarAlmacenSinStock(id);
@@ -126,13 +143,16 @@ public class InventoryService {
 
     // --- Ubicaciones ---
     @Transactional(readOnly = true)
-    public List<InventoryDtos.UbicacionResponse> listUbicaciones(Long almacenId) {
+    public List<InventoryDtos.UbicacionResponse> listUbicaciones(Long almacenId, String userEmail) {
+        validarAlmacenAsignado(almacenId, obtenerAlmacenesAsignados(userEmail));
         return ubicacionRepository.findByAlmacenId(almacenId).stream()
                 .map(InventoryDtos.UbicacionResponse::from)
                 .toList();
     }
 
-    public InventoryDtos.UbicacionResponse createUbicacion(Long almacenId, InventoryDtos.CreateUbicacionRequest request) {
+    public InventoryDtos.UbicacionResponse createUbicacion(
+            Long almacenId, InventoryDtos.CreateUbicacionRequest request, String userEmail) {
+        validarAlmacenAsignado(almacenId, obtenerAlmacenesAsignados(userEmail));
         Almacen almacen = almacenRepository.findById(almacenId)
                 .orElseThrow(() -> new NotFoundException("Almacén no encontrado con ID: " + almacenId));
 
@@ -145,7 +165,9 @@ public class InventoryService {
         return InventoryDtos.UbicacionResponse.from(ubicacionRepository.save(ubicacion));
     }
 
-    public InventoryDtos.UbicacionResponse updateUbicacion(Long almacenId, Long id, InventoryDtos.UpdateUbicacionRequest request) {
+    public InventoryDtos.UbicacionResponse updateUbicacion(
+            Long almacenId, Long id, InventoryDtos.UpdateUbicacionRequest request, String userEmail) {
+        validarAlmacenAsignado(almacenId, obtenerAlmacenesAsignados(userEmail));
         Ubicacion ubicacion = ubicacionRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Ubicación no encontrada con ID: " + id));
 
@@ -162,7 +184,8 @@ public class InventoryService {
         return InventoryDtos.UbicacionResponse.from(ubicacionRepository.save(ubicacion));
     }
 
-    public void deleteUbicacion(Long almacenId, Long id) {
+    public void deleteUbicacion(Long almacenId, Long id, String userEmail) {
+        validarAlmacenAsignado(almacenId, obtenerAlmacenesAsignados(userEmail));
         Ubicacion ubicacion = ubicacionRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Ubicación no encontrada con ID: " + id));
         if (!ubicacion.getAlmacen().getId().equals(almacenId)) {
@@ -173,7 +196,36 @@ public class InventoryService {
 
     // --- Stock y Saldos ---
     @Transactional(readOnly = true)
-    public List<InventoryDtos.StockResponse> listSaldos(Long articuloId, Long almacenId) {
+    public List<InventoryDtos.StockResponse> listSaldos(Long articuloId, Long almacenId, String userEmail) {
+        Set<Long> almacenesAsignados = obtenerAlmacenesAsignados(userEmail);
+        if (almacenesAsignados != null) {
+            if (almacenId != null) {
+                validarAlmacenAsignado(almacenId, almacenesAsignados);
+            }
+            if (almacenesAsignados.isEmpty()) {
+                return List.of();
+            }
+            if (almacenId != null) {
+                if (articuloId != null) {
+                    return stockRepository.findByArticuloIdAndAlmacenId(articuloId, almacenId)
+                            .stream()
+                            .filter(stock -> stock.getAlmacen().isActivo())
+                            .map(InventoryDtos.StockResponse::from)
+                            .toList();
+                }
+                return stockRepository.findByAlmacenId(almacenId).stream()
+                        .filter(stock -> stock.getAlmacen().isActivo())
+                        .map(InventoryDtos.StockResponse::from)
+                        .toList();
+            }
+            List<Stock> asignados = articuloId != null
+                    ? stockRepository.findByArticuloIdAndAlmacenIdIn(articuloId, almacenesAsignados)
+                    : stockRepository.findAllWithArticuloAndAlmacenByAlmacenIdIn(almacenesAsignados);
+            return asignados.stream()
+                    .filter(stock -> stock.getAlmacen().isActivo())
+                    .map(InventoryDtos.StockResponse::from)
+                    .toList();
+        }
         List<Stock> stocks;
         if (articuloId != null && almacenId != null) {
             stocks = stockRepository.findByArticuloIdAndAlmacenId(articuloId, almacenId).stream().toList();
@@ -204,14 +256,15 @@ public class InventoryService {
 
     // --- Movimientos e Invariante de Stock (Sp-41, Sp-42, Sp-48) ---
     public InventoryDtos.MovimientoResponse registrarMovimiento(InventoryDtos.CreateMovimientoRequest request, String userEmail) {
+        Usuario usuario = usuarioRepository.findWithRolesAndAlmacenesByEmailIgnoreCase(userEmail)
+                .orElseThrow(() -> new NotFoundException("Usuario no encontrado con correo: " + userEmail));
+        Set<Long> almacenesAsignados = idsAlmacenesAsignados(usuario);
+        validarAlmacenAsignado(request.idAlmacen(), almacenesAsignados);
         Articulo articulo = articuloRepository.findWithUnidadById(request.idArticulo())
                 .orElseThrow(() -> new NotFoundException("Artículo no encontrado con ID: " + request.idArticulo()));
 
         Almacen almacen = almacenRepository.findById(request.idAlmacen())
                 .orElseThrow(() -> new NotFoundException("Almacén no encontrado con ID: " + request.idAlmacen()));
-
-        Usuario usuario = usuarioRepository.findByEmailIgnoreCase(userEmail)
-                .orElseThrow(() -> new NotFoundException("Usuario no encontrado con correo: " + userEmail));
 
         if (!articulo.isActivo()) {
             throw new ConflictException("No se pueden registrar movimientos del artículo desactivado: " + articulo.getCodigo());
@@ -227,6 +280,7 @@ public class InventoryService {
         if (request.idUbicacion() != null) {
             ubicacion = ubicacionRepository.findById(request.idUbicacion())
                     .orElseThrow(() -> new NotFoundException("Ubicación no encontrada con ID: " + request.idUbicacion()));
+            validarAlmacenAsignado(ubicacion.getAlmacen().getId(), almacenesAsignados);
             if (!ubicacion.getAlmacen().getId().equals(almacen.getId())) {
                 throw new ConflictException("La ubicación no corresponde al almacén indicado.");
             }
@@ -301,7 +355,8 @@ public class InventoryService {
 
     // --- Kardex ---
     @Transactional(readOnly = true)
-    public List<InventoryDtos.MovimientoResponse> getKardex(Long articuloId, Long almacenId, Instant desde, Instant hasta) {
+    public List<InventoryDtos.MovimientoResponse> getKardex(
+            Long articuloId, Long almacenId, Instant desde, Instant hasta, String userEmail) {
         if (articuloId == null && almacenId == null) {
             throw new BadRequestException("El kardex requiere al menos un filtro de segmento: articuloId o almacenId.");
         }
@@ -309,19 +364,39 @@ public class InventoryService {
             throw new BadRequestException("El parámetro 'desde' no puede ser posterior a 'hasta'.");
         }
 
+        Set<Long> almacenesAsignados = obtenerAlmacenesAsignados(userEmail);
+        if (almacenesAsignados != null) {
+            if (almacenId != null) {
+                validarAlmacenAsignado(almacenId, almacenesAsignados);
+            }
+            if (almacenesAsignados.isEmpty()) {
+                return List.of();
+            }
+        }
+
         Long articuloEfectivo = articuloId != null ? articuloId : 0L;
         Long almacenEfectivo = almacenId != null ? almacenId : 0L;
         Instant desdeEfectivo = desde != null ? desde : Instant.EPOCH;
         Instant hastaEfectivo = hasta != null ? hasta : Instant.parse("9999-12-31T23:59:59Z");
 
-        BigDecimal saldoAcumulado = movimientoInventarioRepository.obtenerSaldoApertura(
-                articuloEfectivo, almacenEfectivo, desdeEfectivo);
+        boolean consultarAlmacenesAsignados = almacenesAsignados != null && almacenId == null;
+        List<Long> idsAlmacenesKardex = consultarAlmacenesAsignados
+                ? List.copyOf(almacenesAsignados)
+                : List.of();
+        BigDecimal saldoAcumulado = consultarAlmacenesAsignados
+                ? movimientoInventarioRepository.obtenerSaldoAperturaPorAlmacenes(
+                        articuloId, idsAlmacenesKardex, desdeEfectivo)
+                : movimientoInventarioRepository.obtenerSaldoApertura(
+                        articuloEfectivo, almacenEfectivo, desdeEfectivo);
         if (saldoAcumulado == null) {
             saldoAcumulado = BigDecimal.ZERO;
         }
 
-        List<MovimientoInventario> movimientos = movimientoInventarioRepository.findKardex(
-                articuloEfectivo, almacenEfectivo, desdeEfectivo, hastaEfectivo);
+        List<MovimientoInventario> movimientos = consultarAlmacenesAsignados
+                ? movimientoInventarioRepository.findKardexByAlmacenIds(
+                        articuloId, idsAlmacenesKardex, desdeEfectivo, hastaEfectivo)
+                : movimientoInventarioRepository.findKardex(
+                        articuloEfectivo, almacenEfectivo, desdeEfectivo, hastaEfectivo);
 
         List<InventoryDtos.MovimientoResponse> result = new ArrayList<>();
         for (MovimientoInventario m : movimientos) {
@@ -334,5 +409,33 @@ public class InventoryService {
         }
 
         return result;
+    }
+
+    private Set<Long> obtenerAlmacenesAsignados(String userEmail) {
+        Usuario usuario = usuarioRepository.findWithRolesAndAlmacenesByEmailIgnoreCase(userEmail)
+                .orElseThrow(() -> new NotFoundException("Usuario no encontrado con correo: " + userEmail));
+        return idsAlmacenesAsignados(usuario);
+    }
+
+    private Set<Long> idsAlmacenesAsignados(Usuario usuario) {
+        boolean esAlmaceneroEnBase = usuario.getRoles().stream()
+                .anyMatch(rol -> "ALMACENERO".equalsIgnoreCase(rol.getNombre()));
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        boolean esAlmaceneroEnSesion = authentication != null
+                && authentication.getAuthorities().stream()
+                        .anyMatch(authority -> "ROLE_ALMACENERO".equals(authority.getAuthority())
+                                || "ALMACENERO".equals(authority.getAuthority()));
+        if (!esAlmaceneroEnBase && !esAlmaceneroEnSesion) {
+            return null;
+        }
+        return usuario.getAlmacenes().stream()
+                .map(Almacen::getId)
+                .collect(java.util.stream.Collectors.toSet());
+    }
+
+    private void validarAlmacenAsignado(Long almacenId, Set<Long> almacenesAsignados) {
+        if (almacenesAsignados != null && !almacenesAsignados.contains(almacenId)) {
+            throw new AccessDeniedException("El almacén solicitado no está asignado al usuario.");
+        }
     }
 }

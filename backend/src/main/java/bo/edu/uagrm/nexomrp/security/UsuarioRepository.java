@@ -13,17 +13,20 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     @Query("SELECT DISTINCT u FROM Usuario u LEFT JOIN FETCH u.roles r LEFT JOIN FETCH r.permisos WHERE LOWER(u.email) = LOWER(:email)")
     Optional<Usuario> findWithRolesAndPermisosByEmailIgnoreCase(@Param("email") String email);
 
-    @Query("SELECT DISTINCT u FROM Usuario u LEFT JOIN FETCH u.roles WHERE u.id = :id")
+    @Query("SELECT DISTINCT u FROM Usuario u LEFT JOIN FETCH u.roles LEFT JOIN FETCH u.almacenes WHERE u.id = :id")
     Optional<Usuario> findWithRolesById(@Param("id") Long id);
 
-    @Query("SELECT DISTINCT u FROM Usuario u LEFT JOIN FETCH u.roles ORDER BY u.nombre, u.apellido")
+    @Query("SELECT DISTINCT u FROM Usuario u LEFT JOIN FETCH u.roles LEFT JOIN FETCH u.almacenes ORDER BY u.nombre, u.apellido")
     java.util.List<Usuario> findAllWithRoles();
 
-    @EntityGraph(attributePaths = "roles")
+    @EntityGraph(attributePaths = {"roles", "almacenes"})
     java.util.List<Usuario> findAllByEmpresaIdOrderByNombreAscApellidoAsc(Long empresaId);
 
-    @EntityGraph(attributePaths = "roles")
+    @EntityGraph(attributePaths = {"roles", "almacenes"})
     Optional<Usuario> findByIdAndEmpresaId(Long id, Long empresaId);
+
+    @EntityGraph(attributePaths = {"roles", "almacenes"})
+    Optional<Usuario> findWithRolesAndAlmacenesByEmailIgnoreCase(String email);
 
     Optional<Usuario> findByEmailIgnoreCase(String email);
 

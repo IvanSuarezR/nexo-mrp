@@ -5,6 +5,8 @@ import java.time.Instant;
 import bo.edu.uagrm.nexomrp.catalog.Articulo;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -38,6 +40,10 @@ public class MensajeExcepcionMrp {
     @Column(name = "tipo_excepcion", nullable = false, length = 50)
     private String tipoExcepcion;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "severidad", nullable = false, length = 20, columnDefinition = "VARCHAR(20) DEFAULT 'ADVERTENCIA'")
+    private SeveridadExcepcionMrp severidad = SeveridadExcepcionMrp.ADVERTENCIA;
+
     @Column(name = "descripcion", nullable = false, columnDefinition = "TEXT")
     private String descripcion;
 
@@ -50,11 +56,13 @@ public class MensajeExcepcionMrp {
     public MensajeExcepcionMrp() {
     }
 
-    public MensajeExcepcionMrp(Long empresaId, MrpCorrida corrida, Articulo articulo, String tipoExcepcion, String descripcion) {
+    public MensajeExcepcionMrp(Long empresaId, MrpCorrida corrida, Articulo articulo, String tipoExcepcion,
+            SeveridadExcepcionMrp severidad, String descripcion) {
         this.empresaId = empresaId;
         this.corrida = corrida;
         this.articulo = articulo;
         this.tipoExcepcion = tipoExcepcion;
+        this.severidad = severidad;
         this.descripcion = descripcion;
     }
 
@@ -103,6 +111,14 @@ public class MensajeExcepcionMrp {
 
     public void setTipoExcepcion(String tipoExcepcion) {
         this.tipoExcepcion = tipoExcepcion;
+    }
+
+    public SeveridadExcepcionMrp getSeveridad() {
+        return severidad;
+    }
+
+    public void setSeveridad(SeveridadExcepcionMrp severidad) {
+        this.severidad = severidad;
     }
 
     public String getDescripcion() {

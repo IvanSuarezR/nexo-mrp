@@ -29,6 +29,7 @@ import bo.edu.uagrm.nexomrp.catalog.OrigenArticulo;
 import bo.edu.uagrm.nexomrp.catalog.ParametroPlanificacion;
 import bo.edu.uagrm.nexomrp.catalog.ParametroPlanificacionRepository;
 import bo.edu.uagrm.nexomrp.catalog.PoliticaLote;
+import bo.edu.uagrm.nexomrp.common.BadRequestException;
 import bo.edu.uagrm.nexomrp.common.NotFoundException;
 import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
 import bo.edu.uagrm.nexomrp.demand.DemandaFirmePedido;
@@ -162,11 +163,20 @@ public class MrpService {
                 .stream().map(OrdenPlanificadaResponse::from).toList();
     }
 
-    public List<MensajeExcepcionResponse> obtenerExcepciones(Long corridaId) {
+    public List<MensajeExcepcionResponse> obtenerExcepciones(Long corridaId, String tipo, String severidad) {
         Long empresaId = resolveTenantId();
         corridaRepository.findByIdAndEmpresaId(corridaId, empresaId)
                 .orElseThrow(() -> new NotFoundException("Corrida MRP no encontrada: " + corridaId));
-        return excepcionRepository.findByCorridaIdOrderByFechaGeneracionAsc(corridaId)
+        String tipoFiltro = tipo != null && !tipo.isBlank() ? tipo.trim().toUpperCase() : null;
+        SeveridadExcepcionMrp severidadFiltro = null;
+        if (severidad != null && !severidad.isBlank()) {
+            try {
+                severidadFiltro = SeveridadExcepcionMrp.valueOf(severidad.trim().toUpperCase());
+            } catch (IllegalArgumentException ex) {
+                throw new BadRequestException("Severidad de excepción MRP no válida: " + severidad);
+            }
+        }
+        return excepcionRepository.findByCorridaIdAndFilters(corridaId, tipoFiltro, severidadFiltro)
                 .stream().map(MensajeExcepcionResponse::from).toList();
     }
 
@@ -374,6 +384,7 @@ public class MrpService {
                                 corrida,
                                 articulo,
                                 "LEAD_TIME_VENCIDO",
+                                SeveridadExcepcionMrp.CRITICA,
                                 "El requerimiento para el artículo " + articulo.getCodigo()
                                         + " en la semana " + p.semana() + " requiere liberación el " + fechaLiberacion
                                         + ", fecha vencida respecto a hoy (" + hoy + ")."
@@ -439,6 +450,7 @@ public class MrpService {
         // Persistir matrices, órdenes y excepciones
         matrizRepository.saveAll(matricesAGuardar);
         List<OrdenPlanificadaMrp> ordenesPersistidas = ordenRepository.saveAll(ordenesAGuardar);
+        generarExcepcionesComparativas(corrida, ordenesPersistidas, excepcionesAGuardar);
         if (!excepcionesAGuardar.isEmpty()) {
             excepcionRepository.saveAll(excepcionesAGuardar);
         }
@@ -450,6 +462,124 @@ public class MrpService {
         corrida = corridaRepository.save(corrida);
 
         return MrpCorridaResponse.from(corrida, articulos.size(), ordenesAGuardar.size());
+    }
+
+    private void generarExcepcionesComparativas(
+            MrpCorrida corrida,
+            List<OrdenPlanificadaMrp> ordenesActuales,
+            List<MensajeExcepcionMrp> excepciones) {
+        if (corrida.getTipo() != TipoCorrida.OFICIAL) {
+            return;
+        }
+
+        MrpCorrida corridaAnterior = corridaRepository
+                .findFirstByEmpresaIdAndTipoAndEstadoAndFechaEjecucionLessThanOrderByFechaEjecucionDescIdDesc(
+                        corrida.getEmpresaId(), TipoCorrida.OFICIAL, EstadoCorrida.COMPLETADA,
+                        corrida.getFechaEjecucion())
+                .orElse(null);
+        if (corridaAnterior == null) {
+            return;
+        }
+
+        // Las corridas no están vinculadas a una versión del MPS; la comparación se limita a la
+        // secuencia de corridas oficiales completadas de una misma empresa.
+        Map<OrdenComparacionKey, List<OrdenPlanificadaMrp>> actualesPorClave = new HashMap<>();
+        for (OrdenPlanificadaMrp orden : ordenesActuales) {
+            actualesPorClave.computeIfAbsent(claveComparacion(orden), key -> new ArrayList<>()).add(orden);
+        }
+
+        List<OrdenPlanificadaMrp> anteriores =
+                ordenRepository.findByCorridaIdWithArticulo(corridaAnterior.getId());
+        Map<OrdenComparacionKey, List<OrdenPlanificadaMrp>> anterioresPorClave = new HashMap<>();
+        for (OrdenPlanificadaMrp anterior : anteriores) {
+            if (anterior.getEstado() == EstadoOrdenMrp.CANCELADA) {
+                continue;
+            }
+            anterioresPorClave.computeIfAbsent(claveComparacion(anterior), key -> new ArrayList<>()).add(anterior);
+        }
+
+        for (Map.Entry<OrdenComparacionKey, List<OrdenPlanificadaMrp>> anteriorEntry : anterioresPorClave.entrySet()) {
+            List<OrdenPlanificadaMrp> anterioresConClave = anteriorEntry.getValue();
+            List<OrdenPlanificadaMrp> actualesConClave = actualesPorClave.getOrDefault(anteriorEntry.getKey(), List.of());
+            // Without a persistent order identity, ambiguous keys are skipped rather than guessed.
+            if (anterioresConClave.size() != 1 || actualesConClave.size() > 1) {
+                continue;
+            }
+
+            OrdenPlanificadaMrp anterior = anterioresConClave.get(0);
+            OrdenPlanificadaMrp actual = actualesConClave.isEmpty() ? null : actualesConClave.get(0);
+            if (actual == null) {
+                excepciones.add(new MensajeExcepcionMrp(
+                        corrida.getEmpresaId(),
+                        corrida,
+                        anterior.getArticulo(),
+                        "ORDEN_CANCELADA",
+                        SeveridadExcepcionMrp.CRITICA,
+                        "La orden de " + anterior.getTipoOrden() + " del artículo "
+                                + anterior.getArticulo().getCodigo() + " para "
+                                + anterior.getFechaRequerida() + " ya no aparece en la corrida actual. "
+                                + "Cantidad anterior: " + anterior.getCantidad() + "."));
+                continue;
+            }
+
+            int cambioFechaRequerida = actual.getFechaRequerida().compareTo(anterior.getFechaRequerida());
+            int cambioFechaLiberacion = actual.getFechaLiberacion().compareTo(anterior.getFechaLiberacion());
+            boolean adelantada = cambioFechaRequerida < 0
+                    || (cambioFechaRequerida == 0 && cambioFechaLiberacion < 0);
+            boolean retrasada = cambioFechaRequerida > 0
+                    || (cambioFechaRequerida == 0 && cambioFechaLiberacion > 0);
+            if (adelantada) {
+                excepciones.add(new MensajeExcepcionMrp(
+                        corrida.getEmpresaId(),
+                        corrida,
+                        actual.getArticulo(),
+                        "ORDEN_ADELANTADA",
+                        SeveridadExcepcionMrp.INFORMATIVA,
+                        "La orden de " + actual.getTipoOrden() + " del artículo "
+                                + actual.getArticulo().getCodigo() + " se adelantó: fecha requerida de "
+                                + anterior.getFechaRequerida() + " a " + actual.getFechaRequerida()
+                                + ", liberación de " + anterior.getFechaLiberacion() + " a "
+                                + actual.getFechaLiberacion() + "."));
+            }
+            if (retrasada) {
+                excepciones.add(new MensajeExcepcionMrp(
+                        corrida.getEmpresaId(),
+                        corrida,
+                        actual.getArticulo(),
+                        "ORDEN_RETRASADA",
+                        SeveridadExcepcionMrp.ADVERTENCIA,
+                        "La orden de " + actual.getTipoOrden() + " del artículo "
+                                + actual.getArticulo().getCodigo() + " se retrasó: fecha requerida de "
+                                + anterior.getFechaRequerida() + " a " + actual.getFechaRequerida()
+                                + ", liberación de " + anterior.getFechaLiberacion() + " a "
+                                + actual.getFechaLiberacion() + "."));
+            }
+
+            int comparacionCantidad = actual.getCantidad().compareTo(anterior.getCantidad());
+            if (comparacionCantidad != 0) {
+                boolean aumento = comparacionCantidad > 0;
+                excepciones.add(new MensajeExcepcionMrp(
+                        corrida.getEmpresaId(),
+                        corrida,
+                        actual.getArticulo(),
+                        aumento ? "AUMENTO_CANTIDAD" : "DISMINUCION_CANTIDAD",
+                        SeveridadExcepcionMrp.ADVERTENCIA,
+                        "La cantidad de la orden del artículo " + actual.getArticulo().getCodigo()
+                                + " cambió de " + anterior.getCantidad() + " a " + actual.getCantidad() + "."));
+            }
+        }
+    }
+
+    private OrdenComparacionKey claveComparacion(OrdenPlanificadaMrp orden) {
+        WeekFields iso = WeekFields.ISO;
+        return new OrdenComparacionKey(
+                orden.getArticulo().getId(),
+                orden.getTipoOrden(),
+                orden.getFechaRequerida().get(iso.weekBasedYear()),
+                orden.getFechaRequerida().get(iso.weekOfWeekBasedYear()));
+    }
+
+    private record OrdenComparacionKey(Long articuloId, TipoOrdenMrp tipo, int anioIso, int semanaIso) {
     }
 
     /**

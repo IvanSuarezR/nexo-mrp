@@ -16,6 +16,7 @@ import {
   UpdateUsuarioRequest,
   UsuarioResponse,
 } from '@shared/models/usuario.model';
+import { Almacen } from '@shared/models/almacen.model';
 import { SuscripcionResumenResponse } from '@shared/models/suscripcion-resumen.model';
 import { RolResponse } from '../models/rol.model';
 import { RolesService } from '../services/roles.service';
@@ -52,11 +53,15 @@ export class Users implements OnInit {
   // Permisos granulares (ADMINISTRADOR siempre tiene permiso garantizado en hasPermission)
   readonly canCrear = computed(() => this.auth.hasPermission(Permissions.SEGURIDAD_CREAR));
   readonly canEditar = computed(() => this.auth.hasPermission(Permissions.SEGURIDAD_EDITAR));
-  readonly canDesactivar = computed(() => this.auth.hasPermission(Permissions.SEGURIDAD_DESACTIVAR));
+  readonly canDesactivar = computed(() =>
+    this.auth.hasPermission(Permissions.SEGURIDAD_DESACTIVAR),
+  );
 
   // Estado reactivo con señales
   readonly usuarios = signal<UsuarioResponse[]>([]);
   readonly roles = signal<RolResponse[]>([]);
+  readonly almacenes = signal<Almacen[]>([]);
+  readonly loadingAlmacenes = signal(false);
   readonly selected = signal<UsuarioResponse | null>(null);
   readonly loading = signal(false);
   readonly saving = signal(false);
@@ -113,6 +118,8 @@ export class Users implements OnInit {
   formPasswordConfirmation = '';
   formActivo = true;
   formRolIds: number[] = [];
+  formAlmacenIds: number[] = [];
+  private almacenesCargados = false;
 
   // Filtrado reactivo en el frontend (el backend entrega la lista completa)
   readonly filtrados = computed(() => {
@@ -194,7 +201,9 @@ export class Users implements OnInit {
         this.loading.set(false);
       },
       error: (err) => {
-        this.errorMessage.set(this.backendMessage(err, 'No se pudo cargar el listado de usuarios.'));
+        this.errorMessage.set(
+          this.backendMessage(err, 'No se pudo cargar el listado de usuarios.'),
+        );
         this.loading.set(false);
       },
     });
@@ -226,6 +235,38 @@ export class Users implements OnInit {
     } else {
       this.formRolIds = [...this.formRolIds, rolId];
     }
+    if (this.esAlmaceneroSeleccionado()) this.cargarAlmacenes();
+  }
+
+  esAlmaceneroSeleccionado(): boolean {
+    const roleId = this.roles().find((role) => role.nombre === 'ALMACENERO')?.id;
+    return roleId != null && this.formRolIds.includes(roleId);
+  }
+
+  isAlmacenSelected(almacenId: number): boolean {
+    return this.formAlmacenIds.includes(almacenId);
+  }
+
+  toggleAlmacen(almacenId: number): void {
+    this.formAlmacenIds = this.isAlmacenSelected(almacenId)
+      ? this.formAlmacenIds.filter((id) => id !== almacenId)
+      : [...this.formAlmacenIds, almacenId];
+  }
+
+  private cargarAlmacenes(): void {
+    if (this.almacenesCargados || this.loadingAlmacenes()) return;
+    this.loadingAlmacenes.set(true);
+    this.usuariosService.getAlmacenes().subscribe({
+      next: (data) => {
+        this.almacenes.set(data ?? []);
+        this.almacenesCargados = true;
+        this.loadingAlmacenes.set(false);
+      },
+      error: (err) => {
+        this.loadingAlmacenes.set(false);
+        this.toastError('No se pudieron cargar los almacenes', err);
+      },
+    });
   }
 
   // Modal de creación / edición
@@ -235,7 +276,8 @@ export class Users implements OnInit {
       this.messageService.add({
         severity: 'warn',
         summary: 'Límite de usuarios alcanzado',
-        detail: 'Has alcanzado la cantidad máxima de usuarios permitida por tu plan. Mejora tu suscripción para agregar más.',
+        detail:
+          'Has alcanzado la cantidad máxima de usuarios permitida por tu plan. Mejora tu suscripción para agregar más.',
       });
       return;
     }
@@ -248,8 +290,10 @@ export class Users implements OnInit {
     this.formPassword = '';
     this.formPasswordConfirmation = '';
     this.formActivo = true;
+    this.formAlmacenIds = [];
     const defaultRol = this.roles().find((r) => r.nombre === 'PLANIFICADOR') ?? this.roles()[0];
     this.formRolIds = defaultRol ? [defaultRol.id] : [];
+    if (this.esAlmaceneroSeleccionado()) this.cargarAlmacenes();
     this.showModal.set(true);
   }
 
@@ -268,6 +312,8 @@ export class Users implements OnInit {
     this.formRolIds = this.roles()
       .filter((role) => user.roles?.includes(role.nombre))
       .map((role) => role.id);
+    this.formAlmacenIds = user.almacenIds ?? [];
+    if (this.esAlmaceneroSeleccionado()) this.cargarAlmacenes();
     this.showModal.set(true);
   }
 
@@ -280,7 +326,11 @@ export class Users implements OnInit {
 
     const invalid = this.validarFormulario();
     if (invalid) {
-      this.messageService.add({ severity: 'warn', summary: 'Revisa el formulario', detail: invalid });
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Revisa el formulario',
+        detail: invalid,
+      });
       return;
     }
 
@@ -294,6 +344,7 @@ export class Users implements OnInit {
         telefono: this.formTelefono.trim() || undefined,
         activo: this.formActivo,
         rolIds: this.formRolIds,
+        almacenIds: this.esAlmaceneroSeleccionado() ? this.formAlmacenIds : [],
         ...(this.formPassword
           ? { password: this.formPassword, passwordConfirmation: this.formPasswordConfirmation }
           : {}),
@@ -346,6 +397,7 @@ export class Users implements OnInit {
       password: this.formPassword,
       passwordConfirmation: this.formPasswordConfirmation,
       rolIds: this.formRolIds,
+      almacenIds: this.esAlmaceneroSeleccionado() ? this.formAlmacenIds : [],
     };
 
     this.usuariosService.createUsuario(createPayload).subscribe({
@@ -419,7 +471,10 @@ export class Users implements OnInit {
           email: user.email,
           telefono: user.telefono ?? undefined,
           activo: true,
-          rolIds: rolIds.length ? rolIds : [this.roles().find((r) => r.nombre === 'PLANIFICADOR')?.id ?? 1],
+          rolIds: rolIds.length
+            ? rolIds
+            : [this.roles().find((r) => r.nombre === 'PLANIFICADOR')?.id ?? 1],
+          almacenIds: user.almacenIds ?? [],
         };
         this.usuariosService.updateUsuario(user.id, payload).subscribe({
           next: (updated) => {
@@ -443,7 +498,9 @@ export class Users implements OnInit {
   isCurrentUser(user: UsuarioResponse): boolean {
     const current = this.auth.currentUser();
     if (!current) return false;
-    return String(user.id) === current.id || user.email.toLowerCase() === current.email.toLowerCase();
+    return (
+      String(user.id) === current.id || user.email.toLowerCase() === current.email.toLowerCase()
+    );
   }
 
   getAvatarInitials(nombre: string, apellido: string): string {

@@ -85,8 +85,22 @@ export class MrpService {
    * Consulta las excepciones y alertas generadas en una corrida (ej. Lead Time Vencido).
    * GET /api/mrp/corridas/{id}/excepciones
    */
-  getExcepciones(corridaId: number): Observable<MensajeExcepcionResponse[]> {
-    return this.http.get<MensajeExcepcionResponse[]>(`${this.baseUrl}/corridas/${corridaId}/excepciones`);
+  getExcepciones(
+    corridaId: number,
+    tipo?: string,
+    severidad?: string
+  ): Observable<MensajeExcepcionResponse[]> {
+    let params = new HttpParams();
+    if (tipo) {
+      params = params.set('tipo', tipo);
+    }
+    if (severidad) {
+      params = params.set('severidad', severidad);
+    }
+    return this.http.get<MensajeExcepcionResponse[]>(
+      `${this.baseUrl}/corridas/${corridaId}/excepciones`,
+      { params }
+    );
   }
 
   /**

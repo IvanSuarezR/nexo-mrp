@@ -56,6 +56,7 @@ export interface MensajeExcepcionResponse {
   articuloId: number;
   articuloCodigo: string;
   tipoExcepcion: string;
+  severidad: 'INFORMATIVA' | 'ADVERTENCIA' | 'CRITICA';
   descripcion: string;
   fechaGeneracion: string;
   resuelto: boolean;

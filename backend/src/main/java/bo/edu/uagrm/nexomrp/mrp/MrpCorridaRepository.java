@@ -1,5 +1,6 @@
 package bo.edu.uagrm.nexomrp.mrp;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -14,4 +15,10 @@ public interface MrpCorridaRepository extends JpaRepository<MrpCorrida, Long> {
     Optional<MrpCorrida> findByIdAndEmpresaId(Long id, Long empresaId);
 
     Optional<MrpCorrida> findFirstByEmpresaIdAndEstadoOrderByFechaEjecucionDesc(Long empresaId, EstadoCorrida estado);
+
+    Optional<MrpCorrida> findFirstByEmpresaIdAndTipoAndEstadoAndFechaEjecucionLessThanOrderByFechaEjecucionDescIdDesc(
+            Long empresaId,
+            TipoCorrida tipo,
+            EstadoCorrida estado,
+            Instant fechaEjecucion);
 }

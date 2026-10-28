@@ -11,7 +11,8 @@
 | Sp-72 / HU-25 | Asociar artículos a proveedores con precio y *lead time* | Hecha (`/api/proveedores/{id}/articulos`) |
 | Sp-73 / HU-25 | Marcar un proveedor predeterminado por artículo | Hecha (único por artículo y empresa) |
 | Sp-74 / HU-25 | Desactivar proveedores sin perder historial | Hecha (baja lógica + reactivación) |
-| Sp-75 / HU-25 | Catálogo y formulario de proveedores (frontend) | Pendiente |
+| Sp-75 / HU-25 | Catálogo y formulario de proveedores (frontend) | Hecha |
+| HU-26 (flujo mínimo) | Órdenes de compra y recepción parcial | Implementada en V35 |
 
 ## 0. Punto de partida
 
@@ -39,6 +40,10 @@ Se reimplementó el módulo sobre el modelo canónico:
 | `ProveedorService.java` | Reglas de negocio y aislamiento por tenant. |
 | `ProveedorController.java` | Endpoints REST bajo `/api/proveedores`. |
 | `db/migration/V17__sprint2_proveedores_permisos.sql` | Siembra los permisos `PROVEEDORES_*` (V11 ya crea las tablas). |
+| `OrdenCompra*.java`, `RecepcionCompra*.java` | Orden, líneas, estado, documento de recepción e idempotencia. |
+| `OrdenCompraController.java` / `OrdenCompraService.java` | API de órdenes y recepción, integrada con `InventoryService`. |
+| `db/migration/V35__ordenes_compra_y_recepciones.sql` | Tablas de órdenes y recepciones; V11/V34 no se modifican. |
+| `frontend/src/app/features/compras/ordenes/` | Formulario de orden, recepción y consulta de historial. |
 | `src/test/.../compras/ProveedorIntegrationTest.java` | 22 pruebas de integración (H2, perfil `test`). |
 
 ## 2. Endpoints
@@ -55,6 +60,34 @@ Se reimplementó el módulo sobre el modelo canónico:
 | `POST` | `/api/proveedores/{id}/articulos` | `PROVEEDORES_CREAR` | Asocia artículo (201). |
 | `PUT` | `/api/proveedores/{id}/articulos/{idAsociacion}` | `PROVEEDORES_EDITAR` | Edita precio, *lead time* o marca predeterminado. |
 | `DELETE` | `/api/proveedores/{id}/articulos/{idAsociacion}` | `PROVEEDORES_EDITAR` | Elimina la asociación (204). |
+
+### Órdenes de compra y recepciones
+
+| Método | Ruta | Permiso | Descripción |
+|---|---|---|---|
+| `POST` | `/api/ordenes-compra` | `PROVEEDORES_CREAR` | Registra una orden con proveedor y artículos asociados. |
+| `GET` | `/api/ordenes-compra?pendientes=true&pagina=0&tamano=20` | `PROVEEDORES_CONSULTAR` | Lista órdenes pendientes o parciales (máximo 50 por página). |
+| `GET` | `/api/ordenes-compra?pendientes=false` | `PROVEEDORES_CONSULTAR` | Lista el historial paginado de órdenes. |
+| `GET` | `/api/ordenes-compra/{id}` | `PROVEEDORES_CONSULTAR` | Detalle y cantidades ordenadas, recibidas y pendientes. |
+| `POST` | `/api/ordenes-compra/{id}/recepciones` | `INVENTARIO_CREAR` | Registra una recepción parcial o completa y sus movimientos de entrada. |
+| `GET` | `/api/ordenes-compra/{id}/recepciones` | `PROVEEDORES_CONSULTAR` | Historial de recepciones con almacén, usuario, fecha y cantidades. |
+
+El cuerpo de creación incluye `codigo`, `idProveedor` y `detalles: [{idArticulo, cantidad}]`.
+Los artículos deben estar asociados al proveedor. La recepción envía `idAlmacen`,
+`claveIdempotencia` (única por orden y tenant) y `detalles: [{idDetalle, cantidad}]`.
+Las cantidades deben ser positivas, no exceder lo pendiente y tener hasta cuatro decimales.
+El estado pasa de `PENDIENTE` a `PARCIAL` o `COMPLETADA` según lo recibido.
+
+La escritura del documento, el acumulado por línea y los movimientos de inventario se ejecutan
+en una transacción. La orden se bloquea durante la recepción; repetir la misma clave y payload
+devuelve el documento original, mientras que reutilizarla con datos distintos responde `409`.
+Los movimientos se crean mediante `InventoryService.registrarMovimiento`, por lo que se mantiene
+la validación de tenant y almacenes asignados al ALMACENERO. No se agregaron permisos nuevos:
+la creación usa `PROVEEDORES_CREAR`, y la recepción `INVENTARIO_CREAR`.
+
+La vista web está en **Compras → Órdenes y recepciones**. Quien tenga permiso de creación puede
+registrar la orden; el usuario con permiso de inventario puede recibir en los almacenes que el
+backend le presenta como autorizados. El historial permite consultar también órdenes completadas.
 
 ### Ejemplo de alta
 ```json
@@ -128,8 +161,9 @@ Formato estándar del proyecto (`ApiError`).
 - **Permisos:** el rol ADMINISTRADOR ya los recibe en `V17`; los roles de compras deben asignarse
   desde la administración de roles. El frontend debe ocultar acciones según
   `PROVEEDORES_CREAR` / `PROVEEDORES_EDITAR` / `PROVEEDORES_DESACTIVAR`.
-- **Órdenes de compra (HU-26..33):** cuando existan, deben referenciar `proveedor(id_proveedor)` y
-  respetar la baja lógica (no borrar proveedores con órdenes).
+- **Órdenes de compra:** el flujo mínimo de registro y recepción parcial ya referencia
+  `proveedor(id_proveedor)` y conserva el historial si el proveedor se desactiva. No implementa
+  devoluciones, aprobaciones ni contabilización financiera.
 - **Multi-tenant:** toda consulta filtra por `id_empresa`; una asociación de otro tenant responde
   `404` (no se revela su existencia).
 
@@ -147,3 +181,13 @@ Formato estándar del proyecto (`ApiError`).
 - **Prueba de punta a punta:** proveedor asociado como predeterminado a la materia prima usada por
   el MRP, sin afectar el cálculo (el MRP aún no consume proveedores; queda para las órdenes de
   compra).
+- **Recepción de compras:** `OrdenCompraReceptionIntegrationTest` cubre orden en tenant propio,
+  artículo suministrado, almacén asignado, recepción parcial/completa, reintento idempotente,
+  exceso, reutilización de clave con payload distinto y rollback ante fallo de inventario.
+  Validación focalizada Angular: servicio, pantalla vacía, rutas y menú.
+- **Migración V35:** no se ejecutó en una base PostgreSQL ni en la H2 local persistente. El perfil
+  `postgres` aplica migraciones Flyway al iniciar y valida el esquema (`ddl-auto=validate`). Antes
+  de producción, respaldar la base, desplegar primero en staging con su copia/entorno aislado,
+  revisar el resultado de Flyway y el arranque de Hibernate, probar la recepción con datos
+  controlados y después promover el mismo artefacto. No ejecutar V35 manualmente sobre la base
+  compartida; revisar también las V33/V34 precedentes pendientes en esa rama.

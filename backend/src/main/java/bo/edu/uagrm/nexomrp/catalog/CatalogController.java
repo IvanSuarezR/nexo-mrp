@@ -37,6 +37,13 @@ public class CatalogController {
         return catalogService.listArticulos(q, tipo, clase);
     }
 
+    @GetMapping("/por-codigo")
+    @PreAuthorize("hasAuthority('PERMISO_ARTICULOS_CONSULTAR')")
+    public CatalogDtos.ArticuloResponse getArticuloPorCodigo(
+            @RequestParam(required = false) String codigo) {
+        return catalogService.getArticuloPorCodigo(codigo);
+    }
+
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('PERMISO_ARTICULOS_CONSULTAR')")
     public CatalogDtos.ArticuloResponse getArticulo(@PathVariable Long id) {

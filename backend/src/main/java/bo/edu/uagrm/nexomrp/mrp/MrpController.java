@@ -67,8 +67,11 @@ public class MrpController {
 
     @GetMapping("/corridas/{id}/excepciones")
     @PreAuthorize("hasAuthority('PERMISO_MRP_CONSULTAR')")
-    public ResponseEntity<List<MensajeExcepcionResponse>> obtenerExcepciones(@PathVariable Long id) {
-        return ResponseEntity.ok(mrpService.obtenerExcepciones(id));
+    public ResponseEntity<List<MensajeExcepcionResponse>> obtenerExcepciones(
+            @PathVariable Long id,
+            @RequestParam(required = false) String tipo,
+            @RequestParam(required = false) String severidad) {
+        return ResponseEntity.ok(mrpService.obtenerExcepciones(id, tipo, severidad));
     }
 
     @GetMapping("/corridas/{id}/pegging")

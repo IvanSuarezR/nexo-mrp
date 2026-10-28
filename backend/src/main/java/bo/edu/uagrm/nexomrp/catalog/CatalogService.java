@@ -52,6 +52,24 @@ public class CatalogService {
         return CatalogDtos.ArticuloResponse.from(getArticuloOrThrow(id));
     }
 
+    @Transactional(readOnly = true)
+    public CatalogDtos.ArticuloResponse getArticuloPorCodigo(String codigo) {
+        if (codigo == null || codigo.isBlank()) {
+            throw new BadRequestException("El código del artículo es obligatorio.");
+        }
+        String codigoNormalizado = codigo.trim();
+        List<Articulo> coincidencias = articuloRepository.findWithUnidadByCodigoIgnoreCase(codigoNormalizado);
+        if (coincidencias.isEmpty()) {
+            throw new NotFoundException("No existe un artículo con ese código en la empresa autenticada.");
+        }
+        if (coincidencias.size() > 1) {
+            throw new ConflictException(
+                    "El código coincide con más de un artículo; no se puede resolver de forma segura.");
+        }
+        Articulo articulo = coincidencias.get(0);
+        return CatalogDtos.ArticuloResponse.from(articulo);
+    }
+
     public CatalogDtos.ArticuloResponse createArticulo(CatalogDtos.CreateArticuloRequest request) {
         Long tenantId = TenantContext.getTenantId();
         if (tenantId == null) {

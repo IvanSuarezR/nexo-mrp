@@ -7,6 +7,13 @@ import { planModuleGuard } from '@core/guards/plan-module.guard';
  */
 export const PRODUCCION_ROUTES: Routes = [
   {
+    path: 'produccion/solicitudes-materiales',
+    loadChildren: () =>
+      import('./solicitudes-materiales/solicitudes-materiales.routes').then(
+        (m) => m.SOLICITUDES_MATERIALES_ROUTES,
+      ),
+  },
+  {
     path: 'produccion/pedidos-clientes',
     canActivate: [planModuleGuard],
     data: { requiredModule: 'DEMANDA_PEDIDOS' },

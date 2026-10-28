@@ -542,7 +542,7 @@ export class InformesComponent implements OnInit, OnDestroy {
 
         this.messageService.add({
           severity: 'success',
-          summary: 'Consulta Estructurada por IA',
+          summary: 'Consulta Interpretada',
           detail: `Entidad: ${res.entidadDetectada} (${res.consulta.filtros?.length ?? 0} filtros aplicados).`,
         });
 

@@ -61,7 +61,7 @@ public class AsistenteIaReportService {
                     false,
                     "BLOQUEADO_POR_PLAN",
                     pregunta,
-                    "🔒 **Función de Plan Avanzado:** Las consultas inteligentes de analítica por Voz & IA están habilitadas exclusivamente para empresas con **Plan Avanzado**. Puedes solicitar un Upgrade inmediato desde el panel de suscripción.",
+                    "**Función de Plan Avanzado:** Las consultas analíticas por voz están habilitadas exclusivamente para empresas con **Plan Avanzado**. Puedes solicitar un Upgrade inmediato desde el panel de suscripción.",
                     "Esta función analítica por voz requiere una suscripción con Plan Avanzado activo.",
                     "TEXTO",
                     Map.of("planRequerido", "AVANZADO"),
@@ -82,13 +82,13 @@ public class AsistenteIaReportService {
             intencion = "QUIEBRES_STOCK";
             List<FaltanteCriticoItem> faltantes = reportService.obtenerFaltantesCriticos(null, null, null, 0, 10);
             if (faltantes.isEmpty()) {
-                mensajeTexto = "🟢 **Estado Saludable:** No se detectan quiebres de inventario ni faltantes críticos en las próximas 12 semanas. Las existencias cubren los requerimientos del MPS.";
+                mensajeTexto = "**Estado Saludable:** No se detectan quiebres de inventario ni faltantes críticos en las próximas 12 semanas. Las existencias cubren los requerimientos del MPS.";
                 mensajeVoz = "Tu inventario está en orden. No se detectan quiebres de stock en las próximas doce semanas.";
                 tipoVisualizacion = "TEXTO";
             } else {
                 FaltanteCriticoItem top = faltantes.get(0);
                 mensajeTexto = String.format(
-                        "🔴 **Alerta de Abastecimiento:** Se detectaron **%d artículos** con peligro inminente de quiebre. El caso más prioritario es **%s** (%s) con un faltante de **%s %s** en la semana **%d** (%s).",
+                        "**Alerta de Abastecimiento:** Se detectaron **%d artículos** con peligro inminente de quiebre. El caso más prioritario es **%s** (%s) con un faltante de **%s %s** en la semana **%d** (%s).",
                         faltantes.size(),
                         top.codigo(),
                         top.descripcion(),
@@ -129,7 +129,7 @@ public class AsistenteIaReportService {
                     .orElse(BigDecimal.ZERO);
 
             mensajeTexto = String.format(
-                    "💰 **Valorización de Stock:** El inventario físico disponible en planta tiene un valor estimado de **$%s USD**, correspondiente a **%s artículos** activos monitoreados.",
+                    "**Valorización de Stock:** El inventario físico disponible en planta tiene un valor estimado de **$%s USD**, correspondiente a **%s artículos** activos monitoreados.",
                     valorInv,
                     totalArt
             );
@@ -160,12 +160,12 @@ public class AsistenteIaReportService {
             List<Object[]> rawList = qPedidos.getResultList();
 
             if (rawList.isEmpty()) {
-                mensajeTexto = "📦 **Cartera de Pedidos:** No tienes pedidos de clientes pendientes de entrega en este momento.";
+                mensajeTexto = "**Cartera de Pedidos:** No tienes pedidos de clientes pendientes de entrega en este momento.";
                 mensajeVoz = "No tienes pedidos de clientes pendientes de entrega en este momento.";
                 tipoVisualizacion = "TEXTO";
             } else {
                 mensajeTexto = String.format(
-                        "📋 **Compromisos Comerciales:** Tienes **%d pedidos activos** en curso. La entrega más próxima está agendada para el cliente **%s**.",
+                        "**Compromisos Comerciales:** Tienes **%d pedidos activos** en curso. La entrega más próxima está agendada para el cliente **%s**.",
                         rawList.size(),
                         String.valueOf(rawList.get(0)[1])
                 );
@@ -198,12 +198,12 @@ public class AsistenteIaReportService {
             List<Object[]> rawList = qMps.getResultList();
 
             if (rawList.isEmpty()) {
-                mensajeTexto = "⚙️ **Plan Maestro (MPS):** No hay lotes de fabricación programados en el horizonte activo.";
+                mensajeTexto = "**Plan Maestro (MPS):** No hay lotes de fabricación programados en el horizonte activo.";
                 mensajeVoz = "No hay órdenes de producción programadas en el Plan Maestro actualmente.";
                 tipoVisualizacion = "TEXTO";
             } else {
                 mensajeTexto = String.format(
-                        "🏭 **Programa de Fabricación:** Se identificaron **%d programas semanales de producción** en el Plan Maestro de Producción (MPS).",
+                        "**Programa de Fabricación:** Se identificaron **%d programas semanales de producción** en el Plan Maestro de Producción (MPS).",
                         rawList.size()
                 );
                 mensajeVoz = String.format(
@@ -235,7 +235,7 @@ public class AsistenteIaReportService {
             List<Object[]> rawList = qArt.getResultList();
 
             mensajeTexto = String.format(
-                    "⭐ **Materiales Estratégicos Clase A:** Se listan los **%d artículos de mayor valor e impacto fabril** (Principio de Pareto 80/20) registrados en tu catálogo.",
+                    "**Materiales Estratégicos Clase A:** Se listan los **%d artículos de mayor valor e impacto fabril** (Principio de Pareto 80/20) registrados en tu catálogo.",
                     rawList.size()
             );
             mensajeVoz = String.format(
@@ -254,13 +254,13 @@ public class AsistenteIaReportService {
         } else {
             intencion = "RESUMEN_GENERAL";
             BiDashboardResponse bi = biReportService.obtenerDashboardBi();
-            mensajeTexto = "🤖 **Asistente Inteligente NexoMRP:** Hola, puedo responder consultas operativas y estratégicas sobre tu planta. Puedes preguntarme:\n" +
+            mensajeTexto = "**Asistente NexoMRP:** Hola, puedo responder consultas operativas y estratégicas sobre tu planta. Puedes preguntarme:\n" +
                     "- *'¿Cuáles son los productos con quiebre de stock en las próximas semanas?'*\n" +
                     "- *'¿Cuál es el valor total del inventario?'*\n" +
                     "- *'¿Qué pedidos de clientes están pendientes de entrega?'*\n" +
                     "- *'¿Cuáles son los artículos estratégicos de Clase A?'*\n" +
                     "- *'Muéstrame el plan de producción del MPS'*\n\n" +
-                    String.format("📊 **Resumen actual:** %s artículos activos, tasa de riesgo de quiebre en **%s%%**.",
+                    String.format("**Resumen actual:** %s artículos activos, tasa de riesgo de quiebre en **%s%%**.",
                             bi.kpis().get(0).valor(),
                             bi.kpis().get(3).valor()
                     );

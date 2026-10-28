@@ -411,7 +411,7 @@ public class QbeReportService {
             if (contiene(texto, "central")) filtros.add(new QbeFiltro("nombreAlmacen", "CONTIENE", "Central", null));
             if (contiene(texto, "materia")) filtros.add(new QbeFiltro("nombreAlmacen", "CONTIENE", "Materia", null));
 
-            explicacion.append("📊 Consulta sobre existencias de inventario físico y saldos por almacén.");
+            explicacion.append("Consulta sobre existencias de inventario físico y saldos por almacén.");
             sugerencias.add("Filtrar por almacén central");
             sugerencias.add("Stock con menos de 50 unidades");
 
@@ -425,7 +425,7 @@ public class QbeReportService {
             if (contiene(texto, "cancelado", "cancelados")) filtros.add(new QbeFiltro("estado", "IGUAL", "CANCELADO", null));
             if (contiene(texto, "borrador")) filtros.add(new QbeFiltro("estado", "IGUAL", "BORRADOR", null));
 
-            explicacion.append("📋 Consulta sobre demanda comercial y cartera de pedidos de clientes.");
+            explicacion.append("Consulta sobre demanda comercial y cartera de pedidos de clientes.");
             sugerencias.add("Pedidos en estado CONFIRMADO");
             sugerencias.add("Pedidos en EN_PRODUCCION");
 
@@ -436,7 +436,7 @@ public class QbeReportService {
             extraerNumero(texto, "semana\\s*(\\d+)", "semanaPeriodo", "IGUAL", filtros);
             extraerNumero(texto, "(?:ano|anio)\\s*(\\d{4})", "anio", "IGUAL", filtros);
 
-            explicacion.append("⚙️ Consulta sobre Plan Maestro de Producción (MPS) y cálculo ATP.");
+            explicacion.append("Consulta sobre Plan Maestro de Producción (MPS) y cálculo ATP.");
             sugerencias.add("MPS semana 43");
             sugerencias.add("Productos con ATP mayor a 0");
 
@@ -447,7 +447,7 @@ public class QbeReportService {
             if (contiene(texto, "compra")) filtros.add(new QbeFiltro("tipoOrden", "IGUAL", "COMPRA", null));
             if (contiene(texto, "produccion", "fabricacion")) filtros.add(new QbeFiltro("tipoOrden", "IGUAL", "PRODUCCION", null));
 
-            explicacion.append("🏭 Consulta sobre órdenes de compra y producción sugeridas por el motor MRP.");
+            explicacion.append("Consulta sobre órdenes de compra y producción sugeridas por el motor MRP.");
             sugerencias.add("Órdenes de compra sugeridas");
             sugerencias.add("Órdenes de producción planificadas");
 
@@ -465,7 +465,7 @@ public class QbeReportService {
             extraerNumero(texto, "(?:lead time|tiempo de entrega|tiempo)\\s*(?:mayor a|>|mas de|superior a)\\s*(\\d+)", "leadTime", "MAYOR_QUE", filtros);
             extraerNumero(texto, "(?:lead time|tiempo de entrega|tiempo)\\s*(?:menor a|<|menos de|inferior a)\\s*(\\d+)", "leadTime", "MENOR_QUE", filtros);
 
-            explicacion.append("📦 Consulta sobre catálogo maestro de artículos, materiales y productos.");
+            explicacion.append("Consulta sobre catálogo maestro de artículos, materiales y productos.");
             sugerencias.add("Artículos fabricados de clase A");
             sugerencias.add("Materiales comprados con lead time mayor a 5 días");
         }
@@ -473,7 +473,7 @@ public class QbeReportService {
         if (filtros.isEmpty()) {
             explicacion.append(" (Se muestran todos los registros disponibles sin filtros restrictivos).");
         } else {
-            explicacion.append(String.format(" (Se aplicaron %d criterios inferidos por IA).", filtros.size()));
+            explicacion.append(String.format(" (Se aplicaron %d criterios inferidos).", filtros.size()));
         }
 
         QbeConsultaRequest consulta = new QbeConsultaRequest(

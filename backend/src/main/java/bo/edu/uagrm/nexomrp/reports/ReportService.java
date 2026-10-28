@@ -192,7 +192,8 @@ public class ReportService {
     private List<ArticuloInventarioItem> generarItemsInventarioProyectado(
             MrpCorrida corrida, String clasificacionAbc, String origen) {
 
-        List<MrpMatrizPeriodo> matriz = matrizRepository.findByCorridaIdWithArticulo(corrida.getId());
+        List<MrpMatrizPeriodo> matriz = matrizRepository.findByCorridaIdWithArticulo(
+                corrida.getId(), resolveTenantId());
 
         // 1. Cargar mapa de stock físico actual por artículo
         List<Stock> allStocks = stockRepository.findAllWithArticuloAndAlmacen();

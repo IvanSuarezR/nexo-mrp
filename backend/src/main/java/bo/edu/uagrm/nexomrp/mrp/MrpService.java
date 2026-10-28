@@ -109,7 +109,7 @@ public class MrpService {
         List<MrpCorrida> corridas = corridaRepository.findByEmpresaIdOrderByFechaEjecucionDesc(empresaId);
         List<MrpCorridaResponse> result = new ArrayList<>();
         for (MrpCorrida c : corridas) {
-            long totalOrdenes = ordenRepository.countByCorridaId(c.getId());
+            long totalOrdenes = ordenRepository.countByCorridaIdAndEmpresaId(c.getId(), empresaId);
             result.add(MrpCorridaResponse.from(c, 0, (int) totalOrdenes));
         }
         return result;
@@ -119,7 +119,7 @@ public class MrpService {
         Long empresaId = resolveTenantId();
         MrpCorrida corrida = corridaRepository.findByIdAndEmpresaId(id, empresaId)
                 .orElseThrow(() -> new NotFoundException("Corrida MRP no encontrada: " + id));
-        long totalOrdenes = ordenRepository.countByCorridaId(corrida.getId());
+        long totalOrdenes = ordenRepository.countByCorridaIdAndEmpresaId(corrida.getId(), empresaId);
         return MrpCorridaResponse.from(corrida, 0, (int) totalOrdenes);
     }
 
@@ -130,9 +130,9 @@ public class MrpService {
 
         List<MrpMatrizPeriodo> lista;
         if (articuloId != null) {
-            lista = matrizRepository.findByCorridaIdAndArticuloIdWithArticulo(corridaId, articuloId);
+            lista = matrizRepository.findByCorridaIdAndArticuloIdWithArticulo(corridaId, articuloId, empresaId);
         } else {
-            lista = matrizRepository.findByCorridaIdWithArticulo(corridaId);
+            lista = matrizRepository.findByCorridaIdWithArticulo(corridaId, empresaId);
         }
         return lista.stream().map(MrpMatrizFilaResponse::from).toList();
     }
@@ -158,7 +158,7 @@ public class MrpService {
             }
         }
 
-        return ordenRepository.findByCorridaIdAndFilters(corridaId, tipoEnum, estadoEnum)
+        return ordenRepository.findByCorridaIdAndFilters(corridaId, empresaId, tipoEnum, estadoEnum)
                 .stream().map(OrdenPlanificadaResponse::from).toList();
     }
 
@@ -166,7 +166,7 @@ public class MrpService {
         Long empresaId = resolveTenantId();
         corridaRepository.findByIdAndEmpresaId(corridaId, empresaId)
                 .orElseThrow(() -> new NotFoundException("Corrida MRP no encontrada: " + corridaId));
-        return excepcionRepository.findByCorridaIdOrderByFechaGeneracionAsc(corridaId)
+        return excepcionRepository.findByCorridaIdOrderByFechaGeneracionAsc(corridaId, empresaId)
                 .stream().map(MensajeExcepcionResponse::from).toList();
     }
 
@@ -175,7 +175,8 @@ public class MrpService {
         Long empresaId = resolveTenantId();
         corridaRepository.findByIdAndEmpresaId(corridaId, empresaId)
                 .orElseThrow(() -> new NotFoundException("Corrida MRP no encontrada: " + corridaId));
-        return peggingRepository.listarPorCorrida(corridaId, articuloId != null ? articuloId : -1L)
+        return peggingRepository.listarPorCorrida(
+                        corridaId, empresaId, articuloId != null ? articuloId : -1L)
                 .stream().map(PeggingFilaResponse::from).toList();
     }
 

@@ -21,9 +21,12 @@ public interface MrpPeggingRepository extends JpaRepository<MrpPegging, Long> {
           JOIN FETCH o.articulo a
           LEFT JOIN FETCH pg.articuloPadre ap
          WHERE c.id = :corridaId
+           AND c.empresaId = :empresaId
            AND (:idArticulo = -1L OR a.id = :idArticulo)
          ORDER BY a.codigo ASC, o.semanaPeriodo ASC, pg.id ASC
         """)
     List<MrpPegging> listarPorCorrida(
-            @Param("corridaId") Long corridaId, @Param("idArticulo") Long idArticulo);
+            @Param("corridaId") Long corridaId,
+            @Param("empresaId") Long empresaId,
+            @Param("idArticulo") Long idArticulo);
 }

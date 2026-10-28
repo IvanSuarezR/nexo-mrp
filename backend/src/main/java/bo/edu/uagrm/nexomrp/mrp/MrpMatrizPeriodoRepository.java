@@ -10,9 +10,17 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface MrpMatrizPeriodoRepository extends JpaRepository<MrpMatrizPeriodo, Long> {
 
-    @Query("SELECT m FROM MrpMatrizPeriodo m JOIN m.corrida c JOIN FETCH m.articulo a JOIN FETCH a.unidadMedida WHERE c.id = :corridaId ORDER BY a.id ASC, m.periodoSemana ASC")
-    List<MrpMatrizPeriodo> findByCorridaIdWithArticulo(@Param("corridaId") Long corridaId);
+    @Query("SELECT m FROM MrpMatrizPeriodo m JOIN m.corrida c JOIN FETCH m.articulo a "
+            + "JOIN FETCH a.unidadMedida WHERE c.id = :corridaId AND c.empresaId = :empresaId "
+            + "ORDER BY a.id ASC, m.periodoSemana ASC")
+    List<MrpMatrizPeriodo> findByCorridaIdWithArticulo(
+            @Param("corridaId") Long corridaId, @Param("empresaId") Long empresaId);
 
-    @Query("SELECT m FROM MrpMatrizPeriodo m JOIN m.corrida c JOIN FETCH m.articulo a JOIN FETCH a.unidadMedida WHERE c.id = :corridaId AND a.id = :articuloId ORDER BY m.periodoSemana ASC")
-    List<MrpMatrizPeriodo> findByCorridaIdAndArticuloIdWithArticulo(@Param("corridaId") Long corridaId, @Param("articuloId") Long articuloId);
+    @Query("SELECT m FROM MrpMatrizPeriodo m JOIN m.corrida c JOIN FETCH m.articulo a "
+            + "JOIN FETCH a.unidadMedida WHERE c.id = :corridaId AND c.empresaId = :empresaId "
+            + "AND a.id = :articuloId ORDER BY m.periodoSemana ASC")
+    List<MrpMatrizPeriodo> findByCorridaIdAndArticuloIdWithArticulo(
+            @Param("corridaId") Long corridaId,
+            @Param("articuloId") Long articuloId,
+            @Param("empresaId") Long empresaId);
 }

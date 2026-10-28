@@ -7,11 +7,13 @@ import {
   CrearPaymentIntentRequest,
   CambiarEstadoTenantRequest,
   CuestionarioOnboardingResponse,
+  FiltroReportePlataforma,
   InfoPagoQrResponse,
   MiSuscripcionResponse,
   PaymentIntentResponse,
   PlanSuscripcionResponse,
   RegistroEmpresaRequest,
+  ReportePlataformaResponse,
   StripeConfigResponse,
   TenantResumenDto,
   UpgradePlanRequest,
@@ -87,5 +89,26 @@ export class SaasApiService {
     return this.http.patch<void>(`${this.base}/superadmin/tenants/${idEmpresa}/rechazar-pago`, {
       motivo,
     });
+  }
+
+  getReportePlataforma(filtros: FiltroReportePlataforma): Observable<ReportePlataformaResponse> {
+    return this.http.get<ReportePlataformaResponse>(`${this.base}/superadmin/reporte`, {
+      params: this.paramsReporte(filtros),
+    });
+  }
+
+  exportarReportePlataforma(formato: 'xlsx' | 'pdf', filtros: FiltroReportePlataforma): Observable<Blob> {
+    return this.http.get(`${this.base}/superadmin/reporte/export`, {
+      params: this.paramsReporte(filtros).set('formato', formato),
+      responseType: 'blob',
+    });
+  }
+
+  private paramsReporte(filtros: FiltroReportePlataforma): HttpParams {
+    let params = new HttpParams();
+    for (const [clave, valor] of Object.entries(filtros)) {
+      if (valor) params = params.set(clave, valor);
+    }
+    return params;
   }
 }

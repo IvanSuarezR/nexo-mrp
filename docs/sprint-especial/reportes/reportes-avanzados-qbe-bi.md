@@ -162,3 +162,23 @@ npm test -- --run src/app/routes.spec.ts
 - Todos los endpoints de `/api/reportes/**` requieren autenticación JWT (`Bearer <token>`).
 - Las consultas extraen automáticamente el tenant activo mediante `TenantContext.get()` resuelto por `TenantInterceptor`.
 - Ninguna empresa puede ver inventario proyectado, pedidos ni estadísticas de otra empresa.
+
+---
+
+## 5. Reportes de la plataforma (Super Admin)
+
+Criterio de la HU-51: el Super Admin consulta reportes generales del SaaS (empresas, planes,
+suscripciones y estadísticas globales), exclusivos de su nivel y exportables a Excel y PDF.
+
+| Endpoint | Uso |
+|---|---|
+| `GET /api/saas/superadmin/reporte?plan=&estado=&texto=` | Indicadores: empresas, suscripciones activas, usuarios, artículos, ingreso mensual estimado (USD; las anuales cuentan 1/12), vencen en 30 días, registradas en 30 días, empresas por plan y por estado |
+| `GET /api/saas/superadmin/reporte/export?formato=xlsx\|pdf&plan=&estado=&texto=` | Excel (hojas *Resumen* y *Empresas*) o PDF con los mismos filtros |
+
+- Solo `SUPER_ADMIN` (`@PreAuthorize`); un Admin de empresa recibe 403.
+- El texto busca en la razón social, el NIT y la ciudad.
+- Pantalla: **Consola global de empresas** (`/saas-admin/tenants`): filtros, indicadores con barras por
+  plan y por estado, y botones *Exportar Excel* / *Exportar PDF*. La tabla aplica los mismos filtros.
+- Pruebas: `ReportePlataformaIntegrationTest` (indicadores y filtros, exportación filtrada a Excel y PDF,
+  acceso exclusivo) y `tenants-dashboard.spec.ts`.
+

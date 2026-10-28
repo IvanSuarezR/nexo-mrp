@@ -286,6 +286,24 @@ public final class SaasDtos {
     ) {
     }
 
+    /** Indicadores globales de la plataforma para el Super Admin (respetan los filtros aplicados). */
+    public record ReportePlataformaResponse(
+            LocalDate fecha,
+            long empresas,
+            long empresasActivas,
+            long usuarios,
+            long articulos,
+            BigDecimal ingresoMensualEstimado,
+            long vencenEn30Dias,
+            long nuevasEn30Dias,
+            List<ConteoPlataforma> porPlan,
+            List<ConteoPlataforma> porEstado
+    ) {
+    }
+
+    public record ConteoPlataforma(String clave, long empresas) {
+    }
+
     public record RechazarPagoRequest(
             @NotBlank(message = "El motivo del rechazo es obligatorio")
             @Size(max = 500, message = "El motivo no puede superar 500 caracteres")

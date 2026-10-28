@@ -279,8 +279,32 @@ def main():
         s, b, _ = call('GET', '/api/saldos', token=TU)
         check('HU-03 Permisos', 'ALMACENERO consulta saldos', s == 200, s)
     s, b, _ = call('GET', '/api/articulos', token=T, headers={'X-Tenant-Id': '999'})
-    fuga = 'PT-' + SUF in json.dumps(b)
-    check('Multi-tenant', 'X-Tenant-Id ajeno no ve articulos de la empresa 1', not fuga, f'{s}')
+    check('Multi-tenant', 'X-Tenant-Id ignorado para usuarios de empresa (sigue viendo la suya)',
+          s == 200 and 'PT-' + SUF in json.dumps(b), f'{s}')
+
+    # ---------- HU-48/49: segunda empresa registrada por el flujo SaaS ----------
+    s, planes, _ = call('GET', '/api/saas/planes')
+    gratis = next((p['id'] for p in items(planes) if p.get('nombre', '').upper() == 'GRATIS'), None)
+    clave2 = 'Rg' + ''.join(secrets.choice(string.ascii_letters + string.digits) for _ in range(12)) + '5!'
+    nit = str(secrets.randbelow(10**9) + 10**9)
+    s, reg, _ = call('POST', '/api/saas/registro', {
+        'nit': nit, 'razonSocial': 'Industrias E2E ' + SUF, 'tipoRubro': 'MANUFACTURA', 'planId': gratis,
+        'adminNombre': 'Admin', 'adminApellido': 'Dos', 'adminEmail': f'admin.{SUF.lower()}@empresa2.local',
+        'adminPassword': clave2, 'adminTelefono': '70000001'})
+    T2 = reg.get('accessToken') if s in (200, 201) and isinstance(reg, dict) else None
+    check('HU-48 SaaS', 'registro de empresa nueva (plan GRATIS)', T2, f'{s} {str(reg)[:200]}')
+    if T2:
+        s, b, _ = call('GET', '/api/articulos', token=T2)
+        check('Multi-tenant', 'empresa 2 no ve articulos de la empresa 1', s == 200 and 'PT-' + SUF not in json.dumps(b), f'{s}')
+        s, b, _ = call('GET', f'/api/articulos/{pt}', token=T2)
+        check('Multi-tenant', 'empresa 2 no obtiene un articulo ajeno por id', s in (403, 404), f'{s} {str(b)[:120]}')
+        s, b, _ = call('GET', '/api/articulos', token=T2, headers={'X-Tenant-Id': '1'})
+        check('Multi-tenant', 'empresa 2 no cambia de empresa con X-Tenant-Id', 'PT-' + SUF not in json.dumps(b), f'{s}')
+        s, b, _ = call('GET', '/api/users', token=T2)
+        correos = json.dumps(b)
+        check('HU-49 Niveles', 'admin de empresa 2 solo ve sus usuarios', s == 200 and email_u not in correos, f'{s}')
+        s, b, _ = call('GET', '/api/mrp/corridas', token=T2)
+        check('Multi-tenant', 'empresa 2 no ve corridas MRP ajenas', s in (200, 403) and 'E2E-' + SUF not in json.dumps(b), f'{s}')
 
     ok = sum(1 for r in RES if r[2])
     print(f'\nRESUMEN: {ok}/{len(RES)} verificaciones OK')

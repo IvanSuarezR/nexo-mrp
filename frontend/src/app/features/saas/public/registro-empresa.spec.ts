@@ -11,7 +11,6 @@ import { RegistroEmpresaPage } from './registro-empresa';
 
 function crear(api: Partial<SaasApiService>) {
   const setSession = vi.fn();
-  const navigate = vi.fn().mockResolvedValue(true);
   TestBed.configureTestingModule({
     imports: [RegistroEmpresaPage],
     providers: [
@@ -36,6 +35,7 @@ function completarCampos(page: RegistroEmpresaPage, nit: string): void {
     razonSocial: 'Industrias META',
     nit,
   });
+  page.paso.set(2);
 }
 
 describe('RegistroEmpresaPage NIT', () => {
@@ -70,7 +70,7 @@ describe('RegistroEmpresaPage NIT', () => {
     const login = { accessToken: 'token', tokenType: 'Bearer', expiresAt: '', user: { roles: [] } };
     const api = {
       getPlanes: vi.fn().mockReturnValue(of([{ id: 1, nombre: 'GRATIS' } as PlanSuscripcionResponse])),
-      registrarEmpresa: vi.fn().mockReturnValue(of(login as LoginResponse)),
+      registrarEmpresa: vi.fn().mockReturnValue(of(login as unknown as LoginResponse)),
     };
     const { fixture, setSession, navigate } = crear(api);
     completarCampos(fixture.componentInstance, '1234567890');

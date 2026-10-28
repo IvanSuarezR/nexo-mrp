@@ -2,402 +2,2186 @@
   <p-toast position="top-right" />
 
   <!-- ========================================================================= -->
-  <!-- 1. CABECERA PRINCIPAL Y ACCIONES GLOBALES (HU-40)                        -->
+  <!-- 1. CABECERA PRINCIPAL Y SELECTOR DE NIVELES (REPORTES AVANZADOS)          -->
   <!-- ========================================================================= -->
-  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
     <div>
       <div class="flex items-center gap-2.5">
         <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#2563EB] shrink-0 shadow-2xs">
-          <i class="pi pi-chart-line text-lg"></i>
+          <i class="pi pi-chart-scatter text-lg"></i>
         </div>
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-lg sm:text-xl font-bold text-[#0F172A] tracking-tight">
-              Reporte de Inventario Proyectado y Faltantes
+              Centro de Reportes Avanzados & Analítica
             </h1>
-            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-[#64748B] border border-slate-200 font-mono">
-              HU-38 / HU-40
+            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 font-mono">
+              Sprint 2.5 Especial
             </span>
           </div>
           <p class="text-xs text-[#64748B] mt-0.5">
-            Análisis de stock proyectado período a período y detección de quiebres por ejecución MRP
+            Catálogo de Reportes Fijos, Consultas Dinámicas QBE e Inteligencia de Negocios (BI)
           </p>
         </div>
       </div>
     </div>
 
-    <!-- Botones de Acción Global (Exportación Binaria HU-40) -->
-    <div class="flex items-center gap-2 self-start md:self-auto">
-      <!-- Botón Refrescar -->
+    <!-- Navegación por Pestañas / Niveles -->
+    <div class="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200 overflow-x-auto self-start lg:self-auto">
       <button
         type="button"
-        (click)="cargarReporte()"
-        pTooltip="Actualizar datos"
-        tooltipPosition="bottom"
-        class="inline-flex items-center justify-center w-8 h-8 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer shrink-0"
-        aria-label="Refrescar reporte"
+        (click)="cambiarPestana('inventario')"
+        [class.bg-white]="pestanaActiva() === 'inventario'"
+        [class.text-blue-600]="pestanaActiva() === 'inventario'"
+        [class.shadow-xs]="pestanaActiva() === 'inventario'"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer whitespace-nowrap"
       >
-        <i class="pi pi-refresh text-xs" [class.animate-spin]="loading()"></i>
+        <i class="pi pi-list-check text-xs"></i>
+        <span>1. Catálogo de Reportes</span>
       </button>
 
-      <!-- Botón Exportar Excel (Verde Corporativo) -->
-      @if (canExportar()) {
-        <button
-          type="button"
-          (click)="exportar('xlsx')"
-          [disabled]="loading() || exportando() || filasProyectadas().length === 0"
-          pTooltip="Descargar reporte completo en formato Excel (.xlsx)"
-          tooltipPosition="bottom"
-          class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          <i class="pi pi-file-excel text-xs" [class.animate-bounce]="exportando()"></i>
-          <span>Exportar Excel</span>
-        </button>
-
-        <!-- Botón Exportar PDF (Rojo/Slate Corporativo) -->
-        <button
-          type="button"
-          (click)="exportar('pdf')"
-          [disabled]="loading() || exportando() || filasProyectadas().length === 0"
-          pTooltip="Descargar informe ejecutivo en PDF (.pdf)"
-          tooltipPosition="bottom"
-          class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-rose-600 hover:bg-rose-700 active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          <i class="pi pi-file-pdf text-xs" [class.animate-bounce]="exportando()"></i>
-          <span>Exportar PDF</span>
-        </button>
-      }
-    </div>
-  </div>
-
-  <!-- Banner de error si falló la carga -->
-  @if (error()) {
-    <div class="flex items-center justify-between gap-3 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-2.5 text-xs shadow-2xs">
-      <div class="flex items-center gap-2">
-        <i class="pi pi-exclamation-circle text-red-600 text-sm"></i>
-        <span>{{ error() }}</span>
-      </div>
       <button
         type="button"
-        (click)="cargarCorridas()"
-        class="font-semibold underline hover:text-red-900 cursor-pointer"
+        (click)="cambiarPestana('qbe')"
+        [class.bg-white]="pestanaActiva() === 'qbe'"
+        [class.text-blue-600]="pestanaActiva() === 'qbe'"
+        [class.shadow-xs]="pestanaActiva() === 'qbe'"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer whitespace-nowrap"
       >
-        Reintentar
+        <i class="pi pi-filter text-xs"></i>
+        <span>2. Consultas QBE</span>
+      </button>
+
+      <button
+        type="button"
+        (click)="cambiarPestana('bi')"
+        [class.bg-white]="pestanaActiva() === 'bi'"
+        [class.text-blue-600]="pestanaActiva() === 'bi'"
+        [class.shadow-xs]="pestanaActiva() === 'bi'"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer whitespace-nowrap"
+      >
+        <i class="pi pi-chart-bar text-xs"></i>
+        <span>3. Tablero BI</span>
       </button>
     </div>
-  }
-
-  <!-- ========================================================================= -->
-  <!-- 2. TARJETAS KPI DE SALUD DE INVENTARIO (Estilo Industrial Odoo/Katana)    -->
-  <!-- ========================================================================= -->
-  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-    <!-- Total Artículos -->
-    <div class="bg-white rounded-xl border border-[#E2E8F0] p-3.5 shadow-2xs flex items-center justify-between">
-      <div>
-        <p class="text-[11px] font-medium text-[#64748B] uppercase tracking-wider">Artículos Monitoreados</p>
-        <p class="text-xl font-bold text-[#0F172A] mt-0.5 font-mono">{{ metricas().totalArticulos }}</p>
-      </div>
-      <div class="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-600">
-        <i class="pi pi-box text-sm"></i>
-      </div>
-    </div>
-
-    <!-- Quiebres de Stock (Alerta Roja Crítica) -->
-    <div class="bg-white rounded-xl border border-red-200 p-3.5 shadow-2xs flex items-center justify-between relative overflow-hidden">
-      <div class="absolute inset-y-0 left-0 w-1 bg-red-500"></div>
-      <div class="pl-1">
-        <p class="text-[11px] font-medium text-red-700 uppercase tracking-wider">Riesgo de Quiebre</p>
-        <div class="flex items-center gap-1.5 mt-0.5">
-          <p class="text-xl font-bold text-red-700 font-mono">{{ metricas().articulosConQuiebre }}</p>
-          <span class="text-[10px] text-red-600 font-medium">artículo(s)</span>
-        </div>
-      </div>
-      <div class="w-9 h-9 rounded-lg bg-red-50 border border-red-200 flex items-center justify-center text-red-600">
-        <i class="pi pi-exclamation-triangle text-sm"></i>
-      </div>
-    </div>
-
-    <!-- Bajo Stock de Seguridad (Alerta Preventiva Ámbar) -->
-    <div class="bg-white rounded-xl border border-amber-200 p-3.5 shadow-2xs flex items-center justify-between relative overflow-hidden">
-      <div class="absolute inset-y-0 left-0 w-1 bg-amber-500"></div>
-      <div class="pl-1">
-        <p class="text-[11px] font-medium text-amber-700 uppercase tracking-wider">Bajo Stock Seg.</p>
-        <div class="flex items-center gap-1.5 mt-0.5">
-          <p class="text-xl font-bold text-amber-700 font-mono">{{ metricas().articulosBajoSeguridad }}</p>
-          <span class="text-[10px] text-amber-600 font-medium">artículo(s)</span>
-        </div>
-      </div>
-      <div class="w-9 h-9 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600">
-        <i class="pi pi-shield text-sm"></i>
-      </div>
-    </div>
-
-    <!-- Stock Óptimo / Estable (Verde) -->
-    <div class="bg-white rounded-xl border border-emerald-200 p-3.5 shadow-2xs flex items-center justify-between relative overflow-hidden">
-      <div class="absolute inset-y-0 left-0 w-1 bg-emerald-500"></div>
-      <div class="pl-1">
-        <p class="text-[11px] font-medium text-emerald-700 uppercase tracking-wider">Stock Estable</p>
-        <div class="flex items-center gap-1.5 mt-0.5">
-          <p class="text-xl font-bold text-emerald-700 font-mono">{{ metricas().articulosEstables }}</p>
-          <span class="text-[10px] text-emerald-600 font-medium">artículo(s)</span>
-        </div>
-      </div>
-      <div class="w-9 h-9 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
-        <i class="pi pi-check-circle text-sm"></i>
-      </div>
-    </div>
   </div>
 
   <!-- ========================================================================= -->
-  <!-- 3. BARRA DE FILTROS DINÁMICOS (HU-38)                                     -->
+  <!-- PESTAÑA 1: INVENTARIO PROYECTADO Y FALTANTES CRÍTICOS (HU-38 / HU-40)      -->
   <!-- ========================================================================= -->
-  <div class="bg-white rounded-xl border border-[#E2E8F0] p-3 sm:p-4 shadow-xs">
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
-      <!-- Selector de Corrida MRP (HU-38) -->
-      <div class="sm:col-span-2 lg:col-span-4">
-        <label class="block text-[11px] font-semibold text-slate-700 mb-1">
-          Ejecución MRP
-        </label>
-        <p-select
-          [options]="opcionesCorridas()"
-          [ngModel]="corridaSeleccionadaId()"
-          (ngModelChange)="onCorridaChange($event)"
-          optionLabel="label"
-          optionValue="value"
-          placeholder="Seleccione una corrida MRP"
-          styleClass="w-full !h-9 text-xs flex items-center"
-          size="small"
-        />
-      </div>
-
-      <!-- Buscador de Artículos -->
-      <div class="sm:col-span-1 lg:col-span-3">
-        <label class="block text-[11px] font-semibold text-slate-700 mb-1">
-          Buscar Artículo
-        </label>
-        <div class="relative">
-          <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-          <input
-            type="text"
-            [ngModel]="filtroTexto()"
-            (ngModelChange)="filtroTexto.set($event)"
-            placeholder="Código o descripción..."
-            class="w-full h-9 pl-8 pr-3 bg-slate-50 border border-[#E2E8F0] rounded-lg text-xs text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] focus:bg-white transition-all"
-          />
-        </div>
-      </div>
-
-      <!-- Filtro Clase ABC -->
-      <div class="sm:col-span-1 lg:col-span-2">
-        <label class="block text-[11px] font-semibold text-slate-700 mb-1">
-          Clasificación ABC
-        </label>
-        <p-select
-          [options]="opcionesAbc"
-          [ngModel]="filtroAbc()"
-          (ngModelChange)="filtroAbc.set($event)"
-          optionLabel="label"
-          optionValue="value"
-          placeholder="Todas"
-          styleClass="w-full !h-9 text-xs flex items-center"
-          size="small"
-        />
-      </div>
-
-      <!-- Interruptor / Toggle "Solo Faltantes Críticos" (HU-38) -->
-      <div class="sm:col-span-1 lg:col-span-2 flex flex-col justify-end pt-2 sm:pt-0">
-        <label class="block text-[11px] font-semibold text-slate-700 mb-1">
-          Filtro de Riesgo
-        </label>
-        <div class="flex items-center gap-2 h-9 px-3 rounded-lg bg-red-50/60 border border-red-200">
-          <p-toggleswitch
-            [ngModel]="soloFaltantesCriticos()"
-            (ngModelChange)="soloFaltantesCriticos.set($event)"
-          />
-          <span class="text-xs font-semibold text-red-800 whitespace-nowrap cursor-pointer select-none">
-            Solo Faltantes Críticos
-          </span>
-        </div>
-      </div>
-
-      <!-- Botón Limpiar Filtros -->
-      <div class="sm:col-span-1 lg:col-span-1 flex items-end">
-        <button
-          type="button"
-          (click)="limpiarFiltros()"
-          [disabled]="!hayFiltrosActivos()"
-          pTooltip="Restablecer filtros"
-          tooltipPosition="top"
-          class="w-full h-9 inline-flex items-center justify-center border border-[#E2E8F0] hover:bg-slate-50 text-slate-600 hover:text-[#0F172A] rounded-lg text-xs font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-        >
-          <i class="pi pi-filter-slash text-xs"></i>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Alerta informativa cuando el filtro de faltantes está activo -->
-  @if (soloFaltantesCriticos()) {
-    <div class="flex items-center justify-between gap-3 bg-red-50 border border-red-200 text-red-800 rounded-xl px-4 py-2.5 text-xs shadow-2xs">
-      <div class="flex items-center gap-2">
-        <i class="pi pi-info-circle text-red-600 text-sm"></i>
-        <span>
-          Modo focalizado activo: mostrando <strong>únicamente los períodos con quiebre de stock proyectado</strong> o existencia inferior al stock de seguridad para evitar paradas de producción.
-        </span>
-      </div>
-      <span class="font-mono font-bold text-red-900 bg-red-100 px-2 py-0.5 rounded border border-red-300">
-        {{ filasFiltradas().length }} registro(s)
-      </span>
-    </div>
-  }
-
   <!-- ========================================================================= -->
-  <!-- 4. MATRIZ TABULAR DE DATOS (p-table de PrimeNG con Semáforo Visual)        -->
+  <!-- PESTAÑA 1: CATÁLOGO DE REPORTES FIJOS / GENERALES (SpE-25 / HU-38 / HU-40) -->
   <!-- ========================================================================= -->
-  <div class="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
-    <div class="overflow-x-auto w-full">
-      <p-table
-        [value]="filasFiltradas()"
-        [loading]="loading()"
-        [paginator]="true"
-        [rows]="15"
-        [rowsPerPageOptions]="[15, 30, 50, 100]"
-        [showCurrentPageReport]="true"
-        currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} períodos proyectados"
-        styleClass="p-datatable-sm w-full"
-        [rowHover]="true"
-      >
-        <ng-template #header>
-          <tr class="bg-slate-50 border-b border-[#E2E8F0] text-[11px] font-semibold text-[#64748B] uppercase tracking-wider">
-            <th class="py-2.5 px-3 text-left w-28">Código</th>
-            <th class="py-2.5 px-3 text-left min-w-[200px]">Artículo</th>
-            <th class="py-2.5 px-3 text-center w-28">Período / Semana</th>
-            <th class="py-2.5 px-3 text-right w-28">Inv. Inicial</th>
-            <th class="py-2.5 px-3 text-right w-28">Nec. Brutas</th>
-            <th class="py-2.5 px-3 text-right w-28">Recepciones</th>
-            <th class="py-2.5 px-3 text-right w-32 font-bold">Inv. Proyectado</th>
-            <th class="py-2.5 px-3 text-right w-28">Stock Seg.</th>
-            <th class="py-2.5 px-3 text-center w-36">Estado / Críticos</th>
-          </tr>
-        </ng-template>
-
-        <ng-template #body let-fila>
-          <!-- Resaltado condicional automático (Semáforo Industrial Odoo / Katana) -->
-          <tr
-            class="border-b border-slate-100 text-xs transition-colors hover:bg-slate-50/70"
-            [ngClass]="{
-              'bg-red-50/70 text-red-900 font-medium': fila.alerta === 'QUIEBRE',
-              'bg-amber-50/40 text-amber-900': fila.alerta === 'SEGURIDAD'
-            }"
+  @if (pestanaActiva() === 'inventario') {
+    <div class="space-y-4 animate-fade-in">
+      <!-- 1. SELECTOR DEL CATÁLOGO DE REPORTES (CARDS) -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+        @for (rep of catalogoReportes; track rep.codigo) {
+          <button
+            type="button"
+            (click)="seleccionarReporteFijo(rep.codigo)"
+            [class.border-blue-600]="reporteFijoSeleccionado() === rep.codigo"
+            [class.bg-blue-50/50]="reporteFijoSeleccionado() === rep.codigo"
+            [class.ring-1]="reporteFijoSeleccionado() === rep.codigo"
+            [class.ring-blue-600]="reporteFijoSeleccionado() === rep.codigo"
+            class="flex flex-col text-left p-3 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition-all cursor-pointer shadow-2xs group"
           >
-            <!-- Código -->
-            <td class="py-2 px-3 font-mono font-semibold" [class.text-red-700]="fila.alerta === 'QUIEBRE'">
-              {{ fila.codigo }}
-            </td>
+            <div class="flex items-center justify-between mb-1.5">
+              <span
+                class="w-7 h-7 rounded-lg flex items-center justify-center text-xs"
+                [class.bg-blue-100]="reporteFijoSeleccionado() === rep.codigo"
+                [class.text-blue-700]="reporteFijoSeleccionado() === rep.codigo"
+                [class.bg-slate-100]="reporteFijoSeleccionado() !== rep.codigo"
+                [class.text-slate-600]="reporteFijoSeleccionado() !== rep.codigo"
+              >
+                <i class="pi" [ngClass]="rep.icono"></i>
+              </span>
+              <span class="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
+                {{ rep.modulo.split('/')[0].trim() }}
+              </span>
+            </div>
+            <span class="text-xs font-bold text-slate-800 line-clamp-1 group-hover:text-blue-600 transition-colors">
+              {{ rep.titulo }}
+            </span>
+            <span class="text-[10px] text-slate-500 line-clamp-1 mt-0.5">
+              {{ rep.descripcion }}
+            </span>
+          </button>
+        }
+      </div>
 
-            <!-- Artículo y Clasificación ABC -->
-            <td class="py-2 px-3">
-              <div class="flex items-center gap-1.5">
-                <span class="font-medium text-[#0F172A] truncate max-w-[240px]" [title]="fila.descripcion">
-                  {{ fila.descripcion }}
+      <!-- 2. BARRA DE FILTROS Y ACCIONES CONTEXTUALES -->
+      <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-2xs space-y-3">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-2 border-b border-slate-100">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-bold text-slate-900">{{ reporteFijoActual().titulo }}</h2>
+              <span class="px-2 py-0.5 text-[10px] font-semibold rounded bg-slate-100 text-slate-600 border border-slate-200">
+                {{ reporteFijoActual().modulo }}
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">{{ reporteFijoActual().descripcion }}</p>
+          </div>
+
+          <!-- Botones de Acción y Exportación -->
+          <div class="flex items-center gap-2 self-end lg:self-auto shrink-0">
+            <button
+              type="button"
+              (click)="ejecutarReporteFijo()"
+              [disabled]="loading()"
+              class="inline-flex items-center gap-1.5 h-8 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition-all cursor-pointer disabled:opacity-50"
+            >
+              <i class="pi pi-refresh text-xs" [class.animate-spin]="loading()"></i>
+              <span>Consultar</span>
+            </button>
+
+            @if (canExportar()) {
+              <button
+                type="button"
+                (click)="exportarReporteFijo('xlsx')"
+                [disabled]="loading() || exportando()"
+                class="inline-flex items-center gap-1.5 h-8 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition-all cursor-pointer disabled:opacity-50"
+              >
+                <i class="pi pi-file-excel text-xs"></i>
+                <span>Excel</span>
+              </button>
+              <button
+                type="button"
+                (click)="exportarReporteFijo('pdf')"
+                [disabled]="loading() || exportando()"
+                class="inline-flex items-center gap-1.5 h-8 px-3 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-semibold transition-all cursor-pointer disabled:opacity-50"
+              >
+                <i class="pi pi-file-pdf text-xs"></i>
+                <span>PDF</span>
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Filtros Dinámicos según el Reporte Seleccionado -->
+        <div class="flex flex-wrap items-center gap-3">
+          <!-- Filtros para INVENTARIO_PROYECTADO y FALTANTES_CRITICOS -->
+          @if (reporteFijoSeleccionado() === 'INVENTARIO_PROYECTADO' || reporteFijoSeleccionado() === 'FALTANTES_CRITICOS') {
+            <div class="w-64">
+              <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Ejecución MRP</label>
+              <p-select
+                [options]="opcionesCorridas()"
+                [ngModel]="corridaSeleccionadaId()"
+                (onChange)="onCorridaChange($event)"
+                placeholder="Seleccionar corrida"
+                styleClass="w-full text-xs"
+                emptyMessage="Sin corridas completadas"
+              />
+            </div>
+
+            <div class="w-44">
+              <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Clase ABC</label>
+              <p-select
+                [options]="opcionesAbc"
+                [ngModel]="filtroAbc()"
+                (onChange)="onAbcChange($event)"
+                placeholder="Todas las clases"
+                styleClass="w-full text-xs"
+              />
+            </div>
+
+            @if (reporteFijoSeleccionado() === 'INVENTARIO_PROYECTADO') {
+              <div class="flex items-center gap-2 pt-4">
+                <p-toggleswitch
+                  [ngModel]="soloFaltantesCriticos()"
+                  (ngModelChange)="soloFaltantesCriticos.set($event)"
+                />
+                <span class="text-xs font-semibold text-red-600">Solo Quiebres Críticos</span>
+              </div>
+
+              <div class="w-56 pt-3 sm:pt-0">
+                <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Buscar SKU / Nombre</label>
+                <input
+                  type="text"
+                  [ngModel]="filtroTexto()"
+                  (ngModelChange)="filtroTexto.set($event)"
+                  placeholder="Filtrar por texto..."
+                  class="w-full h-8 px-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-600"
+                />
+              </div>
+            }
+          }
+
+          <!-- Filtros para CATALOGO_ABC -->
+          @if (reporteFijoSeleccionado() === 'CATALOGO_ABC') {
+            <div class="w-44">
+              <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Clase ABC</label>
+              <p-select
+                [options]="opcionesAbc"
+                [ngModel]="filtroAbcClase()"
+                (ngModelChange)="filtroAbcClase.set($event); ejecutarReporteFijo()"
+                placeholder="Todas las clases"
+                styleClass="w-full text-xs"
+              />
+            </div>
+
+            <div class="w-48">
+              <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Tipo de Artículo</label>
+              <p-select
+                [options]="opcionesTipoArticulo"
+                [ngModel]="filtroAbcTipo()"
+                (ngModelChange)="filtroAbcTipo.set($event); ejecutarReporteFijo()"
+                placeholder="Todos los tipos"
+                styleClass="w-full text-xs"
+              />
+            </div>
+
+            <div class="w-44">
+              <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Origen</label>
+              <p-select
+                [options]="opcionesOrigenArticulo"
+                [ngModel]="filtroAbcOrigen()"
+                (ngModelChange)="filtroAbcOrigen.set($event); ejecutarReporteFijo()"
+                placeholder="Todos los orígenes"
+                styleClass="w-full text-xs"
+              />
+            </div>
+
+            <div class="flex items-center gap-2 pt-4">
+              <p-toggleswitch
+                [ngModel]="filtroAbcSoloActivos()"
+                (ngModelChange)="filtroAbcSoloActivos.set($event); ejecutarReporteFijo()"
+              />
+              <span class="text-xs font-semibold text-slate-700">Solo Artículos Activos</span>
+            </div>
+          }
+
+          <!-- Filtros para KARDEX_MOVIMIENTOS -->
+          @if (reporteFijoSeleccionado() === 'KARDEX_MOVIMIENTOS') {
+            <div class="w-56">
+              <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Tipo de Movimiento</label>
+              <p-select
+                [options]="opcionesTipoMovimientoKardex"
+                [ngModel]="filtroKardexTipoMovimiento()"
+                (ngModelChange)="filtroKardexTipoMovimiento.set($event); ejecutarReporteFijo()"
+                placeholder="Todos los movimientos"
+                styleClass="w-full text-xs"
+              />
+            </div>
+
+            <div class="w-40">
+              <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Fecha Desde</label>
+              <input
+                type="date"
+                [ngModel]="filtroKardexFechaInicio()"
+                (ngModelChange)="filtroKardexFechaInicio.set($event); ejecutarReporteFijo()"
+                class="w-full h-8 px-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-blue-600"
+              />
+            </div>
+
+            <div class="w-40">
+              <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Fecha Hasta</label>
+              <input
+                type="date"
+                [ngModel]="filtroKardexFechaFin()"
+                (ngModelChange)="filtroKardexFechaFin.set($event); ejecutarReporteFijo()"
+                class="w-full h-8 px-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-blue-600"
+              />
+            </div>
+          }
+
+          <!-- Filtros para MPS_CUMPLIMIENTO -->
+          @if (reporteFijoSeleccionado() === 'MPS_CUMPLIMIENTO') {
+            <div class="w-36">
+              <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Año de Planificación</label>
+              <input
+                type="number"
+                [ngModel]="filtroMpsAnio()"
+                (ngModelChange)="filtroMpsAnio.set($event); ejecutarReporteFijo()"
+                placeholder="2026"
+                class="w-full h-8 px-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-blue-600 font-mono"
+              />
+            </div>
+          }
+
+          <!-- Filtros para PEDIDOS_CLIENTES -->
+          @if (reporteFijoSeleccionado() === 'PEDIDOS_CLIENTES') {
+            <div class="w-48">
+              <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Estado del Pedido</label>
+              <p-select
+                [options]="opcionesEstadoPedido"
+                [ngModel]="filtroPedidosEstado()"
+                (ngModelChange)="filtroPedidosEstado.set($event); ejecutarReporteFijo()"
+                placeholder="Todos los estados"
+                styleClass="w-full text-xs"
+              />
+            </div>
+
+            <div class="w-56">
+              <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Cliente</label>
+              <input
+                type="text"
+                [ngModel]="filtroPedidosCliente()"
+                (ngModelChange)="filtroPedidosCliente.set($event); ejecutarReporteFijo()"
+                placeholder="Buscar por cliente..."
+                class="w-full h-8 px-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-600"
+              />
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- 3. PANELES ANALÍTICOS PARA TOMA DE DECISIONES CON GRÁFICAS Y DIAGNÓSTICO -->
+
+      <!-- ANALÍTICA 1: INVENTARIO PROYECTADO Y EVOLUCIÓN DE QUIEBRES MRP -->
+      @if (reporteFijoSeleccionado() === 'INVENTARIO_PROYECTADO' || reporteFijoSeleccionado() === 'FALTANTES_CRITICOS') {
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+                <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                  Evolución Temporal de Quiebres y Riesgo de Desabastecimiento MRP
+                </h3>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">
+                Proyección período a período del inventario neto y detección anticipada de rupturas sobre el horizonte de planificación.
+              </p>
+            </div>
+            @if (inventarioReporte(); as inv) {
+              <div class="flex items-center gap-2 self-start sm:self-auto font-mono text-xs">
+                <span class="px-2.5 py-1 font-bold rounded-lg bg-blue-50 text-blue-700 border border-blue-200">
+                  Corrida: {{ inv.codigoCorrida }}
                 </span>
-                @if (fila.clasificacionAbc) {
-                  <span
-                    class="px-1.5 py-0.2 text-[10px] font-bold rounded border uppercase"
-                    [ngClass]="{
-                      'bg-purple-50 text-purple-700 border-purple-200': fila.clasificacionAbc === 'A',
-                      'bg-blue-50 text-blue-700 border-blue-200': fila.clasificacionAbc === 'B',
-                      'bg-slate-50 text-slate-600 border-slate-200': fila.clasificacionAbc === 'C'
-                    }"
+                <span class="px-2.5 py-1 font-semibold rounded-lg bg-red-50 text-red-700 border border-red-200">
+                  {{ faltantesCriticos().length }} quiebres críticos detectados
+                </span>
+              </div>
+            }
+          </div>
+
+          <!-- Gráfica de Barras de Evolución por Período -->
+          @if (analiticaInventario()?.periodos?.length) {
+            <div class="pt-2">
+              <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-12 gap-2">
+                @for (sem of analiticaInventario()!.periodos; track sem.semana) {
+                  <div
+                    class="p-2.5 rounded-lg border text-center transition-all flex flex-col justify-between"
+                    [class.border-red-300]="sem.esQuiebre"
+                    [class.bg-red-50/40]="sem.esQuiebre"
+                    [class.border-amber-200]="!sem.esQuiebre && sem.esSeguridad"
+                    [class.bg-amber-50/30]="!sem.esQuiebre && sem.esSeguridad"
+                    [class.border-slate-200]="!sem.esQuiebre && !sem.esSeguridad"
+                    [class.bg-slate-50/50]="!sem.esQuiebre && !sem.esSeguridad"
                   >
-                    {{ fila.clasificacionAbc }}
+                    <div>
+                      <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 font-mono">
+                        Sem {{ sem.semana }}
+                      </div>
+                      <div class="mt-1 text-xs font-bold font-mono" [class.text-red-700]="sem.inventarioProyectado < 0" [class.text-slate-800]="sem.inventarioProyectado >= 0">
+                        {{ sem.inventarioProyectado | number:'1.0-0' }}
+                      </div>
+                      <div class="text-[9px] text-slate-400">Stock Proy.</div>
+                    </div>
+
+                    <!-- Indicadores de riesgo en la semana -->
+                    <div class="mt-2 pt-1.5 border-t border-slate-200/60 flex items-center justify-center gap-1.5">
+                      @if (sem.esQuiebre) {
+                        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-red-600 text-white font-mono">
+                          QUIEBRE
+                        </span>
+                      } @else if (sem.esSeguridad) {
+                        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500 text-white font-mono">
+                          SEGURIDAD
+                        </span>
+                      } @else {
+                        <span class="text-[9px] font-semibold text-emerald-600">
+                          Estable
+                        </span>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+              <div class="flex items-center justify-end gap-3 mt-2 text-[10px] text-slate-500">
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-red-600"></span> Quiebre Crítico (&lt;0)</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-500"></span> Zona de Seguridad</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-slate-200"></span> Nivel Estable</span>
+              </div>
+            </div>
+          } @else if (filasFiltradas().length) {
+            <div class="py-4 text-center text-xs text-slate-600">
+              Datos consolidados en tabla inferior. Seleccione un artículo específico para ver su curva de inventario proyectado.
+            </div>
+          } @else {
+            <div class="py-6 text-center text-xs text-slate-500">
+              Seleccione una ejecución MRP completada para visualizar la curva de evolución temporal de quiebres.
+            </div>
+          }
+        </div>
+      }
+
+      <!-- ANALÍTICA 2: PARETO ABC Y CONCENTRACIÓN DE CAPITAL -->
+      @if (reporteFijoSeleccionado() === 'CATALOGO_ABC') {
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+            <div>
+              <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                Concentración de Capital Inmovilizado — Curva de Pareto 80/20
+              </h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">
+                Evaluación del valor monetario retenido en almacén vs volumen de SKUs para priorización de inventario.
+              </p>
+            </div>
+            @if (analiticaParetoAbc(); as pareto) {
+              <div class="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-mono font-bold self-start sm:self-auto">
+                Capital Total: ${{ pareto.capitalTotalInventario | number:'1.2-2' }}
+              </div>
+            }
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Distribución por Categoría ABC -->
+            <div class="lg:col-span-6 space-y-3">
+              <h4 class="text-[11px] font-bold text-slate-700 uppercase tracking-wider">Distribución por Categoría</h4>
+              @for (cat of analiticaParetoAbc()?.categorias; track cat.clase) {
+                <div class="p-3 rounded-lg border border-slate-200 bg-slate-50/50 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                      <span
+                        class="w-5 h-5 rounded flex items-center justify-center text-[10px] font-bold text-white"
+                        [class.bg-rose-600]="cat.clase === 'A'"
+                        [class.bg-amber-500]="cat.clase === 'B'"
+                        [class.bg-blue-600]="cat.clase === 'C'"
+                      >
+                        {{ cat.clase }}
+                      </span>
+                      <span class="text-xs font-bold text-slate-800">
+                        Clase {{ cat.clase }}
+                        <span class="text-[11px] font-normal text-slate-500">({{ cat.totalArticulos }} artículos)</span>
+                      </span>
+                    </div>
+                    <span class="text-xs font-mono font-bold text-slate-900">
+                      ${{ cat.valorTotal | number:'1.2-2' }}
+                    </span>
+                  </div>
+
+                  <!-- Barra de concentración de valor -->
+                  <div>
+                    <div class="flex justify-between text-[10px] text-slate-500 mb-0.5">
+                      <span>Concentración de Capital</span>
+                      <span class="font-mono font-bold">{{ cat.porcentajeCapital | number:'1.1-1' }}% del valor total</span>
+                    </div>
+                    <div class="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
+                      <div
+                        class="h-full rounded-full transition-all"
+                        [class.bg-rose-500]="cat.clase === 'A'"
+                        [class.bg-amber-500]="cat.clase === 'B'"
+                        [class.bg-blue-500]="cat.clase === 'C'"
+                        [style.width.%]="cat.porcentajeCapital"
+                      ></div>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+
+            <!-- Top Artículos que Retienen Mayor Capital -->
+            <div class="lg:col-span-6 space-y-2.5">
+              <h4 class="text-[11px] font-bold text-slate-700 uppercase tracking-wider">Top Artículos con Mayor Capital Retenido</h4>
+              <div class="border border-slate-200 rounded-lg overflow-hidden bg-white">
+                <table class="w-full text-xs text-left">
+                  <thead class="bg-slate-50 text-[10px] uppercase font-semibold text-slate-600 border-b border-slate-200">
+                    <tr>
+                      <th class="p-2">Artículo</th>
+                      <th class="p-2 text-center">Clase</th>
+                      <th class="p-2 text-right">Existencia</th>
+                      <th class="p-2 text-right">Valor Retenido</th>
+                      <th class="p-2 text-right">% Acumulado</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 font-mono text-[11px]">
+                    @for (top of analiticaParetoAbc()?.topArticulos; track top.codigo) {
+                      <tr class="hover:bg-slate-50/70">
+                        <td class="p-2 font-sans font-medium text-slate-800">
+                          <span class="font-mono font-bold text-blue-600">{{ top.codigo }}</span>
+                          <span class="block text-[10px] text-slate-500 truncate max-w-[160px]">{{ top.descripcion }}</span>
+                        </td>
+                        <td class="p-2 text-center">
+                          <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-100 text-rose-700">
+                            {{ top.clase }}
+                          </span>
+                        </td>
+                        <td class="p-2 text-right text-slate-700">{{ top.existencia | number:'1.0-0' }}</td>
+                        <td class="p-2 text-right font-bold text-emerald-700">${{ top.valorTotal | number:'1.2-2' }}</td>
+                        <td class="p-2 text-right font-bold text-slate-900">{{ top.porcentajeAcumulado | number:'1.1-1' }}%</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- ANALÍTICA 3: FLUJO NETO DE KÁRDEX Y TENDENCIA DE ALMACÉN -->
+      @if (reporteFijoSeleccionado() === 'KARDEX_MOVIMIENTOS') {
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+            <div>
+              <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                Flujo Neto de Inventario y Balance de Operaciones de Almacén
+              </h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">
+                Balance histórico de entradas y salidas de mercancía para detectar acumulación innecesaria o ritmo de consumo.
+              </p>
+            </div>
+            @if (analiticaKardexFlujo(); as flujo) {
+              <div class="flex items-center gap-2 self-start sm:self-auto">
+                <span class="px-2.5 py-1 text-xs font-mono font-bold rounded-lg" [class.bg-emerald-50]="flujo.saldoNetoFlujo >= 0" [class.text-emerald-800]="flujo.saldoNetoFlujo >= 0" [class.bg-red-50]="flujo.saldoNetoFlujo < 0" [class.text-red-800]="flujo.saldoNetoFlujo < 0">
+                  Saldo Neto de Flujo: {{ flujo.saldoNetoFlujo >= 0 ? '+' : '' }}{{ flujo.saldoNetoFlujo | number:'1.0-0' }} uds
+                </span>
+              </div>
+            }
+          </div>
+
+          <!-- Histograma mensual de entradas vs salidas -->
+          @if (analiticaKardexFlujo()?.seriesFlujo?.length) {
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 pt-1">
+              @for (per of analiticaKardexFlujo()!.seriesFlujo; track per.periodo) {
+                <div class="p-3 rounded-lg border border-slate-200 bg-slate-50/50 space-y-2">
+                  <div class="flex items-center justify-between text-xs font-bold text-slate-800 font-mono">
+                    <span>{{ per.periodo }}</span>
+                    <span
+                      class="text-[11px] px-1.5 py-0.5 rounded font-bold"
+                      [class.bg-emerald-100]="per.balanceNeto >= 0"
+                      [class.text-emerald-800]="per.balanceNeto >= 0"
+                      [class.bg-rose-100]="per.balanceNeto < 0"
+                      [class.text-rose-800]="per.balanceNeto < 0"
+                    >
+                      {{ per.balanceNeto >= 0 ? '+' : '' }}{{ per.balanceNeto | number:'1.0-0' }}
+                    </span>
+                  </div>
+
+                  <div class="space-y-1 font-mono text-[11px]">
+                    <div class="flex justify-between text-emerald-700">
+                      <span class="text-[10px] text-slate-500 font-sans">Entradas:</span>
+                      <span class="font-bold">+{{ per.entradas | number:'1.0-0' }}</span>
+                    </div>
+                    <div class="flex justify-between text-rose-600">
+                      <span class="text-[10px] text-slate-500 font-sans">Salidas:</span>
+                      <span class="font-bold">-{{ per.salidas | number:'1.0-0' }}</span>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="py-6 text-center text-xs text-slate-500">
+              No se registran movimientos en el rango de fechas seleccionado.
+            </div>
+          }
+        </div>
+      }
+
+      <!-- ANALÍTICA 4: CUMPLIMIENTO MPS VS DEMANDA Y BRECHA -->
+      @if (reporteFijoSeleccionado() === 'MPS_CUMPLIMIENTO') {
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+            <div>
+              <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                Balance Plan Maestro de Producción (MPS) vs Demanda Comprometida
+              </h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">
+                Comparativa entre la demanda total (pronósticos + pedidos firmes) y la producción planificada por semana.
+              </p>
+            </div>
+            @if (analiticaMps(); as mps) {
+              <div class="flex items-center gap-2 self-start sm:self-auto font-mono text-xs">
+                <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 font-bold">
+                  Año: {{ mps.anio }}
+                </span>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
+                  MPS Total: {{ mps.totalMpsProgramado | number:'1.0-0' }} uds
+                </span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold">
+                  Pedidos Firmes: {{ mps.totalPedidosFirmes | number:'1.0-0' }} uds
+                </span>
+              </div>
+            }
+          </div>
+
+          <!-- Comparativa semanal MPS vs Demanda -->
+          @if (analiticaMps()?.semanas?.length) {
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 pt-1">
+              @for (sem of analiticaMps()!.semanas; track sem.semana) {
+                <div
+                  class="p-2.5 rounded-lg border text-center transition-all flex flex-col justify-between"
+                  [class.border-red-300]="sem.sobrecarga"
+                  [class.bg-red-50/30]="sem.sobrecarga"
+                  [class.border-slate-200]="!sem.sobrecarga"
+                  [class.bg-slate-50/50]="!sem.sobrecarga"
+                >
+                  <div class="text-[10px] font-bold text-slate-600 font-mono uppercase tracking-wider">
+                    Sem {{ sem.semana }}
+                  </div>
+
+                  <div class="my-1.5 space-y-0.5 text-[11px] font-mono">
+                    <div class="text-blue-600 font-medium">Pron: {{ sem.pronosticoTotal | number:'1.0-0' }}</div>
+                    <div class="text-slate-700 font-medium">Firm: {{ sem.pedidosFirmesTotal | number:'1.0-0' }}</div>
+                    <div class="text-emerald-600 font-bold">MPS: {{ sem.mpsFinalTotal | number:'1.0-0' }}</div>
+                  </div>
+
+                  <div class="pt-1 border-t border-slate-200">
+                    <span
+                      class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded"
+                      [class.bg-red-600]="sem.sobrecarga"
+                      [class.text-white]="sem.sobrecarga"
+                      [class.bg-emerald-100]="!sem.sobrecarga"
+                      [class.text-emerald-800]="!sem.sobrecarga"
+                    >
+                      ATP: {{ sem.atpTotal | number:'1.0-0' }}
+                    </span>
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="py-6 text-center text-xs text-slate-500">
+              No hay planes maestros programados para el año seleccionado.
+            </div>
+          }
+        </div>
+      }
+
+      <!-- ANALÍTICA 5: CARTERA DE PEDIDOS Y NIVEL DE SERVICIO -->
+      @if (reporteFijoSeleccionado() === 'PEDIDOS_CLIENTES') {
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+            <div>
+              <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                Salud de la Cartera Comercial y Compromisos de Entrega
+              </h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">
+                Seguimiento de pedidos por estado operativo y monitoreo de riesgos de incumplimiento en fecha comprometida.
+              </p>
+            </div>
+            @if (analiticaCarteraPedidos(); as cartera) {
+              <div class="flex items-center gap-2 self-start sm:self-auto font-mono text-xs">
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
+                  Cumplimiento: {{ cartera.tasaCumplimiento | number:'1.1-1' }}%
+                </span>
+                <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 font-bold">
+                  {{ cartera.unidadesTotalesComprometidas | number:'1.0-0' }} uds comprometidas
+                </span>
+                @if (cartera.pedidosEnRiesgo > 0) {
+                  <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold">
+                    {{ cartera.pedidosEnRiesgo }} en riesgo
                   </span>
                 }
               </div>
-            </td>
+            }
+          </div>
 
-            <!-- Período / Semana -->
-            <td class="py-2 px-3 text-center font-mono">
-              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold border border-slate-200 text-[11px]">
-                Sem {{ fila.periodoSemana }} / {{ fila.anio }}
+          <!-- Distribución de Pedidos por Estado -->
+          @if (analiticaCarteraPedidos()?.distribucionPorEstado?.length) {
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pt-1">
+              @for (est of analiticaCarteraPedidos()!.distribucionPorEstado; track est.estado) {
+                <div class="p-3 rounded-lg border border-slate-200 bg-slate-50/50 space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-slate-700">{{ est.estado }}</span>
+                    <span class="text-xs font-mono font-bold text-slate-900">{{ est.cantidadPedidos }} ped.</span>
+                  </div>
+                  <div class="text-[10px] text-slate-500 font-mono">
+                    {{ est.totalUnidades | number:'1.0-0' }} unidades totales
+                  </div>
+                  <div class="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
+                    <div
+                      class="h-full bg-blue-600 rounded-full"
+                      [style.width.%]="analiticaCarteraPedidos()!.totalPedidos > 0 ? (est.cantidadPedidos / analiticaCarteraPedidos()!.totalPedidos) * 100 : 0"
+                    ></div>
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="py-6 text-center text-xs text-slate-500">
+              No existen pedidos registrados en la cartera.
+            </div>
+          }
+        </div>
+      }
+
+      <!-- 4. TABLAS DE DATOS DEL REPORTE -->
+
+      <!-- TABLA 1: INVENTARIO PROYECTADO MRP -->
+      @if (reporteFijoSeleccionado() === 'INVENTARIO_PROYECTADO') {
+        <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+          <p-table
+            [value]="filasFiltradas()"
+            [loading]="loading()"
+            [paginator]="true"
+            [rows]="15"
+            [rowsPerPageOptions]="[15, 30, 50]"
+            styleClass="p-datatable-sm"
+          >
+            <ng-template pTemplate="header">
+              <tr class="bg-slate-50 text-[11px] font-semibold text-slate-600 uppercase border-b border-slate-200">
+                <th>Semana</th>
+                <th>Código SKU</th>
+                <th>Descripción</th>
+                <th class="text-center">ABC</th>
+                <th class="text-right">Inv. Inicial</th>
+                <th class="text-right">Demanda Bruta</th>
+                <th class="text-right">Recepciones</th>
+                <th class="text-right">Inv. Proyectado</th>
+                <th class="text-right">Stock Seg.</th>
+                <th class="text-center">Semáforo</th>
+                <th>Acción Sugerida</th>
+              </tr>
+            </ng-template>
+
+            <ng-template pTemplate="body" let-f>
+              <tr class="border-b border-slate-100 hover:bg-slate-50/70 text-xs">
+                <td class="font-mono font-semibold text-blue-600">Sem {{ f.periodoSemana }}</td>
+                <td class="font-mono font-medium text-slate-900">{{ f.codigo }}</td>
+                <td class="text-slate-700 truncate max-w-xs">{{ f.descripcion }}</td>
+                <td class="text-center">
+                  <span
+                    class="px-1.5 py-0.5 text-[10px] font-bold rounded"
+                    [class.bg-rose-100]="f.clasificacionAbc === 'A'"
+                    [class.text-rose-700]="f.clasificacionAbc === 'A'"
+                    [class.bg-amber-100]="f.clasificacionAbc === 'B'"
+                    [class.text-amber-700]="f.clasificacionAbc === 'B'"
+                    [class.bg-blue-100]="f.clasificacionAbc === 'C'"
+                    [class.text-blue-700]="f.clasificacionAbc === 'C'"
+                  >
+                    {{ f.clasificacionAbc || 'C' }}
+                  </span>
+                </td>
+                <td class="text-right font-mono">{{ f.inventarioInicial | number:'1.2-2' }}</td>
+                <td class="text-right font-mono text-slate-500">{{ f.necesidadesBrutas | number:'1.2-2' }}</td>
+                <td class="text-right font-mono text-emerald-600">+{{ f.recepciones | number:'1.2-2' }}</td>
+                <td
+                  class="text-right font-mono font-bold"
+                  [class.text-red-600]="f.alerta === 'QUIEBRE'"
+                  [class.text-amber-600]="f.alerta === 'SEGURIDAD'"
+                  [class.text-slate-900]="f.alerta === 'NORMAL'"
+                >
+                  {{ f.inventarioProyectado | number:'1.2-2' }}
+                </td>
+                <td class="text-right font-mono text-slate-400">{{ f.stockSeguridad | number:'1.2-2' }}</td>
+                <td class="text-center">
+                  @if (f.alerta === 'QUIEBRE') {
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700">
+                      <span class="w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse"></span>
+                      QUIEBRE
+                    </span>
+                  } @else if (f.alerta === 'SEGURIDAD') {
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700">
+                      <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
+                      SEGURIDAD
+                    </span>
+                  } @else {
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">
+                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                      NORMAL
+                    </span>
+                  }
+                </td>
+                <td class="text-slate-600 text-[11px]">{{ f.accionRecomendada }}</td>
+              </tr>
+            </ng-template>
+
+            <ng-template pTemplate="emptymessage">
+              <tr>
+                <td colspan="11" class="text-center py-8 text-slate-500 text-xs">
+                  No hay datos proyectados para los filtros seleccionados.
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      }
+
+      <!-- TABLA 2: FALTANTES CRÍTICOS Y RIESGO DE ROTURA DE STOCK -->
+      @if (reporteFijoSeleccionado() === 'FALTANTES_CRITICOS') {
+        <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+          <p-table
+            [value]="faltantesCriticos()"
+            [loading]="loading()"
+            [paginator]="true"
+            [rows]="15"
+            [rowsPerPageOptions]="[15, 30, 50]"
+            styleClass="p-datatable-sm"
+          >
+            <ng-template pTemplate="header">
+              <tr class="bg-slate-50 text-[11px] font-semibold text-slate-600 uppercase border-b border-slate-200">
+                <th>Código SKU</th>
+                <th>Descripción del Artículo</th>
+                <th>Unidad</th>
+                <th class="text-center">Clase ABC</th>
+                <th class="text-right">Stock Actual</th>
+                <th class="text-right">Stock Seguridad</th>
+                <th class="text-center">1er Quiebre</th>
+                <th>Fecha Estimada</th>
+                <th class="text-right">Cantidad Faltante</th>
+                <th>Acción Recomendada</th>
+              </tr>
+            </ng-template>
+
+            <ng-template pTemplate="body" let-item>
+              <tr class="border-b border-slate-100 hover:bg-slate-50/70 text-xs">
+                <td class="font-mono font-medium text-slate-900">{{ item.codigo }}</td>
+                <td class="text-slate-700 font-medium">{{ item.descripcion }}</td>
+                <td class="text-slate-500 text-[11px]">{{ item.unidad }}</td>
+                <td class="text-center">
+                  <span
+                    class="px-1.5 py-0.5 text-[10px] font-bold rounded"
+                    [class.bg-rose-100]="item.clasificacionAbc === 'A'"
+                    [class.text-rose-700]="item.clasificacionAbc === 'A'"
+                    [class.bg-amber-100]="item.clasificacionAbc === 'B'"
+                    [class.text-amber-700]="item.clasificacionAbc === 'B'"
+                    [class.bg-blue-100]="item.clasificacionAbc === 'C'"
+                    [class.text-blue-700]="item.clasificacionAbc === 'C'"
+                  >
+                    {{ item.clasificacionAbc || 'C' }}
+                  </span>
+                </td>
+                <td class="text-right font-mono">{{ item.stockActual | number:'1.2-2' }}</td>
+                <td class="text-right font-mono text-slate-500">{{ item.stockSeguridad | number:'1.2-2' }}</td>
+                <td class="text-center font-mono font-bold text-red-600">Sem {{ item.semanaPrimerQuiebre }}</td>
+                <td class="text-slate-600 font-mono text-[11px]">{{ item.fechaEstimada || '-' }}</td>
+                <td class="text-right font-mono font-bold text-red-600">-{{ item.cantidadFaltante | number:'1.2-2' }}</td>
+                <td>
+                  <span
+                    class="px-2 py-0.5 rounded text-[10px] font-bold"
+                    [class.bg-blue-100]="item.tipoAccionRecomendada === 'PRODUCCION'"
+                    [class.text-blue-700]="item.tipoAccionRecomendada === 'PRODUCCION'"
+                    [class.bg-amber-100]="item.tipoAccionRecomendada === 'COMPRA'"
+                    [class.text-amber-700]="item.tipoAccionRecomendada === 'COMPRA'"
+                  >
+                    {{ item.tipoAccionRecomendada === 'PRODUCCION' ? 'ORDEN PRODUCCIÓN' : 'ORDEN COMPRA' }}
+                  </span>
+                </td>
+              </tr>
+            </ng-template>
+
+            <ng-template pTemplate="emptymessage">
+              <tr>
+                <td colspan="10" class="text-center py-8 text-slate-500 text-xs">
+                  No se detectaron faltantes críticos para la corrida seleccionada.
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      }
+
+      <!-- TABLA 3: CATALOGO DE ARTÍCULOS VALORIZADO ABC -->
+      @if (reporteFijoSeleccionado() === 'CATALOGO_ABC') {
+        <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-[11px] font-semibold text-slate-600 uppercase border-b border-slate-200">
+                  <th class="p-3">Código SKU</th>
+                  <th class="p-3">Descripción</th>
+                  <th class="p-3">Unidad</th>
+                  <th class="p-3">Tipo</th>
+                  <th class="p-3">Origen</th>
+                  <th class="p-3 text-center">Clase ABC</th>
+                  <th class="p-3 text-right">Costo Unit.</th>
+                  <th class="p-3 text-right">Stock Seg.</th>
+                  <th class="p-3 text-right">Stock Actual</th>
+                  <th class="p-3 text-right">Valor Estimado</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-xs">
+                @for (art of reporteAbc()?.datos; track art.idArticulo) {
+                  <tr class="hover:bg-slate-50/70 transition-colors">
+                    <td class="p-3 font-mono font-medium text-slate-900">{{ art.codigo }}</td>
+                    <td class="p-3 font-medium text-slate-800">{{ art.descripcion }}</td>
+                    <td class="p-3 text-slate-500 font-mono text-[11px]">{{ art.unidad }}</td>
+                    <td class="p-3 text-slate-600 text-[11px]">{{ art.tipo }}</td>
+                    <td class="p-3">
+                      <span
+                        class="px-1.5 py-0.5 rounded text-[10px] font-semibold"
+                        [class.bg-blue-50]="art.origen === 'FABRICADO'"
+                        [class.text-blue-700]="art.origen === 'FABRICADO'"
+                        [class.bg-slate-100]="art.origen !== 'FABRICADO'"
+                        [class.text-slate-700]="art.origen !== 'FABRICADO'"
+                      >
+                        {{ art.origen }}
+                      </span>
+                    </td>
+                    <td class="p-3 text-center">
+                      <span
+                        class="px-2 py-0.5 text-[10px] font-bold rounded"
+                        [class.bg-rose-100]="art.clasificacionAbc === 'A'"
+                        [class.text-rose-700]="art.clasificacionAbc === 'A'"
+                        [class.bg-amber-100]="art.clasificacionAbc === 'B'"
+                        [class.text-amber-700]="art.clasificacionAbc === 'B'"
+                        [class.bg-blue-100]="art.clasificacionAbc === 'C'"
+                        [class.text-blue-700]="art.clasificacionAbc === 'C'"
+                      >
+                        {{ art.clasificacionAbc || 'C' }}
+                      </span>
+                    </td>
+                    <td class="p-3 text-right font-mono text-slate-600">${{ art.costoUnitario | number:'1.2-2' }}</td>
+                    <td class="p-3 text-right font-mono text-slate-500">{{ art.stockSeguridad | number:'1.2-2' }}</td>
+                    <td class="p-3 text-right font-mono font-semibold text-slate-900">{{ art.stockActual | number:'1.2-2' }}</td>
+                    <td class="p-3 text-right font-mono font-bold text-emerald-600">${{ art.valorTotalEstimado | number:'1.2-2' }}</td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="10" class="text-center py-8 text-slate-500 text-xs">
+                      No se encontraron artículos para los criterios de filtro especificados.
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Paginador Común -->
+          @if (reporteAbc(); as rep) {
+            <div class="flex items-center justify-between p-3 border-t border-slate-100 text-xs text-slate-500">
+              <div class="flex items-center gap-2">
+                <span>Registros por página:</span>
+                <select
+                  [ngModel]="tamanoPaginaGeneral()"
+                  (change)="cambiarTamanoGeneral($event)"
+                  class="h-7 px-2 border border-slate-200 rounded text-xs text-slate-700 focus:outline-none"
+                >
+                  <option [value]="10">10</option>
+                  <option [value]="15">15</option>
+                  <option [value]="30">30</option>
+                  <option [value]="50">50</option>
+                </select>
+                <span class="text-slate-400">| Total: {{ rep.totalRegistros }} artículos</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span>Página {{ rep.paginaActual + 1 }} de {{ rep.totalPaginas || 1 }}</span>
+                <div class="flex items-center gap-1">
+                  <button
+                    type="button"
+                    (click)="cambiarPaginaGeneral(-1)"
+                    [disabled]="rep.paginaActual === 0"
+                    class="w-7 h-7 flex items-center justify-center rounded border border-slate-200 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+                  >
+                    <i class="pi pi-chevron-left text-xs"></i>
+                  </button>
+                  <button
+                    type="button"
+                    (click)="cambiarPaginaGeneral(1)"
+                    [disabled]="rep.paginaActual >= rep.totalPaginas - 1"
+                    class="w-7 h-7 flex items-center justify-center rounded border border-slate-200 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+                  >
+                    <i class="pi pi-chevron-right text-xs"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- TABLA 4: KARDEX CONSOLIDADO DE MOVIMIENTOS -->
+      @if (reporteFijoSeleccionado() === 'KARDEX_MOVIMIENTOS') {
+        <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-[11px] font-semibold text-slate-600 uppercase border-b border-slate-200">
+                  <th class="p-3">ID</th>
+                  <th class="p-3">Fecha / Hora</th>
+                  <th class="p-3">Almacén</th>
+                  <th class="p-3 text-center">Tipo</th>
+                  <th class="p-3">SKU</th>
+                  <th class="p-3">Artículo</th>
+                  <th class="p-3 text-right">Cantidad</th>
+                  <th class="p-3">Motivo</th>
+                  <th class="p-3">Usuario</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-xs">
+                @for (mov of reporteKardex()?.datos; track mov.idMovimiento) {
+                  <tr class="hover:bg-slate-50/70 transition-colors">
+                    <td class="p-3 font-mono text-slate-400">#{{ mov.idMovimiento }}</td>
+                    <td class="p-3 font-mono text-slate-600 text-[11px]">{{ mov.fecha }}</td>
+                    <td class="p-3 font-medium text-slate-800">{{ mov.nombreAlmacen }}</td>
+                    <td class="p-3 text-center">
+                      <span
+                        class="px-2 py-0.5 rounded text-[10px] font-bold"
+                        [class.bg-emerald-100]="mov.tipoMovimiento === 'ENTRADA'"
+                        [class.text-emerald-700]="mov.tipoMovimiento === 'ENTRADA'"
+                        [class.bg-rose-100]="mov.tipoMovimiento === 'SALIDA'"
+                        [class.text-rose-700]="mov.tipoMovimiento === 'SALIDA'"
+                        [class.bg-amber-100]="mov.tipoMovimiento === 'AJUSTE'"
+                        [class.text-amber-700]="mov.tipoMovimiento === 'AJUSTE'"
+                        [class.bg-blue-100]="mov.tipoMovimiento === 'TRASLADO'"
+                        [class.text-blue-700]="mov.tipoMovimiento === 'TRASLADO'"
+                      >
+                        {{ mov.tipoMovimiento }}
+                      </span>
+                    </td>
+                    <td class="p-3 font-mono text-slate-900">{{ mov.codigoArticulo }}</td>
+                    <td class="p-3 text-slate-700">{{ mov.nombreArticulo }}</td>
+                    <td
+                      class="p-3 text-right font-mono font-bold"
+                      [class.text-emerald-600]="mov.tipoMovimiento === 'ENTRADA'"
+                      [class.text-rose-600]="mov.tipoMovimiento === 'SALIDA'"
+                      [class.text-slate-900]="mov.tipoMovimiento !== 'ENTRADA' && mov.tipoMovimiento !== 'SALIDA'"
+                    >
+                      {{ mov.tipoMovimiento === 'ENTRADA' ? '+' : '' }}{{ mov.cantidad | number:'1.2-2' }}
+                    </td>
+                    <td class="p-3 text-slate-500 text-[11px]">{{ mov.motivo || '-' }}</td>
+                    <td class="p-3 text-slate-600 text-[11px]">{{ mov.usuarioNombre || 'Sistema' }}</td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="9" class="text-center py-8 text-slate-500 text-xs">
+                      No hay movimientos de almacén registrados para los filtros seleccionados.
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          @if (reporteKardex(); as rep) {
+            <div class="flex items-center justify-between p-3 border-t border-slate-100 text-xs text-slate-500">
+              <div class="flex items-center gap-2">
+                <span>Registros por página:</span>
+                <select
+                  [ngModel]="tamanoPaginaGeneral()"
+                  (change)="cambiarTamanoGeneral($event)"
+                  class="h-7 px-2 border border-slate-200 rounded text-xs text-slate-700 focus:outline-none"
+                >
+                  <option [value]="10">10</option>
+                  <option [value]="15">15</option>
+                  <option [value]="30">30</option>
+                  <option [value]="50">50</option>
+                </select>
+                <span class="text-slate-400">| Total: {{ rep.totalRegistros }} movimientos</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span>Página {{ rep.paginaActual + 1 }} de {{ rep.totalPaginas || 1 }}</span>
+                <div class="flex items-center gap-1">
+                  <button
+                    type="button"
+                    (click)="cambiarPaginaGeneral(-1)"
+                    [disabled]="rep.paginaActual === 0"
+                    class="w-7 h-7 flex items-center justify-center rounded border border-slate-200 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+                  >
+                    <i class="pi pi-chevron-left text-xs"></i>
+                  </button>
+                  <button
+                    type="button"
+                    (click)="cambiarPaginaGeneral(1)"
+                    [disabled]="rep.paginaActual >= rep.totalPaginas - 1"
+                    class="w-7 h-7 flex items-center justify-center rounded border border-slate-200 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+                  >
+                    <i class="pi pi-chevron-right text-xs"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- TABLA 5: PROGRAMA MAESTRO MPS Y CUMPLIMIENTO -->
+      @if (reporteFijoSeleccionado() === 'MPS_CUMPLIMIENTO') {
+        <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-[11px] font-semibold text-slate-600 uppercase border-b border-slate-200">
+                  <th class="p-3">Año / Semana</th>
+                  <th class="p-3">Código SKU</th>
+                  <th class="p-3">Artículo Fabricable</th>
+                  <th class="p-3 text-right">Pronóstico Venta</th>
+                  <th class="p-3 text-right">Pedidos Firmes</th>
+                  <th class="p-3 text-right">MPS Final</th>
+                  <th class="p-3 text-right">Disponible ATP</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-xs">
+                @for (m of reporteMps()?.datos; track m.idMps) {
+                  <tr class="hover:bg-slate-50/70 transition-colors">
+                    <td class="p-3 font-mono font-semibold text-blue-600">{{ m.anio }} - Sem {{ m.semana }}</td>
+                    <td class="p-3 font-mono text-slate-900">{{ m.codigoArticulo }}</td>
+                    <td class="p-3 font-medium text-slate-800">{{ m.nombreArticulo }}</td>
+                    <td class="p-3 text-right font-mono text-slate-500">{{ m.pronostico | number:'1.2-2' }}</td>
+                    <td class="p-3 text-right font-mono text-blue-600 font-semibold">{{ m.pedidosFirmes | number:'1.2-2' }}</td>
+                    <td class="p-3 text-right font-mono font-bold text-slate-900">{{ m.mpsFinal | number:'1.2-2' }}</td>
+                    <td class="p-3 text-right font-mono font-bold text-emerald-600">{{ m.disponibleParaPrometer | number:'1.2-2' }}</td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="7" class="text-center py-8 text-slate-500 text-xs">
+                      No se encontraron registros de planificación MPS para el año indicado.
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          @if (reporteMps(); as rep) {
+            <div class="flex items-center justify-between p-3 border-t border-slate-100 text-xs text-slate-500">
+              <div class="flex items-center gap-2">
+                <span>Registros por página:</span>
+                <select
+                  [ngModel]="tamanoPaginaGeneral()"
+                  (change)="cambiarTamanoGeneral($event)"
+                  class="h-7 px-2 border border-slate-200 rounded text-xs text-slate-700 focus:outline-none"
+                >
+                  <option [value]="10">10</option>
+                  <option [value]="15">15</option>
+                  <option [value]="30">30</option>
+                  <option [value]="50">50</option>
+                </select>
+                <span class="text-slate-400">| Total: {{ rep.totalRegistros }} períodos</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span>Página {{ rep.paginaActual + 1 }} de {{ rep.totalPaginas || 1 }}</span>
+                <div class="flex items-center gap-1">
+                  <button
+                    type="button"
+                    (click)="cambiarPaginaGeneral(-1)"
+                    [disabled]="rep.paginaActual === 0"
+                    class="w-7 h-7 flex items-center justify-center rounded border border-slate-200 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+                  >
+                    <i class="pi pi-chevron-left text-xs"></i>
+                  </button>
+                  <button
+                    type="button"
+                    (click)="cambiarPaginaGeneral(1)"
+                    [disabled]="rep.paginaActual >= rep.totalPaginas - 1"
+                    class="w-7 h-7 flex items-center justify-center rounded border border-slate-200 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+                  >
+                    <i class="pi pi-chevron-right text-xs"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- TABLA 6: CARTERA DE PEDIDOS DE CLIENTES -->
+      @if (reporteFijoSeleccionado() === 'PEDIDOS_CLIENTES') {
+        <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-[11px] font-semibold text-slate-600 uppercase border-b border-slate-200">
+                  <th class="p-3">Código Pedido</th>
+                  <th class="p-3">Cliente / Razón Social</th>
+                  <th class="p-3">Fecha Emisión</th>
+                  <th class="p-3">Fecha Comprometida</th>
+                  <th class="p-3 text-center">Estado</th>
+                  <th class="p-3 text-right">Líneas</th>
+                  <th class="p-3 text-right">Cantidad Total</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-xs">
+                @for (ped of reportePedidos()?.datos; track ped.idPedido) {
+                  <tr class="hover:bg-slate-50/70 transition-colors">
+                    <td class="p-3 font-mono font-semibold text-blue-600">{{ ped.codigoPedido }}</td>
+                    <td class="p-3 font-medium text-slate-800">{{ ped.cliente }}</td>
+                    <td class="p-3 font-mono text-slate-500 text-[11px]">{{ ped.fechaEmision }}</td>
+                    <td class="p-3 font-mono text-slate-700 text-[11px] font-semibold">{{ ped.fechaComprometida }}</td>
+                    <td class="p-3 text-center">
+                      <span
+                        class="px-2 py-0.5 rounded-full text-[10px] font-bold"
+                        [class.bg-slate-100]="ped.estado === 'BORRADOR'"
+                        [class.text-slate-700]="ped.estado === 'BORRADOR'"
+                        [class.bg-blue-100]="ped.estado === 'CONFIRMADO'"
+                        [class.text-blue-700]="ped.estado === 'CONFIRMADO'"
+                        [class.bg-indigo-100]="ped.estado === 'EN_PRODUCCION'"
+                        [class.text-indigo-700]="ped.estado === 'EN_PRODUCCION'"
+                        [class.bg-emerald-100]="ped.estado === 'COMPLETADO'"
+                        [class.text-emerald-700]="ped.estado === 'COMPLETADO'"
+                        [class.bg-rose-100]="ped.estado === 'CANCELADO'"
+                        [class.text-rose-700]="ped.estado === 'CANCELADO'"
+                      >
+                        {{ ped.estado }}
+                      </span>
+                    </td>
+                    <td class="p-3 text-right font-mono text-slate-500">{{ ped.totalLineas }}</td>
+                    <td class="p-3 text-right font-mono font-bold text-slate-900">{{ ped.cantidadTotal | number:'1.2-2' }}</td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="7" class="text-center py-8 text-slate-500 text-xs">
+                      No se encontraron pedidos de clientes para los filtros especificados.
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          @if (reportePedidos(); as rep) {
+            <div class="flex items-center justify-between p-3 border-t border-slate-100 text-xs text-slate-500">
+              <div class="flex items-center gap-2">
+                <span>Registros por página:</span>
+                <select
+                  [ngModel]="tamanoPaginaGeneral()"
+                  (change)="cambiarTamanoGeneral($event)"
+                  class="h-7 px-2 border border-slate-200 rounded text-xs text-slate-700 focus:outline-none"
+                >
+                  <option [value]="10">10</option>
+                  <option [value]="15">15</option>
+                  <option [value]="30">30</option>
+                  <option [value]="50">50</option>
+                </select>
+                <span class="text-slate-400">| Total: {{ rep.totalRegistros }} pedidos</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span>Página {{ rep.paginaActual + 1 }} de {{ rep.totalPaginas || 1 }}</span>
+                <div class="flex items-center gap-1">
+                  <button
+                    type="button"
+                    (click)="cambiarPaginaGeneral(-1)"
+                    [disabled]="rep.paginaActual === 0"
+                    class="w-7 h-7 flex items-center justify-center rounded border border-slate-200 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+                  >
+                    <i class="pi pi-chevron-left text-xs"></i>
+                  </button>
+                  <button
+                    type="button"
+                    (click)="cambiarPaginaGeneral(1)"
+                    [disabled]="rep.paginaActual >= rep.totalPaginas - 1"
+                    class="w-7 h-7 flex items-center justify-center rounded border border-slate-200 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+                  >
+                    <i class="pi pi-chevron-right text-xs"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ========================================================================= -->
+  <!-- PESTAÑA 2: CONSULTAS DINÁMICAS QBE (QUERY BY EXAMPLE)                     -->
+  <!-- ========================================================================= -->
+  <!-- ========================================================================= -->
+  <!-- PESTAÑA 2: CONSULTAS DINÁMICAS QBE (LENGUAJE NATURAL)                     -->
+  <!-- ========================================================================= -->
+  @if (pestanaActiva() === 'qbe') {
+    <div class="space-y-4 animate-fade-in">
+      <!-- Consulta Dinámica QBE en Lenguaje Natural -->
+      <div class="bg-slate-900 rounded-2xl p-5 text-white shadow-xs border border-slate-800">
+        <div class="space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-blue-400 border border-slate-700">
+                <i class="pi pi-search text-[10px]"></i>
+                Query By Example
               </span>
-            </td>
+              <h2 class="text-sm sm:text-base font-bold text-white tracking-tight">Consultas Dinámicas en Lenguaje Natural</h2>
+            </div>
+            <span class="text-[11px] text-slate-400 hidden sm:inline">Traduce expresiones cotidianas a consultas estructuradas y visualizaciones</span>
+          </div>
 
-            <!-- Inventario Inicial -->
-            <td class="py-2 px-3 text-right font-mono text-slate-600">
-              {{ fila.inventarioInicial | number: '1.0-2' }} <span class="text-[10px] text-slate-400">{{ fila.unidad }}</span>
-            </td>
+          <!-- Barra de Búsqueda / Prompt QBE -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <div class="relative flex-1">
+              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                <i class="pi pi-search text-sm"></i>
+              </div>
+              <input
+                type="text"
+                [(ngModel)]="qbePromptIa"
+                (keyup.enter)="interpretarPromptIa()"
+                placeholder="Escribe tu consulta, ej: Artículos fabricados clase A con lead time mayor a 3 días..."
+                class="w-full pl-10 pr-24 py-2.5 bg-slate-800 hover:bg-slate-800/80 focus:bg-slate-800 border border-slate-700 focus:border-blue-500 rounded-xl text-xs sm:text-sm text-white placeholder-slate-400 outline-none transition-all shadow-inner"
+              />
+              @if (speechRecognitionDisponible()) {
+                <button
+                  type="button"
+                  (click)="dictarPromptQbe()"
+                  [pTooltip]="qbeDictandoPrompt() ? 'Escuchando dictado...' : 'Dictar por voz'"
+                  tooltipPosition="top"
+                  class="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg flex items-center justify-center transition-all cursor-pointer"
+                  [class.bg-red-500]="qbeDictandoPrompt()"
+                  [class.text-white]="qbeDictandoPrompt()"
+                  [class.animate-pulse]="qbeDictandoPrompt()"
+                  [class.bg-slate-700]="!qbeDictandoPrompt()"
+                  [class.hover:bg-slate-600]="!qbeDictandoPrompt()"
+                  [class.text-slate-200]="!qbeDictandoPrompt()"
+                >
+                  <i class="pi pi-microphone text-xs"></i>
+                </button>
+              }
+            </div>
 
-            <!-- Necesidades Brutas -->
-            <td class="py-2 px-3 text-right font-mono text-slate-700">
-              {{ fila.necesidadesBrutas | number: '1.0-2' }}
-            </td>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                (click)="interpretarPromptIa()"
+                [disabled]="qbeInterpretandoIa() || !qbePromptIa().trim()"
+                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold cursor-pointer disabled:opacity-50 transition-all shadow-xs"
+              >
+                <i class="pi pi-search text-xs" [class.animate-spin]="qbeInterpretandoIa()"></i>
+                <span>{{ qbeInterpretandoIa() ? 'Interpretando...' : 'Consultar' }}</span>
+              </button>
+            </div>
+          </div>
 
-            <!-- Recepciones (Programadas + Planificadas) -->
-            <td class="py-2 px-3 text-right font-mono text-slate-700">
-              {{ fila.recepciones | number: '1.0-2' }}
-            </td>
+          <!-- Sugerencias Rápidas en Chips -->
+          <div class="flex flex-wrap items-center gap-1.5 pt-1">
+            <span class="text-[11px] font-semibold text-slate-400 mr-1">Ejemplos:</span>
+            @for (sug of qbeSugerenciasIa(); track sug) {
+              <button
+                type="button"
+                (click)="aplicarSugerenciaQbe(sug)"
+                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 hover:text-white transition-all cursor-pointer inline-flex items-center gap-1"
+              >
+                <span>{{ sug }}</span>
+              </button>
+            }
+          </div>
+        </div>
+      </div>
 
-            <!-- Inventario Proyectado con resaltado de quiebre (HU-38) -->
-            <td
-              class="py-2 px-3 text-right font-mono font-bold"
-              [ngClass]="{
-                'text-red-700 bg-red-100/60 rounded px-1.5': fila.alerta === 'QUIEBRE',
-                'text-amber-700 bg-amber-100/60 rounded px-1.5': fila.alerta === 'SEGURIDAD',
-                'text-emerald-700': fila.alerta === 'NORMAL'
-              }"
-            >
-              {{ fila.inventarioProyectado | number: '1.0-2' }} {{ fila.unidad }}
-            </td>
+      <!-- Explicación y Criterios Inferidos -->
+      @if (qbeExplicacionIa()) {
+        <div class="bg-blue-50/80 border border-blue-200 rounded-xl p-3.5 shadow-2xs space-y-2">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-start gap-2.5">
+              <div class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+                <i class="pi pi-filter text-xs"></i>
+              </div>
+              <div>
+                <p class="text-xs font-bold text-slate-900">{{ qbeExplicacionIa() }}</p>
+                <p class="text-[11px] text-blue-700">Entidad analizada: <strong class="font-mono">{{ qbeEntidadSeleccionada() }}</strong></p>
+              </div>
+            </div>
 
-            <!-- Stock de Seguridad -->
-            <td class="py-2 px-3 text-right font-mono text-slate-500">
-              {{ fila.stockSeguridad | number: '1.0-2' }}
-            </td>
+            <div class="flex items-center gap-2 self-end sm:self-center">
+              <button
+                type="button"
+                (click)="toggleConstructorManual()"
+                class="text-xs font-semibold text-indigo-700 hover:text-indigo-900 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-indigo-200 cursor-pointer shadow-2xs"
+              >
+                <i class="pi" [class.pi-sliders-h]="!qbeMostrarConstructorManual()" [class.pi-chevron-up]="qbeMostrarConstructorManual()"></i>
+                <span>{{ qbeMostrarConstructorManual() ? 'Ocultar Constructor' : 'Ajustar Filtros Manualmente' }}</span>
+              </button>
 
-            <!-- Estado / Semáforo Visual -->
-            <td class="py-2 px-3 text-center">
-              @if (fila.alerta === 'QUIEBRE') {
-                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-800 border border-red-300 shadow-2xs">
-                  <i class="pi pi-times-circle text-[10px] text-red-600"></i>
-                  Quiebre de Stock
-                </span>
-              } @else if (fila.alerta === 'SEGURIDAD') {
-                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-300">
-                  <i class="pi pi-exclamation-circle text-[10px] text-amber-600"></i>
-                  Bajo Seguridad
-                </span>
-              } @else {
-                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  <i class="pi pi-check text-[10px] text-emerald-600"></i>
-                  Óptimo
+              <button
+                type="button"
+                (click)="limpiarFiltrosQbe()"
+                class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2 py-1 cursor-pointer"
+              >
+                Limpiar
+              </button>
+            </div>
+          </div>
+
+          <!-- Chips de Filtros Activos Inferidos -->
+          @if (qbeFiltros().length > 0) {
+            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+              <span class="text-[10px] font-bold text-indigo-600 uppercase tracking-wider">Criterios Activos:</span>
+              @for (f of qbeFiltros(); track $index; let idx = $index) {
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] bg-white border border-indigo-200 text-indigo-900 font-mono shadow-2xs">
+                  <strong>{{ f.campo }}</strong>
+                  <span class="text-indigo-500">{{ f.operador }}</span>
+                  <span class="font-bold text-slate-800">"{{ f.valor }}"</span>
+                  <button
+                    type="button"
+                    (click)="eliminarFiltroQbe(idx); ejecutarConsultaQbe()"
+                    class="text-slate-400 hover:text-red-500 cursor-pointer ml-0.5"
+                    aria-label="Quitar filtro"
+                  >
+                    <i class="pi pi-times text-[9px]"></i>
+                  </button>
                 </span>
               }
-            </td>
-          </tr>
-        </ng-template>
+            </div>
+          }
+        </div>
+      }
 
-        <!-- Empty State -->
-        <ng-template #emptymessage>
-          <tr>
-            <td colspan="9" class="py-12 text-center text-slate-400">
-              <div class="flex flex-col items-center justify-center space-y-2">
-                <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
-                  <i class="pi pi-inbox text-xl"></i>
-                </div>
-                <p class="text-sm font-semibold text-slate-700">No se encontraron registros de proyección</p>
-                <p class="text-xs text-slate-500 max-w-sm">
-                  @if (soloFaltantesCriticos()) {
-                    ¡Excelente! No se detectaron quiebres de stock ni faltantes críticos para los filtros seleccionados.
-                  } @else {
-                    Selecciona una corrida MRP válida o ajusta los parámetros de búsqueda.
+      <!-- Constructor Manual de Consultas QBE (Desplegable) -->
+      @if (qbeMostrarConstructorManual() || (!qbeExplicacionIa() && qbeFiltros().length > 0)) {
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Ajuste Manual de Criterios QBE</h3>
+              <p class="text-xs text-slate-500">Selecciona o cambia la entidad fabril y compone condiciones relacionales</p>
+            </div>
+
+            <!-- Botones de Acción -->
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                (click)="exportarQbeCsv()"
+                [disabled]="qbeLoading() || qbeExportando() || !qbeResultado()"
+                class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50"
+              >
+                <i class="pi pi-download text-xs"></i>
+                <span>Exportar CSV</span>
+              </button>
+
+              <button
+                type="button"
+                (click)="ejecutarConsultaQbe()"
+                [disabled]="qbeLoading()"
+                class="inline-flex items-center gap-1.5 h-8 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold cursor-pointer shadow-xs"
+              >
+                <i class="pi pi-search text-xs" [class.animate-spin]="qbeLoading()"></i>
+                <span>Consultar</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Selector de Entidades Fabriles -->
+          <div class="flex flex-wrap gap-2">
+            @for (ent of qbeEntidades(); track ent.entidad) {
+              <button
+                type="button"
+                (click)="cambiarEntidadQbe(ent.entidad)"
+                [class.bg-blue-50]="qbeEntidadSeleccionada() === ent.entidad"
+                [class.border-blue-300]="qbeEntidadSeleccionada() === ent.entidad"
+                [class.text-blue-700]="qbeEntidadSeleccionada() === ent.entidad"
+                class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-all cursor-pointer"
+              >
+                {{ ent.etiqueta }}
+              </button>
+            }
+          </div>
+
+          <!-- Lista de Criterios Manuales -->
+          <div class="space-y-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Criterios de Filtrado</span>
+              <button
+                type="button"
+                (click)="agregarFiltroQbe()"
+                class="text-xs font-semibold text-blue-600 hover:text-blue-800 inline-flex items-center gap-1 cursor-pointer"
+              >
+                <i class="pi pi-plus text-[10px]"></i>
+                Añadir Criterio
+              </button>
+            </div>
+
+            @for (f of qbeFiltros(); track $index; let i = $index) {
+              <div class="flex flex-wrap items-center gap-2 bg-white p-2 rounded-md border border-slate-200">
+                <select
+                  [(ngModel)]="f.campo"
+                  class="text-xs border border-slate-200 rounded px-2 py-1 bg-white font-medium text-slate-800"
+                >
+                  @for (c of qbeEntidadActual()?.campos; track c.campo) {
+                    <option [value]="c.campo">{{ c.etiqueta }}</option>
                   }
-                </p>
+                </select>
+
+                <select
+                  [(ngModel)]="f.operador"
+                  class="text-xs border border-slate-200 rounded px-2 py-1 bg-white font-medium text-slate-800"
+                >
+                  <option value="CONTIENE">Contiene</option>
+                  <option value="IGUAL">Igual a</option>
+                  <option value="DIFERENTE">Diferente de</option>
+                  <option value="MAYOR_QUE">Mayor que</option>
+                  <option value="MENOR_QUE">Menor que</option>
+                </select>
+
+                <input
+                  type="text"
+                  [(ngModel)]="f.valor"
+                  placeholder="Valor a buscar..."
+                  class="text-xs border border-slate-200 rounded px-2 py-1 bg-white text-slate-800 flex-1 min-w-[140px]"
+                />
+
+                <button
+                  type="button"
+                  (click)="eliminarFiltroQbe(i)"
+                  class="text-slate-400 hover:text-red-600 p-1 cursor-pointer"
+                  aria-label="Eliminar filtro"
+                >
+                  <i class="pi pi-trash text-xs"></i>
+                </button>
               </div>
-            </td>
-          </tr>
-        </ng-template>
-      </p-table>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Barra de Acciones Global de la Consulta QBE (cuando el constructor está oculto) -->
+      @if (!qbeMostrarConstructorManual() && qbeExplicacionIa()) {
+        <div class="flex items-center justify-between bg-white px-4 py-2.5 rounded-xl border border-slate-200 shadow-2xs">
+          <div class="flex items-center gap-2 text-xs text-slate-600">
+            <span class="font-medium">Entidad consultada:</span>
+            <span class="font-mono font-semibold text-slate-900 bg-slate-100 px-2 py-0.5 rounded">{{ qbeEntidadSeleccionada() }}</span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              (click)="exportarQbeCsv()"
+              [disabled]="qbeLoading() || qbeExportando() || !qbeResultado()"
+              class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50"
+            >
+              <i class="pi pi-download text-xs"></i>
+              <span>Exportar CSV</span>
+            </button>
+
+            <button
+              type="button"
+              (click)="ejecutarConsultaQbe()"
+              [disabled]="qbeLoading()"
+              class="inline-flex items-center gap-1.5 h-8 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold cursor-pointer shadow-xs"
+            >
+              <i class="pi pi-search text-xs" [class.animate-spin]="qbeLoading()"></i>
+              <span>Refrescar</span>
+            </button>
+          </div>
+        </div>
+      }
+
+      <!-- Indicador visual de carga QBE -->
+      @if (qbeLoading()) {
+        <div class="bg-white p-8 rounded-xl border border-slate-200 text-center text-slate-500 text-xs shadow-2xs">
+          <i class="pi pi-spin pi-spinner text-2xl text-blue-600 mb-2"></i>
+          <p class="font-semibold text-slate-800">Consultando registros fabriles...</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Analizando criterios del inquilino y estructurando datos</p>
+        </div>
+      } @else if (qbeResultado()) {
+        <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden space-y-0">
+          <!-- Cabecera de la Tabla de Resultados QBE -->
+          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <i class="pi pi-table text-blue-600 text-sm"></i>
+              <span class="text-xs text-slate-700">
+                Resultado de la Consulta: <strong class="text-slate-900">{{ qbeResultado()?.totalRegistros }} registros encontrados</strong>
+              </span>
+            </div>
+
+            <!-- Acciones de Resultados: Exportar CSV y Llevar a Tablero BI -->
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                (click)="exportarQbeCsv()"
+                [disabled]="qbeExportando()"
+                class="inline-flex items-center gap-1.5 h-8 px-3 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-semibold cursor-pointer shadow-2xs"
+              >
+                <i class="pi pi-download text-xs"></i>
+                <span>Exportar CSV</span>
+              </button>
+
+              <button
+                type="button"
+                (click)="irATableroBi('barras')"
+                class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold cursor-pointer shadow-xs transition-colors"
+              >
+                <i class="pi pi-chart-bar text-xs"></i>
+                <span>Visualizar en Tablero BI</span>
+                <i class="pi pi-arrow-right text-[10px]"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Tabla de Datos Relacionales Pura -->
+          <div class="overflow-x-auto max-h-[500px]">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-[11px] font-semibold text-slate-600 uppercase border-b border-slate-200 sticky top-0 z-10">
+                <tr>
+                  @for (col of qbeResultado()?.columnas; track col) {
+                    <th class="px-3.5 py-2.5 font-mono">{{ col }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (fila of qbeResultado()?.filas; track $index) {
+                  <tr class="border-b border-slate-100 hover:bg-slate-50/70 transition-colors">
+                    @for (col of qbeResultado()?.columnas; track col) {
+                      <td class="px-3.5 py-2 font-mono text-slate-800">{{ fila[col] ?? '-' }}</td>
+                    }
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td [attr.colspan]="qbeResultado()?.columnas?.length || 1" class="text-center py-8 text-slate-500 text-xs">
+                      <i class="pi pi-inbox text-2xl text-slate-300 block mb-1"></i>
+                      No se encontraron registros que coincidan con los criterios de búsqueda.
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
     </div>
-  </div>
+  }
+
+  <!-- ========================================================================= -->
+  <!-- PESTAÑA 3: TABLERO ANALÍTICO Y BUSINESS INTELLIGENCE (BI) DINÁMICO        -->
+  <!-- ========================================================================= -->
+  @if (pestanaActiva() === 'bi') {
+    <div class="space-y-4 animate-fade-in">
+      <!-- Barra Superior de Control de BI: Selección de Entidad y Enlace a Consulta -->
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i class="pi pi-chart-bar text-indigo-600"></i>
+              Tablero Analítico & Business Intelligence Dinámico
+            </h2>
+            <p class="text-xs text-slate-500">
+              Visualización interactiva estilo Power BI generada al vuelo desde las consultas relacionales QBE
+            </p>
+          </div>
+
+          <!-- Acciones de Cabecera -->
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              (click)="irAConsultaQbe()"
+              class="inline-flex items-center gap-1.5 h-8 px-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-lg text-xs font-semibold cursor-pointer transition-colors shadow-2xs"
+            >
+              <i class="pi pi-filter text-xs"></i>
+              <span>Editar Filtros en QBE</span>
+            </button>
+
+            <button
+              type="button"
+              (click)="ejecutarConsultaQbe()"
+              [disabled]="qbeLoading()"
+              class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold cursor-pointer shadow-xs transition-colors"
+            >
+              <i class="pi pi-refresh text-xs" [class.animate-spin]="qbeLoading()"></i>
+              <span>Actualizar BI</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Selector Rápido de Conjunto de Datos / Entidades Fabriles -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-medium text-slate-500 mr-1">Conjunto de Datos:</span>
+          @for (ent of qbeEntidades(); track ent.entidad) {
+            <button
+              type="button"
+              (click)="cambiarEntidadQbe(ent.entidad)"
+              [class.bg-indigo-600]="qbeEntidadSeleccionada() === ent.entidad"
+              [class.text-white]="qbeEntidadSeleccionada() === ent.entidad"
+              [class.shadow-2xs]="qbeEntidadSeleccionada() === ent.entidad"
+              [class.bg-slate-50]="qbeEntidadSeleccionada() !== ent.entidad"
+              [class.text-slate-700]="qbeEntidadSeleccionada() !== ent.entidad"
+              [class.border-slate-200]="qbeEntidadSeleccionada() !== ent.entidad"
+              class="px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all cursor-pointer"
+            >
+              {{ ent.etiqueta }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Indicador de Carga si la consulta QBE está en proceso -->
+      @if (qbeLoading()) {
+        <div class="bg-white p-8 rounded-xl border border-slate-200 text-center text-slate-500 text-xs shadow-2xs">
+          <i class="pi pi-spin pi-spinner text-2xl text-indigo-600 mb-2"></i>
+          <p class="font-semibold text-slate-800">Generando métricas y gráficos interactivos...</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Calculando agrupaciones analíticas sobre los registros QBE</p>
+        </div>
+      } @else if (qbeResultado()) {
+        <!-- Fila de 4 KPIs Analíticos Dinámicos calculados sobre la consulta -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
+            <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Registros Analizados</p>
+            <p class="text-2xl font-bold text-slate-900 mt-1 font-mono">
+              {{ qbeKpiTotalRegistros() }} <span class="text-xs font-normal text-slate-400">Filas</span>
+            </p>
+            <p class="text-[10px] text-slate-400 mt-0.5">Población total de la consulta activa</p>
+          </div>
+
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
+            <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Total Métrica Evaluada</p>
+            <p class="text-2xl font-bold text-indigo-600 mt-1 font-mono">
+              {{ qbeKpiSumaMetrica() | number:'1.0-2' }}
+              <span class="text-xs font-normal text-slate-400">{{ qbeTipoAgregacion() === 'CONTEO' ? 'Casos' : 'Uds' }}</span>
+            </p>
+            <p class="text-[10px] text-slate-400 mt-0.5">Cálculo: {{ qbeTipoAgregacion() }} ({{ qbeCampoMetrica() || 'Registros' }})</p>
+          </div>
+
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
+            <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Promedio por Grupo</p>
+            <p class="text-2xl font-bold text-emerald-600 mt-1 font-mono">
+              {{ qbeKpiPromedio() | number:'1.0-2' }}
+            </p>
+            <p class="text-[10px] text-slate-400 mt-0.5">{{ qbeDatosGrafico().length }} categorías identificadas</p>
+          </div>
+
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
+            <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Categoría Predominante</p>
+            <p class="text-lg font-bold text-slate-900 mt-1 font-mono truncate" [title]="qbeKpiCategoriaLider()">
+              {{ qbeKpiCategoriaLider() }}
+            </p>
+            <p class="text-[11px] font-semibold text-blue-600 mt-0.5">
+              {{ qbeKpiPorcentajeLider() }}% de representatividad
+            </p>
+          </div>
+        </div>
+
+        <!-- Tablero Visualizador Dinámico de Gráficas (Estilo Power BI) -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden space-y-0">
+          <!-- Barra de Configuración de Gráfica: Tipo de Gráfico + Ejes + Métricas -->
+          <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-800 uppercase tracking-wider">Tipo de Visualización:</span>
+              <div class="flex items-center gap-1 bg-white p-1 rounded-lg border border-slate-200 shadow-2xs">
+                <button
+                  type="button"
+                  (click)="seleccionarTipoGraficoQbe('barras')"
+                  [class.bg-indigo-600]="qbeTipoGrafico() === 'barras'"
+                  [class.text-white]="qbeTipoGrafico() === 'barras'"
+                  [class.text-slate-600]="qbeTipoGrafico() !== 'barras'"
+                  class="px-3 py-1 rounded text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <i class="pi pi-chart-bar text-xs"></i>
+                  <span>Barras</span>
+                </button>
+
+                <button
+                  type="button"
+                  (click)="seleccionarTipoGraficoQbe('donut')"
+                  [class.bg-indigo-600]="qbeTipoGrafico() === 'donut'"
+                  [class.text-white]="qbeTipoGrafico() === 'donut'"
+                  [class.text-slate-600]="qbeTipoGrafico() !== 'donut'"
+                  class="px-3 py-1 rounded text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <i class="pi pi-chart-pie text-xs"></i>
+                  <span>Circular / Donut</span>
+                </button>
+
+                <button
+                  type="button"
+                  (click)="seleccionarTipoGraficoQbe('lineas')"
+                  [class.bg-indigo-600]="qbeTipoGrafico() === 'lineas'"
+                  [class.text-white]="qbeTipoGrafico() === 'lineas'"
+                  [class.text-slate-600]="qbeTipoGrafico() !== 'lineas'"
+                  class="px-3 py-1 rounded text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <i class="pi pi-chart-line text-xs"></i>
+                  <span>Tendencia / Picos</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Parámetros de Agrupación y Métrica -->
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <!-- Selector Eje X / Categoría -->
+              <div class="flex items-center gap-1.5">
+                <label for="biEjeSelect" class="text-slate-600 font-medium">Eje / Categoría:</label>
+                <select
+                  id="biEjeSelect"
+                  [ngModel]="qbeCampoAgrupacion()"
+                  (ngModelChange)="qbeCampoAgrupacion.set($event)"
+                  class="bg-white border border-slate-200 rounded px-2.5 py-1 text-xs text-slate-800 font-mono font-medium shadow-2xs cursor-pointer"
+                >
+                  @for (col of qbeCamposCategoricos(); track col) {
+                    <option [value]="col">{{ col }}</option>
+                  }
+                </select>
+              </div>
+
+              <!-- Selector Tipo Cálculo -->
+              <div class="flex items-center gap-1.5">
+                <label for="biOperSelect" class="text-slate-600 font-medium">Cálculo:</label>
+                <select
+                  id="biOperSelect"
+                  [ngModel]="qbeTipoAgregacion()"
+                  (ngModelChange)="qbeTipoAgregacion.set($event)"
+                  class="bg-white border border-slate-200 rounded px-2.5 py-1 text-xs text-slate-800 font-medium shadow-2xs cursor-pointer"
+                >
+                  <option value="CONTEO">Conteo (Registros)</option>
+                  <option value="SUMA">Suma de Valores</option>
+                  <option value="PROMEDIO">Promedio</option>
+                </select>
+              </div>
+
+              <!-- Selector Campo Numérico -->
+              @if (qbeTipoAgregacion() !== 'CONTEO' && qbeCamposNumericos().length > 0) {
+                <div class="flex items-center gap-1.5">
+                  <label for="biMetrSelect" class="text-slate-600 font-medium">Campo Valor:</label>
+                  <select
+                    id="biMetrSelect"
+                    [ngModel]="qbeCampoMetrica()"
+                    (ngModelChange)="qbeCampoMetrica.set($event)"
+                    class="bg-white border border-slate-200 rounded px-2.5 py-1 text-xs text-slate-800 font-mono font-medium shadow-2xs cursor-pointer"
+                  >
+                    @for (numCol of qbeCamposNumericos(); track numCol) {
+                      <option [value]="numCol">{{ numCol }}</option>
+                    }
+                  </select>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Filtro Interactivo Activo (Drill-down) -->
+          @if (qbeFiltroSeleccionGrafico()) {
+            <div class="px-4 py-2 bg-indigo-50 border-b border-indigo-100 flex items-center justify-between text-xs text-indigo-900">
+              <span class="font-medium">
+                <i class="pi pi-filter mr-1"></i>
+                Filtro interactivo aplicado al gráfico: <strong>"{{ qbeFiltroSeleccionGrafico() }}"</strong>
+              </span>
+              <button
+                type="button"
+                (click)="limpiarFiltroCategoriaGrafico()"
+                class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 underline cursor-pointer"
+              >
+                Restablecer vista general
+              </button>
+            </div>
+          }
+
+          <!-- VISTA 1: MODO GRÁFICO DE BARRAS DINÁMICO -->
+          @if (qbeTipoGrafico() === 'barras') {
+            <div class="p-6 space-y-3 animate-fade-in">
+              @for (item of qbeDatosGrafico(); track item.etiqueta) {
+                <div
+                  (click)="filtrarPorCategoriaGrafico(item.etiqueta)"
+                  [class.ring-2]="qbeFiltroSeleccionGrafico() === item.etiqueta"
+                  [class.ring-indigo-600]="qbeFiltroSeleccionGrafico() === item.etiqueta"
+                  class="group p-3 rounded-xl border border-slate-100 hover:border-indigo-200 bg-white hover:bg-slate-50/80 transition-all cursor-pointer shadow-2xs"
+                >
+                  <div class="flex items-center justify-between text-xs mb-1.5">
+                    <div class="flex items-center gap-2">
+                      <span class="w-3 h-3 rounded-full shrink-0 shadow-2xs" [style.backgroundColor]="item.color"></span>
+                      <span class="font-bold text-slate-800 group-hover:text-indigo-900 font-mono">{{ item.etiqueta }}</span>
+                      <span class="text-[11px] text-slate-400">({{ item.registros }} registros)</span>
+                    </div>
+
+                    <div class="flex items-center gap-2 font-mono">
+                      <span class="text-xs font-bold text-slate-900">{{ item.valor | number:'1.0-2' }}</span>
+                      <span class="text-[11px] font-semibold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded">{{ item.porcentaje }}%</span>
+                    </div>
+                  </div>
+
+                  <!-- Barra de Progreso Relativa -->
+                  <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+                    <div
+                      class="h-3 rounded-full transition-all duration-500 ease-out"
+                      [style.backgroundColor]="item.color"
+                      [style.width.%]="(item.valor / qbeValorMaximoGrafico()) * 100"
+                    ></div>
+                  </div>
+                </div>
+              } @empty {
+                <div class="p-8 text-center text-slate-400 text-xs">
+                  <i class="pi pi-chart-bar text-3xl mb-2 text-slate-300"></i>
+                  <p>No hay datos disponibles para graficar en esta entidad con los filtros actuales.</p>
+                </div>
+              }
+            </div>
+          }
+
+          <!-- VISTA 2: MODO GRÁFICO CIRCULAR / DONUT DINÁMICO (SVG PURO) -->
+          @if (qbeTipoGrafico() === 'donut') {
+            <div class="p-6 grid grid-cols-1 md:grid-cols-2 items-center gap-6 animate-fade-in">
+              <!-- Visualización Donut SVG -->
+              <div class="flex flex-col items-center justify-center">
+                <div class="relative w-56 h-56 flex items-center justify-center">
+                  <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90 transform">
+                    <!-- Círculo base de fondo -->
+                    <circle cx="50" cy="50" r="38" fill="transparent" stroke="#F1F5F9" stroke-width="16" />
+
+                    <!-- Sectores acumulativos -->
+                    @for (item of qbeDatosGrafico(); track item.etiqueta; let i = $index) {
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r="38"
+                        fill="transparent"
+                        [attr.stroke]="item.color"
+                        stroke-width="16"
+                        [attr.stroke-dasharray]="(item.porcentaje * 2.3876) + ' 238.76'"
+                        class="transition-all duration-500 hover:opacity-80 cursor-pointer"
+                        (click)="filtrarPorCategoriaGrafico(item.etiqueta)"
+                      />
+                    }
+                  </svg>
+
+                  <!-- Centro del Donut -->
+                  <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                    <span class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Total</span>
+                    <span class="text-2xl font-bold font-mono text-slate-900">{{ qbeResultado()?.totalRegistros }}</span>
+                    <span class="text-[10px] text-indigo-600 font-semibold truncate max-w-[100px]">{{ qbeCampoAgrupacion() || 'Grupos' }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Leyenda Interactiva -->
+              <div class="space-y-2">
+                <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Composición Porcentual</h4>
+                <div class="space-y-1.5 max-h-60 overflow-y-auto pr-2">
+                  @for (item of qbeDatosGrafico(); track item.etiqueta) {
+                    <div
+                      (click)="filtrarPorCategoriaGrafico(item.etiqueta)"
+                      [class.bg-indigo-50]="qbeFiltroSeleccionGrafico() === item.etiqueta"
+                      [class.border-indigo-300]="qbeFiltroSeleccionGrafico() === item.etiqueta"
+                      class="flex items-center justify-between p-2 rounded-lg border border-slate-100 hover:bg-slate-50 transition-colors cursor-pointer text-xs"
+                    >
+                      <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full" [style.backgroundColor]="item.color"></span>
+                        <span class="font-medium text-slate-800 font-mono">{{ item.etiqueta }}</span>
+                      </div>
+                      <div class="flex items-center gap-2 font-mono">
+                        <span class="text-slate-600">{{ item.valor | number:'1.0-2' }}</span>
+                        <span class="font-bold text-slate-900">{{ item.porcentaje }}%</span>
+                      </div>
+                    </div>
+                  } @empty {
+                    <p class="text-slate-400 text-xs">Sin categorías para desglosar.</p>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- VISTA 3: MODO GRÁFICO DE LÍNEAS / TENDENCIA -->
+          @if (qbeTipoGrafico() === 'lineas') {
+            <div class="p-6 space-y-4 animate-fade-in">
+              <div class="bg-slate-50/70 p-4 rounded-xl border border-slate-200">
+                <div class="flex items-center justify-between mb-4">
+                  <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Evolución y Picos por {{ qbeCampoAgrupacion() || 'Categoría' }}</span>
+                  <span class="text-[11px] text-slate-500 font-mono">Escala máxima: {{ qbeValorMaximoGrafico() | number:'1.0-2' }}</span>
+                </div>
+
+                <!-- Gráfico de Columnas y Tendencia estilizada -->
+                <div class="flex items-end gap-2 h-44 pt-4 px-2 overflow-x-auto">
+                  @for (item of qbeDatosGrafico(); track item.etiqueta) {
+                    <div
+                      (click)="filtrarPorCategoriaGrafico(item.etiqueta)"
+                      class="flex-1 min-w-[50px] flex flex-col items-center gap-1 group cursor-pointer"
+                    >
+                      <span class="text-[10px] font-mono font-bold text-slate-600 group-hover:text-indigo-600 transition-colors">
+                        {{ item.valor | number:'1.0-0' }}
+                      </span>
+                      <div class="w-full bg-slate-200/80 rounded-t h-32 flex items-end overflow-hidden p-0.5">
+                        <div
+                          class="w-full rounded-t transition-all duration-500 ease-out group-hover:brightness-110"
+                          [style.backgroundColor]="item.color"
+                          [style.height.%]="(item.valor / qbeValorMaximoGrafico()) * 100"
+                        ></div>
+                      </div>
+                      <span class="text-[10px] font-mono text-slate-500 truncate max-w-[55px] text-center" [title]="item.etiqueta">
+                        {{ item.etiqueta }}
+                      </span>
+                    </div>
+                  } @empty {
+                    <p class="text-slate-400 text-xs text-center w-full py-10">Sin puntos de tendencia disponibles.</p>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- Desglose de Detalle de Filas / Drill-Down -->
+          <div class="border-t border-slate-200">
+            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs text-slate-600">
+              <span class="font-bold uppercase tracking-wider text-[11px]">
+                Desglose Analítico de Datos
+                @if (qbeFiltroSeleccionGrafico()) {
+                  <span class="text-indigo-600 font-normal"> — Filtrado por "{{ qbeFiltroSeleccionGrafico() }}"</span>
+                }
+              </span>
+              <span class="font-mono text-[11px] text-slate-500">
+                Mostrando {{ qbeFilasFiltradasPorGrafico().length }} de {{ qbeResultado()?.totalRegistros }} registros
+              </span>
+            </div>
+
+            <div class="overflow-x-auto max-h-72">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-50 text-[11px] font-semibold text-slate-600 uppercase border-b border-slate-200 sticky top-0 z-10">
+                  <tr>
+                    @for (col of qbeResultado()?.columnas; track col) {
+                      <th class="px-3.5 py-2 font-mono">{{ col }}</th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (fila of qbeFilasFiltradasPorGrafico(); track $index) {
+                    <tr class="border-b border-slate-100 hover:bg-slate-50/70 transition-colors">
+                      @for (col of qbeResultado()?.columnas; track col) {
+                        <td class="px-3.5 py-2 font-mono text-slate-800">{{ fila[col] ?? '-' }}</td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      } @else {
+        <div class="bg-white p-8 rounded-xl border border-slate-200 text-center text-slate-500 text-xs shadow-2xs">
+          <i class="pi pi-chart-bar text-3xl text-slate-300 mb-2"></i>
+          <p class="font-semibold text-slate-700">No hay consulta QBE activa para graficar</p>
+          <p class="text-[11px] text-slate-400 mt-1">Ejecuta una consulta en QBE o haz clic en Iniciar BI con datos de demostración</p>
+          <button
+            type="button"
+            (click)="ejecutarConsultaQbe()"
+            class="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-xs transition-colors cursor-pointer"
+          >
+            <i class="pi pi-play text-xs"></i> Cargar Gráficos de Artículos
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ========================================================================= -->
+  <!-- PESTAÑA 4: ASISTENTE DE REPORTES POR VOZ (SAAS AVANZADO)                  -->
+  <!-- ========================================================================= -->
+  @if (pestanaActiva() === 'asistente') {
+    <div class="space-y-4 animate-fade-in max-w-4xl mx-auto">
+      <!-- Caja de Interacción con Voz y Prompt -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 shrink-0">
+            <i class="pi pi-microphone text-lg"></i>
+          </div>
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Asistente Operativo de Fábrica por Voz</h2>
+            <p class="text-xs text-slate-500">Dicta o escribe tus consultas operativas sobre MRP, stock y pedidos en lenguaje natural</p>
+          </div>
+        </div>
+
+        <!-- Barra de Entrada y Micrófono -->
+        <div class="flex items-center gap-2">
+          <!-- Botón de Micrófono -->
+          <button
+            type="button"
+            (click)="escuchandoVoz() ? detenerEscuchaVoz() : iniciarEscuchaVoz()"
+            [class.bg-red-600]="escuchandoVoz()"
+            [class.hover:bg-red-700]="escuchandoVoz()"
+            [class.animate-pulse]="escuchandoVoz()"
+            [class.bg-blue-600]="!escuchandoVoz()"
+            [class.hover:bg-blue-700]="!escuchandoVoz()"
+            pTooltip="Haz clic para hablar por micrófono"
+            tooltipPosition="bottom"
+            class="h-10 px-4 text-white rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer shadow-xs transition-all shrink-0"
+          >
+            <i class="pi" [class.pi-microphone]="!escuchandoVoz()" [class.pi-stop-circle]="escuchandoVoz()"></i>
+            <span>{{ escuchandoVoz() ? 'Escuchando...' : 'Hablar' }}</span>
+          </button>
+
+          <!-- Input de Pregunta -->
+          <input
+            type="text"
+            [(ngModel)]="asistentePregunta"
+            (keyup.enter)="consultarAsistente()"
+            placeholder="Ej: ¿Cuáles productos tienen quiebre de stock urgente?"
+            class="h-10 px-3.5 border border-slate-200 rounded-xl text-xs bg-slate-50/50 text-slate-800 flex-1 focus:bg-white focus:border-blue-500 outline-none transition-all"
+          />
+
+          <!-- Botón Enviar -->
+          <button
+            type="button"
+            (click)="consultarAsistente()"
+            [disabled]="asistenteLoading() || !asistentePregunta().trim()"
+            class="h-10 px-4 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-all shrink-0"
+          >
+            <i class="pi pi-send text-xs" [class.animate-spin]="asistenteLoading()"></i>
+            <span>Preguntar</span>
+          </button>
+        </div>
+
+        <!-- Chips de Preguntas Frecuentes -->
+        <div class="flex flex-wrap items-center gap-1.5 pt-1">
+          <span class="text-[11px] font-semibold text-slate-400 mr-1">Consultas rápidas:</span>
+          <button
+            type="button"
+            (click)="consultarAsistente('¿Cuáles son los productos con quiebre de stock urgente?')"
+            class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] cursor-pointer"
+          >
+            Quiebres de stock
+          </button>
+          <button
+            type="button"
+            (click)="consultarAsistente('¿Cuál es el valor total del inventario?')"
+            class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] cursor-pointer"
+          >
+            Valorización de inventario
+          </button>
+          <button
+            type="button"
+            (click)="consultarAsistente('¿Qué pedidos de clientes están pendientes de entrega?')"
+            class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] cursor-pointer"
+          >
+            Pedidos de clientes
+          </button>
+          <button
+            type="button"
+            (click)="consultarAsistente('Muéstrame el plan de producción del MPS')"
+            class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] cursor-pointer"
+          >
+            Plan Maestro (MPS)
+          </button>
+        </div>
+      </div>
+
+      <!-- Tarjeta de Respuesta Inteligente -->
+      @if (asistenteRespuesta()) {
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+          <!-- Cabecera de Respuesta con Audio -->
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                {{ asistenteRespuesta()?.intencion }}
+              </span>
+              <span class="text-xs text-slate-400">Pregunta: "{{ asistenteRespuesta()?.preguntaOriginal }}"</span>
+            </div>
+
+            <!-- Botón Replay Audio -->
+            @if (asistenteRespuesta()?.mensajeVoz) {
+              <button
+                type="button"
+                (click)="reproducirAudio(asistenteRespuesta()!.mensajeVoz)"
+                class="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 rounded-lg text-xs font-semibold cursor-pointer border border-amber-200"
+              >
+                <i class="pi pi-volume-up text-xs"></i>
+                <span>Escuchar</span>
+              </button>
+            }
+          </div>
+
+          <!-- Mensaje Explicativo -->
+          <div class="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line bg-slate-50 p-4 rounded-xl border border-slate-100">
+            {{ asistenteRespuesta()?.mensajeTexto }}
+          </div>
+
+          <!-- Datos Estructurados de Soporte -->
+          @if (asistenteRespuesta()?.datos && asistenteRespuesta()!.datos.length > 0) {
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-50 text-[11px] font-semibold text-slate-600 uppercase border-b border-slate-200">
+                  <tr>
+                    @for (k of getObjetoKeys(asistenteRespuesta()!.datos[0]); track k) {
+                      <th class="px-3 py-2 font-mono">{{ k }}</th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (fila of asistenteRespuesta()!.datos; track $index) {
+                    <tr class="border-b border-slate-100 hover:bg-slate-50">
+                      @for (k of getObjetoKeys(asistenteRespuesta()!.datos[0]); track k) {
+                        <td class="px-3 py-2 font-mono text-slate-800">{{ fila[k] ?? '-' }}</td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
 </div>

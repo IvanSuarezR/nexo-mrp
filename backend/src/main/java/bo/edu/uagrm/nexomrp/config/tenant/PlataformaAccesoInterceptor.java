@@ -33,6 +33,7 @@ public class PlataformaAccesoInterceptor implements HandlerInterceptor {
             "/api/plataforma/",
             "/api/users",
             "/api/roles",
+            "/api/auditoria",
             "/api/system/",
             "/api/public/");
 

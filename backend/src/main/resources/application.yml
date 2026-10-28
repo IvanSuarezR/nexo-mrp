@@ -69,6 +69,17 @@ app:
     enabled: ${RATE_LIMIT_ENABLED:true}
     max-requests: ${RATE_LIMIT_MAX_REQUESTS:30}
     window: ${RATE_LIMIT_WINDOW:PT1M}
+  # Archivos de la bitácora y de los respaldos: disco local (desarrollo) o Google Cloud Storage.
+  almacenamiento:
+    proveedor: ${ALMACENAMIENTO_PROVEEDOR:local}
+    directorio-local: ${ALMACENAMIENTO_DIRECTORIO:data/almacenamiento}
+    gcs-token-acceso: ${GCS_TOKEN_ACCESO:}
+  # HU-50: copia cifrada (AES-256-GCM) de la bitácora; sin clave solo queda en la base de datos.
+  auditoria:
+    clave: ${BITACORA_CLAVE:}
+    bucket: ${BITACORA_BUCKET:nexomrp-bitacora}
+    intervalo-volcado: ${BITACORA_INTERVALO_VOLCADO:PT30S}
+    prefijo: ${BITACORA_PREFIJO:}
   password-recovery:
     mail-enabled: ${PASSWORD_RECOVERY_MAIL_ENABLED:false}
     from: ${PASSWORD_RECOVERY_FROM:}

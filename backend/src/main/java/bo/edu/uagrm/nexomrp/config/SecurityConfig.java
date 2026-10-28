@@ -33,6 +33,8 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import bo.edu.uagrm.nexomrp.auditoria.AuditoriaFilter;
+import bo.edu.uagrm.nexomrp.auditoria.AuditoriaService;
 import bo.edu.uagrm.nexomrp.config.tenant.TenantContextFilter;
 import bo.edu.uagrm.nexomrp.security.UsuarioRepository;
 
@@ -44,7 +46,11 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             JwtAuthenticationConverter jwtConverter,
-            UsuarioRepository usuarioRepository) throws Exception {
+            UsuarioRepository usuarioRepository,
+            AuditoriaService auditoriaService,
+            tools.jackson.databind.json.JsonMapper jsonMapper) throws Exception {
+        // HU-50: antes de la autenticación por token para registrar también los 401 y 403.
+        http.addFilterBefore(new AuditoriaFilter(auditoriaService, jsonMapper), BearerTokenAuthenticationFilter.class);
         http.addFilterAfter(new TenantContextFilter(usuarioRepository), BearerTokenAuthenticationFilter.class);
         return http
                 .csrf(csrf -> csrf.disable())

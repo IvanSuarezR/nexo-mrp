@@ -65,6 +65,12 @@ public class UsuarioService {
         return UsuarioDtos.UsuarioResponse.from(getUsuarioWithRolesOrThrow(id));
     }
 
+    /** Empresa de una cuenta por su correo, sin importar el tenant actual (para la bitácora). */
+    @Transactional(readOnly = true)
+    public java.util.Optional<Long> empresaDeCorreo(String email) {
+        return usuarioRepository.findByEmailIgnoreCase(email).map(Usuario::getEmpresaId);
+    }
+
     @Transactional(readOnly = true)
     public Usuario findByEmail(String email) {
         return usuarioRepository.findByEmailIgnoreCase(email)

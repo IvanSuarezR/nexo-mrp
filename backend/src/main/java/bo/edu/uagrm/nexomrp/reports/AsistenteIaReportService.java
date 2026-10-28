@@ -43,10 +43,7 @@ public class AsistenteIaReportService {
     }
 
     public AsistenteIaConsultaResponse procesarConsulta(AsistenteIaConsultaRequest request) {
-        Long tenantId = TenantContext.getTenantId();
-        if (tenantId == null) {
-            tenantId = TenantContext.DEFAULT_TENANT_ID;
-        }
+        Long tenantId = TenantContext.requireTenantId();
 
         // 1. Gating por Plan SaaS (reportes_voz_ia)
         Optional<SuscripcionEmpresa> suscripcionOpt = suscripcionEmpresaRepository.findTopByEmpresaIdOrderByFechaFinDesc(tenantId);

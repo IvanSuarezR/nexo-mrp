@@ -35,10 +35,7 @@ public class BiReportService {
     }
 
     public BiDashboardResponse obtenerDashboardBi() {
-        Long tenantId = TenantContext.getTenantId();
-        if (tenantId == null) {
-            tenantId = TenantContext.DEFAULT_TENANT_ID;
-        }
+        Long tenantId = TenantContext.requireTenantId();
 
         // 1. KPI Total Artículos Monitoreados
         Query qTotalArticulos = entityManager.createNativeQuery(

@@ -92,7 +92,7 @@ public class CatalogoReportesService {
                 && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)) {
             throw new IllegalStateException("No se pueden consultar reportes sin contexto de tenant activo");
         }
-        return TenantContext.DEFAULT_TENANT_ID;
+        return TenantContext.requireTenantId();
     }
 
     // =========================================================================

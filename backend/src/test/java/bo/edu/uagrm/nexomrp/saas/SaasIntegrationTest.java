@@ -423,12 +423,13 @@ class SaasIntegrationTest {
     }
 
     @Test
-    @DisplayName("Registro con correo o teléfono corporativo inválido devuelve 400 sin crear la empresa")
+    @DisplayName("Registro con correo o teléfonos inválidos devuelve 400 sin crear la empresa")
     void registro_contactoCorporativoInvalido_devuelve400() throws Exception {
         long seq = SEQ.incrementAndGet();
         String nit = "NIT-CONTACTO-" + seq;
         for (String contacto : new String[] {
-                "\"correoEmpresa\": \"no-es-un-correo\"", "\"telefonoEmpresa\": \"llamar al gerente\""}) {
+                "\"correoEmpresa\": \"no-es-un-correo\"", "\"telefonoEmpresa\": \"llamar al gerente\"",
+                "\"adminTelefono\": \"" + "7".repeat(31) + "\""}) {
             mockMvc.perform(post("/api/saas/registro")
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(String.format("""

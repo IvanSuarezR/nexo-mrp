@@ -60,6 +60,7 @@ public final class SaasDtos {
             @Size(min = 8, max = 100, message = "La contraseña debe tener al menos 8 caracteres")
             String adminPassword,
 
+            @Size(max = 30, message = "El teléfono del administrador no puede superar 30 caracteres")
             String adminTelefono,
 
             String periodicidad,

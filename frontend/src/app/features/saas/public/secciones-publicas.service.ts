@@ -19,7 +19,8 @@ export class SeccionesPublicas {
   private contenedorObservado: HTMLElement | null = null;
   private cuadroPendiente = false;
 
-  readonly activa = signal<SeccionPublica>('inicio');
+  /** Sección marcada en el menú; ninguna fuera de la página de inicio y de la de planes. */
+  readonly activa = signal<SeccionPublica | null>(null);
 
   ir(seccion: SeccionPublica): void {
     if (this.router.url.split(/[?#]/)[0] !== '/') {
@@ -50,7 +51,7 @@ export class SeccionesPublicas {
   dejarDeObservar(): void {
     this.contenedorObservado?.removeEventListener('scroll', this.alDesplazar);
     this.contenedorObservado = null;
-    this.activa.set('inicio');
+    this.activa.set(null);
   }
 
   private readonly alDesplazar = () => {

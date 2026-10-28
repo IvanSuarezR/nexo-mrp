@@ -6,6 +6,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   inject,
   OnInit,
   signal,
@@ -17,6 +18,7 @@ import { TagModule } from 'primeng/tag';
 import { ProgressSpinner } from 'primeng/progressspinner';
 import { SaasApiService } from '../data/saas-api.service';
 import { PlanSuscripcionResponse } from '../data/saas.models';
+import { SeccionesPublicas } from './secciones-publicas.service';
 
 @Component({
   selector: 'app-planes',
@@ -35,7 +37,7 @@ import { PlanSuscripcionResponse } from '../data/saas.models';
           Elige el plan ideal para tu empresa
         </h1>
         <p class="text-base sm:text-lg text-slate-600 max-w-xl mx-auto">
-          Comienza gratis para siempre o escala con nuestros planes de alto rendimiento para manufactura.
+          Prueba gratis 14 días sin tarjeta y elige el plan que acompañe el crecimiento de tu planta.
         </p>
 
         <!-- Switch Mensual / Anual -->
@@ -126,7 +128,7 @@ import { PlanSuscripcionResponse } from '../data/saas.models';
                   @if (plan.nombre.toUpperCase() === 'GRATIS') {
                     <div class="flex items-baseline gap-1">
                       <span class="text-4xl font-black text-slate-900">&#36;0</span>
-                      <span class="text-xs font-bold text-slate-400">/ siempre</span>
+                      <span class="text-xs font-bold text-slate-400">/ 14 días</span>
                     </div>
                     <p class="text-[11px] text-emerald-600 font-semibold mt-1">Sin tarjeta de crédito</p>
                   } @else {
@@ -202,6 +204,12 @@ export class PlanesPage implements OnInit {
   readonly loading = signal(true);
   readonly errorMsg = signal<string | null>(null);
   readonly periodo = signal<'MENSUAL' | 'ANUAL'>('MENSUAL');
+
+  constructor() {
+    const secciones = inject(SeccionesPublicas);
+    secciones.activa.set('planes');
+    inject(DestroyRef).onDestroy(() => secciones.activa.set(null));
+  }
 
   ngOnInit(): void {
     this.cargarPlanes();

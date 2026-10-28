@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../modelos.dart';
 import '../servicios/api.dart';
+import '../servicios/sesion.dart';
 import '../widgets/comunes.dart';
+import 'formularios.dart';
 
 Future<List<Pedido>> _listarPedidos(ApiCliente api) async {
   final datos = await api.get('/api/pedidos-clientes') as List;
@@ -29,18 +31,33 @@ class PedidosPantalla extends StatefulWidget {
 
 class _PedidosPantallaState extends State<PedidosPantalla> {
   static const _estados = ['BORRADOR', 'CONFIRMADO', 'EN_PRODUCCION', 'COMPLETADO', 'CANCELADO'];
+  final _lista = GlobalKey<VistaRemotaState<List<Pedido>>>();
   String? _estado;
+
+  Future<void> _abrir(Widget pantalla) async {
+    final cambio = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => pantalla));
+    if (cambio == true) await _lista.currentState?.recargar();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final puedeCrear = SesionAlcance.de(context).usuario?.tienePermiso('PEDIDOS_CREAR') ?? false;
     return Scaffold(
       appBar: AppBar(title: const Text('Pedidos de clientes')),
+      floatingActionButton: puedeCrear
+          ? FloatingActionButton.extended(
+              onPressed: () => _abrir(const NuevoPedidoPantalla()),
+              icon: const Icon(Icons.add),
+              label: const Text('Nuevo pedido'),
+            )
+          : null,
       body: VistaRemota<List<Pedido>>(
+        key: _lista,
         cargar: _listarPedidos,
         construir: (context, pedidos) {
           final visibles = pedidos.where((p) => _estado == null || p.estado == _estado).toList();
           return ListView(
-            padding: const EdgeInsets.only(bottom: 24),
+            padding: const EdgeInsets.only(bottom: 96),
             children: [
               SizedBox(
                 height: 52,
@@ -70,9 +87,7 @@ class _PedidosPantallaState extends State<PedidosPantalla> {
                   title: Text(pedido.cliente),
                   subtitle: Text('${pedido.codigo} · entrega ${formatoFecha(pedido.fechaComprometida)}'),
                   trailing: Insignia(etiqueta(pedido.estado), color: colorEstadoPedido(context, pedido.estado)),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => _PedidoDetallePantalla(pedido: pedido)),
-                  ),
+                  onTap: () => _abrir(_PedidoDetallePantalla(pedido: pedido)),
                 ),
             ],
           );
@@ -87,11 +102,40 @@ class _PedidoDetallePantalla extends StatelessWidget {
 
   final Pedido pedido;
 
+  Future<void> _cancelar(BuildContext context) async {
+    final seguir = await confirmar(context,
+        titulo: 'Cancelar pedido',
+        mensaje: 'El pedido ${pedido.codigo} de ${pedido.cliente} dejará de contar para la producción.',
+        accion: 'Cancelar pedido',
+        destructiva: true);
+    if (!seguir || !context.mounted) return;
+    try {
+      await SesionAlcance.leer(context).api.delete('/api/pedidos-clientes/${pedido.id}');
+      if (!context.mounted) return;
+      avisar(context, 'Pedido ${pedido.codigo} cancelado.');
+      Navigator.of(context).pop(true);
+    } on ApiError catch (e) {
+      if (context.mounted) mostrarError(context, e);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
+    final puedeCancelar = (SesionAlcance.de(context).usuario?.tienePermiso('PEDIDOS_CANCELAR') ?? false) &&
+        (pedido.estado == 'BORRADOR' || pedido.estado == 'CONFIRMADO');
     return Scaffold(
-      appBar: AppBar(title: Text(pedido.codigo)),
+      appBar: AppBar(
+        title: Text(pedido.codigo),
+        actions: [
+          if (puedeCancelar)
+            IconButton(
+              tooltip: 'Cancelar pedido',
+              icon: const Icon(Icons.cancel_outlined),
+              onPressed: () => _cancelar(context),
+            ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

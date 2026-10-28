@@ -34,7 +34,10 @@ class ApiCliente {
   Future<dynamic> post(String ruta, Map<String, dynamic> cuerpo) =>
       _enviar(() => _http.post(_uri(ruta), headers: _cabeceras, body: jsonEncode(cuerpo)));
 
-  Future<dynamic> patch(String ruta) => _enviar(() => _http.patch(_uri(ruta), headers: _cabeceras));
+  Future<dynamic> patch(String ruta, [Map<String, dynamic>? cuerpo]) => _enviar(() =>
+      _http.patch(_uri(ruta), headers: _cabeceras, body: cuerpo == null ? null : jsonEncode(cuerpo)));
+
+  Future<dynamic> delete(String ruta) => _enviar(() => _http.delete(_uri(ruta), headers: _cabeceras));
 
   Uri _uri(String ruta) => Uri.parse('$baseUrl$ruta');
 

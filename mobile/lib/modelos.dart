@@ -33,6 +33,17 @@ class Articulo {
   }
 }
 
+class UnidadMedida {
+  UnidadMedida.desdeJson(Map<String, dynamic> json)
+      : id = json['id'] as int,
+        nombre = (json['nombre'] ?? '').toString(),
+        simbolo = (json['simbolo'] ?? '').toString();
+
+  final int id;
+  final String nombre;
+  final String simbolo;
+}
+
 class Saldo {
   Saldo.desdeJson(Map<String, dynamic> json)
       : idArticulo = json['idArticulo'] as int,
@@ -188,7 +199,8 @@ class Empresa {
         vencimiento = _fecha(json['fechaVencimiento']),
         usuarios = (json['totalUsuarios'] as num?)?.toInt() ?? 0,
         articulos = (json['totalArticulos'] as num?)?.toInt() ?? 0,
-        adminEmail = json['adminEmail']?.toString();
+        adminEmail = json['adminEmail']?.toString(),
+        planSolicitado = (json['solicitudUpgradePendiente'] as Map<String, dynamic>?)?['planSolicitadoNombre']?.toString();
 
   final int id;
   final String razonSocial;
@@ -199,4 +211,10 @@ class Empresa {
   final int usuarios;
   final int articulos;
   final String? adminEmail;
+
+  /// Plan pedido en una solicitud de cambio pagada por QR o transferencia, si hay una pendiente.
+  final String? planSolicitado;
+
+  /// Hay un pago por verificar: el alta de la empresa o un cambio de plan.
+  bool get pagoPorVerificar => estado == 'PENDIENTE_VERIFICACION' || planSolicitado != null;
 }

@@ -5,6 +5,7 @@ import '../servicios/api.dart';
 import '../servicios/sesion.dart';
 import '../widgets/comunes.dart';
 import 'escaner.dart';
+import 'formularios.dart';
 import 'inventario.dart';
 
 Future<List<Articulo>> listarArticulos(ApiCliente api, {String? texto}) async {
@@ -31,7 +32,10 @@ class ArticulosPantalla extends StatefulWidget {
 }
 
 class _ArticulosPantallaState extends State<ArticulosPantalla> {
+  final _lista = GlobalKey<VistaRemotaState<List<Articulo>>>();
   String _filtro = '';
+
+  bool get _puedeCrear => SesionAlcance.leer(context).usuario?.tienePermiso('ARTICULOS_CREAR') ?? false;
 
   Future<void> _escanear() async {
     final codigo = await escanearCodigo(context);
@@ -39,14 +43,27 @@ class _ArticulosPantallaState extends State<ArticulosPantalla> {
     try {
       final articulo = await buscarArticuloPorCodigo(SesionAlcance.leer(context).api, codigo);
       if (!mounted) return;
-      if (articulo == null) {
-        avisar(context, 'No hay ningún artículo con el código $codigo.', error: true);
-      } else {
+      if (articulo != null) {
         _abrir(articulo);
+      } else if (_puedeCrear) {
+        final registrar = await confirmar(context,
+            titulo: 'Código nuevo',
+            mensaje: 'No hay ningún artículo con el código $codigo. ¿Quieres registrarlo?',
+            accion: 'Registrar');
+        if (registrar && mounted) await _nuevo(codigo);
+      } else {
+        avisar(context, 'No hay ningún artículo con el código $codigo.', error: true);
       }
     } on ApiError catch (e) {
       if (mounted) mostrarError(context, e);
     }
+  }
+
+  Future<void> _nuevo([String? codigo]) async {
+    final creado = await Navigator.of(context).push<Articulo>(
+      MaterialPageRoute(builder: (_) => NuevoArticuloPantalla(codigoInicial: codigo)),
+    );
+    if (creado != null) await _lista.currentState?.recargar();
   }
 
   void _abrir(Articulo articulo) => Navigator.of(context)
@@ -55,7 +72,13 @@ class _ArticulosPantallaState extends State<ArticulosPantalla> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Artículos')),
+      appBar: AppBar(
+        title: const Text('Artículos'),
+        actions: [
+          if (SesionAlcance.de(context).usuario?.tienePermiso('ARTICULOS_CREAR') ?? false)
+            IconButton(tooltip: 'Nuevo artículo', icon: const Icon(Icons.add), onPressed: _nuevo),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _escanear,
         icon: const Icon(Icons.qr_code_scanner),
@@ -77,6 +100,7 @@ class _ArticulosPantallaState extends State<ArticulosPantalla> {
           ),
           Expanded(
             child: VistaRemota<List<Articulo>>(
+              key: _lista,
               cargar: listarArticulos,
               construir: (context, articulos) {
                 final visibles = articulos.where((a) => a.coincide(_filtro)).toList();

@@ -323,6 +323,10 @@ class ReportIntegrationTest {
         assertTrue(accionesPt.stream().allMatch("PRODUCCION"::equals), "PT-SILLA: " + accionesPt);
         assertTrue(accionesMp.stream().allMatch("COMPRA"::equals), "MP-MADERA: " + accionesMp);
         assertTrue(!accionesPt.isEmpty() || !accionesMp.isEmpty());
+        // Las órdenes planificadas dejan el proyectado en el stock de seguridad: el faltante es la
+        // necesidad neta, nunca cero.
+        List<Number> cantidades = JsonPath.read(json, "$[*].cantidadFaltante");
+        assertTrue(cantidades.stream().allMatch(c -> c.doubleValue() > 0), "Faltantes sin cantidad: " + cantidades);
     }
 
     @Test

@@ -68,6 +68,13 @@ Consulta la grilla multidimensional de evolución temporal de existencias semana
 ### 1.2 `GET /api/reportes/faltantes-criticos`
 Filtra exclusivamente los artículos en peligro inminente de quiebre o desabastecimiento, ordenados por semana del primer quiebre y magnitud del déficit.
 
+El inventario proyectado de la corrida ya incluye las órdenes planificadas, que lo dejan justo en el
+stock de seguridad. Por eso `cantidadFaltante` es lo que faltaría **sin** esas órdenes: el mayor
+entre la necesidad neta de la semana y lo que el proyectado queda por debajo del stock de seguridad
+(o, en un quiebre, `|IP| + SS`). Un artículo entra en la lista en la primera semana en alerta con
+faltante mayor que cero; si solo toca el stock de seguridad sin necesidad neta, no falta nada y no
+aparece.
+
 * **Método:** `GET`
 * **Ruta:** `/api/reportes/faltantes-criticos`
 * **Permiso requerido:** `PERMISO_REPORTES_CONSULTAR`

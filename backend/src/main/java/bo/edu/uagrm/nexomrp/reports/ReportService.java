@@ -140,18 +140,33 @@ public class ReportService {
             Long corridaId, String clasificacionAbc, String origen, Integer page, Integer size) {
 
         MrpCorrida corrida = resolveCorrida(corridaId);
-        List<ArticuloInventarioItem> itemsInventario = generarItemsInventarioProyectado(corrida, clasificacionAbc, origen);
+        List<MrpMatrizPeriodo> matriz = matrizRepository.findByCorridaIdWithArticulo(corrida.getId(), corrida.getEmpresaId());
+        List<ArticuloInventarioItem> itemsInventario = generarItemsInventarioProyectado(corrida, matriz, clasificacionAbc, origen);
+
+        // El inventario proyectado ya incluye las órdenes planificadas, que lo llevan justo al stock de
+        // seguridad; lo que faltaría sin ellas es la necesidad neta de la semana.
+        Map<String, BigDecimal> necesidadNeta = new HashMap<>();
+        for (MrpMatrizPeriodo m : matriz) {
+            if (m.getNecesidadesNetas() != null) {
+                necesidadNeta.put(claveSemana(m.getArticulo().getId(), m.getAnio(), m.getPeriodoSemana()),
+                        m.getNecesidadesNetas());
+            }
+        }
 
         List<FaltanteCriticoItem> faltantes = new ArrayList<>();
 
         for (ArticuloInventarioItem item : itemsInventario) {
-            // Buscar primer periodo en alerta QUIEBRE o SEGURIDAD
+            // Buscar el primer periodo en alerta QUIEBRE o SEGURIDAD en el que realmente falte algo
             for (PeriodoInventarioItem p : item.periodos()) {
                 if ("QUIEBRE".equals(p.alerta()) || "SEGURIDAD".equals(p.alerta())) {
-                    BigDecimal deficit = item.stockSeguridad().subtract(p.inventarioProyectado());
-                    BigDecimal cantidadFaltante = deficit.compareTo(BigDecimal.ZERO) > 0 ? deficit : BigDecimal.ZERO;
+                    BigDecimal deficit = item.stockSeguridad().subtract(p.inventarioProyectado()).max(BigDecimal.ZERO);
+                    BigDecimal cantidadFaltante = deficit.max(necesidadNeta.getOrDefault(
+                            claveSemana(item.articuloId(), p.anio(), p.semana()), BigDecimal.ZERO));
                     if ("QUIEBRE".equals(p.alerta()) && p.inventarioProyectado().compareTo(BigDecimal.ZERO) < 0) {
-                        cantidadFaltante = p.inventarioProyectado().abs().add(item.stockSeguridad());
+                        cantidadFaltante = cantidadFaltante.max(p.inventarioProyectado().abs().add(item.stockSeguridad()));
+                    }
+                    if (cantidadFaltante.signum() <= 0) {
+                        continue; // en el stock de seguridad sin necesidad neta: no falta nada
                     }
 
                     // Determinar acción recomendada según origen del artículo
@@ -189,11 +204,21 @@ public class ReportService {
         return faltantes;
     }
 
+    private static String claveSemana(Long articuloId, int anio, int semana) {
+        return articuloId + "-" + anio + "-" + semana;
+    }
+
     private List<ArticuloInventarioItem> generarItemsInventarioProyectado(
             MrpCorrida corrida, String clasificacionAbc, String origen) {
+        return generarItemsInventarioProyectado(corrida,
+                matrizRepository.findByCorridaIdWithArticulo(corrida.getId(), corrida.getEmpresaId()),
+                clasificacionAbc, origen);
+    }
+
+    private List<ArticuloInventarioItem> generarItemsInventarioProyectado(
+            MrpCorrida corrida, List<MrpMatrizPeriodo> matriz, String clasificacionAbc, String origen) {
 
         Long empresaId = corrida.getEmpresaId();
-        List<MrpMatrizPeriodo> matriz = matrizRepository.findByCorridaIdWithArticulo(corrida.getId(), empresaId);
 
         // 1. Cargar mapa de stock físico actual por artículo filtrado por empresa
         List<Stock> allStocks = stockRepository.findAllByEmpresaIdWithArticuloAndAlmacen(empresaId);

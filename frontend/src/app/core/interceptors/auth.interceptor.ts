@@ -4,7 +4,6 @@ import { Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { catchError, throwError } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
-import { TenantAuditContextService } from '@core/tenant/tenant-audit-context.service';
 import { environment } from '@env/environment';
 
 /**
@@ -19,7 +18,6 @@ import { environment } from '@env/environment';
  */
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const auth = inject(AuthService);
-  const tenantAuditContext = inject(TenantAuditContextService);
   const router = inject(Router);
   const messages = inject(MessageService);
 
@@ -27,11 +25,6 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const headers: Record<string, string> = {};
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
-  }
-  const selectedTenantId = tenantAuditContext.selectedTenantId();
-  const isSaasAdminRequest = request.url.includes('/api/saas/superadmin/');
-  if (auth.hasRole('SUPER_ADMIN') && selectedTenantId !== null && !isSaasAdminRequest) {
-    headers['X-Tenant-Id'] = String(selectedTenantId);
   }
   const authenticatedRequest =
     Object.keys(headers).length > 0 ? request.clone({ setHeaders: headers }) : request;

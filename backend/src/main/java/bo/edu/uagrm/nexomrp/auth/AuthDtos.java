@@ -31,13 +31,8 @@ public final class AuthDtos {
             boolean activo,
             Instant creadoEn,
             Set<String> roles,
-            Set<String> modulos) {
-
-        public CurrentUserResponse(
-                Long id, String fullName, String email, String nombre, String apellido,
-                String telefono, boolean activo, Instant creadoEn, Set<String> roles) {
-            this(id, fullName, email, nombre, apellido, telefono, activo, creadoEn, roles, Set.of());
-        }
+            Set<String> modulos,
+            bo.edu.uagrm.nexomrp.security.NivelUsuario nivel) {
 
         public static CurrentUserResponse from(Usuario user) {
             return from(user, Set.of());
@@ -49,7 +44,7 @@ public final class AuthDtos {
                     .collect(Collectors.toSet());
             return new CurrentUserResponse(user.getId(), user.getFullName(), user.getEmail(), user.getNombre(),
                     user.getApellido(), user.getTelefono(), user.isActivo(), user.getCreadoEn(), roleNames,
-                    modulos != null ? modulos : Set.of());
+                    modulos != null ? modulos : Set.of(), bo.edu.uagrm.nexomrp.security.NivelUsuario.de(user));
         }
     }
 

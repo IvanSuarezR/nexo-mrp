@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from '@core/guards/auth.guard';
+import { nivelGuard } from '@core/guards/nivel.guard';
 import { permissionGuard } from '@core/guards/permission.guard';
 import { planModuleGuard } from '@core/guards/plan-module.guard';
 import { roleGuard } from '@core/guards/role.guard';
@@ -25,6 +26,7 @@ export const routes: Routes = [
   {
     path: '',
     canActivate: [authGuard],
+    canActivateChild: [nivelGuard],
     loadComponent: () => import('./layout/main-layout/main-layout').then((m) => m.MainLayout),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },

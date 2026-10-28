@@ -73,19 +73,14 @@ public class TenantInterceptor implements HandlerInterceptor {
             }
         }
 
-        // Revisar cabecera HTTP SOLO si es superadmin operando sobre un tenant
+        // HU-49: el Super Admin opera la plataforma y no entra al espacio de trabajo de ninguna
+        // empresa, así que la cabecera X-Tenant-Id ya no le cambia el tenant. Se deja constancia del intento.
         if (isSuperAdmin) {
             String headerVal = request.getHeader(TENANT_HEADER);
             if (headerVal != null && !headerVal.isBlank()) {
-                try {
-                    tenantId = Long.parseLong(headerVal.trim());
-                    LOGGER.info("Auditoría SUPER_ADMIN: usuario={} tenant={} metodo={} ruta={} ip={}",
-                            authentication.getName(), tenantId, request.getMethod(),
-                            request.getRequestURI(), clientIp(request));
-                } catch (NumberFormatException ignored) {
-                    LOGGER.warn("Auditoría SUPER_ADMIN: cabecera X-Tenant-Id inválida ignorada; usuario={} ruta={}",
-                            authentication.getName(), request.getRequestURI());
-                }
+                LOGGER.warn("Auditoría SUPER_ADMIN: cabecera X-Tenant-Id ignorada; usuario={} tenant={} metodo={} ruta={} ip={}",
+                        authentication.getName(), headerVal.trim(), request.getMethod(),
+                        request.getRequestURI(), clientIp(request));
             }
         }
 

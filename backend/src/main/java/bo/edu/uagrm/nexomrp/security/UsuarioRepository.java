@@ -22,6 +22,15 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     @Query("SELECT DISTINCT u FROM Usuario u LEFT JOIN FETCH u.roles ORDER BY u.nombre, u.apellido")
     java.util.List<Usuario> findAllWithRoles();
 
+    /** Cuentas del nivel plataforma (HU-49): las únicas que administra el SUPER_ADMIN. */
+    @Query("SELECT DISTINCT u FROM Usuario u LEFT JOIN FETCH u.roles "
+            + "WHERE u.tipoUsuario = 'SUPER_ADMIN' ORDER BY u.nombre, u.apellido")
+    java.util.List<Usuario> findCuentasPlataforma();
+
+    @Query("SELECT COUNT(u) FROM Usuario u "
+            + "WHERE u.tipoUsuario = 'SUPER_ADMIN' AND u.activo = true AND u.id <> :excludeId")
+    long countOtrosSuperAdminsActivos(@Param("excludeId") Long excludeId);
+
     @Query("SELECT DISTINCT u FROM Usuario u LEFT JOIN FETCH u.roles "
             + "WHERE u.empresaId = :idEmpresa ORDER BY u.nombre, u.apellido")
     java.util.List<Usuario> findAllWithRolesByIdEmpresa(@Param("idEmpresa") Long idEmpresa);

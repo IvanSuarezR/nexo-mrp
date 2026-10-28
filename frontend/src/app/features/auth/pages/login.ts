@@ -68,7 +68,7 @@ export class Login implements OnInit {
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: () => {
-          this.theme.loadAuthenticated().subscribe(() => void this.router.navigate(['/dashboard']));
+          this.theme.loadAuthenticated().subscribe(() => void this.router.navigateByUrl(this.auth.inicio()));
         },
         error: (err: HttpErrorResponse) => {
           const apiError = err.error as ApiError | undefined;

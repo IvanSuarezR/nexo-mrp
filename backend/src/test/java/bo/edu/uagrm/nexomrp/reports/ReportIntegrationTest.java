@@ -290,6 +290,20 @@ class ReportIntegrationTest {
     }
 
     @Test
+    void testCatalogoEvolucionInventarioYCumplimientoMps() throws Exception {
+        // Consultas nativas sobre la matriz MRP y el MPS: deben usar las columnas reales del esquema.
+        mockMvc.perform(get("/api/reportes/catalogo/analitica/inventario?corridaId=" + corridaIdGenerada)
+                        .header("Authorization", "Bearer " + tokenReportes))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.corridaId").value(corridaIdGenerada))
+                .andExpect(jsonPath("$.periodos[0].fechaInicio").value(org.hamcrest.Matchers.matchesPattern("[0-9]{4}-[0-9]{2}-[0-9]{2}")));
+        mockMvc.perform(get("/api/reportes/catalogo/mps-cumplimiento")
+                        .header("Authorization", "Bearer " + tokenReportes))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalRegistros").value(org.hamcrest.Matchers.greaterThan(0)));
+    }
+
+    @Test
     void testConsultaFaltantesCriticos() throws Exception {
         MvcResult res = mockMvc.perform(get("/api/reportes/faltantes-criticos?corridaId=" + corridaIdGenerada)
                         .header("Authorization", "Bearer " + tokenReportes))

@@ -3,7 +3,7 @@ import { CanActivateChildFn, Router } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
 
 /** Pantallas de la consola de plataforma que puede abrir el Super Admin. */
-export const RUTAS_PLATAFORMA = ['/saas-admin', '/users', '/perfil'];
+export const RUTAS_PLATAFORMA = ['/saas-admin', '/users', '/bitacora', '/perfil'];
 
 /**
  * El Super Admin administra la plataforma y no entra a los módulos operativos de las empresas

@@ -62,6 +62,80 @@ void mostrarError(BuildContext context, ApiError error) {
 }
 
 /// Etiqueta de color para estados y severidades.
+/// Pide confirmación antes de una acción; devuelve true si el usuario acepta.
+Future<bool> confirmar(BuildContext context, {required String titulo, required String mensaje,
+    required String accion, bool destructiva = false}) async {
+  final respuesta = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(titulo),
+      content: Text(mensaje),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Volver')),
+        FilledButton(
+          style: destructiva ? FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error) : null,
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(accion),
+        ),
+      ],
+    ),
+  );
+  return respuesta ?? false;
+}
+
+/// Pide un texto obligatorio (por ejemplo, el motivo de un rechazo); null si se cancela.
+Future<String?> pedirTexto(BuildContext context, {required String titulo, required String etiqueta,
+    required String accion}) {
+  return showDialog<String>(
+    context: context,
+    builder: (_) => _DialogoTexto(titulo: titulo, etiqueta: etiqueta, accion: accion),
+  );
+}
+
+class _DialogoTexto extends StatefulWidget {
+  const _DialogoTexto({required this.titulo, required this.etiqueta, required this.accion});
+
+  final String titulo;
+  final String etiqueta;
+  final String accion;
+
+  @override
+  State<_DialogoTexto> createState() => _DialogoTextoState();
+}
+
+class _DialogoTextoState extends State<_DialogoTexto> {
+  final _texto = TextEditingController();
+
+  @override
+  void dispose() {
+    _texto.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.titulo),
+      content: TextField(
+        controller: _texto,
+        autofocus: true,
+        maxLength: 500,
+        maxLines: 3,
+        minLines: 1,
+        decoration: InputDecoration(labelText: widget.etiqueta),
+        onChanged: (_) => setState(() {}),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Volver')),
+        FilledButton(
+          onPressed: _texto.text.trim().isEmpty ? null : () => Navigator.pop(context, _texto.text.trim()),
+          child: Text(widget.accion),
+        ),
+      ],
+    );
+  }
+}
+
 class Insignia extends StatelessWidget {
   const Insignia(this.texto, {super.key, this.color});
 

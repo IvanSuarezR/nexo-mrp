@@ -25,6 +25,20 @@ Ejemplos: el `ALMACENERO` ve Movimientos, Existencias y Artículos; una empresa 
 Pedidos ni MRP aunque el rol tenga el permiso. El servidor vuelve a validar todo en cada petición: el
 menú solo evita mostrar lo que igual sería rechazado.
 
+## Qué se puede registrar desde el teléfono
+
+Cada acción aparece solo si el usuario tiene el permiso; el servidor lo vuelve a comprobar.
+
+| Pantalla | Acción | Permiso | API |
+|---|---|---|---|
+| Movimientos | Entradas, salidas y ajustes escaneando el código | `INVENTARIO_CREAR` | `POST /api/movimientos` |
+| Artículos | **Nuevo artículo** (código escrito o escaneado, tipo, origen, unidad y plazo). Si un código escaneado no existe, ofrece registrarlo | `ARTICULOS_CREAR` | `POST /api/articulos` |
+| Pedidos | **Nuevo pedido**: cliente, fecha comprometida y productos terminados buscados o escaneados, con su cantidad | `PEDIDOS_CREAR` | `POST /api/pedidos-clientes` |
+| Pedidos | **Cancelar** un pedido en borrador o confirmado | `PEDIDOS_CANCELAR` | `DELETE /api/pedidos-clientes/{id}` |
+| Planificación MRP | **Ejecutar MRP** y ver la corrida nueva | `MRP_EJECUTAR` | `POST /api/mrp/ejecutar` |
+| Alertas | Marcar como leídas | `NOTIFICACIONES_CONSULTAR` | `PATCH /api/notificaciones/...` |
+| Empresas (Super Admin) | **Aprobar o rechazar** pagos por QR o transferencia (alta o cambio de plan) y **suspender o reactivar** empresas, con motivo | Super Admin | `PATCH /api/saas/superadmin/tenants/{id}/...` |
+
 ## Escaneo
 
 - `mobile_scanner` (CameraX + ML Kit incluido en la app, sin depender de Google Play Services): lee
@@ -90,13 +104,15 @@ Notas para MEmu (x86_64):
 - `test/modulos_test.dart`: visibilidad por rol, permiso y plan (almacenero, Admin, plan sin el
   módulo, Super Admin) y lectura del token (permisos y vencimiento).
 - `test/login_test.dart`: inicio de sesión y validación de campos.
+- `test/formularios_test.dart`: el pedido no se registra sin cliente ni productos, y detección de pagos
+  por verificar (alta o cambio de plan) en la consola de empresas.
 - Probado en MEmu (Android 9) contra el backend local con tres perfiles:
 
   | Perfil | Ve | Probado |
   |---|---|---|
-  | Admin (plan Avanzado) | Movimientos, Existencias, Artículos, Pedidos, MRP, Alertas | Existencias, pedidos, corridas con órdenes, alertas; salida de 5 und (24 → 19) con validación de existencia |
+  | Admin (plan Avanzado) | Movimientos, Existencias, Artículos, Pedidos, MRP, Alertas | Existencias, pedidos, corridas con órdenes, alertas; salida de 5 und (24 → 19) con validación de existencia; alta de un artículo, alta y cancelación de un pedido (solo acepta productos terminados) y ejecución del MRP |
   | Almacenero | Movimientos, Existencias, Artículos | Búsqueda y detalle con existencias por almacén |
-  | Super Admin | Empresas | Consola con plan, estado, vencimiento y consumo por empresa |
+  | Super Admin | Empresas | Consola con plan, estado, vencimiento y consumo por empresa; aprobación del pago QR de una empresa nueva |
 
   También: sesión conservada al reabrir la app, cierre de sesión, cámara abierta con permiso concedido y
   lectura de una etiqueta QR desde una foto (ML Kit) que selecciona el artículo.

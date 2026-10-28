@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../modelos.dart';
 import '../servicios/api.dart';
+import '../servicios/sesion.dart';
 import '../widgets/comunes.dart';
 
 Future<List<CorridaMrp>> _listarCorridas(ApiCliente api) async {
@@ -12,24 +13,67 @@ Future<List<CorridaMrp>> _listarCorridas(ApiCliente api) async {
   return corridas;
 }
 
-class MrpPantalla extends StatelessWidget {
+class MrpPantalla extends StatefulWidget {
   const MrpPantalla({super.key});
 
   @override
+  State<MrpPantalla> createState() => _MrpPantallaState();
+}
+
+class _MrpPantallaState extends State<MrpPantalla> {
+  final _lista = GlobalKey<VistaRemotaState<List<CorridaMrp>>>();
+  bool _ejecutando = false;
+
+  Future<void> _ejecutar() async {
+    final seguir = await confirmar(context,
+        titulo: 'Ejecutar MRP',
+        mensaje: 'Se calcularán las necesidades de materiales con el plan maestro, el inventario y las '
+            'listas de materiales actuales.',
+        accion: 'Ejecutar');
+    if (!seguir || !mounted) return;
+    setState(() => _ejecutando = true);
+    try {
+      final datos = await SesionAlcance.leer(context).api.post('/api/mrp/ejecutar', {});
+      if (!mounted) return;
+      final corrida = CorridaMrp.desdeJson(datos as Map<String, dynamic>);
+      avisar(context, 'Corrida ${corrida.codigo}: ${contar(corrida.ordenes, 'orden', 'órdenes')} planificadas.');
+      await _lista.currentState?.recargar();
+    } on ApiError catch (e) {
+      if (mounted) mostrarError(context, e);
+    } finally {
+      if (mounted) setState(() => _ejecutando = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final puedeEjecutar = SesionAlcance.de(context).usuario?.tienePermiso('MRP_EJECUTAR') ?? false;
     return Scaffold(
       appBar: AppBar(title: const Text('Planificación MRP')),
+      floatingActionButton: puedeEjecutar
+          ? FloatingActionButton.extended(
+              onPressed: _ejecutando ? null : _ejecutar,
+              icon: _ejecutando
+                  ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.play_arrow),
+              label: const Text('Ejecutar MRP'),
+            )
+          : null,
       body: VistaRemota<List<CorridaMrp>>(
+        key: _lista,
         cargar: _listarCorridas,
         construir: (context, corridas) {
           if (corridas.isEmpty) {
-            return const MensajeEstado(
+            return MensajeEstado(
               icono: Icons.account_tree_outlined,
               titulo: 'Todavía no se ejecutó el MRP',
-              detalle: 'Las corridas se ejecutan desde la web.',
+              detalle: puedeEjecutar
+                  ? 'Ejecuta la primera corrida con el botón de abajo.'
+                  : 'Cuando planificación ejecute el MRP, las corridas aparecerán aquí.',
             );
           }
           return ListView.separated(
+            padding: const EdgeInsets.only(bottom: 96),
             itemCount: corridas.length,
             separatorBuilder: (_, _) => const Divider(height: 1),
             itemBuilder: (context, i) {

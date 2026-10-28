@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../modelos.dart';
 import '../servicios/api.dart';
+import '../servicios/sesion.dart';
 import '../widgets/comunes.dart';
 
 Future<List<Empresa>> _listarEmpresas(ApiCliente api) async {
@@ -19,6 +20,48 @@ class EmpresasPantalla extends StatefulWidget {
 
 class _EmpresasPantallaState extends State<EmpresasPantalla> {
   final _buscador = TextEditingController();
+  final _lista = GlobalKey<VistaRemotaState<List<Empresa>>>();
+
+  Future<void> _accion(Future<void> Function(ApiCliente api) llamada, String hecho) async {
+    try {
+      await llamada(SesionAlcance.leer(context).api);
+      if (!mounted) return;
+      avisar(context, hecho);
+      await _lista.currentState?.recargar();
+    } on ApiError catch (e) {
+      if (mounted) mostrarError(context, e);
+    }
+  }
+
+  Future<void> _aprobar(Empresa empresa) async {
+    final detalle = empresa.planSolicitado == null
+        ? 'Se activará la suscripción de ${empresa.razonSocial}.'
+        : '${empresa.razonSocial} pasará al plan ${etiqueta(empresa.planSolicitado!)}.';
+    if (!await confirmar(context, titulo: 'Aprobar pago', mensaje: detalle, accion: 'Aprobar')) return;
+    await _accion((api) => api.patch('/api/saas/superadmin/tenants/${empresa.id}/aprobar-pago'), 'Pago aprobado.');
+  }
+
+  Future<void> _rechazar(Empresa empresa) async {
+    final motivo = await pedirTexto(context, titulo: 'Rechazar pago', etiqueta: 'Motivo del rechazo', accion: 'Rechazar');
+    if (motivo == null) return;
+    await _accion(
+      (api) => api.patch('/api/saas/superadmin/tenants/${empresa.id}/rechazar-pago', {'motivo': motivo}),
+      'Pago rechazado.',
+    );
+  }
+
+  Future<void> _cambiarEstado(Empresa empresa, String nuevoEstado) async {
+    final suspender = nuevoEstado == 'SUSPENDIDA';
+    final motivo = await pedirTexto(context,
+        titulo: suspender ? 'Suspender ${empresa.razonSocial}' : 'Reactivar ${empresa.razonSocial}',
+        etiqueta: 'Motivo',
+        accion: suspender ? 'Suspender' : 'Reactivar');
+    if (motivo == null) return;
+    await _accion(
+      (api) => api.patch('/api/saas/superadmin/tenants/${empresa.id}/estado', {'nuevoEstado': nuevoEstado, 'motivo': motivo}),
+      suspender ? 'Empresa suspendida.' : 'Empresa reactivada.',
+    );
+  }
 
   @override
   void dispose() {
@@ -49,6 +92,7 @@ class _EmpresasPantallaState extends State<EmpresasPantalla> {
           ),
           Expanded(
             child: VistaRemota<List<Empresa>>(
+              key: _lista,
               cargar: _listarEmpresas,
               construir: (context, empresas) {
                 final t = _buscador.text.trim().toLowerCase();
@@ -88,6 +132,17 @@ class _EmpresasPantallaState extends State<EmpresasPantalla> {
                                   children: [
                                     Expanded(child: Text(empresa.razonSocial, style: tema.textTheme.titleMedium)),
                                     Insignia(etiqueta(empresa.estado), color: _color(context, empresa.estado)),
+                                    if (empresa.estado == 'ACTIVA' || empresa.estado == 'SUSPENDIDA')
+                                      PopupMenuButton<String>(
+                                        tooltip: 'Más acciones',
+                                        onSelected: (estado) => _cambiarEstado(empresa, estado),
+                                        itemBuilder: (_) => [
+                                          if (empresa.estado == 'ACTIVA')
+                                            const PopupMenuItem(value: 'SUSPENDIDA', child: Text('Suspender empresa')),
+                                          if (empresa.estado == 'SUSPENDIDA')
+                                            const PopupMenuItem(value: 'ACTIVA', child: Text('Reactivar empresa')),
+                                        ],
+                                      ),
                                   ],
                                 ),
                                 const SizedBox(height: 4),
@@ -102,6 +157,24 @@ class _EmpresasPantallaState extends State<EmpresasPantalla> {
                                   '${empresa.adminEmail == null ? '' : ' · ${empresa.adminEmail}'}',
                                   style: tema.textTheme.bodySmall,
                                 ),
+                                if (empresa.pagoPorVerificar) ...[
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    empresa.planSolicitado == null
+                                        ? 'Pago del alta por verificar.'
+                                        : 'Pide el plan ${etiqueta(empresa.planSolicitado!)}: pago por verificar.',
+                                    style: tema.textTheme.bodySmall?.copyWith(color: Colors.orange.shade800),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    children: [
+                                      OutlinedButton(onPressed: () => _rechazar(empresa), child: const Text('Rechazar')),
+                                      const SizedBox(width: 8),
+                                      FilledButton(onPressed: () => _aprobar(empresa), child: const Text('Aprobar')),
+                                    ],
+                                  ),
+                                ],
                               ],
                             ),
                           ),

@@ -43,10 +43,12 @@ management:
         include: health,info
   endpoint:
     health:
-      mail:
-        enabled: false
       probes:
         enabled: true
+  # Sin SMTP configurado el indicador de correo deja el health general en DOWN.
+  health:
+    mail:
+      enabled: ${MAIL_HEALTH_ENABLED:false}
 
 info:
   app:

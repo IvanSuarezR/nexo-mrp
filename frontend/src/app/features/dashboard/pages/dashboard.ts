@@ -18,7 +18,7 @@ import { UsuarioResponse } from '@shared/models/usuario.model';
 import { ArticuloResponse } from '@shared/models/articulo.models';
 import { Movimiento } from '@shared/models/movimiento.model';
 import { SaldoInventario } from '@shared/models/saldos-inventario.model';
-import { of, switchMap } from 'rxjs';
+import { forkJoin, map, of, switchMap } from 'rxjs';
 import { AlmacenesService } from '../../inventario/almacenes/services/almacenes.service';
 import { KpiCard } from '../components/kpi-card/kpi-card';
 import { MovimientosChart } from '../components/movimientos-chart/movimientos-chart';
@@ -220,16 +220,21 @@ export class Dashboard implements OnInit {
     this.loadingMovimientos.set(true);
     this.errorMovimientos.set(null);
 
-    // Encadenamiento reactivo con switchMap para consultar movimientos del primer almacén
+    // La API pide un almacén o un artículo: se consultan todos los almacenes activos y se unen
+    // (una transferencia aparece en ambos almacenes, por eso se quitan los repetidos).
     this.almacenesService
       .getAlmacenes()
       .pipe(
         switchMap((almacenes) => {
-          if (!almacenes || almacenes.length === 0) {
-            return of([]);
+          const activos = (almacenes ?? []).filter((a) => a.activo);
+          if (activos.length === 0) {
+            return of([] as Movimiento[]);
           }
-          const primerAlmacen = almacenes.find((a) => a.activo) ?? almacenes[0];
-          return this.movimientosService.getMovimientos({ almacenId: primerAlmacen.id });
+          return forkJoin(
+            activos.map((a) => this.movimientosService.getMovimientos({ almacenId: a.id })),
+          ).pipe(
+            map((listas) => [...new Map(listas.flat().map((m) => [m.id, m])).values()]),
+          );
         })
       )
       .subscribe({

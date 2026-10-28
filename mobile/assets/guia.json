@@ -368,7 +368,7 @@
       ],
       "vinetas": true,
       "sugerido": true,
-      "alcance": "todos"
+      "alcance": "empresa"
     },
     {
       "id": "no-veo-opcion",
@@ -380,7 +380,7 @@
         "Pide al administrador de tu empresa el permiso que necesitas; si la opción es de otro plan, debe mejorarlo.",
         "Después de un cambio de roles o de plan, cierra sesión y vuelve a entrar."
       ],
-      "alcance": "todos"
+      "alcance": "empresa"
     },
     {
       "id": "conexion",
@@ -390,7 +390,7 @@
       "pasos": [
         "Revisa que el teléfono tenga internet.",
         "Cierra sesión y, en la pantalla de inicio, revisa el **Servidor**: toca la flecha para elegir **Nube** o **Equipo local**.",
-        "Vuelve a iniciar sesión. Si sigue sin conectar, avisa al administrador de tu empresa."
+        "Vuelve a iniciar sesión. Si sigue sin conectar, consulta a quien administra el servidor."
       ],
       "alcance": "todos"
     },

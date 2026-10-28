@@ -198,6 +198,10 @@ class _AyudaPantallaState extends State<AyudaPantalla> {
                             Expanded(
                               child: TextField(
                                 controller: _pregunta,
+                                // Sin corrector: cambia términos como MRP o kárdex, y la guía ya
+                                // tolera tildes, mayúsculas y variantes de cada palabra.
+                                autocorrect: false,
+                                enableSuggestions: false,
                                 textInputAction: TextInputAction.send,
                                 textCapitalization: TextCapitalization.sentences,
                                 decoration: const InputDecoration(hintText: 'Escribe tu pregunta'),

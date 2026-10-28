@@ -89,6 +89,9 @@ void main() {
     expect(plataforma, containsAll(['aprobar-pago', 'suspender-empresa', 'bitacora', 'cerrar-sesion']));
     expect(plataforma, isNot(contains('registrar-movimiento')));
     expect(plataforma, isNot(contains('crear-usuario')));
+    // Los temas que hablan del administrador de la empresa no son para el Super Admin.
+    expect(plataforma, isNot(contains('no-veo-opcion')));
+    expect(guia.sugerencias(superAdmin).first, '¿Cómo apruebo un pago?');
   });
 
   test('cada tema está completo, abre una pantalla existente y responde sus propias preguntas', () {

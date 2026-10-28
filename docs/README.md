@@ -50,7 +50,7 @@ docs/
 |---|---|---|
 | Sprint 1 | [sprint-1/](sprint-1/) | planes de backend y seguridad, auditoría de cobertura (HU-01…13) |
 | Sprint 2 | [sprint-2/README.md](sprint-2/README.md) | HU-16…25, 37, 38, 40 y 42 por módulo, bitácora de integración, verificación |
-| Sprint Especial | [sprint-especial/README.md](sprint-especial/README.md) | HU-48…54 (SaaS, niveles de usuario, auditoría, BI, personalización, respaldos, escaneo) |
+| Sprint Especial | [sprint-especial/README.md](sprint-especial/README.md) | HU-48…54 (SaaS, niveles de usuario, auditoría, BI, personalización, respaldos, escaneo) y el [guion de presentación](sprint-especial/guion-presentacion.md) |
 
 ## Convenciones para documentos nuevos
 

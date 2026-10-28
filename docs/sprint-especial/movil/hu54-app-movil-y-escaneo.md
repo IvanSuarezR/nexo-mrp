@@ -1,0 +1,102 @@
+# HU-54 · App móvil y escaneo óptico
+
+App Android en Flutter (`mobile/`) que usa la misma API que la web. Cada usuario ve solo lo que le
+permiten sus roles y el plan de su empresa, y registra movimientos de inventario escaneando el código
+de barras o QR del artículo con la cámara. Responsable original: Carlos Pizarro Limpias (no subió
+código); implementada en `staging-main`.
+
+## Qué ve cada usuario
+
+Una opción aparece si el usuario tiene **todos** los permisos que exige la API para usarla y el plan
+de su empresa incluye el módulo. El Admin de la empresa tiene todos los permisos de su plan (mismo
+criterio que la web). El Super Admin solo ve la consola de empresas.
+
+| Opción | Permisos (claim `permisos` del JWT) | Módulo del plan |
+|---|---|---|
+| Movimientos (con escáner) | `INVENTARIO_CREAR` y `ALMACENES_CONSULTAR` | `INVENTARIOS` |
+| Existencias | `INVENTARIO_CONSULTAR` | `INVENTARIOS` |
+| Artículos | `ARTICULOS_CONSULTAR` | `CATALOGO` |
+| Pedidos | `PEDIDOS_CONSULTAR` | `DEMANDA_PEDIDOS` |
+| Planificación MRP | `MRP_CONSULTAR` | `MOTOR_MRP` |
+| Alertas | `NOTIFICACIONES_CONSULTAR` | `NOTIFICACIONES` |
+| Empresas | Solo Super Admin | — |
+
+Ejemplos: el `ALMACENERO` ve Movimientos, Existencias y Artículos; una empresa en plan Gratis no ve
+Pedidos ni MRP aunque el rol tenga el permiso. El servidor vuelve a validar todo en cada petición: el
+menú solo evita mostrar lo que igual sería rechazado.
+
+## Escaneo
+
+- `mobile_scanner` (CameraX + ML Kit incluido en la app, sin depender de Google Play Services): lee
+  códigos de barras 1D (EAN, Code 128, Code 39…) y QR. El valor leído se busca por **código exacto**
+  del artículo.
+- Vibra al leer y al fallar; linterna y cambio de cámara.
+- **Desde una foto**: lee el código de una imagen de la galería con el mismo motor (etiquetas
+  fotografiadas, cámaras sin enfoque o emuladores sin cámara real).
+- Si no hay cámara, falta el permiso o la etiqueta está dañada, la pantalla lo explica y permite
+  **escribir el código** (campo sin autocorrección ni sugerencias del teclado).
+- Movimientos: escanear el artículo, elegir almacén (y ubicación opcional), tipo (entrada, salida,
+  ajuste + / −), cantidad y motivo. Muestra la existencia actual y no deja sacar más de lo disponible;
+  al registrar muestra el saldo resultante y queda listo para el siguiente artículo.
+
+## Seguridad
+
+- La sesión (token, usuario, servidor y apariencia) se guarda en el almacenamiento cifrado del
+  dispositivo (`flutter_secure_storage`: AES-GCM con llave en el Android Keystore), nunca en texto
+  plano; `allowBackup="false"`.
+- Al abrir la app se descarta el token vencido (claim `exp`); si el servidor responde 401 (token
+  revocado o usuario desactivado) la sesión se cierra y se vuelve al inicio de sesión.
+- Cerrar sesión revoca el token en el servidor (`POST /api/auth/logout`).
+- HTTP sin cifrar solo hacia el propio equipo (`127.0.0.1`, `localhost`, `10.0.2.2`); la nube va por
+  HTTPS.
+- Cada operación queda en la bitácora de auditoría como cualquier otra petición a la API.
+
+## Personalización
+
+Tras iniciar sesión la app lee `GET /api/tenant/ui-config` y aplica el color primario y el modo
+claro u oscuro que la empresa configuró en la web.
+
+## Ejecutar
+
+```bash
+cd mobile
+flutter pub get
+flutter test
+flutter run                 # con un teléfono o emulador conectado
+flutter build apk --release # APK que apunta por defecto a la nube
+```
+
+Las compilaciones de depuración apuntan a `http://127.0.0.1:8080`; en el emulador o en un teléfono
+por USB se expone el backend local con:
+
+```bash
+adb reverse tcp:8080 tcp:8080
+```
+
+La dirección del servidor se puede cambiar en la pantalla de inicio de sesión (Nube o equipo local).
+
+Notas para MEmu (x86_64):
+
+- Instalar el APK de su arquitectura: `flutter build apk --debug --split-per-abi` y luego
+  `app-x86_64-debug.apk`. Con el APK universal, MEmu elige la ABI ARM y algunas librerías nativas no
+  cargan.
+- Su cámara virtual no entrega imagen; para probar la lectura se usa **Desde una foto** con una
+  etiqueta copiada a la galería (`adb push etiqueta.png /sdcard/Pictures/`).
+- `android/gradle.properties` desactiva la compilación incremental de Kotlin: en Windows falla cuando
+  la caché de pub y el proyecto están en discos distintos.
+
+## Pruebas
+
+- `test/modulos_test.dart`: visibilidad por rol, permiso y plan (almacenero, Admin, plan sin el
+  módulo, Super Admin) y lectura del token (permisos y vencimiento).
+- `test/login_test.dart`: inicio de sesión y validación de campos.
+- Probado en MEmu (Android 9) contra el backend local con tres perfiles:
+
+  | Perfil | Ve | Probado |
+  |---|---|---|
+  | Admin (plan Avanzado) | Movimientos, Existencias, Artículos, Pedidos, MRP, Alertas | Existencias, pedidos, corridas con órdenes, alertas; salida de 5 und (24 → 19) con validación de existencia |
+  | Almacenero | Movimientos, Existencias, Artículos | Búsqueda y detalle con existencias por almacén |
+  | Super Admin | Empresas | Consola con plan, estado, vencimiento y consumo por empresa |
+
+  También: sesión conservada al reabrir la app, cierre de sesión, cámara abierta con permiso concedido y
+  lectura de una etiqueta QR desde una foto (ML Kit) que selecciona el artículo.

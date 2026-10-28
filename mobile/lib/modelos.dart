@@ -1,0 +1,202 @@
+/// Modelos de las respuestas de la API que usa la app.
+library;
+
+double _numero(dynamic valor) => valor is num ? valor.toDouble() : double.tryParse('${valor ?? ''}') ?? 0;
+
+DateTime? _fecha(dynamic valor) => valor == null ? null : DateTime.tryParse(valor.toString())?.toLocal();
+
+class Articulo {
+  Articulo.desdeJson(Map<String, dynamic> json)
+      : id = json['id'] as int,
+        codigo = (json['codigo'] ?? '').toString(),
+        descripcion = (json['descripcion'] ?? '').toString(),
+        tipo = json['tipo']?.toString(),
+        origen = json['origen']?.toString(),
+        unidad = (json['simboloUnidad'] ?? json['nombreUnidad'] ?? '').toString(),
+        leadTime = (json['leadTime'] as num?)?.toInt(),
+        claseAbc = json['clasificacionAbc']?.toString(),
+        activo = json['activo'] != false;
+
+  final int id;
+  final String codigo;
+  final String descripcion;
+  final String? tipo;
+  final String? origen;
+  final String unidad;
+  final int? leadTime;
+  final String? claseAbc;
+  final bool activo;
+
+  bool coincide(String texto) {
+    final t = texto.trim().toLowerCase();
+    return t.isEmpty || codigo.toLowerCase().contains(t) || descripcion.toLowerCase().contains(t);
+  }
+}
+
+class Saldo {
+  Saldo.desdeJson(Map<String, dynamic> json)
+      : idArticulo = json['idArticulo'] as int,
+        codigoArticulo = (json['codigoArticulo'] ?? '').toString(),
+        descripcionArticulo = (json['descripcionArticulo'] ?? '').toString(),
+        unidad = (json['unidadMedida'] ?? '').toString(),
+        idAlmacen = json['idAlmacen'] as int,
+        almacen = (json['nombreAlmacen'] ?? '').toString(),
+        cantidad = _numero(json['cantidadDisponible']);
+
+  final int idArticulo;
+  final String codigoArticulo;
+  final String descripcionArticulo;
+  final String unidad;
+  final int idAlmacen;
+  final String almacen;
+  final double cantidad;
+}
+
+class Almacen {
+  Almacen.desdeJson(Map<String, dynamic> json)
+      : id = json['id'] as int,
+        nombre = (json['nombre'] ?? '').toString(),
+        activo = json['activo'] != false;
+
+  final int id;
+  final String nombre;
+  final bool activo;
+}
+
+class Ubicacion {
+  Ubicacion.desdeJson(Map<String, dynamic> json)
+      : id = json['id'] as int,
+        nombre = (json['nombre'] ?? '').toString();
+
+  final int id;
+  final String nombre;
+}
+
+class LineaPedido {
+  LineaPedido.desdeJson(Map<String, dynamic> json)
+      : codigoArticulo = (json['codigoArticulo'] ?? '').toString(),
+        descripcionArticulo = (json['descripcionArticulo'] ?? '').toString(),
+        unidad = (json['unidadMedida'] ?? '').toString(),
+        cantidad = _numero(json['cantidad']);
+
+  final String codigoArticulo;
+  final String descripcionArticulo;
+  final String unidad;
+  final double cantidad;
+}
+
+class Pedido {
+  Pedido.desdeJson(Map<String, dynamic> json)
+      : id = json['id'] as int,
+        codigo = (json['codigoPedido'] ?? '').toString(),
+        cliente = (json['cliente'] ?? '').toString(),
+        fechaEmision = _fecha(json['fechaEmision']),
+        fechaComprometida = _fecha(json['fechaComprometida']),
+        estado = (json['estado'] ?? '').toString(),
+        lineas = ((json['lineas'] as List?) ?? const [])
+            .map((l) => LineaPedido.desdeJson(l as Map<String, dynamic>))
+            .toList();
+
+  final int id;
+  final String codigo;
+  final String cliente;
+  final DateTime? fechaEmision;
+  final DateTime? fechaComprometida;
+  final String estado;
+  final List<LineaPedido> lineas;
+}
+
+class CorridaMrp {
+  CorridaMrp.desdeJson(Map<String, dynamic> json)
+      : id = json['id'] as int,
+        codigo = (json['codigo'] ?? '#${json['id']}').toString(),
+        fecha = _fecha(json['fechaEjecucion']),
+        tipo = (json['tipo'] ?? '').toString(),
+        estado = (json['estado'] ?? '').toString(),
+        articulos = (json['totalArticulosProcesados'] as num?)?.toInt() ?? 0,
+        ordenes = (json['totalOrdenesGeneradas'] as num?)?.toInt() ?? 0;
+
+  final int id;
+  final String codigo;
+  final DateTime? fecha;
+  final String tipo;
+  final String estado;
+  final int articulos;
+  final int ordenes;
+}
+
+class OrdenPlanificada {
+  OrdenPlanificada.desdeJson(Map<String, dynamic> json)
+      : codigoArticulo = (json['articuloCodigo'] ?? '').toString(),
+        descripcionArticulo = (json['articuloDescripcion'] ?? '').toString(),
+        tipo = (json['tipoOrden'] ?? '').toString(),
+        cantidad = _numero(json['cantidad']),
+        fechaLiberacion = _fecha(json['fechaLiberacion']),
+        fechaRequerida = _fecha(json['fechaRequerida']),
+        semana = (json['semanaPeriodo'] as num?)?.toInt();
+
+  final String codigoArticulo;
+  final String descripcionArticulo;
+  final String tipo;
+  final double cantidad;
+  final DateTime? fechaLiberacion;
+  final DateTime? fechaRequerida;
+  final int? semana;
+}
+
+class ExcepcionMrp {
+  ExcepcionMrp.desdeJson(Map<String, dynamic> json)
+      : codigoArticulo = (json['articuloCodigo'] ?? '').toString(),
+        tipo = (json['tipoExcepcion'] ?? '').toString(),
+        descripcion = (json['descripcion'] ?? '').toString(),
+        resuelto = json['resuelto'] == true;
+
+  final String codigoArticulo;
+  final String tipo;
+  final String descripcion;
+  final bool resuelto;
+}
+
+class Notificacion {
+  Notificacion.desdeJson(Map<String, dynamic> json)
+      : id = json['id'] as int,
+        tipo = (json['tipo'] ?? '').toString(),
+        severidad = (json['severidad'] ?? '').toString(),
+        titulo = (json['titulo'] ?? '').toString(),
+        detalle = (json['detalle'] ?? '').toString(),
+        codigoArticulo = json['articuloCodigo']?.toString(),
+        leida = json['leida'] == true,
+        creada = _fecha(json['creadaEn']);
+
+  final int id;
+  final String tipo;
+  final String severidad;
+  final String titulo;
+  final String detalle;
+  final String? codigoArticulo;
+  final bool leida;
+  final DateTime? creada;
+}
+
+class Empresa {
+  Empresa.desdeJson(Map<String, dynamic> json)
+      : id = json['idEmpresa'] as int,
+        razonSocial = (json['razonSocial'] ?? '').toString(),
+        nit = (json['nit'] ?? '').toString(),
+        plan = (json['planActual'] ?? '').toString(),
+        estado = (json['estadoSuscripcion'] ?? '').toString(),
+        vencimiento = _fecha(json['fechaVencimiento']),
+        usuarios = (json['totalUsuarios'] as num?)?.toInt() ?? 0,
+        articulos = (json['totalArticulos'] as num?)?.toInt() ?? 0,
+        adminEmail = json['adminEmail']?.toString();
+
+  final int id;
+  final String razonSocial;
+  final String nit;
+  final String plan;
+  final String estado;
+  final DateTime? vencimiento;
+  final int usuarios;
+  final int articulos;
+  final String? adminEmail;
+}

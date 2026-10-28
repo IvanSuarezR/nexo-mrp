@@ -1,5 +1,5 @@
-<section class="mx-auto max-w-6xl space-y-6" aria-labelledby="personalizacion-title">
-  <header class="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-5">
+<section class="mx-auto max-w-7xl space-y-6 pb-24" aria-labelledby="personalizacion-title">
+  <header class="flex flex-wrap items-start justify-between gap-4">
     <div>
       <h1 id="personalizacion-title" class="text-2xl font-bold text-ink">
         {{ 'CUSTOMIZATION.title' | translate }}
@@ -7,161 +7,380 @@
       <p class="mt-1 max-w-2xl text-sm text-muted">{{ 'CUSTOMIZATION.subtitle' | translate }}</p>
     </div>
     <button type="button" (click)="resetDefaults()" [disabled]="busy()"
-      class="rounded-md border border-line px-3 py-2 text-sm font-semibold text-ink hover:bg-app-bg disabled:opacity-50">
+      class="inline-flex items-center gap-2 rounded-lg border border-line bg-card px-3 py-2 text-sm font-semibold text-ink hover:bg-subtle disabled:opacity-50">
+      <i class="pi pi-refresh text-xs" aria-hidden="true"></i>
       {{ 'CUSTOMIZATION.reset' | translate }}
     </button>
   </header>
 
-  <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_19rem]">
+  <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
     <form [formGroup]="form" (ngSubmit)="save()" class="space-y-6">
-      <section class="space-y-4" aria-labelledby="theme-section-title">
-        <h2 id="theme-section-title" class="text-base font-bold text-ink">{{ 'CUSTOMIZATION.colors' | translate }}</h2>
-        <div class="grid gap-4 sm:grid-cols-3">
-          @for (field of [
-            { key: 'colorPrimario', label: 'CUSTOMIZATION.primary' },
-            { key: 'colorSecundario', label: 'CUSTOMIZATION.secondary' },
-            { key: 'colorAcento', label: 'CUSTOMIZATION.accent' }
-          ]; track field.key) {
-            <label class="block space-y-2 text-sm font-medium text-ink">
-              <span>{{ field.label | translate }}</span>
-              <span class="flex items-center gap-2 rounded-md border border-line bg-card p-2">
-                <input type="color" [value]="$any(form.controls)[field.key].value"
-                  (input)="onColorInput($any(field).key, $any($event.target).value)"
-                  class="h-9 w-10 cursor-pointer rounded border-0 bg-transparent p-0" />
-                <input type="text" [formControl]="$any(form.controls)[field.key]"
-                  (input)="onFieldChange()" maxlength="7" spellcheck="false"
-                  class="min-w-0 flex-1 bg-transparent font-mono text-sm uppercase outline-none" />
+      <!-- Tema de color -->
+      <section class="rounded-xl border border-line bg-card p-5 shadow-card space-y-4" aria-labelledby="tema-title">
+        <div class="flex items-start gap-3">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
+            <i class="pi pi-palette" aria-hidden="true"></i>
+          </span>
+          <div>
+            <h2 id="tema-title" class="text-base font-bold text-ink">{{ 'CUSTOMIZATION.themes' | translate }}</h2>
+            <p class="text-sm text-muted">{{ 'CUSTOMIZATION.themesHelp' | translate }}</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3" role="radiogroup" [attr.aria-label]="'CUSTOMIZATION.themes' | translate">
+          @for (tema of temas; track tema.id) {
+            <button type="button" role="radio" (click)="aplicarTema(tema)"
+              [attr.aria-checked]="temaActivo() === tema.id"
+              class="group flex items-center gap-3 rounded-lg border p-3 text-left transition-colors"
+              [class]="temaActivo() === tema.id ? 'border-brand bg-brand-soft' : 'border-line hover:border-slate-300 hover:bg-subtle'">
+              <span class="flex -space-x-1.5" aria-hidden="true">
+                <span class="h-6 w-6 rounded-full border-2 border-white" [style.background]="tema.colorSecundario"></span>
+                <span class="h-6 w-6 rounded-full border-2 border-white" [style.background]="tema.colorPrimario"></span>
+                <span class="h-6 w-6 rounded-full border-2 border-white" [style.background]="tema.colorAcento"></span>
               </span>
-              @if ($any(form.controls)[field.key].touched && $any(form.controls)[field.key].invalid) {
-                <span class="text-xs text-danger">{{ 'CUSTOMIZATION.invalidColor' | translate }}</span>
+              <span class="min-w-0 flex-1 truncate text-sm font-semibold text-ink">
+                {{ 'CUSTOMIZATION.presets.' + tema.id | translate }}
+              </span>
+              @if (temaActivo() === tema.id) {
+                <i class="pi pi-check-circle text-brand" aria-hidden="true"></i>
               }
-            </label>
+            </button>
+          }
+        </div>
+
+        <div class="rounded-lg border border-line">
+          <button type="button" (click)="coloresAbiertos.set(!coloresAbiertos())" [attr.aria-expanded]="coloresAbiertos()"
+            aria-controls="colores-personalizados"
+            class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm font-semibold text-ink hover:bg-subtle rounded-lg">
+            <span class="flex items-center gap-2">
+              <i class="pi pi-sliders-h text-muted" aria-hidden="true"></i>
+              {{ 'CUSTOMIZATION.customColors' | translate }}
+              @if (!temaActivo()) {
+                <span class="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand">
+                  {{ 'CUSTOMIZATION.custom' | translate }}
+                </span>
+              }
+            </span>
+            <i class="pi text-xs text-muted" [class.pi-chevron-down]="!coloresAbiertos()" [class.pi-chevron-up]="coloresAbiertos()" aria-hidden="true"></i>
+          </button>
+          @if (coloresAbiertos()) {
+            <div id="colores-personalizados" class="grid gap-4 border-t border-line p-4 sm:grid-cols-3">
+              @for (field of camposColor; track field.key) {
+                <label class="block space-y-1.5">
+                  <span class="block text-sm font-semibold text-ink">{{ field.label | translate }}</span>
+                  <span class="block text-xs text-muted">{{ field.help | translate }}</span>
+                  <span class="flex items-center gap-2 rounded-lg border border-line bg-card p-1.5 focus-within:border-brand">
+                    <input type="color" [value]="form.controls[field.key].value"
+                      (input)="onColorInput(field.key, $any($event.target).value)"
+                      [attr.aria-label]="field.label | translate"
+                      class="h-9 w-10 cursor-pointer rounded-md border-0 bg-transparent p-0" />
+                    <input type="text" [formControl]="form.controls[field.key]"
+                      (input)="onColorInput(field.key, $any($event.target).value)" maxlength="7" spellcheck="false"
+                      class="min-w-0 flex-1 bg-transparent font-mono text-sm uppercase text-ink outline-none" />
+                    <span class="rounded-md px-2 py-1 text-xs font-bold" aria-hidden="true"
+                      [style.background]="form.controls[field.key].value" [style.color]="textoSobre(form.controls[field.key].value)">Aa</span>
+                  </span>
+                  @if (form.controls[field.key].touched && form.controls[field.key].invalid) {
+                    <span class="block text-xs text-danger" role="alert">{{ 'CUSTOMIZATION.invalidColor' | translate }}</span>
+                  }
+                </label>
+              }
+            </div>
           }
         </div>
         @if (hasContrastError()) {
-          <p role="alert" class="text-sm text-danger">{{ 'CUSTOMIZATION.contrastError' | translate }}</p>
+          <p role="alert" class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{{ 'CUSTOMIZATION.contrastError' | translate }}</p>
         }
-        <fieldset class="space-y-2">
-          <legend class="text-sm font-medium text-ink">{{ 'CUSTOMIZATION.mode' | translate }}</legend>
-          <div class="inline-flex rounded-md border border-line p-1" role="group">
-            <button type="button" (click)="form.controls.modoTema.setValue('CLARO'); onFieldChange()"
-              [attr.aria-pressed]="form.controls.modoTema.value === 'CLARO'"
-              class="rounded px-4 py-2 text-sm aria-pressed:bg-brand aria-pressed:text-[var(--tenant-primary-contrast)]">
-              {{ 'CUSTOMIZATION.light' | translate }}
-            </button>
-            <button type="button" (click)="form.controls.modoTema.setValue('OSCURO'); onFieldChange()"
-              [attr.aria-pressed]="form.controls.modoTema.value === 'OSCURO'"
-              class="rounded px-4 py-2 text-sm aria-pressed:bg-brand aria-pressed:text-[var(--tenant-primary-contrast)]">
-              {{ 'CUSTOMIZATION.dark' | translate }}
-            </button>
-          </div>
-        </fieldset>
       </section>
 
-      <section class="space-y-4 border-t border-line pt-5" aria-labelledby="logo-section-title">
-        <h2 id="logo-section-title" class="text-base font-bold text-ink">{{ 'CUSTOMIZATION.logo' | translate }}</h2>
-        <p class="text-xs text-muted">{{ 'CUSTOMIZATION.logoHelp' | translate }}</p>
-        <div class="flex flex-wrap items-center gap-4">
-          <img [src]="logoSrc() || '/logo-nexo2.png'" [alt]="'CUSTOMIZATION.logoPreviewAlt' | translate"
-            class="h-16 w-40 rounded border border-line bg-white object-contain p-2" />
-          <label class="inline-flex cursor-pointer items-center rounded-md border border-line px-3 py-2 text-sm font-semibold hover:bg-app-bg">
-            {{ 'CUSTOMIZATION.upload' | translate }}
+      <!-- Apariencia -->
+      <section class="rounded-xl border border-line bg-card p-5 shadow-card space-y-4" aria-labelledby="apariencia-title">
+        <div class="flex items-start gap-3">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
+            <i class="pi pi-sun" aria-hidden="true"></i>
+          </span>
+          <div>
+            <h2 id="apariencia-title" class="text-base font-bold text-ink">{{ 'CUSTOMIZATION.appearance' | translate }}</h2>
+            <p class="text-sm text-muted">{{ 'CUSTOMIZATION.appearanceHelp' | translate }}</p>
+          </div>
+        </div>
+        <div class="grid gap-3 sm:grid-cols-2" role="radiogroup" [attr.aria-label]="'CUSTOMIZATION.mode' | translate">
+          @for (modo of [
+            { valor: 'CLARO', icono: 'pi-sun', titulo: 'CUSTOMIZATION.light', ayuda: 'CUSTOMIZATION.lightHelp', fondo: '#eef2f7', tarjeta: '#ffffff', linea: '#cbd5e1' },
+            { valor: 'OSCURO', icono: 'pi-moon', titulo: 'CUSTOMIZATION.dark', ayuda: 'CUSTOMIZATION.darkHelp', fondo: '#0b1120', tarjeta: '#111a2e', linea: '#34445f' }
+          ]; track modo.valor) {
+            <button type="button" role="radio" (click)="elegir('modoTema', $any(modo.valor))"
+              [attr.aria-checked]="form.controls.modoTema.value === modo.valor"
+              class="flex items-center gap-4 rounded-lg border p-3 text-left transition-colors"
+              [class]="form.controls.modoTema.value === modo.valor ? 'border-brand bg-brand-soft' : 'border-line hover:bg-subtle'">
+              <span class="flex h-14 w-20 shrink-0 flex-col gap-1 rounded-md p-1.5" [style.background]="modo.fondo" aria-hidden="true">
+                <span class="h-2 w-10 rounded" [style.background]="form.controls.colorPrimario.value"></span>
+                <span class="flex-1 rounded" [style.background]="modo.tarjeta" [style.border]="'1px solid ' + modo.linea"></span>
+              </span>
+              <span class="min-w-0">
+                <span class="flex items-center gap-1.5 text-sm font-semibold text-ink">
+                  <i class="pi {{ modo.icono }} text-xs" aria-hidden="true"></i>{{ modo.titulo | translate }}
+                </span>
+                <span class="block text-xs text-muted">{{ modo.ayuda | translate }}</span>
+              </span>
+            </button>
+          }
+        </div>
+      </section>
+
+      <!-- Logo -->
+      <section class="rounded-xl border border-line bg-card p-5 shadow-card space-y-4" aria-labelledby="logo-section-title">
+        <div class="flex items-start gap-3">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
+            <i class="pi pi-image" aria-hidden="true"></i>
+          </span>
+          <div>
+            <h2 id="logo-section-title" class="text-base font-bold text-ink">{{ 'CUSTOMIZATION.logo' | translate }}</h2>
+            <p class="text-sm text-muted">{{ 'CUSTOMIZATION.logoHelp' | translate }}</p>
+          </div>
+        </div>
+        <div class="grid gap-4 md:grid-cols-[minmax(0,1fr)_auto]">
+          <label (dragover)="onLogoDragOver($event)" (dragleave)="arrastrandoLogo.set(false)" (drop)="onLogoDrop($event)"
+            class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-6 text-center transition-colors"
+            [class]="arrastrandoLogo() ? 'border-brand bg-brand-soft' : 'border-line hover:border-slate-300 hover:bg-subtle'">
+            <i class="pi pi-upload text-xl text-muted" aria-hidden="true"></i>
+            <span class="text-sm font-semibold text-ink">{{ 'CUSTOMIZATION.logoDrop' | translate }}</span>
+            <span class="text-xs text-muted">PNG · JPG · SVG · 2 MB</span>
             <input class="sr-only" type="file" accept="image/png,image/jpeg,image/svg+xml,.png,.jpg,.jpeg,.svg"
               (change)="onLogoSelected($event)" />
           </label>
-          @if (config().logoDisponible || logoFile()) {
-            <button type="button" (click)="requestLogoReset()" class="text-sm font-semibold text-danger hover:underline">
-              {{ 'CUSTOMIZATION.resetLogo' | translate }}
-            </button>
-          }
+          <div class="flex gap-3">
+            <figure class="space-y-1 text-center">
+              <span class="flex h-20 w-32 items-center justify-center rounded-lg border border-slate-200 bg-white p-2 tema-fijo-claro">
+                <img [src]="logoSrc() || '/logo-nexo2.png'" [alt]="'CUSTOMIZATION.logoPreviewAlt' | translate" class="max-h-full max-w-full object-contain" />
+              </span>
+              <figcaption class="text-[11px] text-muted">{{ 'CUSTOMIZATION.logoOnLight' | translate }}</figcaption>
+            </figure>
+            <figure class="space-y-1 text-center">
+              <span class="flex h-20 w-32 items-center justify-center rounded-lg p-2" [style.background]="form.controls.colorSecundario.value">
+                <img [src]="logoSrc() || '/logo-nexo2.png'" alt="" class="max-h-full max-w-full object-contain" />
+              </span>
+              <figcaption class="text-[11px] text-muted">{{ 'CUSTOMIZATION.logoOnMenu' | translate }}</figcaption>
+            </figure>
+          </div>
         </div>
+        @if (config().logoDisponible || logoFile()) {
+          <button type="button" (click)="requestLogoReset()" class="inline-flex items-center gap-1.5 text-sm font-semibold text-danger hover:underline">
+            <i class="pi pi-trash text-xs" aria-hidden="true"></i>{{ 'CUSTOMIZATION.resetLogo' | translate }}
+          </button>
+        }
         @if (logoError()) { <p role="alert" class="text-sm text-danger">{{ logoError() }}</p> }
       </section>
 
-      <section class="grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
-        <label class="space-y-2 text-sm font-medium text-ink">
-          <span>{{ 'CUSTOMIZATION.language' | translate }}</span>
-          <select formControlName="idiomaDefecto" (change)="onFieldChange()"
-            class="w-full rounded-md border border-line bg-card px-3 py-2.5 text-ink">
-            <option value="es">Español</option>
-            <option value="en">English</option>
-          </select>
-        </label>
-        <label class="space-y-2 text-sm font-medium text-ink">
-          <span>{{ 'CUSTOMIZATION.menu' | translate }}</span>
-          <select formControlName="posicionMenu" (change)="onFieldChange()"
-            class="w-full rounded-md border border-line bg-card px-3 py-2.5 text-ink">
-            <option value="LATERAL">{{ 'CUSTOMIZATION.side' | translate }}</option>
-            <option value="SUPERIOR">{{ 'CUSTOMIZATION.top' | translate }}</option>
-          </select>
-        </label>
-        <div class="sm:col-span-2">
-          <label class="flex items-center gap-2 text-sm text-ink">
-            <input type="checkbox" formControlName="menuColapsado" (change)="onFieldChange()"
-              [disabled]="form.controls.posicionMenu.value === 'SUPERIOR'" class="accent-brand" />
-            {{ 'CUSTOMIZATION.collapsed' | translate }}
-          </label>
-          @if (form.controls.posicionMenu.value === 'SUPERIOR') {
-            <p class="ml-6 mt-1 text-xs text-muted">{{ 'CUSTOMIZATION.topMenuCollapseUnavailable' | translate }}</p>
+      <!-- Idioma y menú -->
+      <section class="rounded-xl border border-line bg-card p-5 shadow-card space-y-5" aria-labelledby="navegacion-title">
+        <div class="flex items-start gap-3">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
+            <i class="pi pi-compass" aria-hidden="true"></i>
+          </span>
+          <div>
+            <h2 id="navegacion-title" class="text-base font-bold text-ink">{{ 'CUSTOMIZATION.navigation' | translate }}</h2>
+            <p class="text-sm text-muted">{{ 'CUSTOMIZATION.navigationHelp' | translate }}</p>
+          </div>
+        </div>
+
+        <div class="grid gap-5 md:grid-cols-2">
+          <fieldset class="space-y-2">
+            <legend class="text-sm font-semibold text-ink">{{ 'CUSTOMIZATION.language' | translate }}</legend>
+            <div class="inline-flex rounded-lg border border-line bg-subtle p-1" role="radiogroup">
+              @for (idioma of [{ valor: 'es', texto: 'Español' }, { valor: 'en', texto: 'English' }]; track idioma.valor) {
+                <button type="button" role="radio" (click)="elegir('idiomaDefecto', $any(idioma.valor))"
+                  [attr.aria-checked]="form.controls.idiomaDefecto.value === idioma.valor"
+                  class="rounded-md px-4 py-1.5 text-sm font-semibold transition-colors"
+                  [class]="form.controls.idiomaDefecto.value === idioma.valor ? 'bg-card text-ink shadow-sm' : 'text-muted hover:text-ink'">
+                  {{ idioma.texto }}
+                </button>
+              }
+            </div>
+          </fieldset>
+
+          <fieldset class="space-y-2">
+            <legend class="text-sm font-semibold text-ink">{{ 'CUSTOMIZATION.menu' | translate }}</legend>
+            <div class="grid grid-cols-2 gap-2" role="radiogroup">
+              @for (posicion of [{ valor: 'LATERAL', texto: 'CUSTOMIZATION.side' }, { valor: 'SUPERIOR', texto: 'CUSTOMIZATION.top' }]; track posicion.valor) {
+                <button type="button" role="radio" (click)="elegir('posicionMenu', $any(posicion.valor))"
+                  [attr.aria-checked]="form.controls.posicionMenu.value === posicion.valor"
+                  class="flex items-center gap-2 rounded-lg border p-2 text-left text-sm font-semibold text-ink transition-colors"
+                  [class]="form.controls.posicionMenu.value === posicion.valor ? 'border-brand bg-brand-soft' : 'border-line hover:bg-subtle'">
+                  <span class="flex h-8 w-10 shrink-0 overflow-hidden rounded border border-line bg-subtle" aria-hidden="true"
+                    [class.flex-col]="posicion.valor === 'SUPERIOR'">
+                    <span [class]="posicion.valor === 'SUPERIOR' ? 'h-2 w-full' : 'h-full w-2.5'" [style.background]="form.controls.colorSecundario.value"></span>
+                  </span>
+                  {{ posicion.texto | translate }}
+                </button>
+              }
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="flex items-start justify-between gap-4 rounded-lg bg-subtle px-4 py-3">
+          <div>
+            <p class="text-sm font-semibold text-ink">{{ 'CUSTOMIZATION.collapsed' | translate }}</p>
+            <p class="text-xs text-muted">
+              {{ (form.controls.posicionMenu.value === 'SUPERIOR' ? 'CUSTOMIZATION.topMenuCollapseUnavailable' : 'CUSTOMIZATION.collapsedHelp') | translate }}
+            </p>
+          </div>
+          <button type="button" role="switch" [attr.aria-checked]="form.controls.menuColapsado.value"
+            [attr.aria-label]="'CUSTOMIZATION.collapsed' | translate"
+            [disabled]="form.controls.posicionMenu.value === 'SUPERIOR'"
+            (click)="form.controls.menuColapsado.setValue(!form.controls.menuColapsado.value); onFieldChange()"
+            class="relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-40"
+            [class]="form.controls.menuColapsado.value ? 'bg-brand' : 'bg-slate-300'">
+            <span class="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all tema-fijo-claro"
+              [class]="form.controls.menuColapsado.value ? 'left-5.5' : 'left-0.5'"></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Opciones del menú -->
+      <section class="rounded-xl border border-line bg-card p-5 shadow-card space-y-4" aria-labelledby="items-section-title">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
+              <i class="pi pi-list" aria-hidden="true"></i>
+            </span>
+            <div>
+              <h2 id="items-section-title" class="text-base font-bold text-ink">{{ 'CUSTOMIZATION.items' | translate }}</h2>
+              <p class="text-sm text-muted">{{ 'CUSTOMIZATION.itemsHelp' | translate }}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 text-sm">
+            <span class="text-muted">{{ 'CUSTOMIZATION.visibleCount' | translate: { visibles: visibles(), total: menuItems().length } }}</span>
+            @if (visibles() < menuItems().length) {
+              <button type="button" (click)="mostrarTodo()" class="font-semibold text-brand hover:underline">
+                {{ 'CUSTOMIZATION.showAll' | translate }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="grid gap-4 lg:grid-cols-2">
+          @for (grupo of menuPorGrupo(); track grupo.titulo) {
+            <div class="rounded-lg border border-line">
+              <p class="border-b border-line bg-subtle px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-muted rounded-t-lg">
+                {{ ('MENU.' + grupo.titulo) | translate }}
+              </p>
+              <ul class="divide-y divide-line">
+                @for (item of grupo.items; track item.key) {
+                  <li class="flex items-center gap-2 px-3 py-2">
+                    <button type="button" role="switch" [attr.aria-checked]="item.visible"
+                      [attr.aria-label]="('MENU.' + item.label | translate) + ': ' + ('CUSTOMIZATION.visible' | translate)"
+                      (click)="toggleMenuItem(item.key, !item.visible)"
+                      class="relative h-5 w-9 shrink-0 rounded-full transition-colors"
+                      [class]="item.visible ? 'bg-brand' : 'bg-slate-300'">
+                      <span class="absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all tema-fijo-claro"
+                        [class]="item.visible ? 'left-4.5' : 'left-0.5'"></span>
+                    </button>
+                    <span class="min-w-0 flex-1 truncate text-sm" [class]="item.visible ? 'text-ink' : 'text-muted line-through'">
+                      {{ ('MENU.' + item.label) | translate }}
+                    </span>
+                    <button type="button" (click)="moveMenuItem(item.key, -1)" [disabled]="esPrimeroDelGrupo(item.key)"
+                      [attr.aria-label]="'CUSTOMIZATION.moveUp' | translate: { item: (('MENU.' + item.label) | translate) }"
+                      class="h-7 w-7 rounded-md text-muted hover:bg-subtle hover:text-ink disabled:opacity-30">
+                      <i class="pi pi-arrow-up text-xs" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" (click)="moveMenuItem(item.key, 1)" [disabled]="esUltimoDelGrupo(item.key)"
+                      [attr.aria-label]="'CUSTOMIZATION.moveDown' | translate: { item: (('MENU.' + item.label) | translate) }"
+                      class="h-7 w-7 rounded-md text-muted hover:bg-subtle hover:text-ink disabled:opacity-30">
+                      <i class="pi pi-arrow-down text-xs" aria-hidden="true"></i>
+                    </button>
+                  </li>
+                }
+              </ul>
+            </div>
           }
         </div>
       </section>
 
-      <section class="space-y-3 border-t border-line pt-5" aria-labelledby="items-section-title">
-        <h2 id="items-section-title" class="text-base font-bold text-ink">{{ 'CUSTOMIZATION.items' | translate }}</h2>
-        <ul class="divide-y divide-line rounded-md border border-line">
-          @for (item of orderedMenu(); track item.key; let index = $index) {
-            <li class="flex items-center gap-3 bg-card px-3 py-2.5">
-              <label class="flex min-w-0 flex-1 items-center gap-2 text-sm text-ink">
-                <input type="checkbox" [checked]="item.visible" (change)="toggleMenuItem(item.key, $any($event.target).checked)"
-                  [attr.aria-label]="('MENU.' + item.label | translate) + ': ' + ('CUSTOMIZATION.visible' | translate)"
-                  class="accent-brand" />
-                <span class="truncate">{{ ('MENU.' + item.label) | translate }}</span>
-              </label>
-              <button type="button" (click)="moveMenuItem(item.key, -1)" [disabled]="index === 0"
-                [attr.aria-label]="'CUSTOMIZATION.moveUp' | translate: { item: (('MENU.' + item.label) | translate) }"
-                class="h-8 w-8 rounded hover:bg-app-bg disabled:opacity-30">
-                <i class="pi pi-arrow-up" aria-hidden="true"></i>
-              </button>
-              <button type="button" (click)="moveMenuItem(item.key, 1)" [disabled]="index === orderedMenu().length - 1"
-                [attr.aria-label]="'CUSTOMIZATION.moveDown' | translate: { item: (('MENU.' + item.label) | translate) }"
-                class="h-8 w-8 rounded hover:bg-app-bg disabled:opacity-30">
-                <i class="pi pi-arrow-down" aria-hidden="true"></i>
-              </button>
-            </li>
-          }
-        </ul>
-      </section>
-
-      <div class="flex flex-wrap justify-end gap-3 border-t border-line pt-5">
-        <button type="submit" [disabled]="busy() || form.invalid"
-          class="rounded-md bg-brand px-4 py-2.5 text-sm font-bold text-[var(--tenant-primary-contrast)] hover:opacity-90 disabled:opacity-50">
-          {{ 'CUSTOMIZATION.save' | translate }}
-        </button>
-      </div>
-    </form>
-
-    <aside class="h-fit space-y-4 rounded-md border border-line bg-card p-4 xl:sticky xl:top-5"
-      [attr.aria-label]="'CUSTOMIZATION.preview' | translate">
-      <h2 class="text-sm font-bold text-ink">{{ 'CUSTOMIZATION.preview' | translate }}</h2>
-      @if (hasContrastError()) {
-        <p role="alert" class="text-xs text-danger">{{ 'CUSTOMIZATION.contrastError' | translate }}</p>
-      }
-      <div class="overflow-hidden rounded border border-line" [attr.data-theme]="preview().modoTema === 'OSCURO' ? 'dark' : 'light'">
-        <div class="flex items-center gap-2 bg-[var(--tenant-secondary)] px-3 py-3 text-[var(--tenant-secondary-contrast)]">
-          <img [src]="logoSrc() || '/logo-nexo2.png'" alt="" class="h-8 w-8 object-contain" />
-          <span class="text-xs font-bold">Nexo MRP</span>
-        </div>
-        <div class="space-y-3 bg-app-bg p-3">
-          <div class="h-2 w-2/3 rounded bg-[var(--tenant-primary)]"></div>
-          <div class="h-2 w-full rounded bg-line"></div>
-          <div class="h-2 w-4/5 rounded bg-line"></div>
-          <button type="button" class="rounded bg-[var(--tenant-accent)] px-3 py-1.5 text-xs font-semibold text-[var(--tenant-accent-contrast)]">
+      <!-- Barra de guardado -->
+      <div class="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-card px-4 py-3 shadow-lg">
+        <p class="flex items-center gap-2 text-sm" [class]="sucio() ? 'text-ink font-semibold' : 'text-muted'" aria-live="polite">
+          <i class="pi" [class]="sucio() ? 'pi-circle-fill text-[8px] text-amber-500' : 'pi-check text-xs text-emerald-600'" aria-hidden="true"></i>
+          {{ (sucio() ? 'CUSTOMIZATION.unsaved' : 'CUSTOMIZATION.upToDate') | translate }}
+        </p>
+        <div class="flex gap-2">
+          <button type="button" (click)="descartar()" [disabled]="!sucio() || busy()"
+            class="rounded-lg border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-subtle disabled:opacity-40">
+            {{ 'CUSTOMIZATION.discard' | translate }}
+          </button>
+          <button type="submit" [disabled]="busy() || form.invalid || !sucio()"
+            class="rounded-lg bg-brand px-4 py-2 text-sm font-bold text-[var(--tenant-primary-contrast)] hover:bg-brand-strong disabled:opacity-40">
             {{ 'CUSTOMIZATION.save' | translate }}
           </button>
         </div>
       </div>
-      <p class="text-xs text-muted">{{ preview().idiomaDefecto === 'en' ? 'English' : 'Español' }} · {{ preview().modoTema }}</p>
+    </form>
+
+    <!-- Vista previa -->
+    <aside class="h-fit space-y-3 xl:sticky xl:top-4" [attr.aria-label]="'CUSTOMIZATION.preview' | translate">
+      <div class="rounded-xl border border-line bg-card p-4 shadow-card space-y-3">
+        <div>
+          <h2 class="text-sm font-bold text-ink">{{ 'CUSTOMIZATION.preview' | translate }}</h2>
+          <p class="text-xs text-muted">{{ 'CUSTOMIZATION.previewHelp' | translate }}</p>
+        </div>
+        <div class="overflow-hidden rounded-lg border border-line" [style]="estiloVistaPrevia()" aria-hidden="true">
+          <div class="flex" [class.flex-col]="borrador().posicionMenu === 'SUPERIOR'" style="height: 15rem; background: var(--pv-fondo); color: var(--pv-texto)">
+            <div class="flex shrink-0 gap-1 p-2"
+              [class]="borrador().posicionMenu === 'SUPERIOR' ? 'flex-row items-center' : 'w-24 flex-col'"
+              style="background: var(--pv-menu); color: var(--pv-menu-texto)">
+              <div class="mb-1 flex items-center gap-1 px-1">
+                <img [src]="logoSrc() || '/logo-nexo2.png'" alt="" class="h-4 w-4 object-contain" />
+                <span class="text-[9px] font-bold">NexoMRP</span>
+              </div>
+              @for (opcion of ['Tablero', 'Artículos', 'Inventario', 'MRP']; track opcion; let primero = $first) {
+                <span class="rounded px-1.5 py-1 text-[9px] font-semibold"
+                  [style.background]="primero ? 'var(--pv-primario)' : 'transparent'"
+                  [style.color]="primero ? 'var(--pv-primario-texto)' : 'inherit'">{{ opcion }}</span>
+              }
+            </div>
+            <div class="flex-1 space-y-2 p-2.5">
+              <div class="flex h-5 items-center rounded px-2 text-[8px]" style="background: var(--pv-tarjeta); border: 1px solid var(--pv-borde); color: var(--pv-tenue)">
+                Buscar…
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div class="rounded p-2" style="background: var(--pv-tarjeta); border: 1px solid var(--pv-borde)">
+                  <p class="text-[8px]" style="color: var(--pv-tenue)">Artículos</p>
+                  <p class="text-sm font-bold">24</p>
+                </div>
+                <div class="rounded p-2" style="background: var(--pv-tarjeta); border: 1px solid var(--pv-borde)">
+                  <p class="text-[8px]" style="color: var(--pv-tenue)">Alertas</p>
+                  <span class="mt-0.5 inline-block rounded px-1.5 text-[9px] font-bold" style="background: var(--pv-acento); color: var(--pv-acento-texto)">3 nuevas</span>
+                </div>
+              </div>
+              <div class="space-y-1.5 rounded p-2" style="background: var(--pv-tarjeta); border: 1px solid var(--pv-borde)">
+                @for (fila of [70, 55, 82]; track fila) {
+                  <div class="flex items-center gap-2">
+                    <span class="h-1.5 rounded" [style.width.%]="fila" style="background: var(--pv-borde)"></span>
+                  </div>
+                }
+              </div>
+              <span class="inline-block rounded px-2.5 py-1 text-[9px] font-bold" style="background: var(--pv-primario); color: var(--pv-primario-texto)">
+                {{ 'CUSTOMIZATION.save' | translate }}
+              </span>
+            </div>
+          </div>
+        </div>
+        <ul class="space-y-1.5 text-xs">
+          @for (field of camposColor; track field.key) {
+            <li class="flex items-center justify-between gap-2">
+              <span class="flex items-center gap-2 text-muted">
+                <span class="h-3 w-3 rounded-full border border-line" [style.background]="form.controls[field.key].value"></span>
+                {{ field.label | translate }}
+              </span>
+              @if (form.controls[field.key].valid) {
+                <span class="font-semibold text-emerald-600"><i class="pi pi-check text-[10px]" aria-hidden="true"></i> {{ 'CUSTOMIZATION.contrastOk' | translate }}</span>
+              } @else {
+                <span class="font-semibold text-danger"><i class="pi pi-exclamation-triangle text-[10px]" aria-hidden="true"></i> {{ 'CUSTOMIZATION.contrastLow' | translate }}</span>
+              }
+            </li>
+          }
+        </ul>
+      </div>
     </aside>
   </div>
 </section>

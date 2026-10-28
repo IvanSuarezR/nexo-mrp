@@ -36,12 +36,12 @@ import { ArticulosService } from '../services/articulos.service';
             <i class="pi pi-cog text-xl animate-spin-slow"></i>
           </div>
           <div class="space-y-1.5 text-xs text-blue-950">
-            <h4 class="font-bold text-[#0F172A] text-sm">Recálculo automático</h4>
-            <p class="leading-relaxed text-[#334155]">
+            <h4 class="font-bold text-ink text-sm">Recálculo automático</h4>
+            <p class="leading-relaxed text-slate-700">
               Se recalculará la clase ABC de todos los artículos activos según su consumo anual
               (<strong>A: 80 %</strong>, <strong>B: 15 %</strong>, <strong>C: 5 %</strong>).
             </p>
-            <p class="text-[11px] text-[#64748B]">
+            <p class="text-[11px] text-muted">
               Los artículos con clase manual no se modificarán.
             </p>
           </div>
@@ -55,19 +55,19 @@ import { ArticulosService } from '../services/articulos.service';
         }
 
         <!-- Botones de Acción -->
-        <div class="flex items-center justify-end gap-2 pt-3 border-t border-[#E2E8F0]">
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-line">
           <button
             type="button"
             (click)="cerrar()"
             [disabled]="loading()"
-            class="px-3.5 py-2 text-xs font-semibold text-[#64748B] hover:text-[#0F172A] hover:bg-slate-100 rounded-lg transition-colors cursor-pointer">
+            class="px-3.5 py-2 text-xs font-semibold text-muted hover:text-ink hover:bg-slate-100 rounded-lg transition-colors cursor-pointer">
             Cancelar
           </button>
           <button
             type="button"
             (click)="ejecutarCalculo()"
             [disabled]="loading()"
-            class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-50 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer">
+            class="inline-flex items-center gap-1.5 px-4 py-2 bg-brand hover:bg-brand-strong disabled:opacity-50 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer">
             @if (loading()) {
               <i class="pi pi-spinner animate-spin text-xs"></i>
               <span>Calculando...</span>

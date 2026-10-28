@@ -31,7 +31,7 @@
         type="button"
         (click)="upgradeVisible.set(true)"
         [disabled]="!datos() || !!datos()?.solicitudUpgradePendiente"
-        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#2563eb] hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <i class="pi pi-arrow-up text-xs"></i>
         <span>Mejorar plan</span>
@@ -102,7 +102,7 @@
               <span>{{ d.estado === 'ACTIVA' ? 'Activo' : d.estado }}</span>
             </span>
           </div>
-          <p class="text-sm font-bold text-[#2563eb] mt-1">
+          <p class="text-sm font-bold text-brand mt-1">
             USD {{ d.plan.precioMensual | number:'1.0-0' }} <span class="text-xs text-slate-400 font-normal">/ mes</span>
           </p>
         </div>
@@ -226,7 +226,7 @@
         @for (mod of d.plan.modulos; track mod) {
           @let info = moduloInfo(mod);
           <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50/80 border border-slate-100">
-            <div class="w-8 h-8 rounded-lg bg-blue-100/70 text-[#2563eb] flex items-center justify-center shrink-0">
+            <div class="w-8 h-8 rounded-lg bg-blue-100/70 text-brand flex items-center justify-center shrink-0">
               <i [class]="info.icon" class="text-xs"></i>
             </div>
             <div class="min-w-0">

@@ -43,12 +43,12 @@ interface TipoOpcion {
     >
       <ng-template #header>
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#1F5FE8] shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-brand shrink-0">
             <i class="pi pi-play text-sm"></i>
           </div>
           <div>
-            <h2 class="text-base font-bold text-[#0F172A] leading-tight">Lanzar Nueva Corrida MRP</h2>
-            <p class="text-xs text-[#64748B]">Configura y dispara el cálculo determinista de necesidades</p>
+            <h2 class="text-base font-bold text-ink leading-tight">Lanzar Nueva Corrida MRP</h2>
+            <p class="text-xs text-muted">Configura y dispara el cálculo determinista de necesidades</p>
           </div>
         </div>
       </ng-template>
@@ -56,7 +56,7 @@ interface TipoOpcion {
       <form [formGroup]="form" (ngSubmit)="iniciarCalculo()" class="space-y-4 pt-2">
         <!-- Campo Código (Opcional) -->
         <div class="space-y-1">
-          <label for="codigo" class="block text-xs font-semibold text-[#0F172A]">
+          <label for="codigo" class="block text-xs font-semibold text-ink">
             Código de Corrida <span class="text-slate-400 font-normal">(Opcional)</span>
           </label>
           <input
@@ -64,7 +64,7 @@ interface TipoOpcion {
             type="text"
             formControlName="codigo"
             [placeholder]="placeholderCodigo"
-            class="w-full h-9 px-3 bg-slate-50 border border-[#E2E8F0] rounded-lg text-xs font-mono text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#1F5FE8] focus:bg-white transition-all"
+            class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
           />
           <p class="text-[11px] text-slate-500">
             Si se deja en blanco, el sistema autogenerará un código semanal correlativo.
@@ -73,7 +73,7 @@ interface TipoOpcion {
 
         <!-- Campo Tipo de Corrida (Obligatorio) -->
         <div class="space-y-1">
-          <label for="tipo" class="block text-xs font-semibold text-[#0F172A]">
+          <label for="tipo" class="block text-xs font-semibold text-ink">
             Tipo de Corrida <span class="text-red-500">*</span>
           </label>
           <p-select
@@ -92,7 +92,7 @@ interface TipoOpcion {
                   [class.bg-blue-600]="selected?.value === 'OFICIAL'"
                   [class.bg-purple-600]="selected?.value === 'SIMULACION'"
                 ></span>
-                <span class="font-semibold text-xs text-[#0F172A]">{{ selected?.label }}</span>
+                <span class="font-semibold text-xs text-ink">{{ selected?.label }}</span>
               </div>
             </ng-template>
             <ng-template #item let-opt>
@@ -103,7 +103,7 @@ interface TipoOpcion {
                     [class.bg-blue-600]="opt.value === 'OFICIAL'"
                     [class.bg-purple-600]="opt.value === 'SIMULACION'"
                   ></span>
-                  <span class="font-semibold text-xs text-[#0F172A]">{{ opt.label }}</span>
+                  <span class="font-semibold text-xs text-ink">{{ opt.label }}</span>
                 </div>
                 <p class="text-[11px] text-slate-500 mt-0.5 pl-4">{{ opt.description }}</p>
               </div>
@@ -113,7 +113,7 @@ interface TipoOpcion {
 
         <!-- Campo Observaciones (Opcional) -->
         <div class="space-y-1">
-          <label for="observaciones" class="block text-xs font-semibold text-[#0F172A]">
+          <label for="observaciones" class="block text-xs font-semibold text-ink">
             Observaciones <span class="text-slate-400 font-normal">(Opcional)</span>
           </label>
           <textarea
@@ -122,7 +122,7 @@ interface TipoOpcion {
             rows="3"
             maxlength="255"
             placeholder="Ej. Corrida semanal con ajuste de lote mínimo para línea de ensamble..."
-            class="w-full px-3 py-2 bg-slate-50 border border-[#E2E8F0] rounded-lg text-xs text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#1F5FE8] focus:bg-white transition-all resize-none"
+            class="w-full px-3 py-2 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all resize-none"
           ></textarea>
         </div>
 
@@ -135,19 +135,19 @@ interface TipoOpcion {
         }
 
         <!-- Botones de Acción del Modal -->
-        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-[#E2E8F0]">
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-line">
           <button
             type="button"
             (click)="cancelar()"
             [disabled]="loading()"
-            class="px-4 py-2 border border-[#E2E8F0] hover:bg-slate-100 text-[#0F172A] rounded-lg text-xs font-semibold transition-all disabled:opacity-50 cursor-pointer"
+            class="px-4 py-2 border border-line hover:bg-slate-100 text-ink rounded-lg text-xs font-semibold transition-all disabled:opacity-50 cursor-pointer"
           >
             Cancelar
           </button>
           <button
             type="submit"
             [disabled]="form.invalid || loading()"
-            class="inline-flex items-center gap-2 px-5 py-2 bg-[#1F5FE8] hover:bg-[#184ec3] active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all disabled:opacity-50 cursor-pointer"
+            class="inline-flex items-center gap-2 px-5 py-2 bg-brand hover:bg-brand-strong active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all disabled:opacity-50 cursor-pointer"
           >
             @if (loading()) {
               <i class="pi pi-spin pi-spinner text-xs"></i>

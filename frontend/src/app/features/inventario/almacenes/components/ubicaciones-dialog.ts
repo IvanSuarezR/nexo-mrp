@@ -42,7 +42,7 @@ import { UbicacionesService } from '../services/ubicaciones.service';
             </div>
             <div>
               <div class="flex items-center gap-2">
-                <h2 class="text-sm sm:text-base font-bold text-[#0F172A] tracking-tight">
+                <h2 class="text-sm sm:text-base font-bold text-ink tracking-tight">
                   Ubicaciones de {{ almacen()?.nombre }}
                 </h2>
                 @if (almacen(); as a) {
@@ -59,7 +59,7 @@ import { UbicacionesService } from '../services/ubicaciones.service';
                   }
                 }
               </div>
-              <p class="text-[11px] text-[#64748B]">
+              <p class="text-[11px] text-muted">
                 Organización física de estanterías, pasillos y posiciones.
               </p>
             </div>
@@ -82,7 +82,7 @@ import { UbicacionesService } from '../services/ubicaciones.service';
 
         <!-- FILA DE ALTA RÁPIDA (Solo si está activo y tiene ALMACENES_CREAR) -->
         @if (almacen()?.activo && canCrear()) {
-          <div class="p-2.5 bg-slate-50 border border-[#E2E8F0] rounded-xl flex items-center gap-2">
+          <div class="p-2.5 bg-slate-50 border border-line rounded-xl flex items-center gap-2">
             <div class="relative flex-1">
               <i class="pi pi-plus absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
               <input
@@ -91,14 +91,14 @@ import { UbicacionesService } from '../services/ubicaciones.service';
                 (keydown.enter)="agregarUbicacion()"
                 maxlength="50"
                 placeholder="Nombre de la nueva ubicación (ej. Pasillo A - Estante 3)..."
-                class="w-full h-8 pl-8 pr-3 bg-white border border-[#E2E8F0] rounded-lg text-xs text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] transition-all"
+                class="w-full h-8 pl-8 pr-3 bg-white border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand transition-all"
               />
             </div>
             <button
               type="button"
               (click)="agregarUbicacion()"
               [disabled]="!nuevoNombre().trim() || agregando()"
-              class="h-8 px-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer inline-flex items-center gap-1.5 shrink-0"
+              class="h-8 px-3.5 bg-brand hover:bg-brand-strong disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer inline-flex items-center gap-1.5 shrink-0"
             >
               @if (agregando()) {
                 <i class="pi pi-spinner animate-spin text-xs"></i>
@@ -118,10 +118,10 @@ import { UbicacionesService } from '../services/ubicaciones.service';
               type="text"
               [(ngModel)]="filtroTexto"
               placeholder="Buscar ubicación..."
-              class="w-full h-7 pl-7 pr-3 bg-slate-50 border border-[#E2E8F0] rounded-lg text-xs text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:bg-white transition-all"
+              class="w-full h-7 pl-7 pr-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:bg-white transition-all"
             />
           </div>
-          <span class="text-[11px] text-[#64748B] font-mono shrink-0">
+          <span class="text-[11px] text-muted font-mono shrink-0">
             {{ ubicacionesFiltradas().length }} de {{ ubicaciones().length }}
           </span>
         </div>
@@ -143,10 +143,10 @@ import { UbicacionesService } from '../services/ubicaciones.service';
         }
 
         <!-- TABLA DE UBICACIONES -->
-        <div class="border border-[#E2E8F0] rounded-xl overflow-hidden bg-white shadow-2xs">
+        <div class="border border-line rounded-xl overflow-hidden bg-white shadow-2xs">
           <div class="overflow-x-auto max-h-[320px]">
             <table class="w-full text-left border-collapse text-[0.8125rem]">
-              <thead class="sticky top-0 z-10 bg-[#F8FAFC] border-b border-[#E2E8F0] text-[0.6875rem] font-semibold text-[#64748B] uppercase tracking-wider">
+              <thead class="sticky top-0 z-10 bg-subtle border-b border-line text-[0.6875rem] font-semibold text-muted uppercase tracking-wider">
                 <tr>
                   <th class="py-2.5 px-3 w-16 text-center">ID</th>
                   <th class="py-2.5 px-3">Ubicación</th>
@@ -186,7 +186,7 @@ import { UbicacionesService } from '../services/ubicaciones.service';
                   @for (u of ubicacionesFiltradas(); track u.id) {
                     <tr class="hover:bg-slate-50/70 transition-colors">
                       <!-- ID -->
-                      <td class="py-2 px-3 text-center font-mono text-[11px] text-[#64748B]">
+                      <td class="py-2 px-3 text-center font-mono text-[11px] text-muted">
                         #{{ u.id }}
                       </td>
 
@@ -200,7 +200,7 @@ import { UbicacionesService } from '../services/ubicaciones.service';
                               (keydown.enter)="guardarEdicion(u)"
                               (keydown.escape)="cancelarEdicion()"
                               maxlength="50"
-                              class="w-full h-7 px-2 bg-white border border-[#2563EB] rounded text-xs text-[#0F172A] focus:outline-none"
+                              class="w-full h-7 px-2 bg-white border border-brand rounded text-xs text-ink focus:outline-none"
                               #editInput
                             />
                             <button
@@ -220,7 +220,7 @@ import { UbicacionesService } from '../services/ubicaciones.service';
                             </button>
                           </div>
                         } @else {
-                          <span class="text-xs font-medium text-[#0F172A]">
+                          <span class="text-xs font-medium text-ink">
                             {{ u.nombre }}
                           </span>
                         }
@@ -239,7 +239,7 @@ import { UbicacionesService } from '../services/ubicaciones.service';
                                 pTooltip="Editar nombre"
                                 tooltipPosition="top"
                                 aria-label="Editar ubicación"
-                                class="w-6 h-6 inline-flex items-center justify-center rounded text-[#64748B] hover:text-amber-600 hover:bg-amber-50 transition cursor-pointer">
+                                class="w-6 h-6 inline-flex items-center justify-center rounded text-muted hover:text-amber-600 hover:bg-amber-50 transition cursor-pointer">
                                 <i class="pi pi-pencil text-[11px]"></i>
                               </button>
                             }
@@ -252,7 +252,7 @@ import { UbicacionesService } from '../services/ubicaciones.service';
                                 pTooltip="Eliminar ubicación"
                                 tooltipPosition="top"
                                 aria-label="Eliminar ubicación"
-                                class="w-6 h-6 inline-flex items-center justify-center rounded text-[#64748B] hover:text-red-600 hover:bg-red-50 transition cursor-pointer">
+                                class="w-6 h-6 inline-flex items-center justify-center rounded text-muted hover:text-red-600 hover:bg-red-50 transition cursor-pointer">
                                 <i class="pi pi-trash text-[11px]"></i>
                               </button>
                             }
@@ -273,7 +273,7 @@ import { UbicacionesService } from '../services/ubicaciones.service';
           <button
             type="button"
             (click)="cerrar()"
-            class="px-4 py-2 text-xs font-semibold text-[#64748B] hover:text-[#0F172A] hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+            class="px-4 py-2 text-xs font-semibold text-muted hover:text-ink hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
           >
             Cerrar
           </button>
@@ -305,7 +305,7 @@ import { UbicacionesService } from '../services/ubicaciones.service';
             type="button"
             (click)="showConfirmDelete.set(false)"
             [disabled]="eliminando()"
-            class="px-3.5 py-1.5 text-xs font-semibold text-[#64748B] hover:bg-slate-100 rounded-lg transition cursor-pointer"
+            class="px-3.5 py-1.5 text-xs font-semibold text-muted hover:bg-slate-100 rounded-lg transition cursor-pointer"
           >
             Cancelar
           </button>

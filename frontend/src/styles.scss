@@ -4,15 +4,21 @@
 @use "@fontsource/open-sans/500.css" as os500;
 @use "@fontsource/open-sans/600.css" as os600;
 @use "@fontsource/open-sans/700.css" as os700;
+@use "./app/core/theme/tema-oscuro";
 
+// Tokens del tema. Las pantallas usan estas clases (text-ink, bg-card, border-line, bg-brand...)
+// en lugar de colores fijos para seguir el color de la empresa y el modo oscuro.
 @theme {
   --font-sans: 'Open Sans', system-ui, sans-serif;
   --color-brand: var(--tenant-primary, #2563eb);
   --color-brand-contrast: var(--tenant-primary-contrast, #ffffff);
+  --color-brand-strong: color-mix(in oklab, var(--tenant-primary, #2563eb) 82%, #000);
+  --color-brand-soft: color-mix(in oklab, var(--tenant-primary, #2563eb) 10%, var(--color-card));
   --color-brand-hover: var(--tenant-secondary, #1d4ed8);
   --color-brand-hover-contrast: var(--tenant-secondary-contrast, #ffffff);
   --color-app-bg: #eef2f7;
   --color-card: #ffffff;
+  --color-subtle: #f8fafc;
   --color-sidebar: var(--tenant-secondary, #0f172a);
   --color-ink: #0f172a;
   --color-muted: #64748b;
@@ -27,44 +33,27 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --color-app-bg: #111827;
-  --color-card: #1f2937;
-  --color-ink: #f3f4f6;
-  --color-muted: #9ca3af;
-  --color-line: #374151;
-  --p-surface-0: #111827;
-  --p-surface-50: #1f2937;
-  --p-surface-100: #273449;
-  --p-surface-200: #374151;
-  --p-surface-700: #d1d5db;
-  --p-surface-800: #e5e7eb;
-  --p-surface-900: #f3f4f6;
-  --p-content-background: #1f2937;
-  --p-content-color: #f3f4f6;
-  --p-text-color: #f3f4f6;
-  --p-form-field-background: #111827;
-  --p-form-field-color: #f3f4f6;
+  --color-app-bg: #0b1120;
+  --color-card: #111a2e;
+  --color-subtle: #162036;
+  --color-ink: #e6edf7;
+  --color-muted: #94a3b8;
+  --color-line: #23304a;
+  --color-brand-soft: color-mix(in oklab, var(--tenant-primary, #2563eb) 20%, var(--color-card));
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
-:root[data-theme='dark'] .bg-white {
-  background-color: var(--color-card) !important;
-}
-
-:root[data-theme='dark'] .text-slate-800,
-:root[data-theme='dark'] .text-slate-900 {
-  color: #f3f4f6 !important;
-}
-
-:root[data-theme='dark'] .border-slate-200 {
-  border-color: var(--color-line) !important;
+body {
+  background-color: var(--color-app-bg);
+  color: var(--color-ink);
 }
 
 :root .bg-brand.text-white {
-  color: var(--tenant-primary-contrast, #ffffff) !important;
+  color: var(--color-brand-contrast) !important;
 }
 
-:root .bg-brand.text-white:hover {
-  color: var(--tenant-secondary-contrast, #ffffff) !important;
+:root .hover\:bg-brand-hover.text-white:hover {
+  color: var(--color-brand-hover-contrast) !important;
 }
 
 .page-container {

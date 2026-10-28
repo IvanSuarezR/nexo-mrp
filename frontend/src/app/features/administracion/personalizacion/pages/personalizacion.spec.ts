@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { TenantThemeService } from '@core/theme/tenant-theme.service';
 import { DEFAULT_TENANT_UI_CONFIG, TenantUiConfig } from '@core/theme/tenant-ui-config.model';
 import { TenantUiConfigService } from '../services/tenant-ui-config.service';
-import { Personalizacion } from './personalizacion';
+import { Personalizacion, TEMAS_COLOR } from './personalizacion';
 
 describe('Personalizacion', () => {
   let configService: {
@@ -103,5 +103,29 @@ describe('Personalizacion', () => {
       posicionMenu: 'SUPERIOR',
       menuColapsado: false,
     }));
+  });
+
+  it('aplica un tema listo y marca cambios sin guardar hasta descartarlos', () => {
+    const esmeralda = TEMAS_COLOR.find((tema) => tema.id === 'esmeralda')!;
+    expect(page.sucio()).toBe(false);
+
+    page.aplicarTema(esmeralda);
+    expect(page.form.controls.colorPrimario.value).toBe(esmeralda.colorPrimario);
+    expect(page.temaActivo()).toBe('esmeralda');
+    expect(page.sucio()).toBe(true);
+    expect(theme.preview).toHaveBeenCalledWith(expect.objectContaining({
+      colorPrimario: esmeralda.colorPrimario,
+      colorSecundario: esmeralda.colorSecundario,
+    }));
+
+    page.descartar();
+    expect(page.form.controls.colorPrimario.value).toBe(initial.colorPrimario);
+    expect(page.sucio()).toBe(false);
+  });
+
+  it('no lista las opciones de la plataforma entre las del menú de la empresa', () => {
+    const rutas = page.menuItems().map((item: { key: string }) => item.key);
+    expect(rutas).toContain('/dashboard');
+    expect(rutas).not.toContain('/saas-admin/tenants');
   });
 });

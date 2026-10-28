@@ -26,16 +26,16 @@ import {
   imports: [CommonModule, DecimalPipe, PaginatorModule, SkeletonModule, TooltipModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+    <div class="bg-white rounded-xl border border-line shadow-xs overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-[0.8125rem] min-w-[900px]">
           <thead>
-            <tr class="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[0.6875rem] font-semibold text-[#64748B] uppercase tracking-wider">
+            <tr class="border-b border-line bg-subtle text-[0.6875rem] font-semibold text-muted uppercase tracking-wider">
               <th class="py-2.5 px-3.5 w-14 text-center">ID</th>
               
               <!-- CÓDIGO (Ordenable) -->
               <th
-                class="py-2.5 px-3.5 min-w-[120px] cursor-pointer select-none hover:text-[#0F172A] transition-colors"
+                class="py-2.5 px-3.5 min-w-[120px] cursor-pointer select-none hover:text-ink transition-colors"
                 (click)="onSort('codigo')"
                 title="Ordenar por código">
                 <div class="flex items-center gap-1.5">
@@ -46,7 +46,7 @@ import {
 
               <!-- DESCRIPCIÓN (Ordenable) -->
               <th
-                class="py-2.5 px-3.5 min-w-[220px] cursor-pointer select-none hover:text-[#0F172A] transition-colors"
+                class="py-2.5 px-3.5 min-w-[220px] cursor-pointer select-none hover:text-ink transition-colors"
                 (click)="onSort('descripcion')"
                 title="Ordenar por descripción">
                 <div class="flex items-center gap-1.5">
@@ -60,7 +60,7 @@ import {
 
               <!-- LEAD TIME (Ordenable) -->
               <th
-                class="py-2.5 px-3.5 min-w-[100px] cursor-pointer select-none hover:text-[#0F172A] transition-colors"
+                class="py-2.5 px-3.5 min-w-[100px] cursor-pointer select-none hover:text-ink transition-colors"
                 (click)="onSort('leadTime')"
                 title="Ordenar por lead time">
                 <div class="flex items-center gap-1.5">
@@ -71,7 +71,7 @@ import {
 
               <!-- CONSUMO ANUAL (Ordenable, derecha) -->
               <th
-                class="py-2.5 px-3.5 min-w-[130px] text-right cursor-pointer select-none hover:text-[#0F172A] transition-colors"
+                class="py-2.5 px-3.5 min-w-[130px] text-right cursor-pointer select-none hover:text-ink transition-colors"
                 (click)="onSort('consumoAnual')"
                 title="Ordenar por consumo anual">
                 <div class="flex items-center justify-end gap-1.5">
@@ -113,17 +113,17 @@ import {
                   [class.animate-pulse]="isHighlighted(a.id)">
 
                   <!-- ID -->
-                  <td class="py-2.5 px-3.5 text-center font-mono text-[11px] text-[#64748B]">
+                  <td class="py-2.5 px-3.5 text-center font-mono text-[11px] text-muted">
                     #{{ a.id }}
                   </td>
 
                   <!-- CÓDIGO -->
-                  <td class="py-2.5 px-3.5 font-mono text-xs font-semibold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
+                  <td class="py-2.5 px-3.5 font-mono text-xs font-semibold text-ink group-hover:text-brand transition-colors">
                     {{ a.codigo }}
                   </td>
 
                   <!-- DESCRIPCIÓN -->
-                  <td class="py-2.5 px-3.5 text-xs text-[#0F172A] font-medium leading-snug">
+                  <td class="py-2.5 px-3.5 text-xs text-ink font-medium leading-snug">
                     {{ a.descripcion }}
                   </td>
 
@@ -137,17 +137,17 @@ import {
                   </td>
 
                   <!-- ORIGEN (Capitalizado) -->
-                  <td class="py-2.5 px-3.5 text-xs text-[#64748B] capitalize">
+                  <td class="py-2.5 px-3.5 text-xs text-muted capitalize">
                     {{ getOrigenLabel(a.origen) }}
                   </td>
 
                   <!-- LEAD TIME (Singular/Plural) -->
-                  <td class="py-2.5 px-3.5 text-xs text-[#0F172A] font-mono">
+                  <td class="py-2.5 px-3.5 text-xs text-ink font-mono">
                     {{ formatLeadTime(a.leadTime) }}
                   </td>
 
                   <!-- CONSUMO ANUAL (Alineado a la derecha con formato) -->
-                  <td class="py-2.5 px-3.5 text-right text-xs font-mono font-medium text-[#0F172A]">
+                  <td class="py-2.5 px-3.5 text-right text-xs font-mono font-medium text-ink">
                     {{ a.consumoAnual | number:'1.2-2' }}
                   </td>
 
@@ -208,7 +208,7 @@ import {
                         pTooltip="Ver detalle del artículo"
                         tooltipPosition="top"
                         aria-label="Ver detalle del artículo"
-                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#64748B] hover:text-[#2563EB] hover:bg-blue-50 transition cursor-pointer">
+                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-blue-50 transition cursor-pointer">
                         <i class="pi pi-eye text-xs"></i>
                       </button>
 
@@ -220,7 +220,7 @@ import {
                           pTooltip="Editar artículo"
                           tooltipPosition="top"
                           aria-label="Editar artículo"
-                          class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#64748B] hover:text-[#2563EB] hover:bg-blue-50 transition cursor-pointer">
+                          class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-blue-50 transition cursor-pointer">
                           <i class="pi pi-pencil text-xs"></i>
                         </button>
                       }
@@ -256,7 +256,7 @@ import {
                 </tr>
               } @empty {
                 <tr>
-                  <td colspan="10" class="py-12 text-center text-[#64748B]">
+                  <td colspan="10" class="py-12 text-center text-muted">
                     <div class="flex flex-col items-center justify-center space-y-2">
                       <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-1">
                         <i class="pi pi-box text-2xl"></i>
@@ -274,7 +274,7 @@ import {
                           <button
                             type="button"
                             (click)="crearNuevo.emit()"
-                            class="px-3 py-1.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-lg text-xs font-semibold transition cursor-pointer">
+                            class="px-3 py-1.5 bg-brand hover:bg-brand-strong text-white rounded-lg text-xs font-semibold transition cursor-pointer">
                             + Nuevo artículo
                           </button>
                         }
@@ -289,7 +289,7 @@ import {
       </div>
 
       <!-- Paginador con PrimeNG -->
-      <div class="border-t border-[#E2E8F0] bg-white flex justify-end">
+      <div class="border-t border-line bg-white flex justify-end">
         <p-paginator
           [first]="(page() - 1) * pageSize()"
           [rows]="pageSize()"
@@ -336,8 +336,8 @@ export class ArticulosTabla {
       return 'pi pi-sort text-slate-300';
     }
     return this.sortOrder() === 1
-      ? 'pi pi-sort-amount-up-alt text-[#2563EB]'
-      : 'pi pi-sort-amount-down text-[#2563EB]';
+      ? 'pi pi-sort-amount-up-alt text-brand'
+      : 'pi pi-sort-amount-down text-brand';
   }
 
   isHighlighted(id: number): boolean {

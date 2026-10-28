@@ -70,7 +70,7 @@ export interface ConfirmarMovimientoData {
           </div>
         </div>
 
-        <p class="text-xs text-[#64748B]">
+        <p class="text-xs text-muted">
           Esta acción descontará las existencias de inmediato y quedará auditada con tu usuario. ¿Deseas continuar?
         </p>
 
@@ -79,7 +79,7 @@ export interface ConfirmarMovimientoData {
           <button
             type="button"
             (click)="cancelar.emit()"
-            class="px-3.5 py-2 text-xs font-semibold text-[#64748B] hover:text-[#0F172A] hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+            class="px-3.5 py-2 text-xs font-semibold text-muted hover:text-ink hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
           >
             Cancelar
           </button>

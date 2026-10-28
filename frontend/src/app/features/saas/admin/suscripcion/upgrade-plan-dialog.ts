@@ -87,8 +87,14 @@ export class UpgradePlanDialog {
     this.periodicidad.set(periodo);
   }
 
+  /** El backend solo acepta cambiar a un plan superior al actual. */
+  esSuperior(plan: PlanSuscripcionResponse): boolean {
+    return (plan.precioMensual || 0) > (this.planActual()?.precioMensual || 0);
+  }
+
   seleccionarPlan(id: number): void {
-    if (this.planActual()?.id === id) return;
+    const plan = this.planes().find((p) => p.id === id);
+    if (!plan || !this.esSuperior(plan)) return;
     this.selectedPlanId.set(id);
   }
 
@@ -130,21 +136,12 @@ export class UpgradePlanDialog {
         next: (planes) => {
           this.planes.set(planes);
           this.plansLoaded = true;
-          const actualId = this.planActual()?.id;
-          const superior = planes.find(
-            (p) => p.id !== actualId && (p.precioMensual || 0) > (this.planActual()?.precioMensual || 0)
-          );
-          const elegido = planes.find((p) => p.id === this.planInicial() && p.id !== actualId);
+          const superior = planes.find((p) => this.esSuperior(p));
+          const elegido = planes.find((p) => p.id === this.planInicial() && this.esSuperior(p));
           if (this.periodoInicial()) {
             this.periodicidad.set(this.periodoInicial()!);
           }
-          if (elegido) {
-            this.selectedPlanId.set(elegido.id);
-          } else if (superior) {
-            this.selectedPlanId.set(superior.id);
-          } else if (planes.length > 0) {
-            this.selectedPlanId.set(planes[0].id);
-          }
+          this.selectedPlanId.set((elegido ?? superior)?.id ?? null);
           this.cargandoPlanes.set(false);
         },
         error: (error: unknown) => {

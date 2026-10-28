@@ -78,14 +78,26 @@ import { PlanSuscripcionResponse, RegistroEmpresaRequest } from '../data/saas.mo
 
           <form [formGroup]="form" (ngSubmit)="enviarRegistro()" class="space-y-5">
             <label class="block space-y-1.5 text-sm font-medium text-slate-700">
-              <span>Nombre de la empresa o fábrica *</span>
+              <span class="whitespace-nowrap">Nombre de la empresa o fábrica *</span>
               <input class="campo" formControlName="razonSocial" placeholder="Ej. Industrias META" autocomplete="organization" />
               @if (f.razonSocial.touched && f.razonSocial.invalid) {
                 <small class="error">Ingresa al menos 3 caracteres.</small>
               }
             </label>
             <label class="block space-y-1.5 text-sm font-medium text-slate-700">
-              <span>Rubro / Tipo de manufactura *</span>
+              <span class="whitespace-nowrap">NIT *</span>
+              <input class="campo" type="text" inputmode="numeric" maxlength="12" formControlName="nit" placeholder="Ej. 1234567890" autocomplete="off" (input)="limpiarErrorNit()" />
+              @if (f.nit.touched && f.nit.hasError('required')) {
+                <small class="error">El NIT es obligatorio.</small>
+              } @else if (f.nit.touched && f.nit.hasError('pattern')) {
+                <small class="error">Ingresa solo dígitos, entre 7 y 12 caracteres.</small>
+              }
+              @if (nitErrorMensaje()) {
+                <small class="error">{{ nitErrorMensaje() }}</small>
+              }
+            </label>
+            <label class="block space-y-1.5 text-sm font-medium text-slate-700">
+              <span class="whitespace-nowrap">Rubro / Tipo de manufactura *</span>
               <select class="campo" formControlName="rubro">
                 <option value="MANUFACTURA_GENERAL">Manufactura general</option>
                 <option value="ALIMENTOS_BEBIDAS">Alimentos y Bebidas</option>
@@ -95,15 +107,18 @@ import { PlanSuscripcionResponse, RegistroEmpresaRequest } from '../data/saas.mo
                 <option value="QUIMICA_COSMETICA">Química y Cosmética</option>
                 <option value="ELECTRONICA_ENSAMBLAGE">Electrónica y Ensamblaje</option>
               </select>
+              @if (f.rubro.touched && f.rubro.invalid) {
+                <small class="error">Selecciona un rubro.</small>
+              }
             </label>
 
             @if (errorMensaje()) {
               <p role="alert" class="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{{ errorMensaje() }}</p>
             }
 
-            <div class="flex gap-3">
-              <button class="w-1/3 rounded-xl border border-slate-200 px-4 py-3 font-semibold text-slate-600 hover:bg-slate-50" type="button" (click)="paso.set(1)" [disabled]="cargando()">Atrás</button>
-              <button class="flex-1 rounded-xl bg-[#4ade80] px-5 py-3.5 font-bold text-slate-900 transition hover:bg-[#86efac] disabled:cursor-wait disabled:opacity-50" type="submit" [disabled]="cargando()">
+            <div class="flex flex-col gap-3 sm:flex-row">
+              <button class="w-full rounded-xl border border-slate-200 px-4 py-3 font-semibold text-slate-600 hover:bg-slate-50 sm:w-1/3" type="button" (click)="paso.set(1)" [disabled]="cargando()">Atrás</button>
+              <button class="w-full rounded-xl bg-[#4ade80] px-5 py-3.5 font-bold text-slate-900 transition hover:bg-[#86efac] disabled:cursor-wait disabled:opacity-50 sm:flex-1" type="submit" [disabled]="cargando()">
                 {{ cargando() ? 'Creando tu espacio…' : 'Crear mi espacio de trabajo →' }}
               </button>
             </div>
@@ -121,7 +136,7 @@ import { PlanSuscripcionResponse, RegistroEmpresaRequest } from '../data/saas.mo
     </main>
   `,
   styles: [`
-    .campo { width: 100%; border: 1px solid #cbd5e1; border-radius: .75rem; background: #fff; padding: .75rem .875rem; color: #0f172a; outline: none; }
+    .campo { box-sizing: border-box; width: 100%; height: 3rem; border: 1px solid #cbd5e1; border-radius: .75rem; background: #fff; padding: .75rem .875rem; color: #0f172a; outline: none; }
     .campo:focus { border-color: #4ade80; box-shadow: 0 0 0 3px rgb(74 222 128 / 18%); }
     .error { display: block; color: #e11d48; font-weight: 400; }
   `],
@@ -135,6 +150,7 @@ export class RegistroEmpresaPage {
   readonly paso = signal<1 | 2>(1);
   readonly cargando = signal(false);
   readonly errorMensaje = signal<string | null>(null);
+  readonly nitErrorMensaje = signal<string | null>(null);
   private planGratis: PlanSuscripcionResponse | null = null;
 
   readonly form = this.fb.nonNullable.group({
@@ -143,6 +159,7 @@ export class RegistroEmpresaPage {
     adminEmail: ['', [Validators.required, Validators.email]],
     adminPassword: ['', [Validators.required, Validators.minLength(8)]],
     razonSocial: ['', [Validators.required, Validators.minLength(3)]],
+    nit: ['', [Validators.required, Validators.pattern(/^\d{7,12}$/)]],
     rubro: ['MANUFACTURA_GENERAL', Validators.required],
   });
 
@@ -162,9 +179,11 @@ export class RegistroEmpresaPage {
 
   enviarRegistro(): void {
     this.errorMensaje.set(null);
+    this.nitErrorMensaje.set(null);
     this.f.razonSocial.markAsTouched();
+    this.f.nit.markAsTouched();
     this.f.rubro.markAsTouched();
-    if (this.f.razonSocial.invalid || this.f.rubro.invalid) return;
+    if (this.f.razonSocial.invalid || this.f.nit.invalid || this.f.rubro.invalid) return;
 
     this.cargando.set(true);
     this.api.getPlanes().subscribe({
@@ -179,7 +198,7 @@ export class RegistroEmpresaPage {
         const value = this.form.getRawValue();
         const payload: RegistroEmpresaRequest = {
           razonSocial: value.razonSocial.trim(),
-          nit: `TRIAL-${Date.now()}`,
+          nit: value.nit.trim(),
           tipoRubro: value.rubro,
           rubro: value.rubro,
           planId: plan.id,
@@ -211,8 +230,24 @@ export class RegistroEmpresaPage {
 
   private mostrarError(error: HttpErrorResponse): void {
     this.cargando.set(false);
+    const message = error.error?.message || error.error?.detalle || '';
+    const details: unknown[] = Array.isArray(error.error?.details) ? error.error.details : [];
+    const invalidNit = details.some((detail) => typeof detail === 'string' && /^nit\s*:/i.test(detail))
+      || /nit es obligatorio/i.test(message);
+    if (error.status === 400 && invalidNit) {
+      this.nitErrorMensaje.set('El NIT debe contener solo dígitos, entre 7 y 12 caracteres.');
+      return;
+    }
+    if (error.status === 409 && /nit|unicidad|duplicad/i.test(message)) {
+      this.nitErrorMensaje.set('El NIT o el correo ya están registrados. Verifica ambos datos.');
+      return;
+    }
     this.errorMensaje.set(
-      error.error?.message || error.error?.detalle || 'No se pudo crear la cuenta. Revisa los datos e inténtalo de nuevo.',
+      message || 'No se pudo crear la cuenta. Revisa los datos e inténtalo de nuevo.',
     );
+  }
+
+  limpiarErrorNit(): void {
+    this.nitErrorMensaje.set(null);
   }
 }

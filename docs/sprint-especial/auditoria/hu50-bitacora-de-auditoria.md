@@ -36,13 +36,20 @@ Si registrar falla, la operación del usuario no se interrumpe y el error queda 
 
 ## Copia cifrada en archivos (bucket)
 
-Además de la base de datos, cada registro confirmado se cifra con **AES-256-GCM** y se acumula; cada 30 s
-(`BITACORA_INTERVALO_VOLCADO`) se escribe un archivo nuevo por cadena:
+Además de la base de datos, cada 30 s (`BITACORA_INTERVALO_VOLCADO`) los registros nuevos de cada cadena
+se cifran con **AES-256-GCM** y se escriben en un archivo nuevo:
 
 ```text
 gs://grupo8-mrp-bitacora/<prefijo>empresa-<id>/<aaaa>/<mm>/<dd>/<instante>-<uuid>.log
 gs://grupo8-mrp-bitacora/<prefijo>plataforma/...
 ```
+
+La copia se arma **desde la base de datos**: la tabla `bitacora_volcado` (`V40`) guarda el último
+registro copiado de cada cadena, y solo avanza después de escribir el archivo. Si el almacenamiento
+falla o el backend se reinicia, la siguiente pasada retoma desde ahí y no se pierde ningún registro.
+Con varias instancias, la fila de cada cadena se bloquea al copiar para que no escriban el mismo tramo.
+Si el backend se cae justo después de escribir un archivo, ese tramo puede copiarse dos veces; el lector
+descarta las copias idénticas.
 
 Cada línea es `v1:` + Base64(nonce de 12 bytes | texto cifrado | etiqueta). El bucket tiene una
 **política de retención de 30 días**: nadie, ni el propietario del proyecto, puede borrar ni sobrescribir
@@ -89,7 +96,8 @@ El workflow `deploy-gcp.yml` crea el secreto `nexomrp-bitacora-clave` si no exis
 ## Pruebas
 
 - `AuditoriaIntegrationTest`: captura y contenido, sesiones y accesos rechazados, consulta con filtros
-  solo para el Admin, detección de alteraciones y borrados, archivos cifrados que se descifran.
+  solo para el Admin, detección de alteraciones y borrados, archivos cifrados que se descifran y copia
+  que se retoma sin perder registros cuando el almacenamiento falla.
 - `AuditoriaPostgresIntegrationTest` (con `NEXOMRP_TEST_POSTGRES_URL`): los disparadores rechazan
   UPDATE, DELETE y TRUNCATE.
 - `bitacora.spec.ts`: pantalla, filtros y resultado de la verificación.

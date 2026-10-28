@@ -42,6 +42,11 @@ public class CadenaAuditoria {
         return idEmpresa == null ? "PLATAFORMA" : "EMPRESA-" + idEmpresa;
     }
 
+    /** Empresa de una clave de cadena; null para la plataforma. */
+    static Long idEmpresaDe(String clave) {
+        return clave.startsWith("EMPRESA-") ? Long.valueOf(clave.substring("EMPRESA-".length())) : null;
+    }
+
     void avanzar(String hash) {
         this.ultimoHash = hash;
         this.actualizadoEn = Instant.now();

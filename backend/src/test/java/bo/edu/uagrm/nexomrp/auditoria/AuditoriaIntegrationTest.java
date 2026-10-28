@@ -1,6 +1,10 @@
 package bo.edu.uagrm.nexomrp.auditoria;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -28,11 +32,13 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.jayway.jsonpath.JsonPath;
 
 import bo.edu.uagrm.nexomrp.auth.PasswordRecoveryTokenRepository;
+import bo.edu.uagrm.nexomrp.common.almacenamiento.AlmacenamientoObjetos;
 import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
 import bo.edu.uagrm.nexomrp.notification.NotificacionRepository;
 import bo.edu.uagrm.nexomrp.notification.PreferenciaNotificacionRepository;
@@ -62,10 +68,12 @@ class AuditoriaIntegrationTest {
     private static final String CLAVE_BASE64 = "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=";
     private static final Long EMPRESA_AISLADA = 777L;
     private static final Long EMPRESA_ARCHIVOS = 778L;
+    private static final Long EMPRESA_FALLA = 779L;
 
     @Autowired private MockMvc mockMvc;
     @Autowired private AuditoriaService auditoriaService;
     @Autowired private BitacoraArchivoService archivos;
+    @MockitoSpyBean private AlmacenamientoObjetos almacenamiento;
     @Autowired private RegistroAuditoriaRepository registros;
     @Autowired private JdbcTemplate jdbc;
     @Autowired private UsuarioRepository usuarioRepository;
@@ -212,10 +220,48 @@ class AuditoriaIntegrationTest {
         auditoriaService.registrar(evento(EMPRESA_ARCHIVOS, "CREAR", "/api/almacenes"));
         archivos.volcar();
 
-        Path carpeta = Path.of("target/almacenamiento-prueba/bitacora-prueba/empresa-" + EMPRESA_ARCHIVOS);
-        List<String> lineas;
+        List<String> lineas = lineasDeArchivos(EMPRESA_ARCHIVOS);
+        assertThat(lineas).isNotEmpty().allMatch(linea -> linea.startsWith("v1:"));
+        assertThat(lineas.getLast()).doesNotContain("/api/almacenes");
+        String claro = new CifradorBitacora(CLAVE_BASE64).descifrar(lineas.getLast());
+        assertThat(claro).contains("\"ruta\":\"/api/almacenes\"").contains("\"hash\":\"");
+    }
+
+    @Test
+    @DisplayName("Si el almacenamiento falla, la copia se retoma después sin perder registros")
+    void copiaSeRetomaTrasUnaFallaDelAlmacenamiento() throws IOException {
+        Path carpeta = Path.of("target/almacenamiento-prueba/bitacora-prueba/empresa-" + EMPRESA_FALLA);
+        if (Files.exists(carpeta)) {
+            try (Stream<Path> rutas = Files.walk(carpeta)) {
+                rutas.sorted(java.util.Comparator.reverseOrder()).forEach(ruta -> ruta.toFile().delete());
+            }
+        }
+        doThrow(new IllegalStateException("almacenamiento caído")).doCallRealMethod()
+                .when(almacenamiento).guardar(eq("bitacora-prueba"), contains("empresa-" + EMPRESA_FALLA + "/"), any(), any());
+
+        auditoriaService.registrar(evento(EMPRESA_FALLA, "CREAR", "/api/almacenes"));
+        archivos.volcar();
+        assertThat(lineasDeArchivos(EMPRESA_FALLA)).isEmpty();
+
+        auditoriaService.registrar(evento(EMPRESA_FALLA, "ELIMINAR", "/api/almacenes/1"));
+        archivos.volcar();
+
+        CifradorBitacora cifrador = new CifradorBitacora(CLAVE_BASE64);
+        List<String> claros = lineasDeArchivos(EMPRESA_FALLA).stream().map(cifrador::descifrar).toList();
+        assertThat(claros).hasSize(2);
+        assertThat(claros.get(0)).contains("\"ruta\":\"/api/almacenes\"");
+        assertThat(claros.get(1)).contains("\"ruta\":\"/api/almacenes/1\"");
+        String hashPrimero = JsonPath.read(claros.get(0), "$.hash");
+        assertThat((String) JsonPath.read(claros.get(1), "$.hashAnterior")).isEqualTo(hashPrimero);
+    }
+
+    private List<String> lineasDeArchivos(Long empresa) throws IOException {
+        Path carpeta = Path.of("target/almacenamiento-prueba/bitacora-prueba/empresa-" + empresa);
+        if (!Files.exists(carpeta)) {
+            return List.of();
+        }
         try (Stream<Path> rutas = Files.walk(carpeta)) {
-            lineas = rutas.filter(Files::isRegularFile).flatMap(ruta -> {
+            return rutas.filter(Files::isRegularFile).sorted().flatMap(ruta -> {
                 try {
                     return Files.readAllLines(ruta, StandardCharsets.UTF_8).stream();
                 } catch (IOException e) {
@@ -223,10 +269,6 @@ class AuditoriaIntegrationTest {
                 }
             }).toList();
         }
-        assertThat(lineas).isNotEmpty().allMatch(linea -> linea.startsWith("v1:"));
-        assertThat(lineas.getLast()).doesNotContain("/api/almacenes");
-        String claro = new CifradorBitacora(CLAVE_BASE64).descifrar(lineas.getLast());
-        assertThat(claro).contains("\"ruta\":\"/api/almacenes\"").contains("\"hash\":\"");
     }
 
     private EventoAuditoria evento(Long empresa, String operacion, String ruta) {

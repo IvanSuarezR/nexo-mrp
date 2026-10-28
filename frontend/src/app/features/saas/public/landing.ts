@@ -1,17 +1,20 @@
 import {
+  AfterViewInit,
   ChangeDetectionStrategy,
   Component,
+  OnDestroy,
   OnInit,
   inject,
   signal,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SaasApiService } from '../data/saas-api.service';
 import { PlanSuscripcionResponse } from '../data/saas.models';
 import { PublicFooter } from './public-footer';
 import { HeroMockupComponent } from './components/hero-mockup.component';
+import { SeccionesPublicas, SeccionPublica } from './secciones-publicas.service';
 import {
   FEATURES_DATA,
   BENEFITS_DATA,
@@ -20,7 +23,7 @@ import {
 @Component({
   selector: 'app-landing',
   standalone: true,
-  imports: [DecimalPipe, FormsModule, PublicFooter, HeroMockupComponent],
+  imports: [DecimalPipe, FormsModule, RouterLink, PublicFooter, HeroMockupComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="w-full bg-white text-slate-900 font-sans selection:bg-emerald-400 selection:text-slate-950">
@@ -131,7 +134,7 @@ import {
       </section>
 
       <!-- CARACTERÍSTICAS -->
-      <section class="py-24 bg-white text-slate-900" id="caracteristicas">
+      <section class="py-24 bg-white text-slate-900 scroll-mt-20" id="caracteristicas">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="max-w-3xl mb-14">
             <span class="text-xs font-bold text-emerald-600 uppercase tracking-widest block mb-1">Módulos integrados</span>
@@ -237,7 +240,7 @@ import {
       </section>
 
       <!-- BENEFICIOS (FONDO BLANCO) -->
-      <section class="py-24 bg-white text-slate-900 border-t border-slate-200" id="clientes">
+      <section class="py-24 bg-white text-slate-900 border-t border-slate-200 scroll-mt-20" id="clientes">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <div class="lg:col-span-6 space-y-6">
@@ -276,7 +279,7 @@ import {
       </section>
 
       <!-- SECCIÓN DE PLANES CON TARJETAS BLANCAS -->
-      <section class="py-24 bg-slate-50/80 border-t border-slate-200 text-slate-900" id="planes">
+      <section class="py-24 bg-slate-50/80 border-t border-slate-200 text-slate-900 scroll-mt-20" id="planes">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div class="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6">
@@ -427,15 +430,37 @@ import {
         </div>
       </section>
 
+      <section id="contacto" class="scroll-mt-20 py-20 bg-[#07111e] text-white border-t border-slate-800/80">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+          <h2 class="text-3xl sm:text-4xl font-black tracking-tight">¿Listo para planificar tu producción?</h2>
+          <p class="text-slate-300 max-w-2xl mx-auto">
+            Crea la cuenta de tu empresa en un minuto con el plan gratuito, o inicia sesión si tu empresa ya
+            trabaja con NexoMRP. Desde la consola puedes cambiar de plan cuando lo necesites.
+          </p>
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <a routerLink="/registro-empresa"
+              class="px-7 py-3 rounded-full bg-[#27e3ab] hover:bg-[#20cf9b] text-slate-950 text-sm font-extrabold transition-colors">
+              Crear mi empresa gratis
+            </a>
+            <a routerLink="/login"
+              class="px-7 py-3 rounded-full border border-slate-600 hover:border-slate-400 text-slate-100 text-sm font-bold transition-colors">
+              Iniciar sesión
+            </a>
+          </div>
+        </div>
+      </section>
+
       <!-- FOOTER -->
       <app-public-footer />
 
     </div>
   `,
 })
-export class LandingPage implements OnInit {
+export class LandingPage implements OnInit, AfterViewInit, OnDestroy {
   private readonly api = inject(SaasApiService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly secciones = inject(SeccionesPublicas);
 
   correoLead = '';
   readonly periodo = signal<'MENSUAL' | 'ANUAL'>('MENSUAL');
@@ -446,6 +471,19 @@ export class LandingPage implements OnInit {
 
   ngOnInit(): void {
     this.cargarPlanes();
+  }
+
+  ngAfterViewInit(): void {
+    this.secciones.observar();
+    const fragmento = this.route.snapshot.fragment as SeccionPublica | null;
+    if (fragmento) {
+      // Se llega desde otra página pública con #seccion: se espera a que se pinte el contenido.
+      setTimeout(() => this.secciones.desplazar(fragmento, false));
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.secciones.dejarDeObservar();
   }
 
   private cargarPlanes(): void {

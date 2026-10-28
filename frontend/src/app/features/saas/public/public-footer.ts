@@ -1,10 +1,10 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { SeccionesPublicas, SeccionPublica } from './secciones-publicas.service';
 
 @Component({
   selector: 'app-public-footer',
   standalone: true,
-  imports: [RouterLink],
+  imports: [],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <footer class="bg-[#050c17] text-slate-400 text-xs border-t border-slate-800/90 py-12">
@@ -24,31 +24,26 @@ import { RouterLink } from '@angular/router';
 
           <!-- Links Footer -->
           <nav class="flex items-center gap-6 font-medium text-slate-300">
-            <a routerLink="/" class="hover:text-[#27e3ab] transition-colors">Inicio</a>
-            <a href="#caracteristicas" class="hover:text-[#27e3ab] transition-colors">Características</a>
-            <a href="#planes" class="hover:text-[#27e3ab] transition-colors">Planes</a>
-            <a href="#contacto" class="hover:text-[#27e3ab] transition-colors">Contacto</a>
+            <a href="/" (click)="ir($event, 'inicio')" class="hover:text-[#27e3ab] transition-colors">Inicio</a>
+            <a href="/#caracteristicas" (click)="ir($event, 'caracteristicas')" class="hover:text-[#27e3ab] transition-colors">Características</a>
+            <a href="/#planes" (click)="ir($event, 'planes')" class="hover:text-[#27e3ab] transition-colors">Planes</a>
+            <a href="/#contacto" (click)="ir($event, 'contacto')" class="hover:text-[#27e3ab] transition-colors">Contacto</a>
           </nav>
-
-          <!-- Redes Sociales -->
-          <div class="flex items-center gap-4 text-slate-400">
-            <a href="#" class="hover:text-white transition-colors"><i class="pi pi-linkedin text-sm"></i></a>
-            <a href="#" class="hover:text-white transition-colors"><i class="pi pi-github text-sm"></i></a>
-            <a href="#" class="hover:text-white transition-colors"><i class="pi pi-youtube text-sm"></i></a>
-          </div>
         </div>
 
         <div class="border-t border-slate-800/80 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
           <p>© 2026 NexoMRP. Todos los derechos reservados.</p>
-          <div class="flex items-center gap-4">
-            <a href="#" class="hover:text-slate-400 transition-colors">Términos de servicio</a>
-            <span>•</span>
-            <a href="#" class="hover:text-slate-400 transition-colors">Política de privacidad</a>
-          </div>
         </div>
 
       </div>
     </footer>
   `
 })
-export class PublicFooter {}
+export class PublicFooter {
+  private readonly secciones = inject(SeccionesPublicas);
+
+  protected ir(evento: Event, seccion: SeccionPublica): void {
+    evento.preventDefault();
+    this.secciones.ir(seccion);
+  }
+}

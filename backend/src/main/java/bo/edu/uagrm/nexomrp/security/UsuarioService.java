@@ -72,8 +72,19 @@ public class UsuarioService {
 
     @Transactional(readOnly = true)
     public Usuario findWithRolesAndPermisosByEmail(String email) {
-        return usuarioRepository.findWithRolesAndPermisosByEmailIgnoreCase(email)
+        Usuario usuario = usuarioRepository.findForAuthenticationByEmail(email)
             .orElseThrow(() -> new NotFoundException("Usuario no encontrado con correo: " + email));
+        var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        boolean usuarioAutenticado = auth != null
+                && auth.isAuthenticated()
+                && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken);
+        Long tenantId = TenantContext.getTenantId();
+        if (!TenantContext.isSuperAdmin() && (tenantId != null || usuarioAutenticado)) {
+            if (tenantId == null || !tenantId.equals(usuario.getEmpresaId())) {
+                throw new NotFoundException("Usuario no encontrado con correo: " + email);
+            }
+        }
+        return usuario;
     }
 
     public UsuarioDtos.UsuarioResponse create(UsuarioDtos.CreateUsuarioRequest request) {
@@ -290,7 +301,7 @@ public class UsuarioService {
 
     private Usuario getUsuarioWithRolesOrThrow(Long id) {
         if (TenantContext.isSuperAdmin()) {
-            return usuarioRepository.findWithRolesById(id)
+            return usuarioRepository.findGlobalByIdForSuperAdmin(id)
                     .orElseThrow(() -> new NotFoundException("Usuario no encontrado"));
         }
         Long empresaId = TenantContext.getTenantId();
@@ -302,8 +313,7 @@ public class UsuarioService {
     }
     public void resetPasswordDirecto(String email, String nuevaPassword) {
         String emailClean = email == null ? "" : email.trim().toLowerCase();
-        Usuario usuario = usuarioRepository.findWithRolesAndPermisosByEmailIgnoreCase(emailClean)
-                .orElseThrow(() -> new NotFoundException("Usuario no encontrado con correo: " + emailClean));
+        Usuario usuario = findWithRolesAndPermisosByEmail(emailClean);
         usuario.setPasswordHash(passwordEncoder.encode(nuevaPassword));
         usuario.setCredencialInicial(false);
         usuario.setIntentosFallidos(0);

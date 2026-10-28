@@ -10,14 +10,19 @@ import org.springframework.data.repository.query.Param;
 
 public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
+    /** Búsqueda global intencional para autenticar antes de conocer el tenant del usuario. */
     @Query("SELECT DISTINCT u FROM Usuario u LEFT JOIN FETCH u.roles r LEFT JOIN FETCH r.permisos WHERE LOWER(u.email) = LOWER(:email)")
-    Optional<Usuario> findWithRolesAndPermisosByEmailIgnoreCase(@Param("email") String email);
+    Optional<Usuario> findForAuthenticationByEmail(@Param("email") String email);
 
     @Query("SELECT DISTINCT u FROM Usuario u LEFT JOIN FETCH u.roles WHERE u.id = :id")
-    Optional<Usuario> findWithRolesById(@Param("id") Long id);
+    Optional<Usuario> findGlobalByIdForSuperAdmin(@Param("id") Long id);
 
     @Query("SELECT DISTINCT u FROM Usuario u LEFT JOIN FETCH u.roles ORDER BY u.nombre, u.apellido")
     java.util.List<Usuario> findAllWithRoles();
+
+    @Query("SELECT DISTINCT u FROM Usuario u LEFT JOIN FETCH u.roles "
+            + "WHERE u.empresaId = :idEmpresa ORDER BY u.nombre, u.apellido")
+    java.util.List<Usuario> findAllWithRolesByIdEmpresa(@Param("idEmpresa") Long idEmpresa);
 
     @EntityGraph(attributePaths = "roles")
     java.util.List<Usuario> findAllByEmpresaIdOrderByNombreAscApellidoAsc(Long empresaId);

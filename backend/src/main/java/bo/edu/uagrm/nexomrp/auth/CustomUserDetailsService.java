@@ -32,7 +32,7 @@ public class CustomUserDetailsService implements UserDetailsService {
     @Override
     @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        Usuario usuario = usuarioRepository.findWithRolesAndPermisosByEmailIgnoreCase(username)
+        Usuario usuario = usuarioRepository.findForAuthenticationByEmail(username)
                 .orElseThrow(() -> new UsernameNotFoundException("Credenciales inválidas"));
 
         Set<GrantedAuthority> authorities = new HashSet<>();

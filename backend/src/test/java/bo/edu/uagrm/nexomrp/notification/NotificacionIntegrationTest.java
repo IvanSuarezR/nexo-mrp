@@ -130,6 +130,7 @@ class NotificacionIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.noLeidas").value(0));
 
+        TenantContext.setTenantId(1L);
         service.registrarExcepcionMrp("CORRIDA-1", "EXC-7", SeveridadNotificacion.ADVERTENCIA,
                 "Orden planificada retrasada", "La fecha requerida no puede cumplirse.",
                 articulo, "/mrp/resultados/CORRIDA-1");

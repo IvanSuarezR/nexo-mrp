@@ -12,6 +12,7 @@ import bo.edu.uagrm.nexomrp.catalog.Articulo;
 import bo.edu.uagrm.nexomrp.catalog.ParametroPlanificacionRepository;
 import bo.edu.uagrm.nexomrp.common.BadRequestException;
 import bo.edu.uagrm.nexomrp.common.NotFoundException;
+import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
 import bo.edu.uagrm.nexomrp.inventory.StockRepository;
 import bo.edu.uagrm.nexomrp.security.Usuario;
 import bo.edu.uagrm.nexomrp.security.UsuarioRepository;
@@ -149,7 +150,7 @@ public class NotificacionService {
     private void crearParaDestinatarios(TipoNotificacion tipo, SeveridadNotificacion severidad,
             String titulo, String detalle, Articulo articulo, String origen,
             String referencia, String rutaDestino) {
-        usuarioRepository.findAllWithRoles().stream()
+        usuarioRepository.findAllWithRolesByIdEmpresa(TenantContext.requireTenantId()).stream()
                 .filter(Usuario::isActivo)
                 .filter(u -> u.getRoles().stream().anyMatch(r ->
                         "ADMINISTRADOR".equals(r.getNombre()) || "PLANIFICADOR".equals(r.getNombre())))

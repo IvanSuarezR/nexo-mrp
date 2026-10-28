@@ -152,7 +152,8 @@ public class CatalogService {
     }
 
     public AbcCalculationResult calcularClasificacionAbc() {
-        List<Articulo> articulos = articuloRepository.findActivosForAbcRecalculation();
+        List<Articulo> articulos = articuloRepository.findActivosForAbcRecalculation(
+                TenantContext.requireTenantId());
         BigDecimal totalConsumption = articulos.stream()
                 .map(Articulo::getConsumoAnual)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);

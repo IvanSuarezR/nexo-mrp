@@ -21,6 +21,9 @@ env:
   SQL_DATABASE: nexomrp
   SQL_USER: nexomrp_app
   CLOUD_RUN_MIN_INSTANCES: ${{ vars.CLOUD_RUN_MIN_INSTANCES || '0' }}
+  # HU-50 y HU-53: buckets de la bitácora cifrada (con retención) y de los respaldos.
+  BITACORA_BUCKET: grupo8-mrp-bitacora
+  RESPALDOS_BUCKET: grupo8-mrp-respaldos
 
 permissions:
   contents: read
@@ -129,6 +132,10 @@ jobs:
           if ! gcloud secrets describe nexomrp-admin-password >/dev/null 2>&1; then
             openssl rand -base64 24 | tr -d '\n' | gcloud secrets create nexomrp-admin-password --replication-policy=automatic --data-file=-
           fi
+          # HU-50: clave AES-256 de los archivos cifrados de la bitácora (32 bytes en Base64).
+          if ! gcloud secrets describe nexomrp-bitacora-clave >/dev/null 2>&1; then
+            openssl rand -base64 32 | tr -d '\n' | gcloud secrets create nexomrp-bitacora-clave --replication-policy=automatic --data-file=-
+          fi
 
           upsert_secret() {
             local name="$1"
@@ -220,8 +227,8 @@ jobs:
             --allow-unauthenticated \
             --add-cloudsql-instances "$CONNECTION_NAME" \
             --min "$CLOUD_RUN_MIN_INSTANCES" --max 1 --cpu 1 --memory 512Mi --timeout 300 --cpu-throttling \
-            --set-env-vars "^|^SPRING_PROFILES_ACTIVE=postgres|DB_URL=jdbc:postgresql:///nexomrp?socketFactory=com.google.cloud.sql.postgres.SocketFactory&cloudSqlInstance=${CONNECTION_NAME}&ipTypes=PUBLIC|DB_USERNAME=${SQL_USER}|NEXO_ADMIN_EMAIL=admin@nexomrp.local|STRIPE_MOCK_ENABLED=false|STRIPE_MOCK_ALLOWED=false|CORS_ALLOWED_ORIGINS=${DEPLOY_CORS_ORIGINS}" \
-            --set-secrets "DB_PASSWORD=nexomrp-db-password:latest,JWT_SECRET=nexomrp-jwt-secret:latest,NEXO_ADMIN_PASSWORD=nexomrp-admin-password:latest,STRIPE_SECRET_KEY=nexomrp-stripe-secret-key:latest,STRIPE_PUBLIC_KEY=nexomrp-stripe-public-key:latest,SUPER_ADMIN_EMAIL=nexomrp-super-admin-email:latest,SUPER_ADMIN_PASSWORD=nexomrp-super-admin-password:latest"
+            --set-env-vars "^|^SPRING_PROFILES_ACTIVE=postgres|DB_URL=jdbc:postgresql:///nexomrp?socketFactory=com.google.cloud.sql.postgres.SocketFactory&cloudSqlInstance=${CONNECTION_NAME}&ipTypes=PUBLIC|DB_USERNAME=${SQL_USER}|NEXO_ADMIN_EMAIL=admin@nexomrp.local|STRIPE_MOCK_ENABLED=false|STRIPE_MOCK_ALLOWED=false|CORS_ALLOWED_ORIGINS=${DEPLOY_CORS_ORIGINS}|ALMACENAMIENTO_PROVEEDOR=gcs|BITACORA_BUCKET=${BITACORA_BUCKET}|RESPALDOS_BUCKET=${RESPALDOS_BUCKET}" \
+            --set-secrets "DB_PASSWORD=nexomrp-db-password:latest,JWT_SECRET=nexomrp-jwt-secret:latest,NEXO_ADMIN_PASSWORD=nexomrp-admin-password:latest,STRIPE_SECRET_KEY=nexomrp-stripe-secret-key:latest,STRIPE_PUBLIC_KEY=nexomrp-stripe-public-key:latest,SUPER_ADMIN_EMAIL=nexomrp-super-admin-email:latest,SUPER_ADMIN_PASSWORD=nexomrp-super-admin-password:latest,BITACORA_CLAVE=nexomrp-bitacora-clave:latest"
           echo "BACKEND_URL=$(gcloud run services describe nexomrp-backend --region "$REGION" --format='value(status.url)')" >> "$GITHUB_ENV"
 
       - name: Construir y publicar imagen frontend

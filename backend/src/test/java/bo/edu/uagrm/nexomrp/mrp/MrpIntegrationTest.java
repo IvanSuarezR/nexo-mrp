@@ -303,7 +303,9 @@ class MrpIntegrationTest {
                 .andExpect(jsonPath("$.totalArticulosProcesados").value(2));
 
         // HU-22 -> HU-42: la tabla (LT 14 días) se libera en el pasado, y cada mensaje de
-        // excepción llega como notificación al planificador.
+        // excepción llega como notificación al planificador. Cada petición limpia el contexto de
+        // empresa, así que se restablece antes de consultar los repositorios.
+        TenantContext.setTenantId(1L);
         long excepciones = excepcionRepository.count();
         assertTrue(excepciones > 0, "El escenario debe generar al menos una excepción LEAD_TIME_VENCIDO");
         assertEquals(excepciones, notificacionRepository.findAll().stream()

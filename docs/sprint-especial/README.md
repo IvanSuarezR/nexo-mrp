@@ -18,19 +18,34 @@ original en [requisitos-docente.txt](requisitos-docente.txt); DDL de referencia 
 
 El documento del grupo marca las siete como "Completado", pero eso no coincide con el código.
 
-## Estado real en las ramas (observado el 28/10/2026, sin integrar)
+## Estado real en las ramas (revisado el 28/10/2026, sin integrar)
 
-`staging-main` y `main` contienen solo el Sprint 2. El trabajo del Sprint Especial está repartido:
+`staging-main` y `main` contienen solo el Sprint 2. Ningún compañero subió commits nuevos desde el
+27/10. Pruebas ejecutadas en cada rama:
 
-| HU | Dónde está | Estado observado |
+| Rama | Backend (`verify`) | Frontend (`test` / `build` / `lint`) |
 |---|---|---|
-| HU-48 | `ev-H` (y `bruno`, que la contiene) | Paquete `saas` (planes, registro, suscripciones, pagos Stripe/QR, onboarding, cuotas y *gating* de módulos), migraciones V18–V32 |
-| HU-49 | rama `ivan` (nueva) | Pendiente. `ev-H` ya trae base: `tipoUsuario` SUPER_ADMIN en el JWT, `super-admin.guard.ts`, cabecera `X-Tenant-Id` solo para SUPER_ADMIN |
-| HU-50 | — | **No hay implementación** (solo auditoría de pagos `PagoAuditoria`). La tabla `caja_negra_log` existe en V14 sin código |
-| HU-51 | `bruno` | `QbeReportService`, tablero BI y gráficos dinámicos |
-| HU-52 | `Martinez` | Pantalla de personalización y `V15__personalizacion_interfaz_tenant.sql`, sobre una base antigua (`main` del 14/10) |
-| HU-53 | — | **No hay implementación** (tabla `backup_empresa_registro` en V14 sin código) |
-| HU-54 | — | **No hay implementación** (sin `@zxing` en el frontend) |
+| `ev-H` (`91ad08f`) | ✅ 168/168 | ✅ 186/186 · build OK · 0 errores |
+| `bruno` (`f089eed`) | ✅ 172/172 | ✅ 186/186 · build OK · 0 errores |
+| `Martinez` (`6818778`) | ❌ 46/48: `AuthFlowIntegrationTest` (el ADMINISTRADOR ya no recibe todos los permisos) | ❌ 110/111: `sidebar-menu.spec` espera 19 ítems y hay 20 · build OK |
+
+Estado por historia frente a sus criterios de aceptación:
+
+| HU | Responsable | Rama | Hecho | Falta |
+|---|---|---|---|---|
+| HU-48 | Eva Huarachi | `ev-H` | Planes Gratis/Básico/Intermedio/Avanzado con límites y módulos, registro de empresa con pago (Stripe sandbox / QR con aprobación), suscripción ACTIVA con vigencia mensual o anual, aislamiento con `@TenantId` de Hibernate y pruebas, panel "Mi suscripción", panel de empresas para SUPER_ADMIN | El registro no pide ciudad ni correo/teléfono corporativo (usa los del administrador) |
+| HU-49 | Ivan Suarez | `ivan` | Base en `ev-H`: `tipoUsuario` SUPER_ADMIN en el JWT, `super-admin.guard.ts`, `X-Tenant-Id` solo para SUPER_ADMIN, credencial semilla bloqueada (V30) | Toda la HU. Ojo: en `ev-H` el SUPER_ADMIN puede gestionar usuarios de cualquier empresa (`/api/users`), lo que contradice el criterio 2 |
+| HU-50 | Jose Daniel Yavita | — | Nada (sus únicos commits son de pedidos del Sprint 2). La tabla `caja_negra_log` existe en V14 sin código | **Toda la HU**: filtro HTTP de auditoría, cadena SHA-256, disparadores de inmutabilidad, consulta con filtros, verificación de integridad y pantalla |
+| HU-51 | Bruno Hidalgo | `bruno` | QBE por formulario y en lenguaje natural, exportación, tablero BI con gráficos (barras, dona, tendencia), reportes HU-38/40 | Guardar y reutilizar consultas; reportes de plataforma para el SUPER_ADMIN; la pantalla muestra "Sprint 2.5 Especial" y textos como "estilo Power BI" |
+| HU-52 | Daniel Martinez | `Martinez` | Colores, modo claro/oscuro, logo ≤ 2 MB (PNG/JPG/SVG), idioma es/en con i18n, menú lateral/superior, ítems ocultables, vista previa | Pruebas en rojo; base antigua (14/10) con el modelo de tenant incompatible, una `V14` duplicada de proveedores y `V15` ocupada; muestra "HU-42" en notificaciones |
+| HU-53 | Carlos Pizarro | — | Nada (sin commits desde septiembre). La tabla `backup_empresa_registro` existe en V14 sin código | **Toda la HU**: respaldo manual y programado por empresa según el plan, restauración y aviso del resultado |
+| HU-54 | Carlos Pizarro | — | Nada | **Toda la HU**: escaneo de códigos de barras/QR con la cámara (p. ej. en movimientos de inventario), validación y aviso si falla el dispositivo |
+
+Etiquetas "HU-xx" visibles: `staging-main` ya no tiene ninguna (commit `aa6765e`). En las ramas
+siguen apareciendo: `ev-H` y `bruno` en las pestañas del detalle de corrida MRP ("Matriz MRP por
+Artículo (HU-37)", "Órdenes Planificadas (HU-21)", "Mensajes de Excepción (HU-22)"); `bruno`
+también "Sprint 2.5 Especial" en Reportes; `Martinez` "HU-42" en Notificaciones. Hay que quitarlas
+al integrar.
 
 ## Riesgos de integración
 

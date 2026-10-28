@@ -11,7 +11,6 @@ import { RegistroEmpresaPage } from './registro-empresa';
 
 function crear(api: Partial<SaasApiService>) {
   const setSession = vi.fn();
-  const navigate = vi.fn().mockResolvedValue(true);
   TestBed.configureTestingModule({
     imports: [RegistroEmpresaPage],
     providers: [
@@ -36,6 +35,7 @@ function completarCampos(page: RegistroEmpresaPage, nit: string): void {
     razonSocial: 'Industrias META',
     nit,
   });
+  page.avanzar();
 }
 
 describe('RegistroEmpresaPage NIT', () => {
@@ -62,33 +62,46 @@ describe('RegistroEmpresaPage NIT', () => {
     fixture.detectChanges();
 
     expect(fixture.componentInstance.f.nit.invalid).toBe(true);
-    expect(fixture.nativeElement.textContent).toContain('Ingresa solo dígitos, entre 7 y 12 caracteres.');
+    expect(fixture.nativeElement.textContent).toContain(
+      'Ingresa solo dígitos, entre 7 y 12 caracteres.',
+    );
     expect(api.getPlanes).not.toHaveBeenCalled();
   });
 
   it('envía el NIT ingresado en el campo nit', () => {
     const login = { accessToken: 'token', tokenType: 'Bearer', expiresAt: '', user: { roles: [] } };
     const api = {
-      getPlanes: vi.fn().mockReturnValue(of([{ id: 1, nombre: 'GRATIS' } as PlanSuscripcionResponse])),
-      registrarEmpresa: vi.fn().mockReturnValue(of(login as LoginResponse)),
+      getPlanes: vi
+        .fn()
+        .mockReturnValue(of([{ id: 1, nombre: 'GRATIS' } as PlanSuscripcionResponse])),
+      registrarEmpresa: vi.fn().mockReturnValue(of(login as unknown as LoginResponse)),
     };
     const { fixture, setSession, navigate } = crear(api);
     completarCampos(fixture.componentInstance, '1234567890');
 
     fixture.componentInstance.enviarRegistro();
 
-    expect(api.registrarEmpresa).toHaveBeenCalledWith(expect.objectContaining({ nit: '1234567890' }));
+    expect(api.registrarEmpresa).toHaveBeenCalledWith(
+      expect.objectContaining({ nit: '1234567890' }),
+    );
     expect(setSession).toHaveBeenCalledWith(login);
     expect(navigate).toHaveBeenCalledWith(['/dashboard']);
   });
 
   it('muestra junto al campo el conflicto de NIT o correo devuelto por el backend', () => {
     const api = {
-      getPlanes: vi.fn().mockReturnValue(of([{ id: 1, nombre: 'GRATIS' } as PlanSuscripcionResponse])),
-      registrarEmpresa: vi.fn().mockReturnValue(throwError(() => new HttpErrorResponse({
-        status: 409,
-        error: { message: 'El NIT o el correo ya están registrados' },
-      }))),
+      getPlanes: vi
+        .fn()
+        .mockReturnValue(of([{ id: 1, nombre: 'GRATIS' } as PlanSuscripcionResponse])),
+      registrarEmpresa: vi.fn().mockReturnValue(
+        throwError(
+          () =>
+            new HttpErrorResponse({
+              status: 409,
+              error: { message: 'El NIT o el correo ya están registrados' },
+            }),
+        ),
+      ),
     };
     const { fixture } = crear(api);
     completarCampos(fixture.componentInstance, '1234567890');
@@ -96,7 +109,9 @@ describe('RegistroEmpresaPage NIT', () => {
     fixture.componentInstance.enviarRegistro();
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.nitErrorMensaje()).toContain('El NIT o el correo ya están registrados');
+    expect(fixture.componentInstance.nitErrorMensaje()).toContain(
+      'El NIT o el correo ya están registrados',
+    );
     expect(fixture.componentInstance.errorMensaje()).toBeNull();
   });
 });

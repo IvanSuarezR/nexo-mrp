@@ -25,22 +25,22 @@ function passwordConLetraYNumero(control: AbstractControl): ValidationErrors | n
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
-      class="min-h-screen w-full flex items-center justify-center bg-slate-50 text-slate-800 font-sans p-4 sm:p-6"
+      class="relative min-h-screen w-full flex items-center justify-center overflow-hidden bg-slate-50 text-slate-800 font-sans selection:bg-blue-400 selection:text-slate-950 p-4 sm:p-6"
     >
-      <div class="w-full max-w-md mx-auto flex flex-col items-center">
-        <div class="flex items-center gap-2.5 mb-6">
-          <div
-            class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20 font-black text-xl"
-          >
-            N
-          </div>
-          <span class="text-xl font-bold tracking-tight text-slate-900"
-            >Nexo<span class="text-emerald-600">MRP</span></span
-          >
-        </div>
+      <div
+        class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(37,99,235,0.14),transparent_55%)]"
+      ></div>
+      <div
+        class="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(148,163,184,0.12)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.12)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]"
+      ></div>
+
+      <div class="relative z-10 w-full max-w-md mx-auto flex flex-col items-center">
+        <a routerLink="/" class="mb-6 inline-flex items-center">
+          <img src="logo-nexo.png" alt="NexoMRP" class="h-10 w-auto object-contain" />
+        </a>
 
         <div
-          class="w-full bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-xl shadow-slate-200/40"
+          class="w-full bg-white rounded-2xl border border-slate-100 p-6 sm:p-8 shadow-xl shadow-slate-200/50"
         >
           <div class="mb-6 text-center">
             <h1 class="text-xl font-bold text-slate-900">Recuperar contraseña</h1>
@@ -66,7 +66,7 @@ function passwordConLetraYNumero(control: AbstractControl): ValidationErrors | n
 
           @if (infoMensaje() && !cambioCompletado()) {
             <div
-              class="mb-5 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800"
+              class="mb-5 p-3 rounded-lg bg-blue-50 border border-blue-200 text-xs text-blue-800"
               role="status"
             >
               {{ infoMensaje() }}
@@ -75,13 +75,13 @@ function passwordConLetraYNumero(control: AbstractControl): ValidationErrors | n
 
           @if (cambioCompletado()) {
             <div
-              class="mb-5 p-4 rounded-lg bg-emerald-50 border border-emerald-200 text-center"
+              class="mb-5 p-4 rounded-lg bg-blue-50 border border-blue-200 text-center"
               role="status"
             >
-              <p class="text-xs font-semibold text-emerald-800">Tu contraseña fue actualizada.</p>
+              <p class="text-xs font-semibold text-blue-800">Tu contraseña fue actualizada.</p>
               <a
                 routerLink="/login"
-                class="mt-4 inline-block w-full py-2.5 px-4 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition"
+                class="mt-4 inline-block w-full py-2.5 px-4 rounded-lg bg-gradient-to-r from-blue-600 to-cyan-600 text-white text-xs font-bold hover:from-blue-500 hover:to-cyan-500 transition"
               >
                 Ir a iniciar sesión
               </a>
@@ -94,7 +94,7 @@ function passwordConLetraYNumero(control: AbstractControl): ValidationErrors | n
                 <button
                   type="button"
                   (click)="cambiarCorreo()"
-                  class="ml-1 font-bold text-emerald-600 hover:text-emerald-700"
+                  class="ml-1 font-bold text-blue-600 hover:text-blue-700"
                 >
                   Cambiar
                 </button>
@@ -113,7 +113,7 @@ function passwordConLetraYNumero(control: AbstractControl): ValidationErrors | n
                   autocomplete="one-time-code"
                   placeholder="000000"
                   (input)="soloDigitos($event)"
-                  class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-lg font-mono text-center tracking-[0.5em] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-lg font-mono text-center tracking-[0.5em] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                 />
               </div>
 
@@ -127,7 +127,7 @@ function passwordConLetraYNumero(control: AbstractControl): ValidationErrors | n
                   formControlName="nuevaPassword"
                   autocomplete="new-password"
                   placeholder="Mínimo 8 caracteres, con letra y número"
-                  class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                 />
                 @if (
                   codigoForm.controls.nuevaPassword.touched &&
@@ -151,14 +151,14 @@ function passwordConLetraYNumero(control: AbstractControl): ValidationErrors | n
                   formControlName="confirmarPassword"
                   autocomplete="new-password"
                   placeholder="Repite la contraseña"
-                  class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                 />
               </div>
 
               <button
                 type="submit"
                 [disabled]="codigoForm.invalid || cargando()"
-                class="w-full py-2.5 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-bold transition"
+                class="w-full py-3 px-4 rounded-lg bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 disabled:opacity-50 text-white text-xs font-semibold shadow-md shadow-blue-500/20 transition"
               >
                 {{ cargando() ? 'Actualizando…' : 'Cambiar contraseña' }}
               </button>
@@ -188,13 +188,13 @@ function passwordConLetraYNumero(control: AbstractControl): ValidationErrors | n
                   formControlName="email"
                   autocomplete="email"
                   placeholder="tu-correo@empresa.com"
-                  class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                 />
               </div>
               <button
                 type="submit"
                 [disabled]="emailForm.invalid || cargando()"
-                class="w-full py-2.5 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-bold transition"
+                class="w-full py-3 px-4 rounded-lg bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 disabled:opacity-50 text-white text-xs font-semibold shadow-md shadow-blue-500/20 transition"
               >
                 {{ cargando() ? 'Enviando…' : 'Enviar código' }}
               </button>
@@ -203,7 +203,7 @@ function passwordConLetraYNumero(control: AbstractControl): ValidationErrors | n
 
           <div class="mt-6 pt-5 border-t border-slate-100 text-center text-xs text-slate-500">
             <span>¿Te acordaste de tu contraseña? </span>
-            <a routerLink="/login" class="font-bold text-emerald-600 hover:text-emerald-700"
+            <a routerLink="/login" class="font-bold text-blue-600 hover:text-blue-700"
               >Inicia sesión</a
             >
           </div>

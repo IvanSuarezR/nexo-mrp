@@ -9,7 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { SaasApiService } from '../../data/saas-api.service';
 import {
   ConteoPlataforma,
@@ -419,6 +419,7 @@ import {
 export class TenantsDashboard implements OnInit {
   private readonly api = inject(SaasApiService);
   private readonly messages = inject(MessageService);
+  private readonly confirmation = inject(ConfirmationService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly tenants = signal<TenantResumenDto[]>([]);
@@ -609,15 +610,21 @@ export class TenantsDashboard implements OnInit {
       return;
     }
     const solicitud = tenant.solicitudUpgradePendiente;
-    const confirmado = window.confirm(
-      solicitud
-        ? `¿Aprobar el upgrade de ${tenant.razonSocial} al plan ${solicitud.planSolicitadoNombre}? La suscripción renovará su vigencia.`
-        : `¿Aprobar el comprobante de pago de ${tenant.razonSocial}? La suscripción quedará ACTIVA.`,
-    );
-    if (!confirmado) {
-      return;
-    }
+    this.confirmation.confirm({
+      header: solicitud ? 'Aprobar cambio de plan' : 'Aprobar pago',
+      message: solicitud
+        ? `¿Aprobar el cambio de ${tenant.razonSocial} al plan ${solicitud.planSolicitadoNombre}? La suscripción renovará su vigencia.`
+        : `¿Aprobar el comprobante de pago de ${tenant.razonSocial}? La suscripción quedará activa.`,
+      icon: 'pi pi-check-circle',
+      acceptLabel: 'Aprobar',
+      rejectLabel: 'Cancelar',
+      rejectButtonProps: { severity: 'secondary', outlined: true },
+      accept: () => this.ejecutarAprobacion(tenant),
+    });
+  }
 
+  private ejecutarAprobacion(tenant: TenantResumenDto): void {
+    const solicitud = tenant.solicitudUpgradePendiente;
     this.saving.set(true);
     this.api
       .aprobarPago(tenant.idEmpresa)

@@ -64,7 +64,7 @@ describe('PagoSaasComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Datos de la tarjeta');
   });
 
-  it('QR exige comprobante adjunto sin valor prellenado', async () => {
+  it('QR exige el número de transacción, sin valor prellenado', async () => {
     const fixture = crear({
       getInfoQr: vi.fn().mockReturnValue(of({
         monto: 29, moneda: 'USD', banco: 'B', numeroCuenta: '1', titular: 'T', glosa: 'G', qrPayload: 'x',
@@ -72,11 +72,11 @@ describe('PagoSaasComponent', () => {
     });
     fixture.componentInstance.seleccionar('QR');
     fixture.detectChanges();
-    expect(fixture.componentInstance.previewComprobante()).toBeNull();
     expect(fixture.componentInstance.comprobante.value).toBe('');
-    await expect(fixture.componentInstance.confirmar()).rejects.toThrow(/comprobante/i);
-    fixture.componentInstance.previewComprobante.set('data:image/png;base64,abc');
-    fixture.componentInstance.comprobante.setValue('TX-123456');
+    await expect(fixture.componentInstance.confirmar()).rejects.toThrow(/número de transacción/i);
+    fixture.componentInstance.comprobante.setValue('123');
+    await expect(fixture.componentInstance.confirmar()).rejects.toThrow(/número de transacción/i);
+    fixture.componentInstance.comprobante.setValue(' tx-123456 ');
     await expect(fixture.componentInstance.confirmar()).resolves.toEqual({
       metodoPago: 'QR',
       comprobantePago: 'TX-123456',

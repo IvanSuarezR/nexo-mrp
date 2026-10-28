@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SaasApiService } from '../../data/saas-api.service';
@@ -58,7 +58,7 @@ function crear() {
   };
   TestBed.configureTestingModule({
     imports: [TenantsDashboard],
-    providers: [MessageService, { provide: SaasApiService, useValue: api }],
+    providers: [MessageService, ConfirmationService, { provide: SaasApiService, useValue: api }],
   });
   const fixture = TestBed.createComponent(TenantsDashboard);
   fixture.detectChanges();

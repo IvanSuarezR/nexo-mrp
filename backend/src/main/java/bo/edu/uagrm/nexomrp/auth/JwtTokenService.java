@@ -56,7 +56,7 @@ public class JwtTokenService {
         }
 
         boolean isAdmin = user.getRoles().stream()
-                .anyMatch(rol -> "ADMINISTRADOR".equals(rol.getNombre()));
+                .anyMatch(rol -> "ADMINISTRADOR".equals(rol.getNombre()) || "SUPER_ADMIN".equals(rol.getNombre()));
 
         for (Rol rol : user.getRoles()) {
             roleNames.add(rol.getNombre());

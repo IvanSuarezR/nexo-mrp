@@ -86,6 +86,8 @@ public class TenantInterceptor implements HandlerInterceptor {
                     LOGGER.warn("Auditoría SUPER_ADMIN: cabecera X-Tenant-Id inválida ignorada; usuario={} ruta={}",
                             authentication.getName(), request.getRequestURI());
                 }
+            } else if (tenantId == null) {
+                tenantId = TenantContext.DEFAULT_TENANT_ID;
             }
         }
 

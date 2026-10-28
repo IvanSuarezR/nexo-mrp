@@ -118,6 +118,9 @@ class ReportIntegrationTest {
     private PermisoRepository permisoRepository;
 
     @Autowired
+    private bo.edu.uagrm.nexomrp.demand.PedidoClienteRepository pedidoClienteRepository;
+
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
     private String tokenReportes;
@@ -126,6 +129,7 @@ class ReportIntegrationTest {
 
     @BeforeEach
     void setUp() throws Exception {
+        pedidoClienteRepository.deleteAll();
         ordenRepository.deleteAll();
         matrizRepository.deleteAll();
         excepcionRepository.deleteAll();
@@ -437,6 +441,7 @@ class ReportIntegrationTest {
 
     @org.junit.jupiter.api.AfterEach
     void tearDown() {
+        pedidoClienteRepository.deleteAll();
         ordenRepository.deleteAll();
         matrizRepository.deleteAll();
         excepcionRepository.deleteAll();

@@ -558,8 +558,14 @@
         </div>
       }
 
-      <!-- Resultados de la Consulta QBE: Visualizador Dinámico de Gráficos (Estilo Power BI) -->
-      @if (qbeResultado()) {
+      <!-- Indicador visual de carga QBE -->
+      @if (qbeLoading()) {
+        <div class="bg-white p-8 rounded-xl border border-slate-200 text-center text-slate-500 text-xs shadow-2xs">
+          <i class="pi pi-spin pi-spinner text-2xl text-blue-600 mb-2"></i>
+          <p class="font-semibold text-slate-800">Consultando registros fabriles...</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Analizando criterios del inquilino y estructurando datos</p>
+        </div>
+      } @else if (qbeResultado()) {
         <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden space-y-0">
           <!-- Cabecera de Control de Visualización -->
           <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -851,6 +857,13 @@
                       @for (col of qbeResultado()?.columnas; track col) {
                         <td class="px-3.5 py-2 font-mono text-slate-800">{{ fila[col] ?? '-' }}</td>
                       }
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td [attr.colspan]="qbeResultado()?.columnas?.length || 1" class="text-center py-8 text-slate-500 text-xs">
+                        <i class="pi pi-inbox text-2xl text-slate-300 block mb-1"></i>
+                        No se encontraron registros que coincidan con los criterios de búsqueda.
+                      </td>
                     </tr>
                   }
                 </tbody>

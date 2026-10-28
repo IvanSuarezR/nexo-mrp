@@ -621,11 +621,15 @@ export class InformesComponent implements OnInit, OnDestroy {
     this.reportesService.getMetadatosQbe().subscribe({
       next: (data) => {
         this.qbeEntidades.set(data);
-        this.qbeLoading.set(false);
         this.ejecutarConsultaQbe();
       },
-      error: () => {
+      error: (err) => {
         this.qbeLoading.set(false);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error al Cargar QBE',
+          detail: err?.error?.message ?? 'No se pudieron obtener los metadatos de consulta.',
+        });
       },
     });
   }
@@ -679,8 +683,13 @@ export class InformesComponent implements OnInit, OnDestroy {
           this.qbeCampoMetrica.set(nums[0]);
         }
       },
-      error: () => {
+      error: (err) => {
         this.qbeLoading.set(false);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error en Consulta QBE',
+          detail: err?.error?.message ?? 'No se pudo procesar la consulta QBE.',
+        });
       },
     });
   }

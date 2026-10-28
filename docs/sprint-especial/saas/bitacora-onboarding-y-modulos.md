@@ -173,6 +173,14 @@ flowchart TD
    - Ocultamiento automático de grupos o ítems cuando la empresa no cuenta con el módulo en su plan.
 3. **Guard Funcional de Rutas ([`plan-module.guard.ts`](../../../frontend/src/app/core/guards/plan-module.guard.ts)):**
    - Valida el acceso por URL a `/mrp/**`, `/produccion/mps/**`, `/produccion/pedidos-clientes/**`, `/compras/proveedores/**` y `/reportes/**`. Si el tenant no tiene contratado el módulo, bloquea la navegación y redirige.
+4. **Cambio de plan con la sesión abierta:**
+   - Los módulos y permisos viajan en el token, así que tras un cambio de plan hay que renovarlo:
+     `POST /api/auth/refresh` emite un token con los módulos y permisos vigentes (el anterior sigue
+     válido hasta vencer, para no cortar peticiones en curso).
+   - `AuthService.syncPlanModules()` compara `GET /api/saas/mis-modulos` con los módulos del token y
+     renueva la sesión si cambiaron. Se llama al confirmar un pago con tarjeta y, para los pagos por QR
+     que el Super Admin aprueba después, al entrar a la aplicación y cada vez que el usuario vuelve a la
+     pestaña (como mucho una vez por minuto). El menú se actualiza sin cerrar sesión.
 
 ---
 

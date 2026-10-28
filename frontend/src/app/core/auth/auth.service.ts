@@ -1,6 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { catchError, map, Observable, of, tap } from 'rxjs';
+import { catchError, map, Observable, of, switchMap, tap } from 'rxjs';
 import { environment } from '@env/environment';
 import { AppRole, normalizeRole, normalizeRoles } from '@core/permissions/role.model';
 import { CurrentUser, LoginResponse, NivelUsuario, UpdateProfileRequest } from '@core/auth/auth.models';
@@ -211,43 +211,63 @@ export class AuthService {
     const payload = { email: email.trim(), password };
 
     return this.http.post<BackendLoginResponse>(`${this.baseUrl}/login`, payload).pipe(
-      map((res) => {
-        const roles = normalizeRoles(res.user.roles);
-        const initials = this.extractInitials(res.user.fullName);
-
-        const currentUser: CurrentUser = {
-          id: String(res.user.id),
-          fullName: res.user.fullName,
-          email: res.user.email,
-          nombre: res.user.nombre,
-          apellido: res.user.apellido,
-          telefono: res.user.telefono,
-          activo: res.user.activo,
-          creadoEn: res.user.creadoEn,
-          roles,
-          role: roles[0],
-          initials,
-          permissions: this.extractPermissions(res.accessToken) ?? [],
-          nivel: res.user.nivel,
-        };
-
-        const response: LoginResponse = {
-          accessToken: res.accessToken,
-          tokenType: res.tokenType,
-          expiresAt: res.expiresAt,
-          user: currentUser,
-        };
-
-        return response;
-      }),
-      tap((res) => {
-        sessionStorage.setItem(TOKEN_KEY, res.accessToken);
-        sessionStorage.setItem(USER_KEY, JSON.stringify(res.user));
-        this.tokenState.set(res.accessToken);
-        this.userState.set(res.user);
-        this.hasLoadedUser = true;
-      })
+      map((res) => this.toLoginResponse(res)),
+      tap((res) => this.setSession(res))
     );
+  }
+
+  /**
+   * Renueva el token con los permisos y módulos vigentes (por ejemplo, tras cambiar de plan):
+   * POST /api/auth/refresh
+   */
+  refreshSession(): Observable<LoginResponse> {
+    return this.http.post<BackendLoginResponse>(`${this.baseUrl}/refresh`, {}).pipe(
+      map((res) => this.toLoginResponse(res)),
+      tap((res) => this.setSession(res))
+    );
+  }
+
+  /**
+   * Compara los módulos del plan con los del token y, si cambiaron (un upgrade aprobado más tarde,
+   * por ejemplo), renueva la sesión. Devuelve true cuando hubo cambios.
+   */
+  syncPlanModules(): Observable<boolean> {
+    if (!this.tokenState() || this.esSuperAdmin()) {
+      return of(false);
+    }
+    return this.http.get<string[]>(`${environment.apiUrl}/api/saas/mis-modulos`).pipe(
+      switchMap((modulos) => {
+        const actuales = new Set(this.userModules());
+        const iguales = modulos.length === actuales.size && modulos.every((m) => actuales.has(m));
+        return iguales ? of(false) : this.refreshSession().pipe(map(() => true));
+      }),
+      catchError(() => of(false))
+    );
+  }
+
+  private toLoginResponse(res: BackendLoginResponse): LoginResponse {
+    const roles = normalizeRoles(res.user.roles);
+    const currentUser: CurrentUser = {
+      id: String(res.user.id),
+      fullName: res.user.fullName,
+      email: res.user.email,
+      nombre: res.user.nombre,
+      apellido: res.user.apellido,
+      telefono: res.user.telefono,
+      activo: res.user.activo,
+      creadoEn: res.user.creadoEn,
+      roles,
+      role: roles[0],
+      initials: this.extractInitials(res.user.fullName),
+      permissions: this.extractPermissions(res.accessToken) ?? [],
+      nivel: res.user.nivel,
+    };
+    return {
+      accessToken: res.accessToken,
+      tokenType: res.tokenType,
+      expiresAt: res.expiresAt,
+      user: currentUser,
+    };
   }
 
   /**

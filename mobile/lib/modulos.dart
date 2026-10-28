@@ -12,6 +12,7 @@ import 'servicios/sesion.dart';
 /// el plan de su empresa incluye el módulo.
 class ModuloMovil {
   const ModuloMovil({
+    required this.id,
     required this.titulo,
     required this.descripcion,
     required this.icono,
@@ -21,6 +22,8 @@ class ModuloMovil {
     this.soloSuperAdmin = false,
   });
 
+  /// Identificador con el que la guía de ayuda abre esta pantalla.
+  final String id;
   final String titulo;
   final String descripcion;
   final IconData icono;
@@ -40,6 +43,7 @@ class ModuloMovil {
 
 final modulosMoviles = <ModuloMovil>[
   ModuloMovil(
+    id: 'movimientos',
     titulo: 'Movimientos',
     descripcion: 'Entradas y salidas escaneando el código',
     icono: Icons.qr_code_scanner,
@@ -48,6 +52,7 @@ final modulosMoviles = <ModuloMovil>[
     pantalla: () => const MovimientoPantalla(),
   ),
   ModuloMovil(
+    id: 'existencias',
     titulo: 'Existencias',
     descripcion: 'Saldos por almacén',
     icono: Icons.inventory_2_outlined,
@@ -56,6 +61,7 @@ final modulosMoviles = <ModuloMovil>[
     pantalla: () => const ExistenciasPantalla(),
   ),
   ModuloMovil(
+    id: 'articulos',
     titulo: 'Artículos',
     descripcion: 'Buscar o escanear un artículo',
     icono: Icons.category_outlined,
@@ -64,6 +70,7 @@ final modulosMoviles = <ModuloMovil>[
     pantalla: () => const ArticulosPantalla(),
   ),
   ModuloMovil(
+    id: 'pedidos',
     titulo: 'Pedidos',
     descripcion: 'Pedidos de clientes',
     icono: Icons.receipt_long_outlined,
@@ -72,6 +79,7 @@ final modulosMoviles = <ModuloMovil>[
     pantalla: () => const PedidosPantalla(),
   ),
   ModuloMovil(
+    id: 'mrp',
     titulo: 'Planificación MRP',
     descripcion: 'Corridas y órdenes planificadas',
     icono: Icons.account_tree_outlined,
@@ -80,6 +88,7 @@ final modulosMoviles = <ModuloMovil>[
     pantalla: () => const MrpPantalla(),
   ),
   ModuloMovil(
+    id: 'alertas',
     titulo: 'Alertas',
     descripcion: 'Stock bajo y excepciones',
     icono: Icons.notifications_outlined,
@@ -88,6 +97,7 @@ final modulosMoviles = <ModuloMovil>[
     pantalla: () => const NotificacionesPantalla(),
   ),
   ModuloMovil(
+    id: 'empresas',
     titulo: 'Empresas',
     descripcion: 'Clientes, planes y suscripciones',
     icono: Icons.apartment_outlined,

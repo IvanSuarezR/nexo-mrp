@@ -1,0 +1,422 @@
+{
+  "temas": [
+    {
+      "id": "registrar-movimiento",
+      "titulo": "Registrar una entrada, salida o ajuste",
+      "preguntas": ["¿Cómo registro una entrada?", "¿Cómo saco material del almacén?", "¿Cómo hago un ajuste de inventario?"],
+      "claves": ["entrada", "salida", "ajuste", "movimiento", "ingreso", "recepcion", "despacho", "consumo", "sacar", "registrar", "inventario"],
+      "pasos": [
+        "En el inicio toca **Movimientos**.",
+        "Toca **Escanear** y apunta a la etiqueta del artículo, o toca **Escribir** para poner el código.",
+        "Elige el **Almacén** y, si quieres, la **Ubicación**.",
+        "Elige el tipo: **Entrada**, **Salida**, **Ajuste +** o **Ajuste −**.",
+        "Escribe la **Cantidad** y el **Motivo**, y toca **Registrar**. El teléfono vibra y muestra la existencia que quedó."
+      ],
+      "pantalla": "movimientos",
+      "permisos": ["INVENTARIO_CREAR", "ALMACENES_CONSULTAR"],
+      "modulo": "INVENTARIOS"
+    },
+    {
+      "id": "escanear-codigo",
+      "titulo": "Escanear el código de un artículo",
+      "preguntas": ["¿Cómo escaneo un código?", "La cámara no lee la etiqueta"],
+      "claves": ["escanear", "escaner", "camara", "codigo", "barras", "qr", "etiqueta", "leer", "lee", "foto", "linterna"],
+      "pasos": [
+        "Toca **Escanear** en Artículos, Existencias o Movimientos, o al agregar un producto a un pedido.",
+        "Apunta la cámara al código de barras o QR dentro del recuadro. Al leerlo, el teléfono vibra.",
+        "Si hay poca luz, enciende la **Linterna**; con **Cambiar cámara** usas la otra cámara.",
+        "Si la etiqueta está dañada, toca **Escribir el código**; si tienes una foto de la etiqueta, toca **Desde una foto**."
+      ],
+      "pantalla": "articulos",
+      "permisos": ["ARTICULOS_CONSULTAR"],
+      "modulo": "CATALOGO"
+    },
+    {
+      "id": "consultar-existencias",
+      "titulo": "Ver cuánto hay de un artículo",
+      "preguntas": ["¿Cuánto stock hay?", "¿Cómo veo las existencias por almacén?"],
+      "claves": ["existencia", "stock", "saldo", "cuanto", "hay", "disponible", "almacen", "cantidad"],
+      "pasos": [
+        "En el inicio toca **Existencias**.",
+        "Busca el artículo por código o descripción, o toca el ícono de escanear.",
+        "Filtra por almacén con los botones de arriba (**Todos** o cada almacén).",
+        "Desliza hacia abajo para actualizar. Las cantidades en rojo están en cero o por debajo."
+      ],
+      "pantalla": "existencias",
+      "permisos": ["INVENTARIO_CONSULTAR"],
+      "modulo": "INVENTARIOS"
+    },
+    {
+      "id": "buscar-articulo",
+      "titulo": "Buscar un artículo y ver su ficha",
+      "preguntas": ["¿Cómo busco un artículo?", "¿Dónde veo los datos de un producto?"],
+      "claves": ["buscar", "busco", "articulo", "producto", "ficha", "detalle", "datos", "material"],
+      "pasos": [
+        "En el inicio toca **Artículos**.",
+        "Escribe el código o la descripción en el buscador, o toca **Escanear**.",
+        "Toca el artículo para ver su tipo, origen, unidad, tiempo de entrega, clase ABC y existencias por almacén.",
+        "Si puedes registrar movimientos, **Registrar movimiento** abre el formulario con ese artículo ya elegido."
+      ],
+      "pantalla": "articulos",
+      "permisos": ["ARTICULOS_CONSULTAR"],
+      "modulo": "CATALOGO"
+    },
+    {
+      "id": "registrar-articulo",
+      "titulo": "Registrar un artículo nuevo",
+      "preguntas": ["¿Cómo creo un artículo?", "Escaneé un código que no existe"],
+      "claves": ["nuevo", "crear", "registrar", "alta", "articulo", "producto", "agregar", "existe"],
+      "pasos": [
+        "En **Artículos** toca **+** (Nuevo artículo). Si escaneas un código que no existe, la app ofrece registrarlo.",
+        "Escribe o escanea el **Código** y escribe la **Descripción**.",
+        "Elige el **Tipo**, si es **Comprado** o **Fabricado**, y la **Unidad de medida**.",
+        "Escribe el **Plazo de entrega (días)** y toca **Registrar artículo**."
+      ],
+      "pantalla": "nuevo-articulo",
+      "permisos": ["ARTICULOS_CREAR"],
+      "modulo": "CATALOGO"
+    },
+    {
+      "id": "registrar-pedido",
+      "titulo": "Registrar un pedido de cliente",
+      "preguntas": ["¿Cómo creo un pedido?", "¿Cómo registro el pedido de un cliente?"],
+      "claves": ["pedido", "cliente", "venta", "nuevo", "crear", "registrar", "encargo"],
+      "pasos": [
+        "En el inicio toca **Pedidos** y luego **Nuevo pedido**.",
+        "Escribe el **Cliente** y elige la fecha de **Entrega comprometida**.",
+        "Toca **Agregar artículo**, busca o escanea el producto terminado y escribe la cantidad. Repite por cada producto.",
+        "Toca **Registrar pedido**. Queda confirmado y cuenta para el plan de producción."
+      ],
+      "pantalla": "nuevo-pedido",
+      "permisos": ["PEDIDOS_CREAR", "PEDIDOS_CONSULTAR"],
+      "modulo": "DEMANDA_PEDIDOS"
+    },
+    {
+      "id": "cancelar-pedido",
+      "titulo": "Cancelar un pedido",
+      "preguntas": ["¿Cómo cancelo un pedido?"],
+      "claves": ["cancelar", "anular", "pedido", "eliminar", "borrar"],
+      "pasos": [
+        "En **Pedidos** toca el pedido.",
+        "Toca el ícono **Cancelar pedido** (arriba a la derecha) y confirma.",
+        "Solo se cancelan pedidos en borrador o confirmados; el pedido se conserva como cancelado."
+      ],
+      "pantalla": "pedidos",
+      "permisos": ["PEDIDOS_CANCELAR", "PEDIDOS_CONSULTAR"],
+      "modulo": "DEMANDA_PEDIDOS"
+    },
+    {
+      "id": "consultar-pedidos",
+      "titulo": "Ver los pedidos de clientes",
+      "preguntas": ["¿Qué pedidos hay?", "¿Cuándo se entrega un pedido?"],
+      "claves": ["pedido", "cliente", "entrega", "estado", "pendiente", "confirmado", "cuando"],
+      "pasos": [
+        "En el inicio toca **Pedidos**.",
+        "Filtra por estado con los botones de arriba (**Todos**, **Borrador**, **Confirmado**…).",
+        "Toca un pedido para ver el cliente, las fechas de emisión y de entrega y sus artículos."
+      ],
+      "pantalla": "pedidos",
+      "permisos": ["PEDIDOS_CONSULTAR"],
+      "modulo": "DEMANDA_PEDIDOS"
+    },
+    {
+      "id": "ejecutar-mrp",
+      "titulo": "Ejecutar el MRP",
+      "preguntas": ["¿Cómo ejecuto el MRP?", "¿Cómo calculo lo que hay que comprar?"],
+      "claves": ["mrp", "ejecutar", "ejecuto", "calcular", "calculo", "correr", "planificar", "necesidades", "corrida"],
+      "pasos": [
+        "En el inicio toca **Planificación MRP**.",
+        "Toca **Ejecutar MRP** y confirma con **Ejecutar**.",
+        "Al terminar, la app muestra cuántas órdenes se planificaron y la corrida aparece primera en la lista."
+      ],
+      "pantalla": "mrp",
+      "permisos": ["MRP_EJECUTAR", "MRP_CONSULTAR"],
+      "modulo": "MOTOR_MRP"
+    },
+    {
+      "id": "revisar-corrida",
+      "titulo": "Ver órdenes planificadas y excepciones",
+      "preguntas": ["¿Qué tengo que comprar o fabricar?", "¿Qué excepciones dio el MRP?"],
+      "claves": ["orden", "planificada", "excepcion", "comprar", "fabricar", "produccion", "liberar", "resultado"],
+      "pasos": [
+        "En **Planificación MRP** toca una corrida (la más reciente está primera).",
+        "En **Órdenes planificadas** ves cada orden con su cantidad, si es de compra o de producción, cuándo liberarla y cuándo se necesita.",
+        "En **Excepciones** ves los avisos que requieren atención, como una orden que ya debió liberarse."
+      ],
+      "pantalla": "mrp",
+      "permisos": ["MRP_CONSULTAR"],
+      "modulo": "MOTOR_MRP"
+    },
+    {
+      "id": "alertas",
+      "titulo": "Revisar las alertas",
+      "preguntas": ["¿Dónde veo las alertas?", "¿Qué artículos tienen stock bajo?"],
+      "claves": ["alerta", "notificacion", "aviso", "bajo", "excepcion", "leida", "marcar"],
+      "pasos": [
+        "En el inicio toca **Alertas**.",
+        "Activa **Solo no leídas** para ver las pendientes.",
+        "Toca una alerta para marcarla como leída, o el ícono de arriba para **Marcar todas como leídas**."
+      ],
+      "pantalla": "alertas",
+      "permisos": ["NOTIFICACIONES_CONSULTAR"],
+      "modulo": "NOTIFICACIONES"
+    },
+    {
+      "id": "aprobar-pago",
+      "titulo": "Aprobar o rechazar un pago por QR",
+      "preguntas": ["¿Cómo apruebo un pago?", "¿Cómo activo una empresa nueva?"],
+      "claves": ["aprobar", "apruebo", "pago", "qr", "comprobante", "transferencia", "rechazar", "upgrade", "verificar", "activar", "activo"],
+      "pasos": [
+        "En el inicio toca **Empresas**. Las que tienen un pago por verificar lo indican en naranja.",
+        "Comprueba en el banco que el número de transacción y el monto coincidan.",
+        "Toca **Aprobar** y confirma: la empresa queda activa o pasa al plan que pidió.",
+        "Si no coincide, toca **Rechazar** y escribe el motivo."
+      ],
+      "pantalla": "empresas",
+      "alcance": "plataforma"
+    },
+    {
+      "id": "suspender-empresa",
+      "titulo": "Suspender o reactivar una empresa",
+      "preguntas": ["¿Cómo suspendo una empresa?"],
+      "claves": ["suspender", "suspendo", "reactivar", "bloquear", "empresa", "cliente"],
+      "pasos": [
+        "En **Empresas** busca la empresa por nombre o NIT.",
+        "Toca **Más acciones** (⋮) en su tarjeta y elige **Suspender empresa** o **Reactivar empresa**.",
+        "Escribe el motivo y confirma. Mientras está suspendida, sus usuarios no pueden trabajar."
+      ],
+      "pantalla": "empresas",
+      "alcance": "plataforma"
+    },
+    {
+      "id": "crear-usuario",
+      "titulo": "Crear un usuario",
+      "preguntas": ["¿Cómo creo un usuario?", "¿Cómo doy acceso a un empleado?"],
+      "claves": ["usuario", "crear", "nuevo", "empleado", "acceso", "cuenta", "alta", "personal"],
+      "pasos": [
+        "En la web abre **Administración › Usuarios**.",
+        "Pulsa **Nuevo usuario** y completa nombre, apellido, correo y contraseña.",
+        "Marca sus **Roles asignados** y pulsa **Crear usuario**.",
+        "Entrégale su correo y contraseña: con ellos entra a la web y a esta app."
+      ],
+      "web": true,
+      "alcance": "admin"
+    },
+    {
+      "id": "crear-rol",
+      "titulo": "Crear un rol con permisos propios",
+      "preguntas": ["¿Cómo creo un rol?", "¿Cómo le doy permisos a alguien?"],
+      "claves": ["rol", "roles", "permiso", "permisos", "crear", "supervisor"],
+      "pasos": [
+        "En la web abre **Administración › Roles y permisos** y pulsa **Nuevo rol**.",
+        "Escribe el nombre, marca las acciones de cada módulo y pulsa **Crear rol**.",
+        "Asígnalo en **Usuarios › Editar usuario**. La persona verá los cambios al volver a iniciar sesión."
+      ],
+      "web": true,
+      "alcance": "admin"
+    },
+    {
+      "id": "mejorar-plan",
+      "titulo": "Mejorar el plan de la empresa",
+      "preguntas": ["¿Cómo cambio de plan?", "¿Cómo pago con QR?"],
+      "claves": ["plan", "planes", "mejorar", "suscripcion", "pago", "pagar", "qr", "tarjeta", "upgrade"],
+      "pasos": [
+        "En la web abre **Administración › Suscripción** y pulsa **Mejorar plan**.",
+        "Elige la facturación mensual o anual y el plan nuevo.",
+        "Paga con tarjeta, o por QR o transferencia escribiendo el número de transacción del comprobante.",
+        "Con QR, el plan cambia cuando el equipo de NexoMRP aprueba el pago. En la app verás los módulos nuevos al volver a iniciar sesión."
+      ],
+      "web": true,
+      "alcance": "admin"
+    },
+    {
+      "id": "respaldos",
+      "titulo": "Hacer o restaurar un respaldo",
+      "preguntas": ["¿Cómo hago un respaldo?", "¿Cómo restauro los datos?"],
+      "claves": ["respaldo", "backup", "copia", "restaurar", "restauro", "recuperar", "datos"],
+      "pasos": [
+        "En la web abre **Administración › Respaldos**.",
+        "Marca los módulos (o ninguno, para respaldar todo) y pulsa **Respaldar todo** o **Respaldar módulos elegidos**.",
+        "Para volver atrás, pulsa **Restaurar** en un respaldo y elige **Por módulos** o **Completa**.",
+        "Con el plan Básico o superior puedes programar **Respaldos automáticos**."
+      ],
+      "web": true,
+      "alcance": "admin",
+      "modulo": "RESPALDOS"
+    },
+    {
+      "id": "personalizar",
+      "titulo": "Cambiar los colores y el logotipo",
+      "preguntas": ["¿Cómo cambio los colores de la app?", "¿Cómo activo el modo oscuro?"],
+      "claves": ["color", "colores", "tema", "oscuro", "claro", "logo", "logotipo", "personalizar", "apariencia", "idioma"],
+      "pasos": [
+        "En la web abre **Administración › Personalización**.",
+        "Elige el tema de color, **Claro** u **Oscuro**, el logotipo y el idioma.",
+        "Pulsa **Guardar cambios**. La app toma el color y el modo la próxima vez que la abras."
+      ],
+      "web": true,
+      "alcance": "admin"
+    },
+    {
+      "id": "reportes",
+      "titulo": "Ver y exportar reportes",
+      "preguntas": ["¿Dónde veo los reportes?", "¿Cómo exporto a Excel?"],
+      "claves": ["reporte", "reportes", "informe", "excel", "pdf", "exportar", "exporto", "faltante", "qbe", "tablero", "grafico"],
+      "pasos": [
+        "En la web abre **Informes › Reportes**.",
+        "En **1. Catálogo de Reportes** elige el reporte, ajusta los filtros y pulsa **Consultar**.",
+        "Descárgalo con **Excel** o **PDF**. En **2. Consultas QBE** escribes lo que buscas y en **3. Tablero BI** lo graficas."
+      ],
+      "web": true,
+      "permisos": ["REPORTES_CONSULTAR"],
+      "modulo": "REPORTES"
+    },
+    {
+      "id": "asistente-voz",
+      "titulo": "Consultar reportes por voz",
+      "preguntas": ["¿Cómo pregunto por voz?"],
+      "claves": ["voz", "hablar", "asistente", "microfono", "pregunto", "dictar"],
+      "pasos": [
+        "En la web, con Chrome o Edge, abre **Informes › Reportes › 4. Asistente por voz**.",
+        "Pulsa **Hablar** y pregunta, por ejemplo, \"¿Qué artículos tienen quiebre de stock?\".",
+        "La respuesta llega en texto y con una tabla; **Escuchar** la lee en voz alta."
+      ],
+      "web": true,
+      "permisos": ["REPORTES_CONSULTAR"],
+      "modulo": "REPORTES_IA"
+    },
+    {
+      "id": "plan-maestro",
+      "titulo": "Plan maestro y disponible para prometer",
+      "preguntas": ["¿Cómo armo el plan maestro?", "¿Cuánto puedo prometer a un cliente?"],
+      "claves": ["mps", "maestro", "pronostico", "atp", "prometer", "consolidar", "semana"],
+      "pasos": [
+        "En la web abre **Producción › Demanda y MPS**.",
+        "Pulsa **Consolidar pedidos firmes** para traer los pedidos confirmados por producto y semana.",
+        "Ajusta el pronóstico y el MPS final con **Nuevo período** o **Editar período**.",
+        "En **ATP (Promesa)** elige el producto y pulsa **Consultar ATP** para saber cuánto puedes prometer."
+      ],
+      "web": true,
+      "permisos": ["MPS_CONSULTAR"],
+      "modulo": "MPS"
+    },
+    {
+      "id": "crear-almacen",
+      "titulo": "Crear un almacén o una ubicación",
+      "preguntas": ["¿Cómo creo un almacén?"],
+      "claves": ["almacen", "almacenes", "ubicacion", "estante", "pasillo", "deposito", "bodega", "crear"],
+      "pasos": [
+        "En la web abre **Inventarios › Almacenes** y pulsa **Nuevo almacén**.",
+        "Escribe el nombre y pulsa **Guardar**.",
+        "Para pasillos o estantes, pulsa **Ubicaciones** en el almacén, escribe el nombre y pulsa **Agregar**.",
+        "La app los muestra al registrar movimientos."
+      ],
+      "web": true,
+      "permisos": ["ALMACENES_CREAR"],
+      "modulo": "INVENTARIOS"
+    },
+    {
+      "id": "kardex",
+      "titulo": "Ver el historial de un artículo (kárdex)",
+      "preguntas": ["¿Dónde veo el kárdex?", "¿Quién movió este artículo?"],
+      "claves": ["kardex", "historial", "trazabilidad", "movio", "quien", "movimientos"],
+      "pasos": [
+        "En la web abre **Inventarios › Saldos de inventario**.",
+        "En la fila del artículo pulsa **Ver Kardex**, elige el almacén y las fechas y pulsa **Aplicar**.",
+        "Verás cada movimiento con su saldo, motivo y usuario; **Exportar CSV** lo descarga."
+      ],
+      "web": true,
+      "permisos": ["INVENTARIO_CONSULTAR"],
+      "modulo": "INVENTARIOS"
+    },
+    {
+      "id": "bitacora",
+      "titulo": "Revisar la bitácora de auditoría",
+      "preguntas": ["¿Quién hizo un cambio?", "¿Dónde está la bitácora?"],
+      "claves": ["bitacora", "auditoria", "quien", "cambio", "registro", "integridad"],
+      "pasos": [
+        "En la web abre **Bitácora** (en Administración, si eres Admin).",
+        "Filtra por usuario, operación, resultado, fechas o IP y pulsa **Buscar**.",
+        "**Verificar integridad** confirma que ningún registro fue alterado."
+      ],
+      "web": true,
+      "alcance": "gestion"
+    },
+    {
+      "id": "cuentas-plataforma",
+      "titulo": "Crear otra cuenta de Super Admin",
+      "preguntas": ["¿Cómo agrego a alguien del equipo de la plataforma?"],
+      "claves": ["cuenta", "plataforma", "super", "admin", "equipo", "usuario", "crear"],
+      "pasos": [
+        "En la web abre **Usuarios** (Cuentas de plataforma) y pulsa **Nuevo usuario**.",
+        "Completa sus datos, marca **Super admin** en **Roles asignados** y pulsa **Crear usuario**."
+      ],
+      "web": true,
+      "alcance": "plataforma"
+    },
+    {
+      "id": "celular",
+      "titulo": "Qué puedes hacer desde el celular",
+      "preguntas": ["¿Qué puedo hacer en el celular?", "¿Qué tiene la app que no tenga la web?"],
+      "claves": ["celular", "telefono", "movil", "app", "aplicacion", "web", "diferencia", "ventaja", "funciones"],
+      "pasos": [
+        "Escanear códigos de barras y QR con la cámara, o leerlos desde una foto, sin escribir códigos a mano.",
+        "Registrar entradas, salidas y ajustes en el mismo almacén; el teléfono vibra al leer y al fallar.",
+        "Consultar existencias, artículos, pedidos, corridas MRP y alertas donde estés.",
+        "Registrar artículos y pedidos y ejecutar el MRP, si tu rol lo permite.",
+        "Tu sesión queda guardada cifrada en el teléfono y la app usa los colores de tu empresa."
+      ],
+      "vinetas": true,
+      "sugerido": true,
+      "alcance": "todos"
+    },
+    {
+      "id": "no-veo-opcion",
+      "titulo": "No veo una opción en la app",
+      "preguntas": ["¿Por qué no veo una opción?", "No me aparece una pantalla"],
+      "claves": ["aparece", "opcion", "falta", "permiso", "modulo", "menu", "pantalla"],
+      "pasos": [
+        "La app muestra solo lo que permiten tus roles y lo que incluye el plan de tu empresa.",
+        "Pide al administrador de tu empresa el permiso que necesitas; si la opción es de otro plan, debe mejorarlo.",
+        "Después de un cambio de roles o de plan, cierra sesión y vuelve a entrar."
+      ],
+      "alcance": "todos"
+    },
+    {
+      "id": "conexion",
+      "titulo": "La app no se conecta",
+      "preguntas": ["Dice que no hay conexión con el servidor"],
+      "claves": ["conexion", "servidor", "red", "internet", "conecta", "error", "nube"],
+      "pasos": [
+        "Revisa que el teléfono tenga internet.",
+        "Cierra sesión y, en la pantalla de inicio, revisa el **Servidor**: toca la flecha para elegir **Nube** o **Equipo local**.",
+        "Vuelve a iniciar sesión. Si sigue sin conectar, avisa al administrador de tu empresa."
+      ],
+      "alcance": "todos"
+    },
+    {
+      "id": "cerrar-sesion",
+      "titulo": "Cerrar la sesión",
+      "preguntas": ["¿Cómo cierro sesión?"],
+      "claves": ["cerrar", "cierro", "sesion", "salir", "cuenta", "cambiar"],
+      "pasos": [
+        "En el inicio toca el ícono de salida (arriba a la derecha).",
+        "Confirma con **Salir**. La sesión se anula también en el servidor."
+      ],
+      "alcance": "todos"
+    },
+    {
+      "id": "cambiar-contrasena",
+      "titulo": "Cambiar o recuperar tu contraseña",
+      "preguntas": ["¿Cómo cambio mi contraseña?", "Olvidé mi contraseña"],
+      "claves": ["contrasena", "clave", "password", "cambiar", "olvide", "recuperar", "olvidada"],
+      "pasos": [
+        "En la web, pulsa tu nombre › **Mi Perfil** › **Editar perfil**, escribe la nueva contraseña dos veces y pulsa **Guardar cambios**.",
+        "Si la olvidaste, en el inicio de sesión de la web pulsa **¿Olvidaste tu contraseña?** y abre el enlace que llega a tu correo (vence en 30 minutos).",
+        "En la app, cierra sesión y entra con la contraseña nueva."
+      ],
+      "web": true,
+      "alcance": "todos"
+    }
+  ]
+}

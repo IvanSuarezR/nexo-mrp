@@ -17,6 +17,11 @@ export const ADMINISTRACION_ROUTES: Routes = [
       import('./bitacora/bitacora.routes').then((m) => m.BITACORA_ROUTES),
   },
   {
+    path: 'respaldos',
+    loadChildren: () =>
+      import('./respaldos/respaldos.routes').then((m) => m.RESPALDOS_ROUTES),
+  },
+  {
     path: 'parametros',
     loadChildren: () =>
       import('./parametros/parametros.routes').then((m) => m.PARAMETROS_ROUTES),

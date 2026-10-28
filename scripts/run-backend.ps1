@@ -6,8 +6,10 @@ $envFile = Join-Path $projectRoot '.env'
 if (-not (Test-Path $envFile)) {
     throw "No se encontro $envFile. Crea el archivo .env con las credenciales de PostgreSQL."
 }
+# .env.verify.local (opcional, ignorado por git) agrega o reemplaza variables solo en este equipo.
+$envFiles = @($envFile, (Join-Path $projectRoot '.env.verify.local')) | Where-Object { Test-Path $_ }
 
-Get-Content $envFile | ForEach-Object {
+Get-Content $envFiles | ForEach-Object {
     if ($_ -match '^\s*([^#=]+?)\s*=\s*(.*?)\s*$') {
         [Environment]::SetEnvironmentVariable($matches[1].Trim(), $matches[2].Trim().Trim('"'''), 'Process')
     }

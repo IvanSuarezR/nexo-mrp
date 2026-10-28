@@ -23,7 +23,18 @@ public interface ArticuloProveedorRepository extends JpaRepository<ArticuloProve
     List<ArticuloProveedor> listarPorProveedor(
             @Param("empresaId") Long empresaId, @Param("idProveedor") Long idProveedor);
 
-    Optional<ArticuloProveedor> findByProveedorIdAndArticuloId(Long proveedorId, Long articuloId);
+    @Query("""
+        SELECT ap FROM ArticuloProveedor ap
+          JOIN ap.proveedor p
+          JOIN ap.articulo a
+         WHERE p.id = :proveedorId
+           AND p.empresaId = :empresaId
+           AND a.id = :articuloId
+        """)
+    Optional<ArticuloProveedor> findByProveedorIdAndArticuloId(
+            @Param("empresaId") Long empresaId,
+            @Param("proveedorId") Long proveedorId,
+            @Param("articuloId") Long articuloId);
 
     Optional<ArticuloProveedor> findByProveedorIdAndProveedorEmpresaIdAndId(
             Long proveedorId, Long empresaId, Long id);

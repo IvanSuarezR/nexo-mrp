@@ -6,6 +6,7 @@ import { AppRole, normalizeRole, normalizeRoles } from '@core/permissions/role.m
 import { CurrentUser, LoginResponse, UpdateProfileRequest } from '@core/auth/auth.models';
 import { SessionResetService } from './session-reset.service';
 import { getInitials } from '@shared/utils/initials.helper';
+import { TenantAuditContextService } from '@core/tenant/tenant-audit-context.service';
 
 export const TOKEN_KEY = 'nexomrp.accessToken';
 export const USER_KEY = 'nexomrp.currentUser';
@@ -20,6 +21,7 @@ interface BackendUser {
   telefono?: string | null;
   activo?: boolean;
   creadoEn?: string;
+  modulos?: string[];
 }
 
 interface BackendLoginResponse {
@@ -27,12 +29,14 @@ interface BackendLoginResponse {
   tokenType: string;
   expiresAt: string;
   user: BackendUser;
+  modulos?: string[];
 }
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly sessionResetService = inject(SessionResetService);
+  private readonly tenantAuditContext = inject(TenantAuditContextService);
   private readonly baseUrl = `${environment.apiUrl}/api/auth`;
 
   private readonly tokenState = signal<string | null>(sessionStorage.getItem(TOKEN_KEY));
@@ -54,6 +58,12 @@ export class AuthService {
     const token = this.tokenState();
     const fromToken = token ? this.extractPermissions(token) : null;
     return fromToken ?? this.userState()?.permissions ?? [];
+  });
+  /** Módulos SaaS contratados por la empresa (del claim "modulos" del JWT o del usuario). */
+  readonly userModules = computed<string[]>(() => {
+    const token = this.tokenState();
+    const fromToken = token ? this.extractModules(token) : null;
+    return fromToken ?? this.userState()?.modulos ?? [];
   });
 
   constructor() {
@@ -95,6 +105,7 @@ export class AuthService {
           role: roles[0],
           initials,
           permissions: this.userPermissions(),
+          modulos: this.userModules(),
         };
         return current;
       }),
@@ -130,6 +141,26 @@ export class AuthService {
   }
 
   /**
+   * Verifica si el plan de suscripción de la empresa incluye el módulo funcional solicitado.
+   * Si no hay módulos declarados en el token, permite por defecto (retrocompatibilidad).
+   */
+  hasModule(moduleName: string): boolean {
+    const user = this.userState();
+    if (!user || !moduleName) {
+      return false;
+    }
+    const roles = user.roles.map(normalizeRole);
+    if (roles.includes('SUPER_ADMIN')) {
+      return true;
+    }
+    const mods = this.userModules();
+    if (!mods || mods.length === 0) {
+      return true;
+    }
+    return mods.includes(moduleName);
+  }
+
+  /**
    * Verifica si el usuario actual posee al menos uno de los roles solicitados.
    * Si el usuario no tiene roles o no está autenticado, retorna false.
    */
@@ -143,6 +174,11 @@ export class AuthService {
       return true;
     }
     return allowedRoles.some((allowed) => normalizedUserRoles.includes(normalizeRole(allowed)));
+  }
+
+  hasRole(role: AppRole | string): boolean {
+    const expectedRole = normalizeRole(role);
+    return this.userRoles().some((userRole) => normalizeRole(userRole) === expectedRole);
   }
 
   /**
@@ -188,6 +224,18 @@ export class AuthService {
         this.hasLoadedUser = true;
       })
     );
+  }
+
+  /**
+   * Persiste una sesión recibida externamente (p. ej. tras el registro SaaS).
+   * Usa exactamente el mismo mecanismo que login().
+   */
+  setSession(loginResponse: LoginResponse): void {
+    sessionStorage.setItem(TOKEN_KEY, loginResponse.accessToken);
+    sessionStorage.setItem(USER_KEY, JSON.stringify(loginResponse.user));
+    this.tokenState.set(loginResponse.accessToken);
+    this.userState.set(loginResponse.user);
+    this.hasLoadedUser = true;
   }
 
   /**
@@ -263,6 +311,7 @@ export class AuthService {
   clearSession(): void {
     sessionStorage.removeItem(TOKEN_KEY);
     sessionStorage.removeItem(USER_KEY);
+    this.tenantAuditContext.clear();
     this.tokenState.set(null);
     this.userState.set(null);
     this.hasLoadedUser = false;
@@ -295,6 +344,22 @@ export class AuthService {
       const claims = JSON.parse(new TextDecoder().decode(bytes)) as { permisos?: unknown };
       return Array.isArray(claims.permisos)
         ? claims.permisos.filter((p): p is string => typeof p === 'string')
+        : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Lee el claim "modulos" del payload del JWT; null si el token es inválido o no lo trae. */
+  private extractModules(token: string): string[] | null {
+    try {
+      const payload = token.split('.')[1];
+      if (!payload) return null;
+      const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+      const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+      const claims = JSON.parse(new TextDecoder().decode(bytes)) as { modulos?: unknown };
+      return Array.isArray(claims.modulos)
+        ? claims.modulos.filter((m): m is string => typeof m === 'string')
         : null;
     } catch {
       return null;

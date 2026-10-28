@@ -15,6 +15,10 @@ public final class AuthDtos {
     }
 
     public record LoginRequest(@NotBlank @Email String email, @NotBlank String password) {
+        @Override
+        public String toString() {
+            return "LoginRequest[email=" + email + ", password=[REDACTED]]";
+        }
     }
 
     public record CurrentUserResponse(
@@ -26,13 +30,26 @@ public final class AuthDtos {
             String telefono,
             boolean activo,
             Instant creadoEn,
-            Set<String> roles) {
+            Set<String> roles,
+            Set<String> modulos) {
+
+        public CurrentUserResponse(
+                Long id, String fullName, String email, String nombre, String apellido,
+                String telefono, boolean activo, Instant creadoEn, Set<String> roles) {
+            this(id, fullName, email, nombre, apellido, telefono, activo, creadoEn, roles, Set.of());
+        }
+
         public static CurrentUserResponse from(Usuario user) {
+            return from(user, Set.of());
+        }
+
+        public static CurrentUserResponse from(Usuario user, Set<String> modulos) {
             Set<String> roleNames = user.getRoles().stream()
                     .map(Rol::getNombre)
                     .collect(Collectors.toSet());
             return new CurrentUserResponse(user.getId(), user.getFullName(), user.getEmail(), user.getNombre(),
-                    user.getApellido(), user.getTelefono(), user.isActivo(), user.getCreadoEn(), roleNames);
+                    user.getApellido(), user.getTelefono(), user.isActivo(), user.getCreadoEn(), roleNames,
+                    modulos != null ? modulos : Set.of());
         }
     }
 
@@ -45,5 +62,24 @@ public final class AuthDtos {
     }
 
     public record LoginResponse(String accessToken, String tokenType, Instant expiresAt, CurrentUserResponse user) {
+        @Override
+        public String toString() {
+            return "LoginResponse[accessToken=[REDACTED], tokenType=" + tokenType
+                    + ", expiresAt=" + expiresAt + ", user=" + user + "]";
+        }
+    }
+    public record RequestPasswordRecovery(
+            @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Email
+            @jakarta.validation.constraints.Size(max = 150) String email) {
+    }
+
+    public record ConfirmPasswordRecovery(
+            @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max = 128) String token,
+            @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(min = 8, max = 100)
+            String nuevaPassword) {
+        @Override
+        public String toString() {
+            return "ConfirmPasswordRecovery[token=[REDACTED], nuevaPassword=[REDACTED]]";
+        }
     }
 }

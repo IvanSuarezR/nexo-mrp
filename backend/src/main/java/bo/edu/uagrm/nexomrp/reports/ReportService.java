@@ -84,7 +84,15 @@ public class ReportService {
 
     private Long resolveTenantId() {
         Long tenantId = TenantContext.getTenantId();
-        return tenantId != null ? tenantId : TenantContext.DEFAULT_TENANT_ID;
+        if (tenantId != null) {
+            return tenantId;
+        }
+        var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated()
+                && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)) {
+            throw new IllegalStateException("No se pueden generar reportes sin un contexto de tenant activo");
+        }
+        return TenantContext.requireTenantId();
     }
 
     public MrpCorrida resolveCorrida(Long corridaId) {
@@ -184,7 +192,8 @@ public class ReportService {
     private List<ArticuloInventarioItem> generarItemsInventarioProyectado(
             MrpCorrida corrida, String clasificacionAbc, String origen) {
 
-        List<MrpMatrizPeriodo> matriz = matrizRepository.findByCorridaIdWithArticulo(corrida.getId());
+        List<MrpMatrizPeriodo> matriz = matrizRepository.findByCorridaIdWithArticulo(
+                corrida.getId(), resolveTenantId());
 
         // 1. Cargar mapa de stock físico actual por artículo
         List<Stock> allStocks = stockRepository.findAllWithArticuloAndAlmacen();

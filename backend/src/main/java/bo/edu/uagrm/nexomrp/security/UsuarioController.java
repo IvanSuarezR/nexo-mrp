@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -29,19 +30,19 @@ public class UsuarioController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
-    public List<UsuarioDtos.UsuarioResponse> listUsers() {
-        return usuarioService.findAll();
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'SUPER_ADMIN')")
+    public List<UsuarioDtos.UsuarioResponse> listUsers(@RequestParam(required = false) Long empresaId) {
+        return usuarioService.findAll(empresaId);
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'SUPER_ADMIN')")
     public UsuarioDtos.UsuarioResponse getUser(@PathVariable Long id) {
         return usuarioService.findById(id);
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'SUPER_ADMIN')")
     public ResponseEntity<UsuarioDtos.UsuarioResponse> createUser(@Valid @RequestBody UsuarioDtos.CreateUsuarioRequest request) {
         UsuarioDtos.UsuarioResponse created = usuarioService.create(request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
@@ -52,21 +53,21 @@ public class UsuarioController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'SUPER_ADMIN')")
     public UsuarioDtos.UsuarioResponse updateUser(@PathVariable Long id,
             @Valid @RequestBody UsuarioDtos.UpdateUsuarioRequest request, Principal principal) {
         return usuarioService.update(id, request, principal.getName());
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'SUPER_ADMIN')")
     public ResponseEntity<Void> disableUser(@PathVariable Long id, Principal principal) {
         usuarioService.disable(id, principal.getName());
         return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/{id}/roles")
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'SUPER_ADMIN')")
     public UsuarioDtos.UsuarioResponse updateRoles(@PathVariable Long id,
             @Valid @RequestBody UsuarioDtos.UpdateRolesRequest request) {
         return usuarioService.updateRoles(id, request.rolIds());

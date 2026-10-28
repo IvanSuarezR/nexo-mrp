@@ -47,8 +47,9 @@ import { ProveedoresService } from '../services/proveedores.service';
       [closeOnEscape]="true"
       [draggable]="false"
       [resizable]="false"
-      [style]="{ width: '56rem', maxWidth: '96vw' }"
-      [header]="'Artículos suministrados' + (proveedor() ? ' · ' + proveedor()!.razonSocial : '')">
+      [style]="{ width: '68rem', maxWidth: '96vw' }"
+      styleClass="w-full max-w-5xl !rounded-2xl shadow-2xl"
+      [header]="'Catálogo de Artículos Suministrados' + (proveedor() ? ' · ' + proveedor()!.razonSocial : '')">
 
       <div class="space-y-4 pt-1">
 

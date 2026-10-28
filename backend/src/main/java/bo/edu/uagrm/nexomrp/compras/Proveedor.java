@@ -8,6 +8,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 /**
  * Proveedor de la empresa (HU-25). Mapea la tabla autoritativa {@code proveedor} de
@@ -17,7 +18,10 @@ import jakarta.persistence.Table;
  * ({@code uq_proveedor_empresa_razon}); no existe columna de código.</p>
  */
 @Entity
-@Table(name = "proveedor")
+@Table(
+    name = "proveedor",
+    uniqueConstraints = @UniqueConstraint(name = "uq_proveedor_empresa_razon", columnNames = {"id_empresa", "razon_social"})
+)
 public class Proveedor {
 
     @Id
@@ -25,6 +29,7 @@ public class Proveedor {
     @Column(name = "id_proveedor")
     private Long id;
 
+    @org.hibernate.annotations.TenantId
     @Column(name = "id_empresa", nullable = false, updatable = false)
     private Long empresaId;
 
@@ -57,7 +62,16 @@ public class Proveedor {
     void onCreate() {
         if (empresaId == null) {
             Long tenantId = TenantContext.getTenantId();
-            this.empresaId = tenantId != null ? tenantId : TenantContext.DEFAULT_TENANT_ID;
+            if (tenantId != null) {
+                this.empresaId = tenantId;
+            } else {
+                var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+                if (auth != null && auth.isAuthenticated()
+                        && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)) {
+                    throw new IllegalStateException("No se puede persistir Proveedor sin un contexto de tenant activo en una petición autenticada");
+                }
+                this.empresaId = TenantContext.requireTenantId();
+            }
         }
     }
 

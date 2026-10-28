@@ -12,9 +12,13 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(name = "plan_maestro_produccion")
+@Table(
+    name = "plan_maestro_produccion",
+    uniqueConstraints = @UniqueConstraint(name = "uq_mps_empresa_art_periodo", columnNames = {"id_empresa", "id_articulo", "semana_periodo", "anio"})
+)
 public class PlanMaestroProduccion {
 
     @Id
@@ -22,6 +26,7 @@ public class PlanMaestroProduccion {
     @Column(name = "id_mps")
     private Long id;
 
+    @org.hibernate.annotations.TenantId
     @Column(name = "id_empresa", nullable = false)
     private Long empresaId;
 

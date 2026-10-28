@@ -13,6 +13,8 @@ import java.time.LocalDate;
 import java.util.Set;
 
 import org.junit.jupiter.api.AfterEach;
+import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -112,9 +114,11 @@ class MpsIntegrationTest {
 
     private String tokenJefe;
     private String tokenPlanificador;
+    private String tokenPlanificadorTenant2;
 
     @BeforeEach
     void setUp() throws Exception {
+        TenantContext.setTenantId(1L);
         mpsRepository.deleteAll();
         pedidoClienteRepository.deleteAll();
         stockRepository.deleteAll();
@@ -143,15 +147,24 @@ class MpsIntegrationTest {
         planificador = rolRepository.save(planificador);
 
         Usuario usuarioJefe = new Usuario("Ana", "Jefe", "jefe@nexomrp.com", passwordEncoder.encode("Pass123!"));
+        usuarioJefe.setEmpresaId(1L);
         usuarioJefe.setRoles(Set.of(jefe));
         usuarioRepository.save(usuarioJefe);
 
         Usuario usuarioPlanificador = new Usuario("Juan", "Planificador", "plan@nexomrp.com", passwordEncoder.encode("Pass123!"));
+        usuarioPlanificador.setEmpresaId(1L);
         usuarioPlanificador.setRoles(Set.of(planificador));
         usuarioRepository.save(usuarioPlanificador);
 
+        Usuario usuarioPlanificadorT2 = new Usuario("Juan2", "Planificador2", "plan2@nexomrp.com", passwordEncoder.encode("Pass123!"));
+        usuarioPlanificadorT2.setEmpresaId(2L);
+        usuarioPlanificadorT2.setRoles(Set.of(planificador));
+        usuarioRepository.save(usuarioPlanificadorT2);
+
         tokenJefe = obtenerToken("jefe@nexomrp.com", "Pass123!");
         tokenPlanificador = obtenerToken("plan@nexomrp.com", "Pass123!");
+        tokenPlanificadorTenant2 = obtenerToken("plan2@nexomrp.com", "Pass123!");
+        TenantContext.setTenantId(1L);
 
         unidad = unidadMedidaRepository.save(new UnidadMedida("Pieza", "PZA"));
         ptMesa = crearArticulo("PT-MESA", TipoArticulo.PRODUCTO_TERMINADO, 0);
@@ -164,6 +177,7 @@ class MpsIntegrationTest {
      */
     @AfterEach
     void limpiarDatos() {
+        TenantContext.setTenantId(1L);
         mpsRepository.deleteAll();
         pedidoClienteRepository.deleteAll();
         stockRepository.deleteAll();
@@ -280,8 +294,7 @@ class MpsIntegrationTest {
             .andExpect(status().isOk());
 
         mockMvc.perform(get(MPS + "/" + id)
-                .header("Authorization", bearer(tokenJefe))
-                .header("X-Tenant-Id", "2"))
+                .header("Authorization", bearer(tokenPlanificadorTenant2)))
             .andExpect(status().isNotFound());
     }
 
@@ -571,4 +584,9 @@ class MpsIntegrationTest {
                 .andReturn();
         return JsonPath.read(result.getResponse().getContentAsString(), "$.accessToken");
     }
+    @AfterEach
+    void limpiarTenantContextTest() {
+        TenantContext.clear();
+    }
+
 }

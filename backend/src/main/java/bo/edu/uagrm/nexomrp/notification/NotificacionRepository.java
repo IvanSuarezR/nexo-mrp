@@ -19,7 +19,7 @@ public interface NotificacionRepository extends JpaRepository<Notificacion, Long
      */
     @Query("""
         SELECT n FROM Notificacion n LEFT JOIN FETCH n.articulo
-        WHERE LOWER(n.usuario.email) = LOWER(:email)
+        WHERE n.usuario.id = :usuarioId
           AND (:tipo IS NULL OR n.tipo = :tipo)
           AND (:severidad IS NULL OR n.severidad = :severidad)
           AND n.creadaEn >= COALESCE(:desde, n.creadaEn)
@@ -27,20 +27,20 @@ public interface NotificacionRepository extends JpaRepository<Notificacion, Long
           AND (:soloNoLeidas = FALSE OR n.leida = FALSE)
         ORDER BY n.creadaEn DESC
         """)
-    List<Notificacion> filtrar(@Param("email") String email,
+    List<Notificacion> filtrar(@Param("usuarioId") Long usuarioId,
             @Param("tipo") TipoNotificacion tipo,
             @Param("severidad") SeveridadNotificacion severidad,
             @Param("desde") Instant desde, @Param("hasta") Instant hasta,
             @Param("soloNoLeidas") boolean soloNoLeidas);
 
-    @Query("SELECT n FROM Notificacion n LEFT JOIN FETCH n.articulo WHERE n.id = :id AND LOWER(n.usuario.email) = LOWER(:email)")
-    Optional<Notificacion> findOwned(@Param("id") Long id, @Param("email") String email);
+    @Query("SELECT n FROM Notificacion n LEFT JOIN FETCH n.articulo WHERE n.id = :id AND n.usuario.id = :usuarioId")
+    Optional<Notificacion> findOwned(@Param("id") Long id, @Param("usuarioId") Long usuarioId);
 
-    long countByUsuarioEmailIgnoreCaseAndLeidaFalse(String email);
+    long countByUsuarioIdAndLeidaFalse(Long usuarioId);
 
     boolean existsByUsuarioIdAndClaveDeduplicacion(Long usuarioId, String claveDeduplicacion);
 
     @Modifying
-    @Query("UPDATE Notificacion n SET n.leida = TRUE, n.leidaEn = :ahora WHERE LOWER(n.usuario.email) = LOWER(:email) AND n.leida = FALSE")
-    int marcarTodasLeidas(@Param("email") String email, @Param("ahora") Instant ahora);
+    @Query("UPDATE Notificacion n SET n.leida = TRUE, n.leidaEn = :ahora WHERE n.usuario.id = :usuarioId AND n.leida = FALSE")
+    int marcarTodasLeidas(@Param("usuarioId") Long usuarioId, @Param("ahora") Instant ahora);
 }

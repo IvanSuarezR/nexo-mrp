@@ -12,6 +12,9 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Set;
 
+import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
+
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -67,6 +70,7 @@ class NotificacionIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        TenantContext.setTenantId(1L);
         notificacionRepository.deleteAll();
         preferenciaRepository.deleteAll();
         stockRepository.deleteAll();
@@ -132,6 +136,7 @@ class NotificacionIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.noLeidas").value(0));
 
+        TenantContext.setTenantId(1L);
         service.registrarExcepcionMrp("CORRIDA-1", "EXC-7", SeveridadNotificacion.ADVERTENCIA,
                 "Orden planificada retrasada", "La fecha requerida no puede cumplirse.",
                 articulo, "/mrp/resultados/CORRIDA-1");
@@ -169,4 +174,9 @@ class NotificacionIntegrationTest {
                         .with(user("compra@nexo.test")))
                 .andExpect(status().isForbidden());
     }
+    @AfterEach
+    void limpiarTenantContextTest() {
+        TenantContext.clear();
+    }
+
 }

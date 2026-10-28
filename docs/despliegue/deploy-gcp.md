@@ -19,8 +19,12 @@ Configura solo estos secretos en **Settings > Secrets and variables > Actions**:
 
 - `GCP_WORKLOAD_IDENTITY_PROVIDER`: `projects/354900214948/locations/global/workloadIdentityPools/github/providers/github-provider`
 - `GCP_SERVICE_ACCOUNT`: `github-deployer@grupo8-mrp.iam.gserviceaccount.com`
+- `STRIPE_SECRET_KEY`: clave Sandbox `sk_test_...` del backend
+- `STRIPE_PUBLIC_KEY`: clave Sandbox publica `pk_test_...`
+- `SUPER_ADMIN_EMAIL`: correo de la consola SUPER_ADMIN
+- `SUPER_ADMIN_PASSWORD`: contrasena inicial de la consola SUPER_ADMIN, usada para sincronizar la credencial semilla
 
-Las contrasenas de PostgreSQL y de la cuenta administrativa, junto con el secreto JWT, se generan y almacenan en Google Secret Manager por el workflow. No subas `.env`, claves JSON ni contrasenas al repositorio.
+Las contrasenas de PostgreSQL y de la cuenta administrativa, junto con el secreto JWT, se generan y almacenan en Google Secret Manager por el workflow. Los valores de Stripe y SUPER_ADMIN se copian desde los secretos de GitHub a Secret Manager en cada despliegue. La credencial semilla conocida de SUPER_ADMIN queda bloqueada por la migracion V30 y el backend la sincroniza desde el secreto al iniciar; si se cambia desde la aplicacion deja de sincronizarse. El backend se despliega con `STRIPE_MOCK_ENABLED=false` y `STRIPE_MOCK_ALLOWED=false`. No subas `.env`, claves JSON ni contrasenas al repositorio.
 
 Para obtener la contrasena administrativa desde una terminal autenticada con acceso al proyecto:
 
@@ -28,7 +32,7 @@ Para obtener la contrasena administrativa desde una terminal autenticada con acc
 gcloud secrets versions access latest --secret=nexomrp-admin-password --project=grupo8-mrp
 ```
 
-El usuario inicial es `admin@nexomrp.local`. El backend sincroniza esta cuenta con el secreto al iniciar, y el pipeline comprueba el login real a traves del frontend sin mostrar la contrasena ni el token.
+El usuario inicial es `admin@nexomrp.local`. El backend sincroniza esta cuenta con el secreto al iniciar. El pipeline comprueba el health del backend, el proxy del frontend y el login real de SUPER_ADMIN sin mostrar la contrasena ni el token.
 
 La cuenta de servicio necesita permisos para Cloud Run Admin, Cloud SQL Admin, Artifact Registry Writer, Secret Manager Admin/Accessor, Cloud Build Editor y Service Account User. Workload Identity Federation es preferible a una clave JSON permanente.
 

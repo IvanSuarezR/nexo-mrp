@@ -26,7 +26,7 @@ public class RolController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'SUPER_ADMIN')")
     public List<RolDtos.RolResponse> listRoles() {
         return rolService.findAll();
     }

@@ -31,6 +31,7 @@ public class Articulo {
     @Column(name = "id_articulo")
     private Long id;
 
+    @org.hibernate.annotations.TenantId
     @Column(name = "id_empresa", nullable = false, updatable = false)
     private Long idEmpresa;
 
@@ -85,12 +86,11 @@ public class Articulo {
         this.origen = origen != null ? origen : OrigenArticulo.COMPRADO;
         this.leadTime = leadTime != null ? leadTime : 0;
         this.consumoAnual = consumoAnual != null ? consumoAnual : BigDecimal.ZERO;
-        Long tenantId = TenantContext.getTenantId();
-        this.idEmpresa = tenantId != null ? tenantId : TenantContext.DEFAULT_TENANT_ID;
+        this.idEmpresa = TenantContext.getTenantId();
     }
 
     public Articulo(Long idEmpresa, UnidadMedida unidadMedida, String codigo, String descripcion, TipoArticulo tipo, OrigenArticulo origen, Integer leadTime, BigDecimal consumoAnual) {
-        this.idEmpresa = idEmpresa != null ? idEmpresa : (TenantContext.getTenantId() != null ? TenantContext.getTenantId() : TenantContext.DEFAULT_TENANT_ID);
+        this.idEmpresa = idEmpresa != null ? idEmpresa : TenantContext.getTenantId();
         this.unidadMedida = unidadMedida;
         this.codigo = codigo;
         this.descripcion = descripcion;
@@ -107,7 +107,16 @@ public class Articulo {
         }
         if (idEmpresa == null) {
             Long tenantId = TenantContext.getTenantId();
-            this.idEmpresa = tenantId != null ? tenantId : TenantContext.DEFAULT_TENANT_ID;
+            if (tenantId != null) {
+                this.idEmpresa = tenantId;
+            } else {
+                var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+                if (auth != null && auth.isAuthenticated()
+                        && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)) {
+                    throw new IllegalStateException("No se puede persistir Articulo sin un contexto de tenant activo en una petición autenticada");
+                }
+                this.idEmpresa = TenantContext.requireTenantId();
+            }
         }
     }
 

@@ -1,7 +1,9 @@
 import { Routes } from '@angular/router';
 import { authGuard } from '@core/guards/auth.guard';
 import { permissionGuard } from '@core/guards/permission.guard';
+import { planModuleGuard } from '@core/guards/plan-module.guard';
 import { roleGuard } from '@core/guards/role.guard';
+import { superAdminGuard } from '@core/guards/super-admin.guard';
 import { Permissions } from '@core/permissions/permission.constants';
 import { AppRole } from '@core/permissions/role.model';
 
@@ -9,6 +11,16 @@ export const routes: Routes = [
   {
     path: 'login',
     loadChildren: () => import('./features/auth/auth.routes').then((m) => m.AUTH_ROUTES),
+  },
+  {
+    path: 'recuperar-password',
+    loadComponent: () =>
+      import('./features/auth/pages/recuperar-password').then((m) => m.RecuperarPasswordPage),
+  },
+  // Rutas públicas SaaS (sin guard de autenticación)
+  {
+    path: '',
+    loadChildren: () => import('./features/saas/saas.routes').then((m) => m.SAAS_PUBLIC_ROUTES),
   },
   {
     path: '',
@@ -48,6 +60,25 @@ export const routes: Routes = [
             (m) => m.ADMINISTRACION_ROUTES,
           ),
       },
+      // Suscripción SaaS (solo ADMINISTRADOR)
+      {
+        path: 'administracion/suscripcion',
+        canActivate: [roleGuard],
+        data: { roles: ['ADMINISTRADOR'] as AppRole[], title: 'Mi Suscripción' },
+        loadComponent: () =>
+          import('./features/saas/admin/suscripcion/suscripcion').then(
+            (m) => m.SuscripcionPage,
+          ),
+      },
+      {
+        path: 'saas-admin/tenants',
+        canActivate: [superAdminGuard],
+        data: { title: 'Consola SaaS — Tenants' },
+        loadComponent: () =>
+          import('./features/saas/admin/tenants-dashboard/tenants-dashboard').then(
+            (m) => m.TenantsDashboard,
+          ),
+      },
       {
         path: '',
         loadChildren: () =>
@@ -60,6 +91,8 @@ export const routes: Routes = [
       },
       {
         path: '',
+        canActivate: [planModuleGuard],
+        data: { requiredModule: 'MOTOR_MRP' },
         loadChildren: () =>
           import('./features/mrp/mrp.routes').then((m) => m.MRP_ROUTES),
       },
@@ -77,14 +110,20 @@ export const routes: Routes = [
       // 3. Reportes y Analítica
       {
         path: 'reportes',
-        canActivate: [roleGuard],
+        canActivate: [roleGuard, planModuleGuard],
         data: {
           roles: ['ADMINISTRADOR', 'PLANIFICADOR', 'COMPRADOR', 'JEFE_PRODUCCION'] as AppRole[],
+          requiredModule: 'REPORTES',
           title: 'Reportes y Analítica',
           description: 'Métricas clave, eficiencia de planta e informes de rendimiento.',
         },
         loadComponent: () =>
           import('./features/reportes/pages/informes.component').then((m) => m.InformesComponent),
+      },
+      {
+        path: 'reportes/inventario-proyectado',
+        redirectTo: 'reportes',
+        pathMatch: 'full',
       },
     ],
   },

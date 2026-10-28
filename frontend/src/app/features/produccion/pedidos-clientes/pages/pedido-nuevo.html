@@ -1,0 +1,307 @@
+<div class="min-h-[calc(100vh-64px)] w-full bg-app-bg p-4 sm:p-5 lg:p-6 space-y-4 pb-24">
+
+  <!-- ========================================================================= -->
+  <!-- 1. BREADCRUMB & ENCABEZADO DE PÁGINA -->
+  <!-- ========================================================================= -->
+  <div>
+    <nav class="flex items-center gap-1.5 text-xs text-[#64748B] mb-2 font-medium">
+      <a routerLink="/produccion/pedidos-clientes" class="hover:text-[#2563EB] transition-colors">
+        Producción
+      </a>
+      <i class="pi pi-angle-right text-[10px]"></i>
+      <a routerLink="/produccion/pedidos-clientes" class="hover:text-[#2563EB] transition-colors">
+        Pedidos de Clientes
+      </a>
+      <i class="pi pi-angle-right text-[10px]"></i>
+      <span class="text-[#0F172A] font-semibold">Nuevo Pedido</span>
+    </nav>
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight">
+          Nuevo Pedido de Cliente
+        </h1>
+        <p class="text-xs text-[#64748B] mt-0.5">
+          Ingresa la cabecera comercial y las líneas de productos terminados comprometidos.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          (click)="cancelar()"
+          class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer">
+          <i class="pi pi-arrow-left text-xs"></i>
+          <span>Volver al listado</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Banner de error general -->
+  @if (generalError()) {
+    <div class="flex items-center gap-2 p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-xs shadow-2xs">
+      <i class="pi pi-exclamation-triangle text-red-600 text-sm shrink-0"></i>
+      <span class="font-medium">{{ generalError() }}</span>
+    </div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="guardar()" class="space-y-4">
+
+    <!-- ========================================================================= -->
+    <!-- 2. CARD DE CABECERA (DATOS GENERALES DEL PEDIDO) -->
+    <!-- ========================================================================= -->
+    <div class="bg-white rounded-xl border border-[#E2E8F0] p-4 sm:p-5 shadow-xs space-y-4">
+      <div class="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] flex items-center justify-center font-bold">
+            <i class="pi pi-id-card text-sm"></i>
+          </div>
+          <div>
+            <h2 class="text-sm font-bold text-[#0F172A]">Datos Generales del Pedido</h2>
+            <p class="text-[11px] text-[#64748B]">Información de cliente y plazo de entrega pactado</p>
+          </div>
+        </div>
+        <span class="px-2.5 py-1 text-[11px] font-semibold rounded-full bg-blue-50 text-[#1D4ED8] border border-blue-200">
+          Estado: Borrador / Pendiente
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+        <!-- Código del pedido -->
+        <div class="md:col-span-3">
+          <label for="codigoPedido" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
+            Código de Pedido
+          </label>
+          <div class="relative">
+            <input
+              type="text"
+              id="codigoPedido"
+              formControlName="codigoPedido"
+              maxlength="50"
+              placeholder="Autogenerado por el sistema"
+              class="w-full h-9 px-3 bg-slate-50 border border-[#E2E8F0] rounded-lg text-xs font-mono text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] focus:bg-white transition-all"
+              [class.border-red-400]="isInvalid('codigoPedido')"
+            />
+          </div>
+          <p class="text-[10px] text-[#64748B] mt-1">Opcional. Deja vacío para numeración automática.</p>
+        </div>
+
+        <!-- Cliente -->
+        <div class="md:col-span-5">
+          <label for="cliente" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
+            Cliente / Razón Social <span class="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            id="cliente"
+            formControlName="cliente"
+            maxlength="150"
+            placeholder="Ej: Distribuidora Industrial S.A."
+            class="w-full h-9 px-3 bg-white border border-[#E2E8F0] rounded-lg text-xs text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] transition-all"
+            [class.border-red-400]="isInvalid('cliente')"
+          />
+          @if (isInvalid('cliente')) {
+            <p class="text-[11px] text-red-500 mt-1">El nombre del cliente es obligatorio (máx. 150 caracteres).</p>
+          }
+        </div>
+
+        <!-- Fecha Comprometida -->
+        <div class="md:col-span-4">
+          <label for="fechaComprometida" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
+            Fecha Comprometida de Entrega <span class="text-red-500">*</span>
+          </label>
+          <input
+            type="date"
+            id="fechaComprometida"
+            formControlName="fechaComprometida"
+            [min]="fechaMinima()"
+            class="w-full h-9 px-3 bg-white border border-[#E2E8F0] rounded-lg text-xs font-mono text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] transition-all"
+            [class.border-red-400]="isInvalid('fechaComprometida')"
+          />
+          @if (isInvalid('fechaComprometida')) {
+            <p class="text-[11px] text-red-500 mt-1">Selecciona una fecha válida de entrega.</p>
+          }
+        </div>
+
+        <!-- Observaciones -->
+        <div class="md:col-span-12">
+          <label for="observaciones" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
+            Observaciones o Notas Comerciales
+          </label>
+          <input
+            type="text"
+            id="observaciones"
+            formControlName="observaciones"
+            maxlength="250"
+            placeholder="Notas sobre despacho, empaque o términos del cliente..."
+            class="w-full h-9 px-3 bg-white border border-[#E2E8F0] rounded-lg text-xs text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] transition-all"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- 3. CARD MASTER-DETAIL: LÍNEAS DE PRODUCTOS COMPROMETIDOS -->
+    <!-- ========================================================================= -->
+    <div class="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+      <!-- Barra superior de líneas -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between p-4 bg-[#F8FAFC] border-b border-[#E2E8F0] gap-3">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
+            <i class="pi pi-list text-sm"></i>
+          </div>
+          <div>
+            <h2 class="text-sm font-bold text-[#0F172A]">Líneas de Producto</h2>
+            <p class="text-[11px] text-[#64748B]">
+              Selecciona únicamente productos terminados activos para consolidación en MPS.
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          (click)="agregarLinea()"
+          class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-white hover:bg-slate-50 border border-[#2563EB] text-[#2563EB] rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer shrink-0">
+          <i class="pi pi-plus text-xs"></i>
+          <span>Agregar línea de producto</span>
+        </button>
+      </div>
+
+      <!-- Tabla dinámica de líneas de pedido -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-[#E2E8F0] bg-slate-50 text-[11px] font-semibold text-[#64748B] uppercase tracking-wider">
+              <th class="py-3 px-4 w-12 text-center">#</th>
+              <th class="py-3 px-4 min-w-[320px]">Producto Terminado</th>
+              <th class="py-3 px-4 w-32 text-center">Unidad</th>
+              <th class="py-3 px-4 w-44 text-right">Cantidad</th>
+              <th class="py-3 px-4 w-20 text-center">Acciones</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100" formArrayName="lineas">
+            @for (linea of lineasControls; track $index; let i = $index) {
+              <tr [formGroupName]="i" class="hover:bg-slate-50/70 transition-colors">
+                <!-- Renglón # -->
+                <td class="py-3 px-4 text-center font-mono font-medium text-slate-400">
+                  {{ i + 1 }}
+                </td>
+
+                <!-- Selector de Producto Terminado -->
+                <td class="py-3 px-4">
+                  <p-select
+                    [inputId]="'linea-art-' + i"
+                    [options]="articuloOpciones()"
+                    formControlName="idArticulo"
+                    optionLabel="label"
+                    optionValue="value"
+                    placeholder="Buscar y seleccionar producto terminado..."
+                    [filter]="true"
+                    filterBy="label"
+                    [showClear]="false"
+                    styleClass="w-full !h-9 text-xs flex items-center"
+                    size="small"
+                  />
+                  @if (esLineaInvalida(i, 'idArticulo')) {
+                    <p class="text-[11px] text-red-500 mt-1">Debes seleccionar un producto terminado.</p>
+                  }
+                </td>
+
+                <!-- Unidad de Medida (Badge derivado) -->
+                <td class="py-3 px-4 text-center">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                    {{ getUnidadMedida(linea.get('idArticulo')?.value) }}
+                  </span>
+                </td>
+
+                <!-- Cantidad comprometida -->
+                <td class="py-3 px-4">
+                  <p-inputnumber
+                    [inputId]="'linea-cant-' + i"
+                    formControlName="cantidad"
+                    [min]="0.0001"
+                    [minFractionDigits]="0"
+                    [maxFractionDigits]="4"
+                    placeholder="0.00"
+                    styleClass="w-full !h-9 text-xs"
+                    inputStyleClass="w-full h-9 px-3 bg-white border border-[#E2E8F0] rounded-lg text-xs font-mono font-semibold text-[#0F172A] text-right focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB]"
+                  />
+                  @if (esLineaInvalida(i, 'cantidad')) {
+                    <p class="text-[11px] text-red-500 mt-1 text-right">Cantidad mayor a 0.</p>
+                  }
+                </td>
+
+                <!-- Eliminar fila -->
+                <td class="py-3 px-4 text-center">
+                  <button
+                    type="button"
+                    (click)="quitarLinea(i)"
+                    [disabled]="lineasControls.length <= 1"
+                    pTooltip="Eliminar línea"
+                    tooltipPosition="top"
+                    aria-label="Eliminar línea"
+                    class="w-8 h-8 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer">
+                    <i class="pi pi-trash text-xs"></i>
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="py-8 text-center text-slate-400 text-xs">
+                  No hay líneas registradas en el pedido. Haz clic en "Agregar línea de producto".
+                </td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr class="bg-slate-50 border-t border-[#E2E8F0] font-semibold text-xs text-[#0F172A]">
+              <td colspan="3" class="py-3 px-4 text-right text-slate-600">
+                Resumen del pedido: <span class="font-bold text-[#0F172A]">{{ totalLineas() }}</span> líneas registradas
+              </td>
+              <td class="py-3 px-4 text-right font-mono font-bold text-sm text-[#1D4ED8]">
+                Total Cantidad: {{ totalCantidad() | number:'1.0-4' }}
+              </td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- 4. BARRA DE ACCIÓN INFERIOR FIJA -->
+    <!-- ========================================================================= -->
+    <div class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E2E8F0] px-4 sm:px-6 py-3.5 shadow-lg flex items-center justify-between">
+      <div class="flex items-center gap-2 text-xs text-[#64748B]">
+        <i class="pi pi-info-circle text-[#2563EB]"></i>
+        <span>Los pedidos confirmados nutrirán la demanda semanal del Plan Maestro (MPS).</span>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          (click)="cancelar()"
+          [disabled]="saving()"
+          class="px-4 py-2 text-xs font-semibold text-[#64748B] hover:text-[#0F172A] hover:bg-slate-100 rounded-lg transition-colors cursor-pointer">
+          Cancelar
+        </button>
+
+        <button
+          type="submit"
+          [disabled]="form.invalid || saving()"
+          class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-98 disabled:opacity-50 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer">
+          @if (saving()) {
+            <i class="pi pi-spinner animate-spin text-xs"></i>
+            <span>Guardando Pedido...</span>
+          } @else {
+            <i class="pi pi-check text-xs"></i>
+            <span>Guardar y Confirmar Pedido</span>
+          }
+        </button>
+      </div>
+    </div>
+
+  </form>
+
+</div>

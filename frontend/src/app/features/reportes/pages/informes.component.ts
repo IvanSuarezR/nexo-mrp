@@ -208,10 +208,22 @@ export class InformesComponent implements OnInit, OnDestroy {
   });
 
   // =========================================================================
-  // ESTADO NIVEL 2: QBE (QUERY BY EXAMPLE)
+  // ESTADO NIVEL 2: QBE (QUERY BY EXAMPLE) & TEXT-TO-QBE CON IA
   // =========================================================================
   readonly qbeLoading = signal(false);
   readonly qbeExportando = signal(false);
+  readonly qbeInterpretandoIa = signal(false);
+  readonly qbePromptIa = signal('');
+  readonly qbeExplicacionIa = signal<string | null>(null);
+  readonly qbeSugerenciasIa = signal<string[]>([
+    'Artículos fabricados de clase A con lead time mayor a 3 días',
+    'Existencias en almacén con menos de 50 unidades',
+    'Pedidos de clientes en estado CONFIRMADO',
+    'Programa MPS semana 43 con cálculo ATP',
+    'Órdenes de compra sugeridas por MRP',
+  ]);
+  readonly qbeMostrarConstructorManual = signal(false);
+  readonly qbeDictandoPrompt = signal(false);
   readonly qbeEntidades = signal<QbeEntidadMetadato[]>([]);
   readonly qbeEntidadSeleccionada = signal<string>('ARTICULOS');
   readonly qbeFiltros = signal<QbeFiltro[]>([
@@ -381,8 +393,110 @@ export class InformesComponent implements OnInit, OnDestroy {
   }
 
   // ---------------------------------------------------------------------------
-  // Lógica Nivel 2: QBE (Query By Example)
+  // Lógica Nivel 2: QBE (Query By Example) & Text-to-QBE con IA
   // ---------------------------------------------------------------------------
+  interpretarPromptIa(promptManual?: string): void {
+    const prompt = (promptManual ?? this.qbePromptIa()).trim();
+    if (!prompt) {
+      this.messageService.add({
+        severity: 'info',
+        summary: 'Prompt Requerido',
+        detail: 'Escribe una consulta o selecciona una de las sugerencias.',
+      });
+      return;
+    }
+
+    if (promptManual) {
+      this.qbePromptIa.set(promptManual);
+    }
+
+    this.qbeInterpretandoIa.set(true);
+    this.reportesService.interpretarQbe(prompt).subscribe({
+      next: (res) => {
+        this.qbeInterpretandoIa.set(false);
+        this.qbeEntidadSeleccionada.set(res.entidadDetectada);
+        this.qbeFiltros.set(res.consulta.filtros || []);
+        this.qbeExplicacionIa.set(res.explicacion);
+        if (res.sugerencias && res.sugerencias.length > 0) {
+          this.qbeSugerenciasIa.set(res.sugerencias);
+        }
+
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Consulta Estructurada por IA',
+          detail: `Entidad: ${res.entidadDetectada} (${res.consulta.filtros?.length ?? 0} filtros aplicados).`,
+        });
+
+        this.ejecutarConsultaQbe();
+      },
+      error: () => {
+        this.qbeInterpretandoIa.set(false);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error al Interpretar',
+          detail: 'No se pudo interpretar la consulta en lenguaje natural.',
+        });
+      },
+    });
+  }
+
+  aplicarSugerenciaQbe(sug: string): void {
+    this.interpretarPromptIa(sug);
+  }
+
+  limpiarFiltrosQbe(): void {
+    this.qbeFiltros.set([]);
+    this.qbeExplicacionIa.set(null);
+    this.qbePromptIa.set('');
+    this.ejecutarConsultaQbe();
+  }
+
+  toggleConstructorManual(): void {
+    this.qbeMostrarConstructorManual.update((v) => !v);
+  }
+
+  dictarPromptQbe(): void {
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Micrófono No Soportado',
+        detail: 'Tu navegador no soporta Web Speech Recognition API.',
+      });
+      return;
+    }
+
+    try {
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'es-ES';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        this.qbeDictandoPrompt.set(true);
+      };
+
+      recognition.onresult = (event: any) => {
+        const transcript = event.results[0][0].transcript;
+        this.qbePromptIa.set(transcript);
+        this.qbeDictandoPrompt.set(false);
+        this.interpretarPromptIa(transcript);
+      };
+
+      recognition.onerror = () => {
+        this.qbeDictandoPrompt.set(false);
+      };
+
+      recognition.onend = () => {
+        this.qbeDictandoPrompt.set(false);
+      };
+
+      recognition.start();
+    } catch {
+      this.qbeDictandoPrompt.set(false);
+    }
+  }
+
   cargarMetadatosQbe(): void {
     this.qbeLoading.set(true);
     this.reportesService.getMetadatosQbe().subscribe({

@@ -107,6 +107,17 @@ export interface QbeResultadoResponse {
   filas: Record<string, any>[];
 }
 
+export interface QbeInterpretacionRequest {
+  prompt: string;
+}
+
+export interface QbeInterpretacionResponse {
+  consulta: QbeConsultaRequest;
+  explicacion: string;
+  entidadDetectada: string;
+  sugerencias: string[];
+}
+
 // =============================================================================
 // Interfaces Nivel 3: BI y Tablero Analítico
 // =============================================================================

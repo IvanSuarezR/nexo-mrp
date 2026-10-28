@@ -106,6 +106,19 @@ public final class ReportDtos {
     ) {
     }
 
+    public record QbeInterpretacionRequest(
+            String prompt
+    ) {
+    }
+
+    public record QbeInterpretacionResponse(
+            QbeConsultaRequest consulta,
+            String explicacion,
+            String entidadDetectada,
+            List<String> sugerencias
+    ) {
+    }
+
     // =========================================================================
     // DTOs para Nivel 3: Tablero Analítico y Business Intelligence (BI)
     // =========================================================================

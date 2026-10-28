@@ -193,6 +193,15 @@ export class ReportesService {
     });
   }
 
+  interpretarQbe(
+    prompt: string
+  ): Observable<import('../models/reportes.models').QbeInterpretacionResponse> {
+    return this.http.post<import('../models/reportes.models').QbeInterpretacionResponse>(
+      `${this.baseUrl}/qbe/interpretar`,
+      { prompt }
+    );
+  }
+
   // =========================================================================
   // Métodos Nivel 3: Tablero Analítico y Business Intelligence (BI)
   // =========================================================================

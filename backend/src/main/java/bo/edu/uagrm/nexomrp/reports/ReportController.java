@@ -23,6 +23,8 @@ import bo.edu.uagrm.nexomrp.reports.ReportDtos.FaltanteCriticoItem;
 import bo.edu.uagrm.nexomrp.reports.ReportDtos.InventarioProyectadoReportResponse;
 import bo.edu.uagrm.nexomrp.reports.ReportDtos.QbeConsultaRequest;
 import bo.edu.uagrm.nexomrp.reports.ReportDtos.QbeEntidadMetadato;
+import bo.edu.uagrm.nexomrp.reports.ReportDtos.QbeInterpretacionRequest;
+import bo.edu.uagrm.nexomrp.reports.ReportDtos.QbeInterpretacionResponse;
 import bo.edu.uagrm.nexomrp.reports.ReportDtos.QbeResultadoResponse;
 
 @RestController
@@ -151,6 +153,12 @@ public class ReportController {
     @PreAuthorize("hasAuthority('PERMISO_REPORTES_CONSULTAR')")
     public ResponseEntity<QbeResultadoResponse> ejecutarConsultaQbe(@RequestBody QbeConsultaRequest request) {
         return ResponseEntity.ok(qbeReportService.ejecutarConsulta(request));
+    }
+
+    @PostMapping("/qbe/interpretar")
+    @PreAuthorize("hasAuthority('PERMISO_REPORTES_CONSULTAR')")
+    public ResponseEntity<QbeInterpretacionResponse> interpretarConsultaQbe(@RequestBody QbeInterpretacionRequest request) {
+        return ResponseEntity.ok(qbeReportService.interpretarLenguajeNatural(request));
     }
 
     @PostMapping("/qbe/exportar")

@@ -415,6 +415,26 @@ class ReportIntegrationTest {
                 .andExpect(jsonPath("$.mensajeVoz").isNotEmpty());
     }
 
+    @Test
+    void testQbeInterpretacionLenguajeNatural() throws Exception {
+        String promptBody = """
+                {
+                    "prompt": "Mostrar todos los artículos fabricados de clase A con lead time mayor a 3 días"
+                }
+                """;
+
+        mockMvc.perform(post("/api/reportes/qbe/interpretar")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(promptBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.entidadDetectada").value("ARTICULOS"))
+                .andExpect(jsonPath("$.consulta.entidad").value("ARTICULOS"))
+                .andExpect(jsonPath("$.consulta.filtros").isArray())
+                .andExpect(jsonPath("$.explicacion").isNotEmpty())
+                .andExpect(jsonPath("$.sugerencias").isArray());
+    }
+
     @org.junit.jupiter.api.AfterEach
     void tearDown() {
         ordenRepository.deleteAll();

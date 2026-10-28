@@ -376,4 +376,137 @@ public class QbeReportService {
             }
         }
     }
+
+    // =========================================================================
+    // Nivel 2 Extendido: Inferencia de Consultas Dinámicas mediante IA (NLP)
+    // =========================================================================
+
+    public bo.edu.uagrm.nexomrp.reports.ReportDtos.QbeInterpretacionResponse interpretarLenguajeNatural(
+            bo.edu.uagrm.nexomrp.reports.ReportDtos.QbeInterpretacionRequest request) {
+
+        String prompt = request.prompt() != null ? request.prompt().trim() : "";
+        String texto = java.text.Normalizer.normalize(prompt, java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{InCombiningDiacriticalMarks}+", "")
+                .toLowerCase();
+
+        String entidad = "ARTICULOS";
+        List<QbeFiltro> filtros = new ArrayList<>();
+        List<String> columnas = new ArrayList<>();
+        List<String> sugerencias = new ArrayList<>();
+        StringBuilder explicacion = new StringBuilder();
+
+        // 1. Detectar Entidad
+        if (contiene(texto, "stock", "existencia", "almacen", "saldo", "disponible")) {
+            entidad = "INVENTARIO_STOCK";
+            columnas = List.of("codigoArticulo", "descripcionArticulo", "nombreAlmacen", "cantidadDisponible", "cantidadReservada", "clasificacionAbc");
+
+            // Filtros Stock
+            if (contiene(texto, "clase a")) filtros.add(new QbeFiltro("clasificacionAbc", "IGUAL", "A", null));
+            if (contiene(texto, "clase b")) filtros.add(new QbeFiltro("clasificacionAbc", "IGUAL", "B", null));
+            if (contiene(texto, "clase c")) filtros.add(new QbeFiltro("clasificacionAbc", "IGUAL", "C", null));
+
+            extraerNumero(texto, "(?:menor a|<|menos de|inferior a)\\s*(\\d+)", "cantidadDisponible", "MENOR_QUE", filtros);
+            extraerNumero(texto, "(?:mayor a|>|mas de|superior a)\\s*(\\d+)", "cantidadDisponible", "MAYOR_QUE", filtros);
+
+            if (contiene(texto, "central")) filtros.add(new QbeFiltro("nombreAlmacen", "CONTIENE", "Central", null));
+            if (contiene(texto, "materia")) filtros.add(new QbeFiltro("nombreAlmacen", "CONTIENE", "Materia", null));
+
+            explicacion.append("📊 Consulta sobre existencias de inventario físico y saldos por almacén.");
+            sugerencias.add("Filtrar por almacén central");
+            sugerencias.add("Stock con menos de 50 unidades");
+
+        } else if (contiene(texto, "pedido", "cliente", "comprometido", "entrega", "venta")) {
+            entidad = "PEDIDOS_CLIENTE";
+            columnas = List.of("codigoPedido", "cliente", "fechaEmision", "fechaComprometida", "estado");
+
+            if (contiene(texto, "confirmado", "confirmados")) filtros.add(new QbeFiltro("estado", "IGUAL", "CONFIRMADO", null));
+            if (contiene(texto, "produccion")) filtros.add(new QbeFiltro("estado", "IGUAL", "EN_PRODUCCION", null));
+            if (contiene(texto, "completado", "completados")) filtros.add(new QbeFiltro("estado", "IGUAL", "COMPLETADO", null));
+            if (contiene(texto, "cancelado", "cancelados")) filtros.add(new QbeFiltro("estado", "IGUAL", "CANCELADO", null));
+            if (contiene(texto, "borrador")) filtros.add(new QbeFiltro("estado", "IGUAL", "BORRADOR", null));
+
+            explicacion.append("📋 Consulta sobre demanda comercial y cartera de pedidos de clientes.");
+            sugerencias.add("Pedidos en estado CONFIRMADO");
+            sugerencias.add("Pedidos en EN_PRODUCCION");
+
+        } else if (contiene(texto, "mps", "plan maestro", "pronostico", "atp")) {
+            entidad = "PLAN_MPS";
+            columnas = List.of("codigoArticulo", "descripcionArticulo", "anio", "semanaPeriodo", "cantidadMpsFinal", "disponibleParaPrometer");
+
+            extraerNumero(texto, "semana\\s*(\\d+)", "semanaPeriodo", "IGUAL", filtros);
+            extraerNumero(texto, "(?:ano|anio)\\s*(\\d{4})", "anio", "IGUAL", filtros);
+
+            explicacion.append("⚙️ Consulta sobre Plan Maestro de Producción (MPS) y cálculo ATP.");
+            sugerencias.add("MPS semana 43");
+            sugerencias.add("Productos con ATP mayor a 0");
+
+        } else if (contiene(texto, "orden", "compra", "produccion", "sugerida")) {
+            entidad = "ORDENES_MRP";
+            columnas = List.of("codigoOrden", "codigoArticulo", "tipoOrden", "cantidadSugerida", "fechaRequerida", "estadoOrden");
+
+            if (contiene(texto, "compra")) filtros.add(new QbeFiltro("tipoOrden", "IGUAL", "COMPRA", null));
+            if (contiene(texto, "produccion", "fabricacion")) filtros.add(new QbeFiltro("tipoOrden", "IGUAL", "PRODUCCION", null));
+
+            explicacion.append("🏭 Consulta sobre órdenes de compra y producción sugeridas por el motor MRP.");
+            sugerencias.add("Órdenes de compra sugeridas");
+            sugerencias.add("Órdenes de producción planificadas");
+
+        } else {
+            entidad = "ARTICULOS";
+            columnas = List.of("codigo", "descripcion", "tipo", "origen", "clasificacionAbc", "leadTime", "activo");
+
+            if (contiene(texto, "clase a", "categoria a")) filtros.add(new QbeFiltro("clasificacionAbc", "IGUAL", "A", null));
+            if (contiene(texto, "clase b", "categoria b")) filtros.add(new QbeFiltro("clasificacionAbc", "IGUAL", "B", null));
+            if (contiene(texto, "clase c", "categoria c")) filtros.add(new QbeFiltro("clasificacionAbc", "IGUAL", "C", null));
+
+            if (contiene(texto, "fabricado", "fabricados", "producido")) filtros.add(new QbeFiltro("origen", "IGUAL", "FABRICADO", null));
+            if (contiene(texto, "comprado", "comprados", "materia prima")) filtros.add(new QbeFiltro("origen", "IGUAL", "COMPRADO", null));
+
+            extraerNumero(texto, "(?:lead time|tiempo de entrega|tiempo)\\s*(?:mayor a|>|mas de|superior a)\\s*(\\d+)", "leadTime", "MAYOR_QUE", filtros);
+            extraerNumero(texto, "(?:lead time|tiempo de entrega|tiempo)\\s*(?:menor a|<|menos de|inferior a)\\s*(\\d+)", "leadTime", "MENOR_QUE", filtros);
+
+            explicacion.append("📦 Consulta sobre catálogo maestro de artículos, materiales y productos.");
+            sugerencias.add("Artículos fabricados de clase A");
+            sugerencias.add("Materiales comprados con lead time mayor a 5 días");
+        }
+
+        if (filtros.isEmpty()) {
+            explicacion.append(" (Se muestran todos los registros disponibles sin filtros restrictivos).");
+        } else {
+            explicacion.append(String.format(" (Se aplicaron %d criterios inferidos por IA).", filtros.size()));
+        }
+
+        QbeConsultaRequest consulta = new QbeConsultaRequest(
+                entidad,
+                filtros,
+                columnas,
+                columnas.isEmpty() ? null : columnas.get(0),
+                "ASC",
+                0,
+                25
+        );
+
+        return new bo.edu.uagrm.nexomrp.reports.ReportDtos.QbeInterpretacionResponse(
+                consulta,
+                explicacion.toString(),
+                entidad,
+                sugerencias
+        );
+    }
+
+    private void extraerNumero(String texto, String regex, String campo, String operador, List<QbeFiltro> filtros) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile(regex).matcher(texto);
+        if (m.find()) {
+            filtros.add(new QbeFiltro(campo, operador, m.group(1), null));
+        }
+    }
+
+    private boolean contiene(String texto, String... palabras) {
+        for (String p : palabras) {
+            if (texto.contains(p)) {
+                return true;
+            }
+        }
+        return false;
+    }
 }

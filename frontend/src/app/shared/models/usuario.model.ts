@@ -1,5 +1,5 @@
 /**
- * Modelos alineados con UsuarioDtos del backend (Sprint 1).
+ * Modelos alineados con UsuarioDtos del backend.
  * No reemplazan CurrentUser de autenticación.
  */
 

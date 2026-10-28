@@ -15,6 +15,12 @@ spring:
     show-sql: false
 
 app:
+  super-admin:
+    email: ${SUPER_ADMIN_EMAIL:superadmin@nexomrp.com}
+    password: ${SUPER_ADMIN_PASSWORD:SuperAdmin123!}
+  initial-admin:
+    email: ${NEXO_ADMIN_EMAIL:admin@nexomrp.local}
+    password: ${NEXO_ADMIN_PASSWORD:Admin123!}
   jwt:
     secret: ${JWT_SECRET:nexomrp-desarrollo-secreto-local-cambiar-antes-de-produccion}
 

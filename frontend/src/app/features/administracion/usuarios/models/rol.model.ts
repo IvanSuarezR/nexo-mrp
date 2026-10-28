@@ -1,5 +1,5 @@
 /**
- * Modelos alineados con RolDtos del backend (Sprint 1).
+ * Modelos alineados con RolDtos del backend.
  */
 
 export interface PermisoResponse {

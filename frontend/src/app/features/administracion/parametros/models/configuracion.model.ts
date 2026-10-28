@@ -13,7 +13,7 @@ export interface UpdateConfiguracionRequest {
   moneda: string;
 }
 
-/** Valores iniciales sembrados en la base de datos (V4__sprint1_mrp_seeds.sql) */
+/** Valores iniciales sembrados en la base de datos (semillas iniciales de la base de datos) */
 export const VALORES_DEFECTO_CONFIGURACION: Readonly<UpdateConfiguracionRequest> = {
   horizonteSemanas: 12,
   unidadTiempoDefecto: 'SEMANA',

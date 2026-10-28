@@ -12,6 +12,8 @@ export interface UsuarioResponse {
   activo: boolean;
   roles: string[];
   creadoEn?: string;
+  /** Nivel de la cuenta: plataforma, administrador de empresa o usuario con roles. */
+  nivel?: 'SUPER_ADMIN' | 'ADMIN' | 'USUARIO';
 }
 
 export interface CreateUsuarioRequest {

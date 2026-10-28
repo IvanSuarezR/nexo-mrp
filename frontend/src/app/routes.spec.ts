@@ -21,6 +21,8 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
     hasRole: () => true,
     hasPermission: () => true,
     hasModule: () => true,
+    esSuperAdmin: () => false,
+    inicio: () => '/dashboard',
     logout: () => {},
   };
 
@@ -103,7 +105,7 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
       url: '/users',
       expectedUrl: '/users',
       expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ['ADMINISTRADOR'],
+      expectedRoles: ['ADMINISTRADOR', 'SUPER_ADMIN'],
     },
     {
       url: '/roles-permisos',

@@ -51,7 +51,11 @@ public class RolService {
         Long tenantId = TenantContext.getTenantId();
         List<Rol> roles;
         if (TenantContext.isSuperAdmin()) {
-            roles = rolRepository.findAllWithPermisos();
+            // HU-49: los roles personalizados de cada empresa son configuración operativa del cliente;
+            // el Super Admin solo ve el rol de las cuentas de plataforma.
+            roles = rolRepository.findAllWithPermisos().stream()
+                    .filter(r -> RolBaseService.SUPER_ADMIN.equalsIgnoreCase(r.getNombre()))
+                    .toList();
         } else if (tenantId != null) {
             roles = rolRepository.findSistemaYEmpresa(tenantId);
         } else {

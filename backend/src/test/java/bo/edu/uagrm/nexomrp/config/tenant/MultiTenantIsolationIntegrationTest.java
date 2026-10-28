@@ -439,8 +439,8 @@ public class MultiTenantIsolationIntegrationTest {
     }
 
     @Test
-    @DisplayName("SUPER_ADMIN puede listar los usuarios del tenant indicado por X-Tenant-Id")
-    void superAdmin_listaUsuariosDelTenantSeleccionadoPorCabecera() throws Exception {
+    @DisplayName("HU-49: SUPER_ADMIN solo lista cuentas de plataforma, aun enviando X-Tenant-Id")
+    void superAdmin_noVeUsuariosDeEmpresas_niConCabecera() throws Exception {
         MvcResult result = mockMvc.perform(get("/api/users")
                 .header("Authorization", bearer(tokenSuperAdmin))
                 .header("X-Tenant-Id", "2"))
@@ -448,13 +448,13 @@ public class MultiTenantIsolationIntegrationTest {
                 .andReturn();
 
         String body = result.getResponse().getContentAsString();
-        assertTrue(body.contains("user2@empresa2.com"));
+        assertTrue(body.contains("superadmin@test.com"));
+        assertFalse(body.contains("user2@empresa2.com"));
         assertFalse(body.contains("user1@empresa1.com"));
-        assertFalse(body.contains("superadmin@test.com"));
     }
 
     @Test
-    @DisplayName("El uso de X-Tenant-Id por SUPER_ADMIN queda registrado en el log de auditoría")
+    @DisplayName("HU-49: el intento de X-Tenant-Id del SUPER_ADMIN se ignora y queda registrado")
     void superAdmin_usoXTenantId_quedaRegistrado() throws Exception {
         Logger logger = (Logger) LoggerFactory.getLogger(TenantInterceptor.class);
         Level nivelAnterior = logger.getLevel();
@@ -475,6 +475,7 @@ public class MultiTenantIsolationIntegrationTest {
         assertTrue(appender.list.stream()
                 .map(ILoggingEvent::getFormattedMessage)
                 .anyMatch(mensaje -> mensaje.contains("Auditoría SUPER_ADMIN")
+                        && mensaje.contains("cabecera X-Tenant-Id ignorada")
                         && mensaje.contains("usuario=superadmin@test.com")
                         && mensaje.contains("tenant=2")
                         && mensaje.contains("ruta=/api/users")),

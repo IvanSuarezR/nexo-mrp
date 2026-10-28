@@ -13,7 +13,7 @@ const planes = [
   { id: 3, nombre: 'AVANZADO', precioMensual: 99, precioAnual: 950.4 },
 ] as PlanSuscripcionResponse[];
 
-function abrir(planActualId: number, planInicial: number | null = null) {
+function configurar() {
   TestBed.configureTestingModule({
     imports: [UpgradePlanDialog],
     providers: [
@@ -29,7 +29,11 @@ function abrir(planActualId: number, planInicial: number | null = null) {
       },
     ],
   });
-  const fixture = TestBed.createComponent(UpgradePlanDialog);
+  return TestBed.createComponent(UpgradePlanDialog);
+}
+
+function abrir(planActualId: number, planInicial: number | null = null) {
+  const fixture = configurar();
   fixture.componentRef.setInput('suscripcion', { plan: planes.find((p) => p.id === planActualId) });
   fixture.componentRef.setInput('planInicial', planInicial);
   fixture.componentRef.setInput('visible', true);
@@ -58,5 +62,17 @@ describe('UpgradePlanDialog', () => {
 
   it('sin un plan superior no deja ninguno seleccionado', () => {
     expect(abrir(3).selectedPlanId()).toBeNull();
+  });
+
+  it('si la suscripción llega después de los planes, cambia una elección que resultó inferior', () => {
+    const fixture = configurar();
+    fixture.componentRef.setInput('planInicial', 1);
+    fixture.componentRef.setInput('visible', true);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.selectedPlanId()).toBe(1);
+
+    fixture.componentRef.setInput('suscripcion', { plan: planes[2] });
+    fixture.detectChanges();
+    expect(fixture.componentInstance.selectedPlanId()).toBe(3);
   });
 });

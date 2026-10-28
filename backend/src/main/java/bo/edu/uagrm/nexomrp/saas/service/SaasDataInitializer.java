@@ -122,7 +122,8 @@ public class SaasDataInitializer implements ApplicationRunner {
             Empresa emp = new Empresa("DEMO-T2", "Empresa Dos Demo", "demo-t2", "MANUFACTURA", "2030405060");
             return empresaRepository.save(emp);
         });
-        asegurarSuscripcionAvanzado(empresa2, avanzado);
+        // Asegurar que todas las empresas en entorno local tengan plan AVANZADO activo
+        empresaRepository.findAll().forEach(emp -> asegurarSuscripcionAvanzado(emp, avanzado));
     }
 
     private void asegurarSuscripcionAvanzado(Empresa empresa, PlanSuscripcion plan) {
@@ -139,6 +140,12 @@ public class SaasDataInitializer implements ApplicationRunner {
                     BigDecimal.ZERO
             );
             suscripcionEmpresaRepository.save(suscripcion);
+        } else {
+            SuscripcionEmpresa s = suscripcionOpt.get();
+            s.setPlan(plan);
+            s.setEstado("ACTIVA");
+            s.setFechaFin(LocalDate.now().plusYears(10));
+            suscripcionEmpresaRepository.save(s);
         }
     }
 }

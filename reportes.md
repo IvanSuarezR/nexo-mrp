@@ -1,0 +1,164 @@
+# NexoMRP — Módulo de Reportes Avanzados (Sprint 2.5)
+
+Este documento detalla la arquitectura, archivos y pasos necesarios para integrar o extraer **exclusivamente el módulo de Reportes Avanzados** desarrollado en la rama `bruno`, garantizando el aislamiento multi-tenant SaaS y evitando conflictos con otros dominios del sistema.
+
+---
+
+## 1. Alcance y Funcionalidades Implementadas
+
+El módulo de Reportes Avanzados cubre los requerimientos analíticos del Sprint 2.5 y HU-38/40:
+
+1. **Inventario Proyectado y Faltantes (HU-38 / HU-40)**:
+   - Matriz de proyección de inventario basada en la última corrida MRP oficial completada o seleccionada.
+   - Cálculo por período (necesidades brutas, recepciones programadas, inventario proyectado, necesidades netas y liberación de órdenes planificadas).
+   - Detección de riesgo de quiebre frente al stock de seguridad y punto de reorden.
+   - **Exportación en formatos estándar**:
+     - **Excel (.xlsx)**: Generación con Apache POI (`poi-ooxml`), formateo de celdas, cabeceras estilizadas y semáforos de stock.
+     - **PDF**: Generación con OpenPDF (`openpdf`), tablas limpias, paginación y cabeceras corporativas.
+2. **Motor de Consultas Dinámicas QBE (Query By Example)**:
+   - Endpoint de metadatos dinámicos por entidad (`/api/reportes/qbe/metadatos`).
+   - Consultas con filtros combinados (campo, operador, valor, límite y ordenamiento) sobre:
+     - `ARTICULOS`: Catálogo, clasificación ABC, origen y tipos.
+     - `PEDIDOS`: Pedidos de clientes, clientes, fechas comprometidas y estados.
+     - `ORDENES_MRP`: Órdenes planificadas de producción y compra generadas por el motor MRP.
+   - **Aislamiento Multi-Tenant estricto**: Cada consulta incluye forzosamente `WHERE id_empresa = :tenantId`.
+3. **Panel Analítico de Business Intelligence (BI)**:
+   - Endpoint consolidado `/api/reportes/bi/dashboard`.
+   - Tarjetas de KPIs en tiempo real:
+     - Total de SKUs activos monitoreados.
+     - Valor estimado total del inventario disponible.
+     - Demanda agregada de clientes del mes.
+     - Tasa de riesgo de quiebre de stock (porcentaje de ítems bajo stock de seguridad).
+   - Gráficos dinámicos interactivos:
+     - Distribución del catálogo por Clase ABC.
+     - Existencias físicas distribuidas por Almacén.
+     - Balance comparativo de Demanda vs MPS proyectado.
+     - Top de faltantes críticos priorizados.
+4. **Diseño de Interfaz**:
+   - Vistas limpias y sobrias (sin emojis ni adornos visuales innecesarios).
+   - Acceso enfocado en las 3 herramientas activas: *Inventario Proyectado*, *Consultas QBE* y *Panel Analítico BI*.
+
+---
+
+## 2. Inventario de Archivos Necesarios
+
+Para incorporar únicamente la funcionalidad de reportes en otra rama o entorno, los siguientes archivos son los indispensables:
+
+### A. Backend (Spring Boot 4 / Java 21)
+
+| Archivo | Tipo | Descripción |
+| :--- | :---: | :--- |
+| `backend/src/main/java/bo/edu/uagrm/nexomrp/reports/ReportController.java` | **Código** | Endpoints REST públicos del módulo (`/api/reportes/*`). |
+| `backend/src/main/java/bo/edu/uagrm/nexomrp/reports/ReportService.java` | **Código** | Lógica de negocio de inventario proyectado, exportación POI y PDF. |
+| `backend/src/main/java/bo/edu/uagrm/nexomrp/reports/ReportDtos.java` | **Código** | DTOs y records inmutables de respuesta para inventario y exportaciones. |
+| `backend/src/main/java/bo/edu/uagrm/nexomrp/reports/QbeReportService.java` | **Código** | Motor SQL dinámico y seguro parametrizado por tenant para QBE. |
+| `backend/src/main/java/bo/edu/uagrm/nexomrp/reports/BiReportService.java` | **Código** | Agregaciones estadísticas, métricas y series para el dashboard BI. |
+| `backend/src/main/java/bo/edu/uagrm/nexomrp/reports/AsistenteIaReportService.java` | **Código** | Servicio de soporte para consultas analíticas. |
+| `backend/src/test/java/bo/edu/uagrm/nexomrp/reports/ReportIntegrationTest.java` | **Test** | Suite completa de 10 pruebas de integración de reportes (H2 / mock). |
+
+#### Dependencias requeridas en `backend/pom.xml`:
+Asegurarse de que `pom.xml` incluya las librerías de exportación:
+```xml
+<!-- Apache POI para exportación Excel (.xlsx) -->
+<dependency>
+    <groupId>org.apache.poi</groupId>
+    <artifactId>poi-ooxml</artifactId>
+    <version>5.4.1</version>
+</dependency>
+
+<!-- OpenPDF para exportación PDF -->
+<dependency>
+    <groupId>com.github.librepdf</groupId>
+    <artifactId>openpdf</artifactId>
+    <version>2.0.3</version>
+</dependency>
+```
+
+#### Métodos de Repositorio Auxiliares:
+Verificar que existan las consultas por empresa en:
+- `backend/src/main/java/bo/edu/uagrm/nexomrp/inventory/StockRepository.java`:
+  ```java
+  @Query("SELECT s FROM Stock s JOIN FETCH s.articulo a JOIN FETCH s.almacen alm WHERE s.idEmpresa = :empresaId")
+  List<Stock> findAllByEmpresaIdWithArticuloAndAlmacen(@Param("empresaId") Long empresaId);
+  ```
+- `backend/src/main/java/bo/edu/uagrm/nexomrp/catalog/ParametroPlanificacionRepository.java`:
+  ```java
+  @Query("SELECT p FROM ParametroPlanificacion p JOIN FETCH p.articulo a WHERE p.idEmpresa = :empresaId")
+  List<ParametroPlanificacion> findAllByEmpresaIdWithArticulo(@Param("empresaId") Long empresaId);
+  ```
+
+---
+
+### B. Frontend (Angular 22 / TypeScript / Tailwind)
+
+| Archivo | Tipo | Descripción |
+| :--- | :---: | :--- |
+| `frontend/src/app/features/reportes/pages/informes.component.ts` | **Vista/Lógica** | Componente principal con pestañas (Inventario, QBE, Panel BI). |
+| `frontend/src/app/features/reportes/pages/informes.component.html` | **Plantilla** | Template HTML reactivo, tablas de datos y gráficos analíticos SVG. |
+| `frontend/src/app/features/reportes/services/reportes.service.ts` | **Servicio** | Cliente HTTP que consume los endpoints `/api/reportes/*`. |
+| `frontend/src/app/features/reportes/models/reportes.models.ts` | **Tipos** | Interfaces TypeScript para respuestas de QBE, BI e Inventario. |
+
+#### Enrutamiento y Navegación:
+- **`frontend/src/app/routes.ts`**:
+  ```typescript
+  {
+    path: 'reportes',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/reportes/pages/informes.component').then((m) => m.InformesComponent),
+  }
+  ```
+- **`frontend/src/app/layout/sidebar/sidebar-menu.ts`**:
+  ```typescript
+  {
+    label: 'Reportes y BI',
+    icon: 'chart-bar',
+    route: '/reportes',
+    permiso: 'REPORTES_VER'
+  }
+  ```
+
+---
+
+## 3. Guía Paso a Paso para Extraer / Integrar (Git)
+
+Si otro desarrollador se encuentra en otra rama (ej. `integration/sprint2`, `staging-main` o `main`) y desea incorporar **únicamente** la funcionalidad de reportes sin hacer un merge completo de ramas, debe ejecutar:
+
+### Paso 1: Actualizar referencias remotas
+```bash
+git fetch origin bruno
+```
+
+### Paso 2: Extraer de forma selectiva los archivos de reportes
+```bash
+# 1. Backend: Código de reportes
+git checkout origin/bruno -- backend/src/main/java/bo/edu/uagrm/nexomrp/reports/
+git checkout origin/bruno -- backend/src/test/java/bo/edu/uagrm/nexomrp/reports/ReportIntegrationTest.java
+
+# 2. Frontend: Módulo completo de reportes
+git checkout origin/bruno -- frontend/src/app/features/reportes/
+```
+
+### Paso 3: Validar la compilación y pruebas
+
+**En Backend:**
+```bash
+cd backend
+./mvnw -B -ntp test -Dtest=ReportIntegrationTest
+```
+*(Debe resultar en `Tests run: 10, Failures: 0, Errors: 0, BUILD SUCCESS`)*.
+
+**En Frontend:**
+```bash
+cd frontend
+npm test -- --run src/app/routes.spec.ts
+```
+*(Verifica que la ruta `/reportes` y los componentes asociados compilan y cargan limpiamente)*.
+
+---
+
+## 4. Notas de Seguridad y Multi-Tenant
+
+- Todos los endpoints de `/api/reportes/**` requieren autenticación JWT (`Bearer <token>`).
+- Las consultas extraen automáticamente el tenant activo mediante `TenantContext.get()` resuelto por `TenantInterceptor`.
+- Ninguna empresa puede ver inventario proyectado, pedidos ni estadísticas de otra empresa.

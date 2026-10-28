@@ -177,13 +177,13 @@ public class QbeReportService {
             }
             case "ORDENES_MRP" -> {
                 columnasDefinidas = List.of("codigoOrden", "codigoArticulo", "tipoOrden", "cantidadSugerida", "fechaRequerida", "fechaLiberacion", "estadoOrden");
-                sqlSelect.append("SELECT o.codigo_orden, a.codigo, o.tipo_orden, o.cantidad, o.fecha_requerida, o.fecha_liberacion, o.estado ");
-                sqlCount.append("SELECT COUNT(o.id_orden) ");
+                sqlSelect.append("SELECT CAST(o.id_orden_planificada AS VARCHAR(20)), a.codigo, o.tipo_orden, o.cantidad, o.fecha_requerida, o.fecha_liberacion, o.estado ");
+                sqlCount.append("SELECT COUNT(o.id_orden_planificada) ");
                 sqlFromWhere.append("FROM orden_planificada_mrp o ")
                         .append("JOIN articulo a ON a.id_articulo = o.id_articulo ")
                         .append("WHERE o.id_empresa = :tenantId ");
                 aplicarFiltros(sqlFromWhere, params, request.filtros(), Map.of(
-                        "codigoOrden", "o.codigo_orden",
+                        "codigoOrden", "CAST(o.id_orden_planificada AS VARCHAR(20))",
                         "codigoArticulo", "a.codigo",
                         "tipoOrden", "o.tipo_orden",
                         "cantidadSugerida", "o.cantidad",

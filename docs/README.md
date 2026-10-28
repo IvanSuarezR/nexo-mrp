@@ -3,12 +3,16 @@
 Índice de la documentación técnica, ordenada por tema y por sprint. Las guías para agentes de IA y
 contribuidores están en la raíz: [AGENTS.md](../AGENTS.md) y [CONTRIBUTING.md](../CONTRIBUTING.md).
 
+Para quienes usan el sistema: el **[manual de usuario](manual-usuario/README.md)** (web y app
+móvil, por nivel y por módulo).
+
 ```text
 docs/
 ├── arquitectura/        visión general, guía y mapa del frontend, modelo de datos
 ├── api/                 contratos REST
 ├── base-de-datos/       DDL de referencia del esquema 2.5 (y versiones históricas)
 ├── despliegue/          Google Cloud Run + Cloud SQL
+├── manual-usuario/      manual de usuario: niveles, módulos, app móvil y problemas frecuentes
 ├── sprint-1/            planes y auditoría de cobertura del Sprint 1
 ├── sprint-2/            una carpeta por módulo (demanda, producción, mrp, compras, reportes)
 ├── sprint-especial/     requisitos SaaS del Sprint 2.5 y estado por HU
@@ -42,7 +46,9 @@ docs/
 ## Aplicación móvil
 
 - [sprint-especial/movil/hu54-app-movil-y-escaneo.md](sprint-especial/movil/hu54-app-movil-y-escaneo.md):
-  app Android en Flutter (`mobile/`), menú según roles y plan, escaneo de códigos y cómo probarla.
+  app Android en Flutter (`mobile/`), menú según roles y plan, escaneo de códigos, guía de ayuda y
+  cómo probarla.
+- [manual-usuario/11-app-movil.md](manual-usuario/11-app-movil.md): uso de la app para el usuario final.
 
 ## Sprints
 

@@ -52,7 +52,7 @@ class PlanModuleGatingIntegrationTest {
     private ParametroSistemaRepository parametroSistemaRepository;
 
     @Test
-    @DisplayName("Plan GRATIS (Trial): Módulos limitados a CATALOGO e INVENTARIOS; bloquear acceso a MRP y MPS con 403")
+    @DisplayName("Plan GRATIS (prueba): catálogo, BOM, inventario, alertas y respaldos; MRP y MPS bloqueados con 403")
     void planGratis_bloqueaAccesoAMrpCon403() throws Exception {
         long seq = SEQ.incrementAndGet();
         PlanSuscripcion gratis = planSuscripcionRepository.findByNombreIgnoreCase("GRATIS").orElseThrow();
@@ -126,7 +126,8 @@ class PlanModuleGatingIntegrationTest {
         mockMvc.perform(get("/api/saas/mis-modulos")
                 .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isArray());
+                .andExpect(jsonPath("$", org.hamcrest.Matchers.containsInAnyOrder(
+                        "CATALOGO", "PRODUCCION_BASICA", "INVENTARIOS", "NOTIFICACIONES", "RESPALDOS")));
 
         mockMvc.perform(get("/api/saas/mi-onboarding")
                 .header("Authorization", "Bearer " + token))

@@ -16,52 +16,46 @@ original en [requisitos-docente.txt](requisitos-docente.txt); DDL de referencia 
 | HU-53 | Respaldo y restauración de datos | Pizarro Limpias Carlos | 8 |
 | HU-54 | Escaneo óptico y hardware de planta | Pizarro Limpias Carlos | 4 |
 
-El documento del grupo marca las siete como "Completado", pero eso no coincide con el código.
+## Estado en `staging-main` (28/10/2026)
 
-## Estado real en las ramas (revisado el 28/10/2026, sin integrar)
+Las siete historias están integradas en `staging-main`. `main` (producción) todavía no las tiene: el
+paso a producción es un PR `staging-main` → `main`, que despliega a Cloud Run.
 
-`staging-main` y `main` contienen solo el Sprint 2. Ningún compañero subió commits nuevos desde el
-27/10. Pruebas ejecutadas en cada rama:
+| HU | Origen | Qué hay | Documento |
+|---|---|---|---|
+| HU-48 | `ev-H` + `staging-main` | Planes con límites y módulos, registro con pago (Stripe sandbox o QR aprobado por el Super Admin), suscripción mensual o anual, aislamiento con `@TenantId`, "Mi suscripción", consola de empresas. El registro pide ciudad, correo y teléfono de la empresa (`V39`) | [saas/](saas/) |
+| HU-49 | rama `ivan` | Super Admin, Admin y Usuario; el Super Admin administra la plataforma y no entra a los datos de las empresas | [niveles-usuario/hu49-tres-niveles-de-usuario.md](niveles-usuario/hu49-tres-niveles-de-usuario.md) |
+| HU-50 | `staging-main` (no había código) | Filtro HTTP, cadena SHA-256 por empresa, tabla inmutable (`V37`), copia cifrada en Cloud Storage y lector en Python | [auditoria/hu50-bitacora-de-auditoria.md](auditoria/hu50-bitacora-de-auditoria.md) |
+| HU-51 | `bruno` + `staging-main` | Catálogo de reportes, QBE con consultas guardadas (`V35`), tablero BI, exportación Excel/PDF y reportes de la plataforma para el Super Admin | [reportes/reportes-avanzados-qbe-bi.md](reportes/reportes-avanzados-qbe-bi.md) |
+| HU-52 | `Martinez`, portada | Colores, modo, logo, idioma es/en y menú por empresa (`V36`) | [personalizacion/hu52-personalizacion-de-interfaz.md](personalizacion/hu52-personalizacion-de-interfaz.md) |
+| HU-53 | `staging-main` (no había código) | Respaldos por empresa, totales o por módulo, restauración y respaldos automáticos según el plan (`V38`) | [respaldos/hu53-respaldo-y-restauracion.md](respaldos/hu53-respaldo-y-restauracion.md) |
+| HU-54 | `staging-main` (no había código) | App Android (`mobile/`) según roles y plan, con escaneo de códigos de barras y QR | [movil/hu54-app-movil-y-escaneo.md](movil/hu54-app-movil-y-escaneo.md) |
 
-| Rama | Backend (`verify`) | Frontend (`test` / `build` / `lint`) |
-|---|---|---|
-| `ev-H` (`91ad08f`) | ✅ 168/168 | ✅ 186/186 · build OK · 0 errores |
-| `bruno` (`f089eed`) | ✅ 172/172 | ✅ 186/186 · build OK · 0 errores |
-| `Martinez` (`6818778`) | ❌ 46/48: `AuthFlowIntegrationTest` (el ADMINISTRADOR ya no recibe todos los permisos) | ❌ 110/111: `sidebar-menu.spec` espera 19 ítems y hay 20 · build OK |
+La interfaz no muestra etiquetas de proceso (HU, sprint): solo lo que usa el usuario.
 
-Estado por historia frente a sus criterios de aceptación:
+## Migraciones
 
-| HU | Responsable | Rama | Hecho | Falta |
-|---|---|---|---|---|
-| HU-48 | Eva Huarachi | `ev-H` | Planes Gratis/Básico/Intermedio/Avanzado con límites y módulos, registro de empresa con pago (Stripe sandbox / QR con aprobación), suscripción ACTIVA con vigencia mensual o anual, aislamiento con `@TenantId` de Hibernate y pruebas, panel "Mi suscripción", panel de empresas para SUPER_ADMIN | El registro no pide ciudad ni correo/teléfono corporativo (usa los del administrador) |
-| HU-49 | Ivan Suarez | `ivan` | Base en `ev-H`: `tipoUsuario` SUPER_ADMIN en el JWT, `super-admin.guard.ts`, `X-Tenant-Id` solo para SUPER_ADMIN, credencial semilla bloqueada (V30) | Toda la HU. Ojo: en `ev-H` el SUPER_ADMIN puede gestionar usuarios de cualquier empresa (`/api/users`), lo que contradice el criterio 2 |
-| HU-50 | Jose Daniel Yavita | — | Nada (sus únicos commits son de pedidos del Sprint 2). La tabla `caja_negra_log` existe en V14 sin código | **Toda la HU**: filtro HTTP de auditoría, cadena SHA-256, disparadores de inmutabilidad, consulta con filtros, verificación de integridad y pantalla |
-| HU-51 | Bruno Hidalgo | `bruno` | QBE por formulario y en lenguaje natural, exportación, tablero BI con gráficos (barras, dona, tendencia), reportes HU-38/40 | Guardar y reutilizar consultas; reportes de plataforma para el SUPER_ADMIN; la pantalla muestra "Sprint 2.5 Especial" y textos como "estilo Power BI" |
-| HU-52 | Daniel Martinez | `Martinez` | Colores, modo claro/oscuro, logo ≤ 2 MB (PNG/JPG/SVG), idioma es/en con i18n, menú lateral/superior, ítems ocultables, vista previa | Pruebas en rojo; base antigua (14/10) con el modelo de tenant incompatible, una `V14` duplicada de proveedores y `V15` ocupada; muestra "HU-42" en notificaciones |
-| HU-53 | Carlos Pizarro | — | Nada (sin commits desde septiembre). La tabla `backup_empresa_registro` existe en V14 sin código | **Toda la HU**: respaldo manual y programado por empresa según el plan, restauración y aviso del resultado |
-| HU-54 | Carlos Pizarro | — | Nada | **Toda la HU**: escaneo de códigos de barras/QR con la cámara (p. ej. en movimientos de inventario), validación y aviso si falla el dispositivo |
+`V11__hu42_notificaciones.sql` y `V14__sprint2_5_saas.sql` conservan los nombres aplicados en
+producción. Después: `V18`–`V34` (SaaS de `ev-H`), `V35` consultas QBE guardadas, `V36`
+personalización, `V37` bitácora de auditoría, `V38` respaldos y `V39` contacto de la empresa. Las bases
+locales creadas con la numeración antigua de las ramas (`V11` SaaS / `V14` notificaciones) deben
+recrearse.
 
-Etiquetas "HU-xx" visibles: `staging-main` ya no tiene ninguna (commit `aa6765e`). En las ramas
-siguen apareciendo: `ev-H` y `bruno` en las pestañas del detalle de corrida MRP ("Matriz MRP por
-Artículo (HU-37)", "Órdenes Planificadas (HU-21)", "Mensajes de Excepción (HU-22)"); `bruno`
-también "Sprint 2.5 Especial" en Reportes; `Martinez` "HU-42" en Notificaciones. Hay que quitarlas
-al integrar.
+## Verificación (28/10/2026, `staging-main`)
 
-## Riesgos de integración
+| Qué | Resultado |
+|---|---|
+| Backend `./mvnw -B -ntp verify` | 228 pruebas, 0 fallos, 0 omitidas (incluye las 3 sobre PostgreSQL: bitácora, recuperación de contraseña y respaldos) |
+| Frontend | 217/217 pruebas, compilación correcta, lint sin errores |
+| E2E de la API sobre PostgreSQL (Flyway V1–V39) | 89/89 con `scripts/e2e-sprint2.py` (Sprint 1 y 2, segunda empresa y aislamiento, niveles, contacto de empresa y reportes de la plataforma) |
+| App móvil | `flutter analyze` sin problemas, 7/7 pruebas; probada en MEmu con Admin, Almacenero y Super Admin (depuración y release) |
+| Cloud Storage | Bitácora cifrada leída y verificada con el lector en Python; respaldos y restauraciones contra el bucket real |
 
-1. **Flyway V11 en `ev-H`/`bruno`.** Ambas ramas parten de `integration/sprint2` antes de la
-   corrección `5298d35`: tienen `V11__sprint2_5_saas.sql` y `V14__hu42_notificaciones.sql`, al revés
-   de lo desplegado en producción (`V11__hu42_notificaciones.sql`, `V14__sprint2_5_saas.sql`).
-   Mergearlas tal cual rompe la validación de Flyway en Cloud SQL. Hay que conservar la numeración
-   de `staging-main` y renumerar lo nuevo de V18 en adelante.
-2. **`Martinez` usa V15**, que ya ocupan los permisos de pedidos. Su migración debe ir después de
-   la última de `ev-H` (V33+), y su código debe portarse al modelo de tenant canónico
-   (`Long idEmpresa` + `config/tenant`).
-3. **Aislamiento multi-tenant incompleto** (afecta a HU-48 y HU-49): varios servicios no filtran
-   por `id_empresa`. Detalle en [../sprint-2/verificacion-2026-10-28.md](../sprint-2/verificacion-2026-10-28.md).
+## Pendiente fuera del código
 
-## Plan de ramas
-
-- `ivan`: HU-49 (tres niveles de usuario, validación de empresa en cada operación).
-- `staging-main`: integración del resto (HU-48, 50–54) tras resolver los riesgos anteriores.
-- `main`: solo cuando `staging-main` esté estable (cada push despliega a producción).
+- **Paso a producción**: PR `staging-main` → `main` con aprobación del equipo. Requiere los secretos de
+  GitHub `STRIPE_SECRET_KEY`, `STRIPE_PUBLIC_KEY`, `SUPER_ADMIN_EMAIL` y `SUPER_ADMIN_PASSWORD`.
+- **Cloud Scheduler** para los respaldos automáticos con Cloud Run sin instancias activas: habilitar la
+  API y crear el job (comando en la guía de respaldos).
+- Fuera del alcance de este sprint: reportes por voz o chat con IA, RLS de PostgreSQL (comentada en
+  `V14`) y RBAC por componente de interfaz (tablas `formulario_vista` / `componente_ui` sin API).

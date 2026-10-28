@@ -3,7 +3,8 @@
 Uso: python scripts/e2e-sprint2.py http://localhost:8080 .env.verify.local
 
 El archivo de entorno (ignorado por git, `*.local`) debe definir NEXO_ADMIN_EMAIL y
-NEXO_ADMIN_PASSWORD. Crea datos de prueba con un sufijo aleatorio, asi que debe ejecutarse contra
+NEXO_ADMIN_PASSWORD; con SUPER_ADMIN_EMAIL y SUPER_ADMIN_PASSWORD verifica ademas la consola y los
+reportes de la plataforma. Crea datos de prueba con un sufijo aleatorio, asi que debe ejecutarse contra
 una base desechable, nunca contra produccion. No imprime credenciales; cada verificacion se reporta
 como OK/FALLA. Ver docs/sprint-2/verificacion-2026-10-28.md.
 """
@@ -13,6 +14,7 @@ import secrets
 import string
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 
 BASE = sys.argv[1].rstrip('/')
@@ -290,7 +292,8 @@ def main():
     s, reg, _ = call('POST', '/api/saas/registro', {
         'nit': nit, 'razonSocial': 'Industrias E2E ' + SUF, 'tipoRubro': 'MANUFACTURA', 'planId': gratis,
         'adminNombre': 'Admin', 'adminApellido': 'Dos', 'adminEmail': f'admin.{SUF.lower()}@empresa2.local',
-        'adminPassword': clave2, 'adminTelefono': '70000001'})
+        'adminPassword': clave2, 'adminTelefono': '70000001', 'ciudad': 'Tarija',
+        'correoEmpresa': f'contacto.{SUF.lower()}@empresa2.local', 'telefonoEmpresa': '4 6612345'})
     T2 = reg.get('accessToken') if s in (200, 201) and isinstance(reg, dict) else None
     check('HU-48 SaaS', 'registro de empresa nueva (plan GRATIS)', T2, f'{s} {str(reg)[:200]}')
     if T2:
@@ -305,6 +308,32 @@ def main():
         check('HU-49 Niveles', 'admin de empresa 2 solo ve sus usuarios', s == 200 and email_u not in correos, f'{s}')
         s, b, _ = call('GET', '/api/mrp/corridas', token=T2)
         check('Multi-tenant', 'empresa 2 no ve corridas MRP ajenas', s in (200, 403) and 'E2E-' + SUF not in json.dumps(b), f'{s}')
+
+    # ---------- HU-48/51: consola y reportes de la plataforma (Super Admin) ----------
+    if 'SUPER_ADMIN_EMAIL' in ENV:
+        s, b, _ = call('POST', '/api/auth/login',
+                       {'email': ENV['SUPER_ADMIN_EMAIL'], 'password': ENV['SUPER_ADMIN_PASSWORD']})
+        TS = b.get('accessToken') if s == 200 and isinstance(b, dict) else None
+        if check('HU-49 Niveles', 'login Super Admin', TS, f'{s}'):
+            razon2 = 'Industrias E2E ' + SUF
+            s, b, _ = call('GET', '/api/saas/superadmin/tenants', token=TS)
+            emp = next((t for t in items(b) if t.get('razonSocial') == razon2), {})
+            check('HU-48 SaaS', 'el registro guarda ciudad y contacto de la empresa',
+                  emp.get('ciudad') == 'Tarija' and emp.get('correoContacto') == f'contacto.{SUF.lower()}@empresa2.local',
+                  f'{s} {emp}')
+            q = urllib.parse.urlencode({'texto': razon2})
+            s, b, _ = call('GET', '/api/saas/superadmin/reporte?' + q, token=TS)
+            check('HU-51 Reportes', 'reporte de la plataforma con filtro',
+                  s == 200 and b.get('empresas') == 1 and b.get('porPlan', [{}])[0].get('clave') == 'GRATIS',
+                  f'{s} {str(b)[:200]}')
+            s, b, ct = call('GET', '/api/saas/superadmin/reporte/export?formato=xlsx&' + q, token=TS, raw=True)
+            check('HU-51 Reportes', 'reporte de la plataforma en Excel', s == 200 and isinstance(b, bytes) and b[:2] == b'PK', f'{s} {ct}')
+            s, b, ct = call('GET', '/api/saas/superadmin/reporte/export?formato=pdf&' + q, token=TS, raw=True)
+            check('HU-51 Reportes', 'reporte de la plataforma en PDF', s == 200 and isinstance(b, bytes) and b[:5] == b'%PDF-', f'{s} {ct}')
+            s, b, _ = call('GET', '/api/articulos', token=TS)
+            check('HU-49 Niveles', 'el Super Admin no ve datos operativos de las empresas', s == 403, s)
+    s, b, _ = call('GET', '/api/saas/superadmin/reporte', token=T)
+    check('HU-51 Reportes', 'el Admin de empresa no accede al reporte de la plataforma', s == 403, s)
 
     ok = sum(1 for r in RES if r[2])
     print(f'\nRESUMEN: {ok}/{len(RES)} verificaciones OK')

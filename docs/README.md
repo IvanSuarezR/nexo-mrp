@@ -31,9 +31,18 @@ docs/
   esquema real lo mandan las migraciones de `backend/src/main/resources/db/migration/`.
 - [base-de-datos/historico/](base-de-datos/historico/): versiones previas, solo como referencia.
 
-## Despliegue
+## Despliegue e integración continua
 
-- [despliegue/deploy-gcp.md](despliegue/deploy-gcp.md): pipeline `deploy-gcp.yml` (push a `main`).
+- [despliegue/deploy-gcp.md](despliegue/deploy-gcp.md): pipeline `deploy-gcp.yml` (push a `main`), buckets
+  de bitácora y respaldos.
+- `.github/workflows/ci.yml`: en cada push a `staging-main` y en los PR hacia `staging-main` o `main`
+  verifica el backend (`mvnw verify`), el frontend (pruebas y compilación) y la app móvil (análisis,
+  pruebas y APK de release como artefacto).
+
+## Aplicación móvil
+
+- [sprint-especial/movil/hu54-app-movil-y-escaneo.md](sprint-especial/movil/hu54-app-movil-y-escaneo.md):
+  app Android en Flutter (`mobile/`), menú según roles y plan, escaneo de códigos y cómo probarla.
 
 ## Sprints
 

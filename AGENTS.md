@@ -4,13 +4,13 @@ NexoMRP: monolito modular (Spring Boot 4 + Angular 22) para planificación de re
 de materiales (MRP). **El idioma de trabajo del proyecto es español**: documentación, commits,
 comentarios y respuestas deben ir en español.
 
-> **Estado al 28/10/2026.** El Sprint 2 está integrado en `staging-main` (y desplegado desde
-> `main` el 21/10): backend y UI de las 13 HU, verificados de punta a punta en
-> `docs/sprint-2/verificacion-2026-10-28.md`. El **Sprint Especial (2.5)** todavía NO está
-> integrado: su código está en `ev-H`, `bruno` y `Martinez`, y la HU-49 se trabaja en `ivan`.
-> Estado por HU y riesgos de integración en `docs/sprint-especial/README.md`. Las secciones
-> "Estado de ramas" y "Plan de implementación" de abajo son el registro histórico de la
-> unificación del Sprint 2.
+> **Estado al 28/10/2026.** `staging-main` integra el Sprint 2 (13 HU, backend y UI) y el
+> **Sprint Especial** completo (HU-48…54: SaaS, tres niveles de usuario, bitácora de auditoría,
+> reportes/BI, personalización, respaldos y app móvil en `mobile/`). `main` (producción) tiene solo
+> el Sprint 2 (desplegado el 21/10): el paso a producción es un PR `staging-main` → `main` y
+> requiere aprobación. Estado por HU en `docs/sprint-especial/README.md`. Las secciones "Estado de
+> ramas" y "Plan de implementación" de abajo son el registro histórico de la unificación del
+> Sprint 2.
 >
 > Documentación: índice en `docs/README.md` (por tema y por sprint/módulo).
 
@@ -41,7 +41,17 @@ npm test                 # Vitest vía @angular/build:unit-test (NO Karma)
 npm test -- --run src/app/routes.spec.ts   # un solo spec
 npm start                # ng serve + proxy a localhost:8080
 npm run build
-npm run lint             # solo existe en las ramas con eslint.config.js (main/ev-H)
+npm run lint             # ESLint con las reglas de fronteras (eslint.config.js)
+```
+
+App móvil (Flutter 3.47, Android):
+
+```bash
+cd mobile
+flutter pub get
+flutter analyze && flutter test
+flutter build apk --release --split-per-abi   # APK por arquitectura (el de x86_64 para MEmu)
+adb reverse tcp:8080 tcp:8080                 # el emulador o el teléfono usan el backend local
 ```
 
 - **`frontend/src/environments/license.ts` está en `.gitignore` y lo importa `app.config.ts`**:
@@ -56,15 +66,18 @@ npm run lint             # solo existe en las ramas con eslint.config.js (main/e
 - `test`: H2 en memoria, Flyway off, `create-drop`. Anota las pruebas nuevas con
   `@ActiveProfiles("test")`.
 - `postgres`: Flyway **on** y `ddl-auto=validate` (el esquema lo manda Flyway).
-- Verificación previa a merge (lo que corre CI): `./mvnw -B -ntp verify` en backend y
-  `npm test && npm run build` en frontend.
+- Verificación previa a merge (lo que corre CI): `./mvnw -B -ntp verify` en backend,
+  `npm test && npm run build` en frontend y `flutter analyze && flutter test` en `mobile/`.
+- Las pruebas sobre PostgreSQL (`*PostgresIntegrationTest`) solo corren con
+  `NEXOMRP_TEST_POSTGRES_URL`, `…_USERNAME` y `…_PASSWORD` definidas.
 
 ## Arquitectura backend
 
 - Paquete raíz `bo.edu.uagrm.nexomrp`. Cada dominio es autocontenido
   (controller / service / modelo / repo / DTO): `auth`, `catalog`, `bom`, `inventory`,
-  `settings`, `security`, `system`, `common`, `config`; más los del Sprint 2
-  (`mrp`, `reports`, `notification`, `demand`, `compras`, `config/tenant` — según rama).
+  `settings`, `security`, `system`, `common`, `config`; Sprint 2: `mrp`, `reports`,
+  `notification`, `demand`, `compras`; Sprint Especial: `saas`, `config/tenant`, `auditoria`,
+  `respaldos` y `common/almacenamiento` (archivos locales o Google Cloud Storage).
 - Un dominio puede usar servicios públicos de otro, pero **no** acceder directamente a sus
   repositorios ni tablas.
 - Migraciones Flyway en `backend/src/main/resources/db/migration/V{n}__nombre.sql`. No edites
@@ -76,9 +89,14 @@ npm run lint             # solo existe en las ramas con eslint.config.js (main/e
   arranca.** Roles → `ROLE_*`, permisos → `PERMISO_*`.
 - Rutas públicas: `/api/auth/login`, `/api/system/info`, `/actuator/health/**`.
   `/api/users/**` solo ADMINISTRADOR.
-- **Multi-tenant** (existe en `bruno`/`ev-H`, NO en `main`): `TenantContext` (ThreadLocal)
-  resuelto por `TenantInterceptor` desde el claim JWT `empresaId` o la cabecera `X-Tenant-Id`;
-  si falta, usa el tenant por defecto `1`. Las consultas deben filtrar por `id_empresa`.
+- **Multi-tenant**: `TenantContext` (ThreadLocal) lo fija `TenantInterceptor` solo desde el claim
+  JWT `empresaId`; la cabecera `X-Tenant-Id` se ignora (el intento del Super Admin queda en el log).
+  Un usuario sin empresa recibe 403. Las entidades extienden `TenantEntity` (`@TenantId`); sin tenant,
+  Hibernate usa un centinela que no devuelve filas. Para tareas en segundo plano: `TenantContext.runAs`.
+- **Niveles**: Super Admin (plataforma: `/api/saas/**`, `/api/users`, `/api/roles`,
+  `/api/auditoria`; `PlataformaAccesoInterceptor` le niega los datos de las empresas), Admin y Usuario.
+- Interceptores de plan: `SuscripcionInterceptor` (402 sin suscripción activa) y
+  `PlanModuleInterceptor` (403 si el plan no incluye el módulo).
 - Convenciones de código: `.editorconfig` (Java 4 espacios, resto 2). Prettier del frontend:
   `printWidth 100`, `singleQuote`. Commits `feat(mrp): ...`, `fix(users): ...`, `docs: ...`.
 
@@ -89,9 +107,8 @@ npm run lint             # solo existe en las ramas con eslint.config.js (main/e
 - Ramas de trabajo: `feature/sp-XX-descripcion`, `fix/descripcion`.
 - No versionar `.env`, `license.ts` ni `backend/data/`.
 
-> Nota: el `ci.yml` de `main` hoy es **solo manual** (`workflow_dispatch`); el de las ramas
-> feature se dispara con push a `staging-main`. Revisa el archivo de la rama antes de asumir
-> cuándo corre CI.
+> `ci.yml` corre en cada push a `staging-main`, en los PR hacia `staging-main` o `main` y a mano;
+> publica el APK de la app móvil como artefacto `nexomrp-movil-apk`.
 
 ---
 
@@ -312,12 +329,10 @@ Backend y UI terminados (UI en los commits `8e0e522`…`606f96b`); lo pendiente 
 - **HU-24** Simulación de escenarios — no implementada.
 - **HU-26..33** Órdenes de compra reales, recepción, producción — no implementadas.
 - **HU-34..36** IA (pronóstico, recomendación, anomalías) — no implementadas.
-- **HU-41** Bitácora de auditoría como API — tabla `caja_negra_log` creada, sin código.
-- **Sprint 2.5 pendiente**: RBAC de 2 niveles (tablas `formulario_vista`/`componente_ui`/
-  `rol_permiso_*` creadas, sin API ni UI), personalización de interfaz
-  (`configuracion_ui_empresa`), backup/restore (`backup_empresa_registro`), reportes QBE/BI/voz,
-  app móvil (HU-43..46). La RLS está **comentada** en `V14` y `docs/base-de-datos/db2.5.txt` (PASO 9), pendiente de
-  activar tras el `TenantInterceptor`.
+- **HU-41** Bitácora de auditoría — cubierta por la bitácora inmutable de la HU-50 (`V37`).
+- **Sprint Especial**: HU-48…54 integradas en `staging-main` (`V35`–`V39`). Fuera de alcance: RBAC
+  por componente de interfaz (tablas `formulario_vista`/`componente_ui` sin API), reportes por voz o
+  chat con IA y la RLS de PostgreSQL (**comentada** en `V14` y `docs/base-de-datos/db2.5.txt`, PASO 9).
 
 ## Correcciones aplicadas en la integración (Fase 1)
 
@@ -344,9 +359,9 @@ Backend y UI terminados (UI en los commits `8e0e522`…`606f96b`); lo pendiente 
 - No mergear a `main` hasta que `staging-main` esté estable: `main` despliega a producción.
 - Los `.md` de HU y `docs/sprint-2/guia-integracion-mrp-reportes.md` describen el estado de `bruno`; verifica contra el código
   antes de confiar en ellos.
-- `docs/base-de-datos/db2.5.txt` y las migraciones de `bruno` crean las tablas del 2.5, pero **no hay Java que las
-  use**: no asumas que la funcionalidad SaaS/RBAC está operativa (el multi-tenant básico sí se usa
-  mediante `config/tenant`).
+- `docs/base-de-datos/db2.5.txt` crea más tablas de las que usa el código (RBAC por componente,
+  `caja_negra_log`): la bitácora real es `bitacora_auditoria` (`V37`) y los respaldos usan
+  `backup_empresa_registro` ampliada en `V38`.
 - **`feature/sp2-02` ya está integrada** en `integration/sprint2` con multi-tenant canónico
   (`Long idEmpresa`), esquema de `V14` y permisos `PEDIDOS`.
 - **`Martinez` no es mergeable tal cual**: su modelo de tenant (`@ManyToOne Empresa` +

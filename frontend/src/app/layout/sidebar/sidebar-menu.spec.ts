@@ -40,8 +40,10 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
       .filter((item) => item.roles?.length !== 1 || item.roles[0] !== 'SUPER_ADMIN')
       .map((item) => item.label);
     expect(labels).toEqual(allExpectedLabels);
-    expect(labels.length).toBe(19);
+    expect(labels.length).toBe(20);
     expect(labels).not.toContain('Consola SaaS (Superadmin)');
+    expect(labels).toContain('Personalización');
+    expect(routes).toContain('/personalizacion');
 
     // Verificación explícita de rutas e ítems
     expect(labels).toContain('Artículos');

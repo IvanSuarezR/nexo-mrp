@@ -1,14 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '@core/auth/auth.service';
 import { LayoutService } from '../layout.service';
 import { getInitials } from '@shared/utils/initials.helper';
 import { SIDEBAR_MENU, isNavItemVisible } from './sidebar-menu.config';
+import { TenantThemeService } from '@core/theme/tenant-theme.service';
 
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, TranslatePipe],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -21,6 +23,7 @@ import { SIDEBAR_MENU, isNavItemVisible } from './sidebar-menu.config';
 export class Sidebar {
   protected readonly auth = inject(AuthService);
   protected readonly sidebarService = inject(LayoutService);
+  protected readonly theme = inject(TenantThemeService);
   private readonly router = inject(Router);
 
   /** Helper para iniciales de avatar circular (ej. 'Administrador Sistema' -> 'AS') */
@@ -44,19 +47,26 @@ export class Sidebar {
    */
   readonly menu = computed(() => {
     const roles = this.auth.userRoles();
+    const preferences = this.theme.config().itemsMenu;
     // Suscripción reactiva explícita a la señal de permisos y módulos del plan
     this.auth.userPermissions();
     this.auth.userModules();
     return SIDEBAR_MENU.map((group) => ({
       ...group,
-      visibleItems: group.items.filter((item) =>
-        isNavItemVisible(
-          item,
-          roles,
-          (perm) => this.auth.hasPermission(perm),
-          (mod) => this.auth.hasModule(mod)
+      visibleItems: group.items
+        .filter((item) =>
+          isNavItemVisible(
+            item,
+            roles,
+            (perm) => this.auth.hasPermission(perm),
+            (mod) => this.auth.hasModule(mod)
+          )
         )
-      ),
+        .filter((item) => preferences[item.route]?.visible !== false)
+        .sort((left, right) =>
+          (preferences[left.route]?.orden ?? Number.MAX_SAFE_INTEGER)
+          - (preferences[right.route]?.orden ?? Number.MAX_SAFE_INTEGER),
+        ),
     })).filter((group) => group.visibleItems.length > 0);
   });
 

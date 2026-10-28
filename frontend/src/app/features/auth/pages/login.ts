@@ -1,21 +1,24 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { NgClass } from '@angular/common';
 import { finalize } from 'rxjs';
 import { ApiError } from '@core/auth/auth.models';
 import { AuthService } from '@core/auth/auth.service';
+import { TenantThemeService } from '@core/theme/tenant-theme.service';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, NgClass],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe],
   templateUrl: './login.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Login {
+export class Login implements OnInit {
   private readonly auth = inject(AuthService);
+  private readonly theme = inject(TenantThemeService);
+  private readonly translations = inject(TranslateService);
   private readonly router = inject(Router);
 
   protected readonly loading = signal(false);
@@ -37,6 +40,17 @@ export class Login {
     }),
   });
 
+  readonly logoSrc = this.theme.logoSrc;
+  readonly loadError = this.theme.loadError;
+
+  ngOnInit(): void {
+    this.theme.loadPublic().subscribe();
+  }
+
+  protected retryThemeLoad(): void {
+    this.theme.retryLoad().subscribe();
+  }
+
   protected togglePassword(): void {
     this.showPassword.update((val) => !val);
   }
@@ -54,19 +68,18 @@ export class Login {
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: () => {
-          void this.router.navigate(['/dashboard']);
+          this.theme.loadAuthenticated().subscribe(() => void this.router.navigate(['/dashboard']));
         },
         error: (err: HttpErrorResponse) => {
           const apiError = err.error as ApiError | undefined;
           this.error.set(
             apiError?.message ||
               (err.status === 401
-                ? 'Correo o contraseña incorrectos'
-                : 'No se pudo iniciar sesión. Intenta nuevamente en unos momentos.'),
+                ? String(this.translations.instant('LOGIN.invalidCredentials'))
+                : String(this.translations.instant('LOGIN.error'))),
           );
         },
       });
   }
 }
-
 

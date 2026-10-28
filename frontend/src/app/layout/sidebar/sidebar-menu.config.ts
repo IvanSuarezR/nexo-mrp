@@ -95,6 +95,13 @@ export const SIDEBAR_MENU: NavGroup[] = [
         ],
       },
       {
+        label: 'Personalización',
+        tooltip: 'Personalización del espacio de trabajo',
+        route: '/personalizacion',
+        roles: ['ADMINISTRADOR'],
+        iconPaths: ['M12 3v2m0 14v2m9-9h-2M5 12H3m15.364 6.364-1.414-1.414M7.05 7.05 5.636 5.636m12.728 0L16.95 7.05M7.05 16.95l-1.414 1.414'],
+      },
+      {
         label: 'Calendario',
         tooltip: 'Calendario de fábrica',
         route: '/calendario-fabrica',

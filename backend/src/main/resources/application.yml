@@ -1,6 +1,10 @@
 spring:
   application:
     name: NexoMRP Backend
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 2150KB
   mail:
     host: ${SMTP_HOST:}
     port: ${SMTP_PORT:587}

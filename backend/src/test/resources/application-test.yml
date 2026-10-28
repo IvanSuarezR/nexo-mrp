@@ -12,5 +12,23 @@ spring:
 app:
   jwt:
     secret: nexomrp-secreto-de-pruebas-automatizadas-1234567890
+  rate-limit:
+    enabled: true
+    max-requests: 100000
+    window: PT1M
 
+stripe:
+  mock-enabled: true
+  mock-allowed: true
+  mock-ttl: PT5M
+  mock-max-intents: 1000
+
+logging:
+  level:
+    root: INFO
+    org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor: WARN
+    org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver: WARN
+    org.springframework.security: WARN
+    org.hibernate.SQL: WARN
+    org.hibernate.orm.jdbc.bind: WARN
 

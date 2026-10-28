@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import bo.edu.uagrm.nexomrp.common.ConflictException;
 import bo.edu.uagrm.nexomrp.common.BadRequestException;
 import bo.edu.uagrm.nexomrp.common.NotFoundException;
+import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
 
 @Service
 @Transactional
@@ -24,16 +25,35 @@ public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final RolRepository rolRepository;
     private final PasswordEncoder passwordEncoder;
+    private final bo.edu.uagrm.nexomrp.saas.service.LimiteService limiteService;
 
-    public UsuarioService(UsuarioRepository usuarioRepository, RolRepository rolRepository, PasswordEncoder passwordEncoder) {
+    public UsuarioService(
+            UsuarioRepository usuarioRepository,
+            RolRepository rolRepository,
+            PasswordEncoder passwordEncoder,
+            bo.edu.uagrm.nexomrp.saas.service.LimiteService limiteService) {
         this.usuarioRepository = usuarioRepository;
         this.rolRepository = rolRepository;
         this.passwordEncoder = passwordEncoder;
+        this.limiteService = limiteService;
     }
 
     @Transactional(readOnly = true)
-    public List<UsuarioDtos.UsuarioResponse> findAll() {
-        return usuarioRepository.findAllWithRoles()
+    public List<UsuarioDtos.UsuarioResponse> findAll(Long empresaIdFiltro) {
+        Long tenantId = TenantContext.getTenantId();
+        List<Usuario> usuarios;
+        if (TenantContext.isSuperAdmin()) {
+            Long tenantIdFiltro = empresaIdFiltro != null ? empresaIdFiltro : tenantId;
+            usuarios = tenantIdFiltro == null
+                    ? usuarioRepository.findAllWithRoles()
+                    : usuarioRepository.findAllByEmpresaIdOrderByNombreAscApellidoAsc(tenantIdFiltro);
+        } else {
+            if (tenantId == null) {
+                throw new BadRequestException("No se pudo determinar la empresa del usuario autenticado.");
+            }
+            usuarios = usuarioRepository.findAllByEmpresaIdOrderByNombreAscApellidoAsc(tenantId);
+        }
+        return usuarios
             .stream()
             .map(UsuarioDtos.UsuarioResponse::from)
             .toList();
@@ -52,14 +72,31 @@ public class UsuarioService {
 
     @Transactional(readOnly = true)
     public Usuario findWithRolesAndPermisosByEmail(String email) {
-        return usuarioRepository.findWithRolesAndPermisosByEmailIgnoreCase(email)
+        Usuario usuario = usuarioRepository.findForAuthenticationByEmail(email)
             .orElseThrow(() -> new NotFoundException("Usuario no encontrado con correo: " + email));
+        var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        boolean usuarioAutenticado = auth != null
+                && auth.isAuthenticated()
+                && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken);
+        Long tenantId = TenantContext.getTenantId();
+        if (!TenantContext.isSuperAdmin() && (tenantId != null || usuarioAutenticado)) {
+            if (tenantId == null || !tenantId.equals(usuario.getEmpresaId())) {
+                throw new NotFoundException("Usuario no encontrado con correo: " + email);
+            }
+        }
+        return usuario;
     }
 
     public UsuarioDtos.UsuarioResponse create(UsuarioDtos.CreateUsuarioRequest request) {
         validatePasswordsMatch(request.password(), request.passwordConfirmation());
+        Long empresaId = TenantContext.getTenantId();
+        if (empresaId == null) {
+            throw new BadRequestException("Seleccione una empresa mediante X-Tenant-Id para crear usuarios.");
+        }
+        limiteService.validarAltaUsuario(empresaId);
         String emailClean = request.email().trim().toLowerCase();
-        if (usuarioRepository.existsByEmailIgnoreCase(emailClean)) {
+        if (usuarioRepository.existsByEmailAndEmpresaId(emailClean, empresaId)
+                || usuarioRepository.existsByEmailIgnoreCase(emailClean)) {
             throw new ConflictException("Ya existe un usuario con el correo " + request.email());
         }
 
@@ -69,6 +106,7 @@ public class UsuarioService {
             emailClean,
             passwordEncoder.encode(request.password())
         );
+        usuario.setEmpresaId(empresaId);
         usuario.setTelefono(cleanOptional(request.telefono()));
 
         assignRolesByIds(usuario, request.rolIds());
@@ -103,7 +141,7 @@ public class UsuarioService {
 
         if (request.password() != null || request.passwordConfirmation() != null) {
             validatePasswordsMatch(request.password(), request.passwordConfirmation());
-            usuario.setPasswordHash(passwordEncoder.encode(request.password()));
+            usuario.cambiarPasswordHashYRevocarTokens(passwordEncoder.encode(request.password()));
             usuario.setCredencialInicial(false);
             usuario.setIntentosFallidos(0);
             usuario.setBloqueadoHasta(null);
@@ -118,7 +156,8 @@ public class UsuarioService {
         }
 
         boolean esAdminActivo = usuario.isActivo() && esAdmin(usuario.getRoles());
-        if (eraAdminActivo && !esAdminActivo && usuarioRepository.countOtrosAdminsActivos(id) == 0) {
+        if (eraAdminActivo && !esAdminActivo
+                && usuarioRepository.countOtrosAdminsActivos(id, usuario.getEmpresaId()) == 0) {
             throw new ConflictException("Debe existir al menos un administrador activo.");
         }
 
@@ -134,7 +173,7 @@ public class UsuarioService {
 
         if (request.password() != null || request.passwordConfirmation() != null) {
             validatePasswordsMatch(request.password(), request.passwordConfirmation());
-            usuario.setPasswordHash(passwordEncoder.encode(request.password()));
+            usuario.cambiarPasswordHashYRevocarTokens(passwordEncoder.encode(request.password()));
             usuario.setCredencialInicial(false);
             usuario.setIntentosFallidos(0);
             usuario.setBloqueadoHasta(null);
@@ -150,7 +189,7 @@ public class UsuarioService {
             throw new ConflictException("No puede desactivar su propio usuario.");
         }
         if (usuario.isActivo() && esAdmin(usuario.getRoles())
-                && usuarioRepository.countOtrosAdminsActivos(id) == 0) {
+                && usuarioRepository.countOtrosAdminsActivos(id, usuario.getEmpresaId()) == 0) {
             throw new ConflictException("Debe existir al menos un administrador activo.");
         }
 
@@ -165,7 +204,8 @@ public class UsuarioService {
         assignRolesByIds(usuario, rolIds);
 
         boolean esAdminActivo = usuario.isActivo() && esAdmin(usuario.getRoles());
-        if (eraAdminActivo && !esAdminActivo && usuarioRepository.countOtrosAdminsActivos(id) == 0) {
+        if (eraAdminActivo && !esAdminActivo
+                && usuarioRepository.countOtrosAdminsActivos(id, usuario.getEmpresaId()) == 0) {
             throw new ConflictException("Debe existir al menos un administrador activo.");
         }
 
@@ -173,7 +213,7 @@ public class UsuarioService {
     }
 
     private boolean esAdmin(Set<Rol> roles) {
-        return roles.stream().anyMatch(rol -> "ADMINISTRADOR".equals(rol.getNombre()));
+        return roles.stream().anyMatch(rol -> "ADMINISTRADOR".equalsIgnoreCase(rol.getNombre()));
     }
 
     public boolean isLoginBlocked(String email) {
@@ -233,11 +273,42 @@ public class UsuarioService {
         if (roles.size() != rolIds.size()) {
             throw new NotFoundException("Uno o más roles especificados no existen.");
         }
+        boolean asignaSuperAdmin = roles.stream()
+                .anyMatch(rol -> RolBaseService.SUPER_ADMIN.equalsIgnoreCase(rol.getNombre()));
+        if (asignaSuperAdmin && !TenantContext.isSuperAdmin()) {
+            throw new NotFoundException("Uno o más roles especificados no existen.");
+        }
+        if (!TenantContext.isSuperAdmin()) {
+            Long targetEmpresaId = usuario.getEmpresaId() != null ? usuario.getEmpresaId() : TenantContext.getTenantId();
+            boolean rolDeOtraEmpresa = roles.stream().anyMatch(rol -> {
+                if (rol.getEmpresaId() == null) {
+                    return false;
+                }
+                return targetEmpresaId == null || !rol.getEmpresaId().equals(targetEmpresaId);
+            });
+            if (rolDeOtraEmpresa) {
+                throw new NotFoundException("Uno o más roles especificados no existen.");
+            }
+        }
+        if (asignaSuperAdmin) {
+            usuario.setTipoUsuario(RolBaseService.SUPER_ADMIN);
+            usuario.setEmpresaId(null);
+        } else if (RolBaseService.SUPER_ADMIN.equalsIgnoreCase(usuario.getTipoUsuario())) {
+            throw new ConflictException("No se puede quitar el rol SUPER_ADMIN mediante esta operación.");
+        }
         usuario.setRoles(roles);
     }
 
     private Usuario getUsuarioWithRolesOrThrow(Long id) {
-        return usuarioRepository.findWithRolesById(id)
-            .orElseThrow(() -> new NotFoundException("Usuario no encontrado con ID: " + id));
+        if (TenantContext.isSuperAdmin()) {
+            return usuarioRepository.findGlobalByIdForSuperAdmin(id)
+                    .orElseThrow(() -> new NotFoundException("Usuario no encontrado"));
+        }
+        Long empresaId = TenantContext.getTenantId();
+        if (empresaId == null) {
+            throw new NotFoundException("Usuario no encontrado");
+        }
+        return usuarioRepository.findByIdAndEmpresaId(id, empresaId)
+                .orElseThrow(() -> new NotFoundException("Usuario no encontrado"));
     }
 }

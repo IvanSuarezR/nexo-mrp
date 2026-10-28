@@ -49,4 +49,19 @@ public class AuthController {
     void logout(@AuthenticationPrincipal Jwt jwt) {
         authService.logout(jwt);
     }
+    @PostMapping("/recuperar-password")
+    @ResponseStatus(HttpStatus.OK)
+    public java.util.Map<String, String> solicitarRecuperacion(
+            @Valid @RequestBody AuthDtos.RequestPasswordRecovery request) {
+        authService.solicitarRecuperacion(request);
+        return java.util.Map.of("message", "Si la cuenta existe, recibirás instrucciones para restablecer la contraseña.");
+    }
+
+    @PostMapping("/confirmar-recuperacion")
+    @ResponseStatus(HttpStatus.OK)
+    public java.util.Map<String, String> confirmarRecuperacion(
+            @Valid @RequestBody AuthDtos.ConfirmPasswordRecovery request) {
+        authService.confirmarRecuperacion(request);
+        return java.util.Map.of("message", "La contraseña fue actualizada. Inicia sesión nuevamente.");
+    }
 }

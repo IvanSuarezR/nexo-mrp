@@ -156,8 +156,7 @@ public class PedidoClienteService {
 
     /** Cancelación lógica: el pedido se conserva con estado CANCELADO. */
     public void cancelar(Long id) {
-        PedidoCliente pedido = pedidoRepository.findById(id)
-            .filter(p -> p.getIdEmpresa().equals(idEmpresaActual()))
+        PedidoCliente pedido = pedidoRepository.findByIdAndIdEmpresa(id, idEmpresaActual())
             .orElseThrow(() -> new NotFoundException("Pedido no encontrado con ID: " + id));
         if (pedido.getEstado() == EstadoPedido.CANCELADO) {
             throw new ConflictException("El pedido ya está cancelado");
@@ -167,7 +166,15 @@ public class PedidoClienteService {
 
     private Long idEmpresaActual() {
         Long tenantId = TenantContext.getTenantId();
-        return tenantId != null ? tenantId : TenantContext.DEFAULT_TENANT_ID;
+        if (tenantId != null) {
+            return tenantId;
+        }
+        var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated()
+                && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)) {
+            throw new IllegalStateException("No se puede operar pedidos sin un contexto de tenant activo");
+        }
+        return TenantContext.requireTenantId();
     }
 
     private PedidoCliente buscarConDetalle(Long id) {

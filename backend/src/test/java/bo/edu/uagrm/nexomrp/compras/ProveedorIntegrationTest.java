@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.math.BigDecimal;
 import java.util.Set;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +31,7 @@ import bo.edu.uagrm.nexomrp.bom.BomDetalleRepository;
 import bo.edu.uagrm.nexomrp.bom.BomRepository;
 import bo.edu.uagrm.nexomrp.catalog.Articulo;
 import bo.edu.uagrm.nexomrp.catalog.ArticuloRepository;
+import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
 import bo.edu.uagrm.nexomrp.catalog.OrigenArticulo;
 import bo.edu.uagrm.nexomrp.catalog.ParametroPlanificacionRepository;
 import bo.edu.uagrm.nexomrp.catalog.TipoArticulo;
@@ -94,10 +96,12 @@ class ProveedorIntegrationTest {
     private Articulo madera;
 
     private String tokenComprador;
+    private String tokenCompradorTenant2;
     private String tokenAlmacenero;
 
     @BeforeEach
     void setUp() throws Exception {
+        TenantContext.setTenantId(1L);
         articuloProveedorRepository.deleteAll();
         proveedorRepository.deleteAll();
         parametroPlanificacionRepository.deleteAll();
@@ -124,16 +128,26 @@ class ProveedorIntegrationTest {
 
         Usuario usuarioComprador = new Usuario("Carlos", "Comprador", "comprador@nexomrp.com",
             passwordEncoder.encode("Pass123!"));
+        usuarioComprador.setEmpresaId(1L);
         usuarioComprador.setRoles(Set.of(comprador));
         usuarioRepository.save(usuarioComprador);
 
+        Usuario usuarioCompradorT2 = new Usuario("Carlos2", "Comprador2", "comprador2@nexomrp.com",
+            passwordEncoder.encode("Pass123!"));
+        usuarioCompradorT2.setEmpresaId(2L);
+        usuarioCompradorT2.setRoles(Set.of(comprador));
+        usuarioRepository.save(usuarioCompradorT2);
+
         Usuario usuarioAlmacenero = new Usuario("Ana", "Almacen", "almacen@nexomrp.com",
             passwordEncoder.encode("Pass123!"));
+        usuarioAlmacenero.setEmpresaId(1L);
         usuarioAlmacenero.setRoles(Set.of(almacenero));
         usuarioRepository.save(usuarioAlmacenero);
 
         tokenComprador = obtenerToken("comprador@nexomrp.com", "Pass123!");
+        tokenCompradorTenant2 = obtenerToken("comprador2@nexomrp.com", "Pass123!");
         tokenAlmacenero = obtenerToken("almacen@nexomrp.com", "Pass123!");
+        TenantContext.setTenantId(1L);
 
         unidad = unidadMedidaRepository.save(new UnidadMedida("Pieza", "PZA"));
         tornillo = crearArticulo(unidad, "ART-TORNILLO", 1L);
@@ -234,8 +248,7 @@ class ProveedorIntegrationTest {
             .andExpect(status().isOk());
 
         mockMvc.perform(get(PROVEEDORES + "/" + id)
-                .header("Authorization", bearer(tokenComprador))
-                .header("X-Tenant-Id", "2"))
+                .header("Authorization", bearer(tokenCompradorTenant2)))
             .andExpect(status().isNotFound());
     }
 
@@ -355,15 +368,29 @@ class ProveedorIntegrationTest {
     @Test
     void asociarArticuloDeOtroTenant_devuelve404() throws Exception {
         Long idProveedor = crearProveedor("Aceros del Sur SRL").getId();
-        Articulo ajeno = new Articulo(2L, unidad, "ART-AJENO", "Artículo de otra empresa",
-            TipoArticulo.MATERIA_PRIMA, OrigenArticulo.COMPRADO, 3, BigDecimal.TEN);
-        ajeno = articuloRepository.save(ajeno);
+        TenantContext.setTenantId(2L);
+        Articulo ajeno;
+        try {
+            ajeno = articuloRepository.save(new Articulo(2L, unidad, "ART-AJENO", "Artículo de otra empresa",
+                TipoArticulo.MATERIA_PRIMA, OrigenArticulo.COMPRADO, 3, BigDecimal.TEN));
+        } finally {
+            TenantContext.clear();
+        }
 
-        mockMvc.perform(post(PROVEEDORES + "/" + idProveedor + "/articulos")
-                .header("Authorization", bearer(tokenComprador))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(cuerpoAsociacion(ajeno.getId(), "10", 5, false)))
-            .andExpect(status().isNotFound());
+        try {
+            mockMvc.perform(post(PROVEEDORES + "/" + idProveedor + "/articulos")
+                    .header("Authorization", bearer(tokenComprador))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(cuerpoAsociacion(ajeno.getId(), "10", 5, false)))
+                .andExpect(status().isNotFound());
+        } finally {
+            TenantContext.setTenantId(2L);
+            try {
+                articuloRepository.delete(ajeno);
+            } finally {
+                TenantContext.clear();
+            }
+        }
     }
 
     @Test
@@ -375,6 +402,7 @@ class ProveedorIntegrationTest {
         Long segundaId = asociarArticulo(maderas, tornillo.getId(), "9.5", 4, true);
 
         // Al marcar el segundo, el primero deja de ser predeterminado.
+        TenantContext.setTenantId(1L);
         ArticuloProveedor primera = articuloProveedorRepository.findById(primeraId).orElseThrow();
         ArticuloProveedor segunda = articuloProveedorRepository.findById(segundaId).orElseThrow();
         assertFalse(primera.isEsPredeterminado());
@@ -433,8 +461,7 @@ class ProveedorIntegrationTest {
         Long idProveedor = crearProveedor("Aceros del Sur SRL").getId();
 
         mockMvc.perform(get(PROVEEDORES + "/" + idProveedor + "/articulos")
-                .header("Authorization", bearer(tokenComprador))
-                .header("X-Tenant-Id", "2"))
+                .header("Authorization", bearer(tokenCompradorTenant2)))
             .andExpect(status().isNotFound());
     }
 
@@ -507,4 +534,21 @@ class ProveedorIntegrationTest {
                 .andReturn();
         return JsonPath.read(result.getResponse().getContentAsString(), "$.accessToken");
     }
+
+    @AfterEach
+    void tearDown() {
+        TenantContext.setTenantId(1L);
+        articuloProveedorRepository.deleteAll();
+        proveedorRepository.deleteAll();
+        articuloRepository.deleteAll();
+        unidadMedidaRepository.deleteAll();
+        usuarioRepository.deleteAll();
+        rolRepository.deleteAll();
+        permisoRepository.deleteAll();
+    }
+    @AfterEach
+    void limpiarTenantContextTest() {
+        TenantContext.clear();
+    }
+
 }

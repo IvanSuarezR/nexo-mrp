@@ -21,15 +21,18 @@ public class CatalogService {
     private final ArticuloRepository articuloRepository;
     private final UnidadMedidaRepository unidadMedidaRepository;
     private final ParametroPlanificacionRepository parametroPlanificacionRepository;
+    private final bo.edu.uagrm.nexomrp.saas.service.LimiteService limiteService;
     private final AbcClassificationCalculator abcClassificationCalculator = new AbcClassificationCalculator();
 
     public CatalogService(
             ArticuloRepository articuloRepository,
             UnidadMedidaRepository unidadMedidaRepository,
-            ParametroPlanificacionRepository parametroPlanificacionRepository) {
+            ParametroPlanificacionRepository parametroPlanificacionRepository,
+            bo.edu.uagrm.nexomrp.saas.service.LimiteService limiteService) {
         this.articuloRepository = articuloRepository;
         this.unidadMedidaRepository = unidadMedidaRepository;
         this.parametroPlanificacionRepository = parametroPlanificacionRepository;
+        this.limiteService = limiteService;
     }
 
     @Transactional(readOnly = true)
@@ -51,7 +54,16 @@ public class CatalogService {
 
     public CatalogDtos.ArticuloResponse createArticulo(CatalogDtos.CreateArticuloRequest request) {
         Long tenantId = TenantContext.getTenantId();
-        Long idEmpresa = tenantId != null ? tenantId : TenantContext.DEFAULT_TENANT_ID;
+        if (tenantId == null) {
+            var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+            if (auth != null && auth.isAuthenticated()
+                    && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)) {
+                throw new IllegalStateException("No se puede crear un artículo sin contexto de tenant activo");
+            }
+            tenantId = TenantContext.requireTenantId();
+        }
+        Long idEmpresa = tenantId;
+        limiteService.validarAltaArticulo(idEmpresa);
 
         String codigo = request.codigo().trim().toUpperCase();
         if (articuloRepository.existsByIdEmpresaAndCodigoIgnoreCase(idEmpresa, codigo)) {
@@ -84,8 +96,15 @@ public class CatalogService {
             verificarPermisoDesactivarArticulo();
         }
 
-        Long idEmpresa = articulo.getIdEmpresa() != null ? articulo.getIdEmpresa()
-                : (TenantContext.getTenantId() != null ? TenantContext.getTenantId() : TenantContext.DEFAULT_TENANT_ID);
+        Long idEmpresa = articulo.getIdEmpresa() != null ? articulo.getIdEmpresa() : TenantContext.getTenantId();
+        if (idEmpresa == null) {
+            var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+            if (auth != null && auth.isAuthenticated()
+                    && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)) {
+                throw new IllegalStateException("No se puede actualizar un artículo sin contexto de tenant activo");
+            }
+            idEmpresa = TenantContext.requireTenantId();
+        }
 
         String codigo = request.codigo().trim().toUpperCase();
         if (articuloRepository.existsByIdEmpresaAndCodigoIgnoreCaseAndIdNot(idEmpresa, codigo, id)) {
@@ -133,7 +152,8 @@ public class CatalogService {
     }
 
     public AbcCalculationResult calcularClasificacionAbc() {
-        List<Articulo> articulos = articuloRepository.findActivosForAbcRecalculation();
+        List<Articulo> articulos = articuloRepository.findActivosForAbcRecalculation(
+                TenantContext.requireTenantId());
         BigDecimal totalConsumption = articulos.stream()
                 .map(Articulo::getConsumoAnual)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);

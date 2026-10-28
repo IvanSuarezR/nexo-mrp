@@ -118,7 +118,7 @@ public class ProveedorService {
         Proveedor proveedor = buscarPorId(idProveedor);
         Articulo articulo = validarArticulo(idEmpresa, request.idArticulo());
         if (articuloProveedorRepository
-                .findByProveedorIdAndArticuloId(proveedor.getId(), articulo.getId()).isPresent()) {
+                .findByProveedorIdAndArticuloId(idEmpresa, proveedor.getId(), articulo.getId()).isPresent()) {
             throw new ConflictException("El artículo " + articulo.getCodigo()
                 + " ya está asociado al proveedor " + proveedor.getRazonSocial());
         }
@@ -205,7 +205,15 @@ public class ProveedorService {
 
     private Long idEmpresaActual() {
         Long tenantId = TenantContext.getTenantId();
-        return tenantId != null ? tenantId : TenantContext.DEFAULT_TENANT_ID;
+        if (tenantId != null) {
+            return tenantId;
+        }
+        var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated()
+                && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)) {
+            throw new IllegalStateException("No se puede operar proveedores sin un contexto de tenant activo");
+        }
+        return TenantContext.requireTenantId();
     }
 
     private String recortar(String valor) {

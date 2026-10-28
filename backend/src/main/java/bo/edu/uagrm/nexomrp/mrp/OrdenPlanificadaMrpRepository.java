@@ -10,14 +10,19 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface OrdenPlanificadaMrpRepository extends JpaRepository<OrdenPlanificadaMrp, Long> {
 
-    @Query("SELECT o FROM OrdenPlanificadaMrp o JOIN FETCH o.articulo a WHERE o.corrida.id = :corridaId "
+    @Query("SELECT o FROM OrdenPlanificadaMrp o JOIN o.corrida c JOIN FETCH o.articulo a "
+            + "WHERE c.id = :corridaId AND c.empresaId = :empresaId "
             + "AND (:tipo IS NULL OR o.tipoOrden = :tipo) "
             + "AND (:estado IS NULL OR o.estado = :estado) "
             + "ORDER BY o.fechaRequerida ASC, a.codigo ASC")
     List<OrdenPlanificadaMrp> findByCorridaIdAndFilters(
             @Param("corridaId") Long corridaId,
+            @Param("empresaId") Long empresaId,
             @Param("tipo") TipoOrdenMrp tipo,
             @Param("estado") EstadoOrdenMrp estado);
 
-    long countByCorridaId(Long corridaId);
+    @Query("SELECT COUNT(o) FROM OrdenPlanificadaMrp o JOIN o.corrida c "
+            + "WHERE c.id = :corridaId AND c.empresaId = :empresaId")
+    long countByCorridaIdAndEmpresaId(
+            @Param("corridaId") Long corridaId, @Param("empresaId") Long empresaId);
 }

@@ -29,7 +29,14 @@ public class UsuarioActivoTokenValidator implements OAuth2TokenValidator<Jwt> {
     @Override
     public OAuth2TokenValidatorResult validate(Jwt token) {
         String email = token.getSubject();
-        if (email == null || !usuarioRepository.existsByEmailIgnoreCaseAndActivoTrue(email)
+        Integer versionActual = email == null
+                ? null
+                : usuarioRepository.findTokenVersionActivoPorEmail(email).orElse(null);
+        Object versionClaim = token.getClaim("tokenVersion");
+        Integer versionToken = versionClaim == null
+                ? 0
+                : versionClaim instanceof Number number ? number.intValue() : null;
+        if (versionActual == null || versionToken == null || !versionActual.equals(versionToken)
                 || token.getId() == null || tokenRevocadoRepository.existsById(token.getId())) {
             return OAuth2TokenValidatorResult.failure(ERROR);
         }

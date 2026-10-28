@@ -27,27 +27,44 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import bo.edu.uagrm.nexomrp.config.tenant.TenantContextFilter;
+import bo.edu.uagrm.nexomrp.security.UsuarioRepository;
 
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationConverter jwtConverter)
-            throws Exception {
+    SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            JwtAuthenticationConverter jwtConverter,
+            UsuarioRepository usuarioRepository) throws Exception {
+        http.addFilterAfter(new TenantContextFilter(usuarioRepository), BearerTokenAuthenticationFilter.class);
         return http
                 .csrf(csrf -> csrf.disable())
                 .cors(cors -> { })
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/login", "/api/system/info", "/actuator/health/**")
-                        .permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/users/**").hasRole("ADMINISTRADOR")
-                        .requestMatchers("/api/users/**").hasRole("ADMINISTRADOR")
+                        .requestMatchers(
+                                "/api/auth/login",
+                                "/api/auth/recuperar-password",
+                                "/api/auth/confirmar-recuperacion",
+                                "/api/saas/planes",
+                                "/api/saas/registro",
+                                "/api/saas/pagos/config",
+                                "/api/saas/pagos/crear-intent",
+                                "/api/saas/pagos/info-qr",
+                                "/api/system/info",
+                                "/actuator/health/**"
+                        ).permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/users/**").hasAnyRole("ADMINISTRADOR", "SUPER_ADMIN")
+                        .requestMatchers("/api/users/**").hasAnyRole("ADMINISTRADOR", "SUPER_ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter)))
@@ -101,9 +118,30 @@ public class SecurityConfig {
 
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter(jwt -> {
-            java.util.Collection<org.springframework.security.core.GrantedAuthority> authorities = new java.util.ArrayList<>();
+            java.util.Set<org.springframework.security.core.GrantedAuthority> authorities = new java.util.HashSet<>();
             authorities.addAll(rolesConverter.convert(jwt));
             authorities.addAll(permisosConverter.convert(jwt));
+
+            List<String> rawPermisos = jwt.getClaimAsStringList("permisos");
+            if (rawPermisos != null) {
+                for (String p : rawPermisos) {
+                    authorities.add(new org.springframework.security.core.authority.SimpleGrantedAuthority(p));
+                    if (!p.startsWith("PERMISO_")) {
+                        authorities.add(new org.springframework.security.core.authority.SimpleGrantedAuthority("PERMISO_" + p));
+                    }
+                }
+            }
+
+            List<String> rawRoles = jwt.getClaimAsStringList("roles");
+            if (rawRoles != null) {
+                for (String r : rawRoles) {
+                    authorities.add(new org.springframework.security.core.authority.SimpleGrantedAuthority(r));
+                    if (!r.startsWith("ROLE_")) {
+                        authorities.add(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_" + r));
+                    }
+                }
+            }
+
             return authorities;
         });
         return converter;
@@ -114,7 +152,7 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(properties.cors().allowedOrigins());
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-Tenant-Id"));
         configuration.setExposedHeaders(List.of("Location"));
         configuration.setAllowCredentials(true);
 
@@ -123,4 +161,3 @@ public class SecurityConfig {
         return source;
     }
 }
-

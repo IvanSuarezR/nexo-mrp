@@ -41,6 +41,7 @@ public class PedidoCliente {
     @Column(name = "id_pedido")
     private Long id;
 
+    @org.hibernate.annotations.TenantId
     @Column(name = "id_empresa", nullable = false, updatable = false)
     private Long idEmpresa;
 
@@ -79,7 +80,16 @@ public class PedidoCliente {
         }
         if (idEmpresa == null) {
             Long tenantId = TenantContext.getTenantId();
-            this.idEmpresa = tenantId != null ? tenantId : TenantContext.DEFAULT_TENANT_ID;
+            if (tenantId != null) {
+                this.idEmpresa = tenantId;
+            } else {
+                var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+                if (auth != null && auth.isAuthenticated()
+                        && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)) {
+                    throw new IllegalStateException("No se puede persistir PedidoCliente sin un contexto de tenant activo en una petición autenticada");
+                }
+                this.idEmpresa = TenantContext.requireTenantId();
+            }
         }
     }
 

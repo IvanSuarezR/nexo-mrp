@@ -11,9 +11,13 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(name = "parametro_sistema")
+@Table(
+    name = "parametro_sistema",
+    uniqueConstraints = @UniqueConstraint(name = "uq_parametro_empresa", columnNames = {"id_empresa"})
+)
 public class ParametroSistema extends TenantEntity {
 
     @Id

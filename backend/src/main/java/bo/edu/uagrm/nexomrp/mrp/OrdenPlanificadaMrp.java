@@ -29,6 +29,7 @@ public class OrdenPlanificadaMrp {
     @JoinColumn(name = "id_corrida", nullable = false)
     private MrpCorrida corrida;
 
+    @org.hibernate.annotations.TenantId
     @Column(name = "id_empresa", nullable = false)
     private Long empresaId;
 

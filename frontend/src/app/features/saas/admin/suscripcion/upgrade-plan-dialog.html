@@ -1,0 +1,173 @@
+<p-dialog
+  [visible]="visible()"
+  (visibleChange)="onVisibleChange($event)"
+  [modal]="true"
+  [dismissableMask]="!procesando()"
+  [closeOnEscape]="!procesando()"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '56rem', maxWidth: '96vw' }"
+  header="Mejorar Plan de Suscripción"
+>
+  <div class="space-y-6 pt-2">
+    
+    <!-- Modalidad de pago Mensual / Anual -->
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+      <div>
+        <h3 class="text-sm font-bold text-slate-800">Elige la modalidad de pago</h3>
+        <p class="text-xs text-slate-500">Ahorra hasta 2 meses contratando la modalidad anual.</p>
+      </div>
+      <div class="inline-flex items-center p-1 bg-white border border-slate-200 rounded-xl shadow-xs">
+        <button
+          type="button"
+          (click)="cambiarPeriodo('MENSUAL')"
+          class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer"
+          [class.bg-[#27e3ab]]="periodicidad() === 'MENSUAL'"
+          [class.text-slate-950]="periodicidad() === 'MENSUAL'"
+          [class.text-slate-600]="periodicidad() !== 'MENSUAL'"
+        >
+          Facturación Mensual
+        </button>
+        <button
+          type="button"
+          (click)="cambiarPeriodo('ANUAL')"
+          class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
+          [class.bg-[#27e3ab]]="periodicidad() === 'ANUAL'"
+          [class.text-slate-950]="periodicidad() === 'ANUAL'"
+          [class.text-slate-600]="periodicidad() !== 'ANUAL'"
+        >
+          <span>Anual</span>
+          <span class="px-1.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800">-20%</span>
+        </button>
+      </div>
+    </div>
+
+    @if (errorPago()) {
+      <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs font-medium text-rose-700 flex items-center gap-2">
+        <i class="pi pi-exclamation-circle text-rose-600"></i>
+        <span>{{ errorPago() }}</span>
+      </div>
+    }
+
+    @if (cargandoPlanes()) {
+      <div class="flex justify-center py-12">
+        <p-progress-spinner strokeWidth="4" />
+      </div>
+    } @else {
+      <!-- Tarjetas Comparativas de Planes -->
+      <div>
+        <span class="text-xs font-bold text-slate-700 block mb-3">1. Selecciona tu nuevo nivel de manufactura:</span>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          @for (plan of planes(); track plan.id) {
+            <div
+              (click)="seleccionarPlan(plan.id)"
+              class="rounded-2xl border-2 p-5 flex flex-col justify-between transition-all cursor-pointer relative"
+              [class.border-emerald-500]="selectedPlanId() === plan.id"
+              [class.bg-emerald-50/20]="selectedPlanId() === plan.id"
+              [class.shadow-md]="selectedPlanId() === plan.id"
+              [class.border-slate-200]="selectedPlanId() !== plan.id"
+              [class.bg-white]="selectedPlanId() !== plan.id"
+              [class.opacity-50]="planActual()?.id === plan.id"
+            >
+              @if (planActual()?.id === plan.id) {
+                <span class="absolute top-3 right-3 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">
+                  Actual
+                </span>
+              }
+
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="font-black text-sm uppercase tracking-wider text-slate-900">{{ plan.nombre }}</span>
+                  @if (selectedPlanId() === plan.id) {
+                    <i class="pi pi-check-circle text-emerald-500 text-lg"></i>
+                  }
+                </div>
+
+                <div class="mb-3">
+                  <span class="text-2xl font-black text-slate-900">
+                    $ {{ calcularPrecio(plan) }}
+                  </span>
+                  <span class="text-xs text-slate-400"> / {{ periodicidad() === 'ANUAL' ? 'año' : 'mes' }}</span>
+                </div>
+
+                <p class="text-[11px] text-slate-500 mb-4 line-clamp-2">
+                  {{ plan.descripcion || 'Escala la capacidad de tu taller o planta industrial.' }}
+                </p>
+
+                <!-- Límites y Cuotas -->
+                <ul class="space-y-2 text-xs text-slate-600 border-t border-slate-100 pt-3">
+                  <li class="flex items-center gap-2">
+                    <i class="pi pi-users text-emerald-500 text-xs"></i>
+                    <span>{{ plan.maxUsuarios ? plan.maxUsuarios + ' usuarios' : 'Usuarios ilimitados' }}</span>
+                  </li>
+                  <li class="flex items-center gap-2">
+                    <i class="pi pi-box text-emerald-500 text-xs"></i>
+                    <span>{{ plan.maxArticulos ? plan.maxArticulos + ' artículos' : 'Artículos ilimitados' }}</span>
+                  </li>
+                  <li class="flex items-center gap-2">
+                    <i class="pi pi-building text-emerald-500 text-xs"></i>
+                    <span>{{ plan.maxAlmacenes ? plan.maxAlmacenes + ' almacenes' : 'Almacenes ilimitados' }}</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-slate-100">
+                <button
+                  type="button"
+                  class="w-full py-2 rounded-xl text-xs font-bold transition-all pointer-events-none"
+                  [class.bg-[#27e3ab]]="selectedPlanId() === plan.id"
+                  [class.text-slate-950]="selectedPlanId() === plan.id"
+                  [class.bg-slate-100]="selectedPlanId() !== plan.id"
+                  [class.text-slate-600]="selectedPlanId() !== plan.id"
+                >
+                  {{ planActual()?.id === plan.id ? 'Plan en uso' : (selectedPlanId() === plan.id ? 'Seleccionado' : 'Elegir plan') }}
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Pasarela de Pagos Stripe / QR -->
+      @if (planSeleccionado()) {
+        <div class="pt-4 border-t border-slate-200/80 space-y-3">
+          <span class="text-xs font-bold text-slate-700 block">2. Método de pago e información fiscal:</span>
+          
+          <app-pago-saas
+            #pago
+            [plan]="planSeleccionado()"
+            [periodicidad]="periodicidad()"
+            [email]="suscripcion()?.empresa?.adminEmail || ''"
+            [nit]="suscripcion()?.empresa?.nit || ''"
+          />
+        </div>
+      }
+
+      <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 pt-4 border-t border-slate-100">
+        <button
+          type="button"
+          (click)="onVisibleChange(false)"
+          [disabled]="procesando()"
+          class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all cursor-pointer disabled:opacity-50"
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          (click)="confirmarPago()"
+          [disabled]="procesando() || !selectedPlanId() || selectedPlanId() === planActual()?.id"
+          class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#27e3ab] hover:bg-[#20cf9b] text-slate-950 text-xs font-black shadow-md shadow-emerald-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          @if (procesando()) {
+            <i class="pi pi-spin pi-spinner text-xs"></i>
+            <span>Procesando pago...</span>
+          } @else {
+            <i class="pi pi-lock text-xs"></i>
+            <span>{{ etiquetaBoton() }}</span>
+          }
+        </button>
+      </div>
+    }
+
+  </div>
+</p-dialog>

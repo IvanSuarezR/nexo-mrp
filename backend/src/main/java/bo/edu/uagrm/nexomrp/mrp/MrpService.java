@@ -98,7 +98,15 @@ public class MrpService {
 
     private Long resolveTenantId() {
         Long tenantId = TenantContext.getTenantId();
-        return tenantId != null ? tenantId : TenantContext.DEFAULT_TENANT_ID;
+        if (tenantId != null) {
+            return tenantId;
+        }
+        var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated()
+                && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)) {
+            throw new IllegalStateException("No se puede ejecutar MRP sin un contexto de tenant activo");
+        }
+        return TenantContext.requireTenantId();
     }
 
     public List<MrpCorridaResponse> listarCorridas() {
@@ -106,8 +114,8 @@ public class MrpService {
         List<MrpCorrida> corridas = corridaRepository.findByEmpresaIdOrderByFechaEjecucionDesc(empresaId);
         List<MrpCorridaResponse> result = new ArrayList<>();
         for (MrpCorrida c : corridas) {
-            long totalArticulos = matrizRepository.countArticulosByCorridaId(c.getId());
-            long totalOrdenes = ordenRepository.countByCorridaId(c.getId());
+            long totalArticulos = matrizRepository.countArticulosByCorridaIdAndEmpresaId(c.getId(), empresaId);
+            long totalOrdenes = ordenRepository.countByCorridaIdAndEmpresaId(c.getId(), empresaId);
             result.add(MrpCorridaResponse.from(c, (int) totalArticulos, (int) totalOrdenes));
         }
         return result;
@@ -117,8 +125,8 @@ public class MrpService {
         Long empresaId = resolveTenantId();
         MrpCorrida corrida = corridaRepository.findByIdAndEmpresaId(id, empresaId)
                 .orElseThrow(() -> new NotFoundException("Corrida MRP no encontrada: " + id));
-        long totalArticulos = matrizRepository.countArticulosByCorridaId(corrida.getId());
-        long totalOrdenes = ordenRepository.countByCorridaId(corrida.getId());
+        long totalArticulos = matrizRepository.countArticulosByCorridaIdAndEmpresaId(corrida.getId(), empresaId);
+        long totalOrdenes = ordenRepository.countByCorridaIdAndEmpresaId(corrida.getId(), empresaId);
         return MrpCorridaResponse.from(corrida, (int) totalArticulos, (int) totalOrdenes);
     }
 
@@ -129,9 +137,9 @@ public class MrpService {
 
         List<MrpMatrizPeriodo> lista;
         if (articuloId != null) {
-            lista = matrizRepository.findByCorridaIdAndArticuloIdWithArticulo(corridaId, articuloId);
+            lista = matrizRepository.findByCorridaIdAndArticuloIdWithArticulo(corridaId, articuloId, empresaId);
         } else {
-            lista = matrizRepository.findByCorridaIdWithArticulo(corridaId);
+            lista = matrizRepository.findByCorridaIdWithArticulo(corridaId, empresaId);
         }
         return lista.stream().map(MrpMatrizFilaResponse::from).toList();
     }
@@ -157,7 +165,7 @@ public class MrpService {
             }
         }
 
-        return ordenRepository.findByCorridaIdAndFilters(corridaId, tipoEnum, estadoEnum)
+        return ordenRepository.findByCorridaIdAndFilters(corridaId, empresaId, tipoEnum, estadoEnum)
                 .stream().map(OrdenPlanificadaResponse::from).toList();
     }
 
@@ -165,7 +173,7 @@ public class MrpService {
         Long empresaId = resolveTenantId();
         corridaRepository.findByIdAndEmpresaId(corridaId, empresaId)
                 .orElseThrow(() -> new NotFoundException("Corrida MRP no encontrada: " + corridaId));
-        return excepcionRepository.findByCorridaIdOrderByFechaGeneracionAsc(corridaId)
+        return excepcionRepository.findByCorridaIdOrderByFechaGeneracionAsc(corridaId, empresaId)
                 .stream().map(MensajeExcepcionResponse::from).toList();
     }
 
@@ -174,7 +182,8 @@ public class MrpService {
         Long empresaId = resolveTenantId();
         corridaRepository.findByIdAndEmpresaId(corridaId, empresaId)
                 .orElseThrow(() -> new NotFoundException("Corrida MRP no encontrada: " + corridaId));
-        return peggingRepository.listarPorCorrida(corridaId, articuloId != null ? articuloId : -1L)
+        return peggingRepository.listarPorCorrida(
+                        corridaId, empresaId, articuloId != null ? articuloId : -1L)
                 .stream().map(PeggingFilaResponse::from).toList();
     }
 

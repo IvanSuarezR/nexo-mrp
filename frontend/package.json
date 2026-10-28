@@ -21,8 +21,10 @@
     "@angular/router": "^22.1.6",
     "@fontsource/open-sans": "^5.3.0",
     "@primeuix/themes": "^3.0.1",
+    "@stripe/stripe-js": "^10.1.0",
     "primeicons": "^8.0.2",
     "primeng": "^22.1.2",
+    "qrcode": "^1.5.4",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
@@ -32,6 +34,7 @@
     "@angular/compiler-cli": "^22.1.6",
     "@eslint/js": "^10.0.1",
     "@tailwindcss/postcss": "^4.3.3",
+    "@types/qrcode": "^1.5.6",
     "angular-eslint": "22.6.0",
     "eslint": "^10.12.0",
     "eslint-import-resolver-typescript": "^4.4.5",

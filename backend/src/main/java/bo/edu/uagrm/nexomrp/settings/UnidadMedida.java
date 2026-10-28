@@ -16,10 +16,10 @@ public class UnidadMedida {
     @Column(name = "id_unidad")
     private Long id;
 
-    @Column(name = "nombre", nullable = false, unique = true, length = 50)
+    @Column(name = "nombre", nullable = false, length = 50)
     private String nombre;
 
-    @Column(name = "simbolo", nullable = false, unique = true, length = 10)
+    @Column(name = "simbolo", nullable = false, length = 10)
     private String simbolo;
 
     public UnidadMedida() {

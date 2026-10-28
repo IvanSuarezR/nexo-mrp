@@ -12,6 +12,7 @@ import bo.edu.uagrm.nexomrp.catalog.Articulo;
 import bo.edu.uagrm.nexomrp.catalog.ParametroPlanificacionRepository;
 import bo.edu.uagrm.nexomrp.common.BadRequestException;
 import bo.edu.uagrm.nexomrp.common.NotFoundException;
+import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
 import bo.edu.uagrm.nexomrp.inventory.StockRepository;
 import bo.edu.uagrm.nexomrp.security.Usuario;
 import bo.edu.uagrm.nexomrp.security.UsuarioRepository;
@@ -38,53 +39,83 @@ public class NotificacionService {
     }
 
     @Transactional(readOnly = true)
-    public List<NotificacionDtos.NotificacionResponse> listar(String email, TipoNotificacion tipo,
+    public List<NotificacionDtos.NotificacionResponse> listar(Long usuarioId, TipoNotificacion tipo,
             SeveridadNotificacion severidad, Instant desde, Instant hasta, boolean soloNoLeidas) {
         if (desde != null && hasta != null && desde.isAfter(hasta)) {
             throw new BadRequestException("La fecha desde no puede ser posterior a la fecha hasta.");
         }
-        return notificacionRepository.filtrar(email, tipo, severidad, desde, hasta, soloNoLeidas)
+        return notificacionRepository.filtrar(usuarioId, tipo, severidad, desde, hasta, soloNoLeidas)
                 .stream().map(NotificacionDtos.NotificacionResponse::from).toList();
     }
 
     @Transactional(readOnly = true)
-    public NotificacionDtos.ResumenResponse resumen(String email) {
-        return new NotificacionDtos.ResumenResponse(
-                notificacionRepository.countByUsuarioEmailIgnoreCaseAndLeidaFalse(email));
+    public List<NotificacionDtos.NotificacionResponse> listar(String email, TipoNotificacion tipo,
+            SeveridadNotificacion severidad, Instant desde, Instant hasta, boolean soloNoLeidas) {
+        return listar(usuario(email).getId(), tipo, severidad, desde, hasta, soloNoLeidas);
     }
 
-    public NotificacionDtos.NotificacionResponse marcarLeida(String email, Long id) {
-        Notificacion notificacion = notificacionRepository.findOwned(id, email)
+    @Transactional(readOnly = true)
+    public NotificacionDtos.ResumenResponse resumen(Long usuarioId) {
+        return new NotificacionDtos.ResumenResponse(
+                notificacionRepository.countByUsuarioIdAndLeidaFalse(usuarioId));
+    }
+
+    @Transactional(readOnly = true)
+    public NotificacionDtos.ResumenResponse resumen(String email) {
+        return resumen(usuario(email).getId());
+    }
+
+    public NotificacionDtos.NotificacionResponse marcarLeida(Long usuarioId, Long id) {
+        Notificacion notificacion = notificacionRepository.findOwned(id, usuarioId)
                 .orElseThrow(() -> new NotFoundException("Notificación no encontrada."));
         notificacion.marcarLeida();
         return NotificacionDtos.NotificacionResponse.from(notificacionRepository.save(notificacion));
     }
 
-    public NotificacionDtos.ResumenResponse marcarTodasLeidas(String email) {
-        notificacionRepository.marcarTodasLeidas(email, Instant.now());
+    public NotificacionDtos.NotificacionResponse marcarLeida(String email, Long id) {
+        return marcarLeida(usuario(email).getId(), id);
+    }
+
+    public NotificacionDtos.ResumenResponse marcarTodasLeidas(Long usuarioId) {
+        notificacionRepository.marcarTodasLeidas(usuarioId, Instant.now());
         return new NotificacionDtos.ResumenResponse(0);
     }
 
-    public List<NotificacionDtos.PreferenciaResponse> obtenerPreferencias(String email) {
-        Usuario usuario = usuario(email);
+    public NotificacionDtos.ResumenResponse marcarTodasLeidas(String email) {
+        return marcarTodasLeidas(usuario(email).getId());
+    }
+
+    public List<NotificacionDtos.PreferenciaResponse> obtenerPreferencias(Long usuarioId) {
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new NotFoundException("Usuario no encontrado con ID: " + usuarioId));
         asegurarPreferencias(usuario);
-        return preferenciaRepository.findByUsuarioIdOrderByTipo(usuario.getId()).stream()
+        return preferenciaRepository.findByUsuarioIdOrderByTipo(usuarioId).stream()
+                .map(NotificacionDtos.PreferenciaResponse::from).toList();
+    }
+
+    public List<NotificacionDtos.PreferenciaResponse> obtenerPreferencias(String email) {
+        return obtenerPreferencias(usuario(email).getId());
+    }
+
+    public List<NotificacionDtos.PreferenciaResponse> actualizarPreferencias(Long usuarioId,
+            NotificacionDtos.ActualizarPreferenciasRequest request) {
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new NotFoundException("Usuario no encontrado con ID: " + usuarioId));
+        asegurarPreferencias(usuario);
+        for (NotificacionDtos.PreferenciaItemRequest item : request.preferencias()) {
+            PreferenciaNotificacion preferencia = preferenciaRepository
+                    .findByUsuarioIdAndTipo(usuarioId, item.tipo())
+                    .orElseGet(() -> new PreferenciaNotificacion(usuario, item.tipo()));
+            preferencia.setHabilitada(item.habilitada());
+            preferenciaRepository.save(preferencia);
+        }
+        return preferenciaRepository.findByUsuarioIdOrderByTipo(usuarioId).stream()
                 .map(NotificacionDtos.PreferenciaResponse::from).toList();
     }
 
     public List<NotificacionDtos.PreferenciaResponse> actualizarPreferencias(String email,
             NotificacionDtos.ActualizarPreferenciasRequest request) {
-        Usuario usuario = usuario(email);
-        asegurarPreferencias(usuario);
-        for (NotificacionDtos.PreferenciaItemRequest item : request.preferencias()) {
-            PreferenciaNotificacion preferencia = preferenciaRepository
-                    .findByUsuarioIdAndTipo(usuario.getId(), item.tipo())
-                    .orElseGet(() -> new PreferenciaNotificacion(usuario, item.tipo()));
-            preferencia.setHabilitada(item.habilitada());
-            preferenciaRepository.save(preferencia);
-        }
-        return preferenciaRepository.findByUsuarioIdOrderByTipo(usuario.getId()).stream()
-                .map(NotificacionDtos.PreferenciaResponse::from).toList();
+        return actualizarPreferencias(usuario(email).getId(), request);
     }
 
     /** Se invoca después de confirmar un movimiento de inventario. */
@@ -119,7 +150,7 @@ public class NotificacionService {
     private void crearParaDestinatarios(TipoNotificacion tipo, SeveridadNotificacion severidad,
             String titulo, String detalle, Articulo articulo, String origen,
             String referencia, String rutaDestino) {
-        usuarioRepository.findAllWithRoles().stream()
+        usuarioRepository.findAllWithRolesByIdEmpresa(TenantContext.requireTenantId()).stream()
                 .filter(Usuario::isActivo)
                 .filter(u -> u.getRoles().stream().anyMatch(r ->
                         "ADMINISTRADOR".equals(r.getNombre()) || "PLANIFICADOR".equals(r.getNombre())))

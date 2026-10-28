@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 import bo.edu.uagrm.nexomrp.config.AppProperties;
@@ -23,6 +24,8 @@ public class RateLimitInterceptor implements HandlerInterceptor {
 
     private static final Set<String> LIMITED_PATHS = Set.of(
             "/api/auth/login",
+            "/api/auth/recuperar-password",
+            "/api/auth/confirmar-recuperacion",
             "/api/saas/registro",
             "/api/saas/pagos/crear-intent",
             "/api/saas/pagos/info-qr");
@@ -34,9 +37,14 @@ public class RateLimitInterceptor implements HandlerInterceptor {
     private final boolean enabled;
     private final int maxRequests;
     private final long windowMillis;
+    private final int recoveryMaxRequests;
+    private final long recoveryWindowMillis;
     private final ConcurrentMap<String, Counter> counters = new ConcurrentHashMap<>();
 
-    public RateLimitInterceptor(AppProperties properties) {
+    public RateLimitInterceptor(
+            AppProperties properties,
+            @Value("${app.password-recovery.rate-limit.max-requests:5}") int recoveryMaxRequests,
+            @Value("${app.password-recovery.rate-limit.window:PT15M}") Duration recoveryWindow) {
         AppProperties.RateLimit config = properties.rateLimit();
         this.enabled = config != null && config.enabled();
         this.maxRequests = config != null && config.maxRequests() > 0
@@ -46,6 +54,10 @@ public class RateLimitInterceptor implements HandlerInterceptor {
         this.windowMillis = window != null && !window.isZero() && !window.isNegative()
                 ? Math.max(1L, window.toMillis())
                 : Duration.ofMinutes(1).toMillis();
+        this.recoveryMaxRequests = recoveryMaxRequests > 0 ? recoveryMaxRequests : 5;
+        this.recoveryWindowMillis = recoveryWindow != null && !recoveryWindow.isZero() && !recoveryWindow.isNegative()
+                ? Math.max(1L, recoveryWindow.toMillis())
+                : Duration.ofMinutes(15).toMillis();
     }
 
     @Override
@@ -60,18 +72,23 @@ public class RateLimitInterceptor implements HandlerInterceptor {
         }
 
         long now = System.currentTimeMillis();
-        String key = clientIp(request) + "|" + request.getRequestURI();
+        String requestPath = request.getRequestURI();
+        boolean recoveryRequest = requestPath.equals("/api/auth/recuperar-password")
+                || requestPath.equals("/api/auth/confirmar-recuperacion");
+        int requestLimit = recoveryRequest ? recoveryMaxRequests : maxRequests;
+        long requestWindow = recoveryRequest ? recoveryWindowMillis : windowMillis;
+        String key = clientIp(request) + "|" + requestPath;
         Counter counter = counters.compute(key, (ignored, current) -> {
-            if (current == null || now - current.windowStart() >= windowMillis) {
+            if (current == null || now - current.windowStart() >= requestWindow) {
                 return new Counter(now, 1);
             }
             return new Counter(current.windowStart(), current.count() + 1);
         });
 
-        if (counter.count() > maxRequests) {
+        if (counter.count() > requestLimit) {
             long retryAfterSeconds = Math.max(
                     1L,
-                    (counter.windowStart() + windowMillis - now + 999L) / 1000L);
+                    (counter.windowStart() + requestWindow - now + 999L) / 1000L);
             response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
             response.setHeader(HttpHeaders.RETRY_AFTER, Long.toString(retryAfterSeconds));
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);

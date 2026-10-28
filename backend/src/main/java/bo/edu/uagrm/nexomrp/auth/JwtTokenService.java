@@ -91,7 +91,8 @@ public class JwtTokenService {
                 .claim("userId", user.getId())
                 .claim("roles", roleNames)
                 .claim("permisos", permissionNames)
-                .claim("modulos", modulosHabilitados);
+                .claim("modulos", modulosHabilitados)
+                .claim("tokenVersion", user.getTokenVersion());
 
         if (user.getEmpresaId() != null) {
             claimsBuilder.claim("empresaId", user.getEmpresaId());

@@ -20,6 +20,8 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 @SpringBootTest(properties = {
         "app.rate-limit.enabled=true",
         "app.rate-limit.max-requests=2",
+        "app.password-recovery.rate-limit.max-requests=2",
+        "app.password-recovery.rate-limit.window=PT1M",
         "app.rate-limit.window=PT1M"
 })
 @AutoConfigureMockMvc
@@ -38,6 +40,8 @@ class RateLimitIntegrationTest {
     void endpointsPublicos_limitanPorIp() throws Exception {
         List<String> endpoints = List.of(
                 "/api/auth/login",
+                "/api/auth/recuperar-password",
+                "/api/auth/confirmar-recuperacion",
                 "/api/saas/registro",
                 "/api/saas/pagos/crear-intent",
                 "/api/saas/pagos/info-qr");
@@ -66,7 +70,8 @@ class RateLimitIntegrationTest {
     private MvcResult solicitar(String endpoint, String ip) throws Exception {
         MockHttpServletRequestBuilder builder = switch (endpoint) {
             case "/api/saas/pagos/info-qr" -> get(endpoint);
-            case "/api/auth/login", "/api/saas/registro", "/api/saas/pagos/crear-intent" ->
+            case "/api/auth/login", "/api/auth/recuperar-password", "/api/auth/confirmar-recuperacion",
+                    "/api/saas/registro", "/api/saas/pagos/crear-intent" ->
                     post(endpoint)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{}");

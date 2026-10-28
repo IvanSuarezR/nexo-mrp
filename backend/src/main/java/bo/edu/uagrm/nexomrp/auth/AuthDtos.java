@@ -15,6 +15,10 @@ public final class AuthDtos {
     }
 
     public record LoginRequest(@NotBlank @Email String email, @NotBlank String password) {
+        @Override
+        public String toString() {
+            return "LoginRequest[email=" + email + ", password=[REDACTED]]";
+        }
     }
 
     public record CurrentUserResponse(
@@ -58,9 +62,24 @@ public final class AuthDtos {
     }
 
     public record LoginResponse(String accessToken, String tokenType, Instant expiresAt, CurrentUserResponse user) {
+        @Override
+        public String toString() {
+            return "LoginResponse[accessToken=[REDACTED], tokenType=" + tokenType
+                    + ", expiresAt=" + expiresAt + ", user=" + user + "]";
+        }
     }
-    public record ResetPasswordRequest(
-            @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Email String email,
-            @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(min = 8, message = "La contraseña debe tener al menos 8 caracteres") String nuevaPassword
-    ) {}
+    public record RequestPasswordRecovery(
+            @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Email
+            @jakarta.validation.constraints.Size(max = 150) String email) {
+    }
+
+    public record ConfirmPasswordRecovery(
+            @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max = 128) String token,
+            @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(min = 8, max = 100)
+            String nuevaPassword) {
+        @Override
+        public String toString() {
+            return "ConfirmPasswordRecovery[token=[REDACTED], nuevaPassword=[REDACTED]]";
+        }
+    }
 }

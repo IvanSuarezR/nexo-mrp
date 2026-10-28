@@ -54,6 +54,7 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/api/auth/login",
                                 "/api/auth/recuperar-password",
+                                "/api/auth/confirmar-recuperacion",
                                 "/api/saas/planes",
                                 "/api/saas/registro",
                                 "/api/saas/pagos/config",

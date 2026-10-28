@@ -23,15 +23,18 @@ public class AuthService {
     private final JwtTokenService tokenService;
     private final TokenRevocadoRepository tokenRevocadoRepository;
     private final bo.edu.uagrm.nexomrp.saas.repository.SuscripcionEmpresaRepository suscripcionEmpresaRepository;
+    private final PasswordRecoveryService passwordRecoveryService;
 
     public AuthService(AuthenticationManager authenticationManager, UsuarioService usuarioService,
             JwtTokenService tokenService, TokenRevocadoRepository tokenRevocadoRepository,
-            bo.edu.uagrm.nexomrp.saas.repository.SuscripcionEmpresaRepository suscripcionEmpresaRepository) {
+            bo.edu.uagrm.nexomrp.saas.repository.SuscripcionEmpresaRepository suscripcionEmpresaRepository,
+            PasswordRecoveryService passwordRecoveryService) {
         this.authenticationManager = authenticationManager;
         this.usuarioService = usuarioService;
         this.tokenService = tokenService;
         this.tokenRevocadoRepository = tokenRevocadoRepository;
         this.suscripcionEmpresaRepository = suscripcionEmpresaRepository;
+        this.passwordRecoveryService = passwordRecoveryService;
     }
 
     public LoginResponse login(LoginRequest request) {
@@ -76,8 +79,11 @@ public class AuthService {
     public CurrentUserResponse updateCurrentUser(String email, UpdateProfileRequest request) {
         return usuarioService.updateOwnProfile(email, request);
     }
-    @org.springframework.transaction.annotation.Transactional
-    public void resetPassword(AuthDtos.ResetPasswordRequest request) {
-        usuarioService.resetPasswordDirecto(request.email(), request.nuevaPassword());
+    public void solicitarRecuperacion(AuthDtos.RequestPasswordRecovery request) {
+        passwordRecoveryService.solicitar(request.email());
+    }
+
+    public void confirmarRecuperacion(AuthDtos.ConfirmPasswordRecovery request) {
+        passwordRecoveryService.confirmar(request.token(), request.nuevaPassword());
     }
 }

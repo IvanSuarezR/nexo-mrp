@@ -10,9 +10,13 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface MrpMatrizPeriodoRepository extends JpaRepository<MrpMatrizPeriodo, Long> {
 
-    @Query("SELECT m FROM MrpMatrizPeriodo m JOIN FETCH m.articulo a JOIN FETCH a.unidadMedida WHERE m.corrida.id = :corridaId ORDER BY a.id ASC, m.periodoSemana ASC")
+    @Query("SELECT m FROM MrpMatrizPeriodo m JOIN FETCH m.articulo a JOIN FETCH a.unidadMedida WHERE m.corrida.id = :corridaId ORDER BY a.id ASC, m.anio ASC, m.periodoSemana ASC")
     List<MrpMatrizPeriodo> findByCorridaIdWithArticulo(@Param("corridaId") Long corridaId);
 
-    @Query("SELECT m FROM MrpMatrizPeriodo m JOIN FETCH m.articulo a JOIN FETCH a.unidadMedida WHERE m.corrida.id = :corridaId AND m.articulo.id = :articuloId ORDER BY m.periodoSemana ASC")
+    @Query("SELECT m FROM MrpMatrizPeriodo m JOIN FETCH m.articulo a JOIN FETCH a.unidadMedida WHERE m.corrida.id = :corridaId AND m.articulo.id = :articuloId ORDER BY m.anio ASC, m.periodoSemana ASC")
     List<MrpMatrizPeriodo> findByCorridaIdAndArticuloIdWithArticulo(@Param("corridaId") Long corridaId, @Param("articuloId") Long articuloId);
+
+    // Cada artículo procesado deja filas en la matriz, así que equivale al total de la corrida.
+    @Query("SELECT COUNT(DISTINCT m.articulo.id) FROM MrpMatrizPeriodo m WHERE m.corrida.id = :corridaId")
+    long countArticulosByCorridaId(@Param("corridaId") Long corridaId);
 }

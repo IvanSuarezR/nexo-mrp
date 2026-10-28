@@ -41,6 +41,8 @@ import bo.edu.uagrm.nexomrp.mrp.MrpDtos.MrpCorridaResponse;
 import bo.edu.uagrm.nexomrp.mrp.MrpDtos.MrpMatrizFilaResponse;
 import bo.edu.uagrm.nexomrp.mrp.MrpDtos.OrdenPlanificadaResponse;
 import bo.edu.uagrm.nexomrp.mrp.MrpDtos.PeggingFilaResponse;
+import bo.edu.uagrm.nexomrp.notification.NotificacionService;
+import bo.edu.uagrm.nexomrp.notification.SeveridadNotificacion;
 import bo.edu.uagrm.nexomrp.settings.ParametroSistema;
 import bo.edu.uagrm.nexomrp.settings.ParametroSistemaRepository;
 
@@ -61,6 +63,7 @@ public class MrpService {
     private final BomDetalleRepository bomDetalleRepository;
     private final ParametroSistemaRepository parametroSistemaRepository;
     private final PedidoClienteService pedidoClienteService;
+    private final NotificacionService notificacionService;
 
     public MrpService(
             MrpCorridaRepository corridaRepository,
@@ -75,7 +78,8 @@ public class MrpService {
             BomRepository bomRepository,
             BomDetalleRepository bomDetalleRepository,
             ParametroSistemaRepository parametroSistemaRepository,
-            PedidoClienteService pedidoClienteService) {
+            PedidoClienteService pedidoClienteService,
+            NotificacionService notificacionService) {
         this.corridaRepository = corridaRepository;
         this.matrizRepository = matrizRepository;
         this.ordenRepository = ordenRepository;
@@ -89,6 +93,7 @@ public class MrpService {
         this.bomDetalleRepository = bomDetalleRepository;
         this.parametroSistemaRepository = parametroSistemaRepository;
         this.pedidoClienteService = pedidoClienteService;
+        this.notificacionService = notificacionService;
     }
 
     private Long resolveTenantId() {
@@ -101,8 +106,9 @@ public class MrpService {
         List<MrpCorrida> corridas = corridaRepository.findByEmpresaIdOrderByFechaEjecucionDesc(empresaId);
         List<MrpCorridaResponse> result = new ArrayList<>();
         for (MrpCorrida c : corridas) {
+            long totalArticulos = matrizRepository.countArticulosByCorridaId(c.getId());
             long totalOrdenes = ordenRepository.countByCorridaId(c.getId());
-            result.add(MrpCorridaResponse.from(c, 0, (int) totalOrdenes));
+            result.add(MrpCorridaResponse.from(c, (int) totalArticulos, (int) totalOrdenes));
         }
         return result;
     }
@@ -111,8 +117,9 @@ public class MrpService {
         Long empresaId = resolveTenantId();
         MrpCorrida corrida = corridaRepository.findByIdAndEmpresaId(id, empresaId)
                 .orElseThrow(() -> new NotFoundException("Corrida MRP no encontrada: " + id));
+        long totalArticulos = matrizRepository.countArticulosByCorridaId(corrida.getId());
         long totalOrdenes = ordenRepository.countByCorridaId(corrida.getId());
-        return MrpCorridaResponse.from(corrida, 0, (int) totalOrdenes);
+        return MrpCorridaResponse.from(corrida, (int) totalArticulos, (int) totalOrdenes);
     }
 
     public List<MrpMatrizFilaResponse> obtenerMatriz(Long corridaId, Long articuloId) {
@@ -432,7 +439,17 @@ public class MrpService {
         matrizRepository.saveAll(matricesAGuardar);
         List<OrdenPlanificadaMrp> ordenesPersistidas = ordenRepository.saveAll(ordenesAGuardar);
         if (!excepcionesAGuardar.isEmpty()) {
-            excepcionRepository.saveAll(excepcionesAGuardar);
+            // HU-42: cada mensaje de excepción se notifica a administradores y planificadores.
+            for (MensajeExcepcionMrp excepcion : excepcionRepository.saveAll(excepcionesAGuardar)) {
+                notificacionService.registrarExcepcionMrp(
+                        String.valueOf(corrida.getId()),
+                        String.valueOf(excepcion.getId()),
+                        SeveridadNotificacion.ADVERTENCIA,
+                        "Excepción MRP: " + excepcion.getArticulo().getCodigo(),
+                        excepcion.getDescripcion(),
+                        excepcion.getArticulo(),
+                        "/mrp/ejecucion");
+            }
         }
 
         // HU-23: pegging como pasada posterior sobre las órdenes ya persistidas.

@@ -147,8 +147,7 @@ public class ReportService {
                     }
 
                     // Determinar acción recomendada según origen del artículo
-                    String accion = (item.clasificacionAbc() != null && item.clasificacionAbc().contains("FABRICADO"))
-                            ? "PRODUCCION" : "COMPRA";
+                    String accion = "FABRICADO".equals(item.origen()) ? "PRODUCCION" : "COMPRA";
 
                     faltantes.add(new FaltanteCriticoItem(
                             item.articuloId(),
@@ -168,8 +167,9 @@ public class ReportService {
             }
         }
 
-        // Ordenar por semana del primer quiebre ASC, luego por cantidad faltante DESC
-        faltantes.sort(Comparator.comparing(FaltanteCriticoItem::semanaPrimerQuiebre)
+        // Ordenar por fecha del primer quiebre ASC (la semana sola no basta si el horizonte cruza
+        // el fin de año), luego por cantidad faltante DESC
+        faltantes.sort(Comparator.comparing(FaltanteCriticoItem::fechaEstimada)
                 .thenComparing(FaltanteCriticoItem::cantidadFaltante, Comparator.reverseOrder()));
 
         if (page != null && size != null && size > 0) {
@@ -230,7 +230,8 @@ public class ReportService {
             BigDecimal ss = ssMap.getOrDefault(a.getId(), BigDecimal.ZERO);
 
             List<MrpMatrizPeriodo> periodosArticulo = entry.getValue();
-            periodosArticulo.sort(Comparator.comparing(MrpMatrizPeriodo::getPeriodoSemana));
+            periodosArticulo.sort(Comparator.comparing(MrpMatrizPeriodo::getAnio)
+                    .thenComparing(MrpMatrizPeriodo::getPeriodoSemana));
 
             List<PeriodoInventarioItem> periodosItems = new ArrayList<>();
 
@@ -264,6 +265,7 @@ public class ReportService {
                     a.getDescripcion(),
                     a.getUnidadMedida() != null ? a.getUnidadMedida().getSimbolo() : "U",
                     a.getClasificacionAbc() != null ? a.getClasificacionAbc().name() : "-",
+                    a.getOrigen() != null ? a.getOrigen().name() : null,
                     stockActual,
                     ss,
                     periodosItems

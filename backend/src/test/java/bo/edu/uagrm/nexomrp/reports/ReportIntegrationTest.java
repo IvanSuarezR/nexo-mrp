@@ -290,8 +290,13 @@ class ReportIntegrationTest {
 
         String primerCodigo = JsonPath.read(res.getResponse().getContentAsString(), "$[0].codigo");
         assertNotNull(primerCodigo);
-        String accion = JsonPath.read(res.getResponse().getContentAsString(), "$[0].tipoAccionRecomendada");
-        assertTrue("PRODUCCION".equals(accion) || "COMPRA".equals(accion));
+        // La acción depende del origen: el PT fabricado se produce y la madera comprada se compra.
+        String json = res.getResponse().getContentAsString();
+        List<String> accionesPt = JsonPath.read(json, "$[?(@.codigo == 'PT-SILLA')].tipoAccionRecomendada");
+        List<String> accionesMp = JsonPath.read(json, "$[?(@.codigo == 'MP-MADERA')].tipoAccionRecomendada");
+        assertTrue(accionesPt.stream().allMatch("PRODUCCION"::equals), "PT-SILLA: " + accionesPt);
+        assertTrue(accionesMp.stream().allMatch("COMPRA"::equals), "MP-MADERA: " + accionesMp);
+        assertTrue(!accionesPt.isEmpty() || !accionesMp.isEmpty());
     }
 
     @Test

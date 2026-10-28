@@ -27,6 +27,7 @@ public final class ReportDtos {
             String descripcion,
             String unidad,
             String clasificacionAbc,
+            String origen,
             BigDecimal stockActual,
             BigDecimal stockSeguridad,
             List<PeriodoInventarioItem> periodos

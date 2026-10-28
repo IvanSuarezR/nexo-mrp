@@ -58,6 +58,8 @@ import bo.edu.uagrm.nexomrp.security.UsuarioRepository;
         // Clave AES-256 de prueba (32 bytes en Base64) y carpeta propia para los archivos.
         "app.auditoria.clave=MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
         "app.auditoria.bucket=bitacora-prueba",
+        // Sin prefijo aunque el equipo defina BITACORA_PREFIJO: las rutas de abajo no lo esperan.
+        "app.auditoria.prefijo=",
         "app.almacenamiento.directorio-local=target/almacenamiento-prueba"
 })
 @AutoConfigureMockMvc

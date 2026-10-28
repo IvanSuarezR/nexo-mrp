@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -9,12 +9,13 @@ import { SaasApiService } from '../data/saas-api.service';
 import { PlanSuscripcionResponse } from '../data/saas.models';
 import { RegistroEmpresaPage } from './registro-empresa';
 
-function crear(api: Partial<SaasApiService>) {
+function crear(api: Partial<SaasApiService>, consulta: Record<string, string> = {}) {
   const setSession = vi.fn();
   TestBed.configureTestingModule({
     imports: [RegistroEmpresaPage],
     providers: [
       provideRouter([]),
+      { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(consulta) } } },
       { provide: SaasApiService, useValue: api },
       { provide: AuthService, useValue: { setSession } },
     ],
@@ -84,6 +85,28 @@ describe('RegistroEmpresaPage NIT', () => {
     expect(api.registrarEmpresa).toHaveBeenCalledWith(expect.objectContaining({ nit: '1234567890' }));
     expect(setSession).toHaveBeenCalledWith(login);
     expect(navigate).toHaveBeenCalledWith(['/dashboard']);
+  });
+
+  it('con un plan de pago elegido, registra la prueba y lleva a pagar ese plan', () => {
+    const login = { accessToken: 'token', tokenType: 'Bearer', expiresAt: '', user: { roles: [] } };
+    const api = {
+      getPlanes: vi.fn().mockReturnValue(of([
+        { id: 1, nombre: 'GRATIS', precioMensual: 0 },
+        { id: 2, nombre: 'INTERMEDIO', precioMensual: 49, precioAnual: 470.4 },
+      ] as PlanSuscripcionResponse[])),
+      registrarEmpresa: vi.fn().mockReturnValue(of(login as unknown as LoginResponse)),
+    };
+    const { fixture, navigate } = crear(api, { planId: '2', periodo: 'ANUAL' });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Plan elegido: INTERMEDIO · USD 470.40 / año');
+    completarCampos(fixture.componentInstance, '1234567890');
+    fixture.componentInstance.enviarRegistro();
+
+    expect(api.registrarEmpresa).toHaveBeenCalledWith(expect.objectContaining({ planId: 1 }));
+    expect(navigate).toHaveBeenCalledWith(['/administracion/suscripcion'], {
+      queryParams: { plan: 2, periodo: 'ANUAL' },
+    });
   });
 
   it('envía la ciudad, el correo y el teléfono de la empresa', () => {

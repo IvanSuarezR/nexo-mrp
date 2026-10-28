@@ -1,16 +1,17 @@
+import { DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { LoginResponse } from '../../../core/auth/auth.models';
 import { SaasApiService } from '../data/saas-api.service';
-import { PlanSuscripcionResponse, RegistroEmpresaRequest } from '../data/saas.models';
+import { PeriodicidadSaas, PlanSuscripcionResponse, RegistroEmpresaRequest } from '../data/saas.models';
 
 @Component({
   selector: 'app-registro-empresa',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [DecimalPipe, ReactiveFormsModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="min-h-screen bg-slate-50 flex items-center justify-center px-4 py-10">
@@ -22,6 +23,14 @@ import { PlanSuscripcionResponse, RegistroEmpresaRequest } from '../data/saas.mo
               Comienza a planificar tu manufactura hoy mismo.
             </p>
           </header>
+          @if (planElegido(); as plan) {
+            <div class="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+              <p class="font-bold">Plan elegido: {{ plan.nombre }} · USD {{ precioElegido() | number: '1.2-2' }} / {{ periodoElegido() === 'ANUAL' ? 'año' : 'mes' }}</p>
+              <p class="mt-1 text-xs text-emerald-800">
+                Primero creas tu cuenta con 14 días gratis; al terminar te llevamos a confirmar el pago con tarjeta o QR.
+              </p>
+            </div>
+          }
 
           <form [formGroup]="form" (ngSubmit)="avanzar()" class="space-y-5">
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -60,11 +69,11 @@ import { PlanSuscripcionResponse, RegistroEmpresaRequest } from '../data/saas.mo
             }
 
             <button class="w-full rounded-xl bg-[#4ade80] px-5 py-3.5 font-bold text-slate-900 transition hover:bg-[#86efac] disabled:cursor-not-allowed disabled:opacity-50" type="submit">
-              Comenzar prueba gratis de 14 días →
+              {{ planElegido() ? 'Continuar con los datos de la empresa →' : 'Comenzar prueba gratis de 14 días →' }}
             </button>
           </form>
           <p class="mt-4 text-center text-xs text-slate-500">
-            Al registrarte aceptas nuestros <a class="underline" href="/terminos">Términos de Servicio</a> y <a class="underline" href="/privacidad">Privacidad</a>.
+            Al registrarte aceptas los términos de uso y la política de privacidad del servicio.
           </p>
         } @else {
           <div class="mb-7 flex gap-2" aria-label="Paso 2 de 2">
@@ -75,6 +84,14 @@ import { PlanSuscripcionResponse, RegistroEmpresaRequest } from '../data/saas.mo
             <h1 class="text-3xl font-bold tracking-tight text-slate-900">Tu fábrica o empresa</h1>
             <p class="mt-2 text-sm text-slate-500">Paso 2 de 2: Configura tu espacio de trabajo MRP</p>
           </header>
+          @if (planElegido(); as plan) {
+            <div class="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+              <p class="font-bold">Plan elegido: {{ plan.nombre }} · USD {{ precioElegido() | number: '1.2-2' }} / {{ periodoElegido() === 'ANUAL' ? 'año' : 'mes' }}</p>
+              <p class="mt-1 text-xs text-emerald-800">
+                Primero creas tu cuenta con 14 días gratis; al terminar te llevamos a confirmar el pago con tarjeta o QR.
+              </p>
+            </div>
+          }
 
           <form [formGroup]="form" (ngSubmit)="enviarRegistro()" class="space-y-5">
             <label class="block space-y-1.5 text-sm font-medium text-slate-700">
@@ -147,12 +164,12 @@ import { PlanSuscripcionResponse, RegistroEmpresaRequest } from '../data/saas.mo
             <div class="flex flex-col gap-3 sm:flex-row">
               <button class="w-full rounded-xl border border-slate-200 px-4 py-3 font-semibold text-slate-600 hover:bg-slate-50 sm:w-1/3" type="button" (click)="paso.set(1)" [disabled]="cargando()">Atrás</button>
               <button class="w-full rounded-xl bg-[#4ade80] px-5 py-3.5 font-bold text-slate-900 transition hover:bg-[#86efac] disabled:cursor-wait disabled:opacity-50 sm:flex-1" type="submit" [disabled]="cargando()">
-                {{ cargando() ? 'Creando tu espacio…' : 'Crear mi espacio de trabajo →' }}
+                {{ cargando() ? 'Creando tu espacio…' : (planElegido() ? 'Crear mi espacio y pagar →' : 'Crear mi espacio de trabajo →') }}
               </button>
             </div>
           </form>
           <p class="mt-4 text-center text-xs text-slate-500">
-            Al registrarte aceptas nuestros <a class="underline" href="/terminos">Términos de Servicio</a> y <a class="underline" href="/privacidad">Privacidad</a>.
+            Al registrarte aceptas los términos de uso y la política de privacidad del servicio.
           </p>
         }
 
@@ -169,11 +186,21 @@ import { PlanSuscripcionResponse, RegistroEmpresaRequest } from '../data/saas.mo
     .error { display: block; color: #e11d48; font-weight: 400; }
   `],
 })
-export class RegistroEmpresaPage {
+export class RegistroEmpresaPage implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(SaasApiService);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+
+  /** Plan de pago elegido en la página de inicio (?planId=&periodo=); null para la prueba gratis. */
+  readonly planElegido = signal<PlanSuscripcionResponse | null>(null);
+  readonly periodoElegido = signal<PeriodicidadSaas>('MENSUAL');
+  readonly precioElegido = computed(() => {
+    const plan = this.planElegido();
+    if (!plan) return 0;
+    return this.periodoElegido() === 'ANUAL' ? (plan.precioAnual ?? plan.precioMensual * 12) : plan.precioMensual;
+  });
 
   readonly paso = signal<1 | 2>(1);
   readonly cargando = signal(false);
@@ -200,6 +227,24 @@ export class RegistroEmpresaPage {
 
   get f() {
     return this.form.controls;
+  }
+
+  ngOnInit(): void {
+    const parametros = this.route.snapshot.queryParamMap;
+    const planId = Number(parametros.get('planId'));
+    this.periodoElegido.set(parametros.get('periodo') === 'ANUAL' ? 'ANUAL' : 'MENSUAL');
+    const email = parametros.get('email');
+    if (email) this.form.controls.adminEmail.setValue(email);
+    if (!planId) return;
+    this.api.getPlanes().subscribe({
+      next: (planes) => {
+        const plan = planes.find((p) => p.id === planId);
+        if (plan && plan.nombre.toUpperCase() !== 'GRATIS' && plan.precioMensual > 0) {
+          this.planElegido.set(plan);
+        }
+      },
+      error: () => this.planElegido.set(null),
+    });
   }
 
   avanzar(): void {
@@ -259,7 +304,13 @@ export class RegistroEmpresaPage {
           next: (response: LoginResponse) => {
             this.cargando.set(false);
             this.auth.setSession(response);
-            void this.router.navigate(['/dashboard']);
+            const elegido = this.planElegido();
+            // La cuenta nace con la prueba gratis; si eligió un plan de pago, se confirma ahora.
+            void (elegido
+              ? this.router.navigate(['/administracion/suscripcion'], {
+                  queryParams: { plan: elegido.id, periodo: this.periodoElegido() },
+                })
+              : this.router.navigate(['/dashboard']));
           },
           error: (error: HttpErrorResponse) => this.mostrarError(error),
         });

@@ -36,6 +36,9 @@ import { PagoConfirmado, PagoSaasComponent } from '../../shared/pago-saas';
 export class UpgradePlanDialog {
   readonly visible = input(false);
   readonly suscripcion = input<any | null>(null);
+  /** Plan y período ya elegidos (por ejemplo, en la página de inicio antes de registrarse). */
+  readonly planInicial = input<number | null>(null);
+  readonly periodoInicial = input<PeriodicidadSaas | null>(null);
   readonly visibleChange = output<boolean>();
   readonly actualizada = output<MiSuscripcionResponse>();
 
@@ -50,6 +53,8 @@ export class UpgradePlanDialog {
   readonly errorPago = signal<string | null>(null);
   readonly selectedPlanId = signal<number | null>(null);
   readonly periodicidad = signal<PeriodicidadSaas>('MENSUAL');
+  /** Íconos de las tres primeras características del plan: usuarios, almacenes y artículos. */
+  readonly iconosLimite = ['pi-users', 'pi-building', 'pi-box'];
 
   readonly planActual = computed(() => this.suscripcion()?.plan ?? null);
 
@@ -129,7 +134,13 @@ export class UpgradePlanDialog {
           const superior = planes.find(
             (p) => p.id !== actualId && (p.precioMensual || 0) > (this.planActual()?.precioMensual || 0)
           );
-          if (superior) {
+          const elegido = planes.find((p) => p.id === this.planInicial() && p.id !== actualId);
+          if (this.periodoInicial()) {
+            this.periodicidad.set(this.periodoInicial()!);
+          }
+          if (elegido) {
+            this.selectedPlanId.set(elegido.id);
+          } else if (superior) {
             this.selectedPlanId.set(superior.id);
           } else if (planes.length > 0) {
             this.selectedPlanId.set(planes[0].id);

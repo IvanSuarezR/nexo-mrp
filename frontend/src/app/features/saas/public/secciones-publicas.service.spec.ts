@@ -40,6 +40,15 @@ describe('SeccionesPublicas', () => {
     expect(secciones.activa()).toBe('inicio');
   });
 
+  it('fuera de la página de inicio no marca ninguna sección', () => {
+    const secciones = TestBed.inject(SeccionesPublicas);
+    expect(secciones.activa()).toBeNull();
+
+    secciones.observar();
+    secciones.dejarDeObservar();
+    expect(secciones.activa()).toBeNull();
+  });
+
   it('desde otra página pública navega al inicio con la sección como fragmento', () => {
     router.url = '/registro-empresa';
     TestBed.inject(SeccionesPublicas).ir('planes');

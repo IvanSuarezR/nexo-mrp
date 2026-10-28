@@ -84,10 +84,15 @@
                 </div>
 
                 <div class="mb-3">
-                  <span class="text-2xl font-black text-slate-900">
-                    $ {{ calcularPrecio(plan) }}
-                  </span>
-                  <span class="text-xs text-slate-400"> / {{ periodicidad() === 'ANUAL' ? 'año' : 'mes' }}</span>
+                  @if (plan.precioMensual) {
+                    <span class="text-2xl font-black text-slate-900">
+                      $ {{ calcularPrecio(plan) | number: '1.2-2' }}
+                    </span>
+                    <span class="text-xs text-slate-400"> / {{ periodicidad() === 'ANUAL' ? 'año' : 'mes' }}</span>
+                  } @else {
+                    <span class="text-2xl font-black text-slate-900">Gratis</span>
+                    <span class="text-xs text-slate-400"> / 14 días</span>
+                  }
                 </div>
 
                 <p class="text-[11px] text-slate-500 mb-4 line-clamp-2">
@@ -96,18 +101,21 @@
 
                 <!-- Límites y Cuotas -->
                 <ul class="space-y-2 text-xs text-slate-600 border-t border-slate-100 pt-3">
-                  <li class="flex items-center gap-2">
-                    <i class="pi pi-users text-emerald-500 text-xs"></i>
-                    <span>{{ plan.maxUsuarios ? plan.maxUsuarios + ' usuarios' : 'Usuarios ilimitados' }}</span>
-                  </li>
-                  <li class="flex items-center gap-2">
-                    <i class="pi pi-box text-emerald-500 text-xs"></i>
-                    <span>{{ plan.maxArticulos ? plan.maxArticulos + ' artículos' : 'Artículos ilimitados' }}</span>
-                  </li>
-                  <li class="flex items-center gap-2">
-                    <i class="pi pi-building text-emerald-500 text-xs"></i>
-                    <span>{{ plan.maxAlmacenes ? plan.maxAlmacenes + ' almacenes' : 'Almacenes ilimitados' }}</span>
-                  </li>
+                  @for (limite of (plan.caracteristicas ?? []).slice(0, 3); track $index) {
+                    <li class="flex items-center gap-2">
+                      <i [class]="'pi text-emerald-500 text-xs ' + iconosLimite[$index]"></i>
+                      <span>{{ limite }}</span>
+                    </li>
+                  }
+                </ul>
+                <!-- Beneficios (los tres primeros son los límites de arriba) -->
+                <ul class="mt-3 space-y-1.5 text-[11px] text-slate-600">
+                  @for (beneficio of (plan.caracteristicas ?? []).slice(3); track beneficio) {
+                    <li class="flex items-start gap-1.5">
+                      <i class="pi pi-check text-emerald-500 text-[10px] mt-0.5"></i>
+                      <span>{{ beneficio }}</span>
+                    </li>
+                  }
                 </ul>
               </div>
 

@@ -63,13 +63,34 @@
   @if (datos(); as d) {
     
     <!-- Alerta de pago pendiente si existe -->
-    @if (d.estado === 'PENDIENTE_VERIFICACION') {
+    @if (d.solicitudUpgradePendiente; as solicitud) {
+      <div
+        class="rounded-2xl border border-amber-200 bg-amber-50/70 p-5 flex items-start gap-3"
+        data-testid="solicitud-pendiente"
+      >
+        <i class="pi pi-clock text-amber-600 text-lg mt-0.5"></i>
+        <div class="text-xs">
+          <p class="font-bold text-amber-900">
+            Cambio al plan {{ solicitud.planSolicitadoNombre }} pendiente de verificación
+          </p>
+          <p class="text-amber-800 mt-0.5">
+            Pago {{ solicitud.periodicidad === 'ANUAL' ? 'anual' : 'mensual' }} de
+            USD {{ solicitud.monto | number: '1.2-2' }} por {{ solicitud.metodoPago === 'QR' ? 'QR' : 'transferencia' }},
+            comprobante <span class="font-mono font-bold">{{ solicitud.referenciaPago }}</span>, enviado el
+            {{ solicitud.fechaSolicitud | date: 'dd/MM/yyyy HH:mm' }}.
+          </p>
+          <p class="text-amber-800 mt-0.5">
+            Sigues con tu plan actual; los módulos nuevos se activan en cuanto el equipo de NexoMRP confirme el pago.
+          </p>
+        </div>
+      </div>
+    } @else if (d.estado === 'PENDIENTE_VERIFICACION') {
       <div class="rounded-2xl border border-amber-200 bg-amber-50/70 p-5 flex items-start gap-3">
         <i class="pi pi-clock text-amber-600 text-lg mt-0.5"></i>
         <div class="text-xs">
           <p class="font-bold text-amber-900">Pago pendiente de verificación</p>
           <p class="text-amber-800 mt-0.5">
-            Tu solicitud o comprobante está en revisión por el SuperAdmin. Podrás seguir usando las capacidades asignadas en cuanto sea confirmado.
+            Tu comprobante está en revisión por el equipo de NexoMRP. Podrás usar las capacidades del plan en cuanto sea confirmado.
           </p>
         </div>
       </div>
@@ -103,7 +124,15 @@
             </span>
           </div>
           <p class="text-sm font-bold text-brand mt-1">
-            USD {{ d.plan.precioMensual | number:'1.0-0' }} <span class="text-xs text-slate-400 font-normal">/ mes</span>
+            @if (!d.plan.precioMensual) {
+              Prueba gratuita <span class="text-xs text-slate-400 font-normal">/ 14 días</span>
+            } @else if (d.periodicidad === 'ANUAL') {
+              USD {{ (d.plan.precioAnual ?? d.plan.precioMensual * 12) | number: '1.2-2' }}
+              <span class="text-xs text-slate-400 font-normal">/ año</span>
+            } @else {
+              USD {{ d.plan.precioMensual | number: '1.2-2' }}
+              <span class="text-xs text-slate-400 font-normal">/ mes</span>
+            }
           </p>
         </div>
 
@@ -153,7 +182,7 @@
         <div class="flex justify-between items-center text-xs">
           <span class="font-bold text-slate-700 flex items-center gap-1.5">
             <i class="pi pi-users text-slate-400 text-xs"></i>
-            <span>Usuarios concurrentes</span>
+            <span>Usuarios</span>
           </span>
           <span class="font-bold text-slate-900">
             {{ d.usuarios.usados }} <span class="text-slate-400 font-normal">/ {{ d.usuarios.ilimitado ? '∞' : d.usuarios.limite }}</span>
@@ -255,7 +284,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div class="p-4 rounded-xl bg-slate-50/70 border border-slate-100 space-y-1">
             <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Sector Industrial</span>
-            <p class="text-sm font-bold text-slate-900">{{ onb.rubro }}</p>
+            <p class="text-sm font-bold text-slate-900">{{ rubroLabel(onb.rubro) }}</p>
           </div>
 
           <div class="p-4 rounded-xl bg-slate-50/70 border border-slate-100 space-y-1">
@@ -298,6 +327,8 @@
   <app-upgrade-plan-dialog
     [visible]="upgradeVisible()"
     [suscripcion]="datos()"
+    [planInicial]="planPreseleccionado()"
+    [periodoInicial]="periodoPreseleccionado()"
     (visibleChange)="upgradeVisible.set($event)"
     (actualizada)="actualizarStore($event)"
   />

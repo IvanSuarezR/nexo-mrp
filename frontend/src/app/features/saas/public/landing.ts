@@ -340,7 +340,7 @@ import {
                     <div>
                       <h3 class="text-base font-black text-slate-900 tracking-wide uppercase">{{ p.nombre }}</h3>
                       <p class="text-[11px] text-slate-500 mt-2 min-h-[34px] leading-relaxed">
-                        {{ p.descripcion || obtenerDescripcion(p.nombre) }}
+                        {{ p.descripcion }}
                       </p>
                     </div>
                     <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 ml-2">
@@ -350,45 +350,27 @@ import {
 
                   <div class="mt-6 mb-4">
                     <div class="flex items-baseline gap-1">
-                      <span class="text-3xl font-black text-slate-900">\${{ obtenerPrecio(p) | number:'1.0-0' }}</span>
-                      <span class="text-xs text-slate-400 font-medium">/ {{ esGratis(p) ? 'siempre' : 'mes' }}</span>
+                      <span class="text-3xl font-black text-slate-900">\${{ obtenerPrecio(p) | number:'1.0-2' }}</span>
+                      <span class="text-xs text-slate-400 font-medium">/ {{ esGratis(p) ? '14 días' : (periodo() === 'ANUAL' ? 'año' : 'mes') }}</span>
                     </div>
                     @if (esGratis(p)) {
-                      <p class="text-xs text-emerald-600 font-bold mt-1">Sin tarjeta de crédito</p>
+                      <p class="text-xs text-emerald-600 font-bold mt-1">Prueba completa, sin tarjeta de crédito</p>
+                    } @else if (periodo() === 'ANUAL') {
+                      <p class="text-xs text-emerald-600 font-bold mt-1">
+                        Equivale a \${{ obtenerPrecio(p) / 12 | number:'1.2-2' }}/mes · ahorras \${{ p.precioMensual * 12 - obtenerPrecio(p) | number:'1.0-2' }}
+                      </p>
                     } @else {
-                      <p class="text-xs text-slate-400 mt-1">Facturado mensualmente</p>
+                      <p class="text-xs text-slate-400 mt-1">Facturado mensualmente, cancelas cuando quieras</p>
                     }
                   </div>
 
                   <div class="border-t border-slate-100 pt-5 mb-8">
-                    <span class="text-[10px] font-black text-slate-800 tracking-wider uppercase block mb-3">INCLUYE:</span>
-                    <ul class="space-y-2.5 text-xs text-slate-600">
-                      <li class="flex items-start gap-2">
-                        <span class="text-emerald-500 font-black text-xs leading-none">✓</span>
-                        <span>{{ p.maxUsuarios ? p.maxUsuarios + ' usuarios' : 'Usuarios ilimitados' }}</span>
-                      </li>
-                      <li class="flex items-start gap-2">
-                        <span class="text-emerald-500 font-black text-xs leading-none">✓</span>
-                        <span>{{ p.maxAlmacenes ? p.maxAlmacenes + ' almacenes' : 'Almacenes ilimitados' }}</span>
-                      </li>
-                      <li class="flex items-start gap-2">
-                        <span class="text-emerald-500 font-black text-xs leading-none">✓</span>
-                        <span>{{ p.maxArticulos ? 'Hasta ' + p.maxArticulos + ' productos' : 'Productos ilimitados' }}</span>
-                      </li>
-                      <li class="flex items-start gap-2">
-                        <span class="text-emerald-500 font-black text-xs leading-none">✓</span>
-                        <span>Inventario y órdenes de producción</span>
-                      </li>
-                      @if (p.reportesVozIa) {
+                    <span class="text-[10px] font-black text-slate-800 tracking-wider uppercase block mb-3">Incluye:</span>
+                    <ul class="space-y-2 text-xs text-slate-600">
+                      @for (beneficio of p.caracteristicas ?? []; track beneficio) {
                         <li class="flex items-start gap-2">
                           <span class="text-emerald-500 font-black text-xs leading-none">✓</span>
-                          <span>Reportes avanzados con IA</span>
-                        </li>
-                      }
-                      @if (p.backupsAutomaticos) {
-                        <li class="flex items-start gap-2">
-                          <span class="text-emerald-500 font-black text-xs leading-none">✓</span>
-                          <span>Backups automáticos en la nube</span>
+                          <span>{{ beneficio }}</span>
                         </li>
                       }
                     </ul>
@@ -515,14 +497,6 @@ export class LandingPage implements OnInit, AfterViewInit, OnDestroy {
     if (n.includes('BASICO')) return 'pi-box';
     if (n.includes('INTERMEDIO') || n.includes('PRO')) return 'pi-server';
     return 'pi-database';
-  }
-
-  obtenerDescripcion(nombre: string): string {
-    const n = (nombre || '').toUpperCase();
-    if (n.includes('GRATIS')) return 'Ideal para empresas pequeñas que quieren probar el sistema sin pagar.';
-    if (n.includes('BASICO')) return 'Para pequeños negocios y talleres en crecimiento.';
-    if (n.includes('INTERMEDIO') || n.includes('PRO')) return 'Control integral para medianas empresas de manufactura.';
-    return 'Mayor capacidad para operaciones complejas y plantas industriales.';
   }
 
   obtenerPrecio(p: PlanSuscripcionResponse): number {

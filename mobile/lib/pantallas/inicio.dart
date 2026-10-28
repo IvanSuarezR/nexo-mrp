@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../modulos.dart';
 import '../servicios/sesion.dart';
+import 'ayuda.dart';
 
 class InicioPantalla extends StatelessWidget {
   const InicioPantalla({super.key});
@@ -22,6 +23,9 @@ class InicioPantalla extends StatelessWidget {
     if (confirmado == true) await sesion.cerrar();
   }
 
+  void _abrirAyuda(BuildContext context) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AyudaPantalla()));
+
   @override
   Widget build(BuildContext context) {
     final sesion = SesionAlcance.de(context);
@@ -33,6 +37,11 @@ class InicioPantalla extends StatelessWidget {
       appBar: AppBar(
         title: const Text('NexoMRP'),
         actions: [
+          IconButton(
+            tooltip: 'Ayuda',
+            icon: const Icon(Icons.help_outline),
+            onPressed: () => _abrirAyuda(context),
+          ),
           IconButton(
             tooltip: 'Cerrar sesión',
             icon: const Icon(Icons.logout),
@@ -79,6 +88,17 @@ class InicioPantalla extends StatelessWidget {
               physics: const NeverScrollableScrollPhysics(),
               children: [for (final modulo in modulos) _TarjetaModulo(modulo: modulo)],
             ),
+          const SizedBox(height: 12),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              leading: Icon(Icons.support_agent, color: tema.colorScheme.primary),
+              title: const Text('Ayuda'),
+              subtitle: const Text('Pregunta cómo hacer algo y recibe los pasos'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _abrirAyuda(context),
+            ),
+          ),
         ],
       ),
     );

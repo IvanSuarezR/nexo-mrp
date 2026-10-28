@@ -107,10 +107,7 @@ public class QbeReportService {
     }
 
     public QbeResultadoResponse ejecutarConsulta(QbeConsultaRequest request) {
-        Long tenantId = TenantContext.getTenantId();
-        if (tenantId == null) {
-            tenantId = TenantContext.DEFAULT_TENANT_ID;
-        }
+        Long tenantId = TenantContext.requireTenantId();
 
         String entidad = request.entidad() != null ? request.entidad().toUpperCase() : "ARTICULOS";
         int pagina = request.pagina() != null && request.pagina() >= 0 ? request.pagina() : 0;

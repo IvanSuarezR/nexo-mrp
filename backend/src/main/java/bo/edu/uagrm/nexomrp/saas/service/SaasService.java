@@ -810,8 +810,15 @@ public class SaasService {
         final String finalSlug = dominioSlug;
         final PagoValidado pagoFinal = pagoValidado;
         transactionTemplate.executeWithoutResult(status -> {
-            Empresa empresa = empresaRepository.save(
-                    new Empresa(finalCodigo, request.razonSocial().trim(), finalSlug, tipoRubro, nitClean));
+            Empresa nueva = new Empresa(finalCodigo, request.razonSocial().trim(), finalSlug, tipoRubro, nitClean);
+            nueva.setCorreoContacto(textoOpcional(request.correoEmpresa()) != null
+                    ? request.correoEmpresa().trim().toLowerCase(Locale.ROOT)
+                    : emailClean);
+            nueva.setTelefono(textoOpcional(request.telefonoEmpresa()) != null
+                    ? request.telefonoEmpresa().trim()
+                    : textoOpcional(request.adminTelefono()));
+            nueva.setCiudad(textoOpcional(request.ciudad()));
+            Empresa empresa = empresaRepository.save(nueva);
 
             String estadoInicial = (pagoFinal != null
                     && "PENDIENTE_VERIFICACION".equalsIgnoreCase(pagoFinal.estadoPago()))
@@ -970,6 +977,9 @@ public class SaasService {
                 empresaId,
                 empresa.getRazonSocial(),
                 empresa.getNit(),
+                empresa.getCiudad(),
+                empresa.getCorreoContacto(),
+                empresa.getTelefono(),
                 empresa.getCreadoEn() == null ? null : empresa.getCreadoEn().atZone(ZoneOffset.UTC).toLocalDate(),
                 administrador == null ? null : administrador.getFullName(),
                 administrador == null ? null : administrador.getEmail(),
@@ -980,6 +990,10 @@ public class SaasService {
                 usuarioRepository.countByEmpresaId(empresaId),
                 articuloRepository.countGlobalByEmpresaId(empresaId),
                 solicitudPendiente);
+    }
+
+    private static String textoOpcional(String texto) {
+        return texto == null || texto.isBlank() ? null : texto.trim();
     }
 
     private String slugificar(String input) {

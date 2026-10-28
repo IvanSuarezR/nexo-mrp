@@ -18,6 +18,9 @@ export interface PlanSuscripcionResponse {
 export interface RegistroEmpresaRequest {
   razonSocial: string;
   nit: string;
+  ciudad?: string;
+  correoEmpresa?: string;
+  telefonoEmpresa?: string;
   tipoRubro?: string;
   planId: number;
   periodicidad: 'MENSUAL' | 'ANUAL';
@@ -135,6 +138,9 @@ export interface TenantResumenDto {
   idEmpresa: number;
   razonSocial: string;
   nit: string | null;
+  ciudad?: string | null;
+  correoContacto?: string | null;
+  telefono?: string | null;
   fechaRegistro: string | null;
   adminNombre: string | null;
   adminEmail: string | null;

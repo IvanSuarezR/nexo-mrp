@@ -34,6 +34,15 @@ public class Empresa {
     @Column(name = "nit", length = 50, unique = true)
     private String nit;
 
+    @Column(name = "correo_contacto", length = 150)
+    private String correoContacto;
+
+    @Column(name = "telefono", length = 30)
+    private String telefono;
+
+    @Column(name = "ciudad", length = 100)
+    private String ciudad;
+
     @Column(name = "activo", nullable = false)
     private boolean activo = true;
 
@@ -104,6 +113,30 @@ public class Empresa {
 
     public void setNit(String nit) {
         this.nit = nit;
+    }
+
+    public String getCorreoContacto() {
+        return correoContacto;
+    }
+
+    public void setCorreoContacto(String correoContacto) {
+        this.correoContacto = correoContacto;
+    }
+
+    public String getTelefono() {
+        return telefono;
+    }
+
+    public void setTelefono(String telefono) {
+        this.telefono = telefono;
+    }
+
+    public String getCiudad() {
+        return ciudad;
+    }
+
+    public void setCiudad(String ciudad) {
+        this.ciudad = ciudad;
     }
 
     public boolean isActivo() {

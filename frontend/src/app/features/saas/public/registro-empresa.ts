@@ -97,6 +97,34 @@ import { PlanSuscripcionResponse, RegistroEmpresaRequest } from '../data/saas.mo
               }
             </label>
             <label class="block space-y-1.5 text-sm font-medium text-slate-700">
+              <span class="whitespace-nowrap">Ciudad *</span>
+              <input class="campo" formControlName="ciudad" list="ciudades-registro" placeholder="Ej. Santa Cruz de la Sierra" autocomplete="address-level2" />
+              <datalist id="ciudades-registro">
+                @for (ciudad of ciudades; track ciudad) {
+                  <option [value]="ciudad"></option>
+                }
+              </datalist>
+              @if (f.ciudad.touched && f.ciudad.invalid) {
+                <small class="error">Indica la ciudad de la empresa.</small>
+              }
+            </label>
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <label class="space-y-1.5 text-sm font-medium text-slate-700">
+                <span>Correo de la empresa *</span>
+                <input class="campo" type="email" formControlName="correoEmpresa" placeholder="contacto@empresa.com" autocomplete="email" />
+                @if (f.correoEmpresa.touched && f.correoEmpresa.invalid) {
+                  <small class="error">Ingresa un correo válido.</small>
+                }
+              </label>
+              <label class="space-y-1.5 text-sm font-medium text-slate-700">
+                <span>Teléfono de la empresa *</span>
+                <input class="campo" type="tel" formControlName="telefonoEmpresa" placeholder="Ej. +591 3 3456789" autocomplete="tel" />
+                @if (f.telefonoEmpresa.touched && f.telefonoEmpresa.invalid) {
+                  <small class="error">Usa dígitos, espacios, +, - o paréntesis (mínimo 6).</small>
+                }
+              </label>
+            </div>
+            <label class="block space-y-1.5 text-sm font-medium text-slate-700">
               <span class="whitespace-nowrap">Rubro / Tipo de manufactura *</span>
               <select class="campo" formControlName="rubro">
                 <option value="MANUFACTURA_GENERAL">Manufactura general</option>
@@ -152,6 +180,10 @@ export class RegistroEmpresaPage {
   readonly errorMensaje = signal<string | null>(null);
   readonly nitErrorMensaje = signal<string | null>(null);
   private planGratis: PlanSuscripcionResponse | null = null;
+  readonly ciudades = [
+    'Santa Cruz de la Sierra', 'La Paz', 'El Alto', 'Cochabamba', 'Sucre',
+    'Oruro', 'Potosí', 'Tarija', 'Trinidad', 'Cobija',
+  ];
 
   readonly form = this.fb.nonNullable.group({
     adminNombre: ['', [Validators.required, Validators.minLength(2)]],
@@ -160,6 +192,9 @@ export class RegistroEmpresaPage {
     adminPassword: ['', [Validators.required, Validators.minLength(8)]],
     razonSocial: ['', [Validators.required, Validators.minLength(3)]],
     nit: ['', [Validators.required, Validators.pattern(/^\d{7,12}$/)]],
+    ciudad: ['', [Validators.required, Validators.maxLength(100)]],
+    correoEmpresa: ['', [Validators.required, Validators.email, Validators.maxLength(150)]],
+    telefonoEmpresa: ['', [Validators.required, Validators.pattern(/^[0-9+()\s-]{6,30}$/)]],
     rubro: ['MANUFACTURA_GENERAL', Validators.required],
   });
 
@@ -181,9 +216,11 @@ export class RegistroEmpresaPage {
     this.errorMensaje.set(null);
     this.nitErrorMensaje.set(null);
     this.f.razonSocial.markAsTouched();
-    this.f.nit.markAsTouched();
-    this.f.rubro.markAsTouched();
-    if (this.f.razonSocial.invalid || this.f.nit.invalid || this.f.rubro.invalid) return;
+    const datosEmpresa = [
+      this.f.razonSocial, this.f.nit, this.f.ciudad, this.f.correoEmpresa, this.f.telefonoEmpresa, this.f.rubro,
+    ];
+    datosEmpresa.forEach((control) => control.markAsTouched());
+    if (datosEmpresa.some((control) => control.invalid)) return;
 
     this.cargando.set(true);
     this.api.getPlanes().subscribe({
@@ -199,6 +236,9 @@ export class RegistroEmpresaPage {
         const payload: RegistroEmpresaRequest = {
           razonSocial: value.razonSocial.trim(),
           nit: value.nit.trim(),
+          ciudad: value.ciudad.trim(),
+          correoEmpresa: value.correoEmpresa.trim().toLowerCase(),
+          telefonoEmpresa: value.telefonoEmpresa.trim(),
           tipoRubro: value.rubro,
           rubro: value.rubro,
           planId: plan.id,

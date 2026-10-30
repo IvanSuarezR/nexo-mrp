@@ -17,13 +17,13 @@
 
 | Pieza | Versión / herramienta | Notas |
 |---|---|---|
-| Framework | **Angular 22** | **Standalone components** (no hay `NgModule`), signals y control flow `@if/@for` |
-| Lenguaje | **TypeScript 6**, `strict`, `strictTemplates` | `noPropertyAccessFromIndexSignature` activo |
-| UI | **PrimeNG 22** + `@primeuix/themes` (preset Aura) | Tema propio en `core/theme/nexo-preset.ts` |
+| Framework | **Angular 22.2** | **Standalone components** (no hay `NgModule`), signals y control flow `@if/@for`. Pide Node ≥ 24.15 (`scripts/ensure-node.ps1` baja el 24.21 a `.tools/` si el del equipo es más viejo) |
+| Lenguaje | **TypeScript 6.0**, `strict`, `strictTemplates` | `noPropertyAccessFromIndexSignature` activo. Angular 22 no admite TypeScript 7 |
+| UI | **PrimeNG 22.1** + `@primeuix/themes` (preset Aura) | Tema propio en `core/theme/nexo-preset.ts` |
 | CSS | **Tailwind 4** (`@use "tailwindcss"` + `@theme`) | Tokens propios en `src/styles.scss` |
 | Iconos | **PrimeIcons** (`pi pi-*`) | No se usan fuentes de iconos externas |
 | Tipografía | **Open Sans** (`@fontsource/open-sans`) | Se define como fuente por defecto |
-| Pruebas | **Vitest** vía `@angular/build:unit-test` (jsdom) | `describe/it/expect` importados de `vitest` |
+| Pruebas | **Vitest 5** vía `@angular/build:unit-test` (jsdom 29) | `describe/it/expect` importados de `vitest` |
 | Lint | **ESLint 10 + angular-eslint 22** (`import-x`) | Regla de fronteras entre features |
 | Formato | **Prettier** (`printWidth 100`, `singleQuote`) | `.editorconfig`: 2 espacios (4 en Java) |
 
@@ -329,6 +329,12 @@ empresa ni con el modo oscuro. Usa los tokens de arriba o las clases de Tailwind
 `emerald`…), que el modo oscuro ya adapta. Radios: `rounded-lg` (0.375rem) en controles,
 `rounded-xl` en tarjetas y `rounded-full` en pills.
 
+**Texto secundario con `text-muted`**, no `text-slate-400`: sobre blanco, slate-400 da 2.6:1 y se
+pierde en un proyector; `text-muted` da 4.8:1 en claro y se aclara en oscuro. `text-slate-400` solo
+dentro de zonas oscuras a propósito (consola del MRP, asistente de reportes, portada pública). Los
+íconos decorativos de estados vacíos pueden ir en `text-slate-300`. No uses opacidad en textos de
+color (`text-blue-800/90`): el modo oscuro solo adapta la clase sin opacidad.
+
 ### Modo oscuro
 
 - Se activa con `data-theme="dark"` en `<html>` (lo pone `TenantThemeService` según la
@@ -337,6 +343,8 @@ empresa ni con el modo oscuro. Usa los tokens de arriba o las clases de Tailwind
 - `core/theme/_tema-oscuro.scss` adapta las clases de Tailwind: los grises y los tintes claros
   (`bg-*-50/100/200`) se reasignan por variable y los textos oscuros de color (`text-*-600…900`) se
   aclaran. Lo oscuro a propósito (`bg-slate-800/900`) conserva su paleta y se eleva sobre la tarjeta.
+  `text-brand`, `text-brand-strong` y `text-danger` también se aclaran como texto; `bg-brand` y
+  `bg-danger` conservan su tono para que el texto blanco de los botones mantenga el contraste.
 - Un elemento que deba verse igual en ambos modos (por ejemplo, el fondo blanco de un logo) lleva la
   clase `tema-fijo-claro`.
 
@@ -349,7 +357,9 @@ empresa ni con el modo oscuro. Usa los tokens de arriba o las clases de Tailwind
   Sans 14px), el caso especial del `<dialog id="modal-detalle-articulo">` y el paginador compacto
   (`.compact-paginator`).
 - Tamaños de control de la app: `h-8`/`h-9`, texto `text-xs` (12px) y `text-[11px]` para
-  metadatos; títulos `text-lg sm:text-xl font-bold tracking-tight`.
+  metadatos; títulos `text-lg sm:text-xl font-bold tracking-tight`. Ojo: `html` usa 14px, así que
+  `1rem` = 14px y `h-8` mide 28px. Los botones táctiles principales del celular (barra superior) van
+  a 44px con `size-[44px] sm:size-9`.
 
 ### Botonera estándar
 

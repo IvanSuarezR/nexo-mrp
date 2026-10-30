@@ -31,6 +31,20 @@ comentarios y respuestas deben ir en español.
 7. Documenta cada cambio en el `.md` de su módulo (`docs/<sprint>/<módulo>/`) y verifica viendo la
    pantalla en modo claro y oscuro, no solo con pruebas.
 
+## UI/UX skills
+
+Estética, accesibilidad, prohibiciones, voz e íconos del proyecto están en `.ux-profile.md` (lo leen
+los skills de vectorlab-ux-skills y `frontend-design`). Edítalo directamente si cambian.
+Antes de tocar UI o textos, lee `.ux-profile.md` y el skill del tema (`page-patterns`, `viewports`,
+`forms`, `surfaces`, `loaders`, `empty-states`, `motion`). Antes de crear una página, nombra su
+patrón con `page-patterns` (el esqueleto de listado está en la guía del frontend, sección 13).
+Las pantallas deben pasar `viewports` a 375px y 1280px, y el contraste en claro y oscuro.
+Antes de terminar UI, corre `ux-audit`.
+
+Skills de ingeniería por tarea: `code-review` antes de abrir un PR, `testing-strategy` al diseñar
+pruebas de una HU, `debug` ante un error sin causa clara, `deploy-checklist` antes del PR
+`staging-main` → `main` (migraciones Flyway y secretos) y `tech-debt` para priorizar limpieza.
+
 ---
 
 ## Comandos (Linux/macOS)

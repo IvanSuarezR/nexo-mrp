@@ -1361,6 +1361,66 @@
         </div>
       </div>
 
+      <!-- Consultas guardadas de la empresa -->
+      @if (qbeConsultasGuardadas().length > 0) {
+        <div data-testid="qbe-guardadas" class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-semibold text-muted mr-1">Mis consultas:</span>
+          @for (c of qbeConsultasGuardadas(); track c.id) {
+            <span class="inline-flex items-center rounded-lg border border-line bg-card text-[11px] text-ink">
+              <button
+                type="button"
+                (click)="aplicarConsultaGuardadaQbe(c)"
+                [pTooltip]="c.descripcion || undefined"
+                tooltipPosition="top"
+                class="px-2.5 py-1 cursor-pointer hover:text-brand"
+              >
+                <i class="pi pi-bookmark text-[10px] mr-1"></i>{{ c.nombre }}
+              </button>
+              @if (qbeBorrandoId() === c.id) {
+                <button type="button" (click)="eliminarConsultaGuardadaQbe(c)" class="px-2 py-1 font-semibold text-red-600 cursor-pointer">
+                  Borrar
+                </button>
+                <button type="button" (click)="qbeBorrandoId.set(null)" class="px-2 py-1 text-muted cursor-pointer">
+                  Cancelar
+                </button>
+              } @else {
+                <button
+                  type="button"
+                  (click)="qbeBorrandoId.set(c.id)"
+                  [attr.aria-label]="'Borrar la consulta ' + c.nombre"
+                  class="px-2 py-1 text-muted hover:text-red-600 cursor-pointer"
+                >
+                  <i class="pi pi-trash text-[10px]"></i>
+                </button>
+              }
+            </span>
+          }
+        </div>
+      }
+
+      <!-- La pregunta no se relacionó con ninguna entidad -->
+      @if (qbeNoEntendido()) {
+        <div data-testid="qbe-no-entendido" class="rounded-xl border border-amber-200 bg-amber-50 p-3.5 space-y-2">
+          <p class="text-xs font-bold text-amber-900">
+            <i class="pi pi-question-circle mr-1"></i>No entendimos la pregunta
+          </p>
+          <p class="text-[11px] text-amber-800">
+            Nombra qué quieres ver (artículos, stock, pedidos, plan maestro u órdenes del MRP) y un criterio. Prueba con uno de estos ejemplos:
+          </p>
+          <div class="flex flex-wrap gap-1.5">
+            @for (sug of qbeSugerenciasIa(); track sug) {
+              <button
+                type="button"
+                (click)="aplicarSugerenciaQbe(sug)"
+                class="px-2.5 py-1 rounded-lg bg-white border border-amber-200 text-[11px] text-amber-900 hover:bg-amber-100 cursor-pointer"
+              >
+                {{ sug }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+
       <!-- Explicación y Criterios Inferidos -->
       @if (qbeExplicacionIa()) {
         <div class="bg-blue-50/80 border border-blue-200 rounded-xl p-3.5 shadow-2xs space-y-2">
@@ -1371,7 +1431,14 @@
               </div>
               <div>
                 <p class="text-xs font-bold text-slate-900">{{ qbeExplicacionIa() }}</p>
-                <p class="text-[11px] text-blue-700">Entidad analizada: <strong class="font-mono">{{ qbeEntidadSeleccionada() }}</strong></p>
+                <p class="text-[11px] text-blue-700 flex flex-wrap items-center gap-1.5">
+                  <span>Entidad analizada: <strong>{{ qbeEntidadActual()?.etiqueta ?? qbeEntidadSeleccionada() }}</strong></span>
+                  @if (qbeMotor() === 'IA') {
+                    <span data-testid="qbe-traducido-ia" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 border border-violet-200 font-semibold">
+                      <i class="pi pi-sparkles text-[10px]"></i>Traducido con IA
+                    </span>
+                  }
+                </p>
               </div>
             </div>
 
@@ -1398,12 +1465,10 @@
           <!-- Chips de Filtros Activos Inferidos -->
           @if (qbeFiltros().length > 0) {
             <div class="flex flex-wrap items-center gap-1.5 pt-1">
-              <span class="text-[10px] font-bold text-indigo-600 uppercase tracking-wider">Criterios Activos:</span>
+              <span class="text-[10px] font-bold text-indigo-600 uppercase tracking-wider">Así lo entendimos:</span>
               @for (f of qbeFiltros(); track $index; let idx = $index) {
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] bg-white border border-indigo-200 text-indigo-900 font-mono shadow-2xs">
-                  <strong>{{ f.campo }}</strong>
-                  <span class="text-indigo-500">{{ f.operador }}</span>
-                  <span class="font-bold text-slate-800">"{{ f.valor }}"</span>
+                <span data-testid="qbe-criterio" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] bg-white border border-indigo-200 text-indigo-900 shadow-2xs">
+                  <span>{{ describirFiltroQbe(f) }}</span>
                   <button
                     type="button"
                     (click)="eliminarFiltroQbe(idx); ejecutarConsultaQbe()"
@@ -1530,7 +1595,7 @@
         <div class="flex items-center justify-between bg-white px-4 py-2.5 rounded-xl border border-slate-200 shadow-2xs">
           <div class="flex items-center gap-2 text-xs text-slate-600">
             <span class="font-medium">Entidad consultada:</span>
-            <span class="font-mono font-semibold text-slate-900 bg-slate-100 px-2 py-0.5 rounded">{{ qbeEntidadSeleccionada() }}</span>
+            <span class="font-semibold text-slate-900 bg-slate-100 px-2 py-0.5 rounded">{{ qbeEntidadActual()?.etiqueta ?? qbeEntidadSeleccionada() }}</span>
           </div>
 
           <div class="flex items-center gap-2">
@@ -1575,17 +1640,31 @@
               </span>
             </div>
 
-            <!-- Acciones de Resultados: Exportar CSV y Llevar a Tablero BI -->
-            <div class="flex items-center gap-2">
+            <!-- Acciones de Resultados: guardar, descargar y llevar al tablero BI -->
+            <div class="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                (click)="exportarQbeCsv()"
-                [disabled]="qbeExportando()"
+                data-testid="qbe-guardar"
+                (click)="abrirGuardarConsultaQbe()"
                 class="inline-flex items-center gap-1.5 h-8 px-3 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-semibold cursor-pointer shadow-2xs"
               >
-                <i class="pi pi-download text-xs"></i>
-                <span>Exportar CSV</span>
+                <i class="pi pi-bookmark text-xs"></i>
+                <span>Guardar consulta</span>
               </button>
+
+              <div class="inline-flex items-center rounded-lg border border-slate-200 bg-white shadow-2xs overflow-hidden" role="group" aria-label="Descargar el resultado">
+                <span class="px-2.5 text-[11px] text-slate-500"><i class="pi pi-download text-[10px] mr-1"></i>Descargar</span>
+                @for (f of formatosExportacionQbe; track f.formato) {
+                  <button
+                    type="button"
+                    (click)="exportarQbe(f.formato)"
+                    [disabled]="qbeExportando()"
+                    class="h-8 px-2.5 border-l border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer disabled:opacity-50"
+                  >
+                    {{ f.etiqueta }}
+                  </button>
+                }
+              </div>
 
               <button
                 type="button"
@@ -1599,13 +1678,50 @@
             </div>
           </div>
 
+          @if (qbeMostrarGuardar()) {
+            <form
+              data-testid="qbe-form-guardar"
+              (ngSubmit)="guardarConsultaQbe()"
+              class="px-4 py-3 border-b border-slate-200 flex flex-col sm:flex-row sm:items-end gap-2"
+            >
+              <label class="flex-1 text-xs font-semibold text-slate-700">
+                Nombre de la consulta
+                <input
+                  type="text"
+                  name="nombreConsulta"
+                  maxlength="120"
+                  [ngModel]="qbeNombreGuardar()"
+                  (ngModelChange)="qbeNombreGuardar.set($event)"
+                  placeholder="Ej.: Materiales comprados clase A"
+                  class="mt-1 w-full h-9 px-3 border border-slate-200 rounded-lg text-xs font-normal bg-white text-slate-800 outline-none focus:border-blue-500"
+                />
+              </label>
+              <div class="flex gap-2">
+                <button
+                  type="submit"
+                  [disabled]="qbeGuardando() || !qbeNombreGuardar().trim()"
+                  class="h-9 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50"
+                >
+                  {{ qbeGuardando() ? 'Guardando…' : 'Guardar' }}
+                </button>
+                <button
+                  type="button"
+                  (click)="qbeMostrarGuardar.set(false)"
+                  class="h-9 px-3 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                >
+                  Cancelar
+                </button>
+              </div>
+            </form>
+          }
+
           <!-- Tabla de Datos Relacionales Pura -->
           <div class="overflow-x-auto max-h-[500px]">
             <table class="w-full text-xs text-left">
               <thead class="bg-slate-50 text-[11px] font-semibold text-slate-600 uppercase border-b border-slate-200 sticky top-0 z-10">
                 <tr>
                   @for (col of qbeResultado()?.columnas; track col) {
-                    <th class="px-3.5 py-2.5 font-mono">{{ col }}</th>
+                    <th class="px-3.5 py-2.5">{{ etiquetaCampoQbe(col) }}</th>
                   }
                 </tr>
               </thead>
@@ -1613,7 +1729,7 @@
                 @for (fila of qbeResultado()?.filas; track $index) {
                   <tr class="border-b border-slate-100 hover:bg-slate-50/70 transition-colors">
                     @for (col of qbeResultado()?.columnas; track col) {
-                      <td class="px-3.5 py-2 font-mono text-slate-800">{{ fila[col] ?? '-' }}</td>
+                      <td class="px-3.5 py-2 text-slate-800">{{ valorCeldaQbe(col, fila[col]) }}</td>
                     }
                   </tr>
                 } @empty {

@@ -37,6 +37,9 @@ import {
   QbeConsultaRequest,
   QbeEntidadMetadato,
   QbeFiltro,
+  ConsultaQbeGuardadaItem,
+  ConfiguracionConsultaQbe,
+  FormatoExportacionQbe,
   QbeGraficoSerieItem,
   QbeResultadoResponse,
   ReportePaginadoResponse,
@@ -424,6 +427,21 @@ export class InformesComponent implements OnInit, OnDestroy {
   // Sin filtros al abrir: la consulta y el tablero BI muestran todos los registros de la empresa.
   readonly qbeFiltros = signal<QbeFiltro[]>([]);
   readonly qbeResultado = signal<QbeResultadoResponse | null>(null);
+  /** IA si la última pregunta la tradujo el modelo de lenguaje; null al editar a mano. */
+  readonly qbeMotor = signal<'IA' | 'LOCAL' | null>(null);
+  /** La última pregunta no se relacionó con ninguna entidad. */
+  readonly qbeNoEntendido = signal(false);
+  readonly qbeConsultasGuardadas = signal<ConsultaQbeGuardadaItem[]>([]);
+  readonly qbeMostrarGuardar = signal(false);
+  readonly qbeNombreGuardar = signal('');
+  readonly qbeGuardando = signal(false);
+  /** Consulta guardada a la que se le pidió confirmar el borrado. */
+  readonly qbeBorrandoId = signal<number | null>(null);
+  readonly formatosExportacionQbe: { formato: FormatoExportacionQbe; etiqueta: string }[] = [
+    { formato: 'xlsx', etiqueta: 'Excel' },
+    { formato: 'csv', etiqueta: 'CSV' },
+    { formato: 'pdf', etiqueta: 'PDF' },
+  ];
 
   // Configuración del Graficador Dinámico QBE
   readonly qbeTipoGrafico = signal<TipoGraficoQbe>('tabla');
@@ -1016,19 +1034,20 @@ export class InformesComponent implements OnInit, OnDestroy {
     this.reportesService.interpretarQbe(prompt).subscribe({
       next: (res) => {
         this.qbeInterpretandoIa.set(false);
-        this.qbeEntidadSeleccionada.set(res.entidadDetectada);
-        this.qbeFiltros.set(res.consulta.filtros || []);
-        this.qbeExplicacionIa.set(res.explicacion);
         if (res.sugerencias && res.sugerencias.length > 0) {
           this.qbeSugerenciasIa.set(res.sugerencias);
         }
-
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Consulta Interpretada',
-          detail: `Entidad: ${res.entidadDetectada} (${res.consulta.filtros?.length ?? 0} filtros aplicados).`,
-        });
-
+        // Una pregunta que no se relacionó con nada no se convierte en una consulta inventada.
+        this.qbeNoEntendido.set(!res.entendido);
+        if (!res.entendido) {
+          this.qbeExplicacionIa.set(null);
+          this.qbeMotor.set(null);
+          return;
+        }
+        this.qbeEntidadSeleccionada.set(res.entidadDetectada);
+        this.qbeFiltros.set(res.consulta.filtros || []);
+        this.qbeExplicacionIa.set(res.explicacion);
+        this.qbeMotor.set(res.motor);
         this.ejecutarConsultaQbe();
       },
       error: () => {
@@ -1049,6 +1068,8 @@ export class InformesComponent implements OnInit, OnDestroy {
   limpiarFiltrosQbe(): void {
     this.qbeFiltros.set([]);
     this.qbeExplicacionIa.set(null);
+    this.qbeMotor.set(null);
+    this.qbeNoEntendido.set(false);
     this.qbePromptIa.set('');
     this.ejecutarConsultaQbe();
   }
@@ -1105,6 +1126,7 @@ export class InformesComponent implements OnInit, OnDestroy {
       next: (data) => {
         this.qbeEntidades.set(data);
         this.ejecutarConsultaQbe();
+        this.cargarApoyosQbe();
       },
       error: (err) => {
         this.qbeLoading.set(false);
@@ -1198,6 +1220,10 @@ export class InformesComponent implements OnInit, OnDestroy {
   }
 
   exportarQbeCsv(): void {
+    this.exportarQbe('csv');
+  }
+
+  exportarQbe(formato: FormatoExportacionQbe): void {
     this.qbeExportando.set(true);
     const request: QbeConsultaRequest = {
       entidad: this.qbeEntidadSeleccionada(),
@@ -1206,14 +1232,137 @@ export class InformesComponent implements OnInit, OnDestroy {
       tamano: 5000,
     };
 
-    this.reportesService.exportarQbeCsv(request).subscribe({
+    this.reportesService.exportarQbe(request, formato).subscribe({
       next: (blob) => {
         const timestamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 15);
-        this.reportesService.descargarArchivo(blob, `Consulta_QBE_${request.entidad}_${timestamp}.csv`);
+        this.reportesService.descargarArchivo(blob, `Consulta_QBE_${request.entidad}_${timestamp}.${formato}`);
         this.qbeExportando.set(false);
       },
       error: () => {
         this.qbeExportando.set(false);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'No se pudo exportar',
+          detail: 'Vuelve a intentarlo en unos segundos.',
+        });
+      },
+    });
+  }
+
+  /** Ejemplos con los nombres reales de la empresa y las consultas guardadas. */
+  private cargarApoyosQbe(): void {
+    this.reportesService.getSugerenciasQbe().subscribe({
+      next: (sugerencias) => {
+        if (sugerencias.length > 0) this.qbeSugerenciasIa.set(sugerencias);
+      },
+      error: () => undefined,
+    });
+    this.reportesService.getConsultasQbeGuardadas().subscribe({
+      next: (consultas) => this.qbeConsultasGuardadas.set(consultas),
+      error: () => undefined,
+    });
+  }
+
+  /** Nombre legible de un campo de la entidad consultada: leadTime → Tiempo de Entrega (Días). */
+  etiquetaCampoQbe(campo: string): string {
+    return this.qbeEntidadActual()?.campos.find((c) => c.campo === campo)?.etiqueta ?? campo;
+  }
+
+  /** Valor para mostrar: PRODUCTO_TERMINADO → Producto terminado, true → Sí. */
+  valorCeldaQbe(campo: string, valor: unknown): string {
+    if (valor === null || valor === undefined || valor === '') return '-';
+    const tipo = this.qbeEntidadActual()?.campos.find((c) => c.campo === campo)?.tipo;
+    if (tipo === 'BOOLEANO') return String(valor) === 'true' ? 'Sí' : 'No';
+    if (tipo === 'OPCION') {
+      const texto = String(valor).replace(/_/g, ' ').toLowerCase();
+      return texto.charAt(0).toUpperCase() + texto.slice(1);
+    }
+    return String(valor);
+  }
+
+  /** "Clase ABC es A", "Tiempo de Entrega (Días) mayor que 3". */
+  describirFiltroQbe(filtro: QbeFiltro): string {
+    const operadores: Record<string, string> = {
+      IGUAL: 'es',
+      DIFERENTE: 'no es',
+      CONTIENE: 'contiene',
+      MAYOR_QUE: 'mayor que',
+      MENOR_QUE: 'menor que',
+      ENTRE: 'entre',
+    };
+    const valor = this.valorCeldaQbe(filtro.campo, filtro.valor);
+    const hasta = filtro.operador === 'ENTRE' ? ` y ${filtro.valorHasta ?? ''}` : '';
+    return `${this.etiquetaCampoQbe(filtro.campo)} ${operadores[filtro.operador] ?? filtro.operador} ${valor}${hasta}`;
+  }
+
+  abrirGuardarConsultaQbe(): void {
+    this.qbeNombreGuardar.set(this.qbePromptIa().trim().slice(0, 120));
+    this.qbeMostrarGuardar.set(true);
+  }
+
+  guardarConsultaQbe(): void {
+    const nombre = this.qbeNombreGuardar().trim();
+    if (!nombre || this.qbeGuardando()) return;
+    const configuracion: ConfiguracionConsultaQbe = {
+      entidad: this.qbeEntidadSeleccionada(),
+      filtros: this.qbeFiltros().filter((f) => f.valor && f.valor.trim() !== ''),
+      pregunta: this.qbePromptIa().trim() || undefined,
+    };
+    this.qbeGuardando.set(true);
+    this.reportesService
+      .guardarConsultaQbe({
+        nombre,
+        descripcion: this.qbeExplicacionIa() ?? '',
+        entidad: configuracion.entidad,
+        configuracionJson: JSON.stringify(configuracion),
+      })
+      .subscribe({
+        next: (guardada) => {
+          this.qbeConsultasGuardadas.update((lista) => [guardada, ...lista]);
+          this.qbeGuardando.set(false);
+          this.qbeMostrarGuardar.set(false);
+          this.messageService.add({ severity: 'success', summary: 'Consulta guardada', detail: nombre });
+        },
+        error: (err) => {
+          this.qbeGuardando.set(false);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'No se pudo guardar la consulta',
+            detail: err?.error?.message ?? 'Vuelve a intentarlo en unos segundos.',
+          });
+        },
+      });
+  }
+
+  aplicarConsultaGuardadaQbe(consulta: ConsultaQbeGuardadaItem): void {
+    let configuracion: ConfiguracionConsultaQbe;
+    try {
+      configuracion = JSON.parse(consulta.configuracionJson) as ConfiguracionConsultaQbe;
+    } catch {
+      configuracion = { entidad: consulta.entidad, filtros: [] };
+    }
+    this.qbeEntidadSeleccionada.set(configuracion.entidad || consulta.entidad);
+    this.qbeFiltros.set(configuracion.filtros ?? []);
+    this.qbePromptIa.set(configuracion.pregunta ?? '');
+    this.qbeExplicacionIa.set(`Consulta guardada: ${consulta.nombre}.`);
+    this.qbeMotor.set(null);
+    this.qbeNoEntendido.set(false);
+    this.ejecutarConsultaQbe();
+  }
+
+  eliminarConsultaGuardadaQbe(consulta: ConsultaQbeGuardadaItem): void {
+    this.reportesService.eliminarConsultaQbe(consulta.id).subscribe({
+      next: () => {
+        this.qbeConsultasGuardadas.update((lista) => lista.filter((c) => c.id !== consulta.id));
+        this.qbeBorrandoId.set(null);
+      },
+      error: () => {
+        this.qbeBorrandoId.set(null);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'No se pudo borrar la consulta',
+          detail: 'Vuelve a intentarlo en unos segundos.',
+        });
       },
     });
   }

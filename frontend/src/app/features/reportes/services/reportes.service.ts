@@ -185,12 +185,19 @@ export class ReportesService {
     );
   }
 
-  exportarQbeCsv(
-    request: import('../models/reportes.models').QbeConsultaRequest
+  exportarQbe(
+    request: import('../models/reportes.models').QbeConsultaRequest,
+    formato: import('../models/reportes.models').FormatoExportacionQbe = 'csv'
   ): Observable<Blob> {
     return this.http.post(`${this.baseUrl}/qbe/exportar`, request, {
+      params: { formato },
       responseType: 'blob',
     });
+  }
+
+  /** Preguntas de ejemplo armadas con los nombres reales de la empresa. */
+  getSugerenciasQbe(): Observable<string[]> {
+    return this.http.get<string[]>(`${this.baseUrl}/qbe/sugerencias`);
   }
 
   interpretarQbe(
@@ -368,7 +375,7 @@ export class ReportesService {
 
   getConsultasQbeGuardadas(): Observable<import('../models/reportes.models').ConsultaQbeGuardadaItem[]> {
     return this.http.get<import('../models/reportes.models').ConsultaQbeGuardadaItem[]>(
-      `${this.baseUrl}/qbe/guardadas`
+      `${this.baseUrl}/qbe/consultas-guardadas`
     );
   }
 
@@ -376,13 +383,13 @@ export class ReportesService {
     request: import('../models/reportes.models').GuardarConsultaQbeRequest
   ): Observable<import('../models/reportes.models').ConsultaQbeGuardadaItem> {
     return this.http.post<import('../models/reportes.models').ConsultaQbeGuardadaItem>(
-      `${this.baseUrl}/qbe/guardadas`,
+      `${this.baseUrl}/qbe/consultas-guardadas`,
       request
     );
   }
 
   eliminarConsultaQbe(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/qbe/guardadas/${id}`);
+    return this.http.delete<void>(`${this.baseUrl}/qbe/consultas-guardadas/${id}`);
   }
 
   // =========================================================================

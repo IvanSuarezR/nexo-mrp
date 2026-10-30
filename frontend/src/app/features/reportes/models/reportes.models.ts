@@ -116,6 +116,19 @@ export interface QbeInterpretacionResponse {
   explicacion: string;
   entidadDetectada: string;
   sugerencias: string[];
+  /** IA: la tradujo un modelo de lenguaje; LOCAL: el intérprete por palabras clave. */
+  motor: 'IA' | 'LOCAL';
+  /** false si la frase no se relacionó con ninguna entidad: no hay consulta que ejecutar. */
+  entendido: boolean;
+}
+
+export type FormatoExportacionQbe = 'xlsx' | 'csv' | 'pdf';
+
+/** Lo que se guarda de una consulta QBE para volver a aplicarla. */
+export interface ConfiguracionConsultaQbe {
+  entidad: string;
+  filtros: QbeFiltro[];
+  pregunta?: string;
 }
 
 export type TipoGraficoQbe = 'tabla' | 'barras' | 'donut' | 'lineas';

@@ -18,9 +18,9 @@
       ],
       "pasos": [
         "Abre la dirección de NexoMRP y pulsa **Iniciar sesión** (arriba a la derecha de la página de inicio).",
-        "Escribe tu **Correo de trabajo** y tu **Contraseña**.",
-        "Marca **Recordarme en este equipo** solo si la computadora es tuya.",
-        "Pulsa **Ingresar a la plataforma**. Después de 5 intentos fallidos la cuenta se bloquea 15 minutos."
+        "Escribe tu **Correo electrónico** y tu **Contraseña**.",
+        "Deja marcado **Recordarme** solo si la computadora es tuya: la sesión sigue abierta al cerrar el navegador, hasta 8 horas. Sin marcarlo, se cierra al cerrar la pestaña.",
+        "Pulsa **Iniciar sesión**. Después de 5 intentos fallidos la cuenta se bloquea 15 minutos. **Volver al inicio**, arriba a la izquierda, regresa a la página de inicio."
       ],
       "ruta": "/login",
       "alcance": "todos"

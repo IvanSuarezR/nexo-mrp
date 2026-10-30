@@ -14,7 +14,7 @@ Nada de esto está en `main` (producción).
 | 4 | Manual tipo asistente IA, que respete roles (el error de BoutiqueCruz) | Asistente del manual en la web (**Ayuda**) y en el celular, con IA si hay clave y respuestas locales si no | [ayuda/asistente-del-manual.md](ayuda/asistente-del-manual.md) |
 | 5 | Modo oscuro para todos, no solo por la personalización | Apariencia propia de cada persona (claro, oscuro, del dispositivo o de la empresa), guardada en su cuenta | [§3](#3-y-5-configuración-modo-oscuro-y-personalización) |
 | 6 | La APK no debe pedir "Servidor" | El servidor se fija al compilar (`--dart-define=API_URL=...`) | [movil/hu54-app-movil-y-escaneo.md](movil/hu54-app-movil-y-escaneo.md) |
-| 7 | El `/login` de antes era más bonito | Diseño de dos paneles: marca a la izquierda (como la portada) y formulario a la derecha | [§7](#7-y-8-inicio-de-sesión-y-recuperación-de-la-contraseña) |
+| 7 | El `/login` de antes era más bonito | Se restauró el diseño del 13/10 (foto del almacén, logo grande y tarjeta), con **Volver al inicio** | [§7](#7-y-8-inicio-de-sesión-y-recuperación-de-la-contraseña) |
 | 8 | ¿Funciona "olvidé mi contraseña"? | No funcionaba: el correo está apagado y el enlace del correo tenía un formato que la página no leía. Corregido, y el Admin puede generar el enlace sin correo | [§7](#7-y-8-inicio-de-sesión-y-recuperación-de-la-contraseña) |
 | 9 | Los planes muestran lo obvio | Cada tarjeta muestra sus límites y lo que agrega frente al plan anterior; lo común va en una línea y el detalle en **Comparar planes en detalle** | [§2](#2-y-9-mejora-de-plan-y-tarjetas-de-los-planes) |
 | 10 | La APK era muy simple y no seguía la personalización | Inicio con cabecera de la empresa, resumen, botón **Escanear y registrar**, barra inferior (Inicio, Ayuda, Ajustes), modo oscuro y logo de la empresa | [movil/hu54-app-movil-y-escaneo.md](movil/hu54-app-movil-y-escaneo.md) |
@@ -56,10 +56,28 @@ Nada de esto está en `main` (producción).
 
 ## 7 y 8. Inicio de sesión y recuperación de la contraseña
 
-- `features/auth/pages/login.html`: panel de marca (azul noche, frase de la portada, cuatro puntos y
-  una vista previa con cifras) y formulario con íconos, mostrar/ocultar contraseña, errores al salir
-  del campo y la caja **¿Eres una empresa nueva?**. Usa los tokens: respeta el color de la empresa y el
-  modo oscuro.
+- `features/auth/pages/login.html`: primero se hizo un diseño de dos paneles; el equipo prefirió el
+  `/login` del 13/10 (commit `9092114`) y se restauró: foto `login-bg.jpg` de fondo, degradado blanco
+  con `logo-nexo.png` a la izquierda y tarjeta con `logo-nexo2.png` (o el logo de la empresa), textos
+  `LOGIN.*` de i18n, **Recordarme** y botón **Iniciar sesión →**. Se le agregó lo que el original no
+  tenía:
+  - **Volver al inicio** (arriba a la izquierda, a la portada), **¿Olvidaste tu contraseña?** y
+    **Crear una cuenta**.
+  - Rótulos que ocupan el lugar del texto de ejemplo y suben al borde al escribir (el original solo
+    tenía texto de ejemplo), errores al salir del campo y botón siempre pulsable.
+  - Textos de 12 px como mínimo y controles de 44 px.
+  - Tokens del tema: en modo oscuro la tarjeta es oscura, la foto se oscurece más y el logo grande se
+    ve en blanco.
+  - En el dominio de la plataforma el backend devuelve una paleta neutra gris; el login conserva ahí el
+    azul de NexoMRP (`azulNexo`) y con el subdominio de una empresa usa su color.
+- **Recordarme** no hacía nada: la sesión se guardaba siempre en `sessionStorage`. Ahora
+  `AuthService.login(email, password, recordar)` la guarda en `localStorage` si está marcado (sigue
+  abierta al cerrar el navegador hasta que vence el token, 8 h, y se comparte entre pestañas) y en
+  `sessionStorage` si no. Al iniciar, el servicio lee primero `localStorage`. Cerrar sesión borra los
+  dos, y un ingreso nuevo borra la copia del otro almacenamiento. Un token vencido da 401 y
+  `auth.interceptor` cierra la sesión. El registro de empresa y la renovación del token (`setSession`) usan el almacenamiento de la
+  sesión actual (`sessionStorage` si no hay una recordada).
+  Pruebas en `auth.service.spec.ts` ("Recordarme").
 - **Cómo funciona la recuperación**: `POST /api/auth/recuperar-password` genera un token aleatorio de
   32 bytes, guarda solo su SHA-256, vence en 30 minutos, sirve una vez, anula los anteriores y la
   respuesta es la misma exista o no la cuenta (no revela correos). Lo limita el rate limit de

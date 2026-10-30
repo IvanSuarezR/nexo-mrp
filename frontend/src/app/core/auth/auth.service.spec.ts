@@ -130,3 +130,68 @@ describe('AuthService.syncPlanModules', () => {
     expect(cambio).toBe(false);
   });
 });
+
+describe('AuthService: Recordarme', () => {
+  const respuesta = (token: string) => ({
+    accessToken: token,
+    tokenType: 'Bearer',
+    expiresAt: '2099-01-01T00:00:00Z',
+    user: { id: 1, fullName: 'Ana Admin', email: 'a@a.com', roles: ['ADMINISTRADOR'] },
+  });
+
+  function preparar(): { auth: AuthService; http: HttpTestingController } {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const auth = TestBed.inject(AuthService);
+    const http = TestBed.inject(HttpTestingController);
+    http.match(() => true).forEach((pendiente) => pendiente.flush({}));
+    return { auth, http };
+  }
+
+  function ingresar(recordar: boolean, token: string): AuthService {
+    const { auth, http } = preparar();
+    auth.login('a@a.com', 'Password123!', recordar).subscribe();
+    http.expectOne((r) => r.url.endsWith('/api/auth/login')).flush(respuesta(token));
+    return auth;
+  }
+
+  beforeEach(() => {
+    sessionStorage.clear();
+    localStorage.clear();
+  });
+
+  it('sin marcar, la sesión queda solo en esta pestaña', () => {
+    const token = fakeJwt({ roles: ['ADMINISTRADOR'] });
+    ingresar(false, token);
+    expect(sessionStorage.getItem(TOKEN_KEY)).toBe(token);
+    expect(localStorage.getItem(TOKEN_KEY)).toBeNull();
+  });
+
+  it('marcado, la sesión sigue al volver a abrir el navegador', () => {
+    const token = fakeJwt({ roles: ['ADMINISTRADOR'] });
+    ingresar(true, token);
+    expect(localStorage.getItem(TOKEN_KEY)).toBe(token);
+    expect(sessionStorage.getItem(TOKEN_KEY)).toBeNull();
+
+    // Navegador nuevo: la pestaña empieza sin sessionStorage y el servicio se crea otra vez.
+    sessionStorage.clear();
+    TestBed.resetTestingModule();
+    expect(preparar().auth.token()).toBe(token);
+  });
+
+  it('cerrar sesión borra la sesión recordada', () => {
+    const auth = ingresar(true, fakeJwt({ roles: ['ADMINISTRADOR'] }));
+    auth.clearSession();
+    expect(localStorage.getItem(TOKEN_KEY)).toBeNull();
+    expect(localStorage.getItem(USER_KEY)).toBeNull();
+    expect(auth.token()).toBeNull();
+  });
+
+  it('un ingreso sin marcar reemplaza la sesión recordada anterior', () => {
+    ingresar(true, fakeJwt({ roles: ['ADMINISTRADOR'], n: 1 }));
+    TestBed.resetTestingModule();
+    const nuevo = fakeJwt({ roles: ['ADMINISTRADOR'], n: 2 });
+    ingresar(false, nuevo);
+    expect(localStorage.getItem(TOKEN_KEY)).toBeNull();
+    expect(sessionStorage.getItem(TOKEN_KEY)).toBe(nuevo);
+  });
+});

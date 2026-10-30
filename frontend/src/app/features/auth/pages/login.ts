@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -7,6 +7,9 @@ import { ApiError } from '@core/auth/auth.models';
 import { AuthService } from '@core/auth/auth.service';
 import { TenantThemeService } from '@core/theme/tenant-theme.service';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+
+/** Color primario de la configuración pública neutra (TenantUiConfigService.neutralPublicConfig). */
+const PRIMARIO_NEUTRO = '#475569';
 
 @Component({
   selector: 'app-login',
@@ -42,13 +45,15 @@ export class Login implements OnInit {
 
   readonly logoSrc = this.theme.logoSrc;
   readonly loadError = this.theme.loadError;
-
-  protected readonly puntos = [
-    { icono: 'pi-calendar', texto: 'Planificación MRP' },
-    { icono: 'pi-box', texto: 'Inventario al día' },
-    { icono: 'pi-sitemap', texto: 'Listas de materiales' },
-    { icono: 'pi-mobile', texto: 'App con escáner' },
-  ];
+  /** En modo oscuro el logo grande se ve en blanco y la foto se oscurece más. */
+  protected readonly oscuro = computed(() => this.theme.modoEfectivo() === 'OSCURO');
+  /**
+   * En el dominio de la plataforma el backend devuelve una paleta neutra (gris): aquí se conserva el
+   * azul de NexoMRP. Con el subdominio de una empresa se usa su color.
+   */
+  protected readonly azulNexo = computed(
+    () => this.theme.config().colorPrimario.toUpperCase() === PRIMARIO_NEUTRO,
+  );
 
   /** Los errores de un campo se muestran al salir de él o al intentar ingresar, no mientras se escribe. */
   protected mostrarError(campo: 'email' | 'password'): boolean {
@@ -75,9 +80,9 @@ export class Login implements OnInit {
     }
     this.loading.set(true);
     this.error.set('');
-    const { email, password } = this.form.getRawValue();
+    const { email, password, rememberMe } = this.form.getRawValue();
     this.auth
-      .login(email, password)
+      .login(email, password, rememberMe)
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: () => {

@@ -45,7 +45,12 @@ export class AuthService {
   private readonly sessionResetService = inject(SessionResetService);
   private readonly baseUrl = `${environment.apiUrl}/api/auth`;
 
-  private readonly tokenState = signal<string | null>(sessionStorage.getItem(TOKEN_KEY));
+  /**
+   * Dónde vive la sesión: localStorage si la persona marcó "Recordarme" (sigue abierta al cerrar el
+   * navegador, hasta que vence el token) y sessionStorage si no (se cierra con la pestaña).
+   */
+  private almacen: Storage = localStorage.getItem(TOKEN_KEY) ? localStorage : sessionStorage;
+  private readonly tokenState = signal<string | null>(this.almacen.getItem(TOKEN_KEY));
   private readonly userState = signal<CurrentUser | null>(this.readStoredUser());
   private readonly loadingUserState = signal<boolean>(false);
   private hasLoadedUser = false;
@@ -142,7 +147,7 @@ export class AuthService {
         return current;
       }),
       tap((u) => {
-        sessionStorage.setItem(USER_KEY, JSON.stringify(u));
+        this.almacen.setItem(USER_KEY, JSON.stringify(u));
         this.userState.set(u);
         this.hasLoadedUser = true;
         this.loadingUserState.set(false);
@@ -216,12 +221,15 @@ export class AuthService {
   /**
    * Petición real al backend: POST /api/auth/login
    */
-  login(email: string, password: string): Observable<LoginResponse> {
+  login(email: string, password: string, recordar = false): Observable<LoginResponse> {
     const payload = { email: email.trim(), password };
 
     return this.http.post<BackendLoginResponse>(`${this.baseUrl}/login`, payload).pipe(
       map((res) => this.toLoginResponse(res)),
-      tap((res) => this.setSession(res))
+      tap((res) => {
+        this.almacen = recordar ? localStorage : sessionStorage;
+        this.setSession(res);
+      })
     );
   }
 
@@ -285,8 +293,12 @@ export class AuthService {
    * Usa exactamente el mismo mecanismo que login().
    */
   setSession(loginResponse: LoginResponse): void {
-    sessionStorage.setItem(TOKEN_KEY, loginResponse.accessToken);
-    sessionStorage.setItem(USER_KEY, JSON.stringify(loginResponse.user));
+    // Una sola copia: la del otro almacenamiento podría ser de una sesión anterior.
+    const otro = this.almacen === localStorage ? sessionStorage : localStorage;
+    otro.removeItem(TOKEN_KEY);
+    otro.removeItem(USER_KEY);
+    this.almacen.setItem(TOKEN_KEY, loginResponse.accessToken);
+    this.almacen.setItem(USER_KEY, JSON.stringify(loginResponse.user));
     this.tokenState.set(loginResponse.accessToken);
     this.userState.set(loginResponse.user);
     this.hasLoadedUser = true;
@@ -319,7 +331,7 @@ export class AuthService {
         } as CurrentUser;
       }),
       tap((u) => {
-        sessionStorage.setItem(USER_KEY, JSON.stringify(u));
+        this.almacen.setItem(USER_KEY, JSON.stringify(u));
         this.userState.set(u);
         this.hasLoadedUser = true;
       })
@@ -348,7 +360,7 @@ export class AuthService {
         };
       }),
       tap((user) => {
-        sessionStorage.setItem(USER_KEY, JSON.stringify(user));
+        this.almacen.setItem(USER_KEY, JSON.stringify(user));
         this.userState.set(user);
         this.hasLoadedUser = true;
       })
@@ -363,7 +375,7 @@ export class AuthService {
         const actual = this.userState();
         if (!actual) return;
         const user = { ...actual, tema: guardado };
-        sessionStorage.setItem(USER_KEY, JSON.stringify(user));
+        this.almacen.setItem(USER_KEY, JSON.stringify(user));
         this.userState.set(user);
       })
     );
@@ -381,8 +393,11 @@ export class AuthService {
   }
 
   clearSession(): void {
-    sessionStorage.removeItem(TOKEN_KEY);
-    sessionStorage.removeItem(USER_KEY);
+    for (const almacen of [sessionStorage, localStorage]) {
+      almacen.removeItem(TOKEN_KEY);
+      almacen.removeItem(USER_KEY);
+    }
+    this.almacen = sessionStorage;
     this.tokenState.set(null);
     this.userState.set(null);
     this.hasLoadedUser = false;
@@ -390,7 +405,7 @@ export class AuthService {
   }
 
   private readStoredUser(): CurrentUser | null {
-    const value = sessionStorage.getItem(USER_KEY);
+    const value = this.almacen.getItem(USER_KEY);
     if (!value) return null;
     try {
       const parsed = JSON.parse(value) as CurrentUser;
@@ -400,7 +415,7 @@ export class AuthService {
       }
       return parsed;
     } catch {
-      sessionStorage.removeItem(USER_KEY);
+      this.almacen.removeItem(USER_KEY);
       return null;
     }
   }

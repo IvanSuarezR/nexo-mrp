@@ -13,13 +13,16 @@
 
 1. Abre la dirección de NexoMRP y pulsa **Iniciar sesión** (arriba a la derecha de la página de
    inicio).
-2. Escribe tu **Correo de trabajo** y tu **Contraseña**.
-3. Marca **Recordarme en este equipo** solo si la computadora es tuya.
-4. Pulsa **Ingresar a la plataforma**.
+2. Escribe tu **Correo electrónico** y tu **Contraseña**.
+3. Deja marcado **Recordarme** solo si la computadora es tuya: la sesión sigue abierta aunque cierres el
+   navegador, hasta 8 horas. Sin marcarlo, la sesión se cierra al cerrar la pestaña.
+4. Pulsa **Iniciar sesión**.
 
 Entrarás al **Tablero** de tu empresa; el Super Admin entra a su consola de empresas. En una
-computadora, la pantalla de inicio de sesión muestra a la izquierda el panel de NexoMRP; en el celular
-solo verás el formulario.
+computadora, la pantalla muestra la foto del almacén con el logo de NexoMRP a la izquierda; en el
+celular solo verás la tarjeta del formulario. **Volver al inicio**, arriba a la izquierda, te lleva a la
+página de inicio con la información de NexoMRP y sus planes; **Crear una cuenta**, debajo del botón,
+registra una empresa nueva ([capítulo 2](02-registro-y-plan.md)).
 
 > Después de 5 intentos fallidos la cuenta se bloquea 15 minutos. Si no recuerdas la contraseña,
 > recupérala en vez de seguir probando: recuperarla también desbloquea la cuenta.

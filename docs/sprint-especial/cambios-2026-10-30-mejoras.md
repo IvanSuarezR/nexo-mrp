@@ -204,6 +204,22 @@ paso a producción se probó en un PostgreSQL 18 temporal (cluster propio con `i
   datos iniciales, y `staging-main` aplica V18–V42 encima sin fallas. Pasan también las pruebas de
   bitácora y recuperación de contraseña sobre esa base.
 
+**Primer despliegue (30/10): el backend no arrancó.** Flyway aplicó V18–V42 sin errores (registro de
+`flyway_schema_history`), pero el arranque se detuvo después. `SUPER_ADMIN_EMAIL` era el mismo correo
+que el Admin inicial de la empresa por defecto (`NEXO_ADMIN_EMAIL`), una cuenta `TENANT_USER` en
+producción. El backend se niega a arrancar así por dos controles a propósito:
+`InitialAdminCredentialSynchronizer` (los dos correos no pueden coincidir) y
+`RolBaseService.asegurarSuperAdmin` (no convierte una cuenta de empresa en Super Admin). La versión del
+21/10 no tenía esos controles.
+
+- **Por qué no se veía:** la cuenta de servicio del despliegue no puede leer los logs de Cloud Run. La
+  causa salió de consultas de solo lectura a la base con el Cloud SQL Auth Proxy, desde un flujo
+  temporal de GitHub Actions.
+- **Producción no se cayó:** Cloud Run siguió con la revisión anterior. V18–V42 solo agregan objetos,
+  así que la versión del 21/10 funciona sobre el esquema nuevo.
+- **Solución:** un correo propio para la cuenta de plataforma en `SUPER_ADMIN_EMAIL`. El despliegue ahora
+  lo valida en su primer paso, con un mensaje claro.
+
 **Datos de demostración en producción.** El flujo **Actions › Datos de demostración**
 (`.github/workflows/datos-demo.yml`, manual) corre `scripts/poblar-produccion.py` con los secrets de
 GitHub. No imprime credenciales y no duplica nada si se repite:
@@ -254,6 +270,9 @@ en local las genera y las agrega al archivo. Se prueba en local con
 10. **Antes de llevar migraciones a producción, aplícalas sobre el estado real**: con el backend de
     `main` se llega a la versión de producción y con el de `staging-main` se aplican las nuevas. Sin
     Docker basta un cluster temporal con `initdb` y `pg_ctl` en otro puerto.
+11. **Una validación que detiene el arranque tiene que repetirse antes de desplegar**: si el backend se
+    niega a arrancar por la configuración, Cloud Run solo dice "no escuchó en el puerto". El flujo de
+    despliegue debe comprobar lo mismo en su primer paso y decir qué secret corregir.
 
 ## Pendientes
 

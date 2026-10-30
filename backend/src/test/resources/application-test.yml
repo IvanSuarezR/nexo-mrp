@@ -19,6 +19,11 @@ app:
   # Las pruebas no llaman a un proveedor de lenguaje aunque el equipo tenga una clave configurada.
   asistente-ia:
     api-key: ""
+  # Sin reloj de respaldos ("-" desactiva el cron): los contextos de prueba comparten la base en
+  # memoria y, al dar el cuarto de hora, el reloj corría mientras otro contexto recreaba el esquema.
+  # RespaldoIntegrationTest llama a ejecutarPendientes() directamente.
+  respaldos:
+    cron: "-"
 
 stripe:
   mock-enabled: true

@@ -38,7 +38,7 @@ public final class PedidoClienteDtos {
         @Size(max = 150, message = "El nombre del cliente admite hasta 150 caracteres")
         String cliente,
         @NotNull(message = "La fecha comprometida es obligatoria") LocalDate fechaComprometida,
-        @NotEmpty(message = "El pedido debe tener al menos una línea") @Valid List<LineaRequest> lineas
+        @NotEmpty(message = "El pedido debe tener al menos una línea") List<@Valid LineaRequest> lineas
     ) {
     }
 

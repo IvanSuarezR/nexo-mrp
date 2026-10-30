@@ -37,6 +37,9 @@ La interfaz no muestra etiquetas de proceso (HU, sprint): solo lo que usa el usu
 con un capítulo por nivel (Super Admin, Admin, Usuario), uno por módulo, la app móvil y los problemas
 frecuentes. La guía de la app usa los mismos pasos.
 
+Qué se cambió del 28 al 30/10 (planes, pagos, permisos, QBE con IA, manual, guía del celular),
+por qué, en qué archivos y cómo seguir: [cambios-2026-10-28-al-30.md](cambios-2026-10-28-al-30.md).
+
 Para presentar los siete puntos, con qué cuenta entrar y qué mostrar en cada uno:
 [guion-presentacion.md](guion-presentacion.md). Los datos de demostración los carga
 `scripts/demo-presentacion.py`.
@@ -50,12 +53,12 @@ de la copia cifrada de la bitácora y `V41` planes con más capacidad y benefici
 locales creadas con la numeración antigua de las ramas (`V11` SaaS / `V14` notificaciones) deben
 recrearse.
 
-## Verificación (28/10/2026, `staging-main`)
+## Verificación (28/10/2026, `staging-main`; actualizada el 30/10)
 
 | Qué | Resultado |
 |---|---|
-| Backend `./mvnw -B -ntp verify` | 232 pruebas, 0 fallos, 0 omitidas (incluye las 3 sobre PostgreSQL: bitácora, recuperación de contraseña y respaldos) |
-| Frontend | 234/234 pruebas, compilación correcta, lint sin errores |
+| Backend `./mvnw -B -ntp verify` | 30/10: 240 pruebas, 0 fallos (las 3 de PostgreSQL se omiten sin `NEXOMRP_TEST_POSTGRES_*`; el 28/10 pasaron con esa base) |
+| Frontend | 30/10: 239/239 pruebas, compilación correcta, lint sin errores |
 | Recorrido de la interfaz | Todas las pantallas como Admin (modo claro y oscuro, con sus pestañas y diálogos), Almacenero y Super Admin con Chrome sin ventana: sin errores en consola ni respuestas fallidas de la API |
 | E2E de la API sobre PostgreSQL (Flyway V1–V39) | 89/89 con `scripts/e2e-sprint2.py` (Sprint 1 y 2, segunda empresa y aislamiento, niveles, contacto de empresa y reportes de la plataforma) |
 | App móvil | `flutter analyze` sin problemas, 18/18 pruebas; probada en MEmu con Admin, Almacenero y Super Admin (depuración y release): movimientos, alta de artículos y pedidos, cancelación, ejecución del MRP, aprobación de un pago QR y la guía **Ayuda** por rol (claro y oscuro) |

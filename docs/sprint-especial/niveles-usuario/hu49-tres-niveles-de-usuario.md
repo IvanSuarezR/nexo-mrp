@@ -42,6 +42,24 @@ Pruebas: `backend/src/test/java/bo/edu/uagrm/nexomrp/security/TresNivelesUsuario
 - Usuarios: para el Admin, los de su empresa con nivel, roles y estado; para el Super Admin,
   "Cuentas de plataforma".
 
+### Roles propios de la empresa (corregido el 28/10/2026)
+
+El Admin crea roles con cualquier combinación de permisos, y un usuario puede tener solo un rol
+propio. Por eso la web decide por **permisos**, no por nombres de rol:
+
+- Menú (`layout/sidebar/sidebar-menu.config.ts`) y rutas usan `permission` / `permissionGuard`
+  con el mismo permiso que exige el backend. Antes, **Reportes** aparecía al Comprador y al Jefe de
+  producción por rol y el servidor les respondía 403; ahora depende de `REPORTES_CONSULTAR`.
+- `/dashboard` y `/perfil` no tienen guard de rol. Antes exigían uno de los roles del sistema
+  (`ALL_ROLES`) y un usuario con solo un rol propio quedaba en un bucle de redirecciones.
+- Las tarjetas del Tablero se muestran por permiso (`ARTICULOS_CONSULTAR`,
+  `INVENTARIO_CONSULTAR` + `ALMACENES_CONSULTAR`); las de usuarios, solo al Admin.
+- Probado con un usuario temporal cuyo único rol era propio (Tablero, Mi Perfil, Artículos,
+  Saldos y Reportes). Pruebas: `sidebar-menu.spec.ts` ("Reportes requiere permiso") y
+  `routes.spec.ts`.
+- Los roles no se borran (no hay `DELETE /api/roles/{id}`): si uno ya no se usa, se quita a los
+  usuarios.
+
 ## Provisión del Super Admin
 
 | Entorno | Cómo |

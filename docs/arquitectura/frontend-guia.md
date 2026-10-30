@@ -164,9 +164,12 @@ páginas (`ArticulosPage`, `EjecucionMrpPage`).
   shell y en el menú lateral.
 - **Alias de URL**: p. ej. `/almacenes` y `/almacenes/…` redirigen al path canónico
   (`/inventario/almacenes`). Mantén ese patrón si agregas rutas nuevas.
-- Guard de acceso: `permissionGuard` con `data: { permission: Permissions.X }` cuando **existe**
-  el permiso en backend; `roleGuard` con `data: { roles: [...] as AppRole[] }` mientras no exista
-  (`// TODO: Cambiar a permissionGuard cuando existan los permisos MRP_*`).
+- Guard de acceso: **`permissionGuard`** con `data: { permission: Permissions.X }` para toda vista
+  operativa, porque los roles propios de cada empresa solo traen permisos. `roleGuard` solo para
+  administración (`ADMINISTRADOR`) o plataforma (`SUPER_ADMIN`). `/dashboard` y `/perfil` no llevan
+  guard de rol: basta la sesión del shell, y `nivelGuard` manda al Super Admin a su consola.
+- Si la vista depende del plan, suma `planModuleGuard` con `data: { requiredModule: 'X' }` (como
+  `/reportes`: `REPORTES_CONSULTAR` + módulo `REPORTES`).
 - Los guards redirigen a `/dashboard` si no hay acceso (y a `/login` si falla el propio dashboard).
 - `routes.spec.ts` **verifica ruta → URL → guards → data** de todas las rutas. Si agregas una
   ruta, agrega también su caso ahí o el spec no la cubrirá.
@@ -219,7 +222,10 @@ strings sueltos de permisos/roles.**
 
 El menú lateral se filtra en `layout/sidebar/sidebar-menu.config.ts` (`isNavItemVisible`): si un
 ítem define `permission` manda el permiso; si define `roles`, el rol; `ADMINISTRADOR` ve todo. Un
-grupo se muestra si al menos un ítem es visible.
+grupo se muestra si al menos un ítem es visible. **Usa `permission`** (con el mismo permiso que
+exige el backend): un ítem por rol fijo aparece a roles que el servidor rechaza (403) y no aparece
+a roles propios que sí tienen el permiso. Un ítem sin `permission` ni `roles` lo ven todos los
+usuarios de empresa (así está el Tablero).
 
 ---
 
@@ -591,7 +597,15 @@ TestBed.configureTestingModule({
 
 - Los módulos sin backend (HU-26..33) **no tienen entrada en el menú** hasta que exista su API; no
   se usan páginas *placeholder* (se retiraron en la Etapa 7).
-- `reportes` sigue usando `roleGuard`; `mrp/*` ya migró a `permissionGuard` (Etapa 6).
+- Todas las vistas operativas usan `permissionGuard` (`reportes` migró el 28/10/2026).
+- **PrimeNG 22 ignora `styleClass` en `p-select`**: usa `class="w-full ..."` o la lista no toma el
+  ancho de su columna. Revisa en el DOM que la clase llegue antes de copiar `styleClass` de código
+  viejo.
+- Filas de filtros: cada filtro con su título arriba (`<label>` o `<span>`) y la fila con
+  `flex flex-wrap items-end gap-3`; controles de la misma altura (en reportes, `h-[2.2rem]`). Un
+  interruptor va en su propia columna con título, como los demás.
+- Un `<label>` debe apuntar a su control con `for` + `inputId` (el lint no reconoce
+  `p-toggleswitch` anidado).
 - `styleUrl` con SCSS solo se usa en layout/parametros; el grueso es Tailwind inline. Mantén
   Tailwind para vistas nuevas y reserva SCSS para lo que no se pueda expresar con utilidades.
 - Hay `warn` de ESLint preexistentes (~115): no deben aumentar con código nuevo.

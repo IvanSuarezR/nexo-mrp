@@ -4,15 +4,32 @@ NexoMRP: monolito modular (Spring Boot 4 + Angular 22) para planificación de re
 de materiales (MRP). **El idioma de trabajo del proyecto es español**: documentación, commits,
 comentarios y respuestas deben ir en español.
 
-> **Estado al 28/10/2026.** `staging-main` integra el Sprint 2 (13 HU, backend y UI) y el
+> **Estado al 30/10/2026.** `staging-main` integra el Sprint 2 (13 HU, backend y UI) y el
 > **Sprint Especial** completo (HU-48…54: SaaS, tres niveles de usuario, bitácora de auditoría,
-> reportes/BI, personalización, respaldos y app móvil en `mobile/`). `main` (producción) tiene solo
-> el Sprint 2 (desplegado el 21/10): el paso a producción es un PR `staging-main` → `main` y
-> requiere aprobación. Estado por HU en `docs/sprint-especial/README.md`. Las secciones "Estado de
-> ramas" y "Plan de implementación" de abajo son el registro histórico de la unificación del
-> Sprint 2.
+> reportes/BI con QBE traducido por IA, personalización, respaldos y app móvil en `mobile/` con guía
+> de ayuda), más el manual de usuario. `main` (producción) tiene solo el Sprint 2 (desplegado el
+> 21/10): el paso a producción es un PR `staging-main` → `main` y requiere aprobación. Estado por HU
+> en `docs/sprint-especial/README.md`; qué cambió del 28 al 30/10, lecciones y pendientes en
+> `docs/sprint-especial/cambios-2026-10-28-al-30.md`. Las secciones "Estado de ramas" y "Plan de
+> implementación" de abajo son el registro histórico de la unificación del Sprint 2.
 >
 > Documentación: índice en `docs/README.md` (por tema y por sprint/módulo).
+
+## Para retomar el trabajo (personas y asistentes de IA)
+
+1. Lee `docs/sprint-especial/cambios-2026-10-28-al-30.md` (qué se hizo y qué falta) y el capítulo
+   del manual (`docs/manual-usuario/`) de la pantalla que vas a tocar.
+2. Menú y rutas por **permiso** (`permission` / `permissionGuard`), no por rol fijo: las empresas
+   crean roles propios. `roleGuard` solo para administración o plataforma.
+3. Si cambias un botón, un texto o un flujo, actualiza el manual y, si la tarea existe en el
+   celular, el tema de `mobile/assets/guia.json`.
+4. En la interfaz no van etiquetas de proceso ("HU-xx", "Sprint") ni códigos internos: nombres
+   legibles.
+5. PrimeNG 22: `class`, no `styleClass`, en `p-select` (ver `docs/arquitectura/frontend-guia.md`).
+6. Credenciales solo por nombre de variable (`.env.verify.local` es local y está ignorado por git).
+   Anula en las pruebas las variables locales que puedan filtrarse (`application-test.yml`).
+7. Documenta cada cambio en el `.md` de su módulo (`docs/<sprint>/<módulo>/`) y verifica viendo la
+   pantalla en modo claro y oscuro, no solo con pruebas.
 
 ---
 

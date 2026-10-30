@@ -191,6 +191,28 @@ almacenes. Pruebas: `QbeTraductorIaTest` (validación, respaldo y proveedor caí
 
 ---
 
+## 3.2 Asistente por voz y lectura en voz alta
+
+- La pestaña **4. Asistente por voz** solo aparece si el plan incluye `REPORTES_IA` (Avanzado):
+  `asistenteVozDisponible = auth.hasModule('REPORTES_IA')` en `informes.component.ts`. El backend
+  (`AsistenteIaReportService`) vuelve a comprobar el plan.
+- El asistente interpreta la pregunta por palabras clave (sin modelo de lenguaje). El texto del
+  servidor se escapa antes de mostrar negritas (`mensajeAsistenteHtml`), y la intención y las
+  columnas se muestran con nombres legibles.
+- **Leer en voz alta** (interruptor arriba a la derecha) viene **apagado**; la preferencia se guarda
+  en `localStorage` (`nexomrp.reportes.leerEnVozAlta`) de cada navegador. Encendido, cada
+  respuesta se lee con `speechSynthesis`; al apagarlo o al salir de la página se cancela.
+  **Escuchar** lee una respuesta a pedido.
+- El reconocimiento de voz (botón **Hablar** y **Dictar por voz** del QBE) usa el del navegador:
+  Chrome o Edge.
+
+## 3.3 Filtros del catálogo de reportes
+
+Cada filtro tiene su título arriba y la fila usa `items-end` para que los controles terminen a la
+misma altura (`h-[2.2rem]`). Las listas usan `class="w-full ..."`, no `styleClass`, que PrimeNG 22
+ignora en `p-select`. El filtro **Quiebres críticos › Mostrar solo quiebres** del inventario
+proyectado tiene su propia columna y su texto (`<label for>`) activa el interruptor.
+
 ## 4. Notas de Seguridad y Multi-Tenant
 
 - Todos los endpoints de `/api/reportes/**` requieren autenticación JWT (`Bearer <token>`).

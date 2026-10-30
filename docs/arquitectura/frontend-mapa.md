@@ -195,13 +195,13 @@ La barra lateral se rige por la configuración centralizada en `sidebar-menu.con
 
 ## 5. Tabla Real de Rutas del Sistema
 
-En `app.routes.ts`, los dominios `administracion` y `catalogo` se cargan bajo `path: ''`, por lo que sus rutas quedan en la raíz (`/users`, `/articulos`, etc.). Solo `inventario` utiliza prefijo `/inventario/...`. La ruta `/login` es pública (sin guard). Las rutas `/dashboard` y `/perfil` usan `roleGuard` con `ALL_ROLES`.
+En `app.routes.ts`, los dominios `administracion` y `catalogo` se cargan bajo `path: ''`, por lo que sus rutas quedan en la raíz (`/users`, `/articulos`, etc.). Solo `inventario` utiliza prefijo `/inventario/...`. La ruta `/login` es pública (sin guard). Las rutas `/dashboard` y `/perfil` solo exigen la sesión del shell: las abre cualquier usuario de empresa, también con roles propios (el Super Admin vuelve a su consola por `nivelGuard`). La lista completa y vigente de rutas, guards y permisos está en `frontend/src/app/routes.spec.ts`.
 
 | URL / Ruta Real | Guard(s) Declarados | Permiso / Roles Requeridos | Feature / Componente | Endpoints Backend Reales Consumidos |
 | :--- | :--- | :--- | :--- | :--- |
 | `/login` | Ninguno (pública) | Ninguno | `features/auth/pages/login.ts` | `POST /api/auth/login` |
-| `/dashboard` | `authGuard`, `roleGuard` | `ALL_ROLES` | `features/dashboard/pages/dashboard.ts` | Composición: `GET /api/users`, `GET /api/articulos`, `GET /api/almacenes`, `GET /api/movimientos`, `GET /api/saldos` |
-| `/perfil` | `authGuard`, `roleGuard` | `ALL_ROLES` | `features/perfil/pages/profile.ts` | `GET /api/auth/me` (a través de `AuthService.currentUser`) |
+| `/dashboard` | `authGuard` | Sesión (tarjetas según permisos) | `features/dashboard/pages/dashboard.ts` | Composición: `GET /api/users`, `GET /api/articulos`, `GET /api/almacenes`, `GET /api/movimientos`, `GET /api/saldos` |
+| `/perfil` | `authGuard` | Sesión | `features/perfil/pages/profile.ts` | `GET /api/auth/me` (a través de `AuthService.currentUser`) |
 | **Dominio Administración** | | | | |
 | `/users` | `authGuard`, `roleGuard` | `['ADMINISTRADOR']` | `features/administracion/usuarios/pages/users.ts` | `GET /api/users`, `GET /api/users/{id}`, `POST /api/users`, `PUT /api/users/{id}`, `DELETE /api/users/{id}`, `GET /api/roles` |
 | `/roles-permisos` | `authGuard`, `roleGuard` | `['ADMINISTRADOR']` | `features/administracion/usuarios/pages/roles-permisos.ts` | `GET /api/roles`, `GET /api/roles/permisos`, `POST /api/roles`, `PUT /api/roles/{id}` |
@@ -213,16 +213,20 @@ En `app.routes.ts`, los dominios `administracion` y `catalogo` se cargan bajo `p
 | **Dominio Inventario** | | | | |
 | `/inventario/almacenes` | `authGuard`, `permissionGuard` | `Permissions.ALMACENES_CONSULTAR` | `features/inventario/almacenes/pages/almacenes.ts` | `GET /api/almacenes`, `POST /api/almacenes`, `PUT /api/almacenes/{id}`, `DELETE /api/almacenes/{id}`, `GET/POST/PUT/DELETE /api/almacenes/{almacenId}/ubicaciones` |
 | `/inventario/saldos` | `authGuard`, `permissionGuard` | `Permissions.INVENTARIO_CONSULTAR` | `features/inventario/saldos/pages/saldos-inventario.ts` | `GET /api/saldos`, `GET /api/movimientos`, `POST /api/movimientos`, `GET /api/almacenes`, `GET /api/almacenes/{id}/ubicaciones`, `GET /api/articulos` |
-| **Placeholders Reales (`app.routes.ts`)** | | | | |
-| `/mps` | `authGuard`, `roleGuard` | `['PLANIFICADOR', 'JEFE_PRODUCCION']` | `shared/components/placeholder/placeholder.ts` | N/A (Placeholder) |
-| `/proveedores` | `authGuard`, `roleGuard` | `['COMPRADOR']` | `shared/components/placeholder/placeholder.ts` | N/A (Placeholder) |
-| `/solicitudes-compra` | `authGuard`, `roleGuard` | `['COMPRADOR']` | `shared/components/placeholder/placeholder.ts` | N/A (Placeholder) |
-| `/ordenes-compra` | `authGuard`, `roleGuard` | `['COMPRADOR']` | `shared/components/placeholder/placeholder.ts` | N/A (Placeholder) |
-| `/pedidos-clientes` | `authGuard`, `roleGuard` | `['JEFE_PRODUCCION']` | `shared/components/placeholder/placeholder.ts` | N/A (Placeholder) |
-| `/atp` | `authGuard`, `roleGuard` | `['JEFE_PRODUCCION']` | `shared/components/placeholder/placeholder.ts` | N/A (Placeholder) |
-| `/ordenes-produccion` | `authGuard`, `roleGuard` | `['JEFE_PRODUCCION', 'OPERADOR_DE_PLANTA']` | `shared/components/placeholder/placeholder.ts` | N/A (Placeholder) |
-| `/registrar-consumo` | `authGuard`, `roleGuard` | `['OPERADOR_DE_PLANTA']` | `shared/components/placeholder/placeholder.ts` | N/A (Placeholder) |
-| `/reportes` | `authGuard`, `roleGuard` | `['ADMINISTRADOR', 'PLANIFICADOR', 'COMPRADOR', 'JEFE_PRODUCCION']` | `shared/components/placeholder/placeholder.ts` | N/A (Placeholder) |
+| **Dominios del Sprint 2 y del Sprint Especial** | | | | |
+| `/compras/proveedores` | `authGuard`, `permissionGuard`, `planModuleGuard` | `PROVEEDORES_CONSULTAR` · módulo `PROVEEDORES` | `features/compras/proveedores/pages/proveedores.ts` | `/api/proveedores` (+ artículos suministrados) |
+| `/produccion/pedidos-clientes` | `authGuard`, `permissionGuard`, `planModuleGuard` | `PEDIDOS_CONSULTAR` · módulo `DEMANDA_PEDIDOS` | `features/produccion/pedidos-clientes/pages/pedidos-clientes.ts` | `/api/pedidos-clientes` |
+| `/produccion/mps` y `/produccion/mps/atp` | `authGuard`, `permissionGuard`, `planModuleGuard` | `MPS_CONSULTAR` · módulo `MPS` | `features/produccion/mps/pages/mps.ts` | `/api/mps`, `/api/mps/consolidar`, `/api/mps/atp` |
+| `/mrp/ejecucion`, `/mrp/politicas-lote`, `/mrp/pegging` | `authGuard`, `permissionGuard`, `planModuleGuard` | `MRP_CONSULTAR` · módulo `MOTOR_MRP` | `features/mrp/*` | `/api/mrp/**` |
+| `/reportes` | `authGuard`, `permissionGuard`, `planModuleGuard` | `REPORTES_CONSULTAR` · módulo `REPORTES` (pestaña de voz solo con `REPORTES_IA`) | `features/reportes/pages/informes.component.ts` | `/api/reportes/**` (catálogo, QBE, BI, asistente) |
+| `/notificaciones` | `authGuard`, `permissionGuard` | `NOTIFICACIONES_CONSULTAR` | `features/notificaciones/pages/notificaciones.ts` | `/api/notificaciones/**` |
+| `/bitacora` | `authGuard`, `roleGuard` | `ADMINISTRADOR`, `SUPER_ADMIN` | `features/administracion/bitacora` | `/api/auditoria/**` |
+| `/respaldos` | `authGuard`, `roleGuard`, `planModuleGuard` | `ADMINISTRADOR` · módulo `RESPALDOS` | `features/administracion/respaldos` | `/api/respaldos/**` |
+| `/personalizacion` | `authGuard`, `roleGuard` | `ADMINISTRADOR` | `features/administracion/personalizacion` | `/api/tenant/ui-config` |
+| `/administracion/suscripcion` | `authGuard`, `roleGuard` | `ADMINISTRADOR` | `features/saas/admin/suscripcion` | `/api/saas/**` |
+| `/saas-admin/tenants` | `authGuard`, `superAdminGuard` | `SUPER_ADMIN` | `features/saas/admin/tenants-dashboard` | `/api/saas/superadmin/**` |
+
+Las páginas *placeholder* se retiraron: los módulos sin backend no tienen ruta ni entrada en el menú.
 
 ---
 

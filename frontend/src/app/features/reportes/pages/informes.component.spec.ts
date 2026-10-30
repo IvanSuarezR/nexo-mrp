@@ -103,6 +103,35 @@ describe('InformesComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Quiebres stock');
   });
 
+  it('el asistente no lee en voz alta hasta que se activa, y recuerda la preferencia', () => {
+    const clave = 'nexomrp.reportes.leerEnVozAlta';
+    localStorage.removeItem(clave);
+    const { fixture } = crear(['REPORTES', 'REPORTES_IA']);
+    const pagina = fixture.componentInstance;
+    const leer = vi.spyOn(pagina, 'reproducirAudio').mockImplementation(() => undefined);
+
+    pagina.cambiarPestana('asistente');
+    fixture.detectChanges();
+    expect(pagina.lecturaEnVozAlta()).toBe(false);
+    expect(fixture.nativeElement.querySelector('[data-testid="leer-en-voz-alta"]').textContent).toContain(
+      'Leer en voz alta',
+    );
+    expect(leer).not.toHaveBeenCalled();
+
+    pagina.cambiarLecturaEnVozAlta(true);
+    pagina.consultarAsistente('¿Cuánto vale mi inventario?');
+    expect(leer).toHaveBeenCalledWith('Se detectaron 2 artículos en riesgo.');
+    expect(localStorage.getItem(clave)).toBe('true');
+    localStorage.removeItem(clave);
+  });
+
+  it('el filtro de quiebres críticos tiene su título como los demás filtros', () => {
+    const { fixture } = crear(['REPORTES']);
+    const filtro: HTMLElement = fixture.nativeElement.querySelector('[data-testid="filtro-quiebres"]');
+    expect(filtro.querySelector('span')?.textContent).toBe('Quiebres críticos');
+    expect(filtro.textContent).toContain('Mostrar solo quiebres');
+  });
+
   it('sin el módulo de voz del plan no muestra la pestaña', () => {
     const { fixture } = crear(['REPORTES']);
     expect(fixture.nativeElement.querySelector('[data-testid="pestana-asistente"]')).toBeNull();

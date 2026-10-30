@@ -602,6 +602,9 @@ export class InformesComponent implements OnInit, OnDestroy {
   readonly asistenteRespuesta = signal<AsistenteIaConsultaResponse | null>(null);
   readonly escuchandoVoz = signal(false);
   readonly speechRecognitionDisponible = signal(false);
+  /** Preferencia de cada persona en este navegador; apagada por defecto. */
+  private static readonly CLAVE_LECTURA = 'nexomrp.reportes.leerEnVozAlta';
+  readonly lecturaEnVozAlta = signal(InformesComponent.lecturaGuardada());
   /** El asistente por voz es del plan Avanzado: sin el módulo no se muestra su pestaña. */
   readonly asistenteVozDisponible = computed(() => this.auth.hasModule('REPORTES_IA'));
   private recognitionInstance: any = null;
@@ -613,6 +616,22 @@ export class InformesComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.detenerEscuchaVoz();
+    this.callarLectura();
+  }
+
+  /** Activa o apaga la lectura en voz alta; al apagarla se calla lo que se esté leyendo. */
+  cambiarLecturaEnVozAlta(activa: boolean): void {
+    this.lecturaEnVozAlta.set(activa);
+    try {
+      localStorage.setItem(InformesComponent.CLAVE_LECTURA, String(activa));
+    } catch {
+      // Sin almacenamiento del navegador, la preferencia dura solo mientras la página esté abierta.
+    }
+    if (!activa) this.callarLectura();
+  }
+
+  private callarLectura(): void {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   }
 
   cambiarPestana(p: 'inventario' | 'qbe' | 'bi' | 'asistente'): void {
@@ -1454,7 +1473,7 @@ export class InformesComponent implements OnInit, OnDestroy {
       next: (res) => {
         this.asistenteRespuesta.set(res);
         this.asistenteLoading.set(false);
-        if (res.mensajeVoz) {
+        if (res.mensajeVoz && this.lecturaEnVozAlta()) {
           this.reproducirAudio(res.mensajeVoz);
         }
       },
@@ -1474,6 +1493,14 @@ export class InformesComponent implements OnInit, OnDestroy {
       window.speechSynthesis.speak(utterance);
     } catch {
       // Ignorar si el navegador bloquea la síntesis automática
+    }
+  }
+
+  private static lecturaGuardada(): boolean {
+    try {
+      return localStorage.getItem(InformesComponent.CLAVE_LECTURA) === 'true';
+    } catch {
+      return false;
     }
   }
 

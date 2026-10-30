@@ -82,7 +82,7 @@ import { AlmacenesService } from '../services/almacenes.service';
 
             <!-- Aviso bajo el toggle -->
             <p class="text-[11px] text-muted flex items-center gap-1.5 pt-1 border-t border-slate-200/60">
-              <i class="pi pi-info-circle text-slate-400 text-xs shrink-0"></i>
+              <i class="pi pi-info-circle text-muted text-xs shrink-0"></i>
               <span>No se puede desactivar un almacén con stock disponible.</span>
             </p>
 

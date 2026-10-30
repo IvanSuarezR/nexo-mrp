@@ -75,7 +75,7 @@ import { DIAS_SEMANA_COMPLETO } from '../../utils/date-utils';
                     [class.bg-brand]="dia.esHoy"
                     [class.text-white]="dia.esHoy"
                     [class.text-ink]="!dia.esHoy && dia.esDelMes"
-                    [class.text-slate-400]="!dia.esDelMes">
+                    [class.text-muted]="!dia.esDelMes">
                     {{ dia.numeroDia }}
                   </span>
 
@@ -110,7 +110,7 @@ import { DIAS_SEMANA_COMPLETO } from '../../utils/date-utils';
                 <!-- Motivo / Descripción (si tiene excepción) -->
                 @if (dia.esDelMes && dia.tieneExcepcion && dia.motivo) {
                   <p
-                    class="mt-1 text-[11px] font-medium leading-tight line-clamp-2 select-text"
+                    class="hidden sm:block mt-1 text-[11px] font-medium leading-tight line-clamp-2 select-text"
                     [class.text-danger]="!dia.esLaborable"
                     [class.text-emerald-800]="dia.esLaborable"
                     [pTooltip]="dia.motivo"

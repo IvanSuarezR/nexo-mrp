@@ -10,7 +10,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
         <h3 class="text-sm font-bold text-ink">
           Leyenda
         </h3>
-        <i class="pi pi-info-circle text-slate-400 text-xs"></i>
+        <i class="pi pi-info-circle text-muted text-xs"></i>
       </div>
 
       <div class="space-y-2 text-xs">

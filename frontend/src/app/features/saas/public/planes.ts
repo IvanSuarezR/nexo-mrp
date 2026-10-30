@@ -26,7 +26,7 @@ import { SeccionesPublicas } from './secciones-publicas.service';
   imports: [DecimalPipe, NgClass, RouterLink, ButtonModule, TagModule, ProgressSpinner],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="py-16 px-4 bg-gradient-to-b from-blue-50/40 via-white to-slate-50 min-h-screen">
+    <section class="py-16 px-4 bg-slate-50 bg-gradient-to-b from-blue-50/40 via-white to-slate-50 min-h-screen">
       <!-- Encabezado -->
       <div class="text-center mb-10 max-w-3xl mx-auto">
         <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-blue-100/80 text-blue-700 mb-4">

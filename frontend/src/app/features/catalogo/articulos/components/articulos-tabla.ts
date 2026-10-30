@@ -178,7 +178,7 @@ import {
                         }
                       </div>
                     } @else {
-                      <span class="text-xs text-slate-400 font-mono">—</span>
+                      <span class="text-xs text-muted font-mono">—</span>
                     }
                   </td>
 
@@ -234,7 +234,7 @@ import {
                             pTooltip="Desactivar artículo"
                             tooltipPosition="top"
                             aria-label="Desactivar artículo"
-                            class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer">
+                            class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-red-600 hover:bg-red-50 transition cursor-pointer">
                             <i class="pi pi-ban text-xs"></i>
                           </button>
                         } @else {
@@ -244,7 +244,7 @@ import {
                             pTooltip="Reactivar artículo"
                             tooltipPosition="top"
                             aria-label="Reactivar artículo"
-                            class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition cursor-pointer">
+                            class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-emerald-600 hover:bg-emerald-50 transition cursor-pointer">
                             <i class="pi pi-check-circle text-xs"></i>
                           </button>
                         }
@@ -258,11 +258,11 @@ import {
                 <tr>
                   <td colspan="10" class="py-12 text-center text-muted">
                     <div class="flex flex-col items-center justify-center space-y-2">
-                      <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-1">
+                      <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-muted mb-1">
                         <i class="pi pi-box text-2xl"></i>
                       </div>
                       <p class="font-medium text-slate-700">No se encontraron artículos</p>
-                      <p class="text-[11px] text-slate-400">Intenta modificando los filtros de búsqueda o registra un nuevo artículo.</p>
+                      <p class="text-[11px] text-muted">Intenta modificando los filtros de búsqueda o registra un nuevo artículo.</p>
                       <div class="flex items-center gap-2 pt-2">
                         <button
                           type="button"
@@ -333,7 +333,7 @@ export class ArticulosTabla {
 
   getSortIcon(field: CampoOrdenacion): string {
     if (this.sortField() !== field) {
-      return 'pi pi-sort text-slate-300';
+      return 'pi pi-sort text-muted';
     }
     return this.sortOrder() === 1
       ? 'pi pi-sort-amount-up-alt text-brand'

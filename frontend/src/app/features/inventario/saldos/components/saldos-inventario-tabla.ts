@@ -143,7 +143,7 @@ import {
                         <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-red-50 text-red-600 border border-red-200">
                           Sin stock
                         </span>
-                        <span class="text-slate-400 font-normal">
+                        <span class="text-muted font-normal">
                           0.00 <span class="text-[10px]">{{ s.unidadMedida || 'un' }}</span>
                         </span>
                       </div>
@@ -151,7 +151,7 @@ import {
                       <span class="text-ink">
                         {{ s.cantidadDisponible | number:'1.2-2' }}
                       </span>
-                      <span class="text-slate-400 font-normal ml-1 text-[11px]">
+                      <span class="text-muted font-normal ml-1 text-[11px]">
                         {{ s.unidadMedida || 'un' }}
                       </span>
                     }
@@ -164,11 +164,11 @@ import {
                         {{ s.cantidadReservada | number:'1.2-2' }}
                       </span>
                     } @else {
-                      <span class="text-slate-400 font-normal">
+                      <span class="text-muted font-normal">
                         0.00
                       </span>
                     }
-                    <span class="text-slate-400 font-normal ml-1 text-[11px]">
+                    <span class="text-muted font-normal ml-1 text-[11px]">
                       {{ s.unidadMedida || 'un' }}
                     </span>
                   </td>
@@ -215,7 +215,7 @@ import {
                     [attr.colspan]="mostrarColumnaUbicacion() ? 7 : 6"
                     class="py-12 px-4 text-center">
                     <div class="max-w-sm mx-auto flex flex-col items-center gap-2">
-                      <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-1">
+                      <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-muted mb-1">
                         <i class="pi pi-inbox text-lg"></i>
                       </div>
                       <p class="text-xs font-semibold text-ink">
@@ -291,7 +291,7 @@ export class SaldosInventarioTabla {
 
   getSortIcon(field: CampoOrdenacionSaldos): string {
     if (this.sortField() !== field) {
-      return 'pi pi-sort text-slate-300';
+      return 'pi pi-sort text-muted';
     }
     return this.sortOrder() === 1
       ? 'pi pi-sort-amount-up-alt text-brand'

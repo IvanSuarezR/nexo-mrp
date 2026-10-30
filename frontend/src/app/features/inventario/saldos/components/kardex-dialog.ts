@@ -180,7 +180,7 @@ import { SaldosInventarioService } from '../services/saldos-inventario.service';
                 @if (cargando()) {
                   @for (i of [1, 2, 3, 4]; track i) {
                     <tr class="h-10">
-                      <td colspan="7" class="py-2.5 px-3 text-center text-xs text-slate-400">
+                      <td colspan="7" class="py-2.5 px-3 text-center text-xs text-muted">
                         Cargando movimientos...
                       </td>
                     </tr>
@@ -230,7 +230,7 @@ import { SaldosInventarioService } from '../services/saldos-inventario.service';
                       <!-- SALDO ACUMULADO -->
                       <td class="py-2 px-3 text-right font-mono text-xs font-bold text-slate-900">
                         {{ (m.saldoResultante ?? 0) | number:'1.2-2' }}
-                        <span class="text-[10px] font-normal text-slate-400 ml-0.5">{{ m.unidadMedida || unidadMedida() }}</span>
+                        <span class="text-[10px] font-normal text-muted ml-0.5">{{ m.unidadMedida || unidadMedida() }}</span>
                       </td>
 
                       <!-- MOTIVO -->

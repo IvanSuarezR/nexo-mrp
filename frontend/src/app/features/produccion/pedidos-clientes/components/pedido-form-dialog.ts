@@ -191,7 +191,7 @@ function hoyIso(): string {
                     pTooltip="Quitar línea"
                     tooltipPosition="top"
                     aria-label="Quitar línea"
-                    class="w-8 h-9 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
+                    class="w-8 h-9 inline-flex items-center justify-center rounded-lg text-muted hover:text-red-600 hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
                     <i class="pi pi-trash text-xs"></i>
                   </button>
                 </div>

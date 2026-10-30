@@ -15,7 +15,7 @@ import { Movimiento } from '@shared/models/movimiento.model';
       <div class="flex items-center justify-between gap-4 mb-4">
         <div>
           <h3 class="text-sm font-bold text-slate-900 tracking-tight">Actividad reciente del sistema</h3>
-          <p class="text-xs text-slate-400 mt-0.5">Últimas operaciones registradas</p>
+          <p class="text-xs text-muted mt-0.5">Últimas operaciones registradas</p>
         </div>
         <a
           routerLink="/inventario/saldos"
@@ -44,7 +44,7 @@ import { Movimiento } from '@shared/models/movimiento.model';
       } @else if (error()) {
         <app-block-error [message]="error()!" (retry)="retry.emit()" />
       } @else if (recentMovimientos().length === 0) {
-        <div class="h-44 flex items-center justify-center text-xs text-slate-400">
+        <div class="h-44 flex items-center justify-center text-xs text-muted">
           No hay actividad registrada recientemente.
         </div>
       } @else {
@@ -80,7 +80,7 @@ import { Movimiento } from '@shared/models/movimiento.model';
                 <p class="font-semibold text-slate-800 truncate">
                   {{ formatTitle(m) }}
                 </p>
-                <div class="flex items-center gap-2 text-[11px] text-slate-400 mt-0.5">
+                <div class="flex items-center gap-2 text-[11px] text-muted mt-0.5">
                   <span class="truncate">{{ m.nombreAlmacen || 'Almacén' }}</span>
                   <span>•</span>
                   <span class="truncate">{{ m.motivo || 'Operación' }}</span>
@@ -88,7 +88,7 @@ import { Movimiento } from '@shared/models/movimiento.model';
               </div>
 
               <!-- Tiempo relativo -->
-              <span class="text-[11px] text-slate-400 shrink-0 font-medium pt-0.5">
+              <span class="text-[11px] text-muted shrink-0 font-medium pt-0.5">
                 {{ formatTime(m.fecha) }}
               </span>
             </div>

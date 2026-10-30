@@ -63,7 +63,7 @@ export interface PeggingGrupo {
                     <div class="flex items-center justify-between gap-3">
                       <div class="flex items-center gap-2">
                         <i
-                          class="pi text-[10px] text-slate-400 transition-transform"
+                          class="pi text-[10px] text-muted transition-transform"
                           [ngClass]="esExpandido(grupo.clave) ? 'pi-chevron-down' : 'pi-chevron-right'"></i>
                         <i class="pi pi-shopping-cart text-xs text-brand"></i>
                         <span class="text-xs font-bold text-ink">
@@ -119,7 +119,7 @@ export interface PeggingGrupo {
                     <div class="flex flex-col items-center justify-center space-y-1.5">
                       <i class="pi pi-sitemap text-2xl text-slate-300"></i>
                       <p class="font-medium text-slate-700 text-sm">Sin rastreo de origen</p>
-                      <p class="text-[11px] text-slate-400">
+                      <p class="text-[11px] text-muted">
                         La corrida seleccionada no generó pegging para los filtros aplicados.
                       </p>
                     </div>

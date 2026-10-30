@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '@core/auth/auth.service';
+import { rolLabel } from '@core/permissions/role.model';
 import { LayoutService } from '../layout.service';
 import { getInitials } from '@shared/utils/initials.helper';
 import { SIDEBAR_MENU, isNavItemVisible } from './sidebar-menu.config';
@@ -28,6 +29,13 @@ export class Sidebar {
 
   /** Helper para iniciales de avatar circular (ej. 'Administrador Sistema' -> 'AS') */
   readonly getInitials = getInitials;
+
+  /** Roles del usuario con nombres legibles ("Jefe de producción", no "JEFE_PRODUCCION"). */
+  readonly rolesLegibles = computed(() => {
+    const user = this.auth.currentUser();
+    const roles = user?.roles?.length ? user.roles : user?.role ? [user.role] : [];
+    return roles.map(rolLabel).join(', ');
+  });
 
   /**
    * Vista de botones colapsados (solo iconos):

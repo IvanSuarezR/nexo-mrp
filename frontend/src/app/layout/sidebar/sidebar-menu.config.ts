@@ -185,7 +185,7 @@ export const SIDEBAR_MENU: NavGroup[] = [
       {
         label: 'Almacenes',
         tooltip: 'Almacenes',
-        route: '/almacenes',
+        route: '/inventario/almacenes',
         permission: Permissions.ALMACENES_CONSULTAR,
         requiredModule: 'INVENTARIOS',
         iconPaths: [

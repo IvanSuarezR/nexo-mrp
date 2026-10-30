@@ -4,6 +4,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { FormsModule } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { AuthService } from '@core/auth/auth.service';
+import { rolLabel } from '@core/permissions/role.model';
 import { getInitials } from '@shared/utils/initials.helper';
 
 @Component({
@@ -22,7 +23,10 @@ export class ProfileComponent {
   readonly saving = signal(false);
   readonly initials = computed(() => getInitials(this.user()?.fullName));
   readonly primaryRole = computed(() => this.user()?.roles?.[0] ?? 'USUARIO');
-  readonly rolesFormatted = computed(() => this.user()?.roles?.join(', ') || 'Sin roles asignados');
+  readonly rolesFormatted = computed(
+    () => this.user()?.roles?.map(rolLabel).join(', ') || 'Sin roles asignados',
+  );
+  readonly rolLabel = rolLabel;
 
   nombre = '';
   apellido = '';

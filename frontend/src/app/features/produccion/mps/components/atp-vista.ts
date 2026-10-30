@@ -228,7 +228,7 @@ interface OpcionFiltro {
                             }"
                             [style.width.%]="barraPct(p.atp)"></div>
                         </div>
-                        <span class="text-[10px] text-slate-400 font-mono w-9 text-right">{{ barraPct(p.atp) }}%</span>
+                        <span class="text-[10px] text-muted font-mono w-9 text-right">{{ barraPct(p.atp) }}%</span>
                       </div>
                     </td>
                   </tr>
@@ -238,7 +238,7 @@ interface OpcionFiltro {
                       <div class="flex flex-col items-center justify-center space-y-1.5">
                         <i class="pi pi-chart-bar text-2xl text-slate-300"></i>
                         <p class="font-medium text-slate-700 text-sm">Sin bandas ATP en el rango</p>
-                        <p class="text-[11px] text-slate-400">
+                        <p class="text-[11px] text-muted">
                           El artículo no tiene recepciones de MPS en el horizonte consultado.
                         </p>
                       </div>
@@ -252,11 +252,11 @@ interface OpcionFiltro {
       } @else if (!loading() && !error() && !consultado()) {
         <div class="bg-white rounded-xl border border-dashed border-line py-14 text-center">
           <div class="flex flex-col items-center justify-center gap-2">
-            <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
+            <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-muted">
               <i class="pi pi-chart-line text-xl"></i>
             </div>
             <p class="text-sm font-semibold text-slate-700">Consulta el ATP de un producto terminado</p>
-            <p class="text-[11px] text-slate-400 max-w-md">
+            <p class="text-[11px] text-muted max-w-md">
               Selecciona el artículo y, opcionalmente, el año y el rango de semanas; el ATP se calcula
               por bandas con el stock inicial y la recepción del MPS.
             </p>

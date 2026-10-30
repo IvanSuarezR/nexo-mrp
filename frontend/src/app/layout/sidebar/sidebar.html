@@ -102,7 +102,7 @@
                   [class.pi-calendar]="item.route === '/calendario-fabrica'"
                   [class.pi-box]="item.route === '/articulos'"
                   [class.pi-sitemap]="item.route === '/bom'"
-                  [class.pi-warehouse]="item.route === '/almacenes'"
+                  [class.pi-warehouse]="item.route === '/inventario/almacenes'"
                   [class.pi-chart-bar]="item.route === '/inventario/saldos'"
                 ></i>
               }
@@ -136,7 +136,7 @@
                 {{ auth.currentUser()?.fullName ?? ('SIDEBAR.user' | translate) }}
               </div>
               <div class="text-[10px] text-[color-mix(in_srgb,var(--tenant-secondary-contrast)_68%,transparent)] truncate font-medium">
-                {{ auth.currentUser()?.roles?.join(', ') || auth.currentUser()?.role || ('SIDEBAR.noRole' | translate) }}
+                {{ rolesLegibles() || ('SIDEBAR.noRole' | translate) }}
               </div>
             </div>
           </a>

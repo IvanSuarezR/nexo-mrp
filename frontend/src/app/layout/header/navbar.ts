@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, OnDestroy, OnInit
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '@core/auth/auth.service';
+import { rolLabel } from '@core/permissions/role.model';
 import { TenantThemeService } from '@core/theme/tenant-theme.service';
 import { LayoutService } from '../layout.service';
 
@@ -21,6 +22,7 @@ export class Navbar implements OnInit, OnDestroy {
   protected readonly auth = inject(AuthService);
   protected readonly sidebarService = inject(LayoutService);
   protected readonly theme = inject(TenantThemeService);
+  protected readonly rolLabel = rolLabel;
 
   protected readonly nivelLabel = computed(() => {
     switch (this.auth.nivel()) {

@@ -135,7 +135,7 @@ import { CampoOrdenacionPedido } from '../services/pedidos.store';
                           pTooltip="Cancelar pedido"
                           tooltipPosition="top"
                           aria-label="Cancelar pedido"
-                          class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer">
+                          class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-red-600 hover:bg-red-50 transition cursor-pointer">
                           <i class="pi pi-ban text-xs"></i>
                         </button>
                       }
@@ -146,11 +146,11 @@ import { CampoOrdenacionPedido } from '../services/pedidos.store';
                 <tr>
                   <td colspan="7" class="py-12 text-center text-muted">
                     <div class="flex flex-col items-center justify-center space-y-2">
-                      <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-1">
+                      <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-muted mb-1">
                         <i class="pi pi-shopping-cart text-2xl"></i>
                       </div>
                       <p class="font-medium text-slate-700">No se encontraron pedidos</p>
-                      <p class="text-[11px] text-slate-400">Intenta modificando los filtros o registra un nuevo pedido de cliente.</p>
+                      <p class="text-[11px] text-muted">Intenta modificando los filtros o registra un nuevo pedido de cliente.</p>
                       <div class="flex items-center gap-2 pt-2">
                         <button
                           type="button"
@@ -217,7 +217,7 @@ export class PedidosTabla {
 
   getSortIcon(field: CampoOrdenacionPedido): string {
     if (this.sortField() !== field) {
-      return 'pi pi-sort text-slate-300';
+      return 'pi pi-sort text-muted';
     }
     return this.sortOrder() === 1
       ? 'pi pi-sort-amount-up-alt text-brand'

@@ -65,7 +65,7 @@
       <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
         <!-- Input de búsqueda -->
         <div class="relative flex-1 min-w-[200px]">
-          <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-muted text-xs"></i>
           <input
             type="text"
             [ngModel]="filtroTextoInput()"
@@ -220,7 +220,7 @@
                     <div class="flex flex-col items-center justify-center space-y-1">
                       <i class="pi pi-inbox text-2xl text-slate-300 mb-1"></i>
                       <p class="font-medium text-slate-700">No se encontraron estructuras</p>
-                      <p class="text-[11px] text-slate-400">Intenta con otros términos de búsqueda o registra una nueva.</p>
+                      <p class="text-[11px] text-muted">Intenta con otros términos de búsqueda o registra una nueva.</p>
                     </div>
                   </td>
                 </tr>
@@ -550,7 +550,7 @@
             </div>
           </div>
         } @else {
-          <div class="py-5 text-center text-slate-400 text-xs">
+          <div class="py-5 text-center text-muted text-xs">
             No hay información para mostrar hasta seleccionar una estructura.
           </div>
         }
@@ -757,7 +757,7 @@
                   (click)="eliminarLinea(i)"
                   pTooltip="Quitar línea"
                   tooltipPosition="top"
-                  class="w-8 h-8 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-danger hover:bg-red-50 border border-transparent hover:border-red-100 transition-all cursor-pointer"
+                  class="w-8 h-8 inline-flex items-center justify-center rounded-lg text-muted hover:text-danger hover:bg-red-50 border border-transparent hover:border-red-100 transition-all cursor-pointer"
                   aria-label="Quitar línea"
                 >
                   <i class="pi pi-trash text-xs"></i>

@@ -184,7 +184,7 @@
             @for (linea of lineasControls; track $index; let i = $index) {
               <tr [formGroupName]="i" class="hover:bg-slate-50/70 transition-colors">
                 <!-- Renglón # -->
-                <td class="py-3 px-4 text-center font-mono font-medium text-slate-400">
+                <td class="py-3 px-4 text-center font-mono font-medium text-muted">
                   {{ i + 1 }}
                 </td>
 
@@ -241,14 +241,14 @@
                     pTooltip="Eliminar línea"
                     tooltipPosition="top"
                     aria-label="Eliminar línea"
-                    class="w-8 h-8 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer">
+                    class="w-8 h-8 inline-flex items-center justify-center rounded-lg text-muted hover:text-red-600 hover:bg-red-50 disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer">
                     <i class="pi pi-trash text-xs"></i>
                   </button>
                 </td>
               </tr>
             } @empty {
               <tr>
-                <td colspan="5" class="py-8 text-center text-slate-400 text-xs">
+                <td colspan="5" class="py-8 text-center text-muted text-xs">
                   No hay líneas registradas en el pedido. Haz clic en "Agregar línea de producto".
                 </td>
               </tr>

@@ -55,7 +55,7 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
     expect(labels).toContain('Proveedores');
     expect(routes).toContain('/compras/proveedores');
     expect(labels).toContain('Almacenes');
-    expect(routes).toContain('/almacenes');
+    expect(routes).toContain('/inventario/almacenes');
     expect(labels).toContain('Saldos de inventario');
     expect(routes).toContain('/inventario/saldos');
     expect(labels).toContain('Calendario');
@@ -99,7 +99,7 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
 
     expect(labels).toEqual(['Tablero', 'Almacenes', 'Saldos de inventario']);
     expect(labels.length).toBe(3);
-    expect(routes).toContain('/almacenes');
+    expect(routes).toContain('/inventario/almacenes');
     expect(routes).toContain('/inventario/saldos');
 
     // El bypass de ADMINISTRADOR no se filtra a ALMACENERO
@@ -124,7 +124,7 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
     expect(routes).not.toContain('/bom');
 
     expect(labels).not.toContain('Almacenes');
-    expect(routes).not.toContain('/almacenes');
+    expect(routes).not.toContain('/inventario/almacenes');
 
     expect(labels).not.toContain('Saldos de inventario');
     expect(routes).not.toContain('/inventario/saldos');

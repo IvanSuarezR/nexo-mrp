@@ -323,3 +323,18 @@
   .text-rose-900, .hover\:text-rose-900:hover, .group:hover .group-hover\:text-rose-900 { color: oklch(94.1% 0.03 12.58); }
   .text-rose-950, .hover\:text-rose-950:hover, .group:hover .group-hover\:text-rose-950 { color: oklch(96.9% 0.015 12.422); }
 }
+
+// Tokens de texto: el color de la empresa y el rojo de error se aclaran sobre fondo oscuro (como
+// las clases text-*-600 de arriba). Solo el texto: bg-brand y bg-danger mantienen su tono para que
+// el texto blanco de los botones conserve el contraste.
+:root[data-theme='dark'] {
+  .text-brand, .hover\:text-brand:hover, .group:hover .group-hover\:text-brand {
+    color: color-mix(in oklab, var(--color-brand) 62%, #fff);
+  }
+  .text-brand-strong, .hover\:text-brand-strong:hover, .group:hover .group-hover\:text-brand-strong {
+    color: color-mix(in oklab, var(--color-brand) 52%, #fff);
+  }
+  .text-danger, .hover\:text-danger:hover, .group:hover .group-hover\:text-danger {
+    color: oklch(70.4% 0.191 22.216);
+  }
+}

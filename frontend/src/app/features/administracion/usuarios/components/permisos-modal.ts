@@ -88,7 +88,7 @@ export interface ModulePermissionGroup {
             </svg>
             <div>
               <p class="font-semibold">Rol Administrador protegido</p>
-              <p class="text-[11px] text-purple-800/80 mt-0.5">
+              <p class="text-[11px] text-purple-800 mt-0.5">
                 El rol ADMINISTRADOR conserva siempre todos los permisos para asegurar la
                 administración continua del sistema.
               </p>
@@ -113,7 +113,7 @@ export interface ModulePermissionGroup {
             </svg>
             <div>
               <p class="font-semibold">Rol base del sistema (solo lectura)</p>
-              <p class="text-[11px] text-blue-800/80 mt-0.5">
+              <p class="text-[11px] text-blue-800 mt-0.5">
                 Los roles estándar del sistema están protegidos globalmente. Para definir permisos específicos,
                 crea un rol personalizado para tu empresa con el botón "Nuevo Rol".
               </p>
@@ -131,7 +131,7 @@ export interface ModulePermissionGroup {
                   <span class="text-xs font-bold text-slate-800 tracking-tight">{{
                     group.moduleLabel
                   }}</span>
-                  <span class="text-[10px] text-slate-400 font-medium">
+                  <span class="text-[10px] text-muted font-medium">
                     ({{ getGroupSelectedCount(group) }}/{{ group.permissions.length }})
                   </span>
                 </div>
@@ -188,7 +188,7 @@ export interface ModulePermissionGroup {
                 {{ diffCount() }} cambio(s) sin guardar
               </span>
             } @else {
-              <span class="text-slate-400">Sin cambios pendientes</span>
+              <span class="text-muted">Sin cambios pendientes</span>
             }
           }
         </div>

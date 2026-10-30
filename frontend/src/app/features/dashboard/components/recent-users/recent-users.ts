@@ -15,7 +15,7 @@ import { UsuarioResponse } from '@shared/models/usuario.model';
       <div class="flex items-center justify-between gap-4 mb-4">
         <div>
           <h3 class="text-sm font-bold text-slate-900 tracking-tight">Usuarios recientes</h3>
-          <p class="text-xs text-slate-400 mt-0.5">Últimas cuentas gestionadas en el sistema</p>
+          <p class="text-xs text-muted mt-0.5">Últimas cuentas gestionadas en el sistema</p>
         </div>
         <a
           routerLink="/users"
@@ -47,14 +47,14 @@ import { UsuarioResponse } from '@shared/models/usuario.model';
       } @else if (error()) {
         <app-block-error [message]="error()!" (retry)="retry.emit()" />
       } @else if (recentUsers().length === 0) {
-        <div class="h-44 flex items-center justify-center text-xs text-slate-400">
+        <div class="h-44 flex items-center justify-center text-xs text-muted">
           No hay usuarios registrados.
         </div>
       } @else {
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
             <thead>
-              <tr class="border-b border-slate-100 text-slate-400 font-medium text-[10px] uppercase tracking-wider">
+              <tr class="border-b border-slate-100 text-muted font-medium text-[10px] uppercase tracking-wider">
                 <th class="pb-2.5 font-semibold">Usuario</th>
                 <th class="pb-2.5 font-semibold">Rol</th>
                 <th class="pb-2.5 font-semibold">Estado</th>
@@ -76,7 +76,7 @@ import { UsuarioResponse } from '@shared/models/usuario.model';
                         <p class="font-semibold text-slate-800 truncate">
                           {{ u.nombre }} {{ u.apellido }}
                         </p>
-                        <p class="text-[11px] text-slate-400 truncate">{{ u.email }}</p>
+                        <p class="text-[11px] text-muted truncate">{{ u.email }}</p>
                       </div>
                     </div>
                   </td>
@@ -110,7 +110,7 @@ import { UsuarioResponse } from '@shared/models/usuario.model';
                   </td>
 
                   <!-- Último acceso -->
-                  <td class="py-3 pl-2 text-right text-slate-400 text-[11px] whitespace-nowrap">
+                  <td class="py-3 pl-2 text-right text-muted text-[11px] whitespace-nowrap">
                     {{ formatAccess(u) }}
                   </td>
                 </tr>

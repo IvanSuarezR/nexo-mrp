@@ -35,7 +35,7 @@ interface DayPoint {
           <h3 class="text-sm font-bold text-slate-900 tracking-tight">
             Movimientos de inventario por día
           </h3>
-          <p class="text-xs text-slate-400 mt-0.5">
+          <p class="text-xs text-muted mt-0.5">
             Últimos 20 días · Entradas vs. salidas
           </p>
         </div>
@@ -139,7 +139,7 @@ interface DayPoint {
           </svg>
 
           <!-- Eje X: Etiquetas de fechas -->
-          <div class="flex justify-between px-3 text-[10px] text-slate-400 font-medium mt-2 select-none">
+          <div class="flex justify-between px-3 text-[10px] text-muted font-medium mt-2 select-none">
             @for (label of chartData().xLabels; track label.dateKey) {
               <span>{{ label.label }}</span>
             }

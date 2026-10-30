@@ -34,7 +34,7 @@ import {
             <button
               type="button"
               (click)="handleClose()"
-              class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors shrink-0 focus:outline-none focus:ring-2 focus:ring-slate-300"
+              class="w-8 h-8 rounded-lg flex items-center justify-center text-muted hover:text-slate-700 hover:bg-slate-100 transition-colors shrink-0 focus:outline-none focus:ring-2 focus:ring-slate-300"
               title="Cerrar modal"
               aria-label="Cerrar modal"
             >

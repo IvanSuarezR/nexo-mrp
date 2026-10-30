@@ -100,7 +100,7 @@ import {
               <div class="flex flex-col items-center justify-center space-y-1">
                 <i class="pi pi-calendar-times text-2xl text-slate-300 mb-1"></i>
                 <p class="font-medium text-slate-700">No hay días especiales en este mes</p>
-                <p class="text-[11px] text-slate-400">Puedes registrar feriados o jornadas especiales desde el calendario.</p>
+                <p class="text-[11px] text-muted">Puedes registrar feriados o jornadas especiales desde el calendario.</p>
               </div>
             </td>
           </tr>

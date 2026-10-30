@@ -74,13 +74,13 @@ import { MpsResponse } from '../models/mps.models';
 
           <ng-template #body let-fila>
             <tr class="h-[52px] border-b border-slate-100 hover:bg-slate-50/70 transition-colors text-xs text-ink">
-              <td class="py-3 px-4 text-center font-mono text-slate-400">#{{ fila.id }}</td>
+              <td class="py-3 px-4 text-center font-mono text-muted">#{{ fila.id }}</td>
 
               <td class="py-3 px-4">
                 <span class="font-mono font-bold text-brand">{{ fila.codigoArticulo }}</span>
                 <span class="text-ink ml-2">{{ fila.descripcionArticulo }}</span>
                 @if (fila.unidadMedida) {
-                  <span class="text-[10px] text-slate-400 font-mono ml-1">({{ fila.unidadMedida }})</span>
+                  <span class="text-[10px] text-muted font-mono ml-1">({{ fila.unidadMedida }})</span>
                 }
               </td>
 
@@ -130,7 +130,7 @@ import { MpsResponse } from '../models/mps.models';
                       pTooltip="Eliminar período"
                       tooltipPosition="top"
                       aria-label="Eliminar período del MPS"
-                      class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer">
+                      class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-red-600 hover:bg-red-50 transition cursor-pointer">
                       <i class="pi pi-trash text-xs"></i>
                     </button>
                   }
@@ -141,11 +141,11 @@ import { MpsResponse } from '../models/mps.models';
 
           <ng-template #emptymessage>
             <tr>
-              <td colspan="9" class="text-center py-12 text-slate-400">
+              <td colspan="9" class="text-center py-12 text-muted">
                 <div class="flex flex-col items-center justify-center gap-2">
                   <i class="pi pi-calendar text-3xl text-slate-300"></i>
                   <p class="text-xs font-semibold text-slate-600">No hay períodos en el MPS</p>
-                  <p class="text-[11px] text-slate-400">
+                  <p class="text-[11px] text-muted">
                     Ajusta los filtros, registra un período manualmente o consolida los pedidos firmes.
                   </p>
                 </div>

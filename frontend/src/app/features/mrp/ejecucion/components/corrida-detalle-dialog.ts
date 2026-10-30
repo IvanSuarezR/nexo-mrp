@@ -190,7 +190,7 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
 
           <!-- Contenido de Tabs -->
           @if (cargandoTab()) {
-            <div class="py-12 flex flex-col items-center justify-center text-slate-400 gap-2">
+            <div class="py-12 flex flex-col items-center justify-center text-muted gap-2">
               <i class="pi pi-spin pi-spinner text-2xl text-brand"></i>
               <span class="text-xs">Cargando datos...</span>
             </div>
@@ -266,7 +266,7 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
                         </tr>
                       } @empty {
                         <tr>
-                          <td colspan="8" class="text-center py-8 text-slate-400">
+                          <td colspan="8" class="text-center py-8 text-muted">
                             No se encontraron órdenes planificadas con los filtros seleccionados.
                           </td>
                         </tr>
@@ -328,7 +328,7 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
                         </tr>
                       } @empty {
                         <tr>
-                          <td colspan="8" class="text-center py-8 text-slate-400 font-sans">
+                          <td colspan="8" class="text-center py-8 text-muted font-sans">
                             No hay registros de matriz APICS para el artículo seleccionado.
                           </td>
                         </tr>
@@ -365,7 +365,7 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
                       </tr>
                     } @empty {
                       <tr>
-                        <td colspan="4" class="text-center py-8 text-slate-400">
+                        <td colspan="4" class="text-center py-8 text-muted">
                           <i class="pi pi-check-circle text-emerald-500 text-lg mb-1 block"></i>
                           No se encontraron excepciones ni alertas en esta corrida. Todo dentro del Lead Time.
                         </td>

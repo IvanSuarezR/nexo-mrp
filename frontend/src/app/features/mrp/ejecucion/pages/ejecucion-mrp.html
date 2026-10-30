@@ -69,7 +69,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
       <!-- Buscador ancho -->
       <div class="sm:col-span-2 lg:col-span-5 relative">
-        <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+        <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-muted text-xs"></i>
         <input
           type="text"
           [ngModel]="filtroTexto()"
@@ -161,7 +161,7 @@
             [class.border-l-brand]="corridaSeleccionada()?.id === row.id"
           >
             <!-- ID -->
-            <td class="py-3 px-4 font-mono text-slate-400">
+            <td class="py-3 px-4 font-mono text-muted">
               #{{ row.id }}
             </td>
 
@@ -257,11 +257,11 @@
         <!-- Estado vacío -->
         <ng-template #emptymessage>
           <tr>
-            <td colspan="9" class="text-center py-10 text-slate-400">
+            <td colspan="9" class="text-center py-10 text-muted">
               <div class="flex flex-col items-center justify-center gap-2">
                 <i class="pi pi-inbox text-3xl text-slate-300"></i>
                 <p class="text-xs font-semibold text-slate-600">No se encontraron corridas de cálculo MRP</p>
-                <p class="text-[11px] text-slate-400">
+                <p class="text-[11px] text-muted">
                   Haz clic en "Ejecutar MRP" para iniciar una corrida determinista.
                 </p>
               </div>
@@ -409,7 +409,7 @@
       <!-- Contenedor Principal de la Consola -->
       <div class="p-4 sm:p-5">
         @if (cargandoConsola()) {
-          <div class="py-16 flex flex-col items-center justify-center text-slate-400 gap-2">
+          <div class="py-16 flex flex-col items-center justify-center text-muted gap-2">
             <i class="pi pi-spin pi-spinner text-3xl text-brand"></i>
             <span class="text-xs font-semibold">Cargando datos detallados de la corrida...</span>
           </div>
@@ -510,7 +510,7 @@
                         </tr>
                       } @empty {
                         <tr>
-                          <td colspan="8" class="text-center py-10 text-slate-400 font-sans">
+                          <td colspan="8" class="text-center py-10 text-muted font-sans">
                             No se encontraron filas de matriz APICS para el artículo seleccionado.
                           </td>
                         </tr>
@@ -576,7 +576,7 @@
                     <tbody class="divide-y divide-slate-100 font-mono">
                       @for (o of ordenesFiltradas(); track o.id) {
                         <tr class="hover:bg-slate-50/80 transition-colors">
-                          <td class="py-2.5 px-3.5 text-center text-slate-400">#{{ o.id }}</td>
+                          <td class="py-2.5 px-3.5 text-center text-muted">#{{ o.id }}</td>
                           <td class="py-2.5 px-3.5 font-bold text-slate-800">{{ o.articuloCodigo }}</td>
                           <td class="py-2.5 px-3.5 font-sans text-slate-700">{{ o.articuloDescripcion }}</td>
 
@@ -626,7 +626,7 @@
                         </tr>
                       } @empty {
                         <tr>
-                          <td colspan="9" class="text-center py-10 text-slate-400 font-sans">
+                          <td colspan="9" class="text-center py-10 text-muted font-sans">
                             No se generaron órdenes planificadas para los criterios seleccionados.
                           </td>
                         </tr>
@@ -705,11 +705,11 @@
                         </tr>
                       } @empty {
                         <tr>
-                          <td colspan="6" class="text-center py-12 text-slate-400">
+                          <td colspan="6" class="text-center py-12 text-muted">
                             <div class="flex flex-col items-center justify-center gap-1">
                               <i class="pi pi-check-circle text-2xl text-emerald-500"></i>
                               <p class="text-xs font-semibold text-slate-600">Sin mensajes de excepción</p>
-                              <p class="text-[11px] text-slate-400">El cálculo determinista no detectó adelantos, retrasos ni desfases vencidos.</p>
+                              <p class="text-[11px] text-muted">El cálculo determinista no detectó adelantos, retrasos ni desfases vencidos.</p>
                             </div>
                           </td>
                         </tr>

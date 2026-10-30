@@ -90,7 +90,7 @@ import { CampoOrdenacionAlmacenes } from '../services/almacenes.store';
                   <td class="py-2.5 px-3.5">
                     <span
                       class="text-xs font-semibold text-ink group-hover:text-brand transition-colors"
-                      [class.text-slate-400]="!a.activo">
+                      [class.text-muted]="!a.activo">
                       {{ a.nombre }}
                     </span>
                   </td>
@@ -175,7 +175,7 @@ import { CampoOrdenacionAlmacenes } from '../services/almacenes.store';
                 <tr>
                   <td colspan="4" class="py-12 px-4 text-center">
                     <div class="max-w-sm mx-auto flex flex-col items-center gap-2">
-                      <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-1">
+                      <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-muted mb-1">
                         <i class="pi pi-building text-lg"></i>
                       </div>
                       <p class="text-xs font-semibold text-ink">
@@ -254,7 +254,7 @@ export class AlmacenesTabla {
 
   getSortIcon(field: CampoOrdenacionAlmacenes): string {
     if (this.sortField() !== field) {
-      return 'pi pi-sort text-slate-300';
+      return 'pi pi-sort text-muted';
     }
     return this.sortOrder() === 1
       ? 'pi pi-sort-amount-up-alt text-brand'

@@ -80,7 +80,7 @@ function puntoReordenValidator(control: AbstractControl): ValidationErrors | nul
       </ng-template>
 
       @if (cargando()) {
-        <div class="py-12 flex flex-col items-center justify-center text-slate-400 gap-2">
+        <div class="py-12 flex flex-col items-center justify-center text-muted gap-2">
           <i class="pi pi-spin pi-spinner text-2xl text-brand"></i>
           <span class="text-xs">Cargando parámetros de planificación...</span>
         </div>
@@ -181,7 +181,7 @@ function puntoReordenValidator(control: AbstractControl): ValidationErrors | nul
                   formControlName="periodosPoq"
                   class="w-full h-9 px-3 bg-white border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-600 transition-all"
                 />
-                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-muted">
                   semanas
                 </span>
               </div>

@@ -11,7 +11,7 @@ import { ResumenMes } from '../../models/calendario-fabrica.model';
         <h3 class="text-sm font-bold text-ink truncate">
           Resumen de {{ tituloMes() }}
         </h3>
-        <i class="pi pi-chart-pie text-slate-400 text-xs"></i>
+        <i class="pi pi-chart-pie text-muted text-xs"></i>
       </div>
 
       <div class="grid grid-cols-3 gap-2 text-center">

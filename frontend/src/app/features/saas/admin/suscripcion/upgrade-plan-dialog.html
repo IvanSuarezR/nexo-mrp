@@ -90,10 +90,10 @@
                     <span class="text-2xl font-black text-slate-900">
                       $ {{ calcularPrecio(plan) | number: '1.2-2' }}
                     </span>
-                    <span class="text-xs text-slate-400"> / {{ periodicidad() === 'ANUAL' ? 'año' : 'mes' }}</span>
+                    <span class="text-xs text-muted"> / {{ periodicidad() === 'ANUAL' ? 'año' : 'mes' }}</span>
                   } @else {
                     <span class="text-2xl font-black text-slate-900">Gratis</span>
-                    <span class="text-xs text-slate-400"> / 14 días</span>
+                    <span class="text-xs text-muted"> / 14 días</span>
                   }
                 </div>
 

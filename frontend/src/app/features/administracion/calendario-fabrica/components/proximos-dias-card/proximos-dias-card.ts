@@ -19,7 +19,7 @@ import { formatearDiaMesCorto } from '../../utils/date-utils';
         <h3 class="text-sm font-bold text-ink truncate">
           Próximos días especiales
         </h3>
-        <i class="pi pi-calendar-plus text-slate-400 text-xs"></i>
+        <i class="pi pi-calendar-plus text-muted text-xs"></i>
       </div>
 
       <div class="space-y-2">
@@ -91,10 +91,10 @@ import { formatearDiaMesCorto } from '../../utils/date-utils';
 
           </div>
         } @empty {
-          <div class="py-6 text-center text-slate-400 space-y-1">
+          <div class="py-6 text-center text-muted space-y-1">
             <i class="pi pi-calendar text-2xl text-slate-300"></i>
             <p class="text-xs text-slate-500 font-medium">Sin días especiales próximos</p>
-            <p class="text-[11px] text-slate-400">No hay excepciones en los próximos 90 días.</p>
+            <p class="text-[11px] text-muted">No hay excepciones en los próximos 90 días.</p>
           </div>
         }
       </div>

@@ -160,7 +160,7 @@ import { MpsService } from '../services/mps.service';
               />
             </div>
           </div>
-          <p class="text-[10px] text-slate-400 mt-2">
+          <p class="text-[10px] text-muted mt-2">
             El MRP consume la cantidad <strong>MPS final</strong> del período. La consolidación de pedidos firmes
             recalcula estas columnas.
           </p>

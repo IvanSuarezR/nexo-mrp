@@ -57,7 +57,7 @@ interface TipoOpcion {
         <!-- Campo Código (Opcional) -->
         <div class="space-y-1">
           <label for="codigo" class="block text-xs font-semibold text-ink">
-            Código de Corrida <span class="text-slate-400 font-normal">(Opcional)</span>
+            Código de Corrida <span class="text-muted font-normal">(Opcional)</span>
           </label>
           <input
             id="codigo"
@@ -114,7 +114,7 @@ interface TipoOpcion {
         <!-- Campo Observaciones (Opcional) -->
         <div class="space-y-1">
           <label for="observaciones" class="block text-xs font-semibold text-ink">
-            Observaciones <span class="text-slate-400 font-normal">(Opcional)</span>
+            Observaciones <span class="text-muted font-normal">(Opcional)</span>
           </label>
           <textarea
             id="observaciones"

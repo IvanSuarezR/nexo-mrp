@@ -151,7 +151,7 @@ import { CampoOrdenacionProveedor, ProveedorResponse } from '../models/proveedor
                             pTooltip="Desactivar proveedor"
                             tooltipPosition="top"
                             aria-label="Desactivar proveedor"
-                            class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer">
+                            class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-red-600 hover:bg-red-50 transition cursor-pointer">
                             <i class="pi pi-ban text-xs"></i>
                           </button>
                         } @else {
@@ -161,7 +161,7 @@ import { CampoOrdenacionProveedor, ProveedorResponse } from '../models/proveedor
                             pTooltip="Reactivar proveedor"
                             tooltipPosition="top"
                             aria-label="Reactivar proveedor"
-                            class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition cursor-pointer">
+                            class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-emerald-600 hover:bg-emerald-50 transition cursor-pointer">
                             <i class="pi pi-check-circle text-xs"></i>
                           </button>
                         }
@@ -173,11 +173,11 @@ import { CampoOrdenacionProveedor, ProveedorResponse } from '../models/proveedor
                 <tr>
                   <td colspan="8" class="py-12 text-center text-muted">
                     <div class="flex flex-col items-center justify-center space-y-2">
-                      <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-1">
+                      <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-muted mb-1">
                         <i class="pi pi-users text-2xl"></i>
                       </div>
                       <p class="font-medium text-slate-700">No se encontraron proveedores</p>
-                      <p class="text-[11px] text-slate-400">Intenta modificando los filtros de búsqueda o registra un nuevo proveedor.</p>
+                      <p class="text-[11px] text-muted">Intenta modificando los filtros de búsqueda o registra un nuevo proveedor.</p>
                       <div class="flex items-center gap-2 pt-2">
                         <button
                           type="button"
@@ -246,7 +246,7 @@ export class ProveedoresTabla {
 
   getSortIcon(field: CampoOrdenacionProveedor): string {
     if (this.sortField() !== field) {
-      return 'pi pi-sort text-slate-300';
+      return 'pi pi-sort text-muted';
     }
     return this.sortOrder() === 1
       ? 'pi pi-sort-amount-up-alt text-brand'

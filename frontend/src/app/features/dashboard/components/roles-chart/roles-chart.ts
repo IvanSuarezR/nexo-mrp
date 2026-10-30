@@ -21,7 +21,7 @@ interface RoleCount {
       <!-- Header -->
       <div class="mb-4">
         <h3 class="text-sm font-bold text-slate-900 tracking-tight">Usuarios por rol</h3>
-        <p class="text-xs text-slate-400 mt-0.5">Distribución de perfiles registrados</p>
+        <p class="text-xs text-muted mt-0.5">Distribución de perfiles registrados</p>
       </div>
 
       <!-- Contenido -->
@@ -55,7 +55,7 @@ interface RoleCount {
         </div>
       }
 
-      <div class="pt-3 mt-2 border-t border-slate-100 text-[11px] text-slate-400 text-right">
+      <div class="pt-3 mt-2 border-t border-slate-100 text-[11px] text-muted text-right">
         Total: <span class="font-bold text-slate-700">{{ totalUsers() }} usuarios</span>
       </div>
     </div>

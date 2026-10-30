@@ -114,7 +114,7 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
               @if (selected) {
                 <div class="flex items-center gap-2 truncate">
                   <span class="font-mono font-semibold text-blue-600">{{ selected.codigo }}</span>
-                  <span class="text-slate-400">—</span>
+                  <span class="text-muted">—</span>
                   <span class="truncate text-slate-800">{{ selected.descripcion }}</span>
                 </div>
               }
@@ -125,7 +125,7 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
                   <span class="font-mono font-semibold text-blue-600 text-xs">{{ item.codigo }}</span>
                   <span class="text-xs text-slate-800 truncate">{{ item.descripcion }}</span>
                 </div>
-                <span class="text-[10px] text-slate-400">Unidad: {{ item.simboloUnidad || item.nombreUnidad || 'un' }}</span>
+                <span class="text-[10px] text-muted">Unidad: {{ item.simboloUnidad || item.nombreUnidad || 'un' }}</span>
               </div>
             </ng-template>
           </p-select>
@@ -160,7 +160,7 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
           <!-- Ubicación (dependiente del almacén) -->
           <div class="space-y-1">
             <label class="block text-xs font-semibold text-ink">
-              Ubicación <span class="text-slate-400 font-normal">(Opcional)</span>
+              Ubicación <span class="text-muted font-normal">(Opcional)</span>
             </label>
             <p-select
               formControlName="idUbicacion"
@@ -184,7 +184,7 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
             </div>
             <div class="font-mono font-bold text-sm text-blue-950">
               @if (cargandoSaldo()) {
-                <span class="text-slate-400 text-xs">Consultando...</span>
+                <span class="text-muted text-xs">Consultando...</span>
               } @else {
                 {{ disponibleActual() | number:'1.2-2' }} <span class="text-xs font-normal text-blue-700">{{ unidadArticulo() }}</span>
               }
@@ -223,7 +223,7 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
             <label class="block text-xs font-semibold text-ink">
               Motivo <span class="text-red-500">*</span>
             </label>
-            <span class="text-[10px] text-slate-400 font-mono">
+            <span class="text-[10px] text-muted font-mono">
               {{ (form.get('motivo')?.value || '').length }}/255
             </span>
           </div>

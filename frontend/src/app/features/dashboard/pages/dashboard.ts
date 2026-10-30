@@ -99,7 +99,7 @@ export class Dashboard implements OnInit {
   });
 
   readonly usuariosSubtextClass = computed(() => {
-    return this.usuariosDesactivados() > 0 ? 'text-red-500' : 'text-slate-400';
+    return this.usuariosDesactivados() > 0 ? 'text-red-500' : 'text-muted';
   });
 
   // KPI 2: Artículos registrados y nuevos este mes

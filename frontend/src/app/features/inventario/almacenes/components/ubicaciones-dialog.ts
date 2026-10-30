@@ -84,7 +84,7 @@ import { UbicacionesService } from '../services/ubicaciones.service';
         @if (almacen()?.activo && canCrear()) {
           <div class="p-2.5 bg-slate-50 border border-line rounded-xl flex items-center gap-2">
             <div class="relative flex-1">
-              <i class="pi pi-plus absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <i class="pi pi-plus absolute left-3 top-1/2 -translate-y-1/2 text-muted text-xs"></i>
               <input
                 type="text"
                 [(ngModel)]="nuevoNombre"
@@ -113,7 +113,7 @@ import { UbicacionesService } from '../services/ubicaciones.service';
         <!-- BUSCADOR INTERNO DE UBICACIONES -->
         <div class="flex items-center justify-between gap-3">
           <div class="relative w-full sm:w-64">
-            <i class="pi pi-search absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <i class="pi pi-search absolute left-2.5 top-1/2 -translate-y-1/2 text-muted text-xs"></i>
             <input
               type="text"
               [(ngModel)]="filtroTexto"
@@ -169,7 +169,7 @@ import { UbicacionesService } from '../services/ubicaciones.service';
                 } @else if (ubicacionesFiltradas().length === 0) {
                   <tr>
                     <td [attr.colspan]="almacen()?.activo ? 3 : 2" class="py-8 px-4 text-center">
-                      <div class="flex flex-col items-center gap-1.5 text-slate-400">
+                      <div class="flex flex-col items-center gap-1.5 text-muted">
                         <i class="pi pi-inbox text-2xl"></i>
                         <p class="text-xs font-semibold text-slate-700">
                           {{ filtroTexto() ? 'Sin resultados para la búsqueda' : 'Este almacén aún no tiene ubicaciones' }}
@@ -214,7 +214,7 @@ import { UbicacionesService } from '../services/ubicaciones.service';
                             <button
                               type="button"
                               (click)="cancelarEdicion()"
-                              class="w-7 h-7 rounded text-slate-400 hover:bg-slate-100 inline-flex items-center justify-center cursor-pointer"
+                              class="w-7 h-7 rounded text-muted hover:bg-slate-100 inline-flex items-center justify-center cursor-pointer"
                               title="Cancelar">
                               <i class="pi pi-times text-xs"></i>
                             </button>

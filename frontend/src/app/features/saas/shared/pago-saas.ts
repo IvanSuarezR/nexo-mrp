@@ -111,27 +111,27 @@ export interface PagoConfirmado {
               }
               <dl class="text-xs text-slate-700 space-y-1.5 w-full">
                 <div>
-                  <dt class="inline text-slate-400">Banco:</dt>
+                  <dt class="inline text-muted">Banco:</dt>
                   <dd class="inline font-semibold text-slate-800">{{ info.banco }}</dd>
                 </div>
                 <div>
-                  <dt class="inline text-slate-400">Titular:</dt>
+                  <dt class="inline text-muted">Titular:</dt>
                   <dd class="inline font-semibold text-slate-800">{{ info.titular }}</dd>
                 </div>
                 <div>
-                  <dt class="inline text-slate-400">N.° de cuenta:</dt>
+                  <dt class="inline text-muted">N.° de cuenta:</dt>
                   <dd class="inline font-semibold text-slate-800 font-mono">
                     {{ info.numeroCuenta }}
                   </dd>
                 </div>
                 <div>
-                  <dt class="inline text-slate-400">Monto a pagar:</dt>
+                  <dt class="inline text-muted">Monto a pagar:</dt>
                   <dd class="inline font-bold text-blue-700">
                     {{ info.monto.toFixed(2) }} {{ info.moneda }}
                   </dd>
                 </div>
                 <div>
-                  <dt class="inline text-slate-400">Glosa obligatoria:</dt>
+                  <dt class="inline text-muted">Glosa obligatoria:</dt>
                   <dd
                     class="inline font-mono font-semibold text-blue-900 bg-blue-50 px-1 py-0.5 rounded"
                   >

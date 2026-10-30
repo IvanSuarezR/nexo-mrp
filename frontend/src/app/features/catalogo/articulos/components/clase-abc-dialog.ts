@@ -49,7 +49,7 @@ import { ArticulosService } from '../services/articulos.service';
               </span>
             </div>
             <div class="shrink-0 text-right">
-              <span class="text-[10px] text-slate-400 block uppercase font-semibold">Clase actual</span>
+              <span class="text-[10px] text-muted block uppercase font-semibold">Clase actual</span>
               <span class="font-bold text-xs text-ink font-mono">
                 {{ art.clasificacionAbc ?? 'Sin asignar' }}
               </span>

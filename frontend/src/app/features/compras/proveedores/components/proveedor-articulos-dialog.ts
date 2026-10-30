@@ -172,7 +172,7 @@ import { ProveedoresService } from '../services/proveedores.service';
                 @if (cargando()) {
                   @for (i of [1, 2, 3]; track i) {
                     <tr class="h-11">
-                      <td colspan="6" class="py-2.5 px-3.5 text-xs text-slate-400">Cargando…</td>
+                      <td colspan="6" class="py-2.5 px-3.5 text-xs text-muted">Cargando…</td>
                     </tr>
                   }
                 } @else {
@@ -196,7 +196,7 @@ import { ProveedoresService } from '../services/proveedores.service';
                             <span>Sí</span>
                           </span>
                         } @else {
-                          <span class="text-xs text-slate-400">—</span>
+                          <span class="text-xs text-muted">—</span>
                         }
                       </td>
                       <td class="py-2.5 px-3.5 text-center">
@@ -217,7 +217,7 @@ import { ProveedoresService } from '../services/proveedores.service';
                               pTooltip="Quitar artículo"
                               tooltipPosition="top"
                               aria-label="Quitar artículo"
-                              class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer">
+                              class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-red-600 hover:bg-red-50 transition cursor-pointer">
                               <i class="pi pi-trash text-xs"></i>
                             </button>
                           </div>

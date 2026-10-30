@@ -148,7 +148,8 @@ de negocios y consultas por voz. Detalle en [reportes/reportes-avanzados-qbe-bi.
    con Intermedio, no la tiene). Entra con `NEXO_ADMIN` (Avanzado) y ábrela: muestra un resumen del
    inventario. Pulsa *Hablar* y pregunta "¿Qué artículos tienen quiebre de stock?" o "¿Cuánto vale
    mi inventario?", o usa las consultas rápidas: responde en texto y con tabla, y *Escuchar* lo lee
-   en voz alta. Usa Chrome o Edge (reconocimiento de voz del navegador).
+   en voz alta. Para que lea cada respuesta solo, activa *Leer en voz alta* (viene apagado). Usa
+   Chrome o Edge (reconocimiento de voz del navegador).
 5. Super Admin: reportes de la plataforma (empresas, planes, ingresos) en Excel y PDF.
 
 ## 5. Personalización

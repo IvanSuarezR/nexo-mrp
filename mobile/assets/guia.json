@@ -294,7 +294,7 @@
       "pasos": [
         "En la web, con Chrome o Edge, abre **Informes › Reportes › 4. Asistente por voz**.",
         "Pulsa **Hablar** y pregunta, por ejemplo, \"¿Qué artículos tienen quiebre de stock?\".",
-        "La respuesta llega en texto y con una tabla; **Escuchar** la lee en voz alta."
+        "La respuesta llega en texto y con una tabla; **Escuchar** la lee en voz alta, o activa **Leer en voz alta** para que lea cada respuesta."
       ],
       "web": true,
       "permisos": ["REPORTES_CONSULTAR"],

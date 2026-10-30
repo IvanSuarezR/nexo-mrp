@@ -19,7 +19,8 @@ Reportes definidos, cada uno con sus filtros:
 
 1. Elige el reporte.
 2. Ajusta los filtros (por ejemplo, la **Ejecución MRP**, la **Clase ABC** o un texto en **Buscar
-   SKU / nombre**) y pulsa **Consultar**.
+   SKU / nombre**) y pulsa **Consultar**. En el inventario proyectado, el interruptor **Quiebres
+   críticos › Mostrar solo quiebres** deja solo los artículos que se quedarían sin stock.
 3. Descarga el resultado con **Excel** o **PDF**.
 
 > Los reportes del MRP necesitan al menos una corrida completada ([9.2](09-mrp.md#92-ejecutar-el-mrp)).
@@ -65,6 +66,9 @@ grupo y categoría predominante. Elige el **Tipo de Visualización** (barras, ci
    **Preguntar**. También puedes usar las **Consultas rápidas**: quiebres de stock, valorización de
    inventario, pedidos de clientes y plan maestro.
 3. La respuesta llega en texto y, cuando corresponde, con una tabla. **Escuchar** la lee en voz alta.
+4. Para que el asistente lea cada respuesta sin tener que pulsar **Escuchar**, activa **Leer en voz
+   alta** (arriba a la derecha). Viene apagado; tu navegador recuerda lo que elijas y al apagarlo se
+   calla lo que estaba leyendo.
 
 Ejemplos: "¿Qué artículos tienen quiebre de stock?", "¿Cuánto vale mi inventario?", "¿Qué pedidos
 están pendientes de entrega?".

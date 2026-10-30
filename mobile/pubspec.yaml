@@ -61,9 +61,10 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
-  # Temas de la guía de ayuda (pasos del manual de usuario).
+  # Temas de la guía de ayuda (pasos del manual de usuario) y logo de NexoMRP.
   assets:
     - assets/guia.json
+    - assets/logo-nexo.png
 
   # To add assets to your application, add an assets section, like this:
   # assets:

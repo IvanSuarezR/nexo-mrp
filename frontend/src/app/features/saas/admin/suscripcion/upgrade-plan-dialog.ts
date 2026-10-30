@@ -23,14 +23,23 @@ import {
   MiSuscripcionResponse,
   PeriodicidadSaas,
   PlanSuscripcionResponse,
+  nombrePlan,
 } from '../../data/saas.models';
 import { SaasApiService } from '../../data/saas-api.service';
+import { CompararPlanes } from '../../shared/comparar-planes';
 import { PagoConfirmado, PagoSaasComponent } from '../../shared/pago-saas';
+import {
+  INCLUIDO_EN_TODOS,
+  ResumenPlan,
+  ahorroAnual,
+  precioPlan,
+  resumirPlanes,
+} from '../../shared/planes-resumen';
 
 @Component({
   selector: 'app-upgrade-plan-dialog',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ButtonModule, DialogModule, PagoSaasComponent, ProgressSpinner],
+  imports: [CommonModule, ReactiveFormsModule, ButtonModule, DialogModule, PagoSaasComponent, ProgressSpinner, CompararPlanes],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './upgrade-plan-dialog.html',
 })
@@ -46,7 +55,7 @@ export class UpgradePlanDialog {
   private readonly api = inject(SaasApiService);
   private readonly messages = inject(MessageService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly pago = viewChild<PagoSaasComponent>('pago');
+  protected readonly pago = viewChild<PagoSaasComponent>('pago');
 
   readonly planes = signal<PlanSuscripcionResponse[]>([]);
   readonly cargandoPlanes = signal(false);
@@ -54,13 +63,30 @@ export class UpgradePlanDialog {
   readonly errorPago = signal<string | null>(null);
   readonly selectedPlanId = signal<number | null>(null);
   readonly periodicidad = signal<PeriodicidadSaas>('MENSUAL');
-  /** Íconos de las tres primeras características del plan: usuarios, almacenes y artículos. */
-  readonly iconosLimite = ['pi-users', 'pi-building', 'pi-box'];
+  /** Paso del flujo: elegir el plan o pagarlo. */
+  readonly paso = signal<'plan' | 'pago'>('plan');
+  readonly verComparacion = signal(false);
+  protected readonly incluidoEnTodos = INCLUIDO_EN_TODOS.join(', ').toLowerCase().replace(/^./, (c) => c.toUpperCase());
+  protected readonly nombre = nombrePlan;
 
   readonly planActual = computed(() => this.suscripcion()?.plan ?? null);
 
   readonly planSeleccionado = computed(
     () => this.planes().find((plan) => plan.id === this.selectedPlanId()) ?? null,
+  );
+
+  /** Tarjetas de los planes que se pueden contratar (los superiores al actual). */
+  readonly superiores = computed<ResumenPlan[]>(() =>
+    resumirPlanes(this.planes()).filter((r) => this.esSuperior(r.plan)),
+  );
+  /** El plan con más módulos útiles por precio: el siguiente al actual que agrega MRP, o el primero. */
+  readonly recomendado = computed<ResumenPlan | null>(() => {
+    const opciones = this.superiores();
+    if (opciones.length < 2) return null;
+    return opciones.find((r) => r.plan.modulos?.includes('MOTOR_MRP')) ?? opciones[0];
+  });
+  readonly resumenSeleccionado = computed(
+    () => resumirPlanes(this.planes()).find((r) => r.plan.id === this.selectedPlanId()) ?? null,
   );
 
   private plansLoaded = false;
@@ -83,7 +109,11 @@ export class UpgradePlanDialog {
       if (planes.length === 0 || (elegido && this.esSuperior(elegido))) return;
       const inicial = planes.find((p) => p.id === this.planInicial() && this.esSuperior(p));
       const siguiente = inicial ?? planes.find((p) => this.esSuperior(p));
-      untracked(() => this.selectedPlanId.set(siguiente?.id ?? null));
+      untracked(() => {
+        this.selectedPlanId.set(siguiente?.id ?? null);
+        // Si ya eligió el plan (por ejemplo, al registrarse), va directo al pago.
+        this.paso.set(inicial ? 'pago' : 'plan');
+      });
     });
   }
 
@@ -91,6 +121,8 @@ export class UpgradePlanDialog {
     this.visibleChange.emit(visible);
     if (!visible) {
       this.errorPago.set(null);
+      this.verComparacion.set(false);
+      if (!this.planInicial()) this.paso.set('plan');
     }
   }
 
@@ -110,15 +142,41 @@ export class UpgradePlanDialog {
   }
 
   calcularPrecio(plan: PlanSuscripcionResponse): number {
-    return this.periodicidad() === 'ANUAL'
-      ? (plan.precioAnual ?? plan.precioMensual * 10)
-      : plan.precioMensual;
+    return precioPlan(plan, this.periodicidad());
+  }
+
+  /** Precio por mes que se muestra en la tarjeta (en el anual, el equivalente mensual). */
+  precioMensualVisible(resumen: ResumenPlan): number {
+    return this.periodicidad() === 'ANUAL' ? this.calcularPrecio(resumen.plan) / 12 : resumen.plan.precioMensual;
+  }
+
+  ahorro(resumen: ResumenPlan): number {
+    return ahorroAnual(resumen.plan);
+  }
+
+  ahorroDe(plan: PlanSuscripcionResponse): number {
+    return ahorroAnual(plan);
+  }
+
+  /** Elige el plan y pasa al pago. */
+  elegirYContinuar(id: number): void {
+    this.seleccionarPlan(id);
+    if (this.selectedPlanId() === id) {
+      this.errorPago.set(null);
+      this.paso.set('pago');
+    }
+  }
+
+  /** Con QR el plan cambia cuando el equipo verifica el comprobante. */
+  esPagoQr(): boolean {
+    return this.pago()?.metodo() === 'QR';
   }
 
   etiquetaBoton(): string {
     const pago = this.pago();
-    if (pago?.metodo() === 'QR') return 'Confirmar y Enviar Solicitud';
-    return pago?.simulated() ? 'Confirmar pago simulado' : 'Pagar con Tarjeta Segura';
+    const total = this.planSeleccionado() ? this.calcularPrecio(this.planSeleccionado()!).toFixed(2) : '';
+    if (pago?.metodo() === 'QR') return 'Enviar comprobante';
+    return pago?.simulated() ? `Confirmar pago de prueba (USD ${total})` : `Pagar USD ${total}`;
   }
 
   async confirmarPago(): Promise<void> {

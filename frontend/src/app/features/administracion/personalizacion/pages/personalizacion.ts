@@ -16,7 +16,9 @@ import {
   ValidatorFn,
   Validators,
 } from '@angular/forms';
+import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDragPlaceholder, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
 import { MessageService } from 'primeng/api';
+import { TooltipModule } from 'primeng/tooltip';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { catchError, of, switchMap } from 'rxjs';
 import {
@@ -72,8 +74,32 @@ const contrastValidator: ValidatorFn = (control: AbstractControl): ValidationErr
 @Component({
   selector: 'app-personalizacion',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe],
+  imports: [ReactiveFormsModule, TranslatePipe, TooltipModule, CdkDropList, CdkDrag, CdkDragHandle, CdkDragPlaceholder],
   templateUrl: './personalizacion.html',
+  styles: [`
+    .cdk-drag-preview {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--color-line);
+      background: var(--color-card);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.18);
+      padding: 0.5rem 0.75rem;
+    }
+    .cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-placeholder) {
+      transition: transform 180ms cubic-bezier(0, 0, 0.2, 1);
+    }
+    .cdk-drag-animating {
+      transition: transform 180ms cubic-bezier(0, 0, 0.2, 1);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-placeholder),
+      .cdk-drag-animating {
+        transition: none;
+      }
+    }
+  `],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Personalizacion implements OnInit, OnDestroy {
@@ -282,6 +308,18 @@ export class Personalizacion implements OnInit, OnDestroy {
     const reordered = [...ordered];
     [reordered[index], reordered[targetIndex]] = [reordered[targetIndex], reordered[index]];
     this.menuItems.set(reordered.map((item, order) => ({ ...item, orden: order })));
+    this.version.update((v) => v + 1);
+    this.theme.preview(this.draftConfig());
+  }
+
+  /** Reordena por arrastre dentro de un grupo; los grupos conservan su lugar. */
+  protected soltarEnGrupo(grupo: string, evento: CdkDragDrop<EditableMenuItem[]>): void {
+    if (evento.previousIndex === evento.currentIndex) return;
+    const grupos = this.menuPorGrupo().map((g) => ({ titulo: g.titulo, items: [...g.items] }));
+    const destino = grupos.find((g) => g.titulo === grupo);
+    if (!destino) return;
+    moveItemInArray(destino.items, evento.previousIndex, evento.currentIndex);
+    this.menuItems.set(grupos.flatMap((g) => g.items).map((item, orden) => ({ ...item, orden })));
     this.version.update((v) => v + 1);
     this.theme.preview(this.draftConfig());
   }

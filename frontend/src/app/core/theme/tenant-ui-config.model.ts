@@ -20,6 +20,8 @@ export interface TenantUiConfig {
   logoUrl: string | null;
   actualizadoEn: string | null;
   actualizadoPor: string | null;
+  /** Razón social de la empresa (solo en la configuración autenticada). */
+  nombreEmpresa?: string | null;
 }
 
 export type PublicTenantUiConfig = Pick<

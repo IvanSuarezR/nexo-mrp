@@ -3,7 +3,13 @@ import { HttpClient } from '@angular/common/http';
 import { catchError, map, Observable, of, switchMap, tap } from 'rxjs';
 import { environment } from '@env/environment';
 import { AppRole, normalizeRole, normalizeRoles } from '@core/permissions/role.model';
-import { CurrentUser, LoginResponse, NivelUsuario, UpdateProfileRequest } from '@core/auth/auth.models';
+import {
+  CurrentUser,
+  LoginResponse,
+  NivelUsuario,
+  TemaPreferido,
+  UpdateProfileRequest,
+} from '@core/auth/auth.models';
 import { SessionResetService } from './session-reset.service';
 import { getInitials } from '@shared/utils/initials.helper';
 
@@ -22,6 +28,7 @@ interface BackendUser {
   creadoEn?: string;
   modulos?: string[];
   nivel?: NivelUsuario;
+  tema?: TemaPreferido;
 }
 
 interface BackendLoginResponse {
@@ -129,6 +136,8 @@ export class AuthService {
           initials,
           permissions: this.userPermissions(),
           modulos: this.userModules(),
+          nivel: user.nivel,
+          tema: user.tema ?? 'EMPRESA',
         };
         return current;
       }),
@@ -261,6 +270,7 @@ export class AuthService {
       initials: this.extractInitials(res.user.fullName),
       permissions: this.extractPermissions(res.accessToken) ?? [],
       nivel: res.user.nivel,
+      tema: res.user.tema ?? 'EMPRESA',
     };
     return {
       accessToken: res.accessToken,
@@ -305,6 +315,7 @@ export class AuthService {
           initials,
           permissions: this.userPermissions(),
           nivel: user.nivel,
+          tema: user.tema ?? 'EMPRESA',
         } as CurrentUser;
       }),
       tap((u) => {
@@ -333,12 +344,27 @@ export class AuthService {
           initials: this.extractInitials(user.fullName),
           permissions: this.userPermissions(),
           nivel: user.nivel,
+          tema: user.tema ?? 'EMPRESA',
         };
       }),
       tap((user) => {
         sessionStorage.setItem(USER_KEY, JSON.stringify(user));
         this.userState.set(user);
         this.hasLoadedUser = true;
+      })
+    );
+  }
+
+  /** Guarda la apariencia elegida en la cuenta: la usan esta sesión, las próximas y el celular. */
+  guardarTema(tema: TemaPreferido): Observable<TemaPreferido> {
+    return this.http.put<BackendUser>(`${this.baseUrl}/me/preferencias`, { tema }).pipe(
+      map((user) => user.tema ?? tema),
+      tap((guardado) => {
+        const actual = this.userState();
+        if (!actual) return;
+        const user = { ...actual, tema: guardado };
+        sessionStorage.setItem(USER_KEY, JSON.stringify(user));
+        this.userState.set(user);
       })
     );
   }

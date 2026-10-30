@@ -74,4 +74,58 @@ public final class AuditoriaDtos {
             return new VerificacionResponse(false, revisados, registro, detalle);
         }
     }
+
+    /** La clave de la bitácora en Base64 (la de {@code BITACORA_CLAVE}). */
+    public record DesbloqueoRequest(
+            @jakarta.validation.constraints.NotBlank(message = "Escribe la clave de la bitácora")
+            @jakarta.validation.constraints.Size(max = 200) String clave) {
+        @Override
+        public String toString() {
+            return "DesbloqueoRequest[clave=[REDACTED]]";
+        }
+    }
+
+    /** Pase firmado para consultar las bitácoras de las empresas sin volver a escribir la clave. */
+    public record PaseResponse(String pase, Instant venceEn) {
+        @Override
+        public String toString() {
+            return "PaseResponse[pase=[REDACTED], venceEn=" + venceEn + "]";
+        }
+    }
+
+    /** Archivo cifrado de la caja negra y cuántas líneas se pudieron descifrar. */
+    public record ArchivoCajaNegra(String nombre, long tamano, Instant actualizado, int registros, int ilegibles) {
+    }
+
+    /**
+     * @param estado COINCIDE (la base de datos guarda lo mismo que el archivo), DIFERENTE (el registro
+     *               de la base cambió después de copiarse) o FALTA_EN_BASE (se borró de la base).
+     */
+    public record RegistroCajaNegra(
+            Long id,
+            Instant fecha,
+            String usuario,
+            String ip,
+            String metodo,
+            String ruta,
+            String operacion,
+            int resultado,
+            String hash,
+            String estado) {
+    }
+
+    /**
+     * Lectura de la copia cifrada de una cadena, del registro más reciente al más antiguo.
+     *
+     * @param truncado {@code true} si hay más registros que los mostrados.
+     */
+    public record CajaNegraResponse(
+            List<ArchivoCajaNegra> archivos,
+            List<RegistroCajaNegra> registros,
+            long coinciden,
+            long diferentes,
+            long faltanEnBase,
+            long lineasIlegibles,
+            boolean truncado) {
+    }
 }

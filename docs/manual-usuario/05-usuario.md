@@ -19,16 +19,20 @@ con plan Básico no ve el MRP aunque su rol lo permita ([2.1](02-registro-y-plan
 ## 5.2 Roles propios de la empresa
 
 El Admin puede crear roles con otra combinación de permisos ([4.2](04-administrador.md#42-roles-y-permisos)),
-por ejemplo un supervisor que solo consulta inventario y reportes. Con un rol propio ves el Tablero,
-tu perfil y las opciones que ese rol permite.
+por ejemplo un supervisor que solo consulta inventario y reportes, o una persona de diseño con el
+permiso **Personalización de la empresa**. Con un rol propio ves el Tablero, tu perfil,
+**Configuración** y las opciones que ese rol permite.
 
 > Los reportes del MRP (inventario proyectado y faltantes) necesitan, además de consultar reportes,
 > el permiso de consultar el MRP.
 
 ## 5.3 Si te falta una opción
 
-1. Revisa en **Mi Perfil** qué roles tienes asignados.
-2. Pide al Admin de tu empresa el permiso que necesitas: puede agregarte un rol o crear uno propio.
-3. Cierra sesión y vuelve a entrar para que se apliquen los cambios.
+1. Revisa en **Mi Perfil** (o en **Configuración › Tu cuenta**) qué roles tienes asignados.
+2. Pregúntale al asistente (**Ayuda**) cómo se hace: si la tarea no está a tu alcance, la etiqueta te
+   dice si es por tu nivel, por el permiso de tu rol o por el plan
+   ([1.11](01-primeros-pasos.md#111-ayuda-el-asistente-del-manual)).
+3. Pide al Admin de tu empresa el permiso que necesitas: puede agregarte un rol o crear uno propio.
+4. Cierra sesión y vuelve a entrar para que se apliquen los cambios.
 
 Si la opción depende del plan, el Admin debe mejorarlo ([2.4](02-registro-y-plan.md#24-mejorar-el-plan)).

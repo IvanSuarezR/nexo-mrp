@@ -1,5 +1,13 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  effect,
+  inject,
+  OnInit,
+  untracked,
+} from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Sidebar } from '../sidebar/sidebar';
@@ -8,11 +16,12 @@ import { LayoutService } from '../layout.service';
 import { TenantThemeService } from '@core/theme/tenant-theme.service';
 import { TopMenu } from '../top-menu/top-menu';
 import { AuthService } from '@core/auth/auth.service';
+import { AsistenteAyuda } from '../asistente/asistente-ayuda';
 
 @Component({
   selector: 'app-main-layout',
   standalone: true,
-  imports: [RouterOutlet, Sidebar, Navbar, TopMenu, TranslatePipe],
+  imports: [RouterOutlet, Sidebar, Navbar, TopMenu, TranslatePipe, AsistenteAyuda],
   templateUrl: './main-layout.html',
   styleUrl: './main-layout.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,6 +33,16 @@ export class MainLayout implements OnInit {
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
   private ultimaRevisionPlan = 0;
+
+  constructor() {
+    // La apariencia elegida por la persona (guardada en su cuenta) manda sobre la de la empresa.
+    effect(() => {
+      const tema = this.auth.currentUser()?.tema;
+      if (tema) {
+        untracked(() => this.theme.establecerTema(tema));
+      }
+    });
+  }
 
   ngOnInit(): void {
     this.theme.loadAuthenticated().subscribe((config) => {

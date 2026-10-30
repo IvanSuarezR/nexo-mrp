@@ -30,6 +30,17 @@ alcanzado" y **Ver Plan** lleva a mejorarlo.
   activo.
 - **Activar usuario**: le devuelve el acceso.
 
+**Si alguien olvidó su contraseña**
+
+1. En su fila pulsa **Generar enlace de recuperación** (ícono de enlace; solo en cuentas activas).
+2. En **Enlace de recuperación** pulsa **Copiar enlace** y envíaselo por un medio seguro, por ejemplo
+   un mensaje directo.
+3. La persona abre el enlace y define su contraseña nueva. Sirve una sola vez y vence a la hora que
+   indica el diálogo (30 minutos).
+
+Úsalo cuando tu empresa no recibe los correos de recuperación ([1.3](01-primeros-pasos.md#13-recuperar-la-contraseña)).
+Si el Admin es quien olvidó la contraseña, el enlace lo genera el equipo de NexoMRP.
+
 ## 4.2 Roles y permisos
 
 **Administración › Roles y permisos** lista los roles con su descripción y la cantidad de usuarios.
@@ -45,7 +56,8 @@ alcanzado" y **Ver Plan** lleva a mejorarlo.
 3. Marca los permisos de cada módulo: **Consultar** muestra la opción en el menú y sus datos;
    **Crear**, **Editar** y **Desactivar** habilitan esos botones; **Ejecutar** corre el MRP;
    **Cancelar** anula pedidos; **Exportar** descarga reportes. **Todo** marca todas las acciones de un
-   módulo.
+   módulo. **Personalización de la empresa › Editar** deja a ese rol cambiar los colores, el logotipo
+   y el menú de la empresa ([4.5](#45-personalización)).
 4. Pulsa **Crear rol**.
 5. Asígnalo en **Usuarios › Editar usuario**. Puede ser el único rol de la persona o sumarse a otros.
 
@@ -78,20 +90,23 @@ días especiales.
 
 ## 4.5 Personalización
 
-**Administración › Personalización** adapta NexoMRP a tu empresa. Los cambios se ven al momento en
-la **Vista previa**; al pulsar **Guardar cambios** (al pie de la página) se aplican a todos los
-usuarios de la empresa, también en la app móvil (color y modo). **Descartar** deshace lo que no
-guardaste.
+**Administración › Personalización** adapta NexoMRP a tu empresa. La ven el Admin y los roles con el
+permiso **Personalización de la empresa** ([4.2](#42-roles-y-permisos)). Los cambios se ven al
+momento en la **Vista previa**; al pulsar **Guardar cambios** (al pie de la página) se aplican a
+todos los usuarios de la empresa, también en la app móvil (colores, logotipo y modo). **Descartar**
+deshace lo que no guardaste.
 
 - **Tema de color**: Azul Nexo, Esmeralda, Índigo, Vino, Naranja industrial, Grafito, Turquesa o
   Morado. **Menú claro** cambia el fondo del menú y **Ajustar colores** permite elegir colores
   propios.
-- **Apariencia**: **Claro** u **Oscuro**.
+- **Apariencia predeterminada**: **Claro** u **Oscuro**. Es el modo de quien elige **Como la
+  empresa**; cada persona puede elegir otro en su **Configuración** ([1.10](01-primeros-pasos.md#110-configuración-y-modo-oscuro)).
 - **Logotipo de empresa**: arrastra tu logotipo (PNG, JPG o SVG) o haz clic para elegirlo.
 - **Idioma y menú**: **Idioma predeterminado** (Español o English), **Disposición del menú**
   (lateral izquierdo o superior) e **Iniciar con el menú contraído**.
-- **Elementos del menú**: oculta las opciones que tu empresa no usa y cámbialas de orden con las
-  flechas.
+- **Elementos del menú**: arrastra cada opción por su asa (los seis puntos) para cambiar su lugar
+  dentro del grupo, o usa las flechas. Apaga el interruptor de una opción para ocultarla a toda la
+  empresa; **Mostrar todas** las vuelve a mostrar.
 
 **Restablecer valores por defecto** vuelve a la apariencia original.
 

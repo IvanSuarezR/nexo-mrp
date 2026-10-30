@@ -36,7 +36,10 @@
     "Plataforma": "Plataforma",
     "Políticas de lote": "Políticas de lote",
     "Respaldos": "Respaldos",
-    "Suscripción": "Suscripción"
+    "Suscripción": "Suscripción",
+    "Bitácoras": "Bitácoras",
+    "Usuarios de plataforma": "Usuarios de plataforma",
+    "Configuración": "Configuración"
   },
   "CUSTOMIZATION": {
     "title": "Personalización",
@@ -79,8 +82,8 @@
     "themesHelp": "Elige un tema listo o ajusta cada color a la marca de tu empresa.",
     "customColors": "Ajustar colores",
     "custom": "Personalizado",
-    "appearance": "Apariencia",
-    "appearanceHelp": "El modo oscuro reduce el brillo en ambientes con poca luz.",
+    "appearance": "Apariencia predeterminada",
+    "appearanceHelp": "El modo con el que la empresa ve NexoMRP. Cada persona puede elegir otro en su Configuración.",
     "lightHelp": "Fondo claro, ideal para oficinas iluminadas.",
     "darkHelp": "Fondo oscuro, más cómodo de noche o en planta.",
     "logoDrop": "Arrastra tu logotipo aquí o haz clic para elegirlo",
@@ -89,7 +92,7 @@
     "navigation": "Idioma y menú",
     "navigationHelp": "Define el idioma de la interfaz y dónde se ubica el menú.",
     "collapsedHelp": "Deja más espacio para las tablas; el menú se abre con un clic.",
-    "itemsHelp": "Oculta las opciones que tu equipo no usa y ordénalas dentro de cada sección.",
+    "itemsHelp": "Oculta las opciones que tu equipo no usa y arrástralas (o usa las flechas) para ordenarlas dentro de cada sección.",
     "visibleCount": "{{visibles}} de {{total}} visibles",
     "showAll": "Mostrar todas",
     "unsaved": "Tienes cambios sin guardar.",
@@ -108,7 +111,8 @@
       "turquesa": "Turquesa",
       "morado": "Morado",
       "claro": "Menú claro"
-    }
+    },
+    "dragHandle": "Arrastra para mover {{item}}"
   },
   "NAVBAR": {
     "mainNavigation": "Navegación principal",

@@ -54,7 +54,7 @@ class _NexoMrpAppState extends State<NexoMrpApp> {
           debugShowCheckedModeBanner: false,
           theme: temaDe(sesion.apariencia, Brightness.light),
           darkTheme: temaDe(sesion.apariencia, Brightness.dark),
-          themeMode: sesion.apariencia.modo,
+          themeMode: sesion.modoTema,
           home: sesion.iniciada ? const InicioPantalla() : const LoginPantalla(),
         ),
       ),

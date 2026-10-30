@@ -40,7 +40,7 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
       .filter((item) => item.roles?.length !== 1 || item.roles[0] !== 'SUPER_ADMIN')
       .map((item) => item.label);
     expect(labels).toEqual(allExpectedLabels);
-    expect(labels.length).toBe(22);
+    expect(labels.length).toBe(23);
     expect(routes).toContain('/respaldos');
     expect(routes).toContain('/bitacora');
     expect(labels).not.toContain('Consola SaaS (Superadmin)');
@@ -84,7 +84,7 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
 
   it('SUPER_ADMIN solo ve opciones de plataforma, nunca módulos operativos de una empresa', () => {
     const rutas = getVisibleRoutes(['SUPER_ADMIN']);
-    expect(rutas).toEqual(expect.arrayContaining(['/saas-admin/tenants', '/users', '/bitacora']));
+    expect(rutas).toEqual(['/saas-admin/tenants', '/saas-admin/bitacoras', '/users', '/configuracion']);
     expect(rutas).not.toContain('/dashboard');
     expect(rutas).not.toContain('/articulos');
     expect(rutas).not.toContain('/mrp/ejecucion');
@@ -97,8 +97,8 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
     const labels = getVisibleLabels(roles, permissions);
     const routes = getVisibleRoutes(roles, permissions);
 
-    expect(labels).toEqual(['Tablero', 'Almacenes', 'Saldos de inventario']);
-    expect(labels.length).toBe(3);
+    expect(labels).toEqual(['Tablero', 'Configuración', 'Almacenes', 'Saldos de inventario']);
+    expect(labels.length).toBe(4);
     expect(routes).toContain('/inventario/almacenes');
     expect(routes).toContain('/inventario/saldos');
 
@@ -146,6 +146,7 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
 
     expect(labels).toEqual([
       'Tablero',
+      'Configuración',
       'Artículos',
       'Estructuras (BOM)',
       'Demanda y MPS',
@@ -155,7 +156,7 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
       'Pegging',
       'Reportes',
     ]);
-    expect(labels.length).toBe(9);
+    expect(labels.length).toBe(10);
 
     // El bypass de ADMINISTRADOR no se filtra a PLANIFICADOR
     expect(labels).not.toContain('Almacenes');
@@ -169,8 +170,8 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
     const permissions = ['PROVEEDORES_CONSULTAR'];
     const labels = getVisibleLabels(roles, permissions);
 
-    expect(labels).toEqual(['Tablero', 'Proveedores']);
-    expect(labels.length).toBe(2);
+    expect(labels).toEqual(['Tablero', 'Configuración', 'Proveedores']);
+    expect(labels.length).toBe(3);
     expect(labels).not.toContain('Artículos');
     expect(labels).not.toContain('Almacenes');
     expect(labels).not.toContain('Usuarios');
@@ -181,7 +182,7 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
     expect(getVisibleLabels(['COMPRADOR'], ['PROVEEDORES_CONSULTAR'])).not.toContain('Reportes');
     expect(getVisibleLabels(['JEFE_PRODUCCION'], ['PEDIDOS_CONSULTAR'])).not.toContain('Reportes');
     // Un rol propio de la empresa con el permiso sí lo ve.
-    expect(getVisibleLabels(['ANALISTA'], ['REPORTES_CONSULTAR'])).toEqual(['Tablero', 'Reportes']);
+    expect(getVisibleLabels(['ANALISTA'], ['REPORTES_CONSULTAR'])).toEqual(['Tablero', 'Configuración', 'Reportes']);
   });
 
   it('Proveedores requiere permiso: un COMPRADOR sin PROVEEDORES_CONSULTAR no lo ve', () => {
@@ -197,8 +198,8 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
     const permissions = ['PEDIDOS_CONSULTAR', 'MPS_CONSULTAR'];
     const labels = getVisibleLabels(roles, permissions);
 
-    expect(labels).toEqual(['Tablero', 'Pedidos Clientes', 'Demanda y MPS', 'ATP (Promesa)']);
-    expect(labels.length).toBe(4);
+    expect(labels).toEqual(['Tablero', 'Configuración', 'Pedidos Clientes', 'Demanda y MPS', 'ATP (Promesa)']);
+    expect(labels.length).toBe(5);
     expect(labels).not.toContain('Artículos');
     expect(labels).not.toContain('Almacenes');
     expect(labels).not.toContain('Usuarios');
@@ -235,8 +236,8 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
     const roles: AppRole[] = ['OPERADOR_DE_PLANTA'];
     const labels = getVisibleLabels(roles);
 
-    expect(labels).toEqual(['Tablero']);
-    expect(labels.length).toBe(1);
+    expect(labels).toEqual(['Tablero', 'Configuración']);
+    expect(labels.length).toBe(2);
     expect(labels).not.toContain('Artículos');
     expect(labels).not.toContain('Almacenes');
     expect(labels).not.toContain('Proveedores');
@@ -257,6 +258,7 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
 
     expect(labels).toEqual([
       'Tablero',
+      'Configuración',
       'Artículos',
       'Estructuras (BOM)',
       'Pedidos Clientes',
@@ -267,7 +269,7 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
       'Pegging',
       'Reportes',
     ]);
-    expect(labels.length).toBe(10);
+    expect(labels.length).toBe(11);
   });
 
   it('Grupos vacíos no son visibles', () => {
@@ -285,8 +287,13 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
     expect(visibleGroups).not.toContain('Operación Planta');
   });
 
-  it('Usuario sin roles ni permisos no ve ningún ítem con restricción (solo el Tablero)', () => {
+  it('Usuario sin roles ni permisos no ve ningún ítem con restricción (Tablero y Configuración)', () => {
     const labels = getVisibleLabels([], []);
-    expect(labels).toEqual(['Tablero']);
+    expect(labels).toEqual(['Tablero', 'Configuración']);
+  });
+
+  it('Personalización se ve con el permiso de personalizar, también con un rol propio', () => {
+    expect(getVisibleLabels(['DISENO'], ['PERSONALIZACION_EDITAR'])).toContain('Personalización');
+    expect(getVisibleLabels(['ALMACENERO'], ['INVENTARIO_CONSULTAR'])).not.toContain('Personalización');
   });
 });

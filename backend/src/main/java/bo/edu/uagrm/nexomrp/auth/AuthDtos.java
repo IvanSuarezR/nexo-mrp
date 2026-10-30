@@ -32,7 +32,8 @@ public final class AuthDtos {
             Instant creadoEn,
             Set<String> roles,
             Set<String> modulos,
-            bo.edu.uagrm.nexomrp.security.NivelUsuario nivel) {
+            bo.edu.uagrm.nexomrp.security.NivelUsuario nivel,
+            String tema) {
 
         public static CurrentUserResponse from(Usuario user) {
             return from(user, Set.of());
@@ -44,7 +45,26 @@ public final class AuthDtos {
                     .collect(Collectors.toSet());
             return new CurrentUserResponse(user.getId(), user.getFullName(), user.getEmail(), user.getNombre(),
                     user.getApellido(), user.getTelefono(), user.isActivo(), user.getCreadoEn(), roleNames,
-                    modulos != null ? modulos : Set.of(), bo.edu.uagrm.nexomrp.security.NivelUsuario.de(user));
+                    modulos != null ? modulos : Set.of(), bo.edu.uagrm.nexomrp.security.NivelUsuario.de(user),
+                    user.getTemaPreferido());
+        }
+    }
+
+    /** Preferencias propias de cada persona; hoy, la apariencia (claro, oscuro, del sistema o de la empresa). */
+    public record PreferenciasRequest(
+            @NotBlank @jakarta.validation.constraints.Pattern(regexp = "EMPRESA|CLARO|OSCURO|SISTEMA",
+                    message = "El tema debe ser EMPRESA, CLARO, OSCURO o SISTEMA.") String tema) {
+    }
+
+    /** Si el servidor puede enviar correos de recuperación; sin correo, el Admin genera el enlace. */
+    public record RecuperacionEstadoResponse(boolean correoHabilitado) {
+    }
+
+    /** Enlace de un solo uso para que la persona defina una contraseña nueva. */
+    public record EnlaceRecuperacionResponse(String enlace, Instant venceEn) {
+        @Override
+        public String toString() {
+            return "EnlaceRecuperacionResponse[enlace=[REDACTED], venceEn=" + venceEn + "]";
         }
     }
 

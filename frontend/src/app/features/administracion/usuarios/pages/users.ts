@@ -21,6 +21,7 @@ import { RolResponse } from '../models/rol.model';
 import { RolesService } from '../services/roles.service';
 import { UsuariosService } from '../services/usuarios.service';
 import { getRoleBadgeClass, rolLabel } from '../utils/rol-labels';
+import { FocoDeDialogo } from '@shared/utils/foco-dialogo';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -436,6 +437,28 @@ export class Users implements OnInit {
         });
       },
     });
+  }
+
+  /** Enlace de recuperación generado para entregar a la persona. */
+  /** Devuelve el foco al botón de la fila al cerrar el diálogo del enlace. */
+  protected readonly foco = new FocoDeDialogo();
+  readonly enlace = signal<{ email: string; enlace: string; venceEn: string } | null>(null);
+
+  generarEnlace(user: UsuarioResponse): void {
+    this.foco.recordar();
+    this.usuariosService.enlaceRecuperacion(user.id).subscribe({
+      next: (respuesta) => this.enlace.set({ email: user.email, ...respuesta }),
+      error: (err) => this.toastError('No se pudo generar el enlace', err),
+    });
+  }
+
+  copiarEnlace(): void {
+    const enlace = this.enlace()?.enlace;
+    if (!enlace) return;
+    navigator.clipboard?.writeText(enlace).then(
+      () => this.messageService.add({ severity: 'success', summary: 'Enlace copiado', life: 2000 }),
+      () => this.messageService.add({ severity: 'warn', summary: 'Copia el enlace a mano', detail: 'El navegador no permitió copiarlo.' }),
+    );
   }
 
   // Reactivación (PUT /api/users/{id} con activo: true)

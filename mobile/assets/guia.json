@@ -153,7 +153,7 @@
       "preguntas": ["¿Dónde veo las alertas?", "¿Qué artículos tienen stock bajo?"],
       "claves": ["alerta", "notificacion", "aviso", "bajo", "excepcion", "leida", "marcar"],
       "pasos": [
-        "En el inicio toca **Alertas**.",
+        "En el inicio toca la campana de arriba o la tarjeta **Alertas sin leer** (también está en **Alertas**).",
         "Activa **Solo no leídas** para ver las pendientes.",
         "Toca una alerta para marcarla como leída, o el ícono de arriba para **Marcar todas como leídas**."
       ],
@@ -189,10 +189,23 @@
       "alcance": "plataforma"
     },
     {
+      "id": "ajustar-suscripcion",
+      "titulo": "Cambiar el plan o la vigencia de una empresa",
+      "preguntas": ["¿Cómo cambio el plan de una empresa cliente?", "¿Cómo extiendo la vigencia de una suscripción?"],
+      "claves": ["ajustar", "cambiar", "plan", "vigencia", "extender", "cortesia", "vencimiento", "periodicidad", "cliente"],
+      "pasos": [
+        "En la web abre **Consola SaaS** y pulsa **Ver empresa** en la empresa.",
+        "En la pestaña **Suscripción** pulsa **Ajustar suscripción**.",
+        "Elige el **Plan**, la **Periodicidad** y la fecha en **Vence el**; escribe el **Motivo** y pulsa **Guardar ajuste**."
+      ],
+      "web": true,
+      "alcance": "plataforma"
+    },
+    {
       "id": "crear-usuario",
       "titulo": "Crear un usuario",
-      "preguntas": ["¿Cómo creo un usuario?", "¿Cómo doy acceso a un empleado?"],
-      "claves": ["usuario", "crear", "nuevo", "empleado", "acceso", "cuenta", "alta", "personal"],
+      "preguntas": ["¿Cómo creo un usuario?", "¿Cómo doy acceso a un empleado?", "¿Cómo agrego a alguien de mi equipo?"],
+      "claves": ["usuario", "usuarios", "crear", "agregar", "nuevo", "empleado", "acceso", "cuenta", "alta", "personal", "equipo", "miembro", "miembros"],
       "pasos": [
         "En la web abre **Administración › Usuarios**.",
         "Pulsa **Nuevo usuario** y completa nombre, apellido, correo y contraseña.",
@@ -218,8 +231,8 @@
     {
       "id": "mejorar-plan",
       "titulo": "Mejorar el plan de la empresa",
-      "preguntas": ["¿Cómo cambio de plan?", "¿Cómo pago con QR?"],
-      "claves": ["plan", "planes", "mejorar", "suscripcion", "pago", "pagar", "qr", "tarjeta", "upgrade"],
+      "preguntas": ["¿Cómo cambio de plan?", "¿Cómo cambio el plan de mi empresa?", "¿Cómo pago con QR?"],
+      "claves": ["plan", "planes", "mejorar", "cambiar", "suscripcion", "pago", "pagar", "qr", "tarjeta", "upgrade"],
       "pasos": [
         "En la web abre **Administración › Suscripción** y pulsa **Mejorar plan**.",
         "Elige la facturación mensual o anual y el plan nuevo.",
@@ -246,16 +259,29 @@
     },
     {
       "id": "personalizar",
-      "titulo": "Cambiar los colores y el logotipo",
-      "preguntas": ["¿Cómo cambio los colores de la app?", "¿Cómo activo el modo oscuro?"],
-      "claves": ["color", "colores", "tema", "oscuro", "claro", "logo", "logotipo", "personalizar", "apariencia", "idioma"],
+      "titulo": "Cambiar los colores y el logotipo de la empresa",
+      "preguntas": ["¿Cómo cambio los colores de la app?", "¿Cómo pongo el logo de mi empresa?"],
+      "claves": ["color", "colores", "logo", "logotipo", "personalizar", "personalizacion", "idioma", "marca"],
       "pasos": [
-        "En la web abre **Administración › Personalización**.",
-        "Elige el tema de color, **Claro** u **Oscuro**, el logotipo y el idioma.",
-        "Pulsa **Guardar cambios**. La app toma el color y el modo la próxima vez que la abras."
+        "En la web abre **Administración › Personalización** (o un rol con permiso de personalizar).",
+        "Elige el tema de color, la **Apariencia predeterminada**, el logotipo y el idioma.",
+        "Pulsa **Guardar cambios**. La app toma los colores y el logo la próxima vez que la abras."
       ],
       "web": true,
-      "alcance": "admin"
+      "permisos": ["PERSONALIZACION_EDITAR"]
+    },
+    {
+      "id": "ordenar-menu",
+      "titulo": "Ordenar u ocultar las opciones del menú",
+      "preguntas": ["¿Cómo cambio el orden del menú?", "¿Cómo oculto opciones del menú?"],
+      "claves": ["ordenar", "menu", "arrastrar", "ocultar", "mover", "opciones"],
+      "pasos": [
+        "En la web abre **Administración › Personalización** y baja a **Elementos del menú**.",
+        "Arrastra cada opción por su asa (los seis puntos) o usa las flechas; apaga el interruptor para ocultarla a toda la empresa.",
+        "Pulsa **Guardar cambios**. El menú de la web cambia para todos."
+      ],
+      "web": true,
+      "permisos": ["PERSONALIZACION_EDITAR"]
     },
     {
       "id": "reportes",
@@ -345,6 +371,34 @@
       "modulo": "INVENTARIOS"
     },
     {
+      "id": "crear-bom",
+      "titulo": "Crear la estructura de un producto (BOM)",
+      "preguntas": ["¿Cómo creo una BOM?", "¿Cómo registro los componentes de un producto?"],
+      "claves": ["bom", "estructura", "estructuras", "componentes", "receta", "lista", "materiales", "merma"],
+      "pasos": [
+        "En la web abre **Productos y BOM › Estructuras (BOM)** y pulsa **Nueva estructura**.",
+        "Elige el **Artículo padre**, la **Fecha de vigencia** y el **Estado**.",
+        "Agrega cada componente con su **Cantidad** y **Merma (%)** y pulsa **Crear estructura**."
+      ],
+      "web": true,
+      "permisos": ["BOM_CREAR"],
+      "modulo": "CATALOGO"
+    },
+    {
+      "id": "registrar-proveedor",
+      "titulo": "Registrar un proveedor",
+      "preguntas": ["¿Cómo registro un proveedor?"],
+      "claves": ["proveedor", "proveedores", "compras", "contacto"],
+      "pasos": [
+        "En la web abre **Compras › Proveedores** y pulsa **Nuevo proveedor**.",
+        "Completa la **Razón social** y, si quieres, **Contacto**, **Teléfono**, **Email** y **Tiempo de entrega**.",
+        "Pulsa **Guardar**."
+      ],
+      "web": true,
+      "permisos": ["PROVEEDORES_CREAR"],
+      "modulo": "PROVEEDORES"
+    },
+    {
       "id": "bitacora",
       "titulo": "Revisar la bitácora de auditoría",
       "preguntas": ["¿Quién hizo un cambio?", "¿Dónde está la bitácora?"],
@@ -361,7 +415,7 @@
       "id": "cuentas-plataforma",
       "titulo": "Crear otra cuenta de Super Admin",
       "preguntas": ["¿Cómo agrego a alguien del equipo de la plataforma?"],
-      "claves": ["cuenta", "plataforma", "super", "admin", "equipo", "usuario", "crear"],
+      "claves": ["cuenta", "plataforma", "super", "admin", "equipo", "usuario", "usuarios", "crear", "agregar", "nuevo"],
       "pasos": [
         "En la web abre **Usuarios** (Cuentas de plataforma) y pulsa **Nuevo usuario**.",
         "Completa sus datos, marca **Super admin** en **Roles asignados** y pulsa **Crear usuario**."
@@ -379,7 +433,7 @@
         "Registrar entradas, salidas y ajustes en el mismo almacén; el teléfono vibra al leer y al fallar.",
         "Consultar existencias, artículos, pedidos, corridas MRP y alertas donde estés.",
         "Registrar artículos y pedidos y ejecutar el MRP, si tu rol lo permite.",
-        "Tu sesión queda guardada cifrada en el teléfono y la app usa los colores de tu empresa."
+        "Tu sesión queda guardada cifrada en el teléfono; la app usa los colores y el logo de tu empresa y tiene su propio modo oscuro."
       ],
       "vinetas": true,
       "sugerido": true,
@@ -398,14 +452,39 @@
       "alcance": "empresa"
     },
     {
+      "id": "modo-oscuro",
+      "titulo": "Activar el modo oscuro",
+      "preguntas": ["¿Cómo activo el modo oscuro?", "La pantalla está muy brillante"],
+      "claves": ["oscuro", "claro", "modo", "noche", "tema", "apariencia", "brillo", "brillante"],
+      "pasos": [
+        "Toca **Ajustes** en la barra de abajo.",
+        "En **Apariencia** elige **Oscuro**, **Claro**, **Según el teléfono** o **Como la empresa**.",
+        "Tu elección se guarda en tu cuenta: la web también la usa."
+      ],
+      "sugerido": true,
+      "alcance": "todos"
+    },
+    {
+      "id": "preguntar-asistente",
+      "titulo": "Preguntarle al asistente",
+      "preguntas": ["¿Qué puedo preguntarte?", "¿Cómo uso la ayuda?"],
+      "claves": ["asistente", "ayuda", "preguntar", "manual", "guia", "inteligencia"],
+      "pasos": [
+        "Toca **Ayuda** en la barra de abajo.",
+        "Escribe tu pregunta con tus palabras o toca una sugerida; con conexión te responde el asistente de NexoMRP y, sin conexión, la guía del teléfono.",
+        "Si la tarea se hace en la app, el botón **Abrir…** te lleva a esa pantalla. **Todos los temas** (arriba) muestra todo lo que sé responder."
+      ],
+      "alcance": "todos"
+    },
+    {
       "id": "conexion",
       "titulo": "La app no se conecta",
       "preguntas": ["Dice que no hay conexión con el servidor"],
-      "claves": ["conexion", "servidor", "red", "internet", "conecta", "error", "nube"],
+      "claves": ["conexion", "red", "internet", "conecta", "error", "nube", "datos", "wifi"],
       "pasos": [
-        "Revisa que el teléfono tenga internet.",
-        "Cierra sesión y, en la pantalla de inicio, revisa el **Servidor**: toca la flecha para elegir **Nube** o **Equipo local**.",
-        "Vuelve a iniciar sesión. Si sigue sin conectar, consulta a quien administra el servidor."
+        "Revisa que el teléfono tenga internet (datos o Wi-Fi).",
+        "Desliza hacia abajo para volver a cargar la pantalla.",
+        "Si sigue sin conectar, cierra sesión en **Ajustes** y vuelve a entrar; si el problema continúa, avisa al Admin de tu empresa."
       ],
       "alcance": "todos"
     },
@@ -415,8 +494,8 @@
       "preguntas": ["¿Cómo cierro sesión?"],
       "claves": ["cerrar", "cierro", "sesion", "salir", "cuenta", "cambiar"],
       "pasos": [
-        "En el inicio toca el ícono de salida (arriba a la derecha).",
-        "Confirma con **Salir**. La sesión se anula también en el servidor."
+        "Toca **Ajustes** en la barra de abajo.",
+        "Toca **Cerrar sesión** y confirma con **Salir**. La sesión se anula también en el servidor."
       ],
       "alcance": "todos"
     },
@@ -427,7 +506,7 @@
       "claves": ["contrasena", "clave", "password", "cambiar", "olvide", "recuperar", "olvidada"],
       "pasos": [
         "En la web, pulsa tu nombre › **Mi Perfil** › **Editar perfil**, escribe la nueva contraseña dos veces y pulsa **Guardar cambios**.",
-        "Si la olvidaste, en el inicio de sesión de la web pulsa **¿Olvidaste tu contraseña?** y abre el enlace que llega a tu correo (vence en 30 minutos).",
+        "Si la olvidaste, pide al Admin de tu empresa un **enlace de recuperación** (lo genera en **Usuarios**) o, en la web, pulsa **¿Olvidaste tu contraseña?**. El enlace vence en 30 minutos.",
         "En la app, cierra sesión y entra con la contraseña nueva."
       ],
       "web": true,

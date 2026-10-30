@@ -4,6 +4,7 @@ import {
   Component,
   OnDestroy,
   OnInit,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -12,6 +13,7 @@ import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SaasApiService } from '../data/saas-api.service';
 import { PlanSuscripcionResponse } from '../data/saas.models';
+import { ResumenPlan, resumirPlanes } from '../shared/planes-resumen';
 import { PublicFooter } from './public-footer';
 import { HeroMockupComponent } from './components/hero-mockup.component';
 import { SeccionesPublicas, SeccionPublica } from './secciones-publicas.service';
@@ -364,17 +366,28 @@ import {
                     }
                   </div>
 
-                  <div class="border-t border-slate-100 pt-5 mb-8">
-                    <span class="text-[10px] font-black text-slate-800 tracking-wider uppercase block mb-3">Incluye:</span>
-                    <ul class="space-y-2 text-xs text-slate-600">
-                      @for (beneficio of p.caracteristicas ?? []; track beneficio) {
-                        <li class="flex items-start gap-2">
-                          <span class="text-emerald-500 font-black text-xs leading-none">✓</span>
-                          <span>{{ beneficio }}</span>
-                        </li>
-                      }
-                    </ul>
-                  </div>
+                  @if (resumenPlan(p); as r) {
+                    <div class="border-t border-slate-100 pt-5 mb-8">
+                      <ul class="mb-4 space-y-1.5 text-xs text-slate-700">
+                        @for (limite of r.limites; track limite.icono) {
+                          <li class="flex items-center gap-2">
+                            <i class="pi {{ limite.icono }} w-4 text-center text-slate-500" aria-hidden="true"></i>{{ limite.texto }}
+                          </li>
+                        }
+                      </ul>
+                      <span class="text-meta font-bold text-slate-800 tracking-wider uppercase block mb-3">
+                        {{ r.anterior ? 'Todo lo de ' + r.anterior + ', más:' : 'Incluye:' }}
+                      </span>
+                      <ul class="space-y-2 text-xs text-slate-600">
+                        @for (beneficio of r.novedades; track beneficio) {
+                          <li class="flex items-start gap-2">
+                            <span class="text-emerald-500 font-black text-xs leading-none">✓</span>
+                            <span>{{ beneficio }}</span>
+                          </li>
+                        }
+                      </ul>
+                    </div>
+                  }
                 </div>
 
                 <div>
@@ -447,12 +460,18 @@ export class LandingPage implements OnInit, AfterViewInit, OnDestroy {
   correoLead = '';
   readonly periodo = signal<'MENSUAL' | 'ANUAL'>('MENSUAL');
   readonly planes = signal<PlanSuscripcionResponse[]>([]);
+  private readonly resumenes = computed(() => resumirPlanes(this.planes()));
 
   readonly features = FEATURES_DATA;
   readonly benefits = BENEFITS_DATA;
 
   ngOnInit(): void {
     this.cargarPlanes();
+  }
+
+  /** Capacidad del plan y lo que agrega frente al anterior (lo común a todos no se repite). */
+  protected resumenPlan(plan: PlanSuscripcionResponse): ResumenPlan | undefined {
+    return this.resumenes().find((r) => r.plan.id === plan.id);
   }
 
   ngAfterViewInit(): void {

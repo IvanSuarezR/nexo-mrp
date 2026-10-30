@@ -191,3 +191,116 @@ export const METODOS_PAGO = [
 ] as const;
 
 export type MetodoPago = (typeof METODOS_PAGO)[number]['value'];
+
+/** Recursos usados frente al límite del plan; limite null es ilimitado. */
+export interface UsoRecursoDto {
+  recurso: 'USUARIOS' | 'ALMACENES' | 'ARTICULOS';
+  usados: number;
+  limite: number | null;
+}
+
+export interface SuscripcionDetalleDto {
+  idSuscripcion: number;
+  idPlan: number | null;
+  plan: string | null;
+  periodicidad: PeriodicidadSaas | null;
+  estado: string;
+  estadoPago: string | null;
+  fechaInicio: string | null;
+  fechaFin: string | null;
+  metodoPago: string | null;
+  montoPagado: number | null;
+  referenciaPago: string | null;
+}
+
+export interface MovimientoSuscripcionDto {
+  id: number;
+  fecha: string;
+  accion: string;
+  estadoAnterior: string | null;
+  estadoNuevo: string | null;
+  estadoPagoNuevo: string | null;
+  motivo: string | null;
+  ipOrigen: string | null;
+}
+
+/** Ficha de una empresa en la consola del Super Admin. */
+export interface TenantDetalleDto {
+  resumen: TenantResumenDto;
+  codigoEmpresa: string | null;
+  rubro: string | null;
+  suscripcion: SuscripcionDetalleDto | null;
+  uso: UsoRecursoDto[];
+  modulos: string[];
+  historial: MovimientoSuscripcionDto[];
+  solicitudes: SolicitudUpgradeResponse[];
+}
+
+export interface MiembroEmpresaDto {
+  id: number;
+  nombre: string;
+  apellido: string;
+  email: string;
+  telefono: string | null;
+  activo: boolean;
+  roles: string[];
+  creadoEn: string | null;
+  nivel: 'SUPER_ADMIN' | 'ADMIN' | 'USUARIO';
+}
+
+export interface ModificarSuscripcionRequest {
+  planId: number;
+  periodicidad: PeriodicidadSaas;
+  fechaFin: string | null;
+  motivo: string;
+}
+
+export interface EnlaceRecuperacionDto {
+  enlace: string;
+  venceEn: string;
+}
+
+/** Nombre legible de los módulos del plan. */
+export const NOMBRE_MODULO: Record<string, string> = {
+  CATALOGO: 'Catálogo de artículos',
+  PRODUCCION_BASICA: 'Estructuras (BOM)',
+  INVENTARIOS: 'Inventario',
+  NOTIFICACIONES: 'Alertas',
+  RESPALDOS: 'Respaldos',
+  DEMANDA_PEDIDOS: 'Pedidos de clientes',
+  PROVEEDORES: 'Proveedores',
+  MPS: 'Plan maestro (MPS y ATP)',
+  MOTOR_MRP: 'Cálculo MRP',
+  REPORTES: 'Reportes, QBE y tablero BI',
+  REPORTES_IA: 'Reportes por voz',
+};
+
+/** Nombre legible de un plan: BASICO → Básico. */
+export function nombrePlan(codigo: string | null | undefined): string {
+  const limpio = (codigo ?? '').trim().toUpperCase();
+  const conocidos: Record<string, string> = {
+    GRATIS: 'Gratis',
+    BASICO: 'Básico',
+    INTERMEDIO: 'Intermedio',
+    AVANZADO: 'Avanzado',
+  };
+  if (!limpio) return 'Sin plan';
+  return conocidos[limpio] ?? limpio.charAt(0) + limpio.slice(1).toLowerCase();
+}
+
+/** Estado de la suscripción en palabras. */
+export function estadoSuscripcion(codigo: string | null | undefined): string {
+  const estados: Record<string, string> = {
+    ACTIVA: 'Activa',
+    PENDIENTE_VERIFICACION: 'Pago por verificar',
+    SUSPENDIDA: 'Suspendida',
+    CANCELADA: 'Cancelada',
+    VENCIDA: 'Vencida',
+    SIN_SUSCRIPCION: 'Sin suscripción',
+    APROBADA: 'Aprobada',
+    RECHAZADA: 'Rechazada',
+    PAGADO: 'Pagado',
+    RECHAZADO: 'Rechazado',
+  };
+  return estados[codigo ?? ''] ?? (codigo ?? '—');
+}

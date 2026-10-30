@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -58,7 +59,7 @@ function crear() {
   };
   TestBed.configureTestingModule({
     imports: [TenantsDashboard],
-    providers: [MessageService, ConfirmationService, { provide: SaasApiService, useValue: api }],
+    providers: [provideRouter([]), MessageService, ConfirmationService, { provide: SaasApiService, useValue: api }],
   });
   const fixture = TestBed.createComponent(TenantsDashboard);
   fixture.detectChanges();

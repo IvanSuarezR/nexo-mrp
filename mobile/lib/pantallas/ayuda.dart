@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../guia.dart';
 import '../modulos.dart';
+import '../servicios/api.dart';
 import '../servicios/sesion.dart';
 import '../widgets/comunes.dart';
 import 'formularios.dart';
@@ -34,28 +35,67 @@ DestinoGuia? destinoGuia(String? id, Usuario usuario) {
   return null;
 }
 
+/// Por qué la persona no puede hacer una tarea, en palabras (como en la web).
+String textoBloqueo(String motivo) => switch (motivo) {
+  'NIVEL' => 'No disponible para tu nivel',
+  'PERMISO' => 'Tu rol no tiene este permiso',
+  'PLAN' => 'No incluido en tu plan',
+  _ => 'No disponible con tu rol o tu plan',
+};
+
 /// Un mensaje de la conversación: la pregunta del usuario o la respuesta de la guía.
 class _Mensaje {
   const _Mensaje.pregunta(this.texto)
-      : tema = null,
-        otros = const [],
-        sugerencias = const [],
-        delUsuario = true;
+    : tema = null,
+      otros = const [],
+      sugerencias = const [],
+      conIa = false,
+      bloqueo = null,
+      destino = null,
+      delUsuario = true;
 
-  const _Mensaje.respuesta({this.texto, this.tema, this.otros = const [], this.sugerencias = const []})
-      : delUsuario = false;
+  const _Mensaje.respuesta({
+    this.texto,
+    this.tema,
+    this.otros = const [],
+    this.sugerencias = const [],
+    this.conIa = false,
+    this.bloqueo,
+    this.destino,
+  }) : delUsuario = false;
 
   final String? texto;
   final TemaGuia? tema;
   final List<TemaGuia> otros;
   final List<String> sugerencias;
+
+  /// La respuesta la redactó el modelo de lenguaje del servidor sobre los temas del manual.
+  final bool conIa;
+
+  /// La tarea existe pero la persona no puede hacerla: NIVEL, PERMISO o PLAN.
+  final String? bloqueo;
+
+  bool get bloqueado => bloqueo != null;
+
+  /// Pantalla de la app que abre el botón de una respuesta redactada.
+  final String? destino;
   final bool delUsuario;
+
+  /// Turno para la memoria de la conversación que se envía al servidor.
+  Map<String, String> get turno => {
+    'rol': delUsuario ? 'persona' : 'asistente',
+    'texto': texto ?? (tema == null ? '' : '${tema!.titulo}: ${tema!.pasos.join(' ')}'),
+  };
 }
 
-/// Guía de ayuda: responde "¿cómo hago…?" con los pasos del manual de usuario, solo sobre lo que
-/// el usuario puede hacer según sus roles y el plan de su empresa.
+/// Ayuda: responde "¿cómo hago…?" con los pasos del manual de usuario, solo sobre lo que el usuario
+/// puede hacer según sus roles y el plan de su empresa. Con conexión pregunta al asistente del servidor
+/// (con un modelo de lenguaje, si está configurado); sin conexión responde la guía local.
 class AyudaPantalla extends StatefulWidget {
-  const AyudaPantalla({super.key});
+  const AyudaPantalla({super.key, this.enPestana = false});
+
+  /// Dentro de la barra inferior del inicio (sin flecha de volver).
+  final bool enPestana;
 
   @override
   State<AyudaPantalla> createState() => _AyudaPantallaState();
@@ -67,6 +107,7 @@ class _AyudaPantallaState extends State<AyudaPantalla> {
   final _mensajes = <_Mensaje>[];
   Guia? _guia;
   String? _error;
+  bool _pensando = false;
 
   Usuario get _usuario => SesionAlcance.leer(context).usuario!;
 
@@ -87,14 +128,17 @@ class _AyudaPantallaState extends State<AyudaPantalla> {
     try {
       final guia = await Guia.cargar();
       if (!mounted) return;
-      final nombre = _usuario.nombre.split(' ').first;
+      final nombre = _usuario.primerNombre;
       setState(() {
         _guia = guia;
-        _mensajes.add(_Mensaje.respuesta(
-          texto: 'Hola${nombre.isEmpty ? '' : ', $nombre'}. Pregúntame cómo hacer algo en NexoMRP y te doy '
-              'los pasos. Por ejemplo:',
-          sugerencias: _sugerencias(guia),
-        ));
+        _mensajes.add(
+          _Mensaje.respuesta(
+            texto:
+                'Hola${nombre.isEmpty ? '' : ', $nombre'}. Pregúntame cómo hacer algo en NexoMRP y te doy '
+                'los pasos. Por ejemplo:',
+            sugerencias: _sugerencias(guia),
+          ),
+        );
       });
     } catch (_) {
       if (mounted) setState(() => _error = 'No se pudo abrir la guía. Vuelve a intentarlo.');
@@ -103,22 +147,63 @@ class _AyudaPantallaState extends State<AyudaPantalla> {
 
   List<String> _sugerencias(Guia guia) => guia.sugerencias(_usuario);
 
-  void _preguntar([String? texto]) {
+  Future<void> _preguntar([String? texto]) async {
     final guia = _guia;
     final pregunta = (texto ?? _pregunta.text).trim();
-    if (guia == null || pregunta.isEmpty) return;
+    if (guia == null || pregunta.isEmpty || _pensando) return;
     _pregunta.clear();
+    final historial = _mensajes.skip(1).map((m) => m.turno).toList();
+    _agregar([_Mensaje.pregunta(pregunta)]);
+    setState(() => _pensando = true);
+    _Mensaje respuesta;
+    try {
+      respuesta = await _preguntarAlServidor(pregunta, historial, guia);
+    } on ApiError catch (e) {
+      if (e.sinSesion) {
+        if (mounted) SesionAlcance.leer(context).cerrar();
+        return;
+      }
+      respuesta = _respuestaLocal(pregunta, guia);
+    } catch (_) {
+      respuesta = _respuestaLocal(pregunta, guia);
+    }
+    if (!mounted) return;
+    setState(() => _pensando = false);
+    _agregar([respuesta]);
+  }
+
+  Future<_Mensaje> _preguntarAlServidor(String pregunta, List<Map<String, String>> historial, Guia guia) async {
+    final datos = await SesionAlcance.leer(context).api.post('/api/ayuda/preguntar', {
+      'pregunta': pregunta,
+      'canal': 'movil',
+      'historial': historial.length > 6 ? historial.sublist(historial.length - 6) : historial,
+    }) as Map<String, dynamic>;
+    final temas = ((datos['temas'] as List?) ?? const []).cast<Map<String, dynamic>>();
+    final sugerencias = ((datos['sugerencias'] as List?) ?? const []).map((s) => s.toString()).toList();
+    final bloqueado = datos['bloqueado'] as Map<String, dynamic>?;
+    final conIa = datos['motor'] == 'IA';
+    final primero = temas.isEmpty ? null : guia.temas.where((t) => t.id == temas.first['id']).firstOrNull;
+    // Sin IA, los pasos del manual se muestran con su formato de siempre.
+    if (!conIa && primero != null && bloqueado == null) {
+      return _Mensaje.respuesta(tema: primero, sugerencias: sugerencias.take(2).toList());
+    }
+    return _Mensaje.respuesta(
+      texto: (datos['respuesta'] ?? '').toString(),
+      conIa: conIa,
+      bloqueo: bloqueado == null ? null : (bloqueado['motivo'] ?? '').toString(),
+      destino: temas.isEmpty ? null : temas.first['pantalla']?.toString(),
+      sugerencias: sugerencias.take(3).toList(),
+    );
+  }
+
+  _Mensaje _respuestaLocal(String pregunta, Guia guia) {
     final temas = guia.buscar(pregunta, _usuario);
-    _agregar([
-      _Mensaje.pregunta(pregunta),
-      if (temas.isEmpty)
-        _Mensaje.respuesta(
-          texto: 'No encontré una respuesta para eso. Prueba con otras palabras o elige un tema:',
-          sugerencias: _sugerencias(guia),
-        )
-      else
-        _Mensaje.respuesta(tema: temas.first, otros: temas.skip(1).toList()),
-    ]);
+    return temas.isEmpty
+        ? _Mensaje.respuesta(
+            texto: 'No encontré una respuesta para eso. Prueba con otras palabras o elige un tema:',
+            sugerencias: _sugerencias(guia),
+          )
+        : _Mensaje.respuesta(tema: temas.first, otros: temas.skip(1).toList());
   }
 
   void _mostrar(TemaGuia tema) => _agregar([_Mensaje.pregunta(tema.titulo), _Mensaje.respuesta(tema: tema)]);
@@ -127,8 +212,11 @@ class _AyudaPantallaState extends State<AyudaPantalla> {
     setState(() => _mensajes.addAll(nuevos));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_desplazamiento.hasClients) {
-        _desplazamiento.animateTo(_desplazamiento.position.maxScrollExtent,
-            duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+        _desplazamiento.animateTo(
+          _desplazamiento.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+        );
       }
     });
   }
@@ -163,65 +251,112 @@ class _AyudaPantallaState extends State<AyudaPantalla> {
 
   @override
   Widget build(BuildContext context) {
+    final esquema = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: !widget.enPestana,
         title: const Text('Ayuda'),
-        actions: [
-          IconButton(tooltip: 'Todos los temas', icon: const Icon(Icons.list_alt), onPressed: _verTodos),
-        ],
+        actions: [IconButton(tooltip: 'Todos los temas', icon: const Icon(Icons.list_alt), onPressed: _verTodos)],
       ),
       body: _error != null
           ? MensajeEstado(icono: Icons.help_outline, titulo: _error!)
           : _guia == null
-              ? const Center(child: CircularProgressIndicator())
-              : Column(
-                  children: [
-                    Expanded(
-                      child: ListView.builder(
-                        controller: _desplazamiento,
-                        padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
-                        itemCount: _mensajes.length,
-                        itemBuilder: (context, i) => _Burbuja(
-                          mensaje: _mensajes[i],
-                          usuario: _usuario,
-                          alPreguntar: _preguntar,
-                          alElegir: _mostrar,
-                        ),
-                      ),
-                    ),
-                    SafeArea(
-                      top: false,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: TextField(
-                                controller: _pregunta,
-                                // Sin corrector: cambia términos como MRP o kárdex, y la guía ya
-                                // tolera tildes, mayúsculas y variantes de cada palabra.
-                                autocorrect: false,
-                                enableSuggestions: false,
-                                textInputAction: TextInputAction.send,
-                                textCapitalization: TextCapitalization.sentences,
-                                decoration: const InputDecoration(hintText: 'Escribe tu pregunta'),
-                                onSubmitted: (_) => _preguntar(),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            IconButton.filled(
-                              tooltip: 'Preguntar',
-                              icon: const Icon(Icons.send),
-                              onPressed: _preguntar,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
+          ? const Center(child: CircularProgressIndicator())
+          : Column(
+              children: [
+                Expanded(
+                  child: ListView.builder(
+                    controller: _desplazamiento,
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
+                    itemCount: _mensajes.length + (_pensando ? 1 : 0),
+                    itemBuilder: (context, i) => i == _mensajes.length
+                        ? const _Escribiendo()
+                        : _Burbuja(
+                            mensaje: _mensajes[i],
+                            usuario: _usuario,
+                            alPreguntar: _preguntar,
+                            alElegir: _mostrar,
+                          ),
+                  ),
                 ),
+                SafeArea(
+                  top: false,
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+                    decoration: BoxDecoration(
+                      color: esquema.surface,
+                      border: Border(top: BorderSide(color: esquema.outlineVariant)),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: _pregunta,
+                            // Sin corrector: cambia términos como MRP o kárdex, y la guía ya
+                            // tolera tildes, mayúsculas y variantes de cada palabra.
+                            autocorrect: false,
+                            enableSuggestions: false,
+                            textInputAction: TextInputAction.send,
+                            textCapitalization: TextCapitalization.sentences,
+                            decoration: const InputDecoration(hintText: 'Escribe tu pregunta'),
+                            onSubmitted: (_) => _preguntar(),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        IconButton.filled(
+                          tooltip: 'Preguntar',
+                          icon: const Icon(Icons.send),
+                          onPressed: _pensando ? null : _preguntar,
+                          style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
     );
   }
+}
+
+/// Indicador mientras el asistente responde.
+class _Escribiendo extends StatelessWidget {
+  const _Escribiendo();
+
+  @override
+  Widget build(BuildContext context) {
+    final esquema = Theme.of(context).colorScheme;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(color: esquema.surfaceContainerHigh, borderRadius: BorderRadius.circular(16)),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox.square(dimension: 14, child: CircularProgressIndicator(strokeWidth: 2)),
+            const SizedBox(width: 8),
+            Text('Buscando en el manual…', style: TextStyle(color: esquema.onSurfaceVariant)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Los textos marcan los nombres de botones y opciones entre ** **: se muestran en negrita.
+InlineSpan conNegritas(String texto) {
+  final partes = texto.split('**');
+  return TextSpan(
+    children: [
+      for (var i = 0; i < partes.length; i++)
+        TextSpan(
+          text: partes[i],
+          style: i.isOdd ? const TextStyle(fontWeight: FontWeight.w700) : null,
+        ),
+    ],
+  );
 }
 
 class _Burbuja extends StatelessWidget {
@@ -242,14 +377,20 @@ class _Burbuja extends StatelessWidget {
           margin: const EdgeInsets.only(left: 48, bottom: 12),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: esquema.primaryContainer,
-            borderRadius: BorderRadius.circular(16),
+            color: esquema.primary,
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(18),
+              topRight: Radius.circular(18),
+              bottomLeft: Radius.circular(18),
+              bottomRight: Radius.circular(4),
+            ),
           ),
-          child: Text(mensaje.texto!, style: TextStyle(color: esquema.onPrimaryContainer)),
+          child: Text(mensaje.texto!, style: TextStyle(color: esquema.onPrimary)),
         ),
       );
     }
     final tema = mensaje.tema;
+    final destino = destinoGuia(mensaje.destino, usuario);
     return Padding(
       padding: const EdgeInsets.only(right: 24, bottom: 12),
       child: Card(
@@ -258,8 +399,25 @@ class _Burbuja extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (mensaje.texto != null) Text(mensaje.texto!),
+              if (mensaje.conIa || mensaje.bloqueado)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Insignia(
+                    mensaje.bloqueado ? textoBloqueo(mensaje.bloqueo!) : 'Respuesta con IA',
+                    color: mensaje.bloqueado ? esquema.error : esquema.primary,
+                  ),
+                ),
+              if (mensaje.texto != null) Text.rich(conNegritas(mensaje.texto!)),
               if (tema != null) _RespuestaTema(tema: tema, usuario: usuario),
+              if (destino != null && tema == null) ...[
+                const SizedBox(height: 10),
+                FilledButton.tonalIcon(
+                  onPressed: () =>
+                      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => destino.pantalla())),
+                  icon: const Icon(Icons.open_in_new),
+                  label: Text('Abrir ${destino.titulo}'),
+                ),
+              ],
               if (mensaje.sugerencias.isNotEmpty) ...[
                 const SizedBox(height: 10),
                 Wrap(
@@ -267,7 +425,7 @@ class _Burbuja extends StatelessWidget {
                   runSpacing: 8,
                   children: [
                     for (final sugerencia in mensaje.sugerencias)
-                      ActionChip(label: Text(sugerencia), onPressed: () => alPreguntar(sugerencia)),
+                      _Sugerencia(texto: sugerencia, alTocar: () => alPreguntar(sugerencia)),
                   ],
                 ),
               ],
@@ -279,7 +437,7 @@ class _Burbuja extends StatelessWidget {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    for (final otro in mensaje.otros) ActionChip(label: Text(otro.titulo), onPressed: () => alElegir(otro)),
+                    for (final otro in mensaje.otros) _Sugerencia(texto: otro.titulo, alTocar: () => alElegir(otro)),
                   ],
                 ),
               ],
@@ -296,15 +454,6 @@ class _RespuestaTema extends StatelessWidget {
 
   final TemaGuia tema;
   final Usuario usuario;
-
-  /// Los pasos marcan los nombres de botones y opciones entre ** **: se muestran en negrita.
-  static InlineSpan _conNegritas(String texto) {
-    final partes = texto.split('**');
-    return TextSpan(children: [
-      for (var i = 0; i < partes.length; i++)
-        TextSpan(text: partes[i], style: i.isOdd ? const TextStyle(fontWeight: FontWeight.w700) : null),
-    ]);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -329,9 +478,12 @@ class _RespuestaTema extends StatelessWidget {
               children: [
                 SizedBox(
                   width: 26,
-                  child: Text(tema.vinetas ? '•' : '${i + 1}.', style: estilo.bodyMedium?.copyWith(color: esquema.primary)),
+                  child: Text(
+                    tema.vinetas ? '•' : '${i + 1}.',
+                    style: estilo.bodyMedium?.copyWith(color: esquema.primary),
+                  ),
                 ),
-                Expanded(child: Text.rich(_conNegritas(tema.pasos[i]), style: estilo.bodyMedium)),
+                Expanded(child: Text.rich(conNegritas(tema.pasos[i]), style: estilo.bodyMedium)),
               ],
             ),
           ),
@@ -344,6 +496,40 @@ class _RespuestaTema extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// Pregunta sugerida. A diferencia de un Chip, el texto largo pasa a otra línea en vez de cortarse.
+class _Sugerencia extends StatelessWidget {
+  const _Sugerencia({required this.texto, required this.alTocar});
+
+  final String texto;
+  final VoidCallback alTocar;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final esquema = tema.colorScheme;
+    final forma = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(20),
+      side: BorderSide(color: esquema.outlineVariant),
+    );
+    return Semantics(
+      button: true,
+      child: Material(
+        color: esquema.surfaceContainerHighest,
+        shape: forma,
+        child: InkWell(
+          customBorder: forma,
+          onTap: alTocar,
+          // labelLarge mide 20 px de alto: con el relleno, el área táctil llega a 40 px.
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Text(texto, style: tema.textTheme.labelLarge),
+          ),
+        ),
+      ),
     );
   }
 }

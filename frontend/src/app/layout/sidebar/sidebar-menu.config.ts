@@ -28,12 +28,39 @@ export const SIDEBAR_MENU: NavGroup[] = [
     items: [
       {
         label: 'Consola SaaS (Superadmin)',
-        tooltip: 'Administración global SaaS',
+        tooltip: 'Empresas, suscripciones y pagos',
         route: '/saas-admin/tenants',
         roles: ['SUPER_ADMIN'],
-        exactMatch: true,
         iconPaths: [
           'M3 7h18M5 7v12h14V7M9 7V4h6v3m-5 5h4m-4 4h4',
+        ],
+      },
+      {
+        label: 'Bitácoras',
+        tooltip: 'Bitácoras de las empresas y de la plataforma',
+        route: '/saas-admin/bitacoras',
+        roles: ['SUPER_ADMIN'],
+        iconPaths: [
+          'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4',
+        ],
+      },
+      {
+        label: 'Usuarios de plataforma',
+        tooltip: 'Cuentas del equipo de NexoMRP',
+        route: '/users',
+        roles: ['SUPER_ADMIN'],
+        iconPaths: [
+          'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z',
+        ],
+      },
+      {
+        label: 'Configuración',
+        tooltip: 'Tu apariencia y tu cuenta',
+        route: '/configuracion',
+        roles: ['SUPER_ADMIN'],
+        iconPaths: [
+          'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z',
+          'M15 12a3 3 0 11-6 0 3 3 0 016 0z',
         ],
       },
     ],
@@ -62,6 +89,15 @@ export const SIDEBAR_MENU: NavGroup[] = [
           'M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9',
         ],
       },
+      {
+        label: 'Configuración',
+        tooltip: 'Tu apariencia, tu cuenta y la personalización',
+        route: '/configuracion',
+        // Para cualquier usuario de empresa: modo oscuro y cuenta propia.
+        iconPaths: [
+          'M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4',
+        ],
+      },
     ],
   },
   {
@@ -71,7 +107,7 @@ export const SIDEBAR_MENU: NavGroup[] = [
         label: 'Usuarios',
         tooltip: 'Usuarios',
         route: '/users',
-        roles: ['ADMINISTRADOR', 'SUPER_ADMIN'],
+        roles: ['ADMINISTRADOR'],
         iconPaths: [
           'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z',
         ],
@@ -89,7 +125,7 @@ export const SIDEBAR_MENU: NavGroup[] = [
         label: 'Bitácora',
         tooltip: 'Bitácora de auditoría',
         route: '/bitacora',
-        roles: ['ADMINISTRADOR', 'SUPER_ADMIN'],
+        roles: ['ADMINISTRADOR'],
         iconPaths: [
           'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4',
         ],
@@ -118,7 +154,8 @@ export const SIDEBAR_MENU: NavGroup[] = [
         label: 'Personalización',
         tooltip: 'Personalización del espacio de trabajo',
         route: '/personalizacion',
-        roles: ['ADMINISTRADOR'],
+        // El Admin y los roles propios con el permiso de personalizar.
+        permission: Permissions.PERSONALIZACION_EDITAR,
         iconPaths: ['M12 3v2m0 14v2m9-9h-2M5 12H3m15.364 6.364-1.414-1.414M7.05 7.05 5.636 5.636m12.728 0L16.95 7.05M7.05 16.95l-1.414 1.414'],
       },
       {

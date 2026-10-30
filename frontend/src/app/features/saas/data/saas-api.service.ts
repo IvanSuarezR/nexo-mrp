@@ -4,17 +4,28 @@ import { Observable } from 'rxjs';
 import { environment } from '@env/environment';
 import { LoginResponse } from '@core/auth/auth.models';
 import {
+  CajaNegraBitacora,
+  FiltroBitacora,
+  PaginaBitacora,
+  PaseBitacora,
+  VerificacionBitacora,
+} from '@shared/models/bitacora.models';
+import {
   CrearPaymentIntentRequest,
   CambiarEstadoTenantRequest,
   CuestionarioOnboardingResponse,
+  EnlaceRecuperacionDto,
   FiltroReportePlataforma,
   InfoPagoQrResponse,
+  MiembroEmpresaDto,
   MiSuscripcionResponse,
+  ModificarSuscripcionRequest,
   PaymentIntentResponse,
   PlanSuscripcionResponse,
   RegistroEmpresaRequest,
   ReportePlataformaResponse,
   StripeConfigResponse,
+  TenantDetalleDto,
   TenantResumenDto,
   UpgradePlanRequest,
 } from './saas.models';
@@ -89,6 +100,82 @@ export class SaasApiService {
     return this.http.patch<void>(`${this.base}/superadmin/tenants/${idEmpresa}/rechazar-pago`, {
       motivo,
     });
+  }
+
+  getTenantDetalle(idEmpresa: number): Observable<TenantDetalleDto> {
+    return this.http.get<TenantDetalleDto>(`${this.base}/superadmin/tenants/${idEmpresa}`);
+  }
+
+  modificarSuscripcion(idEmpresa: number, request: ModificarSuscripcionRequest): Observable<TenantDetalleDto> {
+    return this.http.put<TenantDetalleDto>(`${this.base}/superadmin/tenants/${idEmpresa}/suscripcion`, request);
+  }
+
+  getMiembros(idEmpresa: number): Observable<MiembroEmpresaDto[]> {
+    return this.http.get<MiembroEmpresaDto[]>(`${this.base}/superadmin/tenants/${idEmpresa}/miembros`);
+  }
+
+  cambiarEstadoMiembro(
+    idEmpresa: number,
+    idUsuario: number,
+    activo: boolean,
+    motivo: string,
+  ): Observable<MiembroEmpresaDto> {
+    return this.http.patch<MiembroEmpresaDto>(
+      `${this.base}/superadmin/tenants/${idEmpresa}/miembros/${idUsuario}/estado`,
+      { activo, motivo },
+    );
+  }
+
+  enlaceRecuperacionMiembro(idEmpresa: number, idUsuario: number): Observable<EnlaceRecuperacionDto> {
+    return this.http.post<EnlaceRecuperacionDto>(
+      `${this.base}/superadmin/tenants/${idEmpresa}/miembros/${idUsuario}/enlace-recuperacion`,
+      null,
+    );
+  }
+
+  // ── Bitácoras de la plataforma y de las empresas ──────────────────────────────────────
+
+  desbloquearBitacoras(clave: string): Observable<PaseBitacora> {
+    return this.http.post<PaseBitacora>(`${environment.apiUrl}/api/auditoria/desbloquear`, { clave });
+  }
+
+  /** Cadena de una empresa (exige el pase) o de la plataforma (idEmpresa null). */
+  consultarBitacora(
+    idEmpresa: number | null,
+    pase: string | null,
+    filtro: FiltroBitacora,
+    pagina: number,
+    tamano: number,
+  ): Observable<PaginaBitacora> {
+    let params = new HttpParams().set('pagina', pagina).set('tamano', tamano);
+    for (const [clave, valor] of Object.entries(filtro)) {
+      if (valor) params = params.set(clave, String(valor).trim());
+    }
+    return this.http.get<PaginaBitacora>(this.rutaBitacora(idEmpresa), {
+      params,
+      headers: this.cabeceraPase(pase),
+    });
+  }
+
+  verificarBitacora(idEmpresa: number | null, pase: string | null): Observable<VerificacionBitacora> {
+    return this.http.get<VerificacionBitacora>(`${this.rutaBitacora(idEmpresa)}/verificar`, {
+      headers: this.cabeceraPase(pase),
+    });
+  }
+
+  cajaNegra(idEmpresa: number | null, pase: string | null): Observable<CajaNegraBitacora> {
+    return this.http.get<CajaNegraBitacora>(`${this.rutaBitacora(idEmpresa)}/caja-negra`, {
+      headers: this.cabeceraPase(pase),
+    });
+  }
+
+  private rutaBitacora(idEmpresa: number | null): string {
+    const base = `${environment.apiUrl}/api/auditoria`;
+    return idEmpresa == null ? base : `${base}/empresas/${idEmpresa}`;
+  }
+
+  private cabeceraPase(pase: string | null): Record<string, string> {
+    return pase ? { 'X-Bitacora-Pase': pase } : {};
   }
 
   getReportePlataforma(filtros: FiltroReportePlataforma): Observable<ReportePlataformaResponse> {

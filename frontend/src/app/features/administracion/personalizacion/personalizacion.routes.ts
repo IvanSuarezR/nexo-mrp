@@ -1,12 +1,13 @@
 import { Routes } from '@angular/router';
-import { roleGuard } from '@core/guards/role.guard';
-import { AppRole } from '@core/permissions/role.model';
+import { permissionGuard } from '@core/guards/permission.guard';
+import { Permissions } from '@core/permissions/permission.constants';
 
+/** El Admin y los roles propios con el permiso de personalizar la empresa. */
 export const PERSONALIZACION_ROUTES: Routes = [
   {
     path: '',
-    canActivate: [roleGuard],
-    data: { roles: ['ADMINISTRADOR'] as AppRole[] },
+    canActivate: [permissionGuard],
+    data: { permission: Permissions.PERSONALIZACION_EDITAR },
     loadComponent: () =>
       import('./pages/personalizacion').then((module) => module.Personalizacion),
   },

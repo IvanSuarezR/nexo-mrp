@@ -145,6 +145,62 @@ public class BitacoraArchivoService {
         return idEmpresa == null ? "plataforma" : "empresa-" + idEmpresa;
     }
 
+    /** Línea descifrada de un archivo: el registro tal como se copió. */
+    record LineaCajaNegra(String archivo, Map<String, Object> registro) {
+    }
+
+    /** Archivo de la cadena con cuántas líneas se descifraron y cuántas no (alteradas o de otra clave). */
+    record ArchivoLeido(AlmacenamientoObjetos.ObjetoAlmacenado objeto, int registros, int ilegibles) {
+    }
+
+    record LecturaCajaNegra(List<ArchivoLeido> archivos, List<LineaCajaNegra> lineas, boolean truncado) {
+    }
+
+    /**
+     * Abre la copia cifrada de una cadena, del archivo más reciente hacia atrás, hasta juntar
+     * {@code maximo} registros. Una línea que no se puede descifrar se cuenta como ilegible: alguien la
+     * cambió o se cifró con otra clave.
+     */
+    LecturaCajaNegra leer(Long idEmpresa, int maximo) {
+        if (cifrador == null) {
+            throw new IllegalStateException("La bitácora cifrada no está activa.");
+        }
+        String prefijo = propiedades.prefijo() + carpeta(idEmpresa) + "/";
+        List<AlmacenamientoObjetos.ObjetoAlmacenado> objetos = almacenamiento.listar(propiedades.bucket(), prefijo);
+        List<ArchivoLeido> leidos = new java.util.ArrayList<>();
+        List<LineaCajaNegra> lineas = new java.util.ArrayList<>();
+        boolean truncado = false;
+        for (int i = objetos.size() - 1; i >= 0; i--) {
+            if (lineas.size() >= maximo) {
+                truncado = true;
+                break;
+            }
+            AlmacenamientoObjetos.ObjetoAlmacenado objeto = objetos.get(i);
+            String contenido = new String(almacenamiento.leer(propiedades.bucket(), objeto.nombre()),
+                    StandardCharsets.UTF_8);
+            List<String> textos = contenido.lines().filter(linea -> !linea.isBlank()).toList();
+            int registros = 0;
+            int ilegibles = 0;
+            // Dentro de un archivo, las líneas van del registro más antiguo al más reciente.
+            for (int j = textos.size() - 1; j >= 0; j--) {
+                try {
+                    @SuppressWarnings("unchecked")
+                    Map<String, Object> registro = json.readValue(cifrador.descifrar(textos.get(j)), Map.class);
+                    registros++;
+                    if (lineas.size() < maximo) {
+                        lineas.add(new LineaCajaNegra(objeto.nombre(), registro));
+                    } else {
+                        truncado = true;
+                    }
+                } catch (RuntimeException e) {
+                    ilegibles++;
+                }
+            }
+            leidos.add(new ArchivoLeido(objeto, registros, ilegibles));
+        }
+        return new LecturaCajaNegra(leidos, lineas, truncado);
+    }
+
     private static Map<String, Object> comoMapa(RegistroAuditoria r) {
         Map<String, Object> mapa = new LinkedHashMap<>();
         mapa.put("id", r.getId());

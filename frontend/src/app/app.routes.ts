@@ -53,6 +53,13 @@ export const routes: Routes = [
         redirectTo: 'perfil',
         pathMatch: 'full',
       },
+      // Preferencias propias (apariencia) y acceso a la personalización: para todos los niveles.
+      {
+        path: 'configuracion',
+        data: { title: 'Configuración' },
+        loadComponent: () =>
+          import('./features/configuracion/pages/configuracion').then((m) => m.ConfiguracionPage),
+      },
 
       // 2. Dominios de Negocio (Fase 5)
       {
@@ -75,11 +82,25 @@ export const routes: Routes = [
       {
         path: 'saas-admin/tenants',
         canActivate: [superAdminGuard],
-        data: { title: 'Consola SaaS — Tenants' },
+        data: { title: 'Empresas y suscripciones' },
         loadComponent: () =>
           import('./features/saas/admin/tenants-dashboard/tenants-dashboard').then(
             (m) => m.TenantsDashboard,
           ),
+      },
+      {
+        path: 'saas-admin/empresas/:id',
+        canActivate: [superAdminGuard],
+        data: { title: 'Ficha de la empresa' },
+        loadComponent: () =>
+          import('./features/saas/admin/empresa-detalle/empresa-detalle').then((m) => m.EmpresaDetalle),
+      },
+      {
+        path: 'saas-admin/bitacoras',
+        canActivate: [superAdminGuard],
+        data: { title: 'Bitácoras' },
+        loadComponent: () =>
+          import('./features/saas/admin/bitacoras/bitacoras').then((m) => m.BitacorasPlataforma),
       },
       {
         path: '',

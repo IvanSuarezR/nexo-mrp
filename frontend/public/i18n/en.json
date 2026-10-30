@@ -36,7 +36,10 @@
     "Plataforma": "Platform",
     "Políticas de lote": "Lot sizing policies",
     "Respaldos": "Backups",
-    "Suscripción": "Subscription"
+    "Suscripción": "Subscription",
+    "Bitácoras": "Audit logs",
+    "Usuarios de plataforma": "Platform users",
+    "Configuración": "Preferences"
   },
   "CUSTOMIZATION": {
     "title": "Personalization",
@@ -79,8 +82,8 @@
     "themesHelp": "Pick a ready-made theme or fine-tune each color to match your brand.",
     "customColors": "Fine-tune colors",
     "custom": "Custom",
-    "appearance": "Appearance",
-    "appearanceHelp": "Dark mode reduces glare in low-light environments.",
+    "appearance": "Default appearance",
+    "appearanceHelp": "The mode your company uses by default. Each person can choose another one in their Preferences.",
     "lightHelp": "Light background, great for bright offices.",
     "darkHelp": "Dark background, easier on the eyes at night or on the shop floor.",
     "logoDrop": "Drag your logo here or click to choose it",
@@ -89,7 +92,7 @@
     "navigation": "Language and menu",
     "navigationHelp": "Set the interface language and where the menu sits.",
     "collapsedHelp": "Leaves more room for tables; the menu opens with one click.",
-    "itemsHelp": "Hide the options your team does not use and reorder them within each section.",
+    "itemsHelp": "Hide the options your team does not use and drag them (or use the arrows) to reorder them within each section.",
     "visibleCount": "{{visibles}} of {{total}} visible",
     "showAll": "Show all",
     "unsaved": "You have unsaved changes.",
@@ -108,7 +111,8 @@
       "turquesa": "Teal",
       "morado": "Purple",
       "claro": "Light menu"
-    }
+    },
+    "dragHandle": "Drag to move {{item}}"
   },
   "NAVBAR": {
     "mainNavigation": "Main navigation",

@@ -118,8 +118,8 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
     {
       url: '/personalizacion',
       expectedUrl: '/personalizacion',
-      expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ['ADMINISTRADOR'],
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'PERSONALIZACION_EDITAR',
     },
     {
       url: '/calendario-fabrica',

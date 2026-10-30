@@ -40,6 +40,14 @@ frecuentes. La guía de la app usa los mismos pasos.
 Qué se cambió del 28 al 30/10 (planes, pagos, permisos, QBE con IA, manual, guía del celular),
 por qué, en qué archivos y cómo seguir: [cambios-2026-10-28-al-30.md](cambios-2026-10-28-al-30.md).
 
+Mejoras del 30/10 (consola del Super Admin con la ficha de cada empresa, ajuste de suscripciones,
+miembros y bitácoras con clave; mejora de plan en dos pasos; Configuración y modo oscuro para todos;
+asistente del manual con IA en la web y el celular; login nuevo y recuperación de contraseña
+corregida; app sin "Servidor", con inicio, ayuda y ajustes; prueba en un teléfono real):
+[cambios-2026-10-30-mejoras.md](cambios-2026-10-30-mejoras.md), con
+[saas/consola-super-admin.md](saas/consola-super-admin.md) y
+[ayuda/asistente-del-manual.md](ayuda/asistente-del-manual.md).
+
 Para presentar los siete puntos, con qué cuenta entrar y qué mostrar en cada uno:
 [guion-presentacion.md](guion-presentacion.md). Los datos de demostración los carga
 `scripts/demo-presentacion.py`.
@@ -49,7 +57,8 @@ Para presentar los siete puntos, con qué cuenta entrar y qué mostrar en cada u
 `V11__hu42_notificaciones.sql` y `V14__sprint2_5_saas.sql` conservan los nombres aplicados en
 producción. Después: `V18`–`V34` (SaaS de `ev-H`), `V35` consultas QBE guardadas, `V36`
 personalización, `V37` bitácora de auditoría, `V38` respaldos, `V39` contacto de la empresa, `V40` avance
-de la copia cifrada de la bitácora y `V41` planes con más capacidad y beneficios. Las bases
+de la copia cifrada de la bitácora, `V41` planes con más capacidad y beneficios y `V42` apariencia
+propia de cada usuario (`usuario.tema_preferido`) y permiso `PERSONALIZACION_EDITAR`. Las bases
 locales creadas con la numeración antigua de las ramas (`V11` SaaS / `V14` notificaciones) deben
 recrearse.
 
@@ -57,11 +66,11 @@ recrearse.
 
 | Qué | Resultado |
 |---|---|
-| Backend `./mvnw -B -ntp verify` | 30/10: 240 pruebas, 0 fallos (las 3 de PostgreSQL se omiten sin `NEXOMRP_TEST_POSTGRES_*`; el 28/10 pasaron con esa base) |
-| Frontend | 30/10: 239/239 pruebas, compilación correcta, lint sin errores |
+| Backend `./mvnw -B -ntp verify` | 30/10 (tras las mejoras): 270 pruebas, 0 fallos (las 3 de PostgreSQL se omiten sin `NEXOMRP_TEST_POSTGRES_*`; el 28/10 pasaron con esa base) |
+| Frontend | 30/10 (tras las mejoras): 254/254 pruebas, compilación correcta, lint sin errores |
 | Recorrido de la interfaz | Todas las pantallas como Admin (modo claro y oscuro, con sus pestañas y diálogos), Almacenero y Super Admin con Chrome sin ventana: sin errores en consola ni respuestas fallidas de la API |
 | E2E de la API sobre PostgreSQL (Flyway V1–V39) | 89/89 con `scripts/e2e-sprint2.py` (Sprint 1 y 2, segunda empresa y aislamiento, niveles, contacto de empresa y reportes de la plataforma) |
-| App móvil | `flutter analyze` sin problemas, 18/18 pruebas; probada en MEmu con Admin, Almacenero y Super Admin (depuración y release): movimientos, alta de artículos y pedidos, cancelación, ejecución del MRP, aprobación de un pago QR y la guía **Ayuda** por rol (claro y oscuro) |
+| App móvil | `flutter analyze` sin problemas, 28/28 pruebas (30/10); probada en MEmu con Admin, Almacenero y Super Admin (depuración y release): movimientos, alta de artículos y pedidos, cancelación, ejecución del MRP, aprobación de un pago QR y la guía **Ayuda** por rol (claro y oscuro). El 30/10, en un teléfono real (TECNO KM4, Android 15) con los tres niveles |
 | Cloud Storage | Bitácora cifrada leída y verificada con el lector en Python; respaldos y restauraciones contra el bucket real |
 | Flujo de la presentación | Los siete puntos del [guion](guion-presentacion.md) recorridos en local: registro con plan elegido y pago con tarjeta, pago por QR aprobado por el Super Admin, menús por nivel y rol propio, bitácora y su lector, reportes con faltantes y asistente por voz, respaldo y restauración de un módulo, y la app móvil con la empresa de demostración |
 

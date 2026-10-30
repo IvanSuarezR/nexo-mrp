@@ -323,6 +323,7 @@ Regla **contenedor + presentacional**:
 | `--color-muted` (`text-muted`) | `#64748b` / `#94a3b8` | texto secundario |
 | `--color-line` (`border-line`, `bg-line`) | `#e2e8f0` / `#23304a` | bordes |
 | `--color-success / warning / danger` | `#16a34a / #f59e0b / #dc2626` | estados |
+| `--text-meta` (`text-meta`) | 12px, interlineado 16px | rótulos, fechas, ayudas y texto de controles (mínimo legible) |
 
 **No uses colores fijos** (`text-[#0F172A]`, `bg-[#2563EB]`…): no cambian con el color de la
 empresa ni con el modo oscuro. Usa los tokens de arriba o las clases de Tailwind (`slate`, `blue`,
@@ -356,10 +357,12 @@ color (`text-blue-800/90`): el modo oscuro solo adapta la clase sin opacidad.
 - `styles.scss` solo contiene: tokens `@theme` (y sus valores oscuros), base (`html/body`, Open
   Sans 14px), el caso especial del `<dialog id="modal-detalle-articulo">` y el paginador compacto
   (`.compact-paginator`).
-- Tamaños de control de la app: `h-8`/`h-9`, texto `text-xs` (12px) y `text-[11px]` para
-  metadatos; títulos `text-lg sm:text-xl font-bold tracking-tight`. Ojo: `html` usa 14px, así que
-  `1rem` = 14px y `h-8` mide 28px. Los botones táctiles principales del celular (barra superior) van
-  a 44px con `size-[44px] sm:size-9`.
+- Tamaños de control de la app: `h-8`/`h-9`; títulos `text-lg sm:text-xl font-bold tracking-tight`.
+  Ojo: `html` usa 14px, así que `1rem` = 14px: `h-8` mide 28px, `h-9` 31,5px, `text-sm` 12,25px y
+  **`text-xs` 10,5px**, por debajo del mínimo legible de 12px. Para rótulos, fechas, ayudas y textos
+  de controles usa **`text-meta`** (12px, token de `@theme`); `text-xs` y `text-[11px]` quedan en
+  pantallas anteriores al 30/10/2026. Si necesitas 32px exactos, usa `h-[32px]`/`size-[32px]`. Los
+  botones táctiles principales del celular (barra superior) van a 44px con `size-[44px] sm:size-9`.
 
 ### Botonera estándar
 

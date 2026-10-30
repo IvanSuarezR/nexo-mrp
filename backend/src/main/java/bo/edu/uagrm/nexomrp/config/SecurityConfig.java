@@ -61,6 +61,7 @@ public class SecurityConfig {
                                 "/api/auth/login",
                                 "/api/auth/recuperar-password",
                                 "/api/auth/confirmar-recuperacion",
+                                "/api/auth/recuperacion",
                                 "/api/saas/planes",
                                 "/api/saas/registro",
                                 "/api/saas/pagos/config",

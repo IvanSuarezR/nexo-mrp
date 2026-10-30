@@ -277,6 +277,7 @@ export class NuevoRolModal {
       BOM: 'Estructuras (BOM)',
       ALMACENES: 'Almacenes y Ubicaciones',
       INVENTARIO: 'Inventarios y Movimientos',
+      PERSONALIZACION: 'Personalización de la empresa',
     };
     return map[modulo] ?? modulo.replaceAll('_', ' ');
   }

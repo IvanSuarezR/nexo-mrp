@@ -71,7 +71,7 @@ public class TenantUiConfigService {
         Empresa empresa = currentEmpresa();
         return configRepository.findByIdEmpresa(empresa.getId())
                 .map(this::toResponse)
-                .orElseGet(this::defaultResponse);
+                .orElseGet(() -> defaultResponse(empresa.getRazonSocial()));
     }
 
     public ConfigResponse updateCurrent(UpdateRequest request, Jwt jwt, String ip) {
@@ -223,12 +223,19 @@ public class TenantUiConfigService {
                 normalizedMenuCollapsed(config.getPosicionMenu(), config.isMenuColapsado()),
                 config.getItemsMenu(), config.getLogo() != null,
                 config.getLogo() != null ? "/api/tenant/ui-config/logo" : null,
-                config.getActualizadoEn(), user);
+                config.getActualizadoEn(), user,
+                config.getIdEmpresa() == null ? null
+                        : empresaRepository.findById(config.getIdEmpresa()).map(Empresa::getRazonSocial).orElse(null));
     }
 
     private ConfigResponse defaultResponse() {
+        return defaultResponse(null);
+    }
+
+    /** Apariencia por defecto de una empresa que todavía no guardó su personalización. */
+    private ConfigResponse defaultResponse(String nombreEmpresa) {
         return new ConfigResponse("#2563EB", "#0F172A", "#F59E0B", "CLARO", "es", "LATERAL",
-                false, Map.of(), false, null, null, null);
+                false, Map.of(), false, null, null, null, nombreEmpresa);
     }
 
     static String detectLogoType(byte[] bytes) {

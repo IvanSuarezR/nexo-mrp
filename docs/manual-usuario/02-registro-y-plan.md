@@ -20,7 +20,8 @@ La facturación anual cuesta 20 % menos que doce meses.
 ## 2.2 Registrar tu empresa
 
 1. En la página de inicio pulsa **Comenzar gratis** para la prueba de 14 días, o abre **Planes**,
-   elige **Facturación Mensual** o **Facturación Anual** y pulsa **Elegir** en el plan que quieras.
+   elige **Facturación Mensual** o **Facturación Anual** y pulsa **Elegir {plan}** en el plan que
+   quieras. Cada tarjeta muestra sus límites y lo que agrega frente al plan anterior.
 2. En **Crea tu cuenta** escribe tu **Nombre**, **Apellidos**, **Correo de trabajo** y una
    **Contraseña** de al menos 8 caracteres. Serás el Admin de la empresa.
 3. Pulsa **Comenzar prueba gratis de 14 días →** o, si elegiste un plan, **Continuar con los datos
@@ -30,8 +31,8 @@ La facturación anual cuesta 20 % menos que doce meses.
    manufactura**.
 5. Pulsa **Crear mi espacio de trabajo →** (prueba gratis) o **Crear mi espacio y pagar →** (plan
    elegido).
-6. Con un plan elegido se abre **Mi suscripción** con el pago de ese plan listo: sigue desde el paso
-   4 de [2.4](#24-mejorar-el-plan).
+6. Con un plan elegido se abre **Mi suscripción** con el pago de ese plan listo (paso **2. Paga**):
+   sigue desde el paso 5 de [2.4](#24-mejorar-el-plan).
 
 ## 2.3 Mi suscripción
 
@@ -45,22 +46,31 @@ La facturación anual cuesta 20 % menos que doce meses.
 
 ## 2.4 Mejorar el plan
 
+**Mejorar tu plan** tiene dos pasos, que se ven arriba del diálogo: **1. Elige tu plan** y **2. Paga**.
+
 1. Abre **Administración › Suscripción** y pulsa **Mejorar plan**.
-2. Elige **Facturación Mensual** o **Anual**.
-3. Elige el plan nuevo. Solo se pueden elegir planes superiores al actual: el tuyo dice **Plan en
-   uso** y los inferiores, **Plan inferior**.
-4. En **2. Método de pago e información fiscal** elige cómo pagar:
-   - **Tarjeta de Crédito / Débito**: completa los datos de la tarjeta y pulsa **Pagar con Tarjeta
-     Segura**. El plan cambia en ese momento.
+2. Elige **Mensual** o **Anual -20 %**.
+3. Cada tarjeta muestra el precio, sus límites (usuarios, almacenes y artículos) y lo que agrega
+   frente al plan anterior ("Todo lo de Básico, más: …"). Solo aparecen los planes superiores al tuyo.
+   Lo que traen todos los planes va en una línea debajo, y **Comparar planes en detalle** abre la tabla
+   completa.
+4. Pulsa **Elegir {plan}** en el plan que quieras. Pasas a **2. Paga**; **Cambiar** vuelve a la lista.
+5. En **¿Cómo quieres pagar?** elige:
+   - **Tarjeta de Crédito / Débito**: completa los **Datos de la tarjeta**. El plan cambia en cuanto se
+     confirma el pago.
    - **Transferencia Bancaria / QR**: escanea el QR con la app de tu banco, o transfiere a la cuenta
      indicada (banco, titular, número de cuenta, monto y glosa). Escribe el **Número de
-     transacción** de tu comprobante (al menos 6 letras o dígitos) y pulsa **Confirmar y Enviar
-     Solicitud**.
-5. Si pagaste por QR o transferencia, **Mi suscripción** muestra "Cambio al plan … pendiente de
+     transacción** de tu comprobante (al menos 6 letras o dígitos).
+6. Revisa **Tu pedido** (plan, periodo, ahorro y total) y pulsa **Pagar USD …** (tarjeta) o **Enviar
+   comprobante** (QR o transferencia).
+7. Si pagaste por QR o transferencia, **Mi suscripción** muestra "Cambio al plan … pendiente de
    verificación" con el monto, el comprobante y la fecha. Sigues con tu plan actual hasta que el
    equipo de NexoMRP confirme el pago.
-6. Cuando el pago se confirma, los módulos nuevos aparecen al abrir **Mi suscripción** o al recargar
+8. Cuando el pago se confirma, los módulos nuevos aparecen al abrir **Mi suscripción** o al recargar
    la página.
+
+Si ya tienes el plan más completo, el diálogo lo dice: para más capacidad, escribe al equipo de
+NexoMRP.
 
 > Cada número de transacción se acepta una sola vez. Si el pago se rechaza, revisa el número y el
 > monto de tu comprobante y vuelve a enviar la solicitud.

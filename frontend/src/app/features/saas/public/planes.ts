@@ -6,6 +6,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   inject,
   OnInit,
@@ -18,12 +19,14 @@ import { TagModule } from 'primeng/tag';
 import { ProgressSpinner } from 'primeng/progressspinner';
 import { SaasApiService } from '../data/saas-api.service';
 import { PlanSuscripcionResponse } from '../data/saas.models';
+import { CompararPlanes } from '../shared/comparar-planes';
+import { INCLUIDO_EN_TODOS, ResumenPlan, resumirPlanes } from '../shared/planes-resumen';
 import { SeccionesPublicas } from './secciones-publicas.service';
 
 @Component({
   selector: 'app-planes',
   standalone: true,
-  imports: [DecimalPipe, NgClass, RouterLink, ButtonModule, TagModule, ProgressSpinner],
+  imports: [DecimalPipe, NgClass, RouterLink, ButtonModule, TagModule, ProgressSpinner, CompararPlanes],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="py-16 px-4 bg-slate-50 bg-gradient-to-b from-blue-50/40 via-white to-slate-50 min-h-screen">
@@ -157,16 +160,27 @@ import { SeccionesPublicas } from './secciones-publicas.service';
                   }
                 </div>
 
-                <!-- Lista de Características -->
-                <div class="space-y-2.5 mb-8 text-xs">
-                  <p class="font-bold text-slate-700 uppercase tracking-wider text-[11px] mb-2">Incluye:</p>
-                  @for (caract of plan.caracteristicas; track caract) {
-                    <div class="flex items-start gap-2.5 text-slate-600">
-                      <i class="pi pi-check text-blue-600 font-bold text-[11px] mt-0.5 shrink-0"></i>
-                      <span class="leading-snug">{{ caract }}</span>
-                    </div>
-                  }
-                </div>
+                <!-- Capacidad y lo que agrega frente al plan anterior -->
+                @if (resumen(plan); as r) {
+                  <ul class="mb-4 space-y-1.5 border-b border-slate-100 pb-4 text-xs text-slate-700">
+                    @for (limite of r.limites; track limite.icono) {
+                      <li class="flex items-center gap-2">
+                        <i class="pi {{ limite.icono }} w-4 text-center text-slate-500" aria-hidden="true"></i>{{ limite.texto }}
+                      </li>
+                    }
+                  </ul>
+                  <div class="space-y-2 mb-8 text-xs">
+                    <p class="font-bold text-slate-700 uppercase tracking-wider text-meta mb-2">
+                      {{ r.anterior ? 'Todo lo de ' + r.anterior + ', más:' : 'Incluye:' }}
+                    </p>
+                    @for (novedad of r.novedades; track novedad) {
+                      <div class="flex items-start gap-2.5 text-slate-600">
+                        <i class="pi pi-check text-blue-600 font-bold text-[11px] mt-0.5 shrink-0" aria-hidden="true"></i>
+                        <span class="leading-snug">{{ novedad }}</span>
+                      </div>
+                    }
+                  </div>
+                }
               </div>
 
               <!-- Botón de Acción -->
@@ -188,6 +202,24 @@ import { SeccionesPublicas } from './secciones-publicas.service';
         </div>
       }
 
+      @if (!loading() && !errorMsg()) {
+        <div class="page-container mt-8 space-y-4">
+          <div class="flex flex-col items-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-center text-xs text-slate-600 sm:flex-row sm:justify-between sm:text-left">
+            <p><span class="font-semibold text-slate-900">Todos los planes incluyen:</span> {{ incluidoEnTodos }}.</p>
+            <button type="button" (click)="verComparacion.set(!verComparacion())" [attr.aria-expanded]="verComparacion()"
+              class="inline-flex shrink-0 items-center gap-1.5 font-bold text-blue-600 hover:underline">
+              {{ verComparacion() ? 'Ocultar la comparación' : 'Comparar planes en detalle' }}
+              <i class="pi text-[10px]" [class.pi-chevron-down]="!verComparacion()" [class.pi-chevron-up]="verComparacion()" aria-hidden="true"></i>
+            </button>
+          </div>
+          @if (verComparacion()) {
+            <div class="rounded-2xl bg-white p-2 tema-fijo-claro">
+              <app-comparar-planes [planes]="planes()" [periodicidad]="periodo()" />
+            </div>
+          }
+        </div>
+      }
+
       <!-- Enlace al login -->
       <p class="text-center text-slate-500 text-sm mt-12">
         ¿Ya tienes cuenta en Nexo MRP?
@@ -204,6 +236,9 @@ export class PlanesPage implements OnInit {
   readonly loading = signal(true);
   readonly errorMsg = signal<string | null>(null);
   readonly periodo = signal<'MENSUAL' | 'ANUAL'>('MENSUAL');
+  readonly verComparacion = signal(false);
+  private readonly resumenes = computed(() => resumirPlanes(this.planes()));
+  protected readonly incluidoEnTodos = INCLUIDO_EN_TODOS.join(', ').toLowerCase().replace(/^./, (c) => c.toUpperCase());
 
   constructor() {
     const secciones = inject(SeccionesPublicas);
@@ -232,6 +267,10 @@ export class PlanesPage implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  protected resumen(plan: PlanSuscripcionResponse): ResumenPlan | undefined {
+    return this.resumenes().find((r) => r.plan.id === plan.id);
   }
 
   esMasPopular(plan: PlanSuscripcionResponse): boolean {

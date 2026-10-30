@@ -41,7 +41,7 @@ export interface PagoConfirmado {
   template: `
     <div class="space-y-4">
       <span class="text-xs sm:text-sm font-semibold text-slate-700 block">
-        Método de activación / pago
+        ¿Cómo quieres pagar?
       </span>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         @for (opcion of opciones; track opcion.value) {

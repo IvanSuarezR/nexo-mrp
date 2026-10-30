@@ -214,6 +214,57 @@ public class UsuarioService {
         return bo.edu.uagrm.nexomrp.auth.AuthDtos.CurrentUserResponse.from(usuarioRepository.save(usuario));
     }
 
+    /** Apariencia propia; la valida {@code PreferenciasRequest}. */
+    public void actualizarTema(String email, String tema) {
+        Usuario usuario = findByEmail(email);
+        usuario.setTemaPreferido("EMPRESA".equals(tema) ? null : tema);
+        usuarioRepository.save(usuario);
+    }
+
+    /**
+     * Miembros de una empresa para la consola del Super Admin: quién administra cada cliente, con sus
+     * roles y su estado. Solo datos de las cuentas, nada operativo de la empresa.
+     */
+    @Transactional(readOnly = true)
+    public List<UsuarioDtos.UsuarioResponse> miembrosDeEmpresa(Long idEmpresa) {
+        return usuarioRepository.findAllWithRolesByIdEmpresa(idEmpresa).stream()
+                .map(UsuarioDtos.UsuarioResponse::from)
+                .toList();
+    }
+
+    /**
+     * El Super Admin activa o desactiva una cuenta de una empresa (por ejemplo, ante un acceso
+     * indebido). Desactivar anula sus sesiones de inmediato, también en el celular. Una empresa puede
+     * quedar sin Admin activo solo si se suspende la cuenta a propósito: por eso se pide el motivo.
+     */
+    public UsuarioDtos.UsuarioResponse cambiarEstadoMiembro(Long idEmpresa, Long idUsuario, boolean activo) {
+        Usuario usuario = usuarioRepository.findByIdAndEmpresaId(idUsuario, idEmpresa)
+                .orElseThrow(() -> new NotFoundException("La cuenta no pertenece a esa empresa."));
+        usuario.setActivo(activo);
+        if (activo) {
+            usuario.setIntentosFallidos(0);
+            usuario.setBloqueadoHasta(null);
+        }
+        return UsuarioDtos.UsuarioResponse.from(usuarioRepository.save(usuario));
+    }
+
+    /**
+     * Cuenta a la que el usuario actual puede generarle un enlace de recuperación: el Admin, a las de
+     * su empresa; el Super Admin, a las de plataforma (las de las empresas, desde su consola).
+     */
+    @Transactional(readOnly = true)
+    public Long cuentaGestionable(Long id) {
+        return getUsuarioWithRolesOrThrow(id).getId();
+    }
+
+    /** Cuenta de una empresa concreta, para la consola del Super Admin. */
+    @Transactional(readOnly = true)
+    public Long cuentaDeEmpresa(Long idEmpresa, Long idUsuario) {
+        return usuarioRepository.findByIdAndEmpresaId(idUsuario, idEmpresa)
+                .map(Usuario::getId)
+                .orElseThrow(() -> new NotFoundException("La cuenta no pertenece a esa empresa."));
+    }
+
     public void disable(Long id, String currentEmail) {
         Usuario usuario = getUsuarioWithRolesOrThrow(id);
 

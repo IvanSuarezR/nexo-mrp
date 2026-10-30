@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -34,8 +35,26 @@ class ApiCliente {
   Future<dynamic> post(String ruta, Map<String, dynamic> cuerpo) =>
       _enviar(() => _http.post(_uri(ruta), headers: _cabeceras, body: jsonEncode(cuerpo)));
 
+  Future<dynamic> put(String ruta, Map<String, dynamic> cuerpo) =>
+      _enviar(() => _http.put(_uri(ruta), headers: _cabeceras, body: jsonEncode(cuerpo)));
+
   Future<dynamic> patch(String ruta, [Map<String, dynamic>? cuerpo]) => _enviar(() =>
       _http.patch(_uri(ruta), headers: _cabeceras, body: cuerpo == null ? null : jsonEncode(cuerpo)));
+
+  /// Contenido binario (por ejemplo, el logo de la empresa).
+  Future<Uint8List> getBytes(String ruta) async {
+    final http.Response respuesta;
+    try {
+      respuesta = await _http
+          .get(_uri(ruta), headers: {if (token != null) 'Authorization': 'Bearer $token'})
+          .timeout(const Duration(seconds: 20));
+    } catch (_) {
+      throw ApiError('No hay conexión con el servidor. Revisa tu conexión a internet.');
+    }
+    if (respuesta.statusCode >= 200 && respuesta.statusCode < 300) return respuesta.bodyBytes;
+    throw ApiError(_mensaje(respuesta.statusCode, utf8.decode(respuesta.bodyBytes, allowMalformed: true)),
+        estado: respuesta.statusCode);
+  }
 
   Future<dynamic> delete(String ruta) => _enviar(() => _http.delete(_uri(ruta), headers: _cabeceras));
 
@@ -46,7 +65,7 @@ class ApiCliente {
     try {
       respuesta = await peticion().timeout(const Duration(seconds: 20));
     } catch (_) {
-      throw ApiError('No hay conexión con el servidor. Revisa la red o la dirección configurada.');
+      throw ApiError('No hay conexión con el servidor. Revisa tu conexión a internet.');
     }
     final texto = utf8.decode(respuesta.bodyBytes);
     if (respuesta.statusCode >= 200 && respuesta.statusCode < 300) {

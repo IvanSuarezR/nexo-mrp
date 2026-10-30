@@ -324,4 +324,79 @@ public final class SaasDtos {
             String motivo
     ) {
     }
+
+    /** Detalle de una empresa para la consola del Super Admin: cuenta, plan, consumo e historial. */
+    public record TenantDetalleResponse(
+            TenantResumenDto resumen,
+            String codigoEmpresa,
+            String rubro,
+            SuscripcionDetalle suscripcion,
+            List<UsoRecurso> uso,
+            List<String> modulos,
+            List<MovimientoSuscripcion> historial,
+            List<SolicitudUpgradeResponse> solicitudes
+    ) {
+    }
+
+    public record SuscripcionDetalle(
+            Long idSuscripcion,
+            Long idPlan,
+            String plan,
+            String periodicidad,
+            String estado,
+            String estadoPago,
+            LocalDate fechaInicio,
+            LocalDate fechaFin,
+            String metodoPago,
+            BigDecimal montoPagado,
+            String referenciaPago
+    ) {
+    }
+
+    /** Recursos usados frente al límite del plan; {@code limite} null significa ilimitado. */
+    public record UsoRecurso(String recurso, long usados, Integer limite) {
+    }
+
+    /** Cambio registrado en la suscripción (pagos, aprobaciones, ajustes del Super Admin). */
+    public record MovimientoSuscripcion(
+            Long id,
+            OffsetDateTime fecha,
+            String accion,
+            String estadoAnterior,
+            String estadoNuevo,
+            String estadoPagoNuevo,
+            String motivo,
+            String ipOrigen
+    ) {
+    }
+
+    /**
+     * Ajuste directo del Super Admin: cambia el plan (a uno superior o inferior), la periodicidad o la
+     * vigencia sin pasar por un pago, por ejemplo para una cortesía o una corrección.
+     */
+    public record ModificarSuscripcionRequest(
+            @NotNull(message = "Elige el plan")
+            Long planId,
+
+            @NotBlank(message = "Elige la periodicidad")
+            @Pattern(regexp = "MENSUAL|ANUAL", message = "La periodicidad debe ser MENSUAL o ANUAL")
+            String periodicidad,
+
+            LocalDate fechaFin,
+
+            @NotBlank(message = "Escribe el motivo del ajuste")
+            @Size(max = 500, message = "El motivo no puede superar 500 caracteres")
+            String motivo
+    ) {
+    }
+
+    public record CambiarEstadoMiembroRequest(
+            @NotNull(message = "Indica si la cuenta queda activa")
+            Boolean activo,
+
+            @NotBlank(message = "Escribe el motivo")
+            @Size(max = 500, message = "El motivo no puede superar 500 caracteres")
+            String motivo
+    ) {
+    }
 }

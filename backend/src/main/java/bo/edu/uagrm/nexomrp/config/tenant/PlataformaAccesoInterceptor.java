@@ -34,6 +34,8 @@ public class PlataformaAccesoInterceptor implements HandlerInterceptor {
             "/api/users",
             "/api/roles",
             "/api/auditoria",
+            // El asistente del manual solo responde con las tareas de la plataforma al Super Admin.
+            "/api/ayuda",
             "/api/system/",
             "/api/public/");
 

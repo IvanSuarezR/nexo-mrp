@@ -73,7 +73,7 @@ class TenantUiConfigControllerTest {
 
     private ConfigResponse response() {
         return new ConfigResponse("#2563EB", "#0F172A", "#F59E0B", "CLARO", "es",
-                "LATERAL", false, Map.of(), false, null, null, null);
+                "LATERAL", false, Map.of(), false, null, null, null, "Empresa de prueba");
     }
 
     private String validUpdate() {

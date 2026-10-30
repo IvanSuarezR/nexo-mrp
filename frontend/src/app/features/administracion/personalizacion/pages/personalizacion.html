@@ -265,9 +265,17 @@
               <p class="border-b border-line bg-subtle px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-muted rounded-t-lg">
                 {{ ('MENU.' + grupo.titulo) | translate }}
               </p>
-              <ul class="divide-y divide-line">
+              <ul class="divide-y divide-line" cdkDropList cdkDropListLockAxis="y" [cdkDropListData]="grupo.items"
+                (cdkDropListDropped)="soltarEnGrupo(grupo.titulo, $event)">
                 @for (item of grupo.items; track item.key) {
-                  <li class="flex items-center gap-2 px-3 py-2">
+                  <li cdkDrag class="flex items-center gap-2 bg-card px-3 py-2">
+                    <div *cdkDragPlaceholder class="h-9 rounded-md border-2 border-dashed border-brand/50 bg-brand-soft"></div>
+                    <button type="button" cdkDragHandle
+                      [attr.aria-label]="'CUSTOMIZATION.dragHandle' | translate: { item: (('MENU.' + item.label) | translate) }"
+                      [pTooltip]="'CUSTOMIZATION.dragHandle' | translate: { item: (('MENU.' + item.label) | translate) }" tooltipPosition="top"
+                      class="flex size-[32px] shrink-0 cursor-grab items-center justify-center rounded-md text-muted hover:bg-subtle hover:text-ink active:cursor-grabbing">
+                      <i class="pi pi-bars text-xs" aria-hidden="true"></i>
+                    </button>
                     <button type="button" role="switch" [attr.aria-checked]="item.visible"
                       [attr.aria-label]="('MENU.' + item.label | translate) + ': ' + ('CUSTOMIZATION.visible' | translate)"
                       (click)="toggleMenuItem(item.key, !item.visible)"

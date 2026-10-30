@@ -66,6 +66,10 @@ public class Usuario {
     @Column(name = "creado_en")
     private Instant creadoEn;
 
+    /** Apariencia que eligió la persona: EMPRESA (la de la personalización), CLARO, OSCURO o SISTEMA. */
+    @Column(name = "tema_preferido", length = 10)
+    private String temaPreferido;
+
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
         name = "usuario_rol",
@@ -213,6 +217,15 @@ public class Usuario {
 
     public void setTipoUsuario(String tipoUsuario) {
         this.tipoUsuario = tipoUsuario;
+    }
+
+    /** Sin elección guardada se usa la apariencia de la empresa. */
+    public String getTemaPreferido() {
+        return temaPreferido == null ? "EMPRESA" : temaPreferido;
+    }
+
+    public void setTemaPreferido(String temaPreferido) {
+        this.temaPreferido = temaPreferido;
     }
 
     public String getFullName() {

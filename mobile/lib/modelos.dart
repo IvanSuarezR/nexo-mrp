@@ -217,4 +217,7 @@ class Empresa {
 
   /// Hay un pago por verificar: el alta de la empresa o un cambio de plan.
   bool get pagoPorVerificar => estado == 'PENDIENTE_VERIFICACION' || planSolicitado != null;
+
+  /// Espera algo del Super Admin: un pago por verificar o una suscripción que no está activa.
+  bool get porAtender => pagoPorVerificar || estado != 'ACTIVA';
 }

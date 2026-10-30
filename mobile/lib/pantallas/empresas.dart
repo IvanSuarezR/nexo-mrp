@@ -96,9 +96,13 @@ class _EmpresasPantallaState extends State<EmpresasPantalla> {
               cargar: _listarEmpresas,
               construir: (context, empresas) {
                 final t = _buscador.text.trim().toLowerCase();
-                final visibles = empresas
-                    .where((e) => t.isEmpty || e.razonSocial.toLowerCase().contains(t) || e.nit.contains(t))
-                    .toList();
+                bool coincide(Empresa e) => t.isEmpty || e.razonSocial.toLowerCase().contains(t) || e.nit.contains(t);
+                // Arriba las que esperan algo del Super Admin: primero los pagos por verificar.
+                final visibles = [
+                  ...empresas.where((e) => coincide(e) && e.pagoPorVerificar),
+                  ...empresas.where((e) => coincide(e) && !e.pagoPorVerificar && e.porAtender),
+                  ...empresas.where((e) => coincide(e) && !e.porAtender),
+                ];
                 final activas = empresas.where((e) => e.estado == 'ACTIVA').length;
                 final tema = Theme.of(context);
                 return ListView(
@@ -110,7 +114,7 @@ class _EmpresasPantallaState extends State<EmpresasPantalla> {
                         const SizedBox(width: 12),
                         _Cifra(valor: '$activas', texto: 'activas'),
                         const SizedBox(width: 12),
-                        _Cifra(valor: '${empresas.length - activas}', texto: 'por atender'),
+                        _Cifra(valor: '${empresas.where((e) => e.porAtender).length}', texto: 'por atender'),
                       ],
                     ),
                     const SizedBox(height: 12),

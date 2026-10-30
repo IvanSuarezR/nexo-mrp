@@ -94,6 +94,15 @@ public class AuthService {
     public CurrentUserResponse updateCurrentUser(String email, UpdateProfileRequest request) {
         return usuarioService.updateOwnProfile(email, request);
     }
+
+    public CurrentUserResponse actualizarPreferencias(String email, AuthDtos.PreferenciasRequest request) {
+        usuarioService.actualizarTema(email, request.tema());
+        return currentUser(email);
+    }
+
+    public AuthDtos.RecuperacionEstadoResponse estadoRecuperacion() {
+        return new AuthDtos.RecuperacionEstadoResponse(passwordRecoveryService.correoHabilitado());
+    }
     public void solicitarRecuperacion(AuthDtos.RequestPasswordRecovery request) {
         passwordRecoveryService.solicitar(request.email());
     }

@@ -297,6 +297,19 @@
                       </button>
                     }
 
+                    <!-- Enlace para recuperar la contraseña (sirve aunque el servidor no envíe correos) -->
+                    @if (canEditar() && u.activo) {
+                      <button
+                        type="button"
+                        (click)="generarEnlace(u)"
+                        pTooltip="Generar enlace de recuperación"
+                        tooltipPosition="top"
+                        [attr.aria-label]="'Generar enlace de recuperación para ' + u.email"
+                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-blue-50 transition cursor-pointer">
+                        <i class="pi pi-link text-xs"></i>
+                      </button>
+                    }
+
                     <!-- Desactivar / Activar -->
                     @if (u.activo) {
                       @if (canDesactivar()) {
@@ -675,6 +688,32 @@
       </div>
     </ng-template>
 
+  </p-dialog>
+
+  <!-- Enlace de recuperación -->
+  <p-dialog [visible]="!!enlace()" (visibleChange)="!$event && enlace.set(null)" (onHide)="foco.devolver()" [modal]="true" [draggable]="false"
+    [style]="{ width: '34rem', maxWidth: '95vw' }" header="Enlace de recuperación">
+    @if (enlace(); as e) {
+      <div class="space-y-3">
+        <p class="text-sm text-muted">
+          Envíaselo a {{ e.email }} por un medio seguro (un mensaje directo). Sirve una sola vez y vence a las
+          {{ e.venceEn | date: 'HH:mm' }}. Con él define su contraseña nueva.
+        </p>
+        <label for="enlace-usuario" class="sr-only">Enlace</label>
+        <input id="enlace-usuario" readonly [value]="e.enlace" (focus)="$any($event.target).select()"
+          class="h-10 w-full rounded-lg border border-line bg-subtle px-3 font-mono text-meta text-ink" />
+      </div>
+    }
+    <ng-template #footer>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" (click)="enlace.set(null)"
+          class="h-8 px-3 rounded-lg border border-line text-meta font-semibold text-muted hover:text-ink hover:bg-subtle">Cerrar</button>
+        <button type="button" (click)="copiarEnlace()"
+          class="h-8 px-4 bg-brand hover:bg-brand-strong text-white rounded-lg text-meta font-semibold inline-flex items-center gap-1.5">
+          <i class="pi pi-copy text-meta"></i>Copiar enlace
+        </button>
+      </div>
+    </ng-template>
   </p-dialog>
 
 </div>

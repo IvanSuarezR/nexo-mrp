@@ -60,6 +60,9 @@ export const Permissions = {
   PROVEEDORES_CREAR: 'PROVEEDORES_CREAR',
   PROVEEDORES_EDITAR: 'PROVEEDORES_EDITAR',
   PROVEEDORES_DESACTIVAR: 'PROVEEDORES_DESACTIVAR',
+
+  // Personalización de la empresa (colores, logo, idioma y menú)
+  PERSONALIZACION_EDITAR: 'PERSONALIZACION_EDITAR',
 } as const;
 
 export type PermissionKey = keyof typeof Permissions;

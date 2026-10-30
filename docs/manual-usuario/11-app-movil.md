@@ -2,7 +2,7 @@
 
 La app de Android lleva NexoMRP al almacén y a la planta: se escanean los códigos de los artículos
 con la cámara en vez de escribirlos, y se registran movimientos y pedidos en el lugar. Usa la misma
-cuenta y los mismos permisos que la web.
+cuenta, los mismos permisos y la misma apariencia que la web.
 
 ## 11.1 Qué tiene el celular que no tiene la web
 
@@ -12,18 +12,32 @@ cuenta y los mismos permisos que la web.
 - Registro de entradas, salidas y ajustes en el mismo almacén, con la existencia a la vista.
 - La sesión queda guardada **cifrada** en el teléfono; si el Admin desactiva tu usuario, la app
   vuelve al inicio de sesión.
-- La guía **Ayuda**, que responde cómo hacer cada tarea ([11.9](#119-ayuda-la-guía-de-la-app)).
+- La pestaña **Ayuda**, un asistente que responde cómo hacer cada tarea ([11.9](#119-ayuda-el-asistente-de-la-app)).
 
-## 11.2 Iniciar sesión
+## 11.2 Iniciar sesión y el inicio
 
 1. Instala el APK que te entregue el administrador y abre **NexoMRP**.
-2. Escribe tu **Correo** y tu **Contraseña** (los mismos de la web).
-3. Revisa el **Servidor**. La flecha del campo ofrece **Nube** (el servicio en internet) o **Equipo
-   local** (un servidor en la misma computadora, para pruebas).
-4. Toca **Iniciar sesión**.
+2. Escribe tu **Correo** y tu **Contraseña** (los mismos de la web). No hay que elegir servidor: la
+   app ya sabe a cuál conectarse.
+3. Toca **Iniciar sesión**.
 
-La app recuerda la sesión hasta que la cierras o vence. Toma los colores y el modo claro u oscuro
-que tu empresa eligió en la web.
+Si olvidaste la contraseña, toca **¿Olvidaste tu contraseña?**: la app te explica cómo conseguir el
+enlace de recuperación (te lo da el Admin de tu empresa, o lo pides en la web) y luego entras con la
+contraseña nueva ([1.3](01-primeros-pasos.md#13-recuperar-la-contraseña)).
+
+La app recuerda la sesión hasta que la cierras o vence. Al entrar ves el **Inicio**:
+
+- **Cabecera** con el logotipo, el nombre y el color de tu empresa, tu nombre, tu nivel y tus roles.
+  La campana muestra las alertas sin leer.
+- **Resumen**: cifras según tu rol, por ejemplo **Stock disponible**, **Alertas sin leer**, **Pedidos
+  activos** u **Órdenes MRP** del último cálculo. Toca una cifra para abrir su pantalla.
+- **Escanear y registrar** (si puedes registrar movimientos): abre **Movimientos** listo para
+  escanear.
+- **Tus módulos**: las opciones que tu rol y el plan de tu empresa permiten.
+- **¿Dudas? Pregúntale al asistente**: abre la Ayuda.
+
+Abajo está la barra con **Inicio**, **Ayuda** y **Ajustes**. Desliza hacia abajo en el Inicio para
+actualizar las cifras.
 
 ## 11.3 Escanear un código
 
@@ -40,7 +54,7 @@ teléfono o usa **Escribir el código**.
 
 ## 11.4 Registrar un movimiento
 
-1. En el inicio toca **Movimientos**.
+1. En el inicio toca **Escanear y registrar** (o **Movimientos**).
 2. Toca **Escanear** y apunta a la etiqueta, o **Escribir** para poner el código.
 3. Elige el **Almacén** y, si quieres, la **Ubicación**. Debajo aparece la existencia actual.
 4. Elige el tipo: **Entrada**, **Salida**, **Ajuste +** o **Ajuste −**.
@@ -79,28 +93,44 @@ para el siguiente artículo.
 
 ## 11.8 Empresas (Super Admin)
 
-El Super Admin solo ve **Empresas**: la cantidad de empresas, las activas y las que necesitan
-atención, y cada empresa con su NIT, plan, estado, vencimiento y consumo.
+El Super Admin ve en el Inicio las cifras de la plataforma (**Empresas**, **Activas** y **Pagos por
+verificar**) y la opción **Empresas**: la cantidad de empresas, las activas y las **por atender**
+(con un pago por verificar o una suscripción que no está activa), y cada empresa con su NIT, plan,
+estado, vencimiento y consumo. Las que esperan algo de ti aparecen primero.
 
 - Si una empresa tiene un pago por verificar, toca **Aprobar** (y confirma) o **Rechazar** (con el
   motivo).
 - **Más acciones** (⋮) ofrece **Suspender empresa** o **Reactivar empresa**, con su motivo.
 
-## 11.9 Ayuda: la guía de la app
+El ajuste de la suscripción, los miembros y las bitácoras de las empresas se manejan en la web
+([capítulo 3](03-super-admin.md)).
 
-La guía responde preguntas sobre cómo usar NexoMRP con los pasos de este manual.
+## 11.9 Ayuda: el asistente de la app
 
-1. En el inicio toca **Ayuda** (o el ícono **?** de arriba).
-2. Toca una de las preguntas sugeridas o escribe la tuya, por ejemplo "¿cómo registro una
-   entrada?" o "olvidé mi contraseña", y toca el botón de enviar.
-3. La guía muestra los pasos. Si la tarea se hace en la app, el botón **Abrir…** te lleva a esa
-   pantalla; si se hace en la web, la respuesta lo indica con **En la web**.
-4. **Todos los temas** (ícono de lista, arriba) muestra todo lo que la guía sabe responder.
+El asistente responde preguntas sobre cómo usar NexoMRP con los pasos de este manual.
 
-La guía solo habla de lo que tu rol y el plan de tu empresa permiten: un almacenero recibe los pasos
-de movimientos y existencias, y no los de crear pedidos o usuarios.
+1. Toca **Ayuda** en la barra de abajo (o **¿Dudas? Pregúntale al asistente** en el inicio).
+2. Toca una de las preguntas sugeridas o escribe la tuya en **Escribe tu pregunta**, por ejemplo
+   "¿cómo registro una entrada?" u "olvidé mi contraseña", y toca el botón de enviar.
+3. El asistente muestra los pasos. Si la tarea se hace en la app, el botón **Abrir…** te lleva a esa
+   pantalla; si se hace en la web, la respuesta lo indica.
+4. **Todos los temas** (ícono de lista, arriba) muestra todo lo que el asistente sabe responder.
 
-## 11.10 Cerrar sesión
+Con conexión, y si la plataforma tiene un modelo de IA configurado, la respuesta lleva la etiqueta
+**Respuesta con IA** y entiende preguntas de seguimiento. Sin conexión, la app responde con su guía
+guardada en el teléfono.
 
-En el inicio toca el ícono de salida (arriba a la derecha) y confirma con **Salir**. La sesión se
-anula también en el servidor.
+El asistente solo explica lo que tu nivel, tu rol y el plan de tu empresa permiten. Si la tarea no
+está a tu alcance, la etiqueta dice el motivo: **No disponible para tu nivel**, **Tu rol no tiene este
+permiso** o **No incluido en tu plan**, y la respuesta dice a quién pedirla.
+
+## 11.10 Ajustes y cerrar sesión
+
+**Ajustes** (barra de abajo) muestra tu nombre, correo, nivel y roles, y:
+
+- **Apariencia**: **Como la empresa** (el modo que eligió tu empresa; para el Super Admin,
+  **Predeterminado**), **Claro**, **Oscuro** o **Según el teléfono**. Solo cambia tu pantalla y se
+  guarda en tu cuenta, así que la web usa la misma elección.
+- **Cambiar mi contraseña**: se cambia en la web, en tu nombre › **Mi Perfil** › **Editar perfil**;
+  la app usará la nueva.
+- **Cerrar sesión**: toca y confirma con **Salir**. La sesión se anula también en el servidor.

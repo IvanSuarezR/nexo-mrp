@@ -9,6 +9,7 @@ import { LayoutService } from '../layout.service';
 
 import { getInitials } from '@shared/utils/initials.helper';
 import { NotificacionesStore } from '../../features/notificaciones/services/notificaciones.store';
+import { AsistenteAyudaService } from '@core/ayuda/asistente-ayuda.service';
 
 @Component({
   selector: 'app-navbar',
@@ -22,6 +23,7 @@ export class Navbar implements OnInit, OnDestroy {
   protected readonly auth = inject(AuthService);
   protected readonly sidebarService = inject(LayoutService);
   protected readonly theme = inject(TenantThemeService);
+  protected readonly asistente = inject(AsistenteAyudaService);
   protected readonly rolLabel = rolLabel;
 
   protected readonly nivelLabel = computed(() => {
@@ -95,6 +97,13 @@ export class Navbar implements OnInit, OnDestroy {
 
   protected closeMobileMenu(): void {
     this.isMobileMenuOpen.set(false);
+  }
+
+  /** Cambia entre claro y oscuro al instante y lo guarda en la cuenta de la persona. */
+  protected alternarModo(): void {
+    const tema = this.theme.modoEfectivo() === 'OSCURO' ? 'CLARO' : 'OSCURO';
+    this.theme.establecerTema(tema);
+    this.auth.guardarTema(tema).subscribe({ error: () => undefined });
   }
 
   protected logout(): void {

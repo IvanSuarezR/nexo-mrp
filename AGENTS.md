@@ -10,19 +10,25 @@ comentarios y respuestas deben ir en español.
 > de ayuda), más el manual de usuario. `main` (producción) tiene solo el Sprint 2 (desplegado el
 > 21/10): el paso a producción es un PR `staging-main` → `main` y requiere aprobación. Estado por HU
 > en `docs/sprint-especial/README.md`; qué cambió del 28 al 30/10, lecciones y pendientes en
-> `docs/sprint-especial/cambios-2026-10-28-al-30.md`. Las secciones "Estado de ramas" y "Plan de
-> implementación" de abajo son el registro histórico de la unificación del Sprint 2.
+> `docs/sprint-especial/cambios-2026-10-28-al-30.md`. Las mejoras del 30/10 (consola del Super Admin
+> con ficha de empresa, ajuste de suscripción, miembros y bitácoras con clave; mejora de plan en dos
+> pasos; Configuración y modo oscuro por persona, `V42`; asistente del manual con IA en web y celular;
+> app sin "Servidor") están en `docs/sprint-especial/cambios-2026-10-30-mejoras.md`. Las secciones
+> "Estado de ramas" y "Plan de implementación" de abajo son el registro histórico de la unificación
+> del Sprint 2.
 >
 > Documentación: índice en `docs/README.md` (por tema y por sprint/módulo).
 
 ## Para retomar el trabajo (personas y asistentes de IA)
 
-1. Lee `docs/sprint-especial/cambios-2026-10-28-al-30.md` (qué se hizo y qué falta) y el capítulo
-   del manual (`docs/manual-usuario/`) de la pantalla que vas a tocar.
+1. Lee `docs/sprint-especial/cambios-2026-10-28-al-30.md` y `cambios-2026-10-30-mejoras.md` (qué se
+   hizo y qué falta) y el capítulo del manual (`docs/manual-usuario/`) de la pantalla que vas a tocar.
 2. Menú y rutas por **permiso** (`permission` / `permissionGuard`), no por rol fijo: las empresas
    crean roles propios. `roleGuard` solo para administración o plataforma.
-3. Si cambias un botón, un texto o un flujo, actualiza el manual y, si la tarea existe en el
-   celular, el tema de `mobile/assets/guia.json`.
+3. Si cambias un botón, un texto o un flujo, actualiza el manual y el tema del asistente:
+   `backend/src/main/resources/ayuda/web.json` (web) y, si la tarea existe en el celular,
+   `mobile/assets/guia.json`, copiándolo sobre `backend/src/main/resources/ayuda/movil.json` (una
+   prueba falla si difieren). Guía en `docs/sprint-especial/ayuda/asistente-del-manual.md`.
 4. En la interfaz no van etiquetas de proceso ("HU-xx", "Sprint") ni códigos internos: nombres
    legibles.
 5. PrimeNG 22: `class`, no `styleClass`, en `p-select` (ver `docs/arquitectura/frontend-guia.md`).
@@ -81,9 +87,12 @@ App móvil (Flutter 3.47, Android):
 cd mobile
 flutter pub get
 flutter analyze && flutter test
-flutter build apk --release --split-per-abi   # APK por arquitectura (el de x86_64 para MEmu)
+flutter build apk --release --split-per-abi   # APK por arquitectura (el de x86_64 para MEmu); apunta a la nube
+flutter build apk --release --split-per-abi --dart-define=API_URL=http://127.0.0.1:8080   # APK contra el backend local
 adb reverse tcp:8080 tcp:8080                 # el emulador o el teléfono usan el backend local
 ```
+
+- La app **no pide servidor**: depuración → `127.0.0.1:8080`; release → la nube, salvo `API_URL`.
 
 - **`frontend/src/environments/license.ts` está en `.gitignore` y lo importa `app.config.ts`**:
   sin él fallan `build` y `test`. CI lo crea copiando `license.example.ts`. No lo subas.
@@ -367,7 +376,8 @@ Backend y UI terminados (UI en los commits `8e0e522`…`606f96b`); lo pendiente 
 - **HU-26..33** Órdenes de compra reales, recepción, producción — no implementadas.
 - **HU-34..36** IA (pronóstico, recomendación, anomalías) — no implementadas.
 - **HU-41** Bitácora de auditoría — cubierta por la bitácora inmutable de la HU-50 (`V37`).
-- **Sprint Especial**: HU-48…54 integradas en `staging-main` (`V35`–`V41`; `V41` amplía los planes).
+- **Sprint Especial**: HU-48…54 integradas en `staging-main` (`V35`–`V42`; `V41` amplía los planes y
+  `V42` agrega la apariencia propia de cada usuario y el permiso `PERSONALIZACION_EDITAR`).
   El asistente de reportes por voz (`/api/reportes/asistente-ia/consultar`, pestaña visible solo con
   el plan Avanzado) interpreta la pregunta por palabras clave, sin un modelo de IA. Las consultas QBE
   sí se traducen con un modelo compatible con OpenAI si hay clave (`ASISTENTE_IA_ENDPOINT`,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nexomrp_movil/modelos.dart';
 import 'package:nexomrp_movil/pantallas/formularios.dart';
+import 'package:nexomrp_movil/widgets/comunes.dart';
 
 void main() {
   test('una empresa con una solicitud de cambio de plan tiene un pago por verificar', () {
@@ -18,6 +19,17 @@ void main() {
     expect(cambio.pagoPorVerificar, isTrue);
     expect(cambio.planSolicitado, 'AVANZADO');
     expect(alta.pagoPorVerificar, isTrue);
+
+    // "Por atender" incluye el cambio de plan aunque la empresa siga activa, y las suspendidas.
+    final suspendida = Empresa.desdeJson({'idEmpresa': 4, 'razonSocial': 'Cuatro', 'estadoSuscripcion': 'SUSPENDIDA'});
+    expect(activa.porAtender, isFalse);
+    expect(cambio.porAtender, isTrue);
+    expect(suspendida.porAtender, isTrue);
+  });
+
+  test('los planes se nombran con tilde, como en la web', () {
+    expect(etiqueta('BASICO'), 'Básico');
+    expect(etiqueta('INTERMEDIO'), 'Intermedio');
   });
 
   testWidgets('el pedido no se puede registrar sin cliente ni artículos', (tester) async {

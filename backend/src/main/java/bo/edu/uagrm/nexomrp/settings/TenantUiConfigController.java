@@ -26,6 +26,10 @@ import jakarta.validation.Valid;
 @RestController
 public class TenantUiConfigController {
 
+    /** El Admin y los roles propios con el permiso de personalizar la empresa. */
+    static final String PUEDE_PERSONALIZAR =
+            "hasRole('ADMINISTRADOR') or hasAuthority('PERMISO_PERSONALIZACION_EDITAR')";
+
     private final TenantUiConfigService configService;
 
     public TenantUiConfigController(TenantUiConfigService configService) {
@@ -38,7 +42,7 @@ public class TenantUiConfigController {
     }
 
     @PutMapping("/api/tenant/ui-config")
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize(PUEDE_PERSONALIZAR)
     public ConfigResponse update(
             @Valid @RequestBody UpdateRequest request,
             @AuthenticationPrincipal Jwt jwt,
@@ -47,7 +51,7 @@ public class TenantUiConfigController {
     }
 
     @PostMapping("/api/tenant/ui-config/logo")
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize(PUEDE_PERSONALIZAR)
     public ConfigResponse uploadLogo(
             @RequestPart("file") MultipartFile file,
             @AuthenticationPrincipal Jwt jwt,
@@ -56,13 +60,13 @@ public class TenantUiConfigController {
     }
 
     @DeleteMapping("/api/tenant/ui-config/logo")
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize(PUEDE_PERSONALIZAR)
     public ConfigResponse resetLogo(@AuthenticationPrincipal Jwt jwt, HttpServletRequest httpRequest) {
         return configService.resetLogo(jwt, httpRequest.getRemoteAddr());
     }
 
     @PostMapping("/api/tenant/ui-config/reset")
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize(PUEDE_PERSONALIZAR)
     public ConfigResponse reset(@AuthenticationPrincipal Jwt jwt, HttpServletRequest httpRequest) {
         return configService.resetCurrent(jwt, httpRequest.getRemoteAddr());
     }

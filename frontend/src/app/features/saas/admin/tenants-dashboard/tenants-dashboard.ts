@@ -3,417 +3,317 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   computed,
   inject,
   OnInit,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
+import { DialogModule } from 'primeng/dialog';
+import { FocoDeDialogo } from '@shared/utils/foco-dialogo';
 import { SaasApiService } from '../../data/saas-api.service';
 import {
   ConteoPlataforma,
   FiltroReportePlataforma,
   ReportePlataformaResponse,
   TenantResumenDto,
+  estadoSuscripcion,
+  nombrePlan,
 } from '../../data/saas.models';
 
 @Component({
   selector: 'app-tenants-dashboard',
   standalone: true,
-  imports: [DatePipe, DecimalPipe],
+  imports: [DatePipe, DecimalPipe, RouterLink, DialogModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <main class="mx-auto max-w-7xl space-y-6 p-6">
-      <header class="flex flex-wrap items-center justify-between gap-4">
+    <div class="mx-auto max-w-7xl space-y-4">
+      <header class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p class="text-sm font-semibold uppercase tracking-wide text-primary-600">Plataforma SaaS</p>
-          <h1 class="mt-1 text-3xl font-bold text-surface-900 dark:text-surface-100">
-            Consola global de tenants
-          </h1>
-          <p class="mt-2 text-surface-500">Supervisa empresas, suscripciones y uso de recursos.</p>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-bold tracking-tight text-ink sm:text-xl">Empresas y suscripciones</h1>
+            <span class="text-sm font-semibold text-muted">
+              {{ totalEmpresas() }}
+            </span>
+          </div>
+          <p class="mt-0.5 text-meta text-muted">Supervisa a tus clientes: su plan, sus pagos, sus miembros y su bitácora.</p>
         </div>
-        <button
-          type="button"
-          class="rounded-lg border border-surface-300 px-4 py-2 font-medium text-surface-700 hover:bg-surface-100 disabled:opacity-50"
-          [disabled]="loading()"
-          (click)="cargar()"
-        >
-          {{ loading() ? 'Actualizando…' : 'Actualizar' }}
-        </button>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" (click)="exportar('xlsx')" [disabled]="exportando() !== null"
+            class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-card px-3 text-meta font-semibold text-ink hover:bg-subtle disabled:opacity-50">
+            <i class="pi pi-file-excel text-meta" aria-hidden="true"></i>{{ exportando() === 'xlsx' ? 'Exportando…' : 'Exportar Excel' }}
+          </button>
+          <button type="button" (click)="exportar('pdf')" [disabled]="exportando() !== null"
+            class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-card px-3 text-meta font-semibold text-ink hover:bg-subtle disabled:opacity-50">
+            <i class="pi pi-file-pdf text-meta" aria-hidden="true"></i>{{ exportando() === 'pdf' ? 'Exportando…' : 'Exportar PDF' }}
+          </button>
+          <button type="button" (click)="cargar()" [disabled]="loading()"
+            class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-card px-3 text-meta font-semibold text-ink hover:bg-subtle disabled:opacity-50">
+            <i class="pi pi-refresh text-meta" [class.pi-spin]="loading()" aria-hidden="true"></i>{{ loading() ? 'Actualizando…' : 'Actualizar' }}
+          </button>
+        </div>
       </header>
 
       @if (error()) {
-        <div role="alert" class="rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-          <p>{{ error() }}</p>
-          <button type="button" class="mt-2 font-semibold underline" (click)="cargar()">Reintentar</button>
+        <div role="alert" class="flex items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-meta text-rose-800">
+          <span>{{ error() }}</span>
+          <button type="button" class="font-semibold underline" (click)="cargar()">Reintentar</button>
         </div>
       }
 
-      <section aria-label="Métricas globales" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <article class="rounded-xl border border-surface-200 bg-white p-5 shadow-sm dark:bg-surface-800">
-          <p class="text-sm text-surface-500">Empresas registradas</p>
-          <p class="mt-2 text-3xl font-bold">{{ totalEmpresas() }}</p>
+      <!-- Indicadores -->
+      <section aria-label="Indicadores de la plataforma" class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <article class="rounded-xl border border-line bg-card p-4 shadow-xs">
+          <p class="text-meta font-semibold text-muted">Empresas registradas</p>
+          <p class="mt-1 text-2xl font-bold text-ink">{{ totalEmpresas() }}</p>
+          <p class="text-meta text-muted">{{ empresasGratis() }} en Gratis · {{ empresasComerciales() }} de pago · {{ totalUsuarios() }} usuarios</p>
         </article>
-        <article class="rounded-xl border border-surface-200 bg-white p-5 shadow-sm dark:bg-surface-800">
-          <p class="text-sm text-surface-500">Plan GRATIS</p>
-          <p class="mt-2 text-3xl font-bold">{{ empresasGratis() }}</p>
+        <article class="rounded-xl border border-line bg-card p-4 shadow-xs">
+          <p class="text-meta font-semibold text-muted">Suscripciones activas</p>
+          <p class="mt-1 text-2xl font-bold text-ink">{{ reporte()?.empresasActivas ?? '—' }}</p>
+          <p class="text-meta text-muted">{{ reporte()?.vencenEn30Dias ?? 0 }} vencen en 30 días</p>
         </article>
-        <article class="rounded-xl border border-surface-200 bg-white p-5 shadow-sm dark:bg-surface-800">
-          <p class="text-sm text-surface-500">Planes comerciales</p>
-          <p class="mt-2 text-3xl font-bold">{{ empresasComerciales() }}</p>
+        <article class="rounded-xl border border-line bg-card p-4 shadow-xs">
+          <p class="text-meta font-semibold text-muted">Ingreso mensual estimado</p>
+          <p class="mt-1 text-2xl font-bold text-ink">USD {{ (reporte()?.ingresoMensualEstimado ?? 0) | number: '1.2-2' }}</p>
+          <p class="text-meta text-muted">{{ reporte()?.nuevasEn30Dias ?? 0 }} empresas nuevas en 30 días</p>
         </article>
-        <article class="rounded-xl border border-surface-200 bg-white p-5 shadow-sm dark:bg-surface-800">
-          <p class="text-sm text-surface-500">Usuarios del sistema</p>
-          <p class="mt-2 text-3xl font-bold">{{ totalUsuarios() }}</p>
+        <article class="rounded-xl border p-4 shadow-xs" [class]="pendientes().length ? 'border-amber-300 bg-amber-50' : 'border-line bg-card'">
+          <p class="text-meta font-semibold" [class]="pendientes().length ? 'text-amber-800' : 'text-muted'">Pagos por verificar</p>
+          <p class="mt-1 text-2xl font-bold" [class]="pendientes().length ? 'text-amber-800' : 'text-ink'">{{ pendientes().length }}</p>
+          <p class="text-meta" [class]="pendientes().length ? 'text-amber-800' : 'text-muted'">{{ pendientes().length ? 'Altas o cambios de plan por aprobar' : 'Nada por revisar' }}</p>
         </article>
       </section>
 
-      <section
-        aria-label="Reporte de la plataforma"
-        class="space-y-5 rounded-xl border border-surface-200 bg-white p-5 shadow-sm dark:bg-surface-800"
-      >
-        <div class="flex flex-wrap items-end gap-3">
-          <label class="flex min-w-56 flex-1 flex-col gap-1 text-sm font-medium">
-            Buscar
-            <input
-              type="search"
-              class="rounded-lg border border-surface-300 bg-white px-3 py-2 font-normal outline-none focus:border-primary-500 dark:bg-surface-900"
-              placeholder="Empresa, NIT o ciudad"
-              [value]="filtroTexto()"
-              (input)="buscar($event)"
-            />
-          </label>
-          <label class="flex flex-col gap-1 text-sm font-medium">
-            Plan
-            <select
-              class="rounded-lg border border-surface-300 bg-white px-3 py-2 font-normal dark:bg-surface-900"
-              [value]="filtroPlan()"
-              (change)="filtrarPlan($event)"
-            >
-              <option value="">Todos</option>
-              @for (plan of planes(); track plan) {
-                <option [value]="plan">{{ plan }}</option>
-              }
-            </select>
-          </label>
-          <label class="flex flex-col gap-1 text-sm font-medium">
-            Estado
-            <select
-              class="rounded-lg border border-surface-300 bg-white px-3 py-2 font-normal dark:bg-surface-900"
-              [value]="filtroEstado()"
-              (change)="filtrarEstado($event)"
-            >
-              <option value="">Todos</option>
-              @for (estado of estados(); track estado) {
-                <option [value]="estado">{{ estado }}</option>
-              }
-            </select>
-          </label>
-          <div class="ml-auto flex gap-2">
-            <button
-              type="button"
-              class="rounded-lg border border-surface-300 px-4 py-2 text-sm font-medium hover:bg-surface-100 disabled:opacity-50"
-              [disabled]="exportando() !== null"
-              (click)="exportar('xlsx')"
-            >
-              {{ exportando() === 'xlsx' ? 'Exportando…' : 'Exportar Excel' }}
-            </button>
-            <button
-              type="button"
-              class="rounded-lg border border-surface-300 px-4 py-2 text-sm font-medium hover:bg-surface-100 disabled:opacity-50"
-              [disabled]="exportando() !== null"
-              (click)="exportar('pdf')"
-            >
-              {{ exportando() === 'pdf' ? 'Exportando…' : 'Exportar PDF' }}
-            </button>
-          </div>
-        </div>
+      <!-- Pagos por verificar: lo que requiere acción -->
+      @if (pendientes().length) {
+        <section class="rounded-xl border border-amber-300 bg-card shadow-xs" aria-labelledby="pendientes-titulo">
+          <h2 id="pendientes-titulo" class="flex items-center gap-2 border-b border-line px-4 py-3 text-sm font-bold text-ink">
+            <i class="pi pi-clock text-amber-600" aria-hidden="true"></i>Pagos por verificar
+          </h2>
+          <ul class="divide-y divide-line">
+            @for (tenant of pendientes(); track tenant.idEmpresa) {
+              <li class="flex flex-col gap-2 px-4 py-3 md:flex-row md:items-center md:gap-4">
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-sm font-semibold text-ink">{{ tenant.razonSocial }}</p>
+                  <p class="text-meta text-muted">
+                    @if (tenant.solicitudUpgradePendiente; as sol) {
+                      Cambio a {{ plan(sol.planSolicitadoNombre) }} · USD {{ sol.monto | number: '1.2-2' }} · comprobante {{ sol.referenciaPago || '—' }}
+                    } @else {
+                      Alta con plan {{ plan(tenant.planActual) }} · pago por QR o transferencia
+                    }
+                  </p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" (click)="aprobarComprobante(tenant)" [disabled]="saving()"
+                    class="inline-flex h-8 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-meta font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">
+                    <i class="pi pi-check text-[11px]" aria-hidden="true"></i>Aprobar
+                  </button>
+                  <button type="button" (click)="abrirRechazo(tenant)" [disabled]="saving()"
+                    class="inline-flex h-8 items-center rounded-lg border border-rose-300 bg-card px-3 text-meta font-semibold text-danger hover:bg-rose-50 disabled:opacity-50">
+                    Rechazar
+                  </button>
+                  <a [routerLink]="['/saas-admin/empresas', tenant.idEmpresa]"
+                    class="inline-flex h-8 items-center rounded-lg border border-line bg-card px-3 text-meta font-semibold text-ink hover:bg-subtle">
+                    Ver empresa
+                  </a>
+                </div>
+              </li>
+            }
+          </ul>
+        </section>
+      }
 
+      <!-- Filtros y gráficos -->
+      <section aria-label="Filtros y distribución" class="space-y-4 rounded-xl border border-line bg-card p-4 shadow-xs">
+        <div class="grid grid-cols-1 items-end gap-3 sm:grid-cols-[minmax(0,1fr)_10rem_12rem]">
+          <label class="flex flex-col gap-1 text-meta font-semibold text-muted">
+            Buscar
+            <input type="search" placeholder="Empresa, NIT o ciudad" [value]="filtroTexto()" (input)="buscar($event)"
+              class="h-9 rounded-lg border border-line bg-card px-3 text-meta text-ink outline-none focus:border-brand" />
+          </label>
+          <label class="flex flex-col gap-1 text-meta font-semibold text-muted">
+            Plan
+            <select [value]="filtroPlan()" (change)="filtrarPlan($event)"
+              class="h-9 rounded-lg border border-line bg-card px-2 text-meta text-ink outline-none focus:border-brand">
+              <option value="">Todos</option>
+              @for (p of planes(); track p) {
+                <option [value]="p">{{ plan(p) }}</option>
+              }
+            </select>
+          </label>
+          <label class="flex flex-col gap-1 text-meta font-semibold text-muted">
+            Estado
+            <select [value]="filtroEstado()" (change)="filtrarEstado($event)"
+              class="h-9 rounded-lg border border-line bg-card px-2 text-meta text-ink outline-none focus:border-brand">
+              <option value="">Todos</option>
+              @for (e of estados(); track e) {
+                <option [value]="e">{{ estado(e) }}</option>
+              }
+            </select>
+          </label>
+        </div>
         @if (reporte(); as r) {
-          <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <article class="rounded-lg bg-surface-50 p-4 dark:bg-surface-700">
-              <p class="text-sm text-surface-500">Suscripciones activas</p>
-              <p class="mt-1 text-2xl font-bold">{{ r.empresasActivas }} de {{ r.empresas }}</p>
-            </article>
-            <article class="rounded-lg bg-surface-50 p-4 dark:bg-surface-700">
-              <p class="text-sm text-surface-500">Ingreso mensual estimado</p>
-              <p class="mt-1 text-2xl font-bold">USD {{ r.ingresoMensualEstimado | number: '1.2-2' }}</p>
-            </article>
-            <article class="rounded-lg bg-surface-50 p-4 dark:bg-surface-700">
-              <p class="text-sm text-surface-500">Vencen en los próximos 30 días</p>
-              <p class="mt-1 text-2xl font-bold">{{ r.vencenEn30Dias }}</p>
-            </article>
-            <article class="rounded-lg bg-surface-50 p-4 dark:bg-surface-700">
-              <p class="text-sm text-surface-500">Registradas en los últimos 30 días</p>
-              <p class="mt-1 text-2xl font-bold">{{ r.nuevasEn30Dias }}</p>
-            </article>
-          </div>
-          <div class="grid gap-6 lg:grid-cols-2">
+          <div class="grid gap-5 border-t border-line pt-4 lg:grid-cols-2">
             <div>
-              <h2 class="mb-3 text-sm font-semibold text-surface-700 dark:text-surface-200">Empresas por plan</h2>
+              <h2 class="mb-2 text-meta font-bold text-ink">Empresas por plan</h2>
               @for (conteo of r.porPlan; track conteo.clave) {
                 <div class="mb-2">
-                  <div class="flex justify-between text-sm">
-                    <span>{{ conteo.clave }}</span>
-                    <span class="font-semibold">{{ conteo.empresas }}</span>
-                  </div>
-                  <div class="mt-1 h-2 rounded-full bg-surface-100 dark:bg-surface-700">
-                    <div class="h-2 rounded-full bg-primary-500" [style.width.%]="porcentaje(conteo, r.porPlan)"></div>
-                  </div>
+                  <div class="flex justify-between text-meta"><span class="text-ink">{{ plan(conteo.clave) }}</span><span class="font-semibold text-ink">{{ conteo.empresas }}</span></div>
+                  <div class="mt-1 h-2 rounded-full bg-subtle"><div class="h-2 rounded-full bg-brand" [style.width.%]="porcentaje(conteo, r.porPlan)"></div></div>
                 </div>
               } @empty {
-                <p class="text-sm text-surface-500">Sin empresas para este filtro.</p>
+                <p class="text-meta text-muted">Sin empresas para este filtro.</p>
               }
             </div>
             <div>
-              <h2 class="mb-3 text-sm font-semibold text-surface-700 dark:text-surface-200">Suscripciones por estado</h2>
+              <h2 class="mb-2 text-meta font-bold text-ink">Suscripciones por estado</h2>
               @for (conteo of r.porEstado; track conteo.clave) {
                 <div class="mb-2">
-                  <div class="flex justify-between text-sm">
-                    <span>{{ conteo.clave }}</span>
-                    <span class="font-semibold">{{ conteo.empresas }}</span>
-                  </div>
-                  <div class="mt-1 h-2 rounded-full bg-surface-100 dark:bg-surface-700">
-                    <div class="h-2 rounded-full bg-emerald-500" [style.width.%]="porcentaje(conteo, r.porEstado)"></div>
-                  </div>
+                  <div class="flex justify-between text-meta"><span class="text-ink">{{ estado(conteo.clave) }}</span><span class="font-semibold text-ink">{{ conteo.empresas }}</span></div>
+                  <div class="mt-1 h-2 rounded-full bg-subtle"><div class="h-2 rounded-full bg-emerald-500" [style.width.%]="porcentaje(conteo, r.porEstado)"></div></div>
                 </div>
               } @empty {
-                <p class="text-sm text-surface-500">Sin empresas para este filtro.</p>
+                <p class="text-meta text-muted">Sin empresas para este filtro.</p>
               }
             </div>
           </div>
         }
       </section>
 
-      <section class="overflow-hidden rounded-xl border border-surface-200 bg-white shadow-sm dark:bg-surface-800">
-        <div class="flex items-center justify-between border-b border-surface-200 px-5 py-4">
-          <h2 class="text-lg font-semibold">Empresas</h2>
-          <span class="text-sm text-surface-500">{{ tenantsFiltrados().length }} de {{ tenants().length }} empresas</span>
+      <!-- Empresas -->
+      <section class="overflow-hidden rounded-xl border border-line bg-card shadow-xs" aria-labelledby="empresas-titulo">
+        <div class="flex items-center justify-between border-b border-line px-4 py-3">
+          <h2 id="empresas-titulo" class="text-sm font-bold text-ink">Empresas</h2>
+          <span class="text-meta text-muted">{{ tenantsFiltrados().length }} de {{ tenants().length }}</span>
         </div>
-
         @if (loading() && tenants().length === 0) {
-          <div class="p-10 text-center text-surface-500">Cargando empresas…</div>
+          <p class="p-10 text-center text-meta text-muted">Cargando empresas…</p>
         } @else if (tenants().length === 0 && !error()) {
-          <div class="p-10 text-center text-surface-500">No hay empresas activas registradas.</div>
+          <p class="p-10 text-center text-meta text-muted">Todavía no hay empresas registradas.</p>
         } @else if (tenantsFiltrados().length === 0) {
-          <div class="p-10 text-center text-surface-500">Ninguna empresa coincide con los filtros.</div>
-        } @else {
-          <div class="overflow-x-auto">
-            <table class="w-full min-w-[950px] text-left text-sm">
-              <thead class="bg-surface-50 text-xs uppercase text-surface-500 dark:bg-surface-700">
-                <tr>
-                  <th scope="col" class="px-5 py-3">Empresa / NIT</th>
-                  <th scope="col" class="px-5 py-3">Administrador</th>
-                  <th scope="col" class="px-5 py-3">Plan</th>
-                  <th scope="col" class="px-5 py-3">Suscripción</th>
-                  <th scope="col" class="px-5 py-3">Recursos usados</th>
-                  <th scope="col" class="px-5 py-3">Acciones</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-surface-200">
-                @for (tenant of tenantsFiltrados(); track tenant.idEmpresa) {
-                  <tr>
-                    <td class="px-5 py-4">
-                      <p class="font-semibold text-surface-900 dark:text-surface-100">{{ tenant.razonSocial }}</p>
-                      <p class="mt-1 text-xs text-surface-500">
-                        NIT: {{ tenant.nit || '—' }}@if (tenant.ciudad) { · {{ tenant.ciudad }} }
-                      </p>
-                      @if (tenant.correoContacto || tenant.telefono) {
-                        <p class="mt-1 text-xs text-surface-500">
-                          {{ tenant.correoContacto || '—' }}@if (tenant.telefono) { · {{ tenant.telefono }} }
-                        </p>
-                      }
-                      <p class="mt-1 text-xs text-surface-400">
-                        Registrada: {{ tenant.fechaRegistro ? (tenant.fechaRegistro | date:'dd/MM/yyyy') : '—' }}
-                      </p>
-                    </td>
-                    <td class="px-5 py-4">
-                      <p class="font-medium">{{ tenant.adminNombre || 'Sin administrador' }}</p>
-                      <p class="mt-1 text-xs text-surface-500">{{ tenant.adminEmail || '—' }}</p>
-                    </td>
-                    <td class="px-5 py-4">
-                      <p class="font-semibold">{{ tenant.planActual || 'Sin plan' }}</p>
-                      <p class="mt-1 text-xs text-surface-500">{{ tenant.periodicidad || '—' }}</p>
-                      @if (tenant.solicitudUpgradePendiente; as solicitud) {
-                        <p class="mt-2 text-xs font-semibold text-amber-700">
-                          Solicitud: {{ solicitud.planSolicitadoNombre }} ({{ solicitud.periodicidad }})
-                        </p>
-                        <p class="text-[11px] text-surface-500">Comprobante: {{ solicitud.referenciaPago }}</p>
-                      }
-                    </td>
-                    <td class="px-5 py-4">
-                      <span class="rounded-full px-2.5 py-1 text-xs font-semibold" [class]="claseEstado(tenant.estadoSuscripcion)">
-                        {{ tenant.estadoSuscripcion }}
-                      </span>
-                      <p class="mt-2 text-xs text-surface-500">
-                        Vence: {{ tenant.fechaVencimiento ? (tenant.fechaVencimiento | date:'dd/MM/yyyy') : 'Permanente' }}
-                      </p>
-                    </td>
-                    <td class="px-5 py-4">
-                      <p>{{ tenant.totalUsuarios }} usuarios</p>
-                      <p class="mt-1 text-xs text-surface-500">{{ tenant.totalArticulos }} artículos</p>
-                    </td>
-                    <td class="px-5 py-4">
-                      <div class="flex flex-wrap gap-2">
-                        @if (tenant.estadoSuscripcion === 'PENDIENTE_VERIFICACION') {
-                          <button
-                            type="button"
-                            class="rounded-md border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
-                            [disabled]="saving()"
-                            (click)="aprobarComprobante(tenant)"
-                          >
-                            Aprobar comprobante
-                          </button>
-                          <button
-                            type="button"
-                            class="rounded-md border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
-                            [disabled]="saving()"
-                            (click)="abrirRechazo(tenant)"
-                          >
-                            Rechazar comprobante
-                          </button>
-                        } @else if (tenant.solicitudUpgradePendiente) {
-                          <button
-                            type="button"
-                            class="rounded-md border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
-                            [disabled]="saving()"
-                            (click)="aprobarComprobante(tenant)"
-                          >
-                            Aprobar upgrade
-                          </button>
-                          <button
-                            type="button"
-                            class="rounded-md border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
-                            [disabled]="saving()"
-                            (click)="abrirRechazo(tenant)"
-                          >
-                            Rechazar upgrade
-                          </button>
-                        }
-                        <button
-                          type="button"
-                          class="rounded-md border px-3 py-1.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
-                          [class.border-red-300]="!esReactivacion(tenant.estadoSuscripcion)"
-                          [class.text-red-700]="!esReactivacion(tenant.estadoSuscripcion)"
-                          [class.border-green-300]="esReactivacion(tenant.estadoSuscripcion)"
-                          [class.text-green-700]="esReactivacion(tenant.estadoSuscripcion)"
-                          [disabled]="tenant.estadoSuscripcion === 'SIN_SUSCRIPCION'"
-                          (click)="abrirCambioEstado(tenant)"
-                        >
-                          {{ esReactivacion(tenant.estadoSuscripcion) ? 'Reactivar' : 'Suspender' }}
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
+          <div class="flex flex-col items-center gap-3 p-10 text-center">
+            <p class="text-sm font-semibold text-ink">Ninguna empresa coincide con los filtros</p>
+            <p class="text-meta text-muted">Prueba con otro nombre, NIT o ciudad, o quita los filtros para ver todas.</p>
+            <button type="button" (click)="quitarFiltros()"
+              class="h-9 rounded-lg border border-line bg-card px-3.5 text-meta font-semibold text-ink hover:bg-subtle">
+              Quitar filtros
+            </button>
           </div>
+        } @else {
+          <ul class="divide-y divide-line">
+            @for (tenant of tenantsFiltrados(); track tenant.idEmpresa) {
+              <li class="grid gap-2 px-4 py-3 md:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_8rem_9rem_auto] md:items-center md:gap-4">
+                <div class="min-w-0">
+                  <a [routerLink]="['/saas-admin/empresas', tenant.idEmpresa]" class="block truncate text-sm font-semibold text-ink hover:text-brand">
+                    {{ tenant.razonSocial }}
+                  </a>
+                  <p class="truncate text-meta text-muted">NIT {{ tenant.nit || '—' }}@if (tenant.ciudad) { · {{ tenant.ciudad }} }</p>
+                </div>
+                <div class="min-w-0">
+                  <p class="truncate text-meta font-semibold text-ink">{{ tenant.adminNombre || 'Sin administrador' }}</p>
+                  <p class="truncate text-meta text-muted">{{ tenant.adminEmail || '—' }}</p>
+                </div>
+                <div>
+                  <p class="text-meta font-semibold text-ink">{{ plan(tenant.planActual) }}</p>
+                  <p class="text-meta text-muted">{{ tenant.totalUsuarios }} usuarios · {{ tenant.totalArticulos }} artículos</p>
+                </div>
+                <div>
+                  <span class="inline-block rounded-full border px-2 py-0.5 text-meta font-semibold" [class]="claseEstado(tenant.estadoSuscripcion)">
+                    {{ estado(tenant.estadoSuscripcion) }}
+                  </span>
+                  <p class="mt-0.5 text-meta text-muted">Vence {{ tenant.fechaVencimiento ? (tenant.fechaVencimiento | date: 'dd/MM/yyyy') : 'sin fecha' }}</p>
+                </div>
+                <div class="flex flex-wrap gap-2 md:justify-end">
+                  <a [routerLink]="['/saas-admin/empresas', tenant.idEmpresa]"
+                    class="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand px-3 text-meta font-semibold text-[var(--tenant-primary-contrast)] hover:bg-brand-strong">
+                    Ver empresa
+                  </a>
+                  <button type="button" (click)="abrirCambioEstado(tenant)" [disabled]="tenant.estadoSuscripcion === 'SIN_SUSCRIPCION'"
+                    class="inline-flex h-8 items-center rounded-lg border border-line bg-card px-3 text-meta font-semibold hover:bg-subtle disabled:opacity-40"
+                    [class.text-danger]="!esReactivacion(tenant.estadoSuscripcion)"
+                    [class.text-ink]="esReactivacion(tenant.estadoSuscripcion)">
+                    {{ esReactivacion(tenant.estadoSuscripcion) ? 'Reactivar' : 'Suspender' }}
+                  </button>
+                </div>
+              </li>
+            }
+          </ul>
         }
       </section>
-    </main>
+    </div>
 
-    @if (tenantRechazo(); as tenant) {
-      <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-        <section
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="rechazo-pago-title"
-          class="w-full max-w-lg space-y-4 rounded-xl bg-white p-6 shadow-xl dark:bg-surface-800"
-        >
-          <div>
-            <h2 id="rechazo-pago-title" class="text-xl font-bold">
-              {{ tenant.solicitudUpgradePendiente ? 'Rechazar solicitud de upgrade' : 'Rechazar comprobante' }}
-            </h2>
-            <p class="mt-1 text-sm text-surface-500">{{ tenant.razonSocial }}</p>
-            <p class="mt-2 text-sm text-surface-500">
-              {{
-                tenant.solicitudUpgradePendiente
-                  ? 'La suscripción actual no se modificará; solo se descarta la solicitud de upgrade.'
-                  : 'La suscripción quedará CANCELADA y el pago se marcará como RECHAZADO.'
-              }}
-            </p>
-          </div>
-          <label for="motivo-rechazo-pago" class="block text-sm font-medium">
-            Motivo del rechazo <span class="text-red-600">*</span>
+    <!-- Rechazo de un pago -->
+    <!-- Confirmación con nombre: el foco empieza en Cancelar y Rechazar avisa si falta el motivo. -->
+    <p-dialog [visible]="!!tenantRechazo()" (visibleChange)="!$event && cerrarRechazo()" (onHide)="foco.devolver()" [modal]="true" [draggable]="false"
+      [style]="{ width: '30rem', maxWidth: '95vw' }" [focusOnShow]="false" (onShow)="botonCancelarRechazo()?.nativeElement?.focus()"
+      [header]="(tenantRechazo()?.solicitudUpgradePendiente ? 'Rechazar el cambio de plan de ' : 'Rechazar el pago de ') + (tenantRechazo()?.razonSocial ?? '')">
+      @if (tenantRechazo(); as tenant) {
+        <div class="space-y-3">
+          <p class="text-sm text-muted">
+            {{ tenant.razonSocial }}:
+            {{ tenant.solicitudUpgradePendiente ? 'sigue con su plan actual; solo se descarta la solicitud.' : 'la suscripción quedará cancelada y el pago rechazado.' }}
+          </p>
+          <label class="flex flex-col gap-1 text-meta font-semibold text-ink">
+            Motivo del rechazo
+            <textarea rows="3" maxlength="500" [value]="motivoRechazo()" (input)="actualizarMotivoRechazo($event)"
+              (blur)="faltaMotivoRechazo.set(!motivoRechazo().trim())"
+              [attr.aria-invalid]="faltaMotivoRechazo() || null" [attr.aria-describedby]="faltaMotivoRechazo() ? 'rechazo-error' : null"
+              class="rounded-lg border bg-card p-2.5 text-sm text-ink outline-none focus:border-brand"
+              [class]="faltaMotivoRechazo() ? 'border-danger' : 'border-line'"></textarea>
           </label>
-          <textarea
-            id="motivo-rechazo-pago"
-            rows="4"
-            maxlength="500"
-            class="w-full rounded-lg border border-surface-300 bg-white p-3 text-sm outline-none focus:border-primary-500 dark:bg-surface-900"
-            [value]="motivoRechazo()"
-            (input)="actualizarMotivoRechazo($event)"
-          ></textarea>
-          <div class="flex justify-end gap-2">
-            <button
-              type="button"
-              class="rounded-lg border border-surface-300 px-4 py-2 text-sm"
-              [disabled]="saving()"
-              (click)="cerrarRechazo()"
-            >
-              Cancelar
-            </button>
-            <button
-              type="button"
-              class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
-              [disabled]="saving() || !motivoRechazo().trim()"
-              (click)="confirmarRechazo()"
-            >
-              {{ saving() ? 'Guardando…' : (tenant.solicitudUpgradePendiente ? 'Rechazar upgrade' : 'Rechazar pago') }}
-            </button>
-          </div>
-        </section>
-      </div>
-    }
+          @if (faltaMotivoRechazo()) {
+            <p id="rechazo-error" class="text-meta text-danger">Escribe el motivo: la empresa lo verá en su suscripción.</p>
+          }
+        </div>
+      }
+      <ng-template #footer>
+        <button #cancelarRechazo type="button" (click)="cerrarRechazo()" [disabled]="saving()"
+          class="h-9 rounded-lg border border-line bg-card px-3.5 text-meta font-semibold text-ink hover:bg-subtle">Cancelar</button>
+        <button type="button" (click)="confirmarRechazo()" [disabled]="saving()"
+          class="h-9 rounded-lg bg-danger px-3.5 text-meta font-semibold text-white hover:opacity-90 disabled:opacity-50">
+          {{ saving() ? 'Guardando…' : 'Rechazar' }}
+        </button>
+      </ng-template>
+    </p-dialog>
 
-    @if (tenantSeleccionado(); as tenant) {
-      <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-        <section
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="estado-tenant-title"
-          class="w-full max-w-lg space-y-4 rounded-xl bg-white p-6 shadow-xl dark:bg-surface-800"
-        >
-          <div>
-            <h2 id="estado-tenant-title" class="text-xl font-bold">
-              {{ estadoDestino() === 'SUSPENDIDA' ? 'Suspender empresa' : 'Reactivar empresa' }}
-            </h2>
-            <p class="mt-1 text-sm text-surface-500">{{ tenant.razonSocial }}</p>
-          </div>
-          <label for="motivo-estado-tenant" class="block text-sm font-medium">
-            Motivo <span class="text-red-600">*</span>
+    <!-- Suspender o reactivar -->
+    <p-dialog [visible]="!!tenantSeleccionado()" (visibleChange)="!$event && cerrarCambioEstado()" (onHide)="foco.devolver()" [modal]="true" [draggable]="false"
+      [style]="{ width: '30rem', maxWidth: '95vw' }" [focusOnShow]="false" (onShow)="botonCancelarEstado()?.nativeElement?.focus()"
+      [header]="(estadoDestino() === 'SUSPENDIDA' ? 'Suspender ' : 'Reactivar ') + (tenantSeleccionado()?.razonSocial ?? '')">
+      @if (tenantSeleccionado(); as tenant) {
+        <div class="space-y-3">
+          <p class="text-sm text-muted">
+            {{ tenant.razonSocial }}:
+            {{ estadoDestino() === 'SUSPENDIDA' ? 'mientras esté suspendida, sus usuarios no podrán trabajar.' : 'sus usuarios vuelven a trabajar con el plan actual.' }}
+          </p>
+          <label class="flex flex-col gap-1 text-meta font-semibold text-ink">
+            Motivo
+            <textarea rows="3" maxlength="500" [value]="motivo()" (input)="actualizarMotivo($event)"
+              (blur)="faltaMotivo.set(!motivo().trim())"
+              [attr.aria-invalid]="faltaMotivo() || null" [attr.aria-describedby]="faltaMotivo() ? 'estado-error' : null"
+              class="rounded-lg border bg-card p-2.5 text-sm text-ink outline-none focus:border-brand"
+              [class]="faltaMotivo() ? 'border-danger' : 'border-line'"></textarea>
           </label>
-          <textarea
-            id="motivo-estado-tenant"
-            rows="4"
-            maxlength="500"
-            class="w-full rounded-lg border border-surface-300 bg-white p-3 text-sm outline-none focus:border-primary-500 dark:bg-surface-900"
-            [value]="motivo()"
-            (input)="actualizarMotivo($event)"
-          ></textarea>
-          <div class="flex justify-end gap-2">
-            <button
-              type="button"
-              class="rounded-lg border border-surface-300 px-4 py-2 text-sm"
-              [disabled]="saving()"
-              (click)="cerrarCambioEstado()"
-            >
-              Cancelar
-            </button>
-            <button
-              type="button"
-              class="rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
-              [disabled]="saving() || !motivo().trim()"
-              (click)="confirmarCambioEstado()"
-            >
-              {{ saving() ? 'Guardando…' : 'Confirmar' }}
-            </button>
-          </div>
-        </section>
-      </div>
-    }
+          @if (faltaMotivo()) {
+            <p id="estado-error" class="text-meta text-danger">Escribe el motivo: queda en el historial de la empresa.</p>
+          }
+        </div>
+      }
+      <ng-template #footer>
+        <button #cancelarEstado type="button" (click)="cerrarCambioEstado()" [disabled]="saving()"
+          class="h-9 rounded-lg border border-line bg-card px-3.5 text-meta font-semibold text-ink hover:bg-subtle">Cancelar</button>
+        <button type="button" (click)="confirmarCambioEstado()" [disabled]="saving()"
+          class="h-9 rounded-lg px-3.5 text-meta font-semibold text-white disabled:opacity-50"
+          [class]="estadoDestino() === 'SUSPENDIDA' ? 'bg-danger hover:opacity-90' : 'bg-brand hover:bg-brand-strong'">
+          {{ saving() ? 'Guardando…' : (estadoDestino() === 'SUSPENDIDA' ? 'Suspender' : 'Reactivar') }}
+        </button>
+      </ng-template>
+    </p-dialog>
   `,
 })
 export class TenantsDashboard implements OnInit {
@@ -431,6 +331,12 @@ export class TenantsDashboard implements OnInit {
   readonly estadoDestino = signal<'ACTIVA' | 'SUSPENDIDA'>('SUSPENDIDA');
   readonly motivo = signal('');
   readonly motivoRechazo = signal('');
+  readonly faltaMotivo = signal(false);
+  protected readonly foco = new FocoDeDialogo();
+  /** Cancelar recibe el foco al abrir una confirmación (Enter no confirma por accidente). */
+  protected readonly botonCancelarRechazo = viewChild<ElementRef<HTMLButtonElement>>('cancelarRechazo');
+  protected readonly botonCancelarEstado = viewChild<ElementRef<HTMLButtonElement>>('cancelarEstado');
+  readonly faltaMotivoRechazo = signal(false);
   readonly totalEmpresas = computed(() => this.tenants().length);
   readonly empresasGratis = computed(
     () => this.tenants().filter((tenant) => tenant.planActual?.toUpperCase() === 'GRATIS').length,
@@ -439,6 +345,12 @@ export class TenantsDashboard implements OnInit {
   readonly totalUsuarios = computed(
     () => this.tenants().reduce((total, tenant) => total + tenant.totalUsuarios, 0),
   );
+  /** Altas o cambios de plan pagados por QR o transferencia que esperan la verificación. */
+  readonly pendientes = computed(() =>
+    this.tenants().filter((t) => t.estadoSuscripcion === 'PENDIENTE_VERIFICACION' || !!t.solicitudUpgradePendiente),
+  );
+  protected readonly plan = nombrePlan;
+  protected readonly estado = estadoSuscripcion;
 
   readonly filtroTexto = signal('');
   readonly filtroPlan = signal('');
@@ -502,6 +414,15 @@ export class TenantsDashboard implements OnInit {
     this.cargarReporte();
   }
 
+  /** Vuelve a mostrar todas las empresas (y el reporte sin filtros). */
+  quitarFiltros(): void {
+    clearTimeout(this.busquedaPendiente);
+    this.filtroTexto.set('');
+    this.filtroPlan.set('');
+    this.filtroEstado.set('');
+    this.cargarReporte();
+  }
+
   porcentaje(conteo: ConteoPlataforma, todos: ConteoPlataforma[]): number {
     const maximo = Math.max(...todos.map((c) => c.empresas), 1);
     return Math.round((conteo.empresas * 100) / maximo);
@@ -554,7 +475,9 @@ export class TenantsDashboard implements OnInit {
 
   abrirCambioEstado(tenant: TenantResumenDto): void {
     this.estadoDestino.set(this.esReactivacion(tenant.estadoSuscripcion) ? 'ACTIVA' : 'SUSPENDIDA');
+    this.foco.recordar();
     this.motivo.set('');
+    this.faltaMotivo.set(false);
     this.tenantSeleccionado.set(tenant);
   }
 
@@ -564,6 +487,7 @@ export class TenantsDashboard implements OnInit {
 
   actualizarMotivo(event: Event): void {
     this.motivo.set((event.target as HTMLTextAreaElement).value);
+    this.faltaMotivo.set(false);
   }
 
   cerrarCambioEstado(): void {
@@ -575,7 +499,11 @@ export class TenantsDashboard implements OnInit {
   confirmarCambioEstado(): void {
     const tenant = this.tenantSeleccionado();
     const motivo = this.motivo().trim();
-    if (!tenant || !motivo) {
+    if (!tenant) {
+      return;
+    }
+    if (!motivo) {
+      this.faltaMotivo.set(true);
       return;
     }
 
@@ -590,7 +518,7 @@ export class TenantsDashboard implements OnInit {
           this.messages.add({
             severity: 'success',
             summary: 'Suscripción actualizada',
-            detail: `La empresa ${tenant.razonSocial} ahora está ${this.estadoDestino()}.`,
+            detail: `La empresa ${tenant.razonSocial} quedó ${estadoSuscripcion(this.estadoDestino()).toLowerCase()}.`,
           });
           this.cargar();
         },
@@ -637,7 +565,7 @@ export class TenantsDashboard implements OnInit {
             summary: solicitud ? 'Upgrade aprobado' : 'Comprobante aprobado',
             detail: solicitud
               ? `La empresa ${tenant.razonSocial} ahora usa el plan ${solicitud.planSolicitadoNombre}.`
-              : `La empresa ${tenant.razonSocial} ahora está ACTIVA.`,
+              : `La empresa ${tenant.razonSocial} quedó activa.`,
           });
           this.cargar();
         },
@@ -656,12 +584,15 @@ export class TenantsDashboard implements OnInit {
     if (this.saving()) {
       return;
     }
+    this.foco.recordar();
     this.motivoRechazo.set('');
+    this.faltaMotivoRechazo.set(false);
     this.tenantRechazo.set(tenant);
   }
 
   actualizarMotivoRechazo(event: Event): void {
     this.motivoRechazo.set((event.target as HTMLTextAreaElement).value);
+    this.faltaMotivoRechazo.set(false);
   }
 
   cerrarRechazo(): void {
@@ -673,7 +604,11 @@ export class TenantsDashboard implements OnInit {
   confirmarRechazo(): void {
     const tenant = this.tenantRechazo();
     const motivo = this.motivoRechazo().trim();
-    if (!tenant || !motivo || this.saving()) {
+    if (!tenant || this.saving()) {
+      return;
+    }
+    if (!motivo) {
+      this.faltaMotivoRechazo.set(true);
       return;
     }
     const esUpgrade = !!tenant.solicitudUpgradePendiente;
@@ -691,7 +626,7 @@ export class TenantsDashboard implements OnInit {
             summary: esUpgrade ? 'Solicitud de upgrade rechazada' : 'Comprobante rechazado',
             detail: esUpgrade
               ? `La solicitud de ${tenant.razonSocial} se descartó; su plan actual no cambió.`
-              : `La empresa ${tenant.razonSocial} quedó CANCELADA.`,
+              : `La empresa ${tenant.razonSocial} quedó cancelada.`,
           });
           this.cargar();
         },
@@ -709,14 +644,15 @@ export class TenantsDashboard implements OnInit {
   claseEstado(estado: string): string {
     switch (estado) {
       case 'ACTIVA':
-        return 'bg-green-100 text-green-800';
+        return 'border-emerald-200 bg-emerald-50 text-emerald-700';
+      case 'PENDIENTE_VERIFICACION':
+        return 'border-amber-200 bg-amber-50 text-amber-800';
       case 'SUSPENDIDA':
       case 'CANCELADA':
-        return 'bg-red-100 text-red-800';
       case 'VENCIDA':
-        return 'bg-amber-100 text-amber-800';
+        return 'border-rose-200 bg-rose-50 text-rose-700';
       default:
-        return 'bg-surface-100 text-surface-700';
+        return 'border-line bg-subtle text-ink';
     }
   }
 }

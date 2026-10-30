@@ -101,6 +101,18 @@ module.exports = defineConfig([
               message: 'No está permitido importar entre dominios. Mueve el código compartido a shared/ o core/.',
             },
             {
+              target: './src/app/features/saas',
+              from: './src/app/features',
+              except: ['./saas'],
+              message: 'No está permitido importar entre dominios. Mueve el código compartido a shared/ o core/.',
+            },
+            {
+              target: './src/app/features/configuracion',
+              from: './src/app/features',
+              except: ['./configuracion'],
+              message: 'No está permitido importar entre dominios. Mueve el código compartido a shared/ o core/.',
+            },
+            {
               target: './src/app/core',
               from: './src/app/features',
               message: 'core/ no puede importar desde features/. Las dependencias deben fluir hacia adentro.',

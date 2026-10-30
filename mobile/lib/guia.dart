@@ -85,6 +85,8 @@ bool coinciden(String a, String b) {
   if (a == b) return true;
   final menor = a.length < b.length ? a.length : b.length;
   if (menor < 4) return false;
+  // Dos palabras cortas del mismo largo que solo difieren al final son distintas: "logo" no es "logs".
+  if (a.length == b.length && menor <= 4) return false;
   var comun = 0;
   while (comun < menor && a[comun] == b[comun]) {
     comun++;
@@ -138,30 +140,42 @@ class Guia {
   /// Temas que responden la pregunta, del más al menos pertinente, entre los que el usuario puede
   /// usar. Cada palabra de la pregunta suma el peso de la clave con la que coincide y uno más si
   /// también está en el título o en las preguntas de ejemplo. Un tema solo responde si coincide
-  /// en alguna clave que lo distinga o si la pregunta es una de sus preguntas de ejemplo.
+  /// en alguna clave que lo distinga o si la pregunta es una de sus preguntas de ejemplo. Primero va
+  /// el que explica más palabras de la pregunta (como en el servidor): en "¿cómo cambio el logo?",
+  /// el de personalizar y no el de la contraseña.
   List<TemaGuia> buscar(String pregunta, Usuario usuario, {int maximo = 3}) {
     final consulta = palabras(pregunta);
     if (consulta.isEmpty) return const [];
     final exacta = normalizar(pregunta);
     final puntajes = <TemaGuia, int>{};
+    final cubiertas = <TemaGuia, int>{};
     for (final tema in disponibles(usuario)) {
       final delTexto = {...palabras(tema.titulo), ...tema.preguntas.expand(palabras)};
       final esEjemplo = tema.preguntas.any((p) => normalizar(p) == exacta);
       var puntaje = esEjemplo ? 10 : 0;
       var distingue = esEjemplo;
+      var explicadas = 0;
       for (final palabra in consulta) {
         var peso = 0;
         for (final clave in tema.claves) {
           if (coinciden(palabra, clave) && _peso(clave) > peso) peso = _peso(clave);
         }
         if (peso >= 2) distingue = true;
-        puntaje += peso + (delTexto.any((t) => coinciden(palabra, t)) ? 1 : 0);
+        final enElTexto = delTexto.any((t) => coinciden(palabra, t));
+        puntaje += peso + (enElTexto ? 1 : 0);
+        if (peso > 0 || enElTexto) explicadas++;
       }
-      if (distingue) puntajes[tema] = puntaje;
+      if (distingue) {
+        puntajes[tema] = puntaje;
+        cubiertas[tema] = explicadas;
+      }
     }
-    // A igual puntaje gana el que aparece antes en la guía (primero las tareas del celular).
+    // A igual cobertura gana el de más puntaje y, a igual puntaje, el que aparece antes en la guía
+    // (primero las tareas del celular).
     final orden = puntajes.keys.toList()
       ..sort((a, b) {
+        final porCobertura = cubiertas[b]!.compareTo(cubiertas[a]!);
+        if (porCobertura != 0) return porCobertura;
         final porPuntaje = puntajes[b]!.compareTo(puntajes[a]!);
         return porPuntaje != 0 ? porPuntaje : temas.indexOf(a).compareTo(temas.indexOf(b));
       });

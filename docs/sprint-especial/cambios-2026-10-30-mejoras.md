@@ -1,0 +1,213 @@
+# Mejoras del 30/10/2026: consola del Super Admin, planes, configuración, asistente y app móvil
+
+Registro para el equipo y para los asistentes de IA que sigan el trabajo. Responde a una lista de 11
+pedidos de mejora sobre `staging-main` (después de los [cambios del 28 al 30/10](cambios-2026-10-28-al-30.md)).
+Nada de esto está en `main` (producción).
+
+## Resumen por pedido
+
+| # | Pedido | Qué se hizo | Dónde |
+|---|---|---|---|
+| 1 | El Super Admin administra a las empresas desde su panel | Ficha de cada empresa (resumen, miembros, suscripción, bitácora) y ajuste directo de la suscripción | [saas/consola-super-admin.md](saas/consola-super-admin.md) |
+| 2 | La mejora de plan era anticuada y no se veía dónde comprar | Flujo en dos pasos (**1. Elige tu plan** › **2. Paga**) con un botón **Elegir {plan}** por tarjeta y el resumen del pedido junto al pago | [§2](#2-y-9-mejora-de-plan-y-tarjetas-de-los-planes) |
+| 3 | Falta "Configuración" y ordenar el menú arrastrando | Página **Configuración** para todos; **Personalización** por permiso (`PERSONALIZACION_EDITAR`) y elementos del menú que se arrastran | [§3](#3-y-5-configuración-modo-oscuro-y-personalización) |
+| 4 | Manual tipo asistente IA, que respete roles (el error de BoutiqueCruz) | Asistente del manual en la web (**Ayuda**) y en el celular, con IA si hay clave y respuestas locales si no | [ayuda/asistente-del-manual.md](ayuda/asistente-del-manual.md) |
+| 5 | Modo oscuro para todos, no solo por la personalización | Apariencia propia de cada persona (claro, oscuro, del dispositivo o de la empresa), guardada en su cuenta | [§3](#3-y-5-configuración-modo-oscuro-y-personalización) |
+| 6 | La APK no debe pedir "Servidor" | El servidor se fija al compilar (`--dart-define=API_URL=...`) | [movil/hu54-app-movil-y-escaneo.md](movil/hu54-app-movil-y-escaneo.md) |
+| 7 | El `/login` de antes era más bonito | Diseño de dos paneles: marca a la izquierda (como la portada) y formulario a la derecha | [§7](#7-y-8-inicio-de-sesión-y-recuperación-de-la-contraseña) |
+| 8 | ¿Funciona "olvidé mi contraseña"? | No funcionaba: el correo está apagado y el enlace del correo tenía un formato que la página no leía. Corregido, y el Admin puede generar el enlace sin correo | [§7](#7-y-8-inicio-de-sesión-y-recuperación-de-la-contraseña) |
+| 9 | Los planes muestran lo obvio | Cada tarjeta muestra sus límites y lo que agrega frente al plan anterior; lo común va en una línea y el detalle en **Comparar planes en detalle** | [§2](#2-y-9-mejora-de-plan-y-tarjetas-de-los-planes) |
+| 10 | La APK era muy simple y no seguía la personalización | Inicio con cabecera de la empresa, resumen, botón **Escanear y registrar**, barra inferior (Inicio, Ayuda, Ajustes), modo oscuro y logo de la empresa | [movil/hu54-app-movil-y-escaneo.md](movil/hu54-app-movil-y-escaneo.md) |
+| 11 | El Super Admin abre con la clave las bitácoras de cada empresa y la suya | **Plataforma › Bitácoras**: la de la plataforma sin clave; las de las empresas y la caja negra, con la clave de la bitácora | [auditoria/hu50-bitacora-de-auditoria.md](auditoria/hu50-bitacora-de-auditoria.md#bitácoras-de-las-empresas-para-el-super-admin-30102026) |
+
+## 2 y 9. Mejora de plan y tarjetas de los planes
+
+- `features/saas/shared/planes-resumen.ts`: `resumirPlanes` ordena por precio y arma cada tarjeta con
+  sus tres límites y las **novedades** frente al plan anterior ("Todo lo de Básico, más: …"), a partir
+  de los módulos reales del plan (`modulos`) y de `backupsAutomaticos`. `INCLUIDO_EN_TODOS` (roles y
+  permisos, bitácora, personalización, app móvil) se dice una sola vez. `compararPlanes` arma la tabla
+  completa (capacidad, módulos, lo que traen todos).
+- `features/saas/shared/comparar-planes.ts`: la tabla detallada; resalta el plan actual.
+- `upgrade-plan-dialog.*`: paso **1. Elige tu plan** (solo planes superiores; con un único plan
+  disponible, la tarjeta va centrada) y paso **2. Paga** (método de pago a la izquierda, **Tu pedido** con
+  total, ahorro y botón **Pagar USD …** o **Enviar comprobante** a la derecha). Si el plan ya venía
+  elegido desde el registro, el diálogo abre directo en el pago.
+- La página pública **Planes** y la sección de precios de la portada usan el mismo resumen.
+
+## 3 y 5. Configuración, modo oscuro y personalización
+
+- **Apariencia propia**: columna `usuario.tema_preferido` (`V42`; NULL = la de la empresa),
+  `PUT /api/auth/me/preferencias {tema}` y el campo `tema` en `/api/auth/login` y `/api/auth/me`.
+  `TenantThemeService.establecerTema` combina la elección con el `modoTema` de la empresa
+  (`modoEfectivo`), sigue al sistema con `matchMedia` y recuerda la última elección en
+  `localStorage` (`nexomrp.tema`) para no mostrar un destello claro al cargar.
+- **Barra superior**: luna/sol (cambia y guarda), **Ayuda** (abre el asistente) y en el menú de tu
+  nombre **Configuración** y el interruptor **Modo oscuro** (en el celular la luna se oculta).
+- **Configuración** (`/configuracion`, `features/configuracion`): Apariencia, Tu cuenta, Personalización
+  de la empresa (botón **Abrir personalización** si el permiso lo permite) y acceso al asistente. La ven
+  todos los niveles, también el Super Admin (`RUTAS_PLATAFORMA` en `nivel.guard.ts`).
+- **Personalización por permiso**: nuevo permiso `PERSONALIZACION_EDITAR` (catálogo de
+  `RolBaseService` y `V42`, asignado al rol ADMINISTRADOR). `TenantUiConfigController` acepta el rol
+  ADMINISTRADOR o ese permiso; la ruta usa `permissionGuard` y el menú `permission`. En los diálogos de
+  roles aparece como "Personalización de la empresa".
+- **Elementos del menú**: se arrastran por el asa (≡) con el CDK de Angular dentro de cada grupo; las
+  flechas siguen para teclado. **Apariencia** de la personalización pasa a ser la **apariencia
+  predeterminada** de la empresa.
+
+## 7 y 8. Inicio de sesión y recuperación de la contraseña
+
+- `features/auth/pages/login.html`: panel de marca (azul noche, frase de la portada, cuatro puntos y
+  una vista previa con cifras) y formulario con íconos, mostrar/ocultar contraseña, errores al salir
+  del campo y la caja **¿Eres una empresa nueva?**. Usa los tokens: respeta el color de la empresa y el
+  modo oscuro.
+- **Cómo funciona la recuperación**: `POST /api/auth/recuperar-password` genera un token aleatorio de
+  32 bytes, guarda solo su SHA-256, vence en 30 minutos, sirve una vez, anula los anteriores y la
+  respuesta es la misma exista o no la cuenta (no revela correos). Lo limita el rate limit de
+  recuperación.
+- **Por qué no funcionaba**:
+  1. El envío de correos está apagado por defecto (`PASSWORD_RECOVERY_MAIL_ENABLED=false`, sin
+     `SMTP_*`): nadie recibía el enlace y la pantalla decía "recibirás un correo".
+  2. El correo armaba `…/recuperar-password#<token>`, pero la página leía `#token=<token>`: aun con
+     SMTP, el enlace abría el formulario de pedir correo. Corregido en `PasswordRecoveryService.enlace`
+     (`#token=`) y la página acepta los dos formatos.
+- **Sin correo**: `GET /api/auth/recuperacion` dice si hay correo; la página lo explica y pide el
+  enlace al Admin. El Admin lo genera en **Usuarios** (`POST /api/users/{id}/enlace-recuperacion`) y el
+  Super Admin, para cualquier miembro, en la ficha de la empresa. La dirección base es
+  `PASSWORD_RECOVERY_FRONTEND_URL` o, si no está, el `Origin` de quien lo pide.
+- **Para activar el correo** (producción): `PASSWORD_RECOVERY_MAIL_ENABLED=true`, `SMTP_HOST`,
+  `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `PASSWORD_RECOVERY_FROM` y
+  `PASSWORD_RECOVERY_FRONTEND_URL` (la URL de `/recuperar-password` de la web).
+
+## Backend: endpoints nuevos
+
+| Método y ruta | Quién | Para qué |
+|---|---|---|
+| `PUT /api/auth/me/preferencias` | Cualquiera | Guarda la apariencia propia |
+| `GET /api/auth/recuperacion` | Pública | `{ correoHabilitado }` |
+| `POST /api/users/{id}/enlace-recuperacion` | Admin (su empresa) / Super Admin (plataforma) | Enlace de un solo uso |
+| `GET /api/saas/superadmin/tenants/{id}` | Super Admin | Ficha de la empresa |
+| `PUT /api/saas/superadmin/tenants/{id}/suscripcion` | Super Admin | Ajusta plan, periodicidad y vigencia |
+| `GET /api/saas/superadmin/tenants/{id}/miembros` | Super Admin | Cuentas de la empresa |
+| `PATCH /api/saas/superadmin/tenants/{id}/miembros/{u}/estado` | Super Admin | Activa o desactiva una cuenta (con motivo) |
+| `POST /api/saas/superadmin/tenants/{id}/miembros/{u}/enlace-recuperacion` | Super Admin | Enlace para un miembro |
+| `POST /api/auditoria/desbloquear` | Super Admin | Pase de 30 minutos con la clave de la bitácora |
+| `GET /api/auditoria/empresas/{id}` (y `/verificar`) | Super Admin con pase | Bitácora de una empresa |
+| `GET /api/auditoria/caja-negra` y `/empresas/{id}/caja-negra` | Super Admin con pase | Copia cifrada comparada con la base |
+| `GET /api/ayuda`, `POST /api/ayuda/preguntar` | Cualquiera | Asistente del manual |
+
+`/api/tenant/ui-config` devuelve además `nombreEmpresa` (la app móvil lo muestra en su cabecera).
+
+## Cómo se verificó
+
+| Qué | Resultado |
+|---|---|
+| Backend: pruebas nuevas (`AsistenteAyudaIntegrationTest`, `BaseConocimientoAyudaTest`, `SuperAdminEmpresaIntegrationTest`, `BitacoraClaveIntegrationTest`, `PreferenciasUsuarioIntegrationTest`) y las relacionadas | Ver la tabla final de la sección [Verificación final](#verificación-final) |
+| Frontend: `npm test`, `npm run lint`, `npm run build` | Ver [Verificación final](#verificación-final) |
+| App móvil: `flutter analyze`, `flutter test` | Ver [Verificación final](#verificación-final) |
+| Navegador (backend con PostgreSQL local y `V42` aplicada) | Login nuevo; Admin: luna/sol, asistente con IA (respuesta que combina "crear usuario" y "crear rol"), Configuración, arrastre en Personalización (descartado), mejora de plan en dos pasos con comparación; Super Admin: consola, ficha, miembros, bitácora cerrada y clave incorrecta rechazada, Bitácoras de la plataforma; 375 px sin desborde |
+| Teléfono real TECNO KM4 (Android 15, 720×1600) | APK `arm64-v8a` de release apuntando al backend local por `adb reverse`; ver [movil/hu54](movil/hu54-app-movil-y-escaneo.md#prueba-en-un-teléfono-real-30102026) |
+
+La apertura de una bitácora con la clave **correcta** y la caja negra se probaron en
+`BitacoraClaveIntegrationTest` (con una clave de prueba), no en el navegador: la clave real de la
+bitácora es un secreto y no se usó en el recorrido.
+
+## Prueba en el teléfono y revisión del asistente por rol
+
+La prueba en el TECNO KM4 (detalle en [movil/hu54](movil/hu54-app-movil-y-escaneo.md#prueba-en-un-teléfono-real-30102026))
+encontró errores que se corrigieron el mismo día:
+
+| Dónde | Error | Corrección |
+|---|---|---|
+| App, inicio de sesión e inicio | Hora e íconos del teléfono oscuros sobre la cabecera azul noche | `estiloBarraSobre` (íconos claros u oscuros según el fondo) y una franja fija con el color de la cabecera |
+| App, inicio de sesión | Con el teclado abierto o en pantallas anchas, el formulario medía 20 px de menos (un `ConstrainedBox` no limita el ancho al calcular la altura intrínseca) | El ancho máximo va como margen lateral; la prueba de 800×600 lo cubre |
+| App, Empresas (Super Admin) | "Por atender" no contaba un cambio de plan pendiente y esa empresa quedaba abajo | `Empresa.porAtender`; primero las que tienen un pago por verificar |
+| App, Ayuda | Las preguntas sugeridas largas se cortaban | Pastilla propia que pasa el texto a otra línea |
+| App y web, Ayuda | La etiqueta decía "No disponible con tu rol o tu plan" aunque el motivo fuera el nivel | `textoBloqueo`: nivel, permiso o plan |
+| App, Ajustes | **Como la empresa** no aplica al Super Admin | **Predeterminado** (como en la web) |
+| App | "plan Basico" y "Órdenes del últim…" | "Básico"; **Órdenes MRP** · del último cálculo |
+| Asistente | El Admin recibía "No disponible para tu nivel" al preguntar por "su equipo", y otros cruces de rol | Cobertura, distancia de ámbito y temas nuevos; ver [ayuda/asistente-del-manual.md](ayuda/asistente-del-manual.md#revisión-por-rol-30102026) |
+| Web, Ayuda | El ejemplo del campo era "¿Cómo registro una entrada?" también para el Super Admin; al pegar y enviar enseguida, la pregunta quedaba en el campo | El ejemplo es la primera sugerencia de esa persona; el campo se vacía también en el DOM |
+
+## Auditoría UX (`ux-audit`)
+
+Se corrió sobre las pantallas de este trabajo (perfil `.ux-profile.md`), con capturas a 1280 y
+375 px en claro y oscuro. Correcciones:
+
+| Regla | Qué fallaba | Corrección |
+|---|---|---|
+| Tipografía (nada bajo 12px) | `text-[11px]`, `text-[10px]` y `text-xs` en las pantallas nuevas: con la raíz de 14px, `text-xs` mide **10,5px** | Token `text-meta` (12px, interlineado 16px) en `@theme`, usado en todo lo nuevo; pesos 800/900 bajados a 700. En la app móvil, `labelSmall` (insignias) pasa de 11 a 12sp |
+| Formularios (enviar siempre se puede pulsar) | Confirmar en los diálogos con motivo, **Guardar ajuste**, **Abrir bitácoras** y enviar del asistente se desactivaban hasta escribir | Siempre se pueden pulsar; si falta el dato, el error aparece debajo del campo (`aria-invalid`) al salir de él o al enviar, y se borra al escribir |
+| Confirmaciones destructivas | El título no nombraba la empresa y el foco empezaba en el campo | "Suspender {empresa}", "Rechazar el pago de {empresa}"; el foco empieza en **Cancelar** |
+| Teclado (devolver el foco) | `p-dialog` no devuelve el foco al botón que lo abrió | `shared/utils/foco-dialogo.ts` (`FocoDeDialogo`) en los diálogos de la consola, de la ficha y del enlace de Usuarios |
+| Panel dividido (Bitácoras) | Las flechas no movían la selección | ↑/↓ cambian de bitácora; Enter lleva el foco al visor |
+| Rótulos | El buscador de Bitácoras y el campo del asistente solo tenían rótulo oculto | Rótulos visibles ("Buscar empresa" con lupa, "Tu pregunta") |
+| Botones de ícono | Asa de arrastre de 21×25px con `title`; enviar del asistente sin tooltip | Asa de 32×32px con `pTooltip`; tooltip en enviar |
+| Anti-slop / perfil | Plan, módulos, nivel y roles en pastillas; contador del título en pastilla | Texto simple; las pastillas quedan para estados |
+| Códigos internos | "(BITACORA_CLAVE)" en el visor | En palabras |
+| Verbos | **Continuar** en la recuperación sin correo | **Ver cómo recuperarla** |
+| Estados vacíos | La consola filtrada sin resultados no ofrecía salida | **Quitar filtros** |
+| Movimiento | Transiciones de color en lo nuevo y un esqueleto sin variante de movimiento reducido | Sin transiciones de color; `motion-reduce:animate-none` |
+| Contenido | "Pagos por verificar · 1" decía "22 usuarios en la plataforma"; Configuración nombraba la luna, oculta en el celular | "Altas o cambios de plan por aprobar" (los usuarios pasan a "Empresas registradas"); el texto nombra el interruptor **Modo oscuro** |
+
+Deuda de toda la app (no se cambió aquí, porque toca todas las pantallas):
+
+- **La raíz de 14px** hace que `text-xs` mida 10,5px y `h-8` 28px, aunque la guía y el perfil
+  hablaban de 12px y 32px (ya corregidos). Hay unos 620 textos de menos de 12px fuera de este trabajo.
+  Opciones: redefinir `--text-xs` a 12px en `@theme` (cambio parejo, revisar tablas densas) o pasar
+  pantalla por pantalla a `text-meta`.
+- **Ningún `p-dialog` devuelve el foco** al cerrarse: aplicar `FocoDeDialogo` en el resto.
+- **Diálogos para formularios**: la guía (§15) los manda; el skill `surfaces` pediría ruta o panel
+  lateral para tareas largas (por ejemplo, la mejora de plan). Se mantuvo la convención del proyecto.
+- **Consola del Super Admin** (patrón Analítica): no tiene rango de fechas porque muestra el estado
+  actual de las suscripciones.
+- **Personalización en oscuro**: la opción **Superior** de **Disposición del menú** se ve tenue.
+
+## Verificación final
+
+| Qué | Resultado |
+|---|---|
+| Backend `./mvnw -B -ntp verify` | 270 pruebas: 0 fallos, 0 errores, 3 omitidas (las de PostgreSQL, que piden `NEXOMRP_TEST_POSTGRES_*`). BUILD SUCCESS |
+| Frontend `npm test` | 39 archivos, 254 pruebas en verde (también después de la auditoría UX) |
+| Frontend `npm run lint` | 0 errores; 159 advertencias, todas en líneas anteriores a estos cambios |
+| Frontend `npm run build` | Compila; 979 kB iniciales (aviso del presupuesto de 500 kB; no llega al límite de error) |
+| App `flutter analyze` y `flutter test` | Sin problemas; 28 pruebas en verde (APK final instalado en el teléfono) |
+| Asistente | Barrido de ~50 preguntas × 5 perfiles × 2 canales sin bloqueos equivocados |
+| Teléfono real | Almacenero, Super Admin y Admin; ver la tabla de [movil/hu54](movil/hu54-app-movil-y-escaneo.md#prueba-en-un-teléfono-real-30102026) |
+
+## Lecciones
+
+1. **Verifica el formato de un enlace de punta a punta**: el enlace de recuperación nunca funcionó
+   porque cada lado usaba un formato distinto y ninguna prueba unía el correo con la página.
+2. **El Super Admin ve cuentas, no operación**: la ficha de una empresa muestra datos de la cuenta,
+   miembros, suscripción y bitácora; los artículos, el inventario o los pedidos siguen fuera de su
+   alcance (`PlataformaAccesoInterceptor`).
+3. **Un permiso nuevo va en tres lugares**: `RolBaseService.PERMISOS_CATALOGO` (perfil `local`), una
+   migración Flyway (perfil `postgres`) y el `@PreAuthorize`; en la web, `Permissions` y la etiqueta del
+   módulo en los diálogos de roles.
+4. **Los temas del asistente del celular viven en dos lugares**: `mobile/assets/guia.json` (sin
+   conexión) y `backend/src/main/resources/ayuda/movil.json` (asistente con IA). Copia el primero sobre
+   el segundo; `guia_sincronizada_test.dart` falla si difieren.
+5. **Una variable de plantilla (`#pago`) tapa a una propiedad del componente con el mismo nombre** en
+   Angular: usa un método (`esPagoQr()`) o nombres distintos.
+6. **En Git Bash, un heredoc grande con `<<'EOF'` puede fallar** al pasar por la herramienta de
+   comandos; para reemplazos largos, escribe el script en un archivo y ejecútalo.
+7. **Un asistente por palabras clave se prueba con un barrido por rol**, no con dos o tres preguntas:
+   los errores aparecen al cruzar niveles (el "equipo" del Admin no es el del Super Admin) y con
+   palabras comunes ("cambiar"). Gana el tema que explica más de la pregunta, no el de la palabra
+   más rara.
+8. **En Flutter, `IntrinsicHeight` y `ConstrainedBox(maxWidth)` no se llevan**: la altura intrínseca
+   se calcula con el ancho completo y el contenido queda corto en pantallas anchas. Usa un margen.
+9. **Prueba la app en un teléfono real**: la barra de estado ilegible, los textos cortados y el
+   orden de **Empresas** no se veían en las pruebas ni en el emulador.
+
+## Pendientes
+
+| Pendiente | Dónde empezar |
+|---|---|
+| Activar el correo de recuperación en producción | Secretos `SMTP_*` y `PASSWORD_RECOVERY_*` en `deploy-gcp.yml` |
+| APK apuntando a la nube | Cuando `staging-main` llegue a producción: `flutter build apk --release --split-per-abi` (sin `API_URL`, usa la nube) |
+| Clave de la bitácora por empresa | Hoy una sola clave abre todas las bitácoras; separar claves exigiría cifrar cada cadena con una clave derivada |
+| Insignia "Invalid PrimeUI License" en local | Tapa la esquina inferior derecha (también el botón de enviar del asistente); pegar la clave en `license.ts` |
+| Empresas "Industrias E2E" en la base de demostración | Siguen apareciendo en la consola y en Bitácoras |
+| Advertencias del lint (159, anteriores) | Sobre todo en Reportes, artículos y BOM (`any`, etiquetas sin control asociado) |
+| Asistente: preguntas ambiguas | "¿Cómo doy acceso a alguien?" responde **Crear un rol**; con más preguntas reales, ajustar las claves de `web.json` |

@@ -1,8 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { Location } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { environment } from '@env/environment';
+import { TenantThemeService } from '@core/theme/tenant-theme.service';
 
 @Component({
   selector: 'app-recuperar-password',
@@ -10,89 +12,105 @@ import { RouterLink } from '@angular/router';
   imports: [ReactiveFormsModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="min-h-screen w-full flex items-center justify-center bg-slate-50 text-slate-800 font-sans p-4 sm:p-6">
-      <div class="w-full max-w-md mx-auto flex flex-col items-center">
-        <div class="flex items-center gap-2.5 mb-6">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20 font-black text-xl">
-            N
-          </div>
-          <span class="text-xl font-bold tracking-tight text-slate-900">Nexo<span class="text-emerald-600">MRP</span></span>
-        </div>
+    <main class="flex min-h-screen w-full items-center justify-center bg-app-bg px-4 py-8 font-sans text-ink sm:px-6">
+      <div class="w-full max-w-md">
+        <a routerLink="/login" class="mb-6 flex items-center justify-center gap-2.5 no-underline">
+          <img [src]="logoSrc() || '/logo-nexo2.png'" alt="" class="h-10 w-10 object-contain" />
+          <span class="text-xl font-bold tracking-tight text-ink">NexoMRP</span>
+        </a>
 
-        <div class="w-full bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-xl shadow-slate-200/40">
-          <div class="mb-6 text-center">
-            <h1 class="text-xl font-bold text-slate-900">Recuperar contraseña</h1>
-            <p class="text-xs text-slate-500 mt-1.5">
+        <div class="rounded-2xl border border-line bg-card p-6 shadow-xl shadow-slate-900/5 sm:p-8">
+          <div class="mb-6">
+            <h1 class="text-xl font-black tracking-tight text-ink">
+              {{ token() ? 'Define tu contraseña nueva' : 'Recuperar contraseña' }}
+            </h1>
+            <p class="mt-1.5 text-sm text-muted">
               @if (token()) {
-                Define una nueva contraseña para tu cuenta.
+                Escríbela dos veces. Tiene que tener al menos 8 caracteres.
+              } @else if (correoHabilitado() === false) {
+                Escribe tu correo. Como el envío de correos no está activo, el Admin de tu empresa te dará un enlace.
               } @else {
-                Ingresa tu correo y te enviaremos instrucciones si la cuenta existe.
+                Escribe el correo de tu cuenta y te enviaremos un enlace para crear una contraseña nueva.
               }
             </p>
           </div>
 
           @if (errorMensaje()) {
-            <div class="mb-5 p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-600" role="alert">
-              {{ errorMensaje() }}
+            <div class="mb-5 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-meta text-rose-700" role="alert">
+              <i class="pi pi-exclamation-circle mt-0.5" aria-hidden="true"></i><span>{{ errorMensaje() }}</span>
             </div>
           }
 
           @if (cambioCompletado()) {
-            <div class="mb-5 p-4 rounded-lg bg-emerald-50 border border-emerald-200 text-center" role="status">
-              <p class="text-xs font-semibold text-emerald-800">Tu contraseña fue actualizada.</p>
-              <a routerLink="/login" class="mt-4 inline-block w-full py-2.5 px-4 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">
+            <div class="space-y-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-center" role="status">
+              <p class="text-sm font-semibold text-emerald-800">Tu contraseña fue actualizada.</p>
+              <a routerLink="/login"
+                class="inline-flex h-10 w-full items-center justify-center rounded-xl bg-brand text-sm font-bold text-[var(--tenant-primary-contrast)] hover:bg-brand-strong">
                 Ir a iniciar sesión
               </a>
             </div>
           } @else if (solicitudCompletada()) {
-            <div class="mb-5 p-4 rounded-lg bg-emerald-50 border border-emerald-200 text-center" role="status">
-              <p class="text-xs font-semibold text-emerald-800">Si la cuenta existe, recibirás un correo con instrucciones.</p>
-              <p class="text-[11px] text-emerald-700 mt-1">Revisa tu bandeja de entrada y correo no deseado.</p>
+            <div class="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4" role="status">
+              @if (correoHabilitado() === false) {
+                <p class="text-sm font-semibold text-emerald-800">Listo. Ahora pide el enlace a tu administrador.</p>
+                <p class="text-meta text-emerald-800">
+                  El envío de correos no está activo en este servidor. El Admin de tu empresa genera tu enlace en
+                  <strong>Administración › Usuarios</strong> (botón de enlace en tu fila) y te lo envía. Vence en 30 minutos.
+                </p>
+              } @else {
+                <p class="text-sm font-semibold text-emerald-800">Si la cuenta existe, te enviamos un correo con el enlace.</p>
+                <p class="text-meta text-emerald-800">Revisa la bandeja de entrada y el correo no deseado. El enlace vence en 30 minutos.</p>
+              }
             </div>
           } @else if (token()) {
-            <form [formGroup]="passwordForm" (ngSubmit)="confirmar()" class="space-y-4">
+            <form [formGroup]="passwordForm" (ngSubmit)="confirmar()" class="space-y-4" novalidate>
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1" for="new-password">Nueva contraseña</label>
+                <label class="mb-1.5 block text-meta font-semibold text-ink" for="new-password">Nueva contraseña</label>
                 <input id="new-password" type="password" formControlName="nuevaPassword" autocomplete="new-password"
-                  placeholder="Mínimo 8 caracteres" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500" />
+                  class="h-11 w-full rounded-xl border border-line bg-card px-3.5 text-sm text-ink outline-none focus:border-brand focus:ring-4 focus:ring-brand/15" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1" for="confirm-password">Confirmar contraseña</label>
+                <label class="mb-1.5 block text-meta font-semibold text-ink" for="confirm-password">Confirmar contraseña</label>
                 <input id="confirm-password" type="password" formControlName="confirmarPassword" autocomplete="new-password"
-                  placeholder="Repite la contraseña" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500" />
+                  class="h-11 w-full rounded-xl border border-line bg-card px-3.5 text-sm text-ink outline-none focus:border-brand focus:ring-4 focus:ring-brand/15" />
               </div>
-              <button type="submit" [disabled]="passwordForm.invalid || cargando()"
-                class="w-full py-2.5 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-bold transition">
+              <button type="submit" [disabled]="cargando()"
+                class="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand text-sm font-bold text-[var(--tenant-primary-contrast)] hover:bg-brand-strong disabled:opacity-50">
                 {{ cargando() ? 'Actualizando…' : 'Cambiar contraseña' }}
               </button>
             </form>
           } @else {
-            <form [formGroup]="emailForm" (ngSubmit)="solicitar()" class="space-y-4">
+            <form [formGroup]="emailForm" (ngSubmit)="solicitar()" class="space-y-4" novalidate>
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1" for="email">Correo electrónico</label>
-                <input id="email" type="email" formControlName="email" autocomplete="email"
-                  placeholder="tu-correo@empresa.com" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500" />
+                <label class="mb-1.5 block text-meta font-semibold text-ink" for="email">Correo electrónico</label>
+                <input id="email" type="email" formControlName="email" autocomplete="email" placeholder="tu@empresa.com"
+                  class="h-11 w-full rounded-xl border border-line bg-card px-3.5 text-sm text-ink outline-none placeholder:text-muted focus:border-brand focus:ring-4 focus:ring-brand/15" />
               </div>
-              <button type="submit" [disabled]="emailForm.invalid || cargando()"
-                class="w-full py-2.5 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-bold transition">
-                {{ cargando() ? 'Enviando…' : 'Enviar instrucciones' }}
+              <button type="submit" [disabled]="cargando()"
+                class="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand text-sm font-bold text-[var(--tenant-primary-contrast)] hover:bg-brand-strong disabled:opacity-50">
+                {{ cargando() ? 'Enviando…' : (correoHabilitado() === false ? 'Ver cómo recuperarla' : 'Enviar instrucciones') }}
               </button>
             </form>
           }
 
-          <div class="mt-6 pt-5 border-t border-slate-100 text-center text-xs text-slate-500">
+          <div class="mt-6 border-t border-line pt-5 text-center text-meta text-muted">
             <span>¿Te acordaste de tu contraseña? </span>
-            <a routerLink="/login" class="font-bold text-emerald-600 hover:text-emerald-700">Inicia sesión</a>
+            <a routerLink="/login" class="font-bold text-brand hover:underline">Inicia sesión</a>
           </div>
         </div>
       </div>
-    </div>
+    </main>
   `,
 })
-export class RecuperarPasswordPage {
+export class RecuperarPasswordPage implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly http = inject(HttpClient);
   private readonly location = inject(Location);
+  private readonly theme = inject(TenantThemeService);
+
+  readonly logoSrc = this.theme.logoSrc;
+  /** null mientras se consulta; false si el servidor no envía correos (el enlace lo da el Admin). */
+  readonly correoHabilitado = signal<boolean | null>(null);
 
   readonly token = signal(this.leerTokenDesdeFragmento());
   readonly cargando = signal(false);
@@ -115,12 +133,24 @@ export class RecuperarPasswordPage {
     }
   }
 
+  ngOnInit(): void {
+    this.theme.loadPublic().subscribe();
+    this.http.get<{ correoHabilitado: boolean }>(`${environment.apiUrl}/api/auth/recuperacion`).subscribe({
+      next: (estado) => this.correoHabilitado.set(estado.correoHabilitado),
+      error: () => this.correoHabilitado.set(null),
+    });
+  }
+
   solicitar(): void {
-    if (this.emailForm.invalid) return;
+    if (this.emailForm.invalid) {
+      this.emailForm.markAllAsTouched();
+      this.errorMensaje.set('Escribe un correo válido, por ejemplo carla@empresa.com.');
+      return;
+    }
 
     this.cargando.set(true);
     this.errorMensaje.set(null);
-    this.http.post('/api/auth/recuperar-password', this.emailForm.getRawValue()).subscribe({
+    this.http.post(`${environment.apiUrl}/api/auth/recuperar-password`, this.emailForm.getRawValue()).subscribe({
       next: () => {
         this.cargando.set(false);
         this.solicitudCompletada.set(true);
@@ -133,7 +163,12 @@ export class RecuperarPasswordPage {
   }
 
   confirmar(): void {
-    if (this.passwordForm.invalid || !this.token()) return;
+    if (!this.token()) return;
+    if (this.passwordForm.invalid) {
+      this.passwordForm.markAllAsTouched();
+      this.errorMensaje.set('La contraseña tiene que tener al menos 8 caracteres.');
+      return;
+    }
 
     const { nuevaPassword, confirmarPassword } = this.passwordForm.getRawValue();
     if (nuevaPassword !== confirmarPassword) {
@@ -143,7 +178,7 @@ export class RecuperarPasswordPage {
 
     this.cargando.set(true);
     this.errorMensaje.set(null);
-    this.http.post('/api/auth/confirmar-recuperacion', {
+    this.http.post(`${environment.apiUrl}/api/auth/confirmar-recuperacion`, {
       token: this.token(),
       nuevaPassword,
     }).subscribe({
@@ -161,8 +196,12 @@ export class RecuperarPasswordPage {
     });
   }
 
+  /** El enlace trae el token en el fragmento: "#token=..." (o, en enlaces anteriores, "#..."). */
   private leerTokenDesdeFragmento(): string | null {
-    const fragmento = globalThis.location?.hash ?? '';
-    return new URLSearchParams(fragmento.replace(/^#/, '')).get('token');
+    const fragmento = (globalThis.location?.hash ?? '').replace(/^#/, '');
+    if (!fragmento) return null;
+    const conNombre = new URLSearchParams(fragmento).get('token');
+    if (conNombre) return conNombre;
+    return fragmento.includes('=') ? null : decodeURIComponent(fragmento);
   }
 }

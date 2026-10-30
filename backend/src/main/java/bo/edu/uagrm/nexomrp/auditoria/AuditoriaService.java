@@ -6,8 +6,10 @@ import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import org.slf4j.Logger;
@@ -25,10 +27,14 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import bo.edu.uagrm.nexomrp.auditoria.AuditoriaDtos.ArchivoCajaNegra;
+import bo.edu.uagrm.nexomrp.auditoria.AuditoriaDtos.CajaNegraResponse;
 import bo.edu.uagrm.nexomrp.auditoria.AuditoriaDtos.FiltroBitacora;
 import bo.edu.uagrm.nexomrp.auditoria.AuditoriaDtos.PaginaBitacora;
+import bo.edu.uagrm.nexomrp.auditoria.AuditoriaDtos.RegistroCajaNegra;
 import bo.edu.uagrm.nexomrp.auditoria.AuditoriaDtos.RegistroResponse;
 import bo.edu.uagrm.nexomrp.auditoria.AuditoriaDtos.VerificacionResponse;
+import bo.edu.uagrm.nexomrp.common.ConflictException;
 import bo.edu.uagrm.nexomrp.security.UsuarioService;
 
 /**
@@ -186,6 +192,83 @@ public class AuditoriaService {
                     "Faltan registros al final de la cadena: el último guardado no coincide con la cabeza.");
         }
         return VerificacionResponse.integra(revisados);
+    }
+
+    /**
+     * Caja negra: abre la copia cifrada de una cadena y compara cada registro con la base de datos.
+     * Si alguien cambió o borró un registro en la base, el archivo (que nunca se reescribe) conserva el
+     * original y la diferencia queda a la vista.
+     */
+    @Transactional(readOnly = true)
+    public CajaNegraResponse cajaNegra(Long idEmpresa, int maximo) {
+        if (!archivos.activo()) {
+            throw new ConflictException(
+                    "La bitácora cifrada no está activa en este servidor: configura BITACORA_CLAVE.");
+        }
+        BitacoraArchivoService.LecturaCajaNegra lectura = archivos.leer(idEmpresa, Math.min(Math.max(maximo, 1), 1000));
+        List<Long> ids = lectura.lineas().stream()
+                .map(linea -> numero(linea.registro().get("id")))
+                .filter(Objects::nonNull)
+                .toList();
+        Map<Long, RegistroAuditoria> enBase = new HashMap<>();
+        registros.findAllById(ids).forEach(registro -> enBase.put(registro.getId(), registro));
+
+        List<RegistroCajaNegra> resultado = new ArrayList<>();
+        long coinciden = 0;
+        long diferentes = 0;
+        long faltan = 0;
+        for (BitacoraArchivoService.LineaCajaNegra linea : lectura.lineas()) {
+            Map<String, Object> r = linea.registro();
+            Long id = numero(r.get("id"));
+            String hashArchivo = Objects.toString(r.get("hash"), "");
+            RegistroAuditoria base = id == null ? null : enBase.get(id);
+            String estado;
+            if (base == null || !Objects.equals(base.getIdEmpresa(), idEmpresa)) {
+                estado = "FALTA_EN_BASE";
+                faltan++;
+            } else if (base.getHash().equals(hashArchivo)
+                    && calcularHash(base.getHashAnterior(), base.comoEvento()).equals(base.getHash())) {
+                estado = "COINCIDE";
+                coinciden++;
+            } else {
+                estado = "DIFERENTE";
+                diferentes++;
+            }
+            Long codigo = numero(r.get("resultado"));
+            resultado.add(new RegistroCajaNegra(id, instante(r.get("fecha")), texto(r.get("usuario")),
+                    texto(r.get("ip")), texto(r.get("metodo")), texto(r.get("ruta")), texto(r.get("operacion")),
+                    codigo == null ? 0 : codigo.intValue(), hashArchivo, estado));
+        }
+        List<ArchivoCajaNegra> archivosLeidos = lectura.archivos().stream()
+                .map(a -> new ArchivoCajaNegra(a.objeto().nombre(), a.objeto().tamano(), a.objeto().actualizado(),
+                        a.registros(), a.ilegibles()))
+                .toList();
+        long ilegibles = lectura.archivos().stream().mapToLong(BitacoraArchivoService.ArchivoLeido::ilegibles).sum();
+        return new CajaNegraResponse(archivosLeidos, resultado, coinciden, diferentes, faltan, ilegibles,
+                lectura.truncado());
+    }
+
+    private static Long numero(Object valor) {
+        if (valor instanceof Number n) {
+            return n.longValue();
+        }
+        try {
+            return valor == null ? null : Long.valueOf(valor.toString());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private static Instant instante(Object valor) {
+        try {
+            return valor == null ? null : Instant.parse(valor.toString());
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    private static String texto(Object valor) {
+        return valor == null ? null : valor.toString();
     }
 
     static String calcularHash(String anterior, EventoAuditoria e) {

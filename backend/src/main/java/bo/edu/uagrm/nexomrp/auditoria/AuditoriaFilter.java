@@ -125,7 +125,13 @@ public class AuditoriaFilter extends OncePerRequestFilter {
         if (estado == HttpStatus.FORBIDDEN.value()) {
             return "ACCESO_DENEGADO";
         }
-        if (ruta.startsWith("/api/auditoria/verificar")) {
+        if (ruta.startsWith("/api/auditoria/desbloquear")) {
+            return "DESBLOQUEO_BITACORA";
+        }
+        if (ruta.matches("/api/auditoria(/empresas/\\d+)?/caja-negra")) {
+            return "LECTURA_CAJA_NEGRA";
+        }
+        if (ruta.matches("/api/auditoria(/empresas/\\d+)?/verificar")) {
             return "VERIFICACION_BITACORA";
         }
         if (ruta.startsWith("/api/auditoria")) {

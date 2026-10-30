@@ -29,6 +29,10 @@
   --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06);
   --color-accent: var(--tenant-accent, #f59e0b);
   --color-accent-contrast: var(--tenant-accent-contrast, #000000);
+  /* Texto de apoyo (rótulos, fechas, ayudas): 12 px, el mínimo legible. La raíz mide 14 px, así que
+     text-xs queda en 10,5 px; en lo nuevo usa text-meta. */
+  --text-meta: 12px;
+  --text-meta--line-height: 16px;
 }
 
 :root[data-theme='dark'] {

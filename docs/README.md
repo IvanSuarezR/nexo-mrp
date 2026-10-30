@@ -6,9 +6,10 @@ contribuidores están en la raíz: [AGENTS.md](../AGENTS.md) y [CONTRIBUTING.md]
 Para quienes usan el sistema: el **[manual de usuario](manual-usuario/README.md)** (web y app
 móvil, por nivel y por módulo).
 
-Para retomar el trabajo (personas o asistentes de IA): [AGENTS.md](../AGENTS.md) y el
-[registro de cambios del 28 al 30/10](sprint-especial/cambios-2026-10-28-al-30.md), con las
-lecciones aprendidas y los pendientes.
+Para retomar el trabajo (personas o asistentes de IA): [AGENTS.md](../AGENTS.md), el
+[registro de cambios del 28 al 30/10](sprint-especial/cambios-2026-10-28-al-30.md) y el de las
+[mejoras del 30/10](sprint-especial/cambios-2026-10-30-mejoras.md), con las lecciones aprendidas y
+los pendientes.
 
 ```text
 docs/
@@ -53,6 +54,14 @@ docs/
   app Android en Flutter (`mobile/`), menú según roles y plan, escaneo de códigos, guía de ayuda y
   cómo probarla.
 - [manual-usuario/11-app-movil.md](manual-usuario/11-app-movil.md): uso de la app para el usuario final.
+
+## Asistente del manual y consola del Super Admin
+
+- [sprint-especial/ayuda/asistente-del-manual.md](sprint-especial/ayuda/asistente-del-manual.md):
+  asistente de ayuda con IA en la web y el celular, cómo decide qué responder según nivel, permisos y
+  plan, y cómo mantener sus temas.
+- [sprint-especial/saas/consola-super-admin.md](sprint-especial/saas/consola-super-admin.md): ficha de
+  cada empresa, ajuste de la suscripción, miembros y bitácoras con la clave.
 
 ## Sprints
 

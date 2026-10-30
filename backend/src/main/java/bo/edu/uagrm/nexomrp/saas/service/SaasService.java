@@ -52,6 +52,11 @@ import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.SolicitudUpgradeResponse;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.StripeConfigResponse;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.UpgradePlanRequest;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.TenantResumenDto;
+import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.ModificarSuscripcionRequest;
+import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.MovimientoSuscripcion;
+import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.SuscripcionDetalle;
+import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.TenantDetalleResponse;
+import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.UsoRecurso;
 import bo.edu.uagrm.nexomrp.saas.model.ConfiguracionUiEmpresa;
 import bo.edu.uagrm.nexomrp.saas.model.Empresa;
 import bo.edu.uagrm.nexomrp.saas.model.PagoAuditoria;
@@ -160,6 +165,104 @@ public class SaasService {
                 .stream()
                 .map(this::mapearTenantResumen)
                 .toList();
+    }
+
+    /**
+     * Ficha de una empresa para el Super Admin: datos de la cuenta, suscripción, consumo frente a los
+     * límites del plan, módulos, solicitudes de cambio de plan e historial de la suscripción.
+     */
+    @Transactional(readOnly = true)
+    public TenantDetalleResponse obtenerDetalleTenant(Long empresaId) {
+        Empresa empresa = empresaRepository.findById(empresaId)
+                .filter(Empresa::isActivo)
+                .orElseThrow(() -> new NotFoundException("Empresa no encontrada."));
+        SuscripcionEmpresa suscripcion = suscripcionEmpresaRepository
+                .findFirstByEmpresaIdOrderByIdDesc(empresaId)
+                .orElse(null);
+        PlanSuscripcion plan = suscripcion == null ? null : suscripcion.getPlan();
+
+        List<UsoRecurso> uso = List.of(
+                new UsoRecurso("USUARIOS", usuarioRepository.countByEmpresaId(empresaId),
+                        plan == null ? null : plan.getMaxUsuarios()),
+                new UsoRecurso("ALMACENES", almacenRepository.countGlobalByEmpresaId(empresaId),
+                        plan == null ? null : plan.getMaxAlmacenes()),
+                new UsoRecurso("ARTICULOS", articuloRepository.countGlobalByEmpresaId(empresaId),
+                        plan == null ? null : plan.getMaxArticulos()));
+        SuscripcionDetalle detalle = suscripcion == null ? null : new SuscripcionDetalle(
+                suscripcion.getId(),
+                plan == null ? null : plan.getId(),
+                plan == null ? null : plan.getNombre(),
+                suscripcion.getPeriodicidad(),
+                suscripcion.getEstado(),
+                suscripcion.getEstadoPago(),
+                suscripcion.getFechaInicio(),
+                suscripcion.getFechaFin(),
+                suscripcion.getMetodoPago(),
+                suscripcion.getMontoPagado(),
+                suscripcion.getReferenciaPago());
+        List<MovimientoSuscripcion> historial = pagoAuditoriaRepository.findByIdEmpresaOrderByIdDesc(empresaId)
+                .stream()
+                .limit(50)
+                .map(p -> new MovimientoSuscripcion(p.getId(), p.getFechaUtc(), p.getAccion(),
+                        p.getEstadoAnterior(), p.getEstadoNuevo(), p.getEstadoPagoNuevo(), p.getMotivo(),
+                        p.getIpOrigen()))
+                .toList();
+        List<SolicitudUpgradeResponse> solicitudes = solicitudUpgradeRepository.findByIdEmpresaOrderByIdDesc(empresaId)
+                .stream()
+                .limit(20)
+                .map(SolicitudUpgradeResponse::from)
+                .toList();
+        List<String> modulos = plan == null || plan.getModulos() == null
+                ? List.of()
+                : plan.getModulos().stream().sorted().toList();
+        return new TenantDetalleResponse(mapearTenantResumen(empresa), empresa.getCodigoEmpresa(),
+                empresa.getTipoRubro(), detalle, uso, modulos, historial, solicitudes);
+    }
+
+    /**
+     * El Super Admin cambia el plan, la periodicidad o la vigencia sin pasar por un pago (cortesías,
+     * correcciones, bajas de plan). Si la vigencia nueva no venció, una suscripción vencida vuelve a
+     * quedar activa; las suspendidas o canceladas se reactivan con su propia acción.
+     */
+    public TenantDetalleResponse modificarSuscripcion(Long empresaId, ModificarSuscripcionRequest request,
+            String ipOrigen) {
+        Empresa empresa = empresaRepository.findById(empresaId)
+                .filter(Empresa::isActivo)
+                .orElseThrow(() -> new NotFoundException("Empresa no encontrada."));
+        SuscripcionEmpresa suscripcion = suscripcionEmpresaRepository
+                .findFirstByEmpresaIdOrderByIdDesc(empresaId)
+                .orElseThrow(() -> new NotFoundException("No se encontró una suscripción para la empresa."));
+        PlanSuscripcion plan = planSuscripcionRepository.findById(request.planId())
+                .orElseThrow(() -> new NotFoundException("El plan elegido no existe."));
+        LocalDate hoy = LocalDate.now();
+        if (request.fechaFin() != null && request.fechaFin().isBefore(hoy)) {
+            throw new BadRequestException("La vigencia debe terminar hoy o después.");
+        }
+
+        String planAnterior = suscripcion.getPlan() == null ? "sin plan" : suscripcion.getPlan().getNombre();
+        String estadoAnterior = suscripcion.getEstado();
+        String estadoPagoAnterior = suscripcion.getEstadoPago();
+        suscripcion.setPlan(plan);
+        suscripcion.setPeriodicidad(request.periodicidad());
+        if (request.fechaFin() != null) {
+            suscripcion.setFechaFin(request.fechaFin());
+        }
+        boolean vigente = suscripcion.getFechaFin() == null || !suscripcion.getFechaFin().isBefore(hoy);
+        if ("VENCIDA".equalsIgnoreCase(estadoAnterior) && vigente) {
+            suscripcion.setEstado("ACTIVA");
+        }
+        suscripcionEmpresaRepository.save(suscripcion);
+
+        String motivo = "Ajuste de la plataforma: " + planAnterior + " → " + plan.getNombre() + " ("
+                + request.periodicidad().toLowerCase(Locale.ROOT) + ", vence "
+                + (suscripcion.getFechaFin() == null ? "sin fecha" : suscripcion.getFechaFin()) + "). "
+                + request.motivo().trim();
+        registrarAuditoriaPago(empresa.getId(), suscripcion.getId(), null, "AJUSTE_SUPER_ADMIN",
+                estadoAnterior, suscripcion.getEstado(), estadoPagoAnterior, suscripcion.getEstadoPago(),
+                motivo.length() > 500 ? motivo.substring(0, 500) : motivo, ipOrigen);
+        LOGGER.info("Suscripción de la empresa {} ajustada por la plataforma: {} -> {}",
+                empresaId, planAnterior, plan.getNombre());
+        return obtenerDetalleTenant(empresaId);
     }
 
     public void cambiarEstadoTenant(Long empresaId, CambiarEstadoTenantRequest request) {

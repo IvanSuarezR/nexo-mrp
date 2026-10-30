@@ -80,6 +80,42 @@ o JSON.
 Pantalla **Administración › Bitácora** (`/bitacora`): filtros, tabla paginada con detalle de cada
 registro (navegador, operación del sistema, datos enviados, hash) y botón **Verificar integridad**.
 
+## Bitácoras de las empresas para el Super Admin (30/10/2026)
+
+El Super Admin ve sin clave la bitácora de la plataforma (`GET /api/auditoria`, sus propias
+operaciones). Las bitácoras de las empresas y la caja negra se abren con la **clave de la bitácora**
+(`BITACORA_CLAVE`, la misma que cifra los archivos):
+
+1. `POST /api/auditoria/desbloquear {clave}` compara la clave en tiempo constante y emite un **pase**
+   firmado con HMAC-SHA256 (llave derivada de la clave, no la clave misma) que vale **30 minutos** y
+   solo para ese usuario. Tras 5 claves incorrectas en 15 minutos se rechazan sus intentos hasta que
+   pase la ventana. Sin `BITACORA_CLAVE` en el servidor responde 409.
+2. Las consultas llevan el pase en la cabecera `X-Bitacora-Pase`. Sin pase, vencido, alterado o de
+   otro usuario: 403 con el código `BITACORA_BLOQUEADA`, y la pantalla vuelve a pedir la clave.
+
+| Endpoint (Super Admin con pase) | Qué |
+|---|---|
+| `GET /api/auditoria/empresas/{id}` | Bitácora de una empresa, con los mismos filtros que `GET /api/auditoria` |
+| `GET /api/auditoria/empresas/{id}/verificar` | Integridad de la cadena de esa empresa |
+| `GET /api/auditoria/caja-negra` | Archivos cifrados de la plataforma comparados con la tabla |
+| `GET /api/auditoria/empresas/{id}/caja-negra` | Lo mismo para una empresa |
+
+La **caja negra** (`AuditoriaService.cajaNegra` sobre `BitacoraArchivoService.leer`) descifra los
+archivos más recientes y marca cada registro como `COINCIDE`, `DIFERENTE` (la base no guarda lo
+mismo que el archivo) o `FALTA_EN_BASE` (el archivo tiene un registro que la tabla ya no tiene).
+
+Cada apertura, lectura de la caja negra y verificación queda en la bitácora de la plataforma
+(`DESBLOQUEO_BITACORA`, `LECTURA_CAJA_NEGRA`, `VERIFICACION_BITACORA`), también los intentos con una
+clave incorrecta. La clave nunca se guarda en el navegador: solo el pase, en memoria
+(`bitacora-pase.store.ts`), y se olvida al cerrar sesión.
+
+Pantalla **Plataforma › Bitácoras** (`/saas-admin/bitacoras`): a la izquierda **Plataforma (Super
+Admin)** y las empresas (con **Buscar empresa**); a la derecha el visor (`bitacora-visor.ts`) con
+**Clave de la bitácora** › **Abrir bitácoras**, las pestañas **Registros** y **Caja negra**,
+**Verificar integridad** y **Cerrar**. La ficha de cada empresa usa el mismo visor en su pestaña
+**Bitácora**. La tabla es un componente compartido (`shared/components/bitacora-tabla`) que también usa
+la pantalla del Admin.
+
 ## Configuración
 
 | Variable | Uso |
@@ -101,3 +137,7 @@ El workflow `deploy-gcp.yml` crea el secreto `nexomrp-bitacora-clave` si no exis
 - `AuditoriaPostgresIntegrationTest` (con `NEXOMRP_TEST_POSTGRES_URL`): los disparadores rechazan
   UPDATE, DELETE y TRUNCATE.
 - `bitacora.spec.ts`: pantalla, filtros y resultado de la verificación.
+- `BitacoraClaveIntegrationTest` (con una clave de prueba): sin pase la bitácora de una empresa sigue
+  cerrada y con la clave correcta se abre; tras cinco claves incorrectas se rechazan los intentos; la
+  caja negra delata un registro cambiado o borrado en la base; el Admin de una empresa no abre
+  bitácoras ajenas ni la caja negra.

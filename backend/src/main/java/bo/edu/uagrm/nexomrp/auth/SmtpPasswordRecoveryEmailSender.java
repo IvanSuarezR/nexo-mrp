@@ -30,8 +30,7 @@ public class SmtpPasswordRecoveryEmailSender implements PasswordRecoveryEmailSen
 
     @Override
     public void enviar(String correoDestino, String token) {
-        String base = urlFrontend.replaceAll("#.*$", "");
-        String enlace = base + "#" + java.net.URLEncoder.encode(token, java.nio.charset.StandardCharsets.UTF_8);
+        String enlace = PasswordRecoveryService.enlace(urlFrontend, token);
 
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(remitente);

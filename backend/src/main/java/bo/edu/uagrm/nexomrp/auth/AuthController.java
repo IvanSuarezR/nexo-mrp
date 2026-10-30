@@ -44,6 +44,19 @@ public class AuthController {
         return authService.updateCurrentUser(principal.getName(), request);
     }
 
+    /** Apariencia propia (claro, oscuro, del sistema o la de la empresa); la puede cambiar cualquiera. */
+    @PutMapping("/me/preferencias")
+    CurrentUserResponse actualizarPreferencias(@Valid @RequestBody AuthDtos.PreferenciasRequest request,
+            Principal principal) {
+        return authService.actualizarPreferencias(principal.getName(), request);
+    }
+
+    /** Pública: la pantalla de recuperación explica qué pasa según haya correo o no. */
+    @GetMapping("/recuperacion")
+    AuthDtos.RecuperacionEstadoResponse estadoRecuperacion() {
+        return authService.estadoRecuperacion();
+    }
+
     @PostMapping("/refresh")
     LoginResponse refresh(Principal principal) {
         return authService.refresh(principal.getName());

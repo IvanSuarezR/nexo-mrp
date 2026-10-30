@@ -39,6 +39,11 @@ export class UsuariosService {
     return this.http.put<UsuarioResponse>(`${this.baseUrl}/${id}`, request);
   }
 
+  /** POST /api/users/{id}/enlace-recuperacion — enlace de un solo uso para una contraseña nueva. */
+  enlaceRecuperacion(id: number): Observable<{ enlace: string; venceEn: string }> {
+    return this.http.post<{ enlace: string; venceEn: string }>(`${this.baseUrl}/${id}/enlace-recuperacion`, null);
+  }
+
   updateRoles(id: number, rolIds: number[]): Observable<UsuarioResponse> {
     return this.http.put<UsuarioResponse>(`${this.baseUrl}/${id}/roles`, { rolIds });
   }

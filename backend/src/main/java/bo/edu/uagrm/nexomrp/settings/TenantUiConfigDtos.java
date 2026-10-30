@@ -40,7 +40,9 @@ public final class TenantUiConfigDtos {
             boolean logoDisponible,
             String logoUrl,
             Instant actualizadoEn,
-            String actualizadoPor) {
+            String actualizadoPor,
+            /* Razón social de la empresa: la app móvil y la web la muestran junto al logo. */
+            String nombreEmpresa) {
     }
 
     public record PublicConfigResponse(

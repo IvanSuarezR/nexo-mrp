@@ -43,6 +43,19 @@ export class Login implements OnInit {
   readonly logoSrc = this.theme.logoSrc;
   readonly loadError = this.theme.loadError;
 
+  protected readonly puntos = [
+    { icono: 'pi-calendar', texto: 'Planificación MRP' },
+    { icono: 'pi-box', texto: 'Inventario al día' },
+    { icono: 'pi-sitemap', texto: 'Listas de materiales' },
+    { icono: 'pi-mobile', texto: 'App con escáner' },
+  ];
+
+  /** Los errores de un campo se muestran al salir de él o al intentar ingresar, no mientras se escribe. */
+  protected mostrarError(campo: 'email' | 'password'): boolean {
+    const control = this.form.controls[campo];
+    return control.invalid && control.touched;
+  }
+
   ngOnInit(): void {
     this.theme.loadPublic().subscribe();
   }

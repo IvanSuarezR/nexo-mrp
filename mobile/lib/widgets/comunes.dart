@@ -34,6 +34,7 @@ String etiqueta(String codigo) {
     'MATERIA_PRIMA': 'Materia prima',
     'PRODUCTO_TERMINADO': 'Producto terminado',
     'PENDIENTE_VERIFICACION': 'Por verificar',
+    'BASICO': 'Básico',
   };
   final conocida = conocidas[codigo];
   if (conocida != null) return conocida;

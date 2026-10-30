@@ -1,121 +1,181 @@
-<div class="min-h-screen w-full flex items-center justify-center bg-slate-50 text-slate-800 font-sans selection:bg-emerald-400 selection:text-slate-950 p-4 sm:p-6">
-  
-  <!-- Contenedor Centrado -->
-  <div class="w-full max-w-md mx-auto flex flex-col items-center">
+<main class="flex min-h-screen w-full bg-app-bg font-sans text-ink">
+  <!-- Panel de marca (escritorio): la misma línea visual de la portada -->
+  <section
+    class="relative hidden w-[52%] flex-col justify-between overflow-hidden bg-slate-950 px-10 py-10 text-white lg:flex xl:px-16"
+    aria-label="NexoMRP"
+  >
+    <div class="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-brand opacity-25 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-40 -left-24 h-96 w-96 rounded-full bg-brand opacity-15 blur-3xl"></div>
 
-    <!-- Tarjeta del Formulario -->
-    <div class="w-full bg-white border border-slate-200/80 rounded-3xl p-8 sm:p-10 shadow-xl shadow-slate-200/50">
-      
-      <div class="text-center mb-6">
-        <!-- Logo de la empresa (personalización) o el de NexoMRP por defecto -->
-        <img
-          [src]="logoSrc() || '/logo-nexo2.png'"
-          [alt]="'LOGIN.iconAlt' | translate"
-          class="w-20 h-20 mx-auto object-contain mb-3"
-        />
-        <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-          {{ 'LOGIN.title' | translate }}
-        </h1>
-        <p class="text-xs text-slate-500 mt-1">
-          {{ 'LOGIN.subtitle' | translate }}
-        </p>
-        @if (loadError()) {
-          <div role="alert" class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-left text-xs text-amber-800">
-            <span>{{ 'THEME.loadErrorDetail' | translate }}</span>
-            <button type="button" (click)="retryThemeLoad()" class="ml-2 font-semibold underline">
-              {{ 'THEME.retry' | translate }}
-            </button>
+    <a routerLink="/" class="relative z-10 flex w-fit items-center gap-3 no-underline">
+      <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-white p-1.5 tema-fijo-claro">
+        <img [src]="logoSrc() || '/logo-nexo2.png'" alt="" class="max-h-full max-w-full object-contain" />
+      </span>
+      <span class="text-lg font-bold tracking-tight text-white">NexoMRP</span>
+    </a>
+
+    <div class="relative z-10 max-w-lg space-y-6">
+      <p class="text-meta font-bold uppercase tracking-[0.18em] text-slate-300">Tu producción, en buenas manos</p>
+      <h2 class="text-4xl font-bold leading-tight tracking-tight text-white xl:text-[2.75rem]">
+        Planifica, controla y haz crecer tu producción.
+      </h2>
+      <p class="text-sm leading-relaxed text-slate-300">
+        Inventario, listas de materiales, plan maestro y cálculo MRP en una sola plataforma, también desde el celular.
+      </p>
+      <ul class="grid grid-cols-2 gap-3 text-sm">
+        @for (punto of puntos; track punto.texto) {
+          <li class="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5">
+            <i class="pi {{ punto.icono }} text-base text-white" aria-hidden="true"></i>
+            <span class="text-slate-200">{{ punto.texto }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+
+    <!-- Vista previa del producto -->
+    <div class="relative z-10 grid max-w-lg grid-cols-3 gap-3" aria-hidden="true">
+      <div class="rounded-xl border border-white/10 bg-white/5 p-3">
+        <p class="text-meta text-slate-400">Órdenes sugeridas</p>
+        <p class="mt-1 text-2xl font-bold text-white">12</p>
+        <p class="text-meta text-emerald-300">por el MRP esta semana</p>
+      </div>
+      <div class="rounded-xl border border-white/10 bg-white/5 p-3">
+        <p class="text-meta text-slate-400">Stock disponible</p>
+        <p class="mt-1 text-2xl font-bold text-white">40.320</p>
+        <p class="text-meta text-slate-400">unidades en 4 almacenes</p>
+      </div>
+      <div class="rounded-xl border border-white/10 bg-white/5 p-3">
+        <p class="text-meta text-slate-400">Pedidos a tiempo</p>
+        <p class="mt-1 text-2xl font-bold text-white">98 %</p>
+        <div class="mt-1.5 flex h-6 items-end gap-1">
+          @for (barra of [40, 65, 50, 80, 72, 95]; track $index) {
+            <span class="flex-1 rounded-t bg-brand" [style.height.%]="barra"></span>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Formulario -->
+  <section class="flex min-h-screen flex-1 flex-col items-center justify-center px-4 py-8 sm:px-8">
+    <div class="w-full max-w-[26rem]">
+      <!-- Encabezado del celular -->
+      <a routerLink="/" class="mb-8 flex items-center justify-center gap-2.5 no-underline lg:hidden">
+        <img [src]="logoSrc() || '/logo-nexo2.png'" [alt]="'LOGIN.iconAlt' | translate" class="h-11 w-11 object-contain" />
+        <span class="text-xl font-bold tracking-tight text-ink">NexoMRP</span>
+      </a>
+
+      <div class="rounded-2xl border border-line bg-card p-6 shadow-xl shadow-slate-900/5 sm:p-8">
+        <div class="mb-6">
+          <h1 class="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{{ 'LOGIN.title' | translate }}</h1>
+          <p class="mt-1.5 text-sm text-muted">Accede a tu cuenta y continúa con tu producción.</p>
+          @if (loadError()) {
+            <div role="alert" class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-left text-meta text-amber-800">
+              <span>{{ 'THEME.loadErrorDetail' | translate }}</span>
+              <button type="button" (click)="retryThemeLoad()" class="ml-2 font-semibold underline">
+                {{ 'THEME.retry' | translate }}
+              </button>
+            </div>
+          }
+        </div>
+
+        @if (error()) {
+          <div role="alert" class="mb-5 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-meta font-medium text-rose-700">
+            <i class="pi pi-exclamation-circle mt-0.5" aria-hidden="true"></i>
+            <span>{{ error() }}</span>
           </div>
         }
-      </div>
 
-      <!-- Mensaje de error -->
-      @if (error()) {
-        <div class="mb-5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-center gap-2">
-          <i class="pi pi-exclamation-circle text-rose-600"></i>
-          <span>{{ error() }}</span>
-        </div>
-      }
-
-      <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4">
-        
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Correo de trabajo *</label>
-          <input
-            type="email"
-            formControlName="email"
-            placeholder="carlos@tuempresa.com"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs text-slate-900 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all"
-          />
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label class="text-xs font-bold text-slate-700">Contraseña *</label>
-            <a routerLink="/recuperar-password" class="text-[11px] font-medium text-emerald-600 hover:text-emerald-700">
-              ¿Olvidaste tu contraseña?
-            </a>
+        <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4" novalidate>
+          <div>
+            <label for="login-email" class="mb-1.5 block text-meta font-semibold text-ink">Correo de trabajo</label>
+            <div class="relative">
+              <i class="pi pi-envelope pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-muted" aria-hidden="true"></i>
+              <input
+                id="login-email"
+                type="email"
+                formControlName="email"
+                autocomplete="email"
+                placeholder="tu@empresa.com"
+                [attr.aria-invalid]="mostrarError('email')"
+                [attr.aria-describedby]="mostrarError('email') ? 'login-email-error' : null"
+                class="h-11 w-full rounded-xl border bg-card pl-10 pr-3 text-sm text-ink outline-none placeholder:text-muted focus:border-brand focus:ring-4 focus:ring-brand/15"
+                [class]="mostrarError('email') ? 'border-danger' : 'border-line'"
+              />
+            </div>
+            @if (mostrarError('email')) {
+              <p id="login-email-error" class="mt-1 text-meta font-medium text-danger">Escribe un correo válido, por ejemplo carla&#64;empresa.com.</p>
+            }
           </div>
-          <div class="relative">
-            <input
-              [type]="showPassword() ? 'text' : 'password'"
-              formControlName="password"
-              placeholder="Tu contraseña de acceso"
-              class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-300 bg-white text-xs text-slate-900 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all"
-            />
-            <button
-              type="button"
-              (click)="togglePassword()"
-              class="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-slate-600 text-xs cursor-pointer focus:outline-none"
-            >
-              <i [class]="showPassword() ? 'pi pi-eye-slash' : 'pi pi-eye'"></i>
-            </button>
-          </div>
-        </div>
 
-        <div class="flex items-center justify-between pt-1">
-          <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              formControlName="rememberMe"
-              class="w-4 h-4 rounded text-emerald-500 focus:ring-emerald-400 border-slate-300"
-            />
+          <div>
+            <div class="mb-1.5 flex items-center justify-between">
+              <label for="login-password" class="text-meta font-semibold text-ink">Contraseña</label>
+              <a routerLink="/recuperar-password" class="text-meta font-semibold text-brand hover:underline">¿Olvidaste tu contraseña?</a>
+            </div>
+            <div class="relative">
+              <i class="pi pi-lock pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-muted" aria-hidden="true"></i>
+              <input
+                id="login-password"
+                [type]="showPassword() ? 'text' : 'password'"
+                formControlName="password"
+                autocomplete="current-password"
+                placeholder="Tu contraseña"
+                [attr.aria-invalid]="mostrarError('password')"
+                [attr.aria-describedby]="mostrarError('password') ? 'login-password-error' : null"
+                class="h-11 w-full rounded-xl border bg-card pl-10 pr-11 text-sm text-ink outline-none placeholder:text-muted focus:border-brand focus:ring-4 focus:ring-brand/15"
+                [class]="mostrarError('password') ? 'border-danger' : 'border-line'"
+              />
+              <button
+                type="button"
+                (click)="togglePassword()"
+                class="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted hover:bg-subtle hover:text-ink"
+                [attr.aria-label]="showPassword() ? 'Ocultar la contraseña' : 'Mostrar la contraseña'"
+                [attr.aria-pressed]="showPassword()"
+              >
+                <i [class]="showPassword() ? 'pi pi-eye-slash text-sm' : 'pi pi-eye text-sm'" aria-hidden="true"></i>
+              </button>
+            </div>
+            @if (mostrarError('password')) {
+              <p id="login-password-error" class="mt-1 text-meta font-medium text-danger">La contraseña tiene al menos 8 caracteres.</p>
+            }
+          </div>
+
+          <label class="flex w-fit cursor-pointer select-none items-center gap-2 text-meta text-ink">
+            <input type="checkbox" formControlName="rememberMe" class="h-4 w-4 rounded border-line accent-[var(--color-brand)]" />
             <span>Recordarme en este equipo</span>
           </label>
-        </div>
 
-        <div class="pt-2">
           <button
             type="submit"
-            [disabled]="form.invalid || loading()"
-            class="w-full py-3.5 rounded-xl bg-[#27e3ab] hover:bg-[#20cf9b] text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-2"
+            [disabled]="loading()"
+            class="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand text-sm font-bold text-[var(--tenant-primary-contrast)] shadow-md shadow-slate-900/10 hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-60"
           >
             @if (loading()) {
-              <i class="pi pi-spin pi-spinner text-xs"></i>
-              <span>Autenticando...</span>
+              <i class="pi pi-spin pi-spinner text-meta" aria-hidden="true"></i>
+              <span>Ingresando…</span>
             } @else {
               <span>Ingresar a la plataforma</span>
-              <i class="pi pi-arrow-right text-xs"></i>
+              <i class="pi pi-arrow-right text-meta" aria-hidden="true"></i>
             }
           </button>
+        </form>
+
+        <div class="mt-6 flex items-start gap-3 rounded-xl border border-line bg-subtle p-4">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
+            <i class="pi pi-building" aria-hidden="true"></i>
+          </span>
+          <div class="text-meta">
+            <p class="font-bold text-ink">¿Eres una empresa nueva?</p>
+            <p class="mt-0.5 text-muted">Prueba NexoMRP 14 días gratis, sin tarjeta.</p>
+            <a routerLink="/registro-empresa" class="mt-1.5 inline-flex items-center gap-1 font-bold text-brand hover:underline">
+              Crear una cuenta <i class="pi pi-arrow-right text-[10px]" aria-hidden="true"></i>
+            </a>
+          </div>
         </div>
-
-      </form>
-
-      <div class="mt-6 pt-5 border-t border-slate-100 text-center text-xs text-slate-500">
-        <span>¿No tienes una cuenta? </span>
-        <a routerLink="/registro-empresa" class="font-bold text-emerald-600 hover:text-emerald-700">
-          Regístrate →
-        </a>
       </div>
 
+      <p class="mt-6 text-center text-meta text-muted">&copy; {{ year }} NexoMRP. Todos los derechos reservados.</p>
     </div>
-
-    <!-- Footer discreto inferior -->
-    <div class="mt-6 text-center text-[11px] text-muted">
-      &copy; {{ year }} NexoMRP. Todos los derechos reservados.
-    </div>
-
-  </div>
-
-</div>
+  </section>
+</main>

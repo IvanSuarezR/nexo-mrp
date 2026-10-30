@@ -104,7 +104,10 @@ public class RolBaseService {
 
             // Suscripción
             new String[]{"SUSCRIPCION", "LEER"},
-            new String[]{"SUSCRIPCION", "CONSULTAR"}
+            new String[]{"SUSCRIPCION", "CONSULTAR"},
+
+            // Personalización de la empresa (colores, logo, idioma y menú)
+            new String[]{"PERSONALIZACION", "EDITAR"}
     );
 
     private final RolRepository rolRepository;

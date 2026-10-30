@@ -1,16 +1,29 @@
 import { DOCUMENT } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { MessageService } from 'primeng/api';
 import { TranslateService } from '@ngx-translate/core';
 import { catchError, map, Observable, of, switchMap, tap } from 'rxjs';
 import { environment } from '@env/environment';
+import type { TemaPreferido } from '@core/auth/auth.models';
 import {
   contrastText,
   DEFAULT_TENANT_UI_CONFIG,
   PublicTenantUiConfig,
   TenantUiConfig,
 } from './tenant-ui-config.model';
+
+/** Última apariencia elegida en este navegador: evita el destello claro antes de cargar la sesión. */
+export const TEMA_KEY = 'nexomrp.tema';
+
+function leerTemaGuardado(): TemaPreferido {
+  try {
+    const valor = localStorage.getItem(TEMA_KEY);
+    return valor === 'CLARO' || valor === 'OSCURO' || valor === 'SISTEMA' ? valor : 'EMPRESA';
+  } catch {
+    return 'EMPRESA';
+  }
+}
 
 @Injectable({ providedIn: 'root' })
 export class TenantThemeService {
@@ -27,6 +40,52 @@ export class TenantThemeService {
 
   readonly config = this.configState.asReadonly();
   readonly logoSrc = this.logoState.asReadonly();
+
+  /** Apariencia que eligió la persona; EMPRESA respeta la personalización de su empresa. */
+  private readonly temaState = signal<TemaPreferido>(leerTemaGuardado());
+  private readonly sistemaOscuro = signal(false);
+  readonly tema = this.temaState.asReadonly();
+  /** Modo que se ve en pantalla después de combinar la elección personal y la de la empresa. */
+  readonly modoEfectivo = computed<'CLARO' | 'OSCURO'>(() => {
+    switch (this.temaState()) {
+      case 'CLARO':
+        return 'CLARO';
+      case 'OSCURO':
+        return 'OSCURO';
+      case 'SISTEMA':
+        return this.sistemaOscuro() ? 'OSCURO' : 'CLARO';
+      default:
+        return this.configState().modoTema;
+    }
+  });
+
+  constructor() {
+    const consulta = this.document.defaultView?.matchMedia?.('(prefers-color-scheme: dark)');
+    if (consulta) {
+      this.sistemaOscuro.set(consulta.matches);
+      consulta.addEventListener?.('change', (evento) => {
+        this.sistemaOscuro.set(evento.matches);
+        this.aplicarModo();
+      });
+    }
+    this.aplicarModo();
+  }
+
+  /** Aplica la apariencia elegida sin esperar al servidor; la guarda en este navegador. */
+  establecerTema(tema: TemaPreferido): void {
+    this.temaState.set(tema);
+    try {
+      localStorage.setItem(TEMA_KEY, tema);
+    } catch {
+      // Sin almacenamiento local (modo privado) la elección vale para esta sesión.
+    }
+    this.aplicarModo();
+  }
+
+  private aplicarModo(): void {
+    this.document.documentElement.dataset['theme'] = this.modoEfectivo() === 'OSCURO' ? 'dark' : 'light';
+  }
+
   loadAuthenticated(): Observable<TenantUiConfig> {
     this.lastLoadWasPublic.set(false);
     this.loadError.set(false);
@@ -62,7 +121,7 @@ export class TenantThemeService {
   apply(config: TenantUiConfig): void {
     this.configState.set(config);
     const root = this.document.documentElement;
-    root.dataset['theme'] = config.modoTema === 'OSCURO' ? 'dark' : 'light';
+    this.aplicarModo();
     root.lang = config.idiomaDefecto;
     root.style.setProperty('--tenant-primary', config.colorPrimario);
     root.style.setProperty('--tenant-secondary', config.colorSecundario);

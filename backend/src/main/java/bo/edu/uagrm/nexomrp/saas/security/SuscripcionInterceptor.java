@@ -80,6 +80,8 @@ public class SuscripcionInterceptor implements HandlerInterceptor {
     private boolean isExemptUri(String uri) {
         return uri.startsWith("/api/auth/")
                 || uri.startsWith("/api/saas/")
+                // Con la suscripción vencida también hay que poder preguntar cómo renovarla.
+                || uri.startsWith("/api/ayuda")
                 || uri.startsWith("/actuator/")
                 || uri.startsWith("/error")
                 || uri.startsWith("/h2-console");

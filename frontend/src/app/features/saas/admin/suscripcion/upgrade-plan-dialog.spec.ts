@@ -75,4 +75,21 @@ describe('UpgradePlanDialog', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.selectedPlanId()).toBe(3);
   });
+
+  it('al elegir un plan pasa al pago, y vuelve a elegir con Cambiar', () => {
+    const dialogo = abrir(4);
+    expect(dialogo.paso()).toBe('plan');
+    dialogo.elegirYContinuar(2);
+    expect(dialogo.selectedPlanId()).toBe(2);
+    expect(dialogo.paso()).toBe('pago');
+  });
+
+  it('si el plan ya venía elegido (desde el registro), empieza en el pago', () => {
+    expect(abrir(4, 3).paso()).toBe('pago');
+  });
+
+  it('las tarjetas muestran solo los planes superiores al actual', () => {
+    const dialogo = abrir(1);
+    expect(dialogo.superiores().map((r) => r.plan.id)).toEqual([2, 3]);
+  });
 });

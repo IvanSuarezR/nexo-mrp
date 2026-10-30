@@ -45,6 +45,10 @@ void main() {
     expect(guia.buscar('como creo pedidos', admin).first.id, 'registrar-pedido');
     expect(guia.buscar('quiero ejecutar el mrp', admin).first.id, 'ejecutar-mrp');
     expect(guia.buscar('donde veo el kardex', admin).first.id, 'kardex');
+    // "Receta" es como se le dice a la estructura de un producto (BOM).
+    expect(guia.buscar('como cargo la receta de un producto', admin).first.id, 'crear-bom');
+    // Gana el tema que explica más de la pregunta: "logo" pesa más que el verbo "cambiar".
+    expect(guia.buscar('como cambio el logo', admin).first.id, 'personalizar');
   });
 
   test('la bienvenida sugiere tareas del usuario y lo propio del celular', () {
@@ -54,8 +58,14 @@ void main() {
     expect(sugeridas, isNot(contains('¿Cómo creo un pedido?')));
   });
 
+  test('una tarea no disponible dice el motivo, como en la web', () {
+    expect(textoBloqueo('NIVEL'), 'No disponible para tu nivel');
+    expect(textoBloqueo('PERMISO'), 'Tu rol no tiene este permiso');
+    expect(textoBloqueo('PLAN'), 'No incluido en tu plan');
+  });
+
   test('sin coincidencias no inventa una respuesta', () {
-    expect(guia.buscar('receta de cocina', admin), isEmpty);
+    expect(guia.buscar('¿Va a llover mañana?', admin), isEmpty);
     expect(guia.buscar('¿?', admin), isEmpty);
   });
 

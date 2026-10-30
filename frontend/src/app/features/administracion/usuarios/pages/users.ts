@@ -16,10 +16,12 @@ import {
   UpdateUsuarioRequest,
   UsuarioResponse,
 } from '@shared/models/usuario.model';
+import { SuscripcionResumenResponse } from '@shared/models/suscripcion-resumen.model';
 import { RolResponse } from '../models/rol.model';
 import { RolesService } from '../services/roles.service';
 import { UsuariosService } from '../services/usuarios.service';
 import { getRoleBadgeClass, rolLabel } from '../utils/rol-labels';
+import { FocoDeDialogo } from '@shared/utils/foco-dialogo';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -48,10 +50,19 @@ export class Users implements OnInit {
 
   readonly pageSize = 10;
 
+  /** El Super Admin administra aquí las cuentas de plataforma; el Admin, los usuarios de su empresa. */
+  readonly esSuperAdmin = this.auth.esSuperAdmin;
+
   // Permisos granulares (ADMINISTRADOR siempre tiene permiso garantizado en hasPermission)
-  readonly canCrear = computed(() => this.auth.hasPermission(Permissions.SEGURIDAD_CREAR));
-  readonly canEditar = computed(() => this.auth.hasPermission(Permissions.SEGURIDAD_EDITAR));
-  readonly canDesactivar = computed(() => this.auth.hasPermission(Permissions.SEGURIDAD_DESACTIVAR));
+  readonly canCrear = computed(
+    () => this.esSuperAdmin() || this.auth.hasPermission(Permissions.SEGURIDAD_CREAR),
+  );
+  readonly canEditar = computed(
+    () => this.esSuperAdmin() || this.auth.hasPermission(Permissions.SEGURIDAD_EDITAR),
+  );
+  readonly canDesactivar = computed(
+    () => this.esSuperAdmin() || this.auth.hasPermission(Permissions.SEGURIDAD_DESACTIVAR),
+  );
 
   // Estado reactivo con señales
   readonly usuarios = signal<UsuarioResponse[]>([]);
@@ -60,6 +71,20 @@ export class Users implements OnInit {
   readonly loading = signal(false);
   readonly saving = signal(false);
   readonly errorMessage = signal<string | null>(null);
+
+  // Cuotas de suscripción SaaS del Tenant
+  readonly suscripcion = signal<SuscripcionResumenResponse | null>(null);
+  readonly usuariosConsumo = computed(() => this.suscripcion()?.usuarios ?? null);
+  readonly limiteAlcanzado = computed(() => {
+    const u = this.usuariosConsumo();
+    if (!u || u.ilimitado || u.limite === null) return false;
+    return u.usados >= u.limite;
+  });
+  readonly porcentajeUso = computed(() => {
+    const u = this.usuariosConsumo();
+    if (!u || !u.limite || u.ilimitado) return 0;
+    return Math.min(100, Math.round((u.usados / u.limite) * 100));
+  });
 
   // Filtros
   readonly searchTerm = signal('');
@@ -129,6 +154,40 @@ export class Users implements OnInit {
   ngOnInit(): void {
     this.cargarRoles();
     this.cargar();
+    this.cargarSuscripcion();
+  }
+
+  cargarSuscripcion(): void {
+    // Las cuentas de plataforma no consumen el cupo de usuarios de ningún plan.
+    if (this.esSuperAdmin()) {
+      return;
+    }
+    this.usuariosService.getSuscripcion().subscribe({
+      next: (sub) => this.suscripcion.set(sub),
+      error: () => {},
+    });
+  }
+
+  nivelLabel(nivel: UsuarioResponse['nivel']): string {
+    switch (nivel) {
+      case 'SUPER_ADMIN':
+        return 'Super Admin';
+      case 'ADMIN':
+        return 'Admin';
+      default:
+        return 'Usuario';
+    }
+  }
+
+  nivelClass(nivel: UsuarioResponse['nivel']): string {
+    switch (nivel) {
+      case 'SUPER_ADMIN':
+        return 'bg-violet-50 text-violet-700 border-violet-200';
+      case 'ADMIN':
+        return 'bg-blue-50 text-blue-700 border-blue-200';
+      default:
+        return 'bg-slate-50 text-slate-600 border-slate-200';
+    }
   }
 
   setSearch(value: string): void {
@@ -175,6 +234,7 @@ export class Users implements OnInit {
         this.loading.set(false);
       },
     });
+    this.cargarSuscripcion();
   }
 
   // Detalle flotante modal (Requisito 5b)
@@ -207,6 +267,14 @@ export class Users implements OnInit {
   // Modal de creación / edición
   abrirCrear(): void {
     if (!this.canCrear()) return;
+    if (this.limiteAlcanzado()) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Límite de usuarios alcanzado',
+        detail: 'Has alcanzado la cantidad máxima de usuarios permitida por tu plan. Mejora tu suscripción para agregar más.',
+      });
+      return;
+    }
     this.isEditing.set(false);
     this.editingId.set(null);
     this.formNombre = '';
@@ -369,6 +437,28 @@ export class Users implements OnInit {
         });
       },
     });
+  }
+
+  /** Enlace de recuperación generado para entregar a la persona. */
+  /** Devuelve el foco al botón de la fila al cerrar el diálogo del enlace. */
+  protected readonly foco = new FocoDeDialogo();
+  readonly enlace = signal<{ email: string; enlace: string; venceEn: string } | null>(null);
+
+  generarEnlace(user: UsuarioResponse): void {
+    this.foco.recordar();
+    this.usuariosService.enlaceRecuperacion(user.id).subscribe({
+      next: (respuesta) => this.enlace.set({ email: user.email, ...respuesta }),
+      error: (err) => this.toastError('No se pudo generar el enlace', err),
+    });
+  }
+
+  copiarEnlace(): void {
+    const enlace = this.enlace()?.enlace;
+    if (!enlace) return;
+    navigator.clipboard?.writeText(enlace).then(
+      () => this.messageService.add({ severity: 'success', summary: 'Enlace copiado', life: 2000 }),
+      () => this.messageService.add({ severity: 'warn', summary: 'Copia el enlace a mano', detail: 'El navegador no permitió copiarlo.' }),
+    );
   }
 
   // Reactivación (PUT /api/users/{id} con activo: true)

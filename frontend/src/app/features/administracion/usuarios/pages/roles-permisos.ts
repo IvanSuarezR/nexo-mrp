@@ -46,6 +46,7 @@ export class RolesPermisos implements OnInit {
   // Modales
   readonly isPermissionsModalOpen = signal(false);
   readonly selectedRoleForPermissions = signal<RolResponse | null>(null);
+  readonly selectedRoleIsSystem = signal(false);
 
   readonly isNewRoleModalOpen = signal(false);
 
@@ -115,6 +116,7 @@ export class RolesPermisos implements OnInit {
       permisos: item.permisos,
     };
     this.selectedRoleForPermissions.set(rawRole);
+    this.selectedRoleIsSystem.set(item.isSystem);
     this.modalErrorMessage.set(null);
     this.isPermissionsModalOpen.set(true);
   }
@@ -122,6 +124,7 @@ export class RolesPermisos implements OnInit {
   closePermissionsModal(): void {
     this.isPermissionsModalOpen.set(false);
     this.selectedRoleForPermissions.set(null);
+    this.selectedRoleIsSystem.set(false);
     this.modalErrorMessage.set(null);
   }
 

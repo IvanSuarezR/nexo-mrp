@@ -6,7 +6,7 @@ import { ArticuloResponse } from '@shared/models/articulo.models';
 import { PedidoFiltros, PedidoRequest, PedidoResponse } from '../models/pedido.models';
 
 /**
- * Acceso HTTP a los pedidos de clientes (HU-16).
+ * Acceso HTTP a los pedidos de clientes.
  *
  * Nota de arquitectura: el selector de artículos usa `getArticulos` de este mismo servicio
  * (patrón ya empleado por `MrpService`/`ProveedoresService`). No se importa `ArticulosService`

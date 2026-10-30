@@ -681,13 +681,13 @@ export class Bom implements OnInit {
     const art = this.todosLosArticulos().find((a) => a.id === idArticulo);
     if (art) {
       if (art.tipo === 'PRODUCTO_TERMINADO' || art.tipo === 'SUBENSAMBLE') {
-        return 'pi pi-box text-[#2563EB]';
+        return 'pi pi-box text-brand';
       }
       if (art.tipo === 'MATERIA_PRIMA' || art.tipo === 'COMPONENTE') {
-        return 'pi pi-circle text-[#0F172A]';
+        return 'pi pi-circle text-ink';
       }
     }
-    return tieneHijos ? 'pi pi-box text-[#2563EB]' : 'pi pi-circle text-[#0F172A]';
+    return tieneHijos ? 'pi pi-box text-brand' : 'pi pi-circle text-ink';
   }
 
   private nodoToTreeNode(nodo: ExplosionNodoResponse, expandir = true): TreeNode {

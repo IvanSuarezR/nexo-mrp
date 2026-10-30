@@ -17,14 +17,14 @@ import { CampoOrdenacionAlmacenes } from '../services/almacenes.store';
   imports: [CommonModule, PaginatorModule, SkeletonModule, TooltipModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+    <div class="bg-white rounded-xl border border-line shadow-xs overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-[0.8125rem] min-w-[650px]">
           <thead>
-            <tr class="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[0.6875rem] font-semibold text-[#64748B] uppercase tracking-wider">
+            <tr class="border-b border-line bg-subtle text-[0.6875rem] font-semibold text-muted uppercase tracking-wider">
               <!-- ID (Ordenable) -->
               <th
-                class="py-2.5 px-3.5 w-20 text-center cursor-pointer select-none hover:text-[#0F172A] transition-colors"
+                class="py-2.5 px-3.5 w-20 text-center cursor-pointer select-none hover:text-ink transition-colors"
                 (click)="onSort('id')"
                 title="Ordenar por ID">
                 <div class="flex items-center justify-center gap-1.5">
@@ -35,7 +35,7 @@ import { CampoOrdenacionAlmacenes } from '../services/almacenes.store';
 
               <!-- ALMACÉN (Ordenable) -->
               <th
-                class="py-2.5 px-3.5 min-w-[240px] cursor-pointer select-none hover:text-[#0F172A] transition-colors"
+                class="py-2.5 px-3.5 min-w-[240px] cursor-pointer select-none hover:text-ink transition-colors"
                 (click)="onSort('nombre')"
                 title="Ordenar por nombre">
                 <div class="flex items-center gap-1.5">
@@ -46,7 +46,7 @@ import { CampoOrdenacionAlmacenes } from '../services/almacenes.store';
 
               <!-- ESTADO (Ordenable) -->
               <th
-                class="py-2.5 px-3.5 w-36 text-center cursor-pointer select-none hover:text-[#0F172A] transition-colors"
+                class="py-2.5 px-3.5 w-36 text-center cursor-pointer select-none hover:text-ink transition-colors"
                 (click)="onSort('activo')"
                 title="Ordenar por estado">
                 <div class="flex items-center justify-center gap-1.5">
@@ -82,15 +82,15 @@ import { CampoOrdenacionAlmacenes } from '../services/almacenes.store';
                   [class.animate-pulse]="isHighlighted(a.id)">
 
                   <!-- ID -->
-                  <td class="py-2.5 px-3.5 text-center font-mono text-[11px] text-[#64748B]">
+                  <td class="py-2.5 px-3.5 text-center font-mono text-[11px] text-muted">
                     #{{ a.id }}
                   </td>
 
                   <!-- ALMACÉN (Nombre) -->
                   <td class="py-2.5 px-3.5">
                     <span
-                      class="text-xs font-semibold text-[#0F172A] group-hover:text-[#2563EB] transition-colors"
-                      [class.text-slate-400]="!a.activo">
+                      class="text-xs font-semibold text-ink group-hover:text-brand transition-colors"
+                      [class.text-muted]="!a.activo">
                       {{ a.nombre }}
                     </span>
                   </td>
@@ -122,7 +122,7 @@ import { CampoOrdenacionAlmacenes } from '../services/almacenes.store';
                           pTooltip="Ubicaciones"
                           tooltipPosition="top"
                           aria-label="Ubicaciones"
-                          class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#64748B] hover:text-[#2563EB] hover:bg-blue-50 transition cursor-pointer">
+                          class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-blue-50 transition cursor-pointer">
                           <i class="pi pi-map-marker text-xs"></i>
                         </button>
                       }
@@ -135,7 +135,7 @@ import { CampoOrdenacionAlmacenes } from '../services/almacenes.store';
                           pTooltip="Editar"
                           tooltipPosition="top"
                           aria-label="Editar"
-                          class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#64748B] hover:text-amber-600 hover:bg-amber-50 transition cursor-pointer">
+                          class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-amber-600 hover:bg-amber-50 transition cursor-pointer">
                           <i class="pi pi-pencil text-xs"></i>
                         </button>
                       }
@@ -149,7 +149,7 @@ import { CampoOrdenacionAlmacenes } from '../services/almacenes.store';
                             pTooltip="Desactivar"
                             tooltipPosition="top"
                             aria-label="Desactivar"
-                            class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#64748B] hover:text-red-600 hover:bg-red-50 transition cursor-pointer">
+                            class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-red-600 hover:bg-red-50 transition cursor-pointer">
                             <i class="pi pi-ban text-xs"></i>
                           </button>
                         } @else {
@@ -159,7 +159,7 @@ import { CampoOrdenacionAlmacenes } from '../services/almacenes.store';
                             pTooltip="Reactivar"
                             tooltipPosition="top"
                             aria-label="Reactivar"
-                            class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#64748B] hover:text-emerald-600 hover:bg-emerald-50 transition cursor-pointer">
+                            class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-emerald-600 hover:bg-emerald-50 transition cursor-pointer">
                             <i class="pi pi-refresh text-xs"></i>
                           </button>
                         }
@@ -175,13 +175,13 @@ import { CampoOrdenacionAlmacenes } from '../services/almacenes.store';
                 <tr>
                   <td colspan="4" class="py-12 px-4 text-center">
                     <div class="max-w-sm mx-auto flex flex-col items-center gap-2">
-                      <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-1">
+                      <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-muted mb-1">
                         <i class="pi pi-building text-lg"></i>
                       </div>
-                      <p class="text-xs font-semibold text-[#0F172A]">
+                      <p class="text-xs font-semibold text-ink">
                         No se encontraron almacenes
                       </p>
-                      <p class="text-[11px] text-[#64748B]">
+                      <p class="text-[11px] text-muted">
                         Prueba ajustando los filtros de búsqueda o registra un nuevo almacén.
                       </p>
                       <div class="flex items-center gap-2 mt-2">
@@ -195,7 +195,7 @@ import { CampoOrdenacionAlmacenes } from '../services/almacenes.store';
                           <button
                             type="button"
                             (click)="crearNuevo.emit()"
-                            class="px-3 py-1.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-lg text-xs font-semibold transition cursor-pointer">
+                            class="px-3 py-1.5 bg-brand hover:bg-brand-strong text-white rounded-lg text-xs font-semibold transition cursor-pointer">
                             + Nuevo almacén
                           </button>
                         }
@@ -210,7 +210,7 @@ import { CampoOrdenacionAlmacenes } from '../services/almacenes.store';
       </div>
 
       <!-- Paginador con PrimeNG -->
-      <div class="border-t border-[#E2E8F0] bg-white flex justify-end">
+      <div class="border-t border-line bg-white flex justify-end">
         <p-paginator
           [first]="(page() - 1) * pageSize()"
           [rows]="pageSize()"
@@ -254,11 +254,11 @@ export class AlmacenesTabla {
 
   getSortIcon(field: CampoOrdenacionAlmacenes): string {
     if (this.sortField() !== field) {
-      return 'pi pi-sort text-slate-300';
+      return 'pi pi-sort text-muted';
     }
     return this.sortOrder() === 1
-      ? 'pi pi-sort-amount-up-alt text-[#2563EB]'
-      : 'pi pi-sort-amount-down text-[#2563EB]';
+      ? 'pi pi-sort-amount-up-alt text-brand'
+      : 'pi pi-sort-amount-down text-brand';
   }
 
   isHighlighted(id: number): boolean {

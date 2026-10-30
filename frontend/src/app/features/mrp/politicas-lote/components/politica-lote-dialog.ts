@@ -65,14 +65,14 @@ function puntoReordenValidator(control: AbstractControl): ValidationErrors | nul
             <i class="pi pi-sliders-h text-sm"></i>
           </div>
           <div>
-            <h2 class="text-base font-bold text-[#0F172A] leading-tight">
+            <h2 class="text-base font-bold text-ink leading-tight">
               Política de Dimensionamiento de Lote
             </h2>
-            <p class="text-xs text-[#64748B]">
+            <p class="text-xs text-muted">
               @if (articulo(); as a) {
                 {{ a.codigo }} · {{ a.descripcion }}
               } @else {
-                Configura los parámetros deterministas APICS (HU-20)
+                Configura cómo se calcula el tamaño de lote en el MRP
               }
             </p>
           </div>
@@ -80,15 +80,15 @@ function puntoReordenValidator(control: AbstractControl): ValidationErrors | nul
       </ng-template>
 
       @if (cargando()) {
-        <div class="py-12 flex flex-col items-center justify-center text-slate-400 gap-2">
-          <i class="pi pi-spin pi-spinner text-2xl text-[#1F5FE8]"></i>
+        <div class="py-12 flex flex-col items-center justify-center text-muted gap-2">
+          <i class="pi pi-spin pi-spinner text-2xl text-brand"></i>
           <span class="text-xs">Cargando parámetros de planificación...</span>
         </div>
       } @else {
         <form [formGroup]="form" (ngSubmit)="guardar()" class="space-y-4 pt-1">
           <!-- Selector de Política de Lote -->
           <div class="space-y-1.5">
-            <label for="politicaLote" class="block text-xs font-semibold text-[#0F172A]">
+            <label for="politicaLote" class="block text-xs font-semibold text-ink">
               Política de Dimensionamiento <span class="text-red-500">*</span>
             </label>
             <p-select
@@ -109,7 +109,7 @@ function puntoReordenValidator(control: AbstractControl): ValidationErrors | nul
                     [class.bg-emerald-600]="selected?.value === 'CANTIDAD_FIJA'"
                     [class.bg-purple-600]="selected?.value === 'POQ'"
                   ></span>
-                  <span class="font-semibold text-xs text-[#0F172A]">{{ selected?.label }}</span>
+                  <span class="font-semibold text-xs text-ink">{{ selected?.label }}</span>
                 </div>
               </ng-template>
               <ng-template #item let-opt>
@@ -121,7 +121,7 @@ function puntoReordenValidator(control: AbstractControl): ValidationErrors | nul
                       [class.bg-emerald-600]="opt.value === 'CANTIDAD_FIJA'"
                       [class.bg-purple-600]="opt.value === 'POQ'"
                     ></span>
-                    <span class="font-semibold text-xs text-[#0F172A]">{{ opt.label }}</span>
+                    <span class="font-semibold text-xs text-ink">{{ opt.label }}</span>
                   </div>
                   <p class="text-[11px] text-slate-500 mt-0.5 pl-4">{{ opt.descripcion }}</p>
                 </div>
@@ -169,7 +169,7 @@ function puntoReordenValidator(control: AbstractControl): ValidationErrors | nul
           @if (politicaActual() === 'POQ') {
             <!-- Períodos POQ -->
             <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
-              <label for="periodosPoq" class="block text-xs font-semibold text-[#0F172A]">
+              <label for="periodosPoq" class="block text-xs font-semibold text-ink">
                 Períodos a Consolidar (POQ) <span class="text-red-500">*</span>
               </label>
               <div class="relative">
@@ -179,9 +179,9 @@ function puntoReordenValidator(control: AbstractControl): ValidationErrors | nul
                   min="1"
                   step="1"
                   formControlName="periodosPoq"
-                  class="w-full h-9 px-3 bg-white border border-[#E2E8F0] rounded-lg text-xs font-mono text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-600 transition-all"
+                  class="w-full h-9 px-3 bg-white border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-600 transition-all"
                 />
-                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-muted">
                   semanas
                 </span>
               </div>
@@ -198,7 +198,7 @@ function puntoReordenValidator(control: AbstractControl): ValidationErrors | nul
             <!-- Lote Mínimo y Lote Múltiplo -->
             <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="space-y-1">
-                <label for="loteMinimo" class="block text-xs font-semibold text-[#0F172A]">
+                <label for="loteMinimo" class="block text-xs font-semibold text-ink">
                   Lote Mínimo (Lmin) <span class="text-red-500">*</span>
                 </label>
                 <input
@@ -207,13 +207,13 @@ function puntoReordenValidator(control: AbstractControl): ValidationErrors | nul
                   min="0.0001"
                   step="0.01"
                   formControlName="loteMinimo"
-                  class="w-full h-9 px-3 bg-white border border-[#E2E8F0] rounded-lg text-xs font-mono text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-all"
+                  class="w-full h-9 px-3 bg-white border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-all"
                 />
                 <p class="text-[10px] text-slate-500">Tamaño mínimo por pedido/orden.</p>
               </div>
 
               <div class="space-y-1">
-                <label for="loteMultiplo" class="block text-xs font-semibold text-[#0F172A]">
+                <label for="loteMultiplo" class="block text-xs font-semibold text-ink">
                   Lote Múltiplo (Lmult) <span class="text-red-500">*</span>
                 </label>
                 <input
@@ -222,7 +222,7 @@ function puntoReordenValidator(control: AbstractControl): ValidationErrors | nul
                   min="0.0001"
                   step="0.01"
                   formControlName="loteMultiplo"
-                  class="w-full h-9 px-3 bg-white border border-[#E2E8F0] rounded-lg text-xs font-mono text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-all"
+                  class="w-full h-9 px-3 bg-white border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-all"
                 />
                 <p class="text-[10px] text-slate-500">Múltiplo de empaque / lote estándar.</p>
               </div>
@@ -230,13 +230,13 @@ function puntoReordenValidator(control: AbstractControl): ValidationErrors | nul
           }
 
           <!-- Parámetros de Inventario (Comunes) -->
-          <div class="border-t border-[#E2E8F0] pt-3">
-            <h3 class="text-xs font-bold text-[#0F172A] uppercase tracking-wider mb-2.5">
+          <div class="border-t border-line pt-3">
+            <h3 class="text-xs font-bold text-ink uppercase tracking-wider mb-2.5">
               Parámetros de Seguridad de Inventario
             </h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="space-y-1">
-                <label for="stockSeguridad" class="block text-xs font-semibold text-[#0F172A]">
+                <label for="stockSeguridad" class="block text-xs font-semibold text-ink">
                   Stock de Seguridad (SS) <span class="text-red-500">*</span>
                 </label>
                 <input
@@ -245,13 +245,13 @@ function puntoReordenValidator(control: AbstractControl): ValidationErrors | nul
                   min="0"
                   step="0.01"
                   formControlName="stockSeguridad"
-                  class="w-full h-9 px-3 bg-slate-50 border border-[#E2E8F0] rounded-lg text-xs font-mono text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#1F5FE8] focus:bg-white transition-all"
+                  class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
                 />
                 <p class="text-[10px] text-slate-500">Colchón amortiguador contra variabilidad.</p>
               </div>
 
               <div class="space-y-1">
-                <label for="puntoReorden" class="block text-xs font-semibold text-[#0F172A]">
+                <label for="puntoReorden" class="block text-xs font-semibold text-ink">
                   Punto de Reorden (ROP) <span class="text-red-500">*</span>
                 </label>
                 <input
@@ -260,7 +260,7 @@ function puntoReordenValidator(control: AbstractControl): ValidationErrors | nul
                   min="0"
                   step="0.01"
                   formControlName="puntoReorden"
-                  class="w-full h-9 px-3 bg-slate-50 border border-[#E2E8F0] rounded-lg text-xs font-mono text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#1F5FE8] focus:bg-white transition-all"
+                  class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
                 />
                 <p class="text-[10px] text-slate-500">Nivel de disparo para reabastecimiento.</p>
               </div>
@@ -283,19 +283,19 @@ function puntoReordenValidator(control: AbstractControl): ValidationErrors | nul
           }
 
           <!-- Botones de Acción -->
-          <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-[#E2E8F0]">
+          <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-line">
             <button
               type="button"
               (click)="cerrar()"
               [disabled]="guardando()"
-              class="px-4 py-2 border border-[#E2E8F0] hover:bg-slate-100 text-[#0F172A] rounded-lg text-xs font-semibold transition-all disabled:opacity-50 cursor-pointer"
+              class="px-4 py-2 border border-line hover:bg-slate-100 text-ink rounded-lg text-xs font-semibold transition-all disabled:opacity-50 cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
               [disabled]="form.invalid || guardando()"
-              class="inline-flex items-center gap-2 px-5 py-2 bg-[#1F5FE8] hover:bg-[#184ec3] active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all disabled:opacity-50 cursor-pointer"
+              class="inline-flex items-center gap-2 px-5 py-2 bg-brand hover:bg-brand-strong active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all disabled:opacity-50 cursor-pointer"
             >
               @if (guardando()) {
                 <i class="pi pi-spin pi-spinner text-xs"></i>

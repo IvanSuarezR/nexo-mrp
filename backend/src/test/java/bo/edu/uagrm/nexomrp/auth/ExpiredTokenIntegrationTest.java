@@ -5,6 +5,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.time.Instant;
 
+import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
+
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,6 +52,7 @@ class ExpiredTokenIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        TenantContext.setTenantId(1L);
         usuarioRepository.deleteAll();
         rolRepository.deleteAll();
         permisoRepository.deleteAll();
@@ -78,4 +82,9 @@ class ExpiredTokenIntegrationTest {
                         .header("Authorization", "Bearer " + expiredToken))
                 .andExpect(status().isUnauthorized());
     }
+    @AfterEach
+    void limpiarTenantContextTest() {
+        TenantContext.clear();
+    }
+
 }

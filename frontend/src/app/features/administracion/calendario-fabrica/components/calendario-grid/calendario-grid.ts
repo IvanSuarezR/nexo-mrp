@@ -18,10 +18,10 @@ import { DIAS_SEMANA_COMPLETO } from '../../utils/date-utils';
   imports: [TooltipModule, SkeletonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden select-none">
+    <div class="bg-white rounded-xl border border-line shadow-xs overflow-hidden select-none">
       
       <!-- Encabezados de días de la semana (Lunes a Domingo) -->
-      <div class="grid grid-cols-7 border-b border-[#E2E8F0] bg-[#F8FAFC] text-[0.6875rem] font-semibold text-[#64748B] uppercase tracking-wider text-center py-2.5">
+      <div class="grid grid-cols-7 border-b border-line bg-subtle text-[0.6875rem] font-semibold text-muted uppercase tracking-wider text-center py-2.5">
         @for (nombreDia of encabezadosDias; track nombreDia) {
           <div class="px-1 truncate">
             <span class="hidden sm:inline">{{ nombreDia }}</span>
@@ -47,7 +47,7 @@ import { DIAS_SEMANA_COMPLETO } from '../../utils/date-utils';
         </div>
       } @else {
         <!-- Grilla de Celdas -->
-        <div class="grid grid-cols-7 gap-px bg-[#E2E8F0] p-px">
+        <div class="grid grid-cols-7 gap-px bg-line p-px">
           @for (dia of dias(); track dia.fechaIso) {
             <div
               [tabindex]="dia.esDelMes ? 0 : -1"
@@ -72,10 +72,10 @@ import { DIAS_SEMANA_COMPLETO } from '../../utils/date-utils';
                   <!-- Número de día (Círculo azul si es hoy) -->
                   <span
                     class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold select-none shrink-0"
-                    [class.bg-[#2563EB]]="dia.esHoy"
+                    [class.bg-brand]="dia.esHoy"
                     [class.text-white]="dia.esHoy"
-                    [class.text-[#0F172A]]="!dia.esHoy && dia.esDelMes"
-                    [class.text-slate-400]="!dia.esDelMes">
+                    [class.text-ink]="!dia.esHoy && dia.esDelMes"
+                    [class.text-muted]="!dia.esDelMes">
                     {{ dia.numeroDia }}
                   </span>
 
@@ -83,7 +83,7 @@ import { DIAS_SEMANA_COMPLETO } from '../../utils/date-utils';
                   @if (dia.esDelMes) {
                     <!-- Caso 1: Fin de semana descanso (sin excepción) -->
                     @if (dia.esFinDeSemana && !dia.tieneExcepcion) {
-                      <span class="hidden sm:inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-200 text-[#64748B]">
+                      <span class="hidden sm:inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-200 text-muted">
                         Descanso
                       </span>
                       <span class="sm:hidden w-2 h-2 rounded-full bg-slate-400"></span>
@@ -91,10 +91,10 @@ import { DIAS_SEMANA_COMPLETO } from '../../utils/date-utils';
 
                     <!-- Caso 2: Excepción NO laborable -->
                     @if (dia.tieneExcepcion && !dia.esLaborable) {
-                      <span class="hidden sm:inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-rose-100 text-[#DC2626]">
+                      <span class="hidden sm:inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-rose-100 text-danger">
                         No laborable
                       </span>
-                      <span class="sm:hidden w-2 h-2 rounded-full bg-[#DC2626]"></span>
+                      <span class="sm:hidden w-2 h-2 rounded-full bg-danger"></span>
                     }
 
                     <!-- Caso 3: Excepción Laborable especial -->
@@ -110,8 +110,8 @@ import { DIAS_SEMANA_COMPLETO } from '../../utils/date-utils';
                 <!-- Motivo / Descripción (si tiene excepción) -->
                 @if (dia.esDelMes && dia.tieneExcepcion && dia.motivo) {
                   <p
-                    class="mt-1 text-[11px] font-medium leading-tight line-clamp-2 select-text"
-                    [class.text-[#DC2626]]="!dia.esLaborable"
+                    class="hidden sm:block mt-1 text-[11px] font-medium leading-tight line-clamp-2 select-text"
+                    [class.text-danger]="!dia.esLaborable"
                     [class.text-emerald-800]="dia.esLaborable"
                     [pTooltip]="dia.motivo"
                     tooltipPosition="top">
@@ -132,7 +132,7 @@ import { DIAS_SEMANA_COMPLETO } from '../../utils/date-utils';
                       pTooltip="Editar día especial"
                       tooltipPosition="top"
                       aria-label="Editar"
-                      class="w-6 h-6 rounded inline-flex items-center justify-center bg-white border border-[#E2E8F0] text-blue-600 hover:bg-blue-50 transition cursor-pointer shadow-2xs">
+                      class="w-6 h-6 rounded inline-flex items-center justify-center bg-white border border-line text-blue-600 hover:bg-blue-50 transition cursor-pointer shadow-2xs">
                       <i class="pi pi-pencil text-[10px]"></i>
                     </button>
                   }
@@ -144,7 +144,7 @@ import { DIAS_SEMANA_COMPLETO } from '../../utils/date-utils';
                       pTooltip="Eliminar día especial"
                       tooltipPosition="top"
                       aria-label="Eliminar"
-                      class="w-6 h-6 rounded inline-flex items-center justify-center bg-white border border-[#E2E8F0] text-rose-600 hover:bg-rose-50 transition cursor-pointer shadow-2xs">
+                      class="w-6 h-6 rounded inline-flex items-center justify-center bg-white border border-line text-rose-600 hover:bg-rose-50 transition cursor-pointer shadow-2xs">
                       <i class="pi pi-trash text-[10px]"></i>
                     </button>
                   }
@@ -183,7 +183,7 @@ export class CalendarioGrid {
     if (dia.tieneExcepcion) {
       if (!dia.esLaborable) {
         // Excepción NO laborable: fondo rojo suave, borde superior rojo
-        return 'bg-rose-50/60 border-t-2 border-t-[#DC2626] hover:bg-rose-50';
+        return 'bg-rose-50/60 border-t-2 border-t-danger hover:bg-rose-50';
       } else {
         // Excepción LABORABLE especial: fondo verde suave, borde superior verde
         return 'bg-emerald-50/60 border-t-2 border-t-emerald-500 hover:bg-emerald-50';

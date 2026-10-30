@@ -88,9 +88,34 @@ export interface ModulePermissionGroup {
             </svg>
             <div>
               <p class="font-semibold">Rol Administrador protegido</p>
-              <p class="text-[11px] text-purple-800/80 mt-0.5">
+              <p class="text-[11px] text-purple-800 mt-0.5">
                 El rol ADMINISTRADOR conserva siempre todos los permisos para asegurar la
                 administración continua del sistema.
+              </p>
+            </div>
+          </div>
+        } @else if (isSystem()) {
+          <div
+            class="p-3.5 bg-blue-50/80 border border-blue-200/80 text-blue-900 rounded-xl text-xs flex items-start gap-2.5"
+          >
+            <svg
+              class="w-4 h-4 text-blue-600 shrink-0 mt-0.5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+            <div>
+              <p class="font-semibold">Rol base del sistema (solo lectura)</p>
+              <p class="text-[11px] text-blue-800 mt-0.5">
+                Los roles estándar del sistema están protegidos globalmente. Para definir permisos específicos,
+                crea un rol personalizado para tu empresa con el botón "Nuevo Rol".
               </p>
             </div>
           </div>
@@ -106,12 +131,12 @@ export interface ModulePermissionGroup {
                   <span class="text-xs font-bold text-slate-800 tracking-tight">{{
                     group.moduleLabel
                   }}</span>
-                  <span class="text-[10px] text-slate-400 font-medium">
+                  <span class="text-[10px] text-muted font-medium">
                     ({{ getGroupSelectedCount(group) }}/{{ group.permissions.length }})
                   </span>
                 </div>
 
-                @if (!isAdmin()) {
+                @if (!isReadOnly()) {
                   <label
                     class="inline-flex items-center gap-1.5 text-[11px] text-blue-600 font-medium hover:text-blue-700 cursor-pointer select-none"
                   >
@@ -132,7 +157,7 @@ export interface ModulePermissionGroup {
                 @for (perm of group.permissions; track perm.id) {
                   <label
                     class="inline-flex items-center gap-2 text-xs text-slate-700 select-none {{
-                      isAdmin()
+                      isReadOnly()
                         ? 'opacity-70 cursor-not-allowed'
                         : 'cursor-pointer hover:text-slate-900'
                     }}"
@@ -140,7 +165,7 @@ export interface ModulePermissionGroup {
                     <input
                       type="checkbox"
                       [checked]="isAdmin() || isSelected(perm.id)"
-                      [disabled]="isAdmin()"
+                      [disabled]="isReadOnly()"
                       (change)="togglePermission(perm.id, $any($event.target).checked)"
                       class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 disabled:bg-slate-100"
                     />
@@ -156,20 +181,20 @@ export interface ModulePermissionGroup {
       <!-- FOOTER -->
       <div modal-footer class="flex items-center justify-between gap-3">
         <div class="text-xs font-medium">
-          @if (!isAdmin()) {
+          @if (!isReadOnly()) {
             @if (hasChanges()) {
               <span class="inline-flex items-center gap-1.5 text-amber-600">
                 <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
                 {{ diffCount() }} cambio(s) sin guardar
               </span>
             } @else {
-              <span class="text-slate-400">Sin cambios pendientes</span>
+              <span class="text-muted">Sin cambios pendientes</span>
             }
           }
         </div>
 
         <div class="flex items-center gap-2">
-          @if (!isAdmin()) {
+          @if (!isReadOnly()) {
             <button
               type="button"
               (click)="revertChanges()"
@@ -210,6 +235,7 @@ export interface ModulePermissionGroup {
 })
 export class PermisosModal {
   readonly role = input<RolResponse | null>(null);
+  readonly isSystem = input<boolean>(false);
   readonly catalog = input<PermisoResponse[]>([]);
   readonly isOpen = input<boolean>(false);
   readonly saving = input<boolean>(false);
@@ -236,6 +262,7 @@ export class PermisosModal {
   }
 
   readonly isAdmin = computed(() => this.role()?.nombre === 'ADMINISTRADOR');
+  readonly isReadOnly = computed(() => this.isAdmin() || this.isSystem());
 
   readonly groupedPermissions = computed<ModulePermissionGroup[]>(() => {
     const list = this.catalog();
@@ -253,7 +280,7 @@ export class PermisosModal {
   });
 
   readonly hasChanges = computed(() => {
-    if (this.isAdmin()) return false;
+    if (this.isReadOnly()) return false;
     const current = [...this.selectedIds()].sort((a, b) => a - b).join(',');
     const initial = [...this.initialIds].sort((a, b) => a - b).join(',');
     return current !== initial;
@@ -277,7 +304,7 @@ export class PermisosModal {
   }
 
   togglePermission(id: number, checked: boolean): void {
-    if (this.isAdmin()) return;
+    if (this.isReadOnly()) return;
     const set = new Set(this.selectedIds());
     checked ? set.add(id) : set.delete(id);
     this.selectedIds.set([...set]);
@@ -303,7 +330,7 @@ export class PermisosModal {
   }
 
   toggleGroup(group: ModulePermissionGroup, checked: boolean): void {
-    if (this.isAdmin()) return;
+    if (this.isReadOnly()) return;
     const set = new Set(this.selectedIds());
     for (const p of group.permissions) {
       checked ? set.add(p.id) : set.delete(p.id);
@@ -336,6 +363,7 @@ export class PermisosModal {
       BOM: 'Estructuras (BOM)',
       ALMACENES: 'Almacenes y Ubicaciones',
       INVENTARIO: 'Inventarios y Movimientos',
+      PERSONALIZACION: 'Personalización de la empresa',
     };
     return map[modulo] ?? modulo.replaceAll('_', ' ');
   }

@@ -4,7 +4,7 @@ import { MpsResponse } from '../models/mps.models';
 import { MpsService } from './mps.service';
 
 /**
- * Estado de la grilla MPS (HU-17).
+ * Estado de la grilla MPS.
  *
  * Los filtros (artículo, año y rango de semanas) se resuelven en el backend, que ya los soporta.
  * El orden y la paginación los gestiona `p-table` en la tabla presentacional.

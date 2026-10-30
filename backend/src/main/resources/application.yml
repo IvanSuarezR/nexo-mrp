@@ -1,6 +1,22 @@
 spring:
   application:
     name: NexoMRP Backend
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 2150KB
+  mail:
+    host: ${SMTP_HOST:}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${SMTP_AUTH:true}
+      mail.smtp.starttls.enable: ${SMTP_STARTTLS_ENABLE:true}
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
   profiles:
     default: local
   jpa:
@@ -11,6 +27,11 @@ spring:
           time_zone: UTC
   jackson:
     time-zone: UTC
+
+logging:
+  level:
+    org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor: WARN
+    org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver: WARN
 
 server:
   port: ${PORT:8080}
@@ -24,6 +45,10 @@ management:
     health:
       probes:
         enabled: true
+  # Sin SMTP configurado el indicador de correo deja el health general en DOWN.
+  health:
+    mail:
+      enabled: ${MAIL_HEALTH_ENABLED:false}
 
 info:
   app:
@@ -40,4 +65,52 @@ app:
     expiration: PT8H
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    max-requests: ${RATE_LIMIT_MAX_REQUESTS:30}
+    window: ${RATE_LIMIT_WINDOW:PT1M}
+  # Archivos de la bitácora y de los respaldos: disco local (desarrollo) o Google Cloud Storage.
+  almacenamiento:
+    proveedor: ${ALMACENAMIENTO_PROVEEDOR:local}
+    directorio-local: ${ALMACENAMIENTO_DIRECTORIO:data/almacenamiento}
+    gcs-token-acceso: ${GCS_TOKEN_ACCESO:}
+  # HU-50: copia cifrada (AES-256-GCM) de la bitácora; sin clave solo queda en la base de datos.
+  auditoria:
+    clave: ${BITACORA_CLAVE:}
+    bucket: ${BITACORA_BUCKET:nexomrp-bitacora}
+    intervalo-volcado: ${BITACORA_INTERVALO_VOLCADO:PT30S}
+    prefijo: ${BITACORA_PREFIJO:}
+  # HU-53: respaldos por empresa (manuales y automáticos según el plan).
+  respaldos:
+    bucket: ${RESPALDOS_BUCKET:nexomrp-respaldos}
+    prefijo: ${RESPALDOS_PREFIJO:}
+    token-programador: ${RESPALDOS_TOKEN_PROGRAMADOR:}
+    cron: ${RESPALDOS_CRON:0 */15 * * * *}
+  # Traducción de consultas QBE con un modelo de lenguaje compatible con OpenAI (Groq, OpenAI,
+  # Azure…). Sin endpoint o sin clave, las consultas las interpreta el intérprete local.
+  asistente-ia:
+    endpoint: ${ASISTENTE_IA_ENDPOINT:}
+    api-key: ${ASISTENTE_IA_API_KEY:}
+    modelo: ${ASISTENTE_IA_MODELO:openai/gpt-oss-120b}
+  password-recovery:
+    mail-enabled: ${PASSWORD_RECOVERY_MAIL_ENABLED:false}
+    from: ${PASSWORD_RECOVERY_FROM:}
+    frontend-url: ${PASSWORD_RECOVERY_FRONTEND_URL:}
+    rate-limit:
+      max-requests: ${PASSWORD_RECOVERY_RATE_LIMIT_MAX_REQUESTS:5}
+      window: ${PASSWORD_RECOVERY_RATE_LIMIT_WINDOW:PT15M}
 
+stripe:
+  secret-key: ${STRIPE_SECRET_KEY:sk_test_mock}
+  public-key: ${STRIPE_PUBLIC_KEY:pk_test_mock}
+  currency: ${STRIPE_CURRENCY:usd}
+  mock-enabled: ${STRIPE_MOCK_ENABLED:false}
+  mock-allowed: ${STRIPE_MOCK_ALLOWED:false}
+  mock-ttl: ${STRIPE_MOCK_TTL:PT30M}
+  mock-max-intents: ${STRIPE_MOCK_MAX_INTENTS:10000}
+
+saas:
+  pagos:
+    banco: ${PAGOS_BANCO:Banco Mercantil Santa Cruz}
+    cuenta: ${PAGOS_CUENTA:1000-4567890123}
+    titular: ${PAGOS_TITULAR:Nexo MRP S.R.L.}

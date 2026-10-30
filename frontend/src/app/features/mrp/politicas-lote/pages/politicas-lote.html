@@ -7,15 +7,15 @@
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
     <div>
       <div class="flex items-center gap-2">
-        <h1 class="text-lg sm:text-xl font-bold text-[#0F172A] tracking-tight">
+        <h1 class="text-lg sm:text-xl font-bold text-ink tracking-tight">
           Políticas de Dimensionamiento de Lote
         </h1>
-        <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-[#64748B] border border-slate-200 font-mono">
+        <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-muted border border-slate-200 font-mono">
           {{ totalArticulos() }}
         </span>
       </div>
-      <p class="text-xs text-[#64748B] mt-0.5">
-        Configura las reglas deterministas APICS (Lote a Lote, Cantidad Fija y POQ) para el cálculo MRP.
+      <p class="text-xs text-muted mt-0.5">
+        Configura interactivamente las reglas deterministas APICS (L4L, FOQ y POQ) que rigen el cálculo del motor MRP.
       </p>
     </div>
 
@@ -27,7 +27,7 @@
         pTooltip="Recargar artículos y políticas"
         tooltipPosition="bottom"
         aria-label="Recargar artículos y políticas"
-        class="inline-flex items-center justify-center w-8 h-8 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer shrink-0"
+        class="inline-flex items-center justify-center w-8 h-8 bg-white hover:bg-slate-50 border border-line text-muted hover:text-ink rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer shrink-0"
       >
         <i class="pi pi-refresh text-xs" [class.animate-spin]="loading()"></i>
       </button>
@@ -37,10 +37,10 @@
   <!-- Métricas Resumen -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
     <!-- Total Artículos -->
-    <div class="p-3 bg-white border border-[#E2E8F0] rounded-xl shadow-xs flex items-center justify-between">
+    <div class="p-3 bg-white border border-line rounded-xl shadow-xs flex items-center justify-between">
       <div>
         <p class="text-[11px] text-slate-500 font-medium">Total Artículos</p>
-        <p class="text-lg font-bold text-[#0F172A] mt-0.5">{{ totalArticulos() }}</p>
+        <p class="text-lg font-bold text-ink mt-0.5">{{ totalArticulos() }}</p>
       </div>
       <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
         <i class="pi pi-box text-sm"></i>
@@ -48,7 +48,7 @@
     </div>
 
     <!-- Lote a Lote -->
-    <div class="p-3 bg-white border border-[#E2E8F0] rounded-xl shadow-xs flex items-center justify-between">
+    <div class="p-3 bg-white border border-line rounded-xl shadow-xs flex items-center justify-between">
       <div>
         <p class="text-[11px] text-slate-500 font-medium">Lote a Lote (L4L)</p>
         <p class="text-lg font-bold text-blue-700 mt-0.5">{{ conteoLoteALote() }}</p>
@@ -59,9 +59,9 @@
     </div>
 
     <!-- Cantidad Fija -->
-    <div class="p-3 bg-white border border-[#E2E8F0] rounded-xl shadow-xs flex items-center justify-between">
+    <div class="p-3 bg-white border border-line rounded-xl shadow-xs flex items-center justify-between">
       <div>
-        <p class="text-[11px] text-slate-500 font-medium">Cantidad Fija (Mín/Mult)</p>
+        <p class="text-[11px] text-slate-500 font-medium">Cantidad Fija (FOQ)</p>
         <p class="text-lg font-bold text-emerald-700 mt-0.5">{{ conteoCantidadFija() }}</p>
       </div>
       <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center">
@@ -70,7 +70,7 @@
     </div>
 
     <!-- POQ -->
-    <div class="p-3 bg-white border border-[#E2E8F0] rounded-xl shadow-xs flex items-center justify-between">
+    <div class="p-3 bg-white border border-line rounded-xl shadow-xs flex items-center justify-between">
       <div>
         <p class="text-[11px] text-slate-500 font-medium">Período de Orden (POQ)</p>
         <p class="text-lg font-bold text-purple-700 mt-0.5">{{ conteoPoq() }}</p>
@@ -101,17 +101,17 @@
   <!-- ========================================================================= -->
   <!-- TARJETA DE FILTROS -->
   <!-- ========================================================================= -->
-  <div class="bg-white rounded-xl border border-[#E2E8F0] p-3 sm:p-4 shadow-xs">
+  <div class="bg-white rounded-xl border border-line p-3 sm:p-4 shadow-xs">
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
       <!-- Buscador -->
       <div class="sm:col-span-2 lg:col-span-5 relative">
-        <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+        <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-muted text-xs"></i>
         <input
           type="text"
           [ngModel]="filtroTexto()"
           (ngModelChange)="filtroTexto.set($event)"
           placeholder="Buscar por código o descripción..."
-          class="w-full h-9 pl-8 pr-3 bg-slate-50 border border-[#E2E8F0] rounded-lg text-xs text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] focus:bg-white transition-all"
+          class="w-full h-9 pl-8 pr-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
         />
       </div>
 
@@ -149,7 +149,7 @@
           type="button"
           (click)="limpiarFiltros()"
           [disabled]="!hayFiltrosActivos()"
-          class="inline-flex items-center gap-1.5 h-9 px-3.5 border border-[#E2E8F0] hover:bg-slate-50 text-slate-600 hover:text-[#0F172A] rounded-lg text-xs font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer w-full sm:w-auto justify-center"
+          class="inline-flex items-center gap-1.5 h-9 px-3.5 border border-line hover:bg-slate-50 text-slate-600 hover:text-ink rounded-lg text-xs font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer w-full sm:w-auto justify-center"
         >
           <i class="pi pi-filter-slash text-xs"></i>
           <span>Limpiar filtros</span>
@@ -159,12 +159,12 @@
   </div>
 
   <!-- ========================================================================= -->
-  <!-- TABLA DE ARTÍCULOS Y POLÍTICAS (p-table) -->
+  <!-- TABLA DE ARTÍCULOS Y POLÍTICAS INTERACTIVA DE ANCHO COMPLETO -->
   <!-- ========================================================================= -->
-  <div class="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+  <div class="bg-white rounded-xl border border-line shadow-xs overflow-hidden">
     <div class="overflow-x-auto w-full">
       <p-table
-        [value]="articulosFiltrados()"
+        [value]="rowsFiltradas()"
         [loading]="loading()"
         [paginator]="true"
         [rows]="10"
@@ -172,124 +172,172 @@
         [showCurrentPageReport]="true"
         currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} artículos"
         styleClass="p-datatable-sm w-full"
-        [tableStyle]="{ 'min-width': '58rem' }"
+        [tableStyle]="{ 'min-width': '64rem' }"
       >
         <ng-template #header>
-          <tr class="border-b border-[#E2E8F0] bg-slate-50/80 text-[11px] font-semibold text-[#64748B] uppercase tracking-wider">
-            <th class="py-3 px-4 text-center w-14">ID</th>
-            <th pSortableColumn="articulo.codigo" class="py-3 px-4 text-left w-36">
-              <div class="flex items-center gap-1">
-                <span>CÓDIGO</span>
-                <p-sort-icon field="articulo.codigo" />
-              </div>
-            </th>
-            <th pSortableColumn="articulo.descripcion" class="py-3 px-4 text-left min-w-[200px]">
-              <div class="flex items-center gap-1">
-                <span>ARTÍCULO</span>
-                <p-sort-icon field="articulo.descripcion" />
-              </div>
-            </th>
-            <th class="py-3 px-4 text-left w-32">TIPO</th>
-            <th class="py-3 px-4 text-left w-40">POLÍTICA DE LOTE</th>
-            <th class="py-3 px-4 text-left min-w-[170px]">REGLA / PARÁMETROS</th>
-            <th class="py-3 px-4 text-right w-28">STOCK SEG.</th>
-            <th class="py-3 px-4 text-right w-28">PTO. REORDEN</th>
-            <th class="py-3 px-4 text-center w-24">ACCIONES</th>
+          <tr class="border-b border-line bg-slate-50/80 text-[11px] font-semibold text-muted uppercase tracking-wider">
+            <th class="py-3 px-3.5 text-center w-14">ID</th>
+            <th class="py-3 px-3.5 text-left w-36">CÓDIGO</th>
+            <th class="py-3 px-3.5 text-left min-w-[200px]">ARTÍCULO</th>
+            <th class="py-3 px-3.5 text-left w-28">TIPO</th>
+            <th class="py-3 px-3.5 text-left w-48">POLÍTICA DE LOTE</th>
+            <th class="py-3 px-3.5 text-left min-w-[220px]">REGLA / PARÁMETROS</th>
+            <th class="py-3 px-3.5 text-right w-24">STOCK SEG.</th>
+            <th class="py-3 px-3.5 text-right w-24">PTO. REORD.</th>
+            <th class="py-3 px-3.5 text-center w-28">ACCIONES</th>
           </tr>
         </ng-template>
 
         <ng-template #body let-row>
-          <tr class="h-[52px] border-b border-slate-100 hover:bg-slate-50/70 transition-colors text-xs text-[#0F172A]">
+          <tr
+            class="border-b border-slate-100 hover:bg-slate-50/70 transition-colors text-xs text-ink"
+            [class.bg-blue-50/30]="row.isModified"
+          >
             <!-- ID -->
-            <td class="py-3 px-4 text-center font-mono text-slate-400">
+            <td class="py-3 px-3.5 text-center font-mono text-muted">
               #{{ row.articulo.id }}
             </td>
 
             <!-- CÓDIGO -->
-            <td class="py-3 px-4 font-mono font-bold text-[#0F172A]">
+            <td class="py-3 px-3.5 font-mono font-bold text-ink">
               {{ row.articulo.codigo }}
             </td>
 
             <!-- DESCRIPCIÓN -->
-            <td class="py-3 px-4">
-              <div class="truncate max-w-sm" [title]="row.articulo.descripcion">
+            <td class="py-3 px-3.5">
+              <div class="truncate max-w-xs" [title]="row.articulo.descripcion">
                 <span class="font-medium text-slate-800">{{ row.articulo.descripcion }}</span>
               </div>
-              <span class="text-[10px] text-slate-400 font-mono">
-                Unidad: {{ row.articulo.simboloUnidad || row.articulo.nombreUnidad || 'PZA' }} · Lead Time: {{ row.articulo.leadTime }} d
+              <span class="text-[10px] text-muted font-mono">
+                {{ row.articulo.simboloUnidad || row.articulo.nombreUnidad || 'PZA' }} · Lead Time: {{ row.articulo.leadTime }} d
               </span>
             </td>
 
             <!-- TIPO DE ARTÍCULO -->
-            <td class="py-3 px-4 whitespace-nowrap">
+            <td class="py-3 px-3.5 whitespace-nowrap">
               <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
                 {{ formatTipoArticulo(row.articulo.tipo) }}
               </span>
             </td>
 
-            <!-- POLÍTICA DE LOTE (Badge semántico) -->
-            <td class="py-3 px-4 whitespace-nowrap">
-              @if (row.parametros?.politicaLote === 'POQ') {
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-50 text-purple-700 border border-purple-200">
-                  <span class="w-1.5 h-1.5 rounded-full bg-purple-600"></span>
-                  <span>POQ</span>
-                </span>
-              } @else if (row.parametros?.politicaLote === 'CANTIDAD_FIJA') {
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-                  <span>Cantidad Fija</span>
-                </span>
+            <!-- POLÍTICA DE LOTE (Dropdown Interactivo) -->
+            <td class="py-3 px-3.5">
+              <p-select
+                [options]="opcionesPoliticaFila"
+                [ngModel]="row.politicaLote"
+                (ngModelChange)="onPoliticaChange(row, $event)"
+                optionLabel="label"
+                optionValue="value"
+                styleClass="w-full !h-8 text-xs flex items-center"
+                size="small"
+              />
+            </td>
+
+            <!-- REGLA / PARÁMETROS ESPECÍFICOS (Interactivo según la política seleccionada) -->
+            <td class="py-3 px-3.5">
+              @if (row.politicaLote === 'POQ') {
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] text-purple-700 font-semibold whitespace-nowrap">P =</span>
+                  <input
+                    type="number"
+                    [min]="1"
+                    [max]="52"
+                    [(ngModel)]="row.periodosPoq"
+                    (ngModelChange)="onCampoChange(row)"
+                    class="w-16 h-8 px-2 text-right bg-white border border-purple-200 rounded-lg text-xs font-mono font-bold text-purple-900 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500"
+                  />
+                  <span class="text-[10px] text-slate-500">períodos</span>
+                </div>
+              } @else if (row.politicaLote === 'CANTIDAD_FIJA') {
+                <div class="flex items-center gap-2">
+                  <div class="flex items-center gap-1">
+                    <span class="text-[10px] text-slate-500">Mín:</span>
+                    <input
+                      type="number"
+                      [min]="0.01"
+                      [(ngModel)]="row.loteMinimo"
+                      (ngModelChange)="onCampoChange(row)"
+                      class="w-16 h-8 px-1.5 text-right bg-white border border-emerald-200 rounded-lg text-xs font-mono font-bold text-emerald-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                    />
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <span class="text-[10px] text-slate-500">Mult:</span>
+                    <input
+                      type="number"
+                      [min]="0.01"
+                      [(ngModel)]="row.loteMultiplo"
+                      (ngModelChange)="onCampoChange(row)"
+                      class="w-16 h-8 px-1.5 text-right bg-white border border-emerald-200 rounded-lg text-xs font-mono font-bold text-emerald-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                    />
+                  </div>
+                </div>
               } @else {
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
-                  <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
-                  <span>Lote a Lote</span>
-                </span>
+                <div class="flex items-center gap-1 text-[11px] text-blue-700 font-medium">
+                  <i class="pi pi-check-circle text-xs text-blue-500"></i>
+                  <span>Lote = Necesidad Neta</span>
+                </div>
               }
             </td>
 
-            <!-- REGLA / PARÁMETROS ESPECÍFICOS -->
-            <td class="py-3 px-4 whitespace-nowrap">
-              @if (row.parametros?.politicaLote === 'POQ') {
-                <div class="text-[11px]">
-                  <span class="font-mono font-bold text-purple-800">
-                    P = {{ row.parametros?.periodosPoq || 2 }}
-                  </span>
-                  <span class="text-slate-500 ml-1">períodos semanales</span>
-                </div>
-              } @else if (row.parametros?.politicaLote === 'CANTIDAD_FIJA') {
-                <div class="text-[11px] space-x-2">
-                  <span>Mín: <strong class="font-mono text-emerald-800">{{ row.parametros?.loteMinimo | number:'1.0-2' }}</strong></span>
-                  <span>Mult: <strong class="font-mono text-emerald-800">{{ row.parametros?.loteMultiplo | number:'1.0-2' }}</strong></span>
-                </div>
-              } @else {
-                <div class="text-[11px] text-slate-500 font-mono">
-                  <span>Q = NN (Exacto)</span>
-                </div>
-              }
+            <!-- STOCK SEGURIDAD -->
+            <td class="py-3 px-3.5 text-right">
+              <input
+                type="number"
+                [min]="0"
+                [(ngModel)]="row.stockSeguridad"
+                (ngModelChange)="onCampoChange(row)"
+                class="w-20 h-8 px-2 text-right bg-white border border-slate-200 rounded-lg text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand"
+              />
             </td>
 
-            <!-- STOCK DE SEGURIDAD -->
-            <td class="py-3 px-4 text-right font-mono font-medium text-slate-700">
-              {{ (row.parametros?.stockSeguridad ?? 0) | number:'1.0-2' }}
-            </td>
-
-            <!-- PUNTO DE REORDEN -->
-            <td class="py-3 px-4 text-right font-mono font-medium text-slate-700">
-              {{ (row.parametros?.puntoReorden ?? 0) | number:'1.0-2' }}
+            <!-- PUNTO REORDEN -->
+            <td class="py-3 px-3.5 text-right">
+              <input
+                type="number"
+                [min]="0"
+                [(ngModel)]="row.puntoReorden"
+                (ngModelChange)="onCampoChange(row)"
+                class="w-20 h-8 px-2 text-right bg-white border border-slate-200 rounded-lg text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand"
+              />
             </td>
 
             <!-- ACCIONES -->
-            <td class="py-3 px-4 text-center">
-              <button
-                type="button"
-                (click)="abrirModalConfiguracion(row.articulo)"
-                pTooltip="Configurar política de lote"
-                tooltipPosition="left"
-                aria-label="Configurar política de lote"
-                class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-500 hover:text-[#1F5FE8] hover:bg-blue-50 active:bg-blue-100 transition-colors cursor-pointer"
-              >
-                <i class="pi pi-pencil text-sm"></i>
-              </button>
+            <td class="py-3 px-3.5 text-center whitespace-nowrap">
+              <div class="flex items-center justify-center gap-1">
+                <button
+                  type="button"
+                  (click)="guardarFila(row)"
+                  [disabled]="row.isSaving"
+                  [pTooltip]="row.isModified ? 'Guardar cambios de política' : 'Actualizar política'"
+                  tooltipPosition="left"
+                  [attr.aria-label]="'Guardar política de ' + row.articulo.codigo"
+                  class="inline-flex items-center justify-center h-8 px-2.5 rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer"
+                  [class.bg-brand]="row.isModified"
+                  [class.text-white]="row.isModified"
+                  [class.hover:bg-brand-strong]="row.isModified"
+                  [class.bg-slate-100]="!row.isModified"
+                  [class.text-slate-600]="!row.isModified"
+                  [class.hover:bg-slate-200]="!row.isModified"
+                >
+                  @if (row.isSaving) {
+                    <i class="pi pi-spin pi-spinner text-xs"></i>
+                  } @else {
+                    <i class="pi" [class.pi-check]="row.isModified" [class.pi-save]="!row.isModified" class="text-xs mr-1"></i>
+                    <span>{{ row.isModified ? 'Guardar' : 'Guardado' }}</span>
+                  }
+                </button>
+
+                <button
+                  type="button"
+                  (click)="abrirModalConfiguracion(row.articulo)"
+                  pTooltip="Configuración avanzada"
+                  tooltipPosition="left"
+                  aria-label="Configuración avanzada"
+                  class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-muted hover:text-brand hover:bg-blue-50 transition-colors cursor-pointer"
+                >
+                  <i class="pi pi-cog text-xs"></i>
+                </button>
+              </div>
             </td>
           </tr>
         </ng-template>
@@ -297,15 +345,15 @@
         <!-- Estado vacío -->
         <ng-template #emptymessage>
           <tr>
-            <td colspan="9" class="text-center py-12 text-slate-400">
+            <td colspan="9" class="text-center py-12 text-muted">
               <div class="flex flex-col items-center justify-center gap-2">
-                <i class="pi pi-inbox text-3xl text-slate-300"></i>
-                <p class="text-xs font-semibold text-slate-600">No se encontraron artículos para dimensionamiento</p>
-                <p class="text-[11px] text-slate-400">
+                <i class="pi pi-box text-3xl text-slate-300"></i>
+                <p class="text-xs font-semibold text-slate-600">No se encontraron artículos</p>
+                <p class="text-[11px] text-muted">
                   @if (hayFiltrosActivos()) {
                     Prueba cambiando o limpiando los filtros actuales.
                   } @else {
-                    Verifica que existan artículos registrados en el catálogo maestro.
+                    Registra artículos en el catálogo para configurar sus políticas de lote.
                   }
                 </p>
               </div>
@@ -317,9 +365,7 @@
   </div>
 </div>
 
-<!-- ========================================================================= -->
-<!-- MODAL DE CONFIGURACIÓN DE POLÍTICA (HU-20) -->
-<!-- ========================================================================= -->
+<!-- Modal de Configuración Avanzada -->
 <app-politica-lote-dialog
   [visible]="dialogVisible()"
   (visibleChange)="dialogVisible.set($event)"

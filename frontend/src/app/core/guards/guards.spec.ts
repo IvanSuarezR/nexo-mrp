@@ -5,12 +5,15 @@ import { AuthService } from '@core/auth/auth.service';
 import { authGuard } from './auth.guard';
 import { roleGuard } from './role.guard';
 import { permissionGuard } from './permission.guard';
+import { planModuleGuard } from './plan-module.guard';
 
-describe('Guards de Seguridad y Denegación (authGuard, roleGuard, permissionGuard)', () => {
+describe('Guards de Seguridad y Denegación (authGuard, roleGuard, permissionGuard, planModuleGuard)', () => {
   let mockAuthService: {
     isAuthenticated: ReturnType<typeof vi.fn>;
     hasAnyRole: ReturnType<typeof vi.fn>;
     hasPermission: ReturnType<typeof vi.fn>;
+    hasModule: ReturnType<typeof vi.fn>;
+    inicio: ReturnType<typeof vi.fn>;
     logout: ReturnType<typeof vi.fn>;
   };
   let router: Router;
@@ -21,6 +24,8 @@ describe('Guards de Seguridad y Denegación (authGuard, roleGuard, permissionGua
       isAuthenticated: vi.fn(),
       hasAnyRole: vi.fn(),
       hasPermission: vi.fn(),
+      hasModule: vi.fn(),
+      inicio: vi.fn().mockReturnValue('/dashboard'),
       logout: vi.fn(),
     };
 
@@ -32,6 +37,7 @@ describe('Guards de Seguridad y Denegación (authGuard, roleGuard, permissionGua
 
     router = TestBed.inject(Router);
     vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
   });
 
   function createRouteSnapshot(options: {
@@ -80,7 +86,7 @@ describe('Guards de Seguridad y Denegación (authGuard, roleGuard, permissionGua
       const result = TestBed.runInInjectionContext(() => roleGuard(route, mockState));
 
       expect(result).toBe(false);
-      expect(router.navigate).toHaveBeenCalledWith(['/dashboard']);
+      expect(router.navigateByUrl).toHaveBeenCalledWith('/dashboard');
     });
 
     it('con el rol correcto => permite el acceso (retorna true)', () => {
@@ -168,6 +174,38 @@ describe('Guards de Seguridad y Denegación (authGuard, roleGuard, permissionGua
       const result = TestBed.runInInjectionContext(() => permissionGuard(route, mockState));
 
       expect(result).toBe(true);
+    });
+  });
+
+  describe('planModuleGuard', () => {
+    it('sin requiredModule => permite el acceso por defecto', () => {
+      const route = createRouteSnapshot({});
+      const result = TestBed.runInInjectionContext(() => planModuleGuard(route, mockState));
+      expect(result).toBe(true);
+    });
+
+    it('con módulo contratado en el plan => permite el acceso (retorna true)', () => {
+      mockAuthService.hasModule.mockReturnValue(true);
+      const route = {
+        data: { requiredModule: 'MOTOR_MRP' },
+      } as unknown as ActivatedRouteSnapshot;
+
+      const result = TestBed.runInInjectionContext(() => planModuleGuard(route, mockState));
+      expect(result).toBe(true);
+      expect(router.navigate).not.toHaveBeenCalled();
+    });
+
+    it('con módulo NO contratado en el plan => bloquea, redirige a /administracion/suscripcion y retorna false', () => {
+      mockAuthService.hasModule.mockReturnValue(false);
+      const route = {
+        data: { requiredModule: 'MOTOR_MRP' },
+      } as unknown as ActivatedRouteSnapshot;
+
+      const result = TestBed.runInInjectionContext(() => planModuleGuard(route, mockState));
+      expect(result).toBe(false);
+      expect(router.navigate).toHaveBeenCalledWith(['/administracion/suscripcion'], {
+        queryParams: { moduloBloqueado: 'MOTOR_MRP' },
+      });
     });
   });
 });

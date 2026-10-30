@@ -30,7 +30,7 @@ function seedSession(roles: string[], permisos: string[]): void {
   );
 }
 
-describe('ProveedoresPage - Catálogo y Permisos (HU-25)', () => {
+describe('ProveedoresPage - Catálogo y Permisos', () => {
   let proveedoresServiceMock: Partial<ProveedoresService>;
   let confirmationServiceMock: ConfirmationService;
   let messageServiceMock: MessageService;

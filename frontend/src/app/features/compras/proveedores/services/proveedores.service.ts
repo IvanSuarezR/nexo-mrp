@@ -13,7 +13,7 @@ import {
 } from '../models/proveedor.models';
 
 /**
- * Acceso HTTP a la gestión de proveedores (HU-25).
+ * Acceso HTTP a la gestión de proveedores.
  *
  * Nota de arquitectura: el selector de artículos usa `getArticulos` de este mismo servicio
  * (patrón ya empleado por `MrpService`). No se importa `ArticulosService` de la feature

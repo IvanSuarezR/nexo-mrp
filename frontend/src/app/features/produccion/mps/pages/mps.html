@@ -6,29 +6,29 @@
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
     <div>
       <div class="flex items-center gap-2">
-        <h1 class="text-lg sm:text-xl font-bold text-[#0F172A] tracking-tight">
+        <h1 class="text-lg sm:text-xl font-bold text-ink tracking-tight">
           Plan Maestro de Producción
         </h1>
         @if (tabActivo() === 'mps') {
-          <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-[#64748B] border border-slate-200 font-mono">
+          <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-muted border border-slate-200 font-mono">
             {{ store.filas().length }}
           </span>
         }
       </div>
-      <p class="text-xs text-[#64748B] mt-0.5">
+      <p class="text-xs text-muted mt-0.5">
         Grilla de períodos semanales (artículo × semana) que alimenta el cálculo MRP.
       </p>
     </div>
 
     @if (tabActivo() === 'mps') {
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <button
           type="button"
           (click)="recargar()"
           pTooltip="Recargar grilla"
           tooltipPosition="bottom"
           aria-label="Recargar grilla"
-          class="inline-flex items-center justify-center w-8 h-8 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer shrink-0">
+          class="inline-flex items-center justify-center w-8 h-8 bg-white hover:bg-slate-50 border border-line text-muted hover:text-ink rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer shrink-0">
           <i class="pi pi-refresh text-xs" [class.animate-spin]="store.loading()"></i>
         </button>
 
@@ -36,8 +36,8 @@
           <button
             type="button"
             (click)="abrirConsolidar()"
-            class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#0F172A] rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer shrink-0">
-            <i class="pi pi-sitemap text-xs text-[#2563EB]"></i>
+            class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-white hover:bg-slate-50 border border-line text-ink rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer shrink-0">
+            <i class="pi pi-sitemap text-xs text-brand"></i>
             <span>Consolidar pedidos firmes</span>
           </button>
         }
@@ -46,7 +46,7 @@
           <button
             type="button"
             (click)="abrirNuevo()"
-            class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0">
+            class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-brand hover:bg-brand-strong active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0">
             <i class="pi pi-plus text-xs"></i>
             <span>Nuevo período</span>
           </button>
@@ -56,9 +56,9 @@
   </div>
 
   <!-- ========================================================================= -->
-  <!-- PESTAÑAS: GRILLA MPS (HU-17) | ATP (HU-18) -->
+  <!-- PESTAÑAS: GRILLA MPS | ATP -->
   <!-- ========================================================================= -->
-  <div class="flex items-center gap-1 border-b border-[#E2E8F0]" role="tablist" aria-label="Vistas del MPS">
+  <div class="flex items-center gap-1 border-b border-line" role="tablist" aria-label="Vistas del MPS">
     <button
       type="button"
       role="tab"
@@ -66,8 +66,8 @@
       (click)="cambiarTab('mps')"
       class="inline-flex items-center gap-1.5 px-3.5 py-2 -mb-px border-b-2 text-xs font-semibold transition-colors cursor-pointer"
       [ngClass]="{
-        'border-[#2563EB] text-[#2563EB]': tabActivo() === 'mps',
-        'border-transparent text-[#64748B]': tabActivo() !== 'mps',
+        'border-brand text-brand': tabActivo() === 'mps',
+        'border-transparent text-muted': tabActivo() !== 'mps',
       }">
       <i class="pi pi-table text-xs"></i>
       <span>Grilla MPS</span>
@@ -79,8 +79,8 @@
       (click)="cambiarTab('atp')"
       class="inline-flex items-center gap-1.5 px-3.5 py-2 -mb-px border-b-2 text-xs font-semibold transition-colors cursor-pointer"
       [ngClass]="{
-        'border-[#2563EB] text-[#2563EB]': tabActivo() === 'atp',
-        'border-transparent text-[#64748B]': tabActivo() !== 'atp',
+        'border-brand text-brand': tabActivo() === 'atp',
+        'border-transparent text-muted': tabActivo() !== 'atp',
       }">
       <i class="pi pi-chart-line text-xs"></i>
       <span>ATP (Promesa)</span>
@@ -107,7 +107,7 @@
     <!-- ======================================================================= -->
     <!-- TARJETA DE FILTROS -->
     <!-- ======================================================================= -->
-    <div class="bg-white rounded-xl border border-[#E2E8F0] p-3 shadow-xs">
+    <div class="bg-white rounded-xl border border-line p-3 shadow-xs">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
         <div class="lg:col-span-5">
           <p-select
@@ -178,7 +178,7 @@
             pTooltip="Limpiar filtros"
             tooltipPosition="bottom"
             aria-label="Limpiar filtros"
-            class="w-full h-9 inline-flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-[#64748B] hover:text-[#0F172A] rounded-lg transition-colors cursor-pointer">
+            class="w-full h-9 inline-flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-muted hover:text-ink rounded-lg transition-colors cursor-pointer">
             <i class="pi pi-filter-slash text-xs"></i>
           </button>
         </div>
@@ -222,7 +222,7 @@
     />
   } @else {
     <!-- ======================================================================= -->
-    <!-- DISPONIBLE PARA PROMETER (HU-18) -->
+    <!-- DISPONIBLE PARA PROMETER -->
     <!-- ======================================================================= -->
     <app-atp-vista [articulos]="articulos()" />
   }

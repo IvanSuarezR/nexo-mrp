@@ -64,7 +64,7 @@ interface ModulePermissionGroup {
           @if (nombreError()) {
             <p class="text-[11px] text-red-600 mt-1 font-medium">{{ nombreError() }}</p>
           } @else {
-            <p class="text-[10px] text-slate-400 mt-1">
+            <p class="text-[10px] text-muted mt-1">
               El backend normalizará a mayúsculas con guiones bajos (máx. 50 caracteres).
             </p>
           }
@@ -73,7 +73,7 @@ interface ModulePermissionGroup {
         <!-- Campo Descripción (informativo) -->
         <div>
           <label for="rol-desc-input" class="block text-xs font-bold text-slate-700 mb-1">
-            Descripción <span class="text-slate-400 font-normal">(opcional)</span>
+            Descripción <span class="text-muted font-normal">(opcional)</span>
           </label>
           <input
             id="rol-desc-input"
@@ -277,6 +277,7 @@ export class NuevoRolModal {
       BOM: 'Estructuras (BOM)',
       ALMACENES: 'Almacenes y Ubicaciones',
       INVENTARIO: 'Inventarios y Movimientos',
+      PERSONALIZACION: 'Personalización de la empresa',
     };
     return map[modulo] ?? modulo.replaceAll('_', ' ');
   }

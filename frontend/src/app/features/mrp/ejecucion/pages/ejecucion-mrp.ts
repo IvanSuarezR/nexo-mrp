@@ -1,4 +1,4 @@
-import { CommonModule, DatePipe } from '@angular/common';
+import { CommonModule, DatePipe, DecimalPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -9,6 +9,8 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { TableModule } from 'primeng/table';
 import { SelectModule } from 'primeng/select';
 import { TooltipModule } from 'primeng/tooltip';
@@ -16,7 +18,12 @@ import { ToastModule } from 'primeng/toast';
 import { AuthService } from '@core/auth/auth.service';
 import { Permissions } from '@core/permissions/permission.constants';
 import { MrpService } from '../../services/mrp.service';
-import { MrpCorridaResponse } from '../../models/mrp.models';
+import {
+  MensajeExcepcionResponse,
+  MrpCorridaResponse,
+  MrpMatrizFilaResponse,
+  OrdenPlanificadaResponse,
+} from '../../models/mrp.models';
 import { NuevaCorridaDialog } from '../components/nueva-corrida-dialog';
 import { CorridaDetalleDialog } from '../components/corrida-detalle-dialog';
 
@@ -25,12 +32,15 @@ interface OpcionSelect {
   value: string;
 }
 
+type TabConsola = 'matriz' | 'ordenes' | 'excepciones';
+
 @Component({
   selector: 'app-ejecucion-mrp',
   standalone: true,
   imports: [
     CommonModule,
     DatePipe,
+    DecimalPipe,
     FormsModule,
     RouterLink,
     TableModule,
@@ -54,12 +64,12 @@ export class EjecucionMrpPage implements OnInit {
     );
   });
 
-  // Estado reactivo principal
+  // Estado reactivo de la lista de corridas
   readonly corridas = signal<MrpCorridaResponse[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
 
-  // Filtros de búsqueda
+  // Filtros de búsqueda en tabla principal
   readonly filtroTexto = signal('');
   readonly filtroTipo = signal<string>('');
   readonly filtroEstado = signal<string>('');
@@ -67,7 +77,21 @@ export class EjecucionMrpPage implements OnInit {
   // Modales
   readonly modalNuevaVisible = signal(false);
   readonly modalDetalleVisible = signal(false);
+
+  // Consola integrada de la corrida seleccionada
   readonly corridaSeleccionada = signal<MrpCorridaResponse | null>(null);
+  readonly tabConsola = signal<TabConsola>('matriz');
+  readonly cargandoConsola = signal(false);
+
+  // Datos de la corrida en la consola
+  readonly matriz = signal<MrpMatrizFilaResponse[]>([]);
+  readonly ordenes = signal<OrdenPlanificadaResponse[]>([]);
+  readonly excepciones = signal<MensajeExcepcionResponse[]>([]);
+
+  // Filtros internos de la consola
+  readonly filtroArticuloMatriz = signal<number | null>(null);
+  readonly filtroTipoOrden = signal<string>('');
+  readonly filtroEstadoOrden = signal<string>('');
 
   // Opciones para los dropdowns
   readonly opcionesTipo: OpcionSelect[] = [
@@ -83,7 +107,20 @@ export class EjecucionMrpPage implements OnInit {
     { label: 'En proceso', value: 'EN_PROCESO' },
   ];
 
-  // Señales calculadas
+  readonly opcionesTipoOrden: OpcionSelect[] = [
+    { label: 'Todos los tipos', value: '' },
+    { label: 'Compras', value: 'COMPRA' },
+    { label: 'Producción', value: 'PRODUCCION' },
+  ];
+
+  readonly opcionesEstadoOrden: OpcionSelect[] = [
+    { label: 'Todos los estados', value: '' },
+    { label: 'Planificada', value: 'PLANIFICADA' },
+    { label: 'Liberada', value: 'LIBERADA' },
+    { label: 'Cancelada', value: 'CANCELADA' },
+  ];
+
+  // Señales calculadas de lista
   readonly totalCorridas = computed(() => this.corridas().length);
 
   readonly hayFiltrosActivos = computed(() => {
@@ -119,6 +156,43 @@ export class EjecucionMrpPage implements OnInit {
     return result;
   });
 
+  // Opciones de artículos derivadas de la matriz de la corrida actual
+  readonly articulosOpcionesMatriz = computed(() => {
+    const map = new Map<number, string>();
+    for (const m of this.matriz()) {
+      if (!map.has(m.articuloId)) {
+        map.set(m.articuloId, `${m.articuloCodigo} – ${m.articuloDescripcion || ''}`);
+      }
+    }
+    const list = [{ label: 'Todos los artículos', value: null as number | null }];
+    for (const [value, label] of map.entries()) {
+      list.push({ label, value });
+    }
+    return list;
+  });
+
+  readonly matrizFiltrada = computed(() => {
+    const artId = this.filtroArticuloMatriz();
+    if (artId == null) {
+      return this.matriz();
+    }
+    return this.matriz().filter((m) => m.articuloId === artId);
+  });
+
+  readonly ordenesFiltradas = computed(() => {
+    let result = this.ordenes();
+    const tipo = this.filtroTipoOrden();
+    const estado = this.filtroEstadoOrden();
+
+    if (tipo) {
+      result = result.filter((o) => o.tipoOrden === tipo);
+    }
+    if (estado) {
+      result = result.filter((o) => o.estado === estado);
+    }
+    return result;
+  });
+
   ngOnInit(): void {
     this.cargarCorridas();
   }
@@ -131,6 +205,14 @@ export class EjecucionMrpPage implements OnInit {
       next: (data) => {
         this.corridas.set(data);
         this.loading.set(false);
+        // Si hay una corrida previamente seleccionada, mantenerla o seleccionar la primera
+        const actual = this.corridaSeleccionada();
+        if (actual) {
+          const encontrada = data.find((c) => c.id === actual.id);
+          if (encontrada) {
+            this.corridaSeleccionada.set(encontrada);
+          }
+        }
       },
       error: (err) => {
         this.loading.set(false);
@@ -147,20 +229,68 @@ export class EjecucionMrpPage implements OnInit {
   }
 
   onCorridaCreada(nueva: MrpCorridaResponse): void {
-    // Inserta la nueva corrida al inicio de la lista
     this.corridas.update((lista) => [nueva, ...lista]);
-    // Recarga en segundo plano para asegurar sincronización completa de conteos
+    this.seleccionarCorrida(nueva);
     this.cargarCorridas();
   }
 
-  verDetalleCorrida(corrida: MrpCorridaResponse): void {
+  seleccionarCorrida(corrida: MrpCorridaResponse): void {
+    this.corridaSeleccionada.set(corrida);
+    this.filtroArticuloMatriz.set(null);
+    this.filtroTipoOrden.set('');
+    this.filtroEstadoOrden.set('');
+    this.cargarDatosConsola(corrida.id);
+  }
+
+  cerrarConsola(): void {
+    this.corridaSeleccionada.set(null);
+  }
+
+  private cargarDatosConsola(corridaId: number): void {
+    this.cargandoConsola.set(true);
+
+    forkJoin({
+      matriz: this.mrpService.getMatriz(corridaId).pipe(catchError(() => of([]))),
+      ordenes: this.mrpService.getOrdenes(corridaId).pipe(catchError(() => of([]))),
+      excepciones: this.mrpService.getExcepciones(corridaId).pipe(catchError(() => of([]))),
+    }).subscribe({
+      next: ({ matriz, ordenes, excepciones }) => {
+        this.matriz.set(matriz);
+        this.ordenes.set(ordenes);
+        this.excepciones.set(excepciones);
+        this.cargandoConsola.set(false);
+      },
+      error: () => {
+        this.matriz.set([]);
+        this.ordenes.set([]);
+        this.excepciones.set([]);
+        this.cargandoConsola.set(false);
+      },
+    });
+  }
+
+  verDetalleModal(corrida: MrpCorridaResponse, event?: Event): void {
+    if (event) {
+      event.stopPropagation();
+    }
     this.corridaSeleccionada.set(corrida);
     this.modalDetalleVisible.set(true);
+  }
+
+  verDetalleCorrida(corrida: MrpCorridaResponse, event?: Event): void {
+    this.verDetalleModal(corrida, event);
   }
 
   limpiarFiltros(): void {
     this.filtroTexto.set('');
     this.filtroTipo.set('');
     this.filtroEstado.set('');
+  }
+
+  getRecomendacionExcepcion(tipo: string): string {
+    if (tipo === 'LEAD_TIME_VENCIDO') {
+      return 'Fecha de necesidad requiere liberación inmediata. Negociar plazo urgente con proveedor o adelantar turno en planta.';
+    }
+    return 'Revisar orden y reprogramar fecha sugerida.';
   }
 }

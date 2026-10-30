@@ -14,12 +14,12 @@ import { formatearDiaMesCorto } from '../../utils/date-utils';
   imports: [TooltipModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs space-y-3">
-      <div class="flex items-center justify-between border-b border-[#E2E8F0] pb-2.5">
-        <h3 class="text-sm font-bold text-[#0F172A] truncate">
+    <div class="bg-white rounded-xl border border-line p-4 shadow-xs space-y-3">
+      <div class="flex items-center justify-between border-b border-line pb-2.5">
+        <h3 class="text-sm font-bold text-ink truncate">
           Próximos días especiales
         </h3>
-        <i class="pi pi-calendar-plus text-slate-400 text-xs"></i>
+        <i class="pi pi-calendar-plus text-muted text-xs"></i>
       </div>
 
       <div class="space-y-2">
@@ -55,7 +55,7 @@ import { formatearDiaMesCorto } from '../../utils/date-utils';
                   </span>
                 </div>
                 <p
-                  class="text-xs text-[#0F172A] font-medium truncate mt-0.5 max-w-[170px]"
+                  class="text-xs text-ink font-medium truncate mt-0.5 max-w-[170px]"
                   [pTooltip]="item.motivoNoLaborable || 'Sin motivo'"
                   tooltipPosition="top">
                   {{ item.motivoNoLaborable || 'Laborable programado' }}
@@ -91,10 +91,10 @@ import { formatearDiaMesCorto } from '../../utils/date-utils';
 
           </div>
         } @empty {
-          <div class="py-6 text-center text-slate-400 space-y-1">
+          <div class="py-6 text-center text-muted space-y-1">
             <i class="pi pi-calendar text-2xl text-slate-300"></i>
             <p class="text-xs text-slate-500 font-medium">Sin días especiales próximos</p>
-            <p class="text-[11px] text-slate-400">No hay excepciones en los próximos 90 días.</p>
+            <p class="text-[11px] text-muted">No hay excepciones en los próximos 90 días.</p>
           </div>
         }
       </div>

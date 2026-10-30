@@ -1,0 +1,108 @@
+package bo.edu.uagrm.nexomrp.reports;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
+
+import org.junit.jupiter.api.Test;
+
+import bo.edu.uagrm.nexomrp.reports.ReportDtos.QbeConsultaRequest;
+import bo.edu.uagrm.nexomrp.reports.ReportDtos.QbeEntidadMetadato;
+import bo.edu.uagrm.nexomrp.reports.ReportDtos.QbeFiltro;
+import tools.jackson.databind.json.JsonMapper;
+
+class QbeTraductorIaTest {
+
+    private static final JsonMapper JSON = JsonMapper.builder().build();
+    private static final List<QbeEntidadMetadato> ENTIDADES = new QbeReportService(null).getMetadatos();
+    private static final LocalDate HOY = LocalDate.of(2026, 10, 30);
+
+    private static QbeTraductorIa traductorQueResponde(String respuesta) {
+        return new QbeTraductorIa(JSON, (instruccion, frase) -> respuesta);
+    }
+
+    private static QbeConsultaRequest traducir(QbeTraductorIa traductor) {
+        return traductor.traducir("lo que sea", ENTIDADES, List.of("Almacén Central"), HOY).orElse(null);
+    }
+
+    @Test
+    void sinProveedorConfiguradoNoTraduceNada() {
+        QbeTraductorIa traductor = new QbeTraductorIa(JSON, "", "", "openai/gpt-oss-120b");
+        assertFalse(traductor.habilitado());
+        assertTrue(traductor.traducir("artículos clase A", ENTIDADES, List.of(), HOY).isEmpty());
+    }
+
+    @Test
+    void validaLaRespuestaYDescartaLoQueNoExiste() {
+        QbeConsultaRequest consulta = traducir(traductorQueResponde("""
+                Aquí está:
+                ```json
+                {"entidad": "articulos", "filtros": [
+                  {"campo": "clasificacionAbc", "operador": "IGUAL", "valor": "a"},
+                  {"campo": "origen", "operador": "IGUAL", "valor": "fabricado"},
+                  {"campo": "leadTime", "operador": "MAYOR_QUE", "valor": 3},
+                  {"campo": "inventado", "operador": "IGUAL", "valor": "x"},
+                  {"campo": "leadTime", "operador": "CONTIENE", "valor": "3"},
+                  {"campo": "tipo", "operador": "IGUAL", "valor": "SUMINISTRO"},
+                  {"campo": "descripcion", "operador": "MAYOR_QUE", "valor": "mesa"},
+                  {"campo": "codigo", "operador": "DROP TABLE", "valor": "1"}
+                ], "ordenCampo": "leadTime", "ordenDireccion": "desc"}
+                ```"""));
+
+        assertEquals("ARTICULOS", consulta.entidad());
+        assertEquals(List.of(
+                new QbeFiltro("clasificacionAbc", "IGUAL", "A", null),
+                new QbeFiltro("origen", "IGUAL", "FABRICADO", null),
+                new QbeFiltro("leadTime", "MAYOR_QUE", "3", null)), consulta.filtros());
+        assertEquals("leadTime", consulta.ordenCampo());
+        assertEquals("DESC", consulta.ordenDireccion());
+    }
+
+    @Test
+    void aceptaRangosDeFechasYValoresDeOpcionConEspacios() {
+        QbeConsultaRequest consulta = traducir(traductorQueResponde("""
+                {"entidad": "PEDIDOS_CLIENTE", "filtros": [
+                  {"campo": "fechaComprometida", "operador": "ENTRE", "valor": "2026-11-01", "valorHasta": "2026-11-30"},
+                  {"campo": "fechaEmision", "operador": "ENTRE", "valor": "2026-11-01", "valorHasta": "pronto"},
+                  {"campo": "estado", "operador": "IGUAL", "valor": "en produccion"}
+                ]}"""));
+
+        assertEquals(List.of(
+                new QbeFiltro("fechaComprometida", "ENTRE", "2026-11-01", "2026-11-30"),
+                new QbeFiltro("estado", "IGUAL", "EN_PRODUCCION", null)), consulta.filtros());
+    }
+
+    @Test
+    void siNoEntiendeOSiLaEntidadNoExisteRespondeElInterpreteLocal() {
+        assertEquals(null, traducir(traductorQueResponde("{\"error\": \"no entendido\"}")));
+        assertEquals(null, traducir(traductorQueResponde("{\"entidad\": \"USUARIOS\", \"filtros\": []}")));
+        assertEquals(null, traducir(traductorQueResponde("no sé qué responder")));
+    }
+
+    @Test
+    void unProveedorCaidoNoRompeLaConsulta() {
+        QbeTraductorIa traductor = new QbeTraductorIa(JSON, (instruccion, frase) -> {
+            throw new java.net.ConnectException("sin red");
+        });
+        assertTrue(traductor.traducir("pedidos confirmados", ENTIDADES, List.of(), HOY).isEmpty());
+    }
+
+    @Test
+    void laInstruccionDescribeEntidadesFechaYAlmacenesSinOtrosDatos() {
+        AtomicReference<String> recibida = new AtomicReference<>();
+        new QbeTraductorIa(JSON, (instruccion, frase) -> {
+            recibida.set(instruccion);
+            return "{}";
+        }).traducir("stock bajo", ENTIDADES, List.of("Almacén Central", "Depósito Norte"), HOY);
+
+        String instruccion = recibida.get();
+        assertTrue(instruccion.contains("INVENTARIO_STOCK"));
+        assertTrue(instruccion.contains("tipo = Tipo de Artículo (opciones MATERIA_PRIMA, COMPONENTE, SUBENSAMBLE, PRODUCTO_TERMINADO)"));
+        assertTrue(instruccion.contains("Hoy es 2026-10-30."));
+        assertTrue(instruccion.contains("Almacenes: Almacén Central, Depósito Norte."));
+    }
+}

@@ -54,7 +54,7 @@ import {
         
         <!-- Campo Fecha: DatePicker -->
         <div>
-          <label class="block font-semibold text-[#0F172A] mb-1">
+          <label class="block font-semibold text-ink mb-1">
             Fecha *
           </label>
           <p-datepicker
@@ -67,12 +67,12 @@ import {
             appendTo="body"
           />
           @if (fechaCtrl.touched && fechaCtrl.errors?.['required']) {
-            <p class="mt-1 text-[11px] text-[#DC2626]">
+            <p class="mt-1 text-[11px] text-danger">
               La fecha es obligatoria.
             </p>
           }
           @if (errorBackendFecha()) {
-            <p class="mt-1 text-[11px] text-[#DC2626]">
+            <p class="mt-1 text-[11px] text-danger">
               {{ errorBackendFecha() }}
             </p>
           }
@@ -80,7 +80,7 @@ import {
 
         <!-- Campo Tipo de día: SelectButton -->
         <div>
-          <label class="block font-semibold text-[#0F172A] mb-1">
+          <label class="block font-semibold text-ink mb-1">
             Tipo de día *
           </label>
           <p-selectbutton
@@ -96,10 +96,10 @@ import {
         <!-- Campo Motivo (textarea) -->
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label class="font-semibold text-[#0F172A]">
+            <label class="font-semibold text-ink">
               Motivo {{ esLaborableCtrl.value ? '(opcional)' : '*' }}
             </label>
-            <span class="text-[10px] text-[#64748B] font-mono">
+            <span class="text-[10px] text-muted font-mono">
               {{ (motivoCtrl.value || '').length }} / 150
             </span>
           </div>
@@ -109,16 +109,16 @@ import {
             rows="3"
             maxlength="150"
             [placeholder]="esLaborableCtrl.value ? 'Ej. Jornada de recuperación o inventario (opcional)' : 'Ej. Feriado de Navidad, mantenimiento programado...'"
-            class="w-full p-2.5 bg-white border border-[#E2E8F0] rounded-lg text-xs text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] transition resize-none">
+            class="w-full p-2.5 bg-white border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand transition resize-none">
           </textarea>
 
           @if (motivoCtrl.touched && motivoCtrl.errors?.['required']) {
-            <p class="mt-1 text-[11px] text-[#DC2626]">
+            <p class="mt-1 text-[11px] text-danger">
               El motivo es obligatorio para días no laborables.
             </p>
           }
           @if (errorBackendMotivo()) {
-            <p class="mt-1 text-[11px] text-[#DC2626]">
+            <p class="mt-1 text-[11px] text-danger">
               {{ errorBackendMotivo() }}
             </p>
           }
@@ -128,12 +128,12 @@ import {
 
       <!-- Pie del Diálogo -->
       <ng-template #footer>
-        <div class="flex items-center justify-end gap-2 pt-2 border-t border-[#E2E8F0]">
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-line">
           <button
             type="button"
             (click)="cancelar()"
             [disabled]="saving()"
-            class="h-8 px-3 rounded-lg border border-[#E2E8F0] text-xs font-semibold text-[#64748B] hover:text-[#0F172A] hover:bg-slate-50 transition cursor-pointer disabled:opacity-50">
+            class="h-8 px-3 rounded-lg border border-line text-xs font-semibold text-muted hover:text-ink hover:bg-slate-50 transition cursor-pointer disabled:opacity-50">
             Cancelar
           </button>
 
@@ -141,7 +141,7 @@ import {
             type="button"
             (click)="guardar()"
             [disabled]="form.invalid || saving()"
-            class="h-8 px-4 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-lg text-xs font-semibold transition cursor-pointer shadow-xs inline-flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
+            class="h-8 px-4 bg-brand hover:bg-brand-strong text-white rounded-lg text-xs font-semibold transition cursor-pointer shadow-xs inline-flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
             @if (saving()) {
               <i class="pi pi-spinner animate-spin text-xs"></i>
               <span>Guardando...</span>

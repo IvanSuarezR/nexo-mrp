@@ -23,8 +23,8 @@ export type KpiVariant = 'blue' | 'emerald' | 'amber' | 'purple';
           <p-skeleton width="8rem" height="0.75rem" />
         </div>
       } @else if (error()) {
-        <div class="flex flex-col justify-between h-full text-slate-400">
-          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+        <div class="flex flex-col justify-between h-full text-muted">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted">
             {{ label() }}
           </div>
           <app-block-error [message]="error()!" (retry)="retry.emit()" />

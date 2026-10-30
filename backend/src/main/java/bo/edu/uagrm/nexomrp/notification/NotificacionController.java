@@ -15,56 +15,79 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.jwt.Jwt;
+
+import bo.edu.uagrm.nexomrp.common.NotFoundException;
+import bo.edu.uagrm.nexomrp.security.Usuario;
+import bo.edu.uagrm.nexomrp.security.UsuarioRepository;
 import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/notificaciones")
 public class NotificacionController {
     private final NotificacionService service;
+    private final UsuarioRepository usuarioRepository;
 
-    public NotificacionController(NotificacionService service) {
+    public NotificacionController(NotificacionService service, UsuarioRepository usuarioRepository) {
         this.service = service;
+        this.usuarioRepository = usuarioRepository;
     }
 
     @GetMapping
     @PreAuthorize("hasAuthority('PERMISO_NOTIFICACIONES_CONSULTAR')")
-    public List<NotificacionDtos.NotificacionResponse> listar(Principal principal,
+    public List<NotificacionDtos.NotificacionResponse> listar(Authentication auth,
             @RequestParam(required = false) TipoNotificacion tipo,
             @RequestParam(required = false) SeveridadNotificacion severidad,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant desde,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant hasta,
             @RequestParam(defaultValue = "false") boolean soloNoLeidas) {
-        return service.listar(principal.getName(), tipo, severidad, desde, hasta, soloNoLeidas);
+        return service.listar(resolverUsuarioId(auth), tipo, severidad, desde, hasta, soloNoLeidas);
     }
 
     @GetMapping("/resumen")
     @PreAuthorize("hasAuthority('PERMISO_NOTIFICACIONES_CONSULTAR')")
-    public NotificacionDtos.ResumenResponse resumen(Principal principal) {
-        return service.resumen(principal.getName());
+    public NotificacionDtos.ResumenResponse resumen(Authentication auth) {
+        return service.resumen(resolverUsuarioId(auth));
     }
 
     @PatchMapping("/{id}/leer")
     @PreAuthorize("hasAuthority('PERMISO_NOTIFICACIONES_CONSULTAR')")
-    public NotificacionDtos.NotificacionResponse marcarLeida(@PathVariable Long id, Principal principal) {
-        return service.marcarLeida(principal.getName(), id);
+    public NotificacionDtos.NotificacionResponse marcarLeida(@PathVariable Long id, Authentication auth) {
+        return service.marcarLeida(resolverUsuarioId(auth), id);
     }
 
     @PatchMapping("/leer-todas")
     @PreAuthorize("hasAuthority('PERMISO_NOTIFICACIONES_CONSULTAR')")
-    public NotificacionDtos.ResumenResponse marcarTodasLeidas(Principal principal) {
-        return service.marcarTodasLeidas(principal.getName());
+    public NotificacionDtos.ResumenResponse marcarTodasLeidas(Authentication auth) {
+        return service.marcarTodasLeidas(resolverUsuarioId(auth));
     }
 
     @GetMapping("/preferencias")
     @PreAuthorize("hasAuthority('PERMISO_NOTIFICACIONES_CONSULTAR')")
-    public List<NotificacionDtos.PreferenciaResponse> preferencias(Principal principal) {
-        return service.obtenerPreferencias(principal.getName());
+    public List<NotificacionDtos.PreferenciaResponse> preferencias(Authentication auth) {
+        return service.obtenerPreferencias(resolverUsuarioId(auth));
     }
 
     @PutMapping("/preferencias")
     @PreAuthorize("hasAuthority('PERMISO_NOTIFICACIONES_EDITAR')")
     public List<NotificacionDtos.PreferenciaResponse> actualizarPreferencias(
-            Principal principal, @Valid @RequestBody NotificacionDtos.ActualizarPreferenciasRequest request) {
-        return service.actualizarPreferencias(principal.getName(), request);
+            Authentication auth, @Valid @RequestBody NotificacionDtos.ActualizarPreferenciasRequest request) {
+        return service.actualizarPreferencias(resolverUsuarioId(auth), request);
+    }
+
+    private Long resolverUsuarioId(Authentication auth) {
+        if (auth != null && auth.getPrincipal() instanceof Jwt jwt) {
+            Object userIdClaim = jwt.getClaim("userId");
+            if (userIdClaim instanceof Number number) {
+                return number.longValue();
+            }
+        }
+        if (auth != null) {
+            return usuarioRepository.findByEmailIgnoreCase(auth.getName())
+                    .map(Usuario::getId)
+                    .orElseThrow(() -> new NotFoundException("Usuario no encontrado: " + auth.getName()));
+        }
+        throw new IllegalStateException("Petición sin autenticación");
     }
 }

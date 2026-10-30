@@ -9,6 +9,8 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
+
 import bo.edu.uagrm.nexomrp.security.Permiso;
 import bo.edu.uagrm.nexomrp.security.PermisoRepository;
 import bo.edu.uagrm.nexomrp.security.RolRepository;
@@ -28,6 +30,10 @@ public class NotificacionLocalInitializer implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
+        TenantContext.runAs(1L, this::actualizarPermisos);
+    }
+
+    private void actualizarPermisos() {
         List<Permiso> permisos = List.of(
                 permiso("CONSULTAR"),
                 permiso("EDITAR"));

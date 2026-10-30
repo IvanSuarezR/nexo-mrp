@@ -1,5 +1,5 @@
 /**
- * Modelos alineados con UsuarioDtos del backend (Sprint 1).
+ * Modelos alineados con UsuarioDtos del backend.
  * No reemplazan CurrentUser de autenticación.
  */
 
@@ -12,6 +12,8 @@ export interface UsuarioResponse {
   activo: boolean;
   roles: string[];
   creadoEn?: string;
+  /** Nivel de la cuenta: plataforma, administrador de empresa o usuario con roles. */
+  nivel?: 'SUPER_ADMIN' | 'ADMIN' | 'USUARIO';
 }
 
 export interface CreateUsuarioRequest {

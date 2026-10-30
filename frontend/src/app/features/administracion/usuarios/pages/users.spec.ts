@@ -78,6 +78,11 @@ describe('Users Component', () => {
         nombre: 'Carlos Modificado',
       })),
       disableUsuario: vi.fn().mockReturnValue(of(void 0)),
+      getSuscripcion: vi.fn().mockReturnValue(of({
+        plan: { id: 1, nombre: 'BASICO', maxUsuarios: 3 },
+        estado: 'ACTIVA',
+        usuarios: { usados: 3, limite: 3, ilimitado: false },
+      })),
     };
 
     rolesService = {
@@ -88,6 +93,7 @@ describe('Users Component', () => {
       currentUser: vi.fn().mockReturnValue({ id: '1', email: 'admin@nexo.local' }),
       hasRole: vi.fn().mockReturnValue(true),
       hasPermission: vi.fn().mockReturnValue(true),
+      esSuperAdmin: vi.fn().mockReturnValue(false),
     };
 
     await TestBed.configureTestingModule({
@@ -219,5 +225,21 @@ describe('Users Component', () => {
       inactiveUser.id,
       expect.objectContaining({ activo: true })
     );
+  });
+
+  it('debe calcular correctamente limiteAlcanzado y porcentajeUso del plan', () => {
+    expect(component.limiteAlcanzado()).toBe(true);
+    expect(component.porcentajeUso()).toBe(100);
+
+    const toastSpy = vi.spyOn(messageService, 'add');
+    component.abrirCrear();
+
+    expect(toastSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        severity: 'warn',
+        summary: 'Límite de usuarios alcanzado',
+      })
+    );
+    expect(component.showModal()).toBe(false);
   });
 });

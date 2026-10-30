@@ -1,0 +1,100 @@
+# Despliegue automatico en Google Cloud
+
+El workflow `.github/workflows/deploy-gcp.yml` se ejecuta al hacer push a `main`. Ejecuta las pruebas del backend y la compilacion del frontend, publica ambas imagenes en Artifact Registry y despliega dos servicios Cloud Run. Al final comprueba el backend, el frontend y el proxy del frontend hacia el backend; si alguna comprobacion falla, el despliegue queda marcado como fallido.
+
+La base PostgreSQL se crea una sola vez si no existe. En ejecuciones posteriores se reutiliza la instancia y se aplican las migraciones Flyway pendientes.
+
+## Recursos
+
+- Proyecto: `grupo8-mrp`
+- Region: `us-central1`
+- Cloud SQL: PostgreSQL 17, `db-f1-micro`, 10 GB, una zona, sin alta disponibilidad
+- Cloud Run backend: minimo segun `CLOUD_RUN_MIN_INSTANCES` (0 o 1), maximo 1 instancia, 512 MiB, facturacion por solicitud
+- Cloud Run frontend: minimo segun `CLOUD_RUN_MIN_INSTANCES` (0 o 1), maximo 1 instancia, 256 MiB, facturacion por solicitud
+- Artifact Registry: `nexomrp`
+
+## Secretos de GitHub Actions
+
+Configura solo estos secretos en **Settings > Secrets and variables > Actions**:
+
+- `GCP_WORKLOAD_IDENTITY_PROVIDER`: `projects/354900214948/locations/global/workloadIdentityPools/github/providers/github-provider`
+- `GCP_SERVICE_ACCOUNT`: `github-deployer@grupo8-mrp.iam.gserviceaccount.com`
+- `STRIPE_SECRET_KEY`: clave Sandbox `sk_test_...` del backend
+- `STRIPE_PUBLIC_KEY`: clave Sandbox publica `pk_test_...`
+- `SUPER_ADMIN_EMAIL`: correo de la consola SUPER_ADMIN
+- `SUPER_ADMIN_PASSWORD`: contrasena inicial de la consola SUPER_ADMIN, usada para sincronizar la credencial semilla
+- `ASISTENTE_IA_API_KEY` (opcional): clave de Groq para traducir las consultas QBE con un modelo de
+  lenguaje. El workflow la copia al secreto `nexomrp-asistente-ia-key` y, si ese secreto existe,
+  despliega el backend con `ASISTENTE_IA_ENDPOINT=https://api.groq.com/openai` y
+  `ASISTENTE_IA_MODELO=openai/gpt-oss-120b`. Sin ella, las consultas las interpreta el intérprete local.
+
+Las contrasenas de PostgreSQL y de la cuenta administrativa, junto con el secreto JWT, se generan y almacenan en Google Secret Manager por el workflow. Los valores de Stripe y SUPER_ADMIN se copian desde los secretos de GitHub a Secret Manager en cada despliegue. La credencial semilla conocida de SUPER_ADMIN queda bloqueada por la migracion V30 y el backend la sincroniza desde el secreto al iniciar; si se cambia desde la aplicacion deja de sincronizarse. El backend se despliega con `STRIPE_MOCK_ENABLED=false` y `STRIPE_MOCK_ALLOWED=false`. No subas `.env`, claves JSON ni contrasenas al repositorio.
+
+Para obtener la contrasena administrativa desde una terminal autenticada con acceso al proyecto:
+
+```powershell
+gcloud secrets versions access latest --secret=nexomrp-admin-password --project=grupo8-mrp
+```
+
+El usuario inicial es `admin@nexomrp.local`. El backend sincroniza esta cuenta con el secreto al iniciar. El pipeline comprueba el health del backend, el proxy del frontend y el login real de SUPER_ADMIN sin mostrar la contrasena ni el token.
+
+La cuenta de servicio necesita permisos para Cloud Run Admin, Cloud SQL Admin, Artifact Registry Writer, Secret Manager Admin/Accessor, Cloud Build Editor y Service Account User. Workload Identity Federation es preferible a una clave JSON permanente.
+
+## Bitacora y respaldos en Cloud Storage
+
+| Recurso | Uso | Configuracion |
+|---|---|---|
+| `gs://grupo8-mrp-bitacora` | Bitacora de auditoria cifrada (AES-256-GCM) | `us-central1`, acceso uniforme, sin acceso publico, retencion de 30 dias (no se puede borrar ni sobrescribir antes) |
+| `gs://grupo8-mrp-respaldos` | Respaldos por empresa (`.json.gz`) | `us-central1`, acceso uniforme, sin acceso publico, versionado |
+
+El workflow crea, si faltan, los secretos `nexomrp-bitacora-clave` (clave AES de 256 bits) y
+`nexomrp-respaldos-token` (token de Cloud Scheduler) y los entrega a Cloud Run como `BITACORA_CLAVE` y
+`RESPALDOS_TOKEN_PROGRAMADOR`. La cuenta de Cloud Run (`354900214948-compute@developer.gserviceaccount.com`)
+lee los secretos con `roles/secretmanager.secretAccessor` del proyecto y escribe en los buckets
+(`objectCreator` en la bitacora, `objectAdmin` en respaldos).
+
+- Leer la bitacora: `python scripts/leer-bitacora.py --bucket grupo8-mrp-bitacora` (guia en
+  [../sprint-especial/auditoria/hu50-bitacora-de-auditoria.md](../sprint-especial/auditoria/hu50-bitacora-de-auditoria.md)).
+- Respaldos automaticos con Cloud Run sin instancias activas: crear el job de Cloud Scheduler descrito en
+  [../sprint-especial/respaldos/hu53-respaldo-y-restauracion.md](../sprint-especial/respaldos/hu53-respaldo-y-restauracion.md)
+  (requiere habilitar la API `cloudscheduler.googleapis.com`).
+
+## Costos aproximados
+
+Durante las presentaciones del 12 y 13 de octubre de 2026, la variable de GitHub Actions `CLOUD_RUN_MIN_INSTANCES` vale `1` y Cloud Run mantiene una instancia de cada servicio lista. Ambos usan facturacion por solicitud: las instancias inactivas se cobran a la tarifa reducida de reposo. Con 1 vCPU y 512 MiB para el backend, la tarifa de reposo es aproximadamente **0,32 USD por dia antes de la capa gratuita**; con 1 vCPU y 256 MiB para el frontend es aproximadamente **0,27 USD por dia antes de la capa gratuita**. El cargo real depende de los creditos gratuitos disponibles y del trafico. Cloud Build y Artifact Registry tienen cuotas gratuitas pequenas, pero pueden cobrar si se exceden.
+
+Cloud SQL no tiene una capa gratuita permanente. En `us-central1`, el computo de `db-f1-micro` cuesta aproximadamente **7,67 USD por 730 horas** y 10 GiB de SSD aproximadamente **3,40 USD por 730 horas**; las copias de seguridad y otros cargos son adicionales. La instancia actual tiene copias diarias activadas y conserva siete.
+
+Despues de las presentaciones, esta programada una pausa para el **14 de octubre de 2026 a las 00:05 (America/La_Paz)**: cambia `CLOUD_RUN_MIN_INSTANCES` a `0`, reduce ambos servicios a cero instancias minimas y detiene Cloud SQL. Con la base detenida, el almacenamiento de 10 GiB SSD sigue costando aproximadamente **0,11 USD al dia**, mas copias y otros cargos. Para una nueva sesion de pruebas, inicia Cloud SQL, establece `CLOUD_RUN_MIN_INSTANCES=1` si quieres evitar arranques en frio y actualiza ambos servicios a `min=1`.
+
+Para minimizar el gasto:
+
+- Mantener una instancia de cada servicio durante la presentacion y cambiar `CLOUD_RUN_MIN_INSTANCES` a `0` cuando terminen las pruebas.
+- No usar alta disponibilidad ni replicas.
+- No crear bases nuevas en cada despliegue.
+- Detener o eliminar la instancia Cloud SQL cuando no se use.
+- Crear una alerta de presupuesto en Billing para el proyecto.
+
+Si no se necesita acceder a la aplicacion durante un tiempo, se puede detener Cloud SQL manualmente para suspender el cargo de computo. Mientras este detenida, el backend no funcionara y el almacenamiento y las copias de seguridad seguiran generando cargos. Para detenerla desde una terminal autenticada:
+
+```powershell
+gcloud sql instances patch nexomrp-db --project=grupo8-mrp --activation-policy=NEVER
+```
+
+Para volver a iniciarla:
+
+```powershell
+gcloud sql instances patch nexomrp-db --project=grupo8-mrp --activation-policy=ALWAYS
+```
+
+Para mantener listos los dos servicios durante otra sesion de pruebas, desde una terminal autenticada en Google Cloud y GitHub:
+
+```powershell
+gh variable set CLOUD_RUN_MIN_INSTANCES --body '1'
+gcloud run services update nexomrp-backend --project=grupo8-mrp --region=us-central1 --min=1 --cpu-throttling
+gcloud run services update nexomrp-frontend --project=grupo8-mrp --region=us-central1 --min=1 --cpu-throttling
+```
+
+Inicia la base antes de volver a probar o desplegar la aplicacion. No la detengas si otras personas necesitan acceder al proyecto.
+
+SQLite/H2 no se usa como fallback en Cloud Run porque el disco del contenedor es efimero. Podria perder datos o crear una base distinta en otra instancia. El fallback H2 queda disponible solo para desarrollo local.

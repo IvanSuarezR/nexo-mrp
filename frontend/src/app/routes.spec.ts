@@ -8,8 +8,8 @@ import { AuthService } from '@core/auth/auth.service';
 import { authGuard } from '@core/guards/auth.guard';
 import { roleGuard } from '@core/guards/role.guard';
 import { permissionGuard } from '@core/guards/permission.guard';
+import { superAdminGuard } from '@core/guards/super-admin.guard';
 
-import { ALL_ROLES } from '@core/permissions/role.model';
 
 describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => {
   let router: Router;
@@ -17,7 +17,11 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
   const mockAuthService = {
     isAuthenticated: () => true,
     hasAnyRole: () => true,
+    hasRole: () => true,
     hasPermission: () => true,
+    hasModule: () => true,
+    esSuperAdmin: () => false,
+    inicio: () => '/dashboard',
     logout: () => {},
   };
 
@@ -63,38 +67,41 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
       expectedGuards: [],
     },
 
-    // 2. Dashboard y Perfil (authGuard en layout padre + roleGuard con ALL_ROLES)
+    // 2. La página de inicio SaaS es pública.
     {
       url: '/',
-      expectedUrl: '/dashboard',
-      expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ALL_ROLES,
+      expectedUrl: '/',
+      expectedGuards: [],
+    },
+
+    // 3. Dashboard y Perfil: basta la sesión (también para roles propios de la empresa)
+    {
+      url: '/saas-admin/tenants',
+      expectedUrl: '/saas-admin/tenants',
+      expectedGuards: [authGuard, superAdminGuard],
     },
     {
       url: '/dashboard',
       expectedUrl: '/dashboard',
-      expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ALL_ROLES,
+      expectedGuards: [authGuard],
     },
     {
       url: '/perfil',
       expectedUrl: '/perfil',
-      expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ALL_ROLES,
+      expectedGuards: [authGuard],
     },
     {
       url: '/profile', // Alias
       expectedUrl: '/perfil',
-      expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ALL_ROLES,
+      expectedGuards: [authGuard],
     },
 
-    // 3. Dominio Administración (usuarios, roles, parametros, calendario-fabrica)
+    // 4. Dominio Administración (usuarios, roles, parametros, calendario-fabrica)
     {
       url: '/users',
       expectedUrl: '/users',
       expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ['ADMINISTRADOR'],
+      expectedRoles: ['ADMINISTRADOR', 'SUPER_ADMIN'],
     },
     {
       url: '/roles-permisos',
@@ -109,13 +116,19 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
       expectedRoles: ['ADMINISTRADOR'],
     },
     {
+      url: '/personalizacion',
+      expectedUrl: '/personalizacion',
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'PERSONALIZACION_EDITAR',
+    },
+    {
       url: '/calendario-fabrica',
       expectedUrl: '/calendario-fabrica',
       expectedGuards: [authGuard, permissionGuard],
       expectedPermission: 'PARAMETROS_SISTEMA_CONSULTAR',
     },
 
-    // 4. Dominio Catálogo (artículos, bom)
+    // 5. Dominio Catálogo (artículos, bom)
     {
       url: '/articulos',
       expectedUrl: '/articulos',
@@ -161,7 +174,7 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
       expectedPermission: 'INVENTARIO_CONSULTAR',
     },
 
-    // 6. Dominio MRP (ejecución, políticas, pegging y alias de HU-21/22 redirigidos)
+    // 6. Dominio MRP (ejecución, políticas, pegging y alias de órdenes/excepciones redirigidos)
     {
       url: '/mrp',
       expectedUrl: '/mrp/ejecucion',
@@ -181,19 +194,19 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
       expectedPermission: 'MRP_CONSULTAR',
     },
     {
-      url: '/mrp/ordenes-planificadas', // HU-21: redirige al detalle de corrida
+      url: '/mrp/ordenes-planificadas', // Redirige al detalle de corrida
       expectedUrl: '/mrp/ejecucion',
       expectedGuards: [authGuard, permissionGuard],
       expectedPermission: 'MRP_CONSULTAR',
     },
     {
-      url: '/mrp/excepciones', // HU-22: redirige al detalle de corrida
+      url: '/mrp/excepciones', // Redirige al detalle de corrida
       expectedUrl: '/mrp/ejecucion',
       expectedGuards: [authGuard, permissionGuard],
       expectedPermission: 'MRP_CONSULTAR',
     },
     {
-      url: '/mrp/pegging', // HU-23: pegging usa permissionGuard (MRP_CONSULTAR)
+      url: '/mrp/pegging', // Pegging usa permissionGuard (MRP_CONSULTAR)
       expectedUrl: '/mrp/pegging',
       expectedGuards: [authGuard, permissionGuard],
       expectedPermission: 'MRP_CONSULTAR',
@@ -263,12 +276,12 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
       expectedPermission: 'MPS_CONSULTAR',
     },
 
-    // 9. Reportes y Analítica
+    // 10. Reportes y Analítica
     {
       url: '/reportes',
       expectedUrl: '/reportes',
-      expectedGuards: [authGuard, roleGuard],
-      expectedRoles: ['ADMINISTRADOR', 'PLANIFICADOR', 'COMPRADOR', 'JEFE_PRODUCCION'],
+      expectedGuards: [authGuard, permissionGuard],
+      expectedPermission: 'REPORTES_CONSULTAR',
     },
   ];
 
@@ -311,24 +324,23 @@ describe('Application Routing Resolution & Security (Fase 5 - Dominios)', () => 
     });
   }
 
-  // URLs retiradas en la Etapa 7 (placeholders HU-26..33): ya no existen.
+  // URLs retiradas y desconocidas regresan a la portada SaaS pública.
   for (const url of [
     '/solicitudes-compra',
     '/ordenes-compra',
     '/ordenes-produccion',
     '/registrar-consumo',
   ]) {
-    it(`debe redirigir "${url}" (retirada) a dashboard`, async () => {
+    it(`debe redirigir "${url}" (retirada) a la portada`, async () => {
       const success = await router.navigateByUrl(url);
       expect(success).toBe(true);
-      expect(router.url).toBe('/dashboard');
+      expect(router.url).toBe('/');
     });
   }
 
-  it('debe redirigir URLs desconocidas a dashboard ("/")', async () => {
+  it('debe redirigir URLs desconocidas a la portada pública ("/")', async () => {
     const success = await router.navigateByUrl('/ruta-inexistente');
     expect(success).toBe(true);
-    expect(router.url).toBe('/dashboard');
+    expect(router.url).toBe('/');
   });
 });
-

@@ -12,9 +12,24 @@ export const ADMINISTRACION_ROUTES: Routes = [
       import('./usuarios/usuarios.routes').then((m) => m.ROLES_PERMISOS_ROUTES),
   },
   {
+    path: 'bitacora',
+    loadChildren: () =>
+      import('./bitacora/bitacora.routes').then((m) => m.BITACORA_ROUTES),
+  },
+  {
+    path: 'respaldos',
+    loadChildren: () =>
+      import('./respaldos/respaldos.routes').then((m) => m.RESPALDOS_ROUTES),
+  },
+  {
     path: 'parametros',
     loadChildren: () =>
       import('./parametros/parametros.routes').then((m) => m.PARAMETROS_ROUTES),
+  },
+  {
+    path: 'personalizacion',
+    loadChildren: () =>
+      import('./personalizacion/personalizacion.routes').then((m) => m.PERSONALIZACION_ROUTES),
   },
   {
     path: 'calendario-fabrica',

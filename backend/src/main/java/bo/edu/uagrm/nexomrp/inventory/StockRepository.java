@@ -25,6 +25,9 @@ public interface StockRepository extends JpaRepository<Stock, Long> {
     @Query("SELECT s FROM Stock s JOIN FETCH s.articulo a JOIN FETCH a.unidadMedida JOIN FETCH s.almacen ORDER BY a.codigo, s.almacen.nombre")
     List<Stock> findAllWithArticuloAndAlmacen();
 
+    @Query("SELECT s FROM Stock s JOIN FETCH s.articulo a JOIN FETCH a.unidadMedida JOIN FETCH s.almacen WHERE s.idEmpresa = :empresaId ORDER BY a.codigo, s.almacen.nombre")
+    List<Stock> findAllByEmpresaIdWithArticuloAndAlmacen(@Param("empresaId") Long empresaId);
+
     @Query("SELECT s FROM Stock s JOIN FETCH s.articulo a JOIN FETCH a.unidadMedida JOIN FETCH s.almacen WHERE s.articulo.id = :articuloId")
     List<Stock> findByArticuloId(@Param("articuloId") Long articuloId);
 
@@ -32,8 +35,9 @@ public interface StockRepository extends JpaRepository<Stock, Long> {
     List<Stock> findByAlmacenId(@Param("almacenId") Long almacenId);
 
     @Modifying
-    @Query("UPDATE Stock s SET s.cantidadDisponible = s.cantidadDisponible - :cantidad WHERE s.articulo.id = :articuloId AND s.almacen.id = :almacenId AND s.cantidadDisponible >= :cantidad")
+    @Query("UPDATE Stock s SET s.cantidadDisponible = s.cantidadDisponible - :cantidad WHERE s.idEmpresa = :empresaId AND s.articulo.id = :articuloId AND s.almacen.id = :almacenId AND s.cantidadDisponible >= :cantidad")
     int descontarStockDisponible(
+            @Param("empresaId") Long empresaId,
             @Param("articuloId") Long articuloId,
             @Param("almacenId") Long almacenId,
             @Param("cantidad") BigDecimal cantidad);

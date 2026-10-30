@@ -1,212 +1,159 @@
 <main
-  class="min-h-screen w-full relative flex flex-col lg:flex-row font-sans antialiased overflow-hidden selection:bg-[#0066D6] selection:text-white"
+  class="relative flex min-h-screen w-full flex-col overflow-hidden font-sans antialiased selection:bg-brand selection:text-white lg:flex-row"
+  [style.--color-brand]="azulNexo() ? '#2563eb' : null"
+  [style.--color-brand-strong]="azulNexo() ? '#1d4ed8' : null"
+  [style.--tenant-primary-contrast]="azulNexo() ? '#ffffff' : null"
 >
-  <!-- FONDO COMPLETO: Fotografía del almacén industrial -->
-  <div
-    class="absolute inset-0 bg-cover bg-center z-0 bg-slate-700"
-    style="
-      background-image: url('/login-bg.jpg');
-    "
-  >
-    <div class="absolute inset-0 bg-slate-900/35"></div>
+  <!-- Fondo: fotografía del almacén -->
+  <div class="absolute inset-0 z-0 bg-[#334155] bg-cover bg-center" style="background-image: url('/login-bg.jpg')">
+    <div class="absolute inset-0" [class]="oscuro() ? 'bg-[rgba(2,6,23,0.6)]' : 'bg-[rgba(15,23,42,0.35)]'"></div>
   </div>
 
-  <!-- PANEL IZQUIERDO: Degradado transparente suave -->
+  <!-- Volver a la portada, con la información del producto y los planes -->
+  <a
+    routerLink="/"
+    class="absolute left-4 top-4 z-20 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-line bg-card/90 px-4 text-meta font-semibold text-ink shadow-md no-underline hover:bg-card sm:left-6 sm:top-6"
+  >
+    <i class="pi pi-arrow-left text-meta" aria-hidden="true"></i>
+    <span>Volver al inicio</span>
+  </a>
+
+  <!-- Panel izquierdo: degradado suave con el logo grande -->
   <section
-    class="relative z-10 hidden lg:flex lg:w-[46%] flex-col justify-center items-center p-12 bg-gradient-to-r from-white via-white/90 to-transparent"
+    class="relative z-10 hidden flex-col items-center justify-center bg-gradient-to-r from-white via-white/90 to-transparent p-12 lg:flex lg:w-[46%]"
   >
     <div
-      class="absolute inset-0 opacity-20 pointer-events-none bg-[radial-gradient(#64748B_1px,transparent_1px)] [background-size:24px_24px]"
+      class="pointer-events-none absolute inset-0 bg-[radial-gradient(#64748B_1px,transparent_1px)] [background-size:24px_24px] opacity-20"
     ></div>
-
-    <div class="relative z-10 flex flex-col items-center justify-center text-center w-full max-w-lg px-4">
-      <!-- Logo Principal Nexo MRP Grande y Limpio -->
+    <div class="relative z-10 flex w-full max-w-lg flex-col items-center justify-center px-4 text-center">
       <img
         src="/logo-nexo.png"
-        alt="Nexo MRP Logo"
-        class="w-full max-w-lg md:w-[30rem] object-contain drop-shadow-md mx-auto"
+        [alt]="'LOGIN.logoAlt' | translate"
+        class="mx-auto w-full max-w-lg object-contain drop-shadow-md md:w-[30rem]"
+        [class.brightness-0]="oscuro()"
+        [class.invert]="oscuro()"
       />
     </div>
   </section>
 
-  <!-- PANEL DERECHO: Tarjeta Flotante desplazada a la izquierda -->
+  <!-- Panel derecho: tarjeta flotante -->
   <section
-    class="relative z-10 flex-1 flex items-center justify-center lg:justify-start lg:pl-10 xl:pl-16 p-4 sm:p-10 min-h-screen"
+    class="relative z-10 flex min-h-screen flex-1 items-center justify-center px-4 pb-8 pt-20 sm:p-10 lg:justify-start lg:pl-10 xl:pl-16"
   >
-    <!-- Tarjeta Blanca Flotante -->
-    <div class="w-full max-w-[440px] bg-white rounded-[28px] shadow-2xl p-8 sm:p-10 flex flex-col items-center text-center">
-      <!-- Icono Nexo Centrado -->
-      <img
-        src="/logo-nexo2.png"
-        alt="Icono Nexo"
-        class="w-24 mx-auto object-contain mb-3"
-      />
+    <div class="flex w-full max-w-[440px] flex-col items-center rounded-[28px] bg-card p-8 text-center shadow-2xl sm:p-10">
+      <img [src]="logoSrc() || '/logo-nexo2.png'" [alt]="'LOGIN.iconAlt' | translate" class="mx-auto mb-3 w-24 object-contain" />
 
-      <!-- Título del Formulario Centrado -->
-      <div class="text-center mb-6">
-        <h2 class="text-[22px] font-bold text-[#0C2340] tracking-tight">Iniciar sesión</h2>
-        <p class="text-xs text-slate-400 mt-1">Ingresa con tu cuenta para continuar</p>
+      <div class="mb-6 text-center">
+        <h1 class="text-[22px] font-bold tracking-tight text-ink">{{ 'LOGIN.title' | translate }}</h1>
+        <p class="mt-1 text-meta text-muted">{{ 'LOGIN.subtitle' | translate }}</p>
+        @if (loadError()) {
+          <div role="alert" class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-left text-meta text-amber-800">
+            <span>{{ 'THEME.loadErrorDetail' | translate }}</span>
+            <button type="button" (click)="retryThemeLoad()" class="ml-2 font-semibold underline">
+              {{ 'THEME.retry' | translate }}
+            </button>
+          </div>
+        }
       </div>
 
-      <!-- Formulario Angular Reactivo Centrado -->
-      <form (ngSubmit)="submit()" [formGroup]="form" class="space-y-3.5 w-full max-w-sm mx-auto">
-        <!-- Campo Correo -->
-        <div class="relative">
-          <div
-            class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400"
-          >
-            <svg
-              class="w-[18px] h-[18px]"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-              />
-            </svg>
-          </div>
-          <input
-            id="email"
-            type="email"
-            formControlName="email"
-            placeholder="Correo electrónico"
-            class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-200 bg-white text-slate-800 placeholder-slate-400 text-xs focus:outline-none focus:border-[#0066D6] focus:ring-1 focus:ring-[#0066D6] transition"
-          />
-        </div>
-
-        <!-- Campo Contraseña con Ojo Fino -->
-        <div class="relative">
-          <div
-            class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400"
-          >
-            <svg
-              class="w-[18px] h-[18px]"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-              />
-            </svg>
-          </div>
-          <input
-            id="password"
-            [type]="showPassword ? 'text' : 'password'"
-            formControlName="password"
-            placeholder="Contraseña"
-            class="w-full pl-10 pr-10 py-2.5 rounded-lg border border-slate-200 bg-white text-slate-800 placeholder-slate-400 text-xs focus:outline-none focus:border-[#0066D6] focus:ring-1 focus:ring-[#0066D6] transition"
-          />
-          <button
-            type="button"
-            (click)="togglePassword()"
-            class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none cursor-pointer"
-            aria-label="Alternar contraseña"
-          >
-            @if (showPassword) {
-              <svg
-                class="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                />
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                />
-              </svg>
-            } @else {
-              <svg
-                class="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24M1 1l22 22"
-                />
-              </svg>
-            }
-          </button>
-        </div>
-
-        <!-- Recordarme (alineado a la izquierda) -->
-        <div class="flex items-center text-xs pt-0.5">
-          <label class="flex items-center gap-2 text-slate-500 hover:text-slate-700 cursor-pointer select-none">
+      <form [formGroup]="form" (ngSubmit)="submit()" class="mx-auto w-full max-w-sm space-y-4 text-left" novalidate>
+        <!-- Correo: el rótulo ocupa el lugar del texto de ejemplo y sube al borde al escribir -->
+        <div>
+          <div class="relative">
+            <i class="pi pi-user pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-muted" aria-hidden="true"></i>
             <input
-              type="checkbox"
-              checked
-              class="w-3.5 h-3.5 rounded text-[#0066D6] focus:ring-[#0066D6] border-slate-300"
+              id="login-email"
+              type="email"
+              formControlName="email"
+              autocomplete="email"
+              placeholder=" "
+              [attr.aria-invalid]="mostrarError('email')"
+              [attr.aria-describedby]="mostrarError('email') ? 'login-email-error' : null"
+              class="peer h-[44px] w-full rounded-lg border bg-card pl-10 pr-4 text-sm text-ink outline-none focus:border-brand focus:ring-1 focus:ring-brand"
+              [class]="mostrarError('email') ? 'border-danger' : 'border-line'"
             />
-            Recordarme
-          </label>
+            <label
+              for="login-email"
+              class="pointer-events-none absolute left-9 top-1/2 -translate-y-1/2 bg-card px-1 text-sm text-muted peer-focus:left-3 peer-focus:top-0 peer-focus:text-meta peer-focus:font-semibold peer-focus:text-brand peer-[:not(:placeholder-shown)]:left-3 peer-[:not(:placeholder-shown)]:top-0 peer-[:not(:placeholder-shown)]:text-meta peer-[:not(:placeholder-shown)]:font-semibold"
+            >
+              {{ 'LOGIN.email' | translate }}
+            </label>
+          </div>
+          @if (mostrarError('email')) {
+            <p id="login-email-error" class="mt-1 text-meta font-medium text-danger">Escribe un correo válido, por ejemplo carla&#64;empresa.com.</p>
+          }
         </div>
 
-        <!-- Mensaje de Error Reactivo -->
-        @if (error()) {
-          <div
-            class="p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-600 text-xs flex items-center gap-2"
-          >
-            <svg
-              class="w-3.5 h-3.5 shrink-0 text-red-500"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              viewBox="0 0 24 24"
+        <!-- Contraseña -->
+        <div>
+          <div class="relative">
+            <i class="pi pi-lock pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-muted" aria-hidden="true"></i>
+            <input
+              id="login-password"
+              [type]="showPassword() ? 'text' : 'password'"
+              formControlName="password"
+              autocomplete="current-password"
+              placeholder=" "
+              [attr.aria-invalid]="mostrarError('password')"
+              [attr.aria-describedby]="mostrarError('password') ? 'login-password-error' : null"
+              class="peer h-[44px] w-full rounded-lg border bg-card pl-10 pr-11 text-sm text-ink outline-none focus:border-brand focus:ring-1 focus:ring-brand"
+              [class]="mostrarError('password') ? 'border-danger' : 'border-line'"
+            />
+            <label
+              for="login-password"
+              class="pointer-events-none absolute left-9 top-1/2 -translate-y-1/2 bg-card px-1 text-sm text-muted peer-focus:left-3 peer-focus:top-0 peer-focus:text-meta peer-focus:font-semibold peer-focus:text-brand peer-[:not(:placeholder-shown)]:left-3 peer-[:not(:placeholder-shown)]:top-0 peer-[:not(:placeholder-shown)]:text-meta peer-[:not(:placeholder-shown)]:font-semibold"
             >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-              />
-            </svg>
+              {{ 'LOGIN.password' | translate }}
+            </label>
+            <button
+              type="button"
+              (click)="togglePassword()"
+              class="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-muted hover:text-ink"
+              [attr.aria-label]="(showPassword() ? 'LOGIN.hidePassword' : 'LOGIN.showPassword') | translate"
+              [attr.aria-pressed]="showPassword()"
+            >
+              <i [class]="showPassword() ? 'pi pi-eye text-sm' : 'pi pi-eye-slash text-sm'" aria-hidden="true"></i>
+            </button>
+          </div>
+          @if (mostrarError('password')) {
+            <p id="login-password-error" class="mt-1 text-meta font-medium text-danger">La contraseña tiene al menos 8 caracteres.</p>
+          }
+        </div>
+
+        <div class="flex items-center justify-between gap-3 text-meta">
+          <label class="flex cursor-pointer select-none items-center gap-2 text-muted hover:text-ink">
+            <input type="checkbox" formControlName="rememberMe" class="h-4 w-4 rounded border-line accent-[var(--color-brand)]" />
+            {{ 'LOGIN.remember' | translate }}
+          </label>
+          <a routerLink="/recuperar-password" class="font-semibold text-brand hover:underline">¿Olvidaste tu contraseña?</a>
+        </div>
+
+        @if (error()) {
+          <div role="alert" class="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 p-2.5 text-meta text-rose-700">
+            <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
             <span>{{ error() }}</span>
           </div>
         }
 
-        <!-- Botón Iniciar Sesión con Flecha y Estado de Carga -->
         <button
           type="submit"
-          [disabled]="loading() || form.invalid"
-          class="w-full py-3 px-4 mt-2 rounded-xl bg-[#0066D6] hover:bg-[#0052ad] active:scale-[0.99] disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold text-xs tracking-wide transition flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+          [disabled]="loading()"
+          class="mt-2 flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-sm font-semibold tracking-wide text-[var(--tenant-primary-contrast)] shadow-sm hover:bg-brand-strong active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
         >
           @if (loading()) {
-            <svg class="animate-spin h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-            </svg>
-            <span>Iniciando sesión...</span>
+            <i class="pi pi-spin pi-spinner text-meta" aria-hidden="true"></i>
+            <span>{{ 'LOGIN.submitting' | translate }}</span>
           } @else {
-            <span>Iniciar sesión</span>
-            <svg
-              class="w-3.5 h-3.5"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.2"
-              viewBox="0 0 24 24"
-            >
-              <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-            </svg>
+            <span>{{ 'LOGIN.submit' | translate }}</span>
+            <i class="pi pi-arrow-right text-meta" aria-hidden="true"></i>
           }
         </button>
       </form>
+
+      <p class="mt-6 text-meta text-muted">
+        ¿Eres una empresa nueva?
+        <a routerLink="/registro-empresa" class="font-semibold text-brand hover:underline">Crear una cuenta</a>
+      </p>
     </div>
   </section>
 </main>

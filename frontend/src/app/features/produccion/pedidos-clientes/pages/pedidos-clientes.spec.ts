@@ -39,7 +39,7 @@ function seedSession(roles: string[], permisos: string[]): void {
   );
 }
 
-describe('PedidosClientesPage - Catálogo y Permisos (HU-16)', () => {
+describe('PedidosClientesPage - Catálogo y Permisos', () => {
   let pedidosServiceMock: Partial<PedidosService>;
   let confirmationServiceMock: ConfirmationService;
   let messageServiceMock: MessageService;

@@ -21,6 +21,9 @@ env:
   SQL_DATABASE: nexomrp
   SQL_USER: nexomrp_app
   CLOUD_RUN_MIN_INSTANCES: ${{ vars.CLOUD_RUN_MIN_INSTANCES || '0' }}
+  # HU-50 y HU-53: buckets de la bitácora cifrada (con retención) y de los respaldos.
+  BITACORA_BUCKET: grupo8-mrp-bitacora
+  RESPALDOS_BUCKET: grupo8-mrp-respaldos
 
 permissions:
   contents: read
@@ -33,6 +36,30 @@ jobs:
     steps:
       - name: Descargar repositorio
         uses: actions/checkout@v5
+
+      - name: Validar secretos de Stripe y SUPER_ADMIN
+        shell: bash
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          STRIPE_PUBLIC_KEY: ${{ secrets.STRIPE_PUBLIC_KEY }}
+          SUPER_ADMIN_EMAIL: ${{ secrets.SUPER_ADMIN_EMAIL }}
+          SUPER_ADMIN_PASSWORD: ${{ secrets.SUPER_ADMIN_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY SUPER_ADMIN_EMAIL SUPER_ADMIN_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              echo "Falta el secret $name en GitHub"
+              exit 1
+            fi
+          done
+          case "$STRIPE_SECRET_KEY" in
+            sk_test_*) ;;
+            *) echo "STRIPE_SECRET_KEY debe ser una clave Sandbox sk_test_..."; exit 1 ;;
+          esac
+          case "$STRIPE_PUBLIC_KEY" in
+            pk_test_*) ;;
+            *) echo "STRIPE_PUBLIC_KEY debe ser una clave Sandbox pk_test_..."; exit 1 ;;
+          esac
 
       - name: Autenticar en Google Cloud
         uses: google-github-actions/auth@v3
@@ -89,6 +116,12 @@ jobs:
 
       - name: Crear secretos si no existen
         shell: bash
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          STRIPE_PUBLIC_KEY: ${{ secrets.STRIPE_PUBLIC_KEY }}
+          SUPER_ADMIN_EMAIL: ${{ secrets.SUPER_ADMIN_EMAIL }}
+          SUPER_ADMIN_PASSWORD: ${{ secrets.SUPER_ADMIN_PASSWORD }}
+          ASISTENTE_IA_API_KEY: ${{ secrets.ASISTENTE_IA_API_KEY }}
         run: |
           set -euo pipefail
           if ! gcloud secrets describe nexomrp-db-password >/dev/null 2>&1; then
@@ -99,6 +132,34 @@ jobs:
           fi
           if ! gcloud secrets describe nexomrp-admin-password >/dev/null 2>&1; then
             openssl rand -base64 24 | tr -d '\n' | gcloud secrets create nexomrp-admin-password --replication-policy=automatic --data-file=-
+          fi
+          # HU-50: clave AES-256 de los archivos cifrados de la bitácora (32 bytes en Base64).
+          if ! gcloud secrets describe nexomrp-bitacora-clave >/dev/null 2>&1; then
+            openssl rand -base64 32 | tr -d '\n' | gcloud secrets create nexomrp-bitacora-clave --replication-policy=automatic --data-file=-
+          fi
+          # HU-53: token con el que Cloud Scheduler dispara los respaldos automáticos.
+          if ! gcloud secrets describe nexomrp-respaldos-token >/dev/null 2>&1; then
+            openssl rand -hex 32 | tr -d '\n' | gcloud secrets create nexomrp-respaldos-token --replication-policy=automatic --data-file=-
+          fi
+
+          upsert_secret() {
+            local name="$1"
+            local value="$2"
+            if gcloud secrets describe "$name" >/dev/null 2>&1; then
+              printf '%s' "$value" | gcloud secrets versions add "$name" --data-file=- >/dev/null
+            else
+              printf '%s' "$value" | gcloud secrets create "$name" --replication-policy=automatic --data-file=- >/dev/null
+            fi
+          }
+
+          upsert_secret nexomrp-stripe-secret-key "$STRIPE_SECRET_KEY"
+          upsert_secret nexomrp-stripe-public-key "$STRIPE_PUBLIC_KEY"
+          upsert_secret nexomrp-super-admin-email "$SUPER_ADMIN_EMAIL"
+          upsert_secret nexomrp-super-admin-password "$SUPER_ADMIN_PASSWORD"
+          # Opcional: clave del modelo de lenguaje (Groq u otro compatible con OpenAI) que traduce
+          # las consultas QBE. Sin ella, las consultas las interpreta el intérprete local.
+          if [ -n "${ASISTENTE_IA_API_KEY:-}" ]; then
+            upsert_secret nexomrp-asistente-ia-key "$ASISTENTE_IA_API_KEY"
           fi
 
       - name: Crear PostgreSQL si no existe
@@ -169,6 +230,12 @@ jobs:
         run: |
           set -euo pipefail
           CONNECTION_NAME="${PROJECT_ID}:${REGION}:${SQL_INSTANCE}"
+          SECRETOS="DB_PASSWORD=nexomrp-db-password:latest,JWT_SECRET=nexomrp-jwt-secret:latest,NEXO_ADMIN_PASSWORD=nexomrp-admin-password:latest,STRIPE_SECRET_KEY=nexomrp-stripe-secret-key:latest,STRIPE_PUBLIC_KEY=nexomrp-stripe-public-key:latest,SUPER_ADMIN_EMAIL=nexomrp-super-admin-email:latest,SUPER_ADMIN_PASSWORD=nexomrp-super-admin-password:latest,BITACORA_CLAVE=nexomrp-bitacora-clave:latest,RESPALDOS_TOKEN_PROGRAMADOR=nexomrp-respaldos-token:latest"
+          VARIABLES_IA=""
+          if gcloud secrets describe nexomrp-asistente-ia-key >/dev/null 2>&1; then
+            SECRETOS="${SECRETOS},ASISTENTE_IA_API_KEY=nexomrp-asistente-ia-key:latest"
+            VARIABLES_IA="|ASISTENTE_IA_ENDPOINT=https://api.groq.com/openai|ASISTENTE_IA_MODELO=openai/gpt-oss-120b"
+          fi
           gcloud run deploy nexomrp-backend \
             --image "${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/backend:${GITHUB_SHA}" \
             --region "$REGION" \
@@ -176,8 +243,8 @@ jobs:
             --allow-unauthenticated \
             --add-cloudsql-instances "$CONNECTION_NAME" \
             --min "$CLOUD_RUN_MIN_INSTANCES" --max 1 --cpu 1 --memory 512Mi --timeout 300 --cpu-throttling \
-            --set-env-vars "^|^SPRING_PROFILES_ACTIVE=postgres|DB_URL=jdbc:postgresql:///nexomrp?socketFactory=com.google.cloud.sql.postgres.SocketFactory&cloudSqlInstance=${CONNECTION_NAME}&ipTypes=PUBLIC|DB_USERNAME=${SQL_USER}|NEXO_ADMIN_EMAIL=admin@nexomrp.local|CORS_ALLOWED_ORIGINS=${DEPLOY_CORS_ORIGINS}" \
-            --set-secrets "DB_PASSWORD=nexomrp-db-password:latest,JWT_SECRET=nexomrp-jwt-secret:latest,NEXO_ADMIN_PASSWORD=nexomrp-admin-password:latest"
+            --set-env-vars "^|^SPRING_PROFILES_ACTIVE=postgres|DB_URL=jdbc:postgresql:///nexomrp?socketFactory=com.google.cloud.sql.postgres.SocketFactory&cloudSqlInstance=${CONNECTION_NAME}&ipTypes=PUBLIC|DB_USERNAME=${SQL_USER}|NEXO_ADMIN_EMAIL=admin@nexomrp.local|STRIPE_MOCK_ENABLED=false|STRIPE_MOCK_ALLOWED=false|CORS_ALLOWED_ORIGINS=${DEPLOY_CORS_ORIGINS}|ALMACENAMIENTO_PROVEEDOR=gcs|BITACORA_BUCKET=${BITACORA_BUCKET}|RESPALDOS_BUCKET=${RESPALDOS_BUCKET}${VARIABLES_IA}" \
+            --set-secrets "$SECRETOS"
           echo "BACKEND_URL=$(gcloud run services describe nexomrp-backend --region "$REGION" --format='value(status.url)')" >> "$GITHUB_ENV"
 
       - name: Construir y publicar imagen frontend
@@ -234,3 +301,22 @@ jobs:
           done
           echo "Frontend: ${FRONTEND_URL}"
           echo "Backend: ${BACKEND_URL}"
+
+      - name: Verificar login SUPER_ADMIN
+        shell: bash
+        env:
+          SUPER_ADMIN_EMAIL: ${{ secrets.SUPER_ADMIN_EMAIL }}
+          SUPER_ADMIN_PASSWORD: ${{ secrets.SUPER_ADMIN_PASSWORD }}
+        run: |
+          set -euo pipefail
+          login_json="$(mktemp)"
+          login_body="$(jq -n --arg email "$SUPER_ADMIN_EMAIL" --arg password "$SUPER_ADMIN_PASSWORD" \
+            '{email: $email, password: $password}')"
+          status="$(curl --silent --show-error --output "$login_json" --write-out '%{http_code}' \
+            --header 'Content-Type: application/json' \
+            --data "$login_body" \
+            "${BACKEND_URL}/api/auth/login")"
+          test "$status" = '200'
+          jq -e '.accessToken | type == "string" and length > 20' "$login_json" >/dev/null
+          rm -f "$login_json"
+          echo "Login SUPER_ADMIN verificado"

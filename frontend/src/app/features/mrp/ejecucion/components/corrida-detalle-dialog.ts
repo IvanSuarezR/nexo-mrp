@@ -53,12 +53,12 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
         @if (corrida(); as c) {
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full pr-6">
             <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#1F5FE8] shrink-0">
+              <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-brand shrink-0">
                 <i class="pi pi-file text-base"></i>
               </div>
               <div>
                 <div class="flex items-center gap-2">
-                  <h2 class="text-base font-bold text-[#0F172A] font-mono tracking-tight">{{ c.codigo }}</h2>
+                  <h2 class="text-base font-bold text-ink font-mono tracking-tight">{{ c.codigo }}</h2>
                   <span
                     class="px-2 py-0.5 rounded-full text-[11px] font-semibold tracking-wide"
                     [class.bg-blue-50]="c.tipo === 'OFICIAL'"
@@ -73,13 +73,13 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
                   </span>
                   <span
                     class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border"
-                    [class.bg-[#DCFCE7]]="c.estado === 'COMPLETADA'"
+                    [class.bg-green-100]="c.estado === 'COMPLETADA'"
                     [class.text-emerald-800]="c.estado === 'COMPLETADA'"
                     [class.border-emerald-200]="c.estado === 'COMPLETADA'"
-                    [class.bg-[#FEE2E2]]="c.estado === 'FALLIDA'"
+                    [class.bg-red-100]="c.estado === 'FALLIDA'"
                     [class.text-rose-800]="c.estado === 'FALLIDA'"
                     [class.border-rose-200]="c.estado === 'FALLIDA'"
-                    [class.bg-[#FEF9C3]]="c.estado === 'EN_PROCESO'"
+                    [class.bg-yellow-100]="c.estado === 'EN_PROCESO'"
                     [class.text-amber-800]="c.estado === 'EN_PROCESO'"
                     [class.border-amber-200]="c.estado === 'EN_PROCESO'"
                   >
@@ -92,7 +92,7 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
                     <span>{{ c.estado }}</span>
                   </span>
                 </div>
-                <p class="text-xs text-[#64748B] mt-0.5">
+                <p class="text-xs text-muted mt-0.5">
                   Ejecutado el {{ c.fechaEjecucion | date:'dd/MM/yyyy HH:mm:ss' }}
                 </p>
               </div>
@@ -105,30 +105,30 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
         <div class="space-y-4">
           <!-- Métricas Resumen -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="p-3 bg-slate-50 border border-[#E2E8F0] rounded-xl flex items-center justify-between">
+            <div class="p-3 bg-slate-50 border border-line rounded-xl flex items-center justify-between">
               <div>
                 <p class="text-[11px] text-slate-500 font-medium">Artículos Procesados</p>
-                <p class="text-lg font-bold text-[#0F172A] mt-0.5">{{ c.totalArticulosProcesados }}</p>
+                <p class="text-lg font-bold text-ink mt-0.5">{{ c.totalArticulosProcesados }}</p>
               </div>
-              <div class="w-8 h-8 rounded-lg bg-blue-100/50 text-[#1F5FE8] flex items-center justify-center">
+              <div class="w-8 h-8 rounded-lg bg-blue-100/50 text-brand flex items-center justify-center">
                 <i class="pi pi-box text-sm"></i>
               </div>
             </div>
 
-            <div class="p-3 bg-slate-50 border border-[#E2E8F0] rounded-xl flex items-center justify-between">
+            <div class="p-3 bg-slate-50 border border-line rounded-xl flex items-center justify-between">
               <div>
                 <p class="text-[11px] text-slate-500 font-medium">Órdenes Planificadas</p>
-                <p class="text-lg font-bold text-[#0F172A] mt-0.5">{{ c.totalOrdenesGeneradas }}</p>
+                <p class="text-lg font-bold text-ink mt-0.5">{{ c.totalOrdenesGeneradas }}</p>
               </div>
               <div class="w-8 h-8 rounded-lg bg-emerald-100/50 text-emerald-600 flex items-center justify-center">
                 <i class="pi pi-calendar text-sm"></i>
               </div>
             </div>
 
-            <div class="p-3 bg-slate-50 border border-[#E2E8F0] rounded-xl flex items-center justify-between">
+            <div class="p-3 bg-slate-50 border border-line rounded-xl flex items-center justify-between">
               <div>
                 <p class="text-[11px] text-slate-500 font-medium">Excepciones / Alertas</p>
-                <p class="text-lg font-bold text-[#0F172A] mt-0.5">{{ excepciones().length }}</p>
+                <p class="text-lg font-bold text-ink mt-0.5">{{ excepciones().length }}</p>
               </div>
               <div class="w-8 h-8 rounded-lg bg-amber-100/50 text-amber-600 flex items-center justify-center">
                 <i class="pi pi-exclamation-triangle text-sm"></i>
@@ -144,12 +144,12 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
           }
 
           <!-- Pestañas de Navegación -->
-          <div class="flex items-center gap-2 border-b border-[#E2E8F0] pb-2">
+          <div class="flex items-center gap-2 border-b border-line pb-2">
             <button
               type="button"
               (click)="tabActiva.set('ordenes')"
               class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer"
-              [class.bg-[#1F5FE8]]="tabActiva() === 'ordenes'"
+              [class.bg-brand]="tabActiva() === 'ordenes'"
               [class.text-white]="tabActiva() === 'ordenes'"
               [class.shadow-2xs]="tabActiva() === 'ordenes'"
               [class.text-slate-600]="tabActiva() !== 'ordenes'"
@@ -163,7 +163,7 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
               type="button"
               (click)="tabActiva.set('matriz')"
               class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer"
-              [class.bg-[#1F5FE8]]="tabActiva() === 'matriz'"
+              [class.bg-brand]="tabActiva() === 'matriz'"
               [class.text-white]="tabActiva() === 'matriz'"
               [class.shadow-2xs]="tabActiva() === 'matriz'"
               [class.text-slate-600]="tabActiva() !== 'matriz'"
@@ -177,7 +177,7 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
               type="button"
               (click)="tabActiva.set('excepciones')"
               class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer"
-              [class.bg-[#1F5FE8]]="tabActiva() === 'excepciones'"
+              [class.bg-brand]="tabActiva() === 'excepciones'"
               [class.text-white]="tabActiva() === 'excepciones'"
               [class.shadow-2xs]="tabActiva() === 'excepciones'"
               [class.text-slate-600]="tabActiva() !== 'excepciones'"
@@ -190,8 +190,8 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
 
           <!-- Contenido de Tabs -->
           @if (cargandoTab()) {
-            <div class="py-12 flex flex-col items-center justify-center text-slate-400 gap-2">
-              <i class="pi pi-spin pi-spinner text-2xl text-[#1F5FE8]"></i>
+            <div class="py-12 flex flex-col items-center justify-center text-muted gap-2">
+              <i class="pi pi-spin pi-spinner text-2xl text-brand"></i>
               <span class="text-xs">Cargando datos...</span>
             </div>
           } @else {
@@ -224,9 +224,9 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
                   </span>
                 </div>
 
-                <div class="border border-[#E2E8F0] rounded-xl overflow-hidden max-h-[340px] overflow-y-auto">
+                <div class="border border-line rounded-xl overflow-hidden max-h-[340px] overflow-y-auto">
                   <table class="w-full text-xs text-left">
-                    <thead class="bg-slate-50 text-[11px] font-semibold text-slate-500 uppercase tracking-wider sticky top-0 border-b border-[#E2E8F0]">
+                    <thead class="bg-slate-50 text-[11px] font-semibold text-slate-500 uppercase tracking-wider sticky top-0 border-b border-line">
                       <tr>
                         <th class="py-2 px-3">Código</th>
                         <th class="py-2 px-3">Artículo</th>
@@ -266,7 +266,7 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
                         </tr>
                       } @empty {
                         <tr>
-                          <td colspan="8" class="text-center py-8 text-slate-400">
+                          <td colspan="8" class="text-center py-8 text-muted">
                             No se encontraron órdenes planificadas con los filtros seleccionados.
                           </td>
                         </tr>
@@ -296,9 +296,9 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
                   </span>
                 </div>
 
-                <div class="border border-[#E2E8F0] rounded-xl overflow-hidden max-h-[340px] overflow-y-auto">
+                <div class="border border-line rounded-xl overflow-hidden max-h-[340px] overflow-y-auto">
                   <table class="w-full text-xs text-left">
-                    <thead class="bg-slate-50 text-[11px] font-semibold text-slate-500 uppercase tracking-wider sticky top-0 border-b border-[#E2E8F0]">
+                    <thead class="bg-slate-50 text-[11px] font-semibold text-slate-500 uppercase tracking-wider sticky top-0 border-b border-line">
                       <tr>
                         <th class="py-2 px-3">Artículo</th>
                         <th class="py-2 px-3">Período</th>
@@ -328,7 +328,7 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
                         </tr>
                       } @empty {
                         <tr>
-                          <td colspan="8" class="text-center py-8 text-slate-400 font-sans">
+                          <td colspan="8" class="text-center py-8 text-muted font-sans">
                             No hay registros de matriz APICS para el artículo seleccionado.
                           </td>
                         </tr>
@@ -341,9 +341,9 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
 
             <!-- Tab Excepciones -->
             @if (tabActiva() === 'excepciones') {
-              <div class="border border-[#E2E8F0] rounded-xl overflow-hidden max-h-[360px] overflow-y-auto">
+              <div class="border border-line rounded-xl overflow-hidden max-h-[360px] overflow-y-auto">
                 <table class="w-full text-xs text-left">
-                  <thead class="bg-slate-50 text-[11px] font-semibold text-slate-500 uppercase tracking-wider sticky top-0 border-b border-[#E2E8F0]">
+                  <thead class="bg-slate-50 text-[11px] font-semibold text-slate-500 uppercase tracking-wider sticky top-0 border-b border-line">
                     <tr>
                       <th class="py-2.5 px-3">Artículo</th>
                       <th class="py-2.5 px-3">Tipo de Excepción</th>
@@ -365,7 +365,7 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
                       </tr>
                     } @empty {
                       <tr>
-                        <td colspan="4" class="text-center py-8 text-slate-400">
+                        <td colspan="4" class="text-center py-8 text-muted">
                           <i class="pi pi-check-circle text-emerald-500 text-lg mb-1 block"></i>
                           No se encontraron excepciones ni alertas en esta corrida. Todo dentro del Lead Time.
                         </td>
@@ -379,11 +379,11 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
         </div>
       }
 
-      <div class="flex justify-end pt-4 mt-2 border-t border-[#E2E8F0]">
+      <div class="flex justify-end pt-4 mt-2 border-t border-line">
         <button
           type="button"
           (click)="cerrar()"
-          class="px-4 py-2 border border-[#E2E8F0] hover:bg-slate-100 text-[#0F172A] rounded-lg text-xs font-semibold transition-all cursor-pointer"
+          class="px-4 py-2 border border-line hover:bg-slate-100 text-ink rounded-lg text-xs font-semibold transition-all cursor-pointer"
         >
           Cerrar
         </button>

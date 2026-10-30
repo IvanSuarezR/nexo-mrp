@@ -1,0 +1,335 @@
+<div class="p-8 max-w-6xl mx-auto space-y-6">
+  
+  <!-- Encabezado idéntico a Artículos / Usuarios -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <div class="flex items-center gap-2.5">
+        <h1 class="text-2xl font-black text-slate-900 tracking-tight">Mi suscripción</h1>
+        @if (datos(); as d) {
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">
+            {{ d.plan.nombre }}
+          </span>
+        }
+      </div>
+      <p class="text-xs text-slate-500 mt-1">
+        Estado de facturación, periodicidad y consumo de recursos de tu planta industrial.
+      </p>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button
+        type="button"
+        (click)="cargar()"
+        [disabled]="loading()"
+        class="inline-flex items-center justify-center p-2.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shadow-xs transition-all cursor-pointer disabled:opacity-50"
+        title="Actualizar datos"
+      >
+        <i class="pi pi-refresh text-sm" [class.pi-spin]="loading()"></i>
+      </button>
+
+      <button
+        type="button"
+        (click)="upgradeVisible.set(true)"
+        [disabled]="!datos() || !!datos()?.solicitudUpgradePendiente"
+        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        <i class="pi pi-arrow-up text-xs"></i>
+        <span>Mejorar plan</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Spinner de carga inicial -->
+  @if (loading() && !datos()) {
+    <div class="flex justify-center py-24">
+      <p-progress-spinner strokeWidth="4" />
+    </div>
+  }
+
+  <!-- Error -->
+  @if (errorMsg()) {
+    <div class="bg-red-50 border border-red-200 rounded-2xl p-6 text-center">
+      <p class="text-xs text-red-600 font-medium">{{ errorMsg() }}</p>
+      <button
+        type="button"
+        (click)="cargar()"
+        class="mt-3 px-4 py-1.5 rounded-xl bg-white border border-red-200 text-xs font-bold text-red-600 hover:bg-red-50 cursor-pointer transition-all"
+      >
+        Reintentar
+      </button>
+    </div>
+  }
+
+  @if (datos(); as d) {
+    
+    <!-- Alerta de pago pendiente si existe -->
+    @if (d.solicitudUpgradePendiente; as solicitud) {
+      <div
+        class="rounded-2xl border border-amber-200 bg-amber-50/70 p-5 flex items-start gap-3"
+        data-testid="solicitud-pendiente"
+      >
+        <i class="pi pi-clock text-amber-600 text-lg mt-0.5"></i>
+        <div class="text-xs">
+          <p class="font-bold text-amber-900">
+            Cambio al plan {{ solicitud.planSolicitadoNombre }} pendiente de verificación
+          </p>
+          <p class="text-amber-800 mt-0.5">
+            Pago {{ solicitud.periodicidad === 'ANUAL' ? 'anual' : 'mensual' }} de
+            USD {{ solicitud.monto | number: '1.2-2' }} por {{ solicitud.metodoPago === 'QR' ? 'QR' : 'transferencia' }},
+            comprobante <span class="font-mono font-bold">{{ solicitud.referenciaPago }}</span>, enviado el
+            {{ solicitud.fechaSolicitud | date: 'dd/MM/yyyy HH:mm' }}.
+          </p>
+          <p class="text-amber-800 mt-0.5">
+            Sigues con tu plan actual; los módulos nuevos se activan en cuanto el equipo de NexoMRP confirme el pago.
+          </p>
+        </div>
+      </div>
+    } @else if (d.estado === 'PENDIENTE_VERIFICACION') {
+      <div class="rounded-2xl border border-amber-200 bg-amber-50/70 p-5 flex items-start gap-3">
+        <i class="pi pi-clock text-amber-600 text-lg mt-0.5"></i>
+        <div class="text-xs">
+          <p class="font-bold text-amber-900">Pago pendiente de verificación</p>
+          <p class="text-amber-800 mt-0.5">
+            Tu comprobante está en revisión por el equipo de NexoMRP. Podrás usar las capacidades del plan en cuanto sea confirmado.
+          </p>
+        </div>
+      </div>
+    }
+
+    <!-- Tarjeta 1: Plan actual y Fechas -->
+    <div class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-muted">Plan actual</span>
+          <div class="flex items-center gap-3 mt-1">
+            <h2 class="text-3xl font-black text-slate-900 tracking-tight">{{ d.plan.nombre }}</h2>
+            
+            <!-- Badge Activo tipo Artículos -->
+            <span
+              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold"
+              [class.bg-emerald-50]="d.estado === 'ACTIVA'"
+              [class.text-emerald-700]="d.estado === 'ACTIVA'"
+              [class.border]="true"
+              [class.border-emerald-200]="d.estado === 'ACTIVA'"
+              [class.bg-amber-50]="d.estado !== 'ACTIVA'"
+              [class.text-amber-700]="d.estado !== 'ACTIVA'"
+              [class.border-amber-200]="d.estado !== 'ACTIVA'"
+            >
+              <span
+                class="w-1.5 h-1.5 rounded-full"
+                [class.bg-emerald-500]="d.estado === 'ACTIVA'"
+                [class.bg-amber-500]="d.estado !== 'ACTIVA'"
+              ></span>
+              <span>{{ d.estado === 'ACTIVA' ? 'Activo' : d.estado }}</span>
+            </span>
+          </div>
+          <p class="text-sm font-bold text-brand mt-1">
+            @if (!d.plan.precioMensual) {
+              Prueba gratuita <span class="text-xs text-muted font-normal">/ 14 días</span>
+            } @else if (d.periodicidad === 'ANUAL') {
+              USD {{ (d.plan.precioAnual ?? d.plan.precioMensual * 12) | number: '1.2-2' }}
+              <span class="text-xs text-muted font-normal">/ año</span>
+            } @else {
+              USD {{ d.plan.precioMensual | number: '1.2-2' }}
+              <span class="text-xs text-muted font-normal">/ mes</span>
+            }
+          </p>
+        </div>
+
+        <!-- Resumen Días restantes -->
+        <div class="bg-slate-50 border border-slate-100 rounded-2xl p-4 sm:min-w-56 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold text-muted uppercase tracking-wider">Días restantes</p>
+            <p class="text-2xl font-black text-emerald-600 mt-0.5">
+              {{ d.diasRestantes === null ? 'Ilimitado' : d.diasRestantes }}
+            </p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-100/60 flex items-center justify-center text-emerald-600">
+            <i class="pi pi-calendar text-base"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fechas de ciclo -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="p-4 rounded-xl bg-slate-50/70 border border-slate-100">
+          <span class="text-[11px] font-bold text-muted uppercase tracking-wider block mb-1">Fecha de inicio</span>
+          <p class="text-xs font-bold text-slate-800">
+            {{ d.fechaInicio | date:'dd/MM/yyyy' }}
+          </p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50/70 border border-slate-100">
+          <span class="text-[11px] font-bold text-muted uppercase tracking-wider block mb-1">Próxima renovación</span>
+          <p class="text-xs font-bold text-slate-800">
+            {{ d.fechaFin ? (d.fechaFin | date:'dd/MM/yyyy') : 'Permanente / Sin corte' }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tarjeta 2: Consumo de recursos de manufactura -->
+    <div class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs space-y-5">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h3 class="text-sm font-black text-slate-900">Consumo de recursos</h3>
+          <p class="text-xs text-muted">Límites asignados a tu empresa según el nivel contratado.</p>
+        </div>
+        <span class="text-[11px] font-bold text-muted uppercase tracking-wider">Capacidad en uso</span>
+      </div>
+
+      <!-- Barra Usuarios -->
+      <div class="space-y-1.5">
+        <div class="flex justify-between items-center text-xs">
+          <span class="font-bold text-slate-700 flex items-center gap-1.5">
+            <i class="pi pi-users text-muted text-xs"></i>
+            <span>Usuarios</span>
+          </span>
+          <span class="font-bold text-slate-900">
+            {{ d.usuarios.usados }} <span class="text-muted font-normal">/ {{ d.usuarios.ilimitado ? '∞' : d.usuarios.limite }}</span>
+          </span>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+          <div
+            class="bg-emerald-500 h-2 rounded-full transition-all duration-500"
+            [style.width.%]="porcentaje(d.usuarios)"
+          ></div>
+        </div>
+        <p class="text-[11px] text-muted text-right">{{ porcentaje(d.usuarios) }}% ocupado</p>
+      </div>
+
+      <!-- Barra Artículos -->
+      <div class="space-y-1.5 pt-2">
+        <div class="flex justify-between items-center text-xs">
+          <span class="font-bold text-slate-700 flex items-center gap-1.5">
+            <i class="pi pi-box text-muted text-xs"></i>
+            <span>Artículos & Materiales</span>
+          </span>
+          <span class="font-bold text-slate-900">
+            {{ d.articulos.usados }} <span class="text-muted font-normal">/ {{ d.articulos.ilimitado ? '∞' : d.articulos.limite }}</span>
+          </span>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+          <div
+            class="bg-emerald-500 h-2 rounded-full transition-all duration-500"
+            [style.width.%]="porcentaje(d.articulos)"
+          ></div>
+        </div>
+        <p class="text-[11px] text-muted text-right">{{ porcentaje(d.articulos) }}% ocupado</p>
+      </div>
+
+      <!-- Barra Almacenes -->
+      <div class="space-y-1.5 pt-2">
+        <div class="flex justify-between items-center text-xs">
+          <span class="font-bold text-slate-700 flex items-center gap-1.5">
+            <i class="pi pi-building text-muted text-xs"></i>
+            <span>Almacenes físicos</span>
+          </span>
+          <span class="font-bold text-slate-900">
+            {{ d.almacenes.usados }} <span class="text-muted font-normal">/ {{ d.almacenes.ilimitado ? '∞' : d.almacenes.limite }}</span>
+          </span>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+          <div
+            class="bg-emerald-500 h-2 rounded-full transition-all duration-500"
+            [style.width.%]="porcentaje(d.almacenes)"
+          ></div>
+        </div>
+        <p class="text-[11px] text-muted text-right">{{ porcentaje(d.almacenes) }}% ocupado</p>
+      </div>
+
+    </div>
+
+    <!-- Tarjeta 3: Módulos contratados por el plan -->
+    <div class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h3 class="text-sm font-black text-slate-900">Módulos habilitados en este Plan</h3>
+          <p class="text-xs text-muted">Funcionalidades del sistema activas según el nivel de tu suscripción.</p>
+        </div>
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+          {{ d.plan.modulos?.length || 0 }} activos
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        @for (mod of d.plan.modulos; track mod) {
+          @let info = moduloInfo(mod);
+          <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50/80 border border-slate-100">
+            <div class="w-8 h-8 rounded-lg bg-blue-100/70 text-brand flex items-center justify-center shrink-0">
+              <i [class]="info.icon" class="text-xs"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-slate-800 truncate">{{ info.label }}</p>
+              <p class="text-[10px] font-mono text-muted uppercase tracking-wider">{{ mod }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Tarjeta 4: Perfil Fabril y Onboarding Industrial -->
+    @if (onboarding(); as onb) {
+      <div class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div>
+            <h3 class="text-sm font-black text-slate-900">Perfil Fabril & Parámetros Industriales</h3>
+            <p class="text-xs text-muted">Configuración operativa definida en el onboarding de tu planta.</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            Parametrizado
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-slate-50/70 border border-slate-100 space-y-1">
+            <span class="text-[11px] font-bold text-muted uppercase tracking-wider">Sector Industrial</span>
+            <p class="text-sm font-bold text-slate-900">{{ rubroLabel(onb.rubro) }}</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50/70 border border-slate-100 space-y-1">
+            <span class="text-[11px] font-bold text-muted uppercase tracking-wider">Tipo de Manufactura</span>
+            <p class="text-sm font-bold text-slate-900">{{ tipoManufacturaLabel(onb.tipoManufactura) }}</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50/70 border border-slate-100 space-y-1">
+            <span class="text-[11px] font-bold text-muted uppercase tracking-wider">Jornada Laboral Semanal</span>
+            <p class="text-sm font-bold text-slate-900">
+              {{ onb.diasLaborales }} días semanales
+              <span class="text-xs text-slate-500 font-normal">
+                ({{ onb.diasLaborales === 6 ? 'Lunes a Sábado' : 'Lunes a Viernes' }})
+              </span>
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50/70 border border-slate-100 space-y-1">
+            <span class="text-[11px] font-bold text-muted uppercase tracking-wider">Turnos Diarios de Trabajo</span>
+            <p class="text-sm font-bold text-slate-900">{{ onb.turnosTrabajo }} {{ onb.turnosTrabajo === 1 ? 'Turno' : 'Turnos' }}</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50/70 border border-slate-100 space-y-1">
+            <span class="text-[11px] font-bold text-muted uppercase tracking-wider">Horizonte de Planificación MRP</span>
+            <p class="text-sm font-bold text-slate-900">{{ onb.horizonteSemanas }} semanas</p>
+          </div>
+
+          @if (onb.tamanoPersonal) {
+            <div class="p-4 rounded-xl bg-slate-50/70 border border-slate-100 space-y-1">
+              <span class="text-[11px] font-bold text-muted uppercase tracking-wider">Tamaño de Personal</span>
+              <p class="text-sm font-bold text-slate-900">{{ onb.tamanoPersonal }} colaboradores</p>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+  }
+
+  <app-upgrade-plan-dialog
+    [visible]="upgradeVisible()"
+    [suscripcion]="datos()"
+    [planInicial]="planPreseleccionado()"
+    [periodoInicial]="periodoPreseleccionado()"
+    (visibleChange)="upgradeVisible.set($event)"
+    (actualizada)="actualizarStore($event)"
+  />
+</div>

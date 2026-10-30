@@ -8,6 +8,12 @@ export type UserRole = AppRole;
 
 // ─── Interfaces de usuario ─────────────────────────────────────────────────
 
+/** Nivel de la cuenta: plataforma, administrador de empresa o usuario con roles. */
+export type NivelUsuario = 'SUPER_ADMIN' | 'ADMIN' | 'USUARIO';
+
+/** Apariencia que elige cada persona; EMPRESA usa la de la personalización de su empresa. */
+export type TemaPreferido = 'EMPRESA' | 'CLARO' | 'OSCURO' | 'SISTEMA';
+
 export interface CurrentUser {
   id: string;
   fullName: string;
@@ -22,6 +28,10 @@ export interface CurrentUser {
   initials?: string;
   /** Permisos granulares (claim "permisos" del JWT), formato MODULO_ACCION. */
   permissions?: string[];
+  /** Módulos SaaS habilitados para la empresa del usuario. */
+  modulos?: string[];
+  nivel?: NivelUsuario;
+  tema?: TemaPreferido;
 }
 
 // ─── Respuestas de la API de autenticación ────────────────────────────────
@@ -31,6 +41,7 @@ export interface LoginResponse {
   tokenType: string;
   expiresAt: string;
   user: CurrentUser;
+  modulos?: string[];
 }
 
 export interface UpdateProfileRequest {

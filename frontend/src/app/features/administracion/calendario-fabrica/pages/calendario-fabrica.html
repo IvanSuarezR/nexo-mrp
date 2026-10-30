@@ -7,14 +7,14 @@
     <!-- Título y subtítulo -->
     <div>
       <div class="flex items-center gap-2">
-        <h1 class="text-lg sm:text-xl font-bold text-[#0F172A] tracking-tight">
+        <h1 class="text-lg sm:text-xl font-bold text-ink tracking-tight">
           Calendario de Fábrica
         </h1>
-        <span class="px-2 py-0.5 text-[11px] font-semibold rounded bg-slate-100 text-[#64748B] border border-slate-200 font-mono">
+        <span class="px-2 py-0.5 text-[11px] font-semibold rounded bg-slate-100 text-muted border border-slate-200 font-mono">
           {{ store.anio() }}
         </span>
       </div>
-      <p class="text-xs text-[#64748B] mt-0.5">
+      <p class="text-xs text-muted mt-0.5">
         Configuración de jornadas laborales, turnos y excepciones del sistema de producción.
       </p>
     </div>
@@ -46,10 +46,10 @@
     <!-- ======================================================================= -->
     <div class="lg:col-span-8 space-y-4">
       
-      <div class="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs space-y-4">
+      <div class="bg-white rounded-xl border border-line p-4 shadow-xs space-y-4">
         
         <!-- BARRA DE HERRAMIENTAS DEL CALENDARIO -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E8F0] pb-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-3.5">
           
           <!-- Controles de Navegación Temporal: « ‹ Hoy › » -->
           <div class="flex items-center gap-1.5 flex-wrap">
@@ -60,7 +60,7 @@
               pTooltip="Año anterior"
               tooltipPosition="bottom"
               aria-label="Año anterior"
-              class="w-7 h-7 inline-flex items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#64748B] hover:text-[#0F172A] hover:bg-slate-50 transition cursor-pointer text-xs font-bold">
+              class="w-7 h-7 inline-flex items-center justify-center rounded-lg border border-line bg-white text-muted hover:text-ink hover:bg-slate-50 transition cursor-pointer text-xs font-bold">
               «
             </button>
 
@@ -71,7 +71,7 @@
               pTooltip="Anterior"
               tooltipPosition="bottom"
               aria-label="Anterior"
-              class="w-7 h-7 inline-flex items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#64748B] hover:text-[#0F172A] hover:bg-slate-50 transition cursor-pointer text-xs font-bold">
+              class="w-7 h-7 inline-flex items-center justify-center rounded-lg border border-line bg-white text-muted hover:text-ink hover:bg-slate-50 transition cursor-pointer text-xs font-bold">
               ‹
             </button>
 
@@ -81,7 +81,7 @@
               (click)="store.irHoy()"
               pTooltip="Ir a hoy"
               tooltipPosition="bottom"
-              class="h-7 px-2.5 inline-flex items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-xs font-semibold text-[#0F172A] hover:bg-slate-50 transition cursor-pointer shadow-2xs">
+              class="h-7 px-2.5 inline-flex items-center justify-center rounded-lg border border-line bg-white text-xs font-semibold text-ink hover:bg-slate-50 transition cursor-pointer shadow-2xs">
               Hoy
             </button>
 
@@ -92,7 +92,7 @@
               pTooltip="Siguiente"
               tooltipPosition="bottom"
               aria-label="Siguiente"
-              class="w-7 h-7 inline-flex items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#64748B] hover:text-[#0F172A] hover:bg-slate-50 transition cursor-pointer text-xs font-bold">
+              class="w-7 h-7 inline-flex items-center justify-center rounded-lg border border-line bg-white text-muted hover:text-ink hover:bg-slate-50 transition cursor-pointer text-xs font-bold">
               ›
             </button>
 
@@ -103,14 +103,14 @@
               pTooltip="Año siguiente"
               tooltipPosition="bottom"
               aria-label="Año siguiente"
-              class="w-7 h-7 inline-flex items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#64748B] hover:text-[#0F172A] hover:bg-slate-50 transition cursor-pointer text-xs font-bold">
+              class="w-7 h-7 inline-flex items-center justify-center rounded-lg border border-line bg-white text-muted hover:text-ink hover:bg-slate-50 transition cursor-pointer text-xs font-bold">
               »
             </button>
           </div>
 
           <!-- TÍTULO CENTRADO: "Mes Año" (Ej: "Octubre 2026") -->
           <div class="text-center">
-            <h2 class="text-base sm:text-lg font-bold text-[#0F172A] tracking-tight">
+            <h2 class="text-base sm:text-lg font-bold text-ink tracking-tight">
               {{ store.nombreMesAnio() }}
             </h2>
           </div>
@@ -133,7 +133,7 @@
               <button
                 type="button"
                 (click)="abrirCrear()"
-                class="inline-flex items-center gap-1.5 h-8 px-3 bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0">
+                class="inline-flex items-center gap-1.5 h-8 px-3 bg-brand hover:bg-brand-strong active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0">
                 <i class="pi pi-plus text-xs"></i>
                 <span class="hidden sm:inline">Registrar día especial</span>
                 <span class="sm:hidden">Registrar</span>

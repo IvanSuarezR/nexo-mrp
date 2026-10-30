@@ -12,6 +12,7 @@ import { FormsModule } from '@angular/forms';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { SelectModule } from 'primeng/select';
 import { TooltipModule } from 'primeng/tooltip';
+import { Router } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
 import { Permissions } from '@core/permissions/permission.constants';
 import { SEARCH_DEBOUNCE_MS } from '@shared/constants/ui.constants';
@@ -40,6 +41,7 @@ import { CampoOrdenacionPedido, PedidosStore } from '../services/pedidos.store';
 export class PedidosClientesPage implements OnInit, OnDestroy {
   readonly store = inject(PedidosStore);
   private readonly pedidosService = inject(PedidosService);
+  private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
   private readonly messageService = inject(MessageService);
   private readonly confirmationService = inject(ConfirmationService);
@@ -119,8 +121,7 @@ export class PedidosClientesPage implements OnInit, OnDestroy {
   }
 
   abrirNuevo(): void {
-    this.formPedidoSeleccionado.set(null);
-    this.showFormModal.set(true);
+    this.router.navigate(['/produccion/pedidos-clientes/nuevo']);
   }
 
   abrirEditar(pedido: PedidoResponse): void {

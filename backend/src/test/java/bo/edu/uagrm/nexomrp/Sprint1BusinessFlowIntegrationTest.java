@@ -11,6 +11,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Set;
 
+import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
+
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -122,6 +125,7 @@ class Sprint1BusinessFlowIntegrationTest {
 
     @BeforeEach
     void setUp() throws Exception {
+        TenantContext.setTenantId(1L);
         if (ordenPlanificadaMrpRepository != null) ordenPlanificadaMrpRepository.deleteAll();
         if (mrpMatrizPeriodoRepository != null) mrpMatrizPeriodoRepository.deleteAll();
         if (mensajeExcepcionMrpRepository != null) mensajeExcepcionMrpRepository.deleteAll();
@@ -237,6 +241,7 @@ class Sprint1BusinessFlowIntegrationTest {
         compradorToken = obtenerToken("comp@nexo.test", "Comp123!");
         almaceneroToken = obtenerToken("alma@nexo.test", "Alma123!");
         jefeProduccionToken = obtenerToken("jefe@nexo.test", "Jefe123!");
+        TenantContext.setTenantId(1L);
     }
 
     private String obtenerToken(String email, String password) throws Exception {
@@ -328,6 +333,7 @@ class Sprint1BusinessFlowIntegrationTest {
                 .andExpect(jsonPath("$.clasificacionAbc").value("A"))
                 .andExpect(jsonPath("$.abcManual").value(true));
 
+        TenantContext.setTenantId(1L);
         Articulo persisted = articuloRepository.findById(idProdC).orElseThrow();
         org.assertj.core.api.Assertions.assertThat(persisted.getClasificacionAbc())
                 .isEqualTo(ClasificacionAbc.A);
@@ -545,6 +551,7 @@ class Sprint1BusinessFlowIntegrationTest {
                 .andExpect(status().isForbidden());
 
         // JEFE_PRODUCCION consulta y arma BOM, pero no gestiona inventario/almacenes
+        TenantContext.setTenantId(1L);
         Articulo pt = articuloRepository.save(new Articulo(und, "PT-09", "Producto Terminado", TipoArticulo.PRODUCTO_TERMINADO, OrigenArticulo.FABRICADO, 2, BigDecimal.ZERO));
 
         mockMvc.perform(post("/api/boms")
@@ -681,6 +688,7 @@ class Sprint1BusinessFlowIntegrationTest {
                 .andExpect(status().isConflict());
 
         // Almacén sin stock puede desactivarse y sus saldos se excluyen del listado
+        TenantContext.setTenantId(1L);
         Almacen sinStock = almacenRepository.save(new Almacen("Almacén sin stock"));
         Stock stockCero = new Stock(art, sinStock);
         stockCero.setCantidadDisponible(BigDecimal.ZERO);
@@ -1166,4 +1174,9 @@ class Sprint1BusinessFlowIntegrationTest {
 
         return ((Number) JsonPath.read(res.getResponse().getContentAsString(), "$.id")).longValue();
     }
+    @AfterEach
+    void limpiarTenantContextTest() {
+        TenantContext.clear();
+    }
+
 }

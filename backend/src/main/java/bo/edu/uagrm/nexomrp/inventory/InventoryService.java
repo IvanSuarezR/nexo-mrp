@@ -33,6 +33,7 @@ public class InventoryService {
     private final UsuarioRepository usuarioRepository;
     private final DataSource dataSource;
     private final NotificacionService notificacionService;
+    private final bo.edu.uagrm.nexomrp.saas.service.LimiteService limiteService;
     private Boolean triggerManaged;
 
     public InventoryService(
@@ -43,7 +44,8 @@ public class InventoryService {
             ArticuloRepository articuloRepository,
             UsuarioRepository usuarioRepository,
             DataSource dataSource,
-            NotificacionService notificacionService) {
+            NotificacionService notificacionService,
+            bo.edu.uagrm.nexomrp.saas.service.LimiteService limiteService) {
         this.almacenRepository = almacenRepository;
         this.ubicacionRepository = ubicacionRepository;
         this.stockRepository = stockRepository;
@@ -52,6 +54,7 @@ public class InventoryService {
         this.usuarioRepository = usuarioRepository;
         this.dataSource = dataSource;
         this.notificacionService = notificacionService;
+        this.limiteService = limiteService;
     }
 
     private boolean isTriggerManaged() {
@@ -75,6 +78,10 @@ public class InventoryService {
     }
 
     public InventoryDtos.AlmacenResponse createAlmacen(InventoryDtos.CreateAlmacenRequest request) {
+        Long tenantId = bo.edu.uagrm.nexomrp.config.tenant.TenantContext.getTenantId();
+        if (tenantId != null) {
+            limiteService.validarAltaAlmacen(tenantId);
+        }
         String nombre = request.nombre().trim();
         if (almacenRepository.existsByNombreIgnoreCase(nombre)) {
             throw new ConflictException("Ya existe un almacén con el nombre: " + nombre);
@@ -263,8 +270,11 @@ public class InventoryService {
             stock.setCantidadDisponible(stock.getCantidadDisponible().add(cantidad));
             stock = stockRepository.save(stock);
         } else {
-            // SALIDA o AJUSTE_NEGATIVO: validación de stock disponible atómica
-            int actualizados = stockRepository.descontarStockDisponible(articulo.getId(), almacen.getId(), cantidad);
+            Long empresaId = stock.getIdEmpresa() != null ? stock.getIdEmpresa()
+                    : (bo.edu.uagrm.nexomrp.config.tenant.TenantContext.getTenantId() != null
+                            ? bo.edu.uagrm.nexomrp.config.tenant.TenantContext.getTenantId()
+                            : bo.edu.uagrm.nexomrp.config.tenant.TenantContext.requireTenantId());
+            int actualizados = stockRepository.descontarStockDisponible(empresaId, articulo.getId(), almacen.getId(), cantidad);
             if (actualizados == 0) {
                 throw new ConflictException("Stock insuficiente para movimiento " + tipo +
                         " (artículo " + articulo.getCodigo() + ", almacén " + almacen.getNombre() +

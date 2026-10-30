@@ -1,44 +1,42 @@
-<div class="min-h-[calc(100vh-64px)] w-full bg-app-bg p-4 sm:p-5 lg:p-6 space-y-4">
+<div class="min-h-[calc(100vh-64px)] w-full bg-app-bg p-4 sm:p-5 lg:p-6 space-y-5 pb-20">
   <p-toast position="top-right" />
 
   <!-- ========================================================================= -->
-  <!-- B. CABECERA DE PÁGINA -->
+  <!-- A. CABECERA DE PÁGINA -->
   <!-- ========================================================================= -->
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
     <div>
       <div class="flex items-center gap-2">
-        <h1 class="text-lg sm:text-xl font-bold text-[#0F172A] tracking-tight">
-          Ejecución MRP
+        <h1 class="text-lg sm:text-xl font-bold text-ink tracking-tight">
+          Ejecución y Consola MRP
         </h1>
-        <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-[#64748B] border border-slate-200 font-mono">
-          {{ totalCorridas() }}
+        <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-muted border border-slate-200 font-mono">
+          {{ totalCorridas() }} corridas
         </span>
       </div>
-      <p class="text-xs text-[#64748B] mt-0.5">
-        Lanza el cálculo MRP y consulta el historial de corridas.
+      <p class="text-xs text-muted mt-0.5">
+        Lanza el cálculo determinista y analiza las matrices, órdenes planificadas y excepciones generadas.
       </p>
     </div>
 
     <!-- Botones a la derecha -->
     <div class="flex items-center gap-2">
-      <!-- 1. Botón de refrescar (solo icono) -->
       <button
         type="button"
         (click)="cargarCorridas()"
         pTooltip="Refrescar historial"
         tooltipPosition="bottom"
         aria-label="Refrescar historial"
-        class="inline-flex items-center justify-center w-8 h-8 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer shrink-0"
+        class="inline-flex items-center justify-center w-8 h-8 bg-white hover:bg-slate-50 border border-line text-muted hover:text-ink rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer shrink-0"
       >
         <i class="pi pi-refresh text-xs" [class.animate-spin]="loading()"></i>
       </button>
 
-      <!-- 2. Botón primario azul con icono de play y "Ejecutar MRP" (protegido por permiso) -->
       @if (canEjecutar()) {
         <button
           type="button"
           (click)="abrirModalNuevaCorrida()"
-          class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0"
+          class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-brand hover:bg-brand-strong active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0"
         >
           <i class="pi pi-play text-xs"></i>
           <span>Ejecutar MRP</span>
@@ -65,19 +63,19 @@
   }
 
   <!-- ========================================================================= -->
-  <!-- C. TARJETA DE FILTROS -->
+  <!-- B. TARJETA DE FILTROS DEL HISTORIAL -->
   <!-- ========================================================================= -->
-  <div class="bg-white rounded-xl border border-[#E2E8F0] p-3 sm:p-4 shadow-xs">
+  <div class="bg-white rounded-xl border border-line p-3 sm:p-4 shadow-xs">
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
-      <!-- Buscador ancho a la izquierda -->
+      <!-- Buscador ancho -->
       <div class="sm:col-span-2 lg:col-span-5 relative">
-        <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+        <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-muted text-xs"></i>
         <input
           type="text"
           [ngModel]="filtroTexto()"
           (ngModelChange)="filtroTexto.set($event)"
-          placeholder="Buscar por código u observaciones..."
-          class="w-full h-9 pl-8 pr-3 bg-slate-50 border border-[#E2E8F0] rounded-lg text-xs text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] focus:bg-white transition-all"
+          placeholder="Buscar corrida por código u observaciones..."
+          class="w-full h-9 pl-8 pr-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
         />
       </div>
 
@@ -115,7 +113,7 @@
           type="button"
           (click)="limpiarFiltros()"
           [disabled]="!hayFiltrosActivos()"
-          class="inline-flex items-center gap-1.5 h-9 px-3.5 border border-[#E2E8F0] hover:bg-slate-50 text-slate-600 hover:text-[#0F172A] rounded-lg text-xs font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer w-full sm:w-auto justify-center"
+          class="inline-flex items-center gap-1.5 h-9 px-3.5 border border-line hover:bg-slate-50 text-slate-600 hover:text-ink rounded-lg text-xs font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer w-full sm:w-auto justify-center"
         >
           <i class="pi pi-filter-slash text-xs"></i>
           <span>Limpiar filtros</span>
@@ -125,201 +123,620 @@
   </div>
 
   <!-- ========================================================================= -->
-  <!-- D. TABLA PRIMENG (p-table) -->
+  <!-- C. TABLA PRINCIPAL DE CORRIDAS (Haz clic en una fila para seleccionarla) -->
   <!-- ========================================================================= -->
-  <div class="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+  <div class="bg-white rounded-xl border border-line shadow-xs overflow-hidden">
     <div class="overflow-x-auto w-full">
       <p-table
         [value]="corridasFiltradas()"
         [loading]="loading()"
         [paginator]="true"
-        [rows]="10"
-        [rowsPerPageOptions]="[10, 25, 50]"
+        [rows]="5"
+        [rowsPerPageOptions]="[5, 10, 25]"
         [showCurrentPageReport]="true"
-        currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords}"
+        currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} corridas"
         styleClass="p-datatable-sm w-full"
         [tableStyle]="{ 'min-width': '52rem' }"
       >
-      <ng-template #header>
-        <tr class="border-b border-[#E2E8F0] bg-slate-50/80 text-[11px] font-semibold text-[#64748B] uppercase tracking-wider">
-          <th pSortableColumn="id" class="py-3 px-4 text-left w-16">
-            <div class="flex items-center gap-1">
-              <span>ID</span>
-              <p-sort-icon field="id" />
-            </div>
-          </th>
-          <th pSortableColumn="codigo" class="py-3 px-4 text-left w-48">
-            <div class="flex items-center gap-1">
-              <span>CÓDIGO</span>
-              <p-sort-icon field="codigo" />
-            </div>
-          </th>
-          <th pSortableColumn="fechaEjecucion" class="py-3 px-4 text-left w-44">
-            <div class="flex items-center gap-1">
-              <span>FECHA DE EJECUCIÓN</span>
-              <p-sort-icon field="fechaEjecucion" />
-            </div>
-          </th>
-          <th pSortableColumn="tipo" class="py-3 px-4 text-left w-32">
-            <div class="flex items-center gap-1">
-              <span>TIPO</span>
-              <p-sort-icon field="tipo" />
-            </div>
-          </th>
-          <th pSortableColumn="estado" class="py-3 px-4 text-left w-36">
-            <div class="flex items-center gap-1">
-              <span>ESTADO</span>
-              <p-sort-icon field="estado" />
-            </div>
-          </th>
-          <th pSortableColumn="totalArticulosProcesados" class="py-3 px-4 text-right w-28">
-            <div class="flex items-center justify-end gap-1">
-              <span>ARTÍCULOS</span>
-              <p-sort-icon field="totalArticulosProcesados" />
-            </div>
-          </th>
-          <th pSortableColumn="totalOrdenesGeneradas" class="py-3 px-4 text-right w-28">
-            <div class="flex items-center justify-end gap-1">
-              <span>ÓRDENES</span>
-              <p-sort-icon field="totalOrdenesGeneradas" />
-            </div>
-          </th>
-          <th class="py-3 px-4 text-left min-w-[200px]">
-            <span>OBSERVACIONES</span>
-          </th>
-          <th class="py-3 px-4 text-center w-20">
-            <span>ACCIONES</span>
-          </th>
-        </tr>
-      </ng-template>
+        <ng-template #header>
+          <tr class="border-b border-line bg-slate-50/80 text-[11px] font-semibold text-muted uppercase tracking-wider">
+            <th class="py-3 px-4 text-left w-16">ID</th>
+            <th class="py-3 px-4 text-left w-48">CÓDIGO</th>
+            <th class="py-3 px-4 text-left w-40">FECHA EJECUCIÓN</th>
+            <th class="py-3 px-4 text-left w-28">TIPO</th>
+            <th class="py-3 px-4 text-left w-36">ESTADO</th>
+            <th class="py-3 px-4 text-right w-24">ARTÍCULOS</th>
+            <th class="py-3 px-4 text-right w-24">ÓRDENES</th>
+            <th class="py-3 px-4 text-left min-w-[180px]">OBSERVACIONES</th>
+            <th class="py-3 px-4 text-center w-24">ACCIONES</th>
+          </tr>
+        </ng-template>
 
-      <ng-template #body let-row>
-        <tr class="h-[54px] border-b border-slate-100 hover:bg-slate-50/70 transition-colors text-xs text-[#0F172A]">
-          <!-- ID -->
-          <td class="py-3 px-4 font-mono text-slate-500">
-            #{{ row.id }}
-          </td>
+        <ng-template #body let-row>
+          <tr
+            (click)="seleccionarCorrida(row)"
+            class="h-[52px] border-b border-slate-100 hover:bg-blue-50/40 transition-colors text-xs text-ink cursor-pointer"
+            [class.bg-blue-50/60]="corridaSeleccionada()?.id === row.id"
+            [class.border-l-4]="corridaSeleccionada()?.id === row.id"
+            [class.border-l-brand]="corridaSeleccionada()?.id === row.id"
+          >
+            <!-- ID -->
+            <td class="py-3 px-4 font-mono text-muted">
+              #{{ row.id }}
+            </td>
 
-          <!-- CÓDIGO (monoespaciada real) -->
-          <td class="py-3 px-4 font-mono font-bold text-[#0F172A]">
-            {{ row.codigo }}
-          </td>
+            <!-- CÓDIGO -->
+            <td class="py-3 px-4 font-mono font-bold text-ink">
+              {{ row.codigo }}
+            </td>
 
-          <!-- FECHA DE EJECUCIÓN -->
-          <td class="py-3 px-4 text-slate-600 whitespace-nowrap">
-            {{ row.fechaEjecucion | date:'dd/MM/yyyy HH:mm' }}
-          </td>
+            <!-- FECHA DE EJECUCIÓN -->
+            <td class="py-3 px-4 text-slate-600 whitespace-nowrap">
+              {{ row.fechaEjecucion | date:'dd/MM/yyyy HH:mm' }}
+            </td>
 
-          <!-- TIPO: Chip en píldora azul para OFICIAL y violeta para SIMULACIÓN -->
-          <td class="py-3 px-4 whitespace-nowrap">
-            @if (row.tipo === 'OFICIAL') {
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
-                OFICIAL
-              </span>
-            } @else {
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-50 text-purple-700 border border-purple-200">
-                SIMULACIÓN
-              </span>
-            }
-          </td>
+            <!-- TIPO: Chip en píldora -->
+            <td class="py-3 px-4 whitespace-nowrap">
+              @if (row.tipo === 'OFICIAL') {
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                  OFICIAL
+                </span>
+              } @else {
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-50 text-purple-700 border border-purple-200">
+                  SIMULACIÓN
+                </span>
+              }
+            </td>
 
-          <!-- ESTADO: Badge con punto de color -->
-          <td class="py-3 px-4 whitespace-nowrap">
-            @if (row.estado === 'COMPLETADA') {
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#DCFCE7] text-emerald-800 border border-emerald-200">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
-                <span>Completada</span>
-              </span>
-            } @else if (row.estado === 'FALLIDA') {
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#FEE2E2] text-rose-800 border border-rose-200">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#EF4444]"></span>
-                <span>Fallida</span>
-              </span>
-            } @else {
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#FEF9C3] text-amber-800 border border-amber-200">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#F59E0B]"></span>
-                <span>En proceso</span>
-              </span>
-            }
-          </td>
+            <!-- ESTADO -->
+            <td class="py-3 px-4 whitespace-nowrap">
+              @if (row.estado === 'COMPLETADA') {
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-green-100 text-emerald-800 border border-emerald-200">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
+                  <span>Completada</span>
+                </span>
+              } @else if (row.estado === 'FALLIDA') {
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-red-100 text-rose-800 border border-rose-200">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#EF4444]"></span>
+                  <span>Fallida</span>
+                </span>
+              } @else {
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-yellow-100 text-amber-800 border border-amber-200">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#F59E0B]"></span>
+                  <span>En proceso</span>
+                </span>
+              }
+            </td>
 
-          <!-- ARTÍCULOS -->
-          <td class="py-3 px-4 text-right font-mono font-medium text-slate-700">
-            {{ row.totalArticulosProcesados }}
-          </td>
+            <!-- ARTÍCULOS -->
+            <td class="py-3 px-4 text-right font-mono font-medium text-slate-700">
+              {{ row.totalArticulosProcesados }}
+            </td>
 
-          <!-- ÓRDENES -->
-          <td class="py-3 px-4 text-right font-mono font-bold text-[#1F5FE8]">
-            {{ row.totalOrdenesGeneradas }}
-          </td>
+            <!-- ÓRDENES -->
+            <td class="py-3 px-4 text-right font-mono font-bold text-brand-strong">
+              {{ row.totalOrdenesGeneradas }}
+            </td>
 
-          <!-- OBSERVACIONES -->
-          <td class="py-3 px-4 text-slate-500 truncate max-w-xs" [title]="row.observaciones || ''">
-            {{ row.observaciones || '—' }}
-          </td>
+            <!-- OBSERVACIONES -->
+            <td class="py-3 px-4 text-slate-500 truncate max-w-xs" [title]="row.observaciones || ''">
+              {{ row.observaciones || '—' }}
+            </td>
 
-          <!-- ACCIONES: detalle de la corrida y acceso al pegging -->
-          <td class="py-3 px-4 text-center">
-            <div class="flex items-center justify-center gap-1">
-              <button
-                type="button"
-                (click)="verDetalleCorrida(row)"
-                pTooltip="Ver detalle de la corrida"
-                tooltipPosition="left"
-                aria-label="Ver detalle de la corrida"
-                class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-500 hover:text-[#1F5FE8] hover:bg-blue-50 active:bg-blue-100 transition-colors cursor-pointer"
-              >
-                <i class="pi pi-eye text-sm"></i>
-              </button>
+            <!-- ACCIONES -->
+            <td class="py-3 px-4 text-center" (click)="$event.stopPropagation()">
+              <div class="flex items-center justify-center gap-1">
+                <button
+                  type="button"
+                  (click)="seleccionarCorrida(row)"
+                  [pTooltip]="corridaSeleccionada()?.id === row.id ? 'Consola abierta abajo' : 'Explorar corrida en consola'"
+                  tooltipPosition="top"
+                  aria-label="Explorar corrida"
+                  class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-600 hover:text-brand hover:bg-blue-50 transition cursor-pointer"
+                  [class.text-brand]="corridaSeleccionada()?.id === row.id"
+                  [class.bg-blue-100]="corridaSeleccionada()?.id === row.id"
+                >
+                  <i class="pi pi-table text-xs"></i>
+                </button>
 
-              <a
-                [routerLink]="['/mrp/pegging']"
-                [queryParams]="{ corrida: row.id }"
-                pTooltip="Ver pegging de la corrida"
-                tooltipPosition="left"
-                aria-label="Ver pegging de la corrida"
-                class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-500 hover:text-[#1F5FE8] hover:bg-blue-50 active:bg-blue-100 transition-colors cursor-pointer"
-              >
-                <i class="pi pi-sitemap text-sm"></i>
-              </a>
-            </div>
-          </td>
-        </tr>
-      </ng-template>
+                <a
+                  [routerLink]="['/mrp/pegging']"
+                  [queryParams]="{ corrida: row.id }"
+                  pTooltip="Ver pegging (árbol de origen)"
+                  tooltipPosition="top"
+                  aria-label="Ver pegging"
+                  class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 hover:text-brand hover:bg-blue-50 transition cursor-pointer"
+                >
+                  <i class="pi pi-sitemap text-xs"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
 
-      <!-- Estado vacío -->
-      <ng-template #emptymessage>
-        <tr>
-          <td colspan="9" class="text-center py-12 text-slate-400">
-            <div class="flex flex-col items-center justify-center gap-2">
-              <i class="pi pi-inbox text-3xl text-slate-300"></i>
-              <p class="text-xs font-semibold text-slate-600">No se encontraron corridas de cálculo MRP</p>
-              <p class="text-[11px] text-slate-400">
-                @if (hayFiltrosActivos()) {
-                  Prueba cambiando o limpiando los filtros actuales.
-                } @else {
-                  Haz clic en "Ejecutar MRP" para lanzar la primera corrida determinista.
-                }
-              </p>
-            </div>
-          </td>
-        </tr>
-      </ng-template>
-    </p-table>
+        <!-- Estado vacío -->
+        <ng-template #emptymessage>
+          <tr>
+            <td colspan="9" class="text-center py-10 text-muted">
+              <div class="flex flex-col items-center justify-center gap-2">
+                <i class="pi pi-inbox text-3xl text-slate-300"></i>
+                <p class="text-xs font-semibold text-slate-600">No se encontraron corridas de cálculo MRP</p>
+                <p class="text-[11px] text-muted">
+                  Haz clic en "Ejecutar MRP" para iniciar una corrida determinista.
+                </p>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
     </div>
   </div>
+
+  <!-- ========================================================================= -->
+  <!-- D. CONSOLA DE RESULTADOS MRP EXPANSIVA (PÁGINA COMPLETA INFERIOR) -->
+  <!-- ========================================================================= -->
+  @if (corridaSeleccionada(); as corridaActiva) {
+    <div class="bg-white rounded-xl border border-slate-300 shadow-md overflow-hidden space-y-0 animate-fadein">
+
+      <!-- Header de la Consola -->
+      <div class="p-4 sm:p-5 bg-gradient-to-r from-slate-900 to-slate-800 text-white flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-400 shrink-0">
+            <i class="pi pi-desktop text-lg"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-mono uppercase tracking-widest text-slate-400">Consola de Resultados MRP</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-blue-500/30 text-blue-300 border border-blue-400/30">
+                {{ corridaActiva.codigo }}
+              </span>
+            </div>
+            <h2 class="text-base sm:text-lg font-bold text-white tracking-tight mt-0.5">
+              Corrida {{ corridaActiva.tipo }} #{{ corridaActiva.id }}
+              <span class="text-xs font-normal text-slate-300 ml-2">
+                ({{ corridaActiva.fechaEjecucion | date:'dd/MM/yyyy HH:mm' }})
+              </span>
+            </h2>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-2 bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700 text-xs">
+            <span class="text-slate-400">Artículos:</span>
+            <span class="font-mono font-bold text-white">{{ corridaActiva.totalArticulosProcesados }}</span>
+            <span class="text-slate-500">|</span>
+            <span class="text-slate-400">Órdenes:</span>
+            <span class="font-mono font-bold text-emerald-400">{{ corridaActiva.totalOrdenesGeneradas }}</span>
+            <span class="text-slate-500">|</span>
+            <span class="text-slate-400">Excepciones:</span>
+            <span class="font-mono font-bold text-amber-400">{{ excepciones().length }}</span>
+          </div>
+
+          <a
+            [routerLink]="['/mrp/pegging']"
+            [queryParams]="{ corrida: corridaActiva.id }"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold shadow-xs transition cursor-pointer"
+          >
+            <i class="pi pi-sitemap text-xs"></i>
+            <span>Ver Pegging</span>
+          </a>
+
+          <button
+            type="button"
+            (click)="cerrarConsola()"
+            pTooltip="Cerrar consola"
+            tooltipPosition="top"
+            aria-label="Cerrar consola"
+            class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition cursor-pointer"
+          >
+            <i class="pi pi-times text-xs"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de Pestañas de la Consola -->
+      <div class="flex items-center justify-between px-4 sm:px-5 py-2.5 bg-slate-50 border-b border-line">
+        <div class="flex items-center gap-2">
+          <!-- Pestaña Matriz MRP -->
+          <button
+            type="button"
+            (click)="tabConsola.set('matriz')"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer"
+            [class.bg-brand]="tabConsola() === 'matriz'"
+            [class.text-white]="tabConsola() === 'matriz'"
+            [class.shadow-xs]="tabConsola() === 'matriz'"
+            [class.bg-white]="tabConsola() !== 'matriz'"
+            [class.text-slate-600]="tabConsola() !== 'matriz'"
+            [class.hover:bg-slate-100]="tabConsola() !== 'matriz'"
+          >
+            <i class="pi pi-table text-xs"></i>
+            <span>Matriz MRP por Artículo</span>
+            <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono"
+                  [class.bg-blue-700]="tabConsola() === 'matriz'"
+                  [class.text-white]="tabConsola() === 'matriz'"
+                  [class.bg-slate-100]="tabConsola() !== 'matriz'">
+              {{ matriz().length }}
+            </span>
+          </button>
+
+          <!-- Pestaña Órdenes Planificadas -->
+          <button
+            type="button"
+            (click)="tabConsola.set('ordenes')"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer"
+            [class.bg-brand]="tabConsola() === 'ordenes'"
+            [class.text-white]="tabConsola() === 'ordenes'"
+            [class.shadow-xs]="tabConsola() === 'ordenes'"
+            [class.bg-white]="tabConsola() !== 'ordenes'"
+            [class.text-slate-600]="tabConsola() !== 'ordenes'"
+            [class.hover:bg-slate-100]="tabConsola() !== 'ordenes'"
+          >
+            <i class="pi pi-calendar text-xs"></i>
+            <span>Órdenes Planificadas</span>
+            <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono"
+                  [class.bg-blue-700]="tabConsola() === 'ordenes'"
+                  [class.text-white]="tabConsola() === 'ordenes'"
+                  [class.bg-slate-100]="tabConsola() !== 'ordenes'">
+              {{ ordenes().length }}
+            </span>
+          </button>
+
+          <!-- Pestaña Mensajes de Excepción -->
+          <button
+            type="button"
+            (click)="tabConsola.set('excepciones')"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer"
+            [class.bg-brand]="tabConsola() === 'excepciones'"
+            [class.text-white]="tabConsola() === 'excepciones'"
+            [class.shadow-xs]="tabConsola() === 'excepciones'"
+            [class.bg-white]="tabConsola() !== 'excepciones'"
+            [class.text-slate-600]="tabConsola() !== 'excepciones'"
+            [class.hover:bg-slate-100]="tabConsola() !== 'excepciones'"
+          >
+            <i class="pi pi-exclamation-triangle text-xs"></i>
+            <span>Mensajes de Excepción</span>
+            <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono"
+                  [class.bg-blue-700]="tabConsola() === 'excepciones'"
+                  [class.text-white]="tabConsola() === 'excepciones'"
+                  [class.bg-amber-100]="tabConsola() !== 'excepciones'"
+                  [class.text-amber-800]="tabConsola() !== 'excepciones'">
+              {{ excepciones().length }}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Contenedor Principal de la Consola -->
+      <div class="p-4 sm:p-5">
+        @if (cargandoConsola()) {
+          <div class="py-16 flex flex-col items-center justify-center text-muted gap-2">
+            <i class="pi pi-spin pi-spinner text-3xl text-brand"></i>
+            <span class="text-xs font-semibold">Cargando datos detallados de la corrida...</span>
+          </div>
+        } @else {
+
+          <!-- ================================================================= -->
+          <!-- PESTAÑA 1: MATRIZ MRP POR ARTÍCULO -->
+          <!-- ================================================================= -->
+          @if (tabConsola() === 'matriz') {
+            <div class="space-y-3">
+              <!-- Filtro de Artículo de la Matriz -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div class="flex items-center gap-2">
+                  <label for="filtroMatrizArt" class="text-xs font-semibold text-slate-700">
+                    Filtrar por Artículo:
+                  </label>
+                  <p-select
+                    inputId="filtroMatrizArt"
+                    [options]="articulosOpcionesMatriz()"
+                    [ngModel]="filtroArticuloMatriz()"
+                    (ngModelChange)="filtroArticuloMatriz.set($event)"
+                    optionLabel="label"
+                    optionValue="value"
+                    placeholder="Todos los artículos"
+                    styleClass="!h-8 text-xs flex items-center min-w-[280px]"
+                    size="small"
+                  />
+                </div>
+                <div class="text-[11px] text-slate-500 font-mono">
+                  Mostrando {{ matrizFiltrada().length }} períodos de demanda y cobertura APICS
+                </div>
+              </div>
+
+              <!-- Tabla Matricial APICS -->
+              <div class="border border-line rounded-xl overflow-hidden shadow-2xs">
+                <div class="overflow-x-auto">
+                  <table class="w-full text-xs text-left border-collapse">
+                    <thead class="bg-slate-100 text-[11px] font-semibold text-slate-600 uppercase tracking-wider border-b border-line">
+                      <tr>
+                        <th class="py-3 px-3.5 w-44">Artículo</th>
+                        <th class="py-3 px-3.5 w-28 text-center">Período</th>
+                        <th class="py-3 px-3.5 text-right font-mono">Nec. Brutas (NB)</th>
+                        <th class="py-3 px-3.5 text-right font-mono">Recep. Prog. (RP)</th>
+                        <th class="py-3 px-3.5 text-right font-mono">Inv. Proyectado (IP)</th>
+                        <th class="py-3 px-3.5 text-right font-mono text-blue-700">Nec. Netas (NN)</th>
+                        <th class="py-3 px-3.5 text-right font-mono text-indigo-700">Recep. Plan. (ROP)</th>
+                        <th class="py-3 px-3.5 text-right font-mono text-emerald-700">Liberación (LOP)</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 font-mono">
+                      @for (m of matrizFiltrada(); track m.id) {
+                        <tr class="hover:bg-slate-50/80 transition-colors">
+                          <!-- Artículo -->
+                          <td class="py-2.5 px-3.5 font-sans font-medium text-slate-800">
+                            <span class="font-bold text-brand-strong">{{ m.articuloCodigo }}</span>
+                            <div class="text-[10px] text-slate-500 truncate max-w-xs">{{ m.articuloDescripcion }}</div>
+                          </td>
+
+                          <!-- Período -->
+                          <td class="py-2.5 px-3.5 text-center font-sans">
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-slate-200 text-slate-700">
+                              Sem {{ m.periodoSemana }} / {{ m.anio }}
+                            </span>
+                          </td>
+
+                          <!-- Necesidades Brutas -->
+                          <td class="py-2.5 px-3.5 text-right font-semibold text-slate-800">
+                            {{ m.necesidadesBrutas | number:'1.0-2' }}
+                          </td>
+
+                          <!-- Recepciones Programadas -->
+                          <td class="py-2.5 px-3.5 text-right text-slate-600">
+                            {{ m.recepcionesProgramadas | number:'1.0-2' }}
+                          </td>
+
+                          <!-- Inventario Proyectado -->
+                          <td class="py-2.5 px-3.5 text-right font-bold"
+                              [class.text-red-600]="m.inventarioProyectado < 0"
+                              [class.bg-red-50]="m.inventarioProyectado < 0"
+                              [class.text-slate-800]="m.inventarioProyectado >= 0">
+                            {{ m.inventarioProyectado | number:'1.0-2' }}
+                          </td>
+
+                          <!-- Necesidades Netas -->
+                          <td class="py-2.5 px-3.5 text-right font-bold text-blue-700">
+                            {{ m.necesidadesNetas | number:'1.0-2' }}
+                          </td>
+
+                          <!-- Recepción de Órdenes Planificadas -->
+                          <td class="py-2.5 px-3.5 text-right font-bold text-indigo-700">
+                            {{ m.recepcionOrdenesPlanificadas | number:'1.0-2' }}
+                          </td>
+
+                          <!-- Liberación de Órdenes Planificadas -->
+                          <td class="py-2.5 px-3.5 text-right font-bold text-emerald-700 bg-emerald-50/30">
+                            {{ m.liberacionOrdenes | number:'1.0-2' }}
+                          </td>
+                        </tr>
+                      } @empty {
+                        <tr>
+                          <td colspan="8" class="text-center py-10 text-muted font-sans">
+                            No se encontraron filas de matriz APICS para el artículo seleccionado.
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- ================================================================= -->
+          <!-- PESTAÑA 2: ÓRDENES PLANIFICADAS -->
+          <!-- ================================================================= -->
+          @if (tabConsola() === 'ordenes') {
+            <div class="space-y-3">
+              <!-- Filtros de Órdenes -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div class="flex items-center gap-2">
+                  <p-select
+                    [options]="opcionesTipoOrden"
+                    [ngModel]="filtroTipoOrden()"
+                    (ngModelChange)="filtroTipoOrden.set($event)"
+                    optionLabel="label"
+                    optionValue="value"
+                    placeholder="Todos los tipos"
+                    styleClass="!h-8 text-xs flex items-center min-w-[140px]"
+                    size="small"
+                  />
+                  <p-select
+                    [options]="opcionesEstadoOrden"
+                    [ngModel]="filtroEstadoOrden()"
+                    (ngModelChange)="filtroEstadoOrden.set($event)"
+                    optionLabel="label"
+                    optionValue="value"
+                    placeholder="Todos los estados"
+                    styleClass="!h-8 text-xs flex items-center min-w-[140px]"
+                    size="small"
+                  />
+                </div>
+                <div class="text-[11px] text-slate-500 font-mono">
+                  {{ ordenesFiltradas().length }} de {{ ordenes().length }} órdenes sugeridas por el motor
+                </div>
+              </div>
+
+              <!-- Tabla de Órdenes Planificadas -->
+              <div class="border border-line rounded-xl overflow-hidden shadow-2xs">
+                <div class="overflow-x-auto">
+                  <table class="w-full text-xs text-left border-collapse">
+                    <thead class="bg-slate-100 text-[11px] font-semibold text-slate-600 uppercase tracking-wider border-b border-line">
+                      <tr>
+                        <th class="py-3 px-3.5 w-16 text-center">ID</th>
+                        <th class="py-3 px-3.5 w-32">Código</th>
+                        <th class="py-3 px-3.5 min-w-[200px]">Artículo</th>
+                        <th class="py-3 px-3.5 w-36 text-center">Tipo de Orden</th>
+                        <th class="py-3 px-3.5 text-right font-mono w-28">Cantidad</th>
+                        <th class="py-3 px-3.5 w-32 font-mono">Fecha Liberación</th>
+                        <th class="py-3 px-3.5 w-32 font-mono">Fecha Requerida</th>
+                        <th class="py-3 px-3.5 w-24 text-center">Semana</th>
+                        <th class="py-3 px-3.5 w-28 text-center">Estado</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 font-mono">
+                      @for (o of ordenesFiltradas(); track o.id) {
+                        <tr class="hover:bg-slate-50/80 transition-colors">
+                          <td class="py-2.5 px-3.5 text-center text-muted">#{{ o.id }}</td>
+                          <td class="py-2.5 px-3.5 font-bold text-slate-800">{{ o.articuloCodigo }}</td>
+                          <td class="py-2.5 px-3.5 font-sans text-slate-700">{{ o.articuloDescripcion }}</td>
+
+                          <!-- Tipo de Orden con Badges Claros (COMPRA = Azul/Verde, PRODUCCION = Violeta) -->
+                          <td class="py-2.5 px-3.5 text-center font-sans">
+                            @if (o.tipoOrden === 'COMPRA') {
+                              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-teal-50 text-teal-700 border border-teal-200">
+                                <i class="pi pi-shopping-cart text-[10px]"></i>
+                                <span>COMPRA</span>
+                              </span>
+                            } @else {
+                              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
+                                <i class="pi pi-cog text-[10px]"></i>
+                                <span>PRODUCCIÓN</span>
+                              </span>
+                            }
+                          </td>
+
+                          <!-- Cantidad -->
+                          <td class="py-2.5 px-3.5 text-right font-bold text-brand-strong">
+                            {{ o.cantidad | number:'1.0-2' }}
+                          </td>
+
+                          <!-- Fecha de Liberación (Desfase con Lead Time) -->
+                          <td class="py-2.5 px-3.5 font-medium text-amber-700 bg-amber-50/30">
+                            {{ o.fechaLiberacion }}
+                          </td>
+
+                          <!-- Fecha Requerida -->
+                          <td class="py-2.5 px-3.5 text-slate-600">
+                            {{ o.fechaRequerida }}
+                          </td>
+
+                          <!-- Semana -->
+                          <td class="py-2.5 px-3.5 text-center font-sans">
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                              Sem {{ o.semanaPeriodo }}
+                            </span>
+                          </td>
+
+                          <!-- Estado -->
+                          <td class="py-2.5 px-3.5 text-center font-sans">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700">
+                              {{ o.estado }}
+                            </span>
+                          </td>
+                        </tr>
+                      } @empty {
+                        <tr>
+                          <td colspan="9" class="text-center py-10 text-muted font-sans">
+                            No se generaron órdenes planificadas para los criterios seleccionados.
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- ================================================================= -->
+          <!-- PESTAÑA 3: MENSAJES DE EXCEPCIÓN -->
+          <!-- ================================================================= -->
+          @if (tabConsola() === 'excepciones') {
+            <div class="space-y-3">
+              <div class="border border-line rounded-xl overflow-hidden shadow-2xs">
+                <div class="overflow-x-auto">
+                  <table class="w-full text-xs text-left border-collapse">
+                    <thead class="bg-slate-100 text-[11px] font-semibold text-slate-600 uppercase tracking-wider border-b border-line">
+                      <tr>
+                        <th class="py-3 px-3.5 w-36">Artículo</th>
+                        <th class="py-3 px-3.5 w-44">Tipo Excepción</th>
+                        <th class="py-3 px-3.5 w-28 text-center">Severidad</th>
+                        <th class="py-3 px-3.5 min-w-[280px]">Descripción del Conflicto</th>
+                        <th class="py-3 px-3.5 min-w-[280px]">Acción Recomendada</th>
+                        <th class="py-3 px-3.5 w-28 text-center">Estado</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                      @for (e of excepciones(); track e.id) {
+                        <tr class="hover:bg-slate-50/80 transition-colors">
+                          <!-- Artículo -->
+                          <td class="py-3 px-3.5 font-mono font-bold text-slate-800">
+                            {{ e.articuloCodigo }}
+                          </td>
+
+                          <!-- Tipo de Excepción -->
+                          <td class="py-3 px-3.5">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                              <i class="pi pi-exclamation-circle text-[10px]"></i>
+                              <span>{{ e.tipoExcepcion }}</span>
+                            </span>
+                          </td>
+
+                          <!-- Severidad -->
+                          <td class="py-3 px-3.5 text-center">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-100 text-red-800">
+                              Alta
+                            </span>
+                          </td>
+
+                          <!-- Descripción -->
+                          <td class="py-3 px-3.5 text-slate-700">
+                            {{ e.descripcion }}
+                          </td>
+
+                          <!-- Recomendación -->
+                          <td class="py-3 px-3.5 text-brand-strong font-medium bg-blue-50/20">
+                            <i class="pi pi-arrow-right text-[10px] mr-1 text-brand"></i>
+                            {{ getRecomendacionExcepcion(e.tipoExcepcion) }}
+                          </td>
+
+                          <!-- Estado -->
+                          <td class="py-3 px-3.5 text-center">
+                            @if (e.resuelto) {
+                              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                Resuelto
+                              </span>
+                            } @else {
+                              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                                Pendiente
+                              </span>
+                            }
+                          </td>
+                        </tr>
+                      } @empty {
+                        <tr>
+                          <td colspan="6" class="text-center py-12 text-muted">
+                            <div class="flex flex-col items-center justify-center gap-1">
+                              <i class="pi pi-check-circle text-2xl text-emerald-500"></i>
+                              <p class="text-xs font-semibold text-slate-600">Sin mensajes de excepción</p>
+                              <p class="text-[11px] text-muted">El cálculo determinista no detectó adelantos, retrasos ni desfases vencidos.</p>
+                            </div>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          }
+
+        }
+      </div>
+
+    </div>
+  }
+
 </div>
 
-<!-- ========================================================================= -->
-<!-- 3. MODAL DE EJECUCIÓN MRP (p-dialog) -->
-<!-- ========================================================================= -->
+<!-- Modal para Lanzar Nueva Corrida -->
 <app-nueva-corrida-dialog
   [visible]="modalNuevaVisible()"
   (visibleChange)="modalNuevaVisible.set($event)"
   (corridaCreada)="onCorridaCreada($event)"
 />
 
-<!-- MODAL DE DETALLE DE CORRIDA -->
+<!-- Modal Detallado Emergente Opcional -->
 <app-corrida-detalle-dialog
   [visible]="modalDetalleVisible()"
   (visibleChange)="modalDetalleVisible.set($event)"

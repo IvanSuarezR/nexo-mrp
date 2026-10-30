@@ -8,6 +8,7 @@
  * - COMPRADOR
  * - ALMACENERO
  * - JEFE_PRODUCCION
+ * - SUPER_ADMIN
  *
  * Rol de planta (frontend/operación):
  * - OPERADOR_DE_PLANTA
@@ -18,7 +19,8 @@ export type AppRole =
   | 'COMPRADOR'
   | 'ALMACENERO'
   | 'JEFE_PRODUCCION'
-  | 'OPERADOR_DE_PLANTA';
+  | 'OPERADOR_DE_PLANTA'
+  | 'SUPER_ADMIN';
 
 /** Alias para compatibilidad retroactiva */
 export type UserRole = AppRole;
@@ -30,7 +32,26 @@ export const ALL_ROLES: AppRole[] = [
   'ALMACENERO',
   'JEFE_PRODUCCION',
   'OPERADOR_DE_PLANTA',
+  'SUPER_ADMIN',
 ];
+
+const ROL_LABELS: Record<string, string> = {
+  ADMINISTRADOR: 'Administrador',
+  PLANIFICADOR: 'Planificador',
+  COMPRADOR: 'Comprador',
+  ALMACENERO: 'Almacenero',
+  JEFE_PRODUCCION: 'Jefe de producción',
+  OPERADOR_DE_PLANTA: 'Operador de planta',
+  SUPER_ADMIN: 'Super Admin',
+};
+
+/** Etiqueta legible de un rol del backend; si no está mapeado, se humaniza el nombre. */
+export function rolLabel(nombre: string): string {
+  const known = ROL_LABELS[nombre];
+  if (known) return known;
+  const text = nombre.replace(/_/g, ' ').toLowerCase();
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
 
 /** Normaliza alias de roles para comparación uniforme */
 export function normalizeRole(role?: string | null): string {

@@ -33,7 +33,7 @@
         class="px-3.5 py-2 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
       >
         <svg
-          class="w-3.5 h-3.5 {{ loading() ? 'animate-spin text-blue-600' : 'text-slate-400' }}"
+          class="w-3.5 h-3.5 {{ loading() ? 'animate-spin text-blue-600' : 'text-muted' }}"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -97,20 +97,20 @@
     } @else if (tableItems().length === 0) {
       <!-- ESTADO VACÍO -->
       <div class="py-16 text-center space-y-3">
-        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-muted flex items-center justify-center mx-auto">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
           </svg>
         </div>
         <div class="text-sm font-semibold text-slate-700">No hay roles registrados</div>
-        <p class="text-xs text-slate-400">Pulsa "+ Nuevo rol" para registrar un perfil de acceso.</p>
+        <p class="text-xs text-muted">Pulsa "+ Nuevo rol" para registrar un perfil de acceso.</p>
       </div>
     } @else {
       <!-- TABLA DE ROLES -->
       <div class="overflow-x-auto custom-scrollbar">
         <table class="w-full text-left border-collapse text-xs">
           <thead>
-            <tr class="border-b border-slate-100 bg-slate-50/70 text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+            <tr class="border-b border-slate-100 bg-slate-50/70 text-[10px] uppercase font-bold text-muted tracking-wider">
               <th class="py-3.5 px-6 font-semibold">Rol</th>
               <th class="py-3.5 px-6 font-semibold">Descripción</th>
               <th class="py-3.5 px-6 font-semibold">Usuarios</th>
@@ -130,7 +130,7 @@
                     </span>
                     @if (item.isSystem) {
                       <span
-                        class="text-[9px] font-bold text-slate-400 uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200"
+                        class="text-[9px] font-bold text-muted uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200"
                         title="Rol base del sistema"
                       >
                         Sistema
@@ -149,7 +149,7 @@
                   <span
                     class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200/60"
                   >
-                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-3.5 h-3.5 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                     </svg>
                     <span>{{ item.userCount }} {{ item.userCount === 1 ? 'usuario' : 'usuarios' }}</span>
@@ -164,7 +164,7 @@
                       (click)="openPermissions(item)"
                       class="px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs transition-colors cursor-pointer inline-flex items-center gap-1.5"
                     >
-                      <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg class="w-3.5 h-3.5 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                       </svg>
                       <span>Permisos</span>
@@ -178,7 +178,7 @@
       </div>
 
       <!-- PIE DE LA TARJETA -->
-      <div class="px-6 py-3 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between text-xs text-slate-400">
+      <div class="px-6 py-3 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between text-xs text-muted">
         <span>{{ tableItems().length }} {{ tableItems().length === 1 ? 'rol' : 'roles' }} en total</span>
         <span class="text-[11px]">Roles y permisos gestionados bajo arquitectura RBAC</span>
       </div>
@@ -189,6 +189,7 @@
   <app-permisos-modal
     [isOpen]="isPermissionsModalOpen()"
     [role]="selectedRoleForPermissions()"
+    [isSystem]="selectedRoleIsSystem()"
     [catalog]="permissionsCatalog()"
     [saving]="savingPermissions()"
     [errorMessage]="modalErrorMessage()"

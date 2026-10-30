@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import bo.edu.uagrm.nexomrp.common.ConflictException;
 import bo.edu.uagrm.nexomrp.common.BadRequestException;
 import bo.edu.uagrm.nexomrp.common.NotFoundException;
+import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
 
 @Service
 @Transactional
@@ -24,16 +25,36 @@ public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final RolRepository rolRepository;
     private final PasswordEncoder passwordEncoder;
+    private final bo.edu.uagrm.nexomrp.saas.service.LimiteService limiteService;
 
-    public UsuarioService(UsuarioRepository usuarioRepository, RolRepository rolRepository, PasswordEncoder passwordEncoder) {
+    public UsuarioService(
+            UsuarioRepository usuarioRepository,
+            RolRepository rolRepository,
+            PasswordEncoder passwordEncoder,
+            bo.edu.uagrm.nexomrp.saas.service.LimiteService limiteService) {
         this.usuarioRepository = usuarioRepository;
         this.rolRepository = rolRepository;
         this.passwordEncoder = passwordEncoder;
+        this.limiteService = limiteService;
     }
 
+    /**
+     * HU-49: el Admin lista los usuarios de su empresa; el Super Admin, solo las cuentas de plataforma.
+     * Los usuarios de una empresa son información operativa de ese cliente.
+     */
     @Transactional(readOnly = true)
     public List<UsuarioDtos.UsuarioResponse> findAll() {
-        return usuarioRepository.findAllWithRoles()
+        Long tenantId = TenantContext.getTenantId();
+        List<Usuario> usuarios;
+        if (TenantContext.isSuperAdmin()) {
+            usuarios = usuarioRepository.findCuentasPlataforma();
+        } else {
+            if (tenantId == null) {
+                throw new BadRequestException("No se pudo determinar la empresa del usuario autenticado.");
+            }
+            usuarios = usuarioRepository.findAllByEmpresaIdOrderByNombreAscApellidoAsc(tenantId);
+        }
+        return usuarios
             .stream()
             .map(UsuarioDtos.UsuarioResponse::from)
             .toList();
@@ -44,6 +65,12 @@ public class UsuarioService {
         return UsuarioDtos.UsuarioResponse.from(getUsuarioWithRolesOrThrow(id));
     }
 
+    /** Empresa de una cuenta por su correo, sin importar el tenant actual (para la bitácora). */
+    @Transactional(readOnly = true)
+    public java.util.Optional<Long> empresaDeCorreo(String email) {
+        return usuarioRepository.findByEmailIgnoreCase(email).map(Usuario::getEmpresaId);
+    }
+
     @Transactional(readOnly = true)
     public Usuario findByEmail(String email) {
         return usuarioRepository.findByEmailIgnoreCase(email)
@@ -52,14 +79,34 @@ public class UsuarioService {
 
     @Transactional(readOnly = true)
     public Usuario findWithRolesAndPermisosByEmail(String email) {
-        return usuarioRepository.findWithRolesAndPermisosByEmailIgnoreCase(email)
+        Usuario usuario = usuarioRepository.findForAuthenticationByEmail(email)
             .orElseThrow(() -> new NotFoundException("Usuario no encontrado con correo: " + email));
+        var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        boolean usuarioAutenticado = auth != null
+                && auth.isAuthenticated()
+                && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken);
+        Long tenantId = TenantContext.getTenantId();
+        if (!TenantContext.isSuperAdmin() && (tenantId != null || usuarioAutenticado)) {
+            if (tenantId == null || !tenantId.equals(usuario.getEmpresaId())) {
+                throw new NotFoundException("Usuario no encontrado con correo: " + email);
+            }
+        }
+        return usuario;
     }
 
     public UsuarioDtos.UsuarioResponse create(UsuarioDtos.CreateUsuarioRequest request) {
         validatePasswordsMatch(request.password(), request.passwordConfirmation());
+        if (TenantContext.isSuperAdmin()) {
+            return crearCuentaPlataforma(request);
+        }
+        Long empresaId = TenantContext.getTenantId();
+        if (empresaId == null) {
+            throw new BadRequestException("No se pudo determinar la empresa del usuario autenticado.");
+        }
+        limiteService.validarAltaUsuario(empresaId);
         String emailClean = request.email().trim().toLowerCase();
-        if (usuarioRepository.existsByEmailIgnoreCase(emailClean)) {
+        if (usuarioRepository.existsByEmailAndEmpresaId(emailClean, empresaId)
+                || usuarioRepository.existsByEmailIgnoreCase(emailClean)) {
             throw new ConflictException("Ya existe un usuario con el correo " + request.email());
         }
 
@@ -69,10 +116,32 @@ public class UsuarioService {
             emailClean,
             passwordEncoder.encode(request.password())
         );
+        usuario.setEmpresaId(empresaId);
         usuario.setTelefono(cleanOptional(request.telefono()));
 
         assignRolesByIds(usuario, request.rolIds());
 
+        return UsuarioDtos.UsuarioResponse.from(usuarioRepository.save(usuario));
+    }
+
+    /** Cuenta del equipo dueño del software: sin empresa y con el rol SUPER_ADMIN. */
+    private UsuarioDtos.UsuarioResponse crearCuentaPlataforma(UsuarioDtos.CreateUsuarioRequest request) {
+        String emailClean = request.email().trim().toLowerCase();
+        if (usuarioRepository.existsByEmailIgnoreCase(emailClean)) {
+            throw new ConflictException("Ya existe un usuario con el correo " + request.email());
+        }
+        Rol rolSuperAdmin = rolRepository.findByNombreIgnoreCase(RolBaseService.SUPER_ADMIN)
+                .orElseThrow(() -> new NotFoundException("No existe el rol " + RolBaseService.SUPER_ADMIN));
+        Usuario usuario = new Usuario(
+            request.nombre().trim(),
+            request.apellido().trim(),
+            emailClean,
+            passwordEncoder.encode(request.password())
+        );
+        usuario.setTipoUsuario(RolBaseService.SUPER_ADMIN);
+        usuario.setEmpresaId(null);
+        usuario.setTelefono(cleanOptional(request.telefono()));
+        usuario.setRoles(new HashSet<>(Set.of(rolSuperAdmin)));
         return UsuarioDtos.UsuarioResponse.from(usuarioRepository.save(usuario));
     }
 
@@ -103,7 +172,7 @@ public class UsuarioService {
 
         if (request.password() != null || request.passwordConfirmation() != null) {
             validatePasswordsMatch(request.password(), request.passwordConfirmation());
-            usuario.setPasswordHash(passwordEncoder.encode(request.password()));
+            usuario.cambiarPasswordHashYRevocarTokens(passwordEncoder.encode(request.password()));
             usuario.setCredencialInicial(false);
             usuario.setIntentosFallidos(0);
             usuario.setBloqueadoHasta(null);
@@ -118,9 +187,11 @@ public class UsuarioService {
         }
 
         boolean esAdminActivo = usuario.isActivo() && esAdmin(usuario.getRoles());
-        if (eraAdminActivo && !esAdminActivo && usuarioRepository.countOtrosAdminsActivos(id) == 0) {
+        if (eraAdminActivo && !esAdminActivo
+                && usuarioRepository.countOtrosAdminsActivos(id, usuario.getEmpresaId()) == 0) {
             throw new ConflictException("Debe existir al menos un administrador activo.");
         }
+        validarQuedaSuperAdminActivo(usuario);
 
         return UsuarioDtos.UsuarioResponse.from(usuarioRepository.save(usuario));
     }
@@ -134,13 +205,64 @@ public class UsuarioService {
 
         if (request.password() != null || request.passwordConfirmation() != null) {
             validatePasswordsMatch(request.password(), request.passwordConfirmation());
-            usuario.setPasswordHash(passwordEncoder.encode(request.password()));
+            usuario.cambiarPasswordHashYRevocarTokens(passwordEncoder.encode(request.password()));
             usuario.setCredencialInicial(false);
             usuario.setIntentosFallidos(0);
             usuario.setBloqueadoHasta(null);
         }
 
         return bo.edu.uagrm.nexomrp.auth.AuthDtos.CurrentUserResponse.from(usuarioRepository.save(usuario));
+    }
+
+    /** Apariencia propia; la valida {@code PreferenciasRequest}. */
+    public void actualizarTema(String email, String tema) {
+        Usuario usuario = findByEmail(email);
+        usuario.setTemaPreferido("EMPRESA".equals(tema) ? null : tema);
+        usuarioRepository.save(usuario);
+    }
+
+    /**
+     * Miembros de una empresa para la consola del Super Admin: quién administra cada cliente, con sus
+     * roles y su estado. Solo datos de las cuentas, nada operativo de la empresa.
+     */
+    @Transactional(readOnly = true)
+    public List<UsuarioDtos.UsuarioResponse> miembrosDeEmpresa(Long idEmpresa) {
+        return usuarioRepository.findAllWithRolesByIdEmpresa(idEmpresa).stream()
+                .map(UsuarioDtos.UsuarioResponse::from)
+                .toList();
+    }
+
+    /**
+     * El Super Admin activa o desactiva una cuenta de una empresa (por ejemplo, ante un acceso
+     * indebido). Desactivar anula sus sesiones de inmediato, también en el celular. Una empresa puede
+     * quedar sin Admin activo solo si se suspende la cuenta a propósito: por eso se pide el motivo.
+     */
+    public UsuarioDtos.UsuarioResponse cambiarEstadoMiembro(Long idEmpresa, Long idUsuario, boolean activo) {
+        Usuario usuario = usuarioRepository.findByIdAndEmpresaId(idUsuario, idEmpresa)
+                .orElseThrow(() -> new NotFoundException("La cuenta no pertenece a esa empresa."));
+        usuario.setActivo(activo);
+        if (activo) {
+            usuario.setIntentosFallidos(0);
+            usuario.setBloqueadoHasta(null);
+        }
+        return UsuarioDtos.UsuarioResponse.from(usuarioRepository.save(usuario));
+    }
+
+    /**
+     * Cuenta a la que el usuario actual puede generarle un enlace de recuperación: el Admin, a las de
+     * su empresa; el Super Admin, a las de plataforma (las de las empresas, desde su consola).
+     */
+    @Transactional(readOnly = true)
+    public Long cuentaGestionable(Long id) {
+        return getUsuarioWithRolesOrThrow(id).getId();
+    }
+
+    /** Cuenta de una empresa concreta, para la consola del Super Admin. */
+    @Transactional(readOnly = true)
+    public Long cuentaDeEmpresa(Long idEmpresa, Long idUsuario) {
+        return usuarioRepository.findByIdAndEmpresaId(idUsuario, idEmpresa)
+                .map(Usuario::getId)
+                .orElseThrow(() -> new NotFoundException("La cuenta no pertenece a esa empresa."));
     }
 
     public void disable(Long id, String currentEmail) {
@@ -150,11 +272,12 @@ public class UsuarioService {
             throw new ConflictException("No puede desactivar su propio usuario.");
         }
         if (usuario.isActivo() && esAdmin(usuario.getRoles())
-                && usuarioRepository.countOtrosAdminsActivos(id) == 0) {
+                && usuarioRepository.countOtrosAdminsActivos(id, usuario.getEmpresaId()) == 0) {
             throw new ConflictException("Debe existir al menos un administrador activo.");
         }
 
         usuario.setActivo(false);
+        validarQuedaSuperAdminActivo(usuario);
         usuarioRepository.save(usuario);
     }
 
@@ -165,15 +288,24 @@ public class UsuarioService {
         assignRolesByIds(usuario, rolIds);
 
         boolean esAdminActivo = usuario.isActivo() && esAdmin(usuario.getRoles());
-        if (eraAdminActivo && !esAdminActivo && usuarioRepository.countOtrosAdminsActivos(id) == 0) {
+        if (eraAdminActivo && !esAdminActivo
+                && usuarioRepository.countOtrosAdminsActivos(id, usuario.getEmpresaId()) == 0) {
             throw new ConflictException("Debe existir al menos un administrador activo.");
         }
 
         return UsuarioDtos.UsuarioResponse.from(usuarioRepository.save(usuario));
     }
 
+    /** La plataforma nunca se queda sin un Super Admin activo que la administre. */
+    private void validarQuedaSuperAdminActivo(Usuario usuario) {
+        if (RolBaseService.SUPER_ADMIN.equalsIgnoreCase(usuario.getTipoUsuario()) && !usuario.isActivo()
+                && usuarioRepository.countOtrosSuperAdminsActivos(usuario.getId()) == 0) {
+            throw new ConflictException("Debe existir al menos un Super Admin activo.");
+        }
+    }
+
     private boolean esAdmin(Set<Rol> roles) {
-        return roles.stream().anyMatch(rol -> "ADMINISTRADOR".equals(rol.getNombre()));
+        return roles.stream().anyMatch(rol -> "ADMINISTRADOR".equalsIgnoreCase(rol.getNombre()));
     }
 
     public boolean isLoginBlocked(String email) {
@@ -233,11 +365,47 @@ public class UsuarioService {
         if (roles.size() != rolIds.size()) {
             throw new NotFoundException("Uno o más roles especificados no existen.");
         }
+        boolean asignaSuperAdmin = roles.stream()
+                .anyMatch(rol -> RolBaseService.SUPER_ADMIN.equalsIgnoreCase(rol.getNombre()));
+        if (asignaSuperAdmin && !TenantContext.isSuperAdmin()) {
+            throw new NotFoundException("Uno o más roles especificados no existen.");
+        }
+        // El Super Admin solo opera cuentas de plataforma, que únicamente llevan el rol SUPER_ADMIN.
+        if (TenantContext.isSuperAdmin() && (!asignaSuperAdmin || roles.size() != 1)) {
+            throw new BadRequestException("Las cuentas de plataforma solo pueden tener el rol SUPER_ADMIN.");
+        }
+        if (!TenantContext.isSuperAdmin()) {
+            Long targetEmpresaId = usuario.getEmpresaId() != null ? usuario.getEmpresaId() : TenantContext.getTenantId();
+            boolean rolDeOtraEmpresa = roles.stream().anyMatch(rol -> {
+                if (rol.getEmpresaId() == null) {
+                    return false;
+                }
+                return targetEmpresaId == null || !rol.getEmpresaId().equals(targetEmpresaId);
+            });
+            if (rolDeOtraEmpresa) {
+                throw new NotFoundException("Uno o más roles especificados no existen.");
+            }
+        }
+        if (asignaSuperAdmin) {
+            usuario.setTipoUsuario(RolBaseService.SUPER_ADMIN);
+            usuario.setEmpresaId(null);
+        } else if (RolBaseService.SUPER_ADMIN.equalsIgnoreCase(usuario.getTipoUsuario())) {
+            throw new ConflictException("No se puede quitar el rol SUPER_ADMIN mediante esta operación.");
+        }
         usuario.setRoles(roles);
     }
 
     private Usuario getUsuarioWithRolesOrThrow(Long id) {
-        return usuarioRepository.findWithRolesById(id)
-            .orElseThrow(() -> new NotFoundException("Usuario no encontrado con ID: " + id));
+        if (TenantContext.isSuperAdmin()) {
+            return usuarioRepository.findGlobalByIdForSuperAdmin(id)
+                    .filter(usuario -> RolBaseService.SUPER_ADMIN.equalsIgnoreCase(usuario.getTipoUsuario()))
+                    .orElseThrow(() -> new NotFoundException("Usuario no encontrado"));
+        }
+        Long empresaId = TenantContext.getTenantId();
+        if (empresaId == null) {
+            throw new NotFoundException("Usuario no encontrado");
+        }
+        return usuarioRepository.findByIdAndEmpresaId(id, empresaId)
+                .orElseThrow(() -> new NotFoundException("Usuario no encontrado"));
     }
 }

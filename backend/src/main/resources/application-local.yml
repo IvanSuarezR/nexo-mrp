@@ -15,6 +15,20 @@ spring:
     show-sql: false
 
 app:
+  super-admin:
+    email: ${SUPER_ADMIN_EMAIL:superadmin@nexomrp.com}
+    password: ${SUPER_ADMIN_PASSWORD:SuperAdmin123!}
+  initial-admin:
+    email: ${NEXO_ADMIN_EMAIL:admin@nexomrp.local}
+    password: ${NEXO_ADMIN_PASSWORD:Admin123!}
   jwt:
     secret: ${JWT_SECRET:nexomrp-desarrollo-secreto-local-cambiar-antes-de-produccion}
 
+stripe:
+  secret-key: ${STRIPE_SECRET_KEY:sk_test_mock}
+  public-key: ${STRIPE_PUBLIC_KEY:pk_test_mock}
+  currency: ${STRIPE_CURRENCY:usd}
+  mock-enabled: ${STRIPE_MOCK_ENABLED:true}
+  mock-allowed: ${STRIPE_MOCK_ALLOWED:true}
+  mock-ttl: ${STRIPE_MOCK_TTL:PT30M}
+  mock-max-intents: ${STRIPE_MOCK_MAX_INTENTS:10000}

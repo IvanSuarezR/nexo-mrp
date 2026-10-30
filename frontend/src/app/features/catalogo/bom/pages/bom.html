@@ -8,12 +8,12 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
         <div class="flex items-center gap-2">
-          <h1 class="text-lg sm:text-xl font-bold text-[#0F172A] tracking-tight">Estructuras (BOM)</h1>
-          <span class="px-2 py-0.5 text-[11px] font-semibold rounded bg-slate-100 text-[#64748B] border border-slate-200 font-mono">
+          <h1 class="text-lg sm:text-xl font-bold text-ink tracking-tight">Estructuras (BOM)</h1>
+          <span class="px-2 py-0.5 text-[11px] font-semibold rounded bg-slate-100 text-muted border border-slate-200 font-mono">
             BOM
           </span>
         </div>
-        <p class="text-xs text-[#64748B] mt-0.5">
+        <p class="text-xs text-muted mt-0.5">
           Gestiona las estructuras de materiales de tus artículos.
         </p>
       </div>
@@ -26,7 +26,7 @@
           [disabled]="!selectedBom()"
           pTooltip="Exportar vista a PDF"
           tooltipPosition="bottom"
-          class="inline-flex items-center gap-1.5 h-8 px-2.5 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] rounded-lg text-xs font-semibold transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+          class="inline-flex items-center gap-1.5 h-8 px-2.5 bg-white hover:bg-slate-50 border border-line text-muted hover:text-ink rounded-lg text-xs font-semibold transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
           <i class="pi pi-file-pdf text-rose-600 text-xs"></i>
           <span>PDF</span>
         </button>
@@ -37,7 +37,7 @@
           [disabled]="!selectedBom()"
           pTooltip="Exportar explosión a CSV"
           tooltipPosition="bottom"
-          class="inline-flex items-center gap-1.5 h-8 px-2.5 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] rounded-lg text-xs font-semibold transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+          class="inline-flex items-center gap-1.5 h-8 px-2.5 bg-white hover:bg-slate-50 border border-line text-muted hover:text-ink rounded-lg text-xs font-semibold transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
           <i class="pi pi-file-excel text-emerald-600 text-xs"></i>
           <span>Excel</span>
         </button>
@@ -46,7 +46,7 @@
           <button
             type="button"
             (click)="abrirModalCrear()"
-            class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0">
+            class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-brand hover:bg-brand-strong active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0">
             <i class="pi pi-plus text-xs"></i>
             <span>Nueva estructura</span>
           </button>
@@ -61,18 +61,18 @@
   <div class="space-y-3">
     
     <!-- Card de filtros (alturas igualadas a h-9) -->
-    <div class="bg-white rounded-xl border border-[#E2E8F0] p-3 shadow-xs">
+    <div class="bg-white rounded-xl border border-line p-3 shadow-xs">
       <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
         <!-- Input de búsqueda -->
         <div class="relative flex-1 min-w-[200px]">
-          <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-muted text-xs"></i>
           <input
             type="text"
             [ngModel]="filtroTextoInput()"
             (ngModelChange)="filtroTextoInput.set($event)"
             (keyup.enter)="aplicarFiltros()"
             placeholder="Buscar artículo..."
-            class="w-full h-9 pl-8 pr-3 bg-slate-50 border border-[#E2E8F0] rounded-lg text-xs text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] focus:bg-white transition-all"
+            class="w-full h-9 pl-8 pr-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
           />
         </div>
 
@@ -95,14 +95,14 @@
           <button
             type="button"
             (click)="aplicarFiltros()"
-            class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 h-9 px-4 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-lg text-xs font-semibold transition-all cursor-pointer shadow-xs">
+            class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 h-9 px-4 bg-brand hover:bg-brand-strong text-white rounded-lg text-xs font-semibold transition-all cursor-pointer shadow-xs">
             <i class="pi pi-search text-xs"></i>
             <span>Buscar</span>
           </button>
           <button
             type="button"
             (click)="limpiarFiltros()"
-            class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 h-9 px-3.5 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] rounded-lg text-xs font-semibold transition-all cursor-pointer">
+            class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 h-9 px-3.5 bg-white hover:bg-slate-50 border border-line text-muted hover:text-ink rounded-lg text-xs font-semibold transition-all cursor-pointer">
             <i class="pi pi-filter-slash text-xs"></i>
             <span>Limpiar</span>
           </button>
@@ -126,11 +126,11 @@
     }
 
     <!-- Tabla y Paginador Compactos -->
-    <div class="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+    <div class="bg-white rounded-xl border border-line shadow-xs overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-[0.8125rem]">
           <thead>
-            <tr class="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[0.6875rem] font-semibold text-[#64748B] uppercase tracking-wider">
+            <tr class="border-b border-line bg-subtle text-[0.6875rem] font-semibold text-muted uppercase tracking-wider">
               <th class="py-2.5 px-3.5">Artículo</th>
               <th class="py-2.5 px-3.5">Descripción</th>
               <th class="py-2.5 px-3.5">Fecha</th>
@@ -139,7 +139,7 @@
               <th class="py-2.5 px-3.5 text-right">Acciones</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-[#E2E8F0]">
+          <tbody class="divide-y divide-line">
             @if (loadingList()) {
               @for (_ of [1, 2, 3, 4, 5]; track $index) {
                 <tr class="h-10">
@@ -156,19 +156,19 @@
                 <tr
                   (click)="seleccionarBom(bom)"
                   class="h-10 cursor-pointer transition-colors"
-                  [class.bg-[#EFF6FF]]="selectedBom()?.id === bom.id"
+                  [class.bg-brand-soft]="selectedBom()?.id === bom.id"
                   [class.hover:bg-slate-50/80]="selectedBom()?.id !== bom.id">
                   
-                  <td class="py-2 px-3.5 font-mono font-bold text-[#0F172A] whitespace-nowrap">
+                  <td class="py-2 px-3.5 font-mono font-bold text-ink whitespace-nowrap">
                     {{ bom.codigoArticulo }}
                   </td>
                   <td class="py-2 px-3.5 text-slate-700">
                     {{ bom.descripcionArticulo }}
                   </td>
-                  <td class="py-2 px-3.5 text-[#64748B] whitespace-nowrap">
+                  <td class="py-2 px-3.5 text-muted whitespace-nowrap">
                     {{ formatDisplayDate(bom.fecha) }}
                   </td>
-                  <td class="py-2 px-3.5 text-center font-mono font-medium text-[#0F172A]">
+                  <td class="py-2 px-3.5 text-center font-mono font-medium text-ink">
                     {{ bom.componentes.length }}
                   </td>
                   <td class="py-2 px-3.5">
@@ -185,7 +185,7 @@
                         (click)="seleccionarBom(bom)"
                         pTooltip="Ver estructura"
                         tooltipPosition="top"
-                        class="w-7 h-7 inline-flex items-center justify-center rounded-md text-[#64748B] hover:text-[#2563EB] hover:bg-blue-50 transition-colors cursor-pointer">
+                        class="w-7 h-7 inline-flex items-center justify-center rounded-md text-muted hover:text-brand hover:bg-blue-50 transition-colors cursor-pointer">
                         <i class="pi pi-eye text-xs"></i>
                       </button>
 
@@ -195,7 +195,7 @@
                           (click)="abrirModalEditar(bom)"
                           pTooltip="Editar estructura"
                           tooltipPosition="top"
-                          class="w-7 h-7 inline-flex items-center justify-center rounded-md text-[#64748B] hover:text-amber-600 hover:bg-amber-50 transition-colors cursor-pointer">
+                          class="w-7 h-7 inline-flex items-center justify-center rounded-md text-muted hover:text-amber-600 hover:bg-amber-50 transition-colors cursor-pointer">
                           <i class="pi pi-pencil text-xs"></i>
                         </button>
                       }
@@ -207,7 +207,7 @@
                           (click)="confirmarDesactivar(bom)"
                           pTooltip="Desactivar"
                           tooltipPosition="top"
-                          class="w-7 h-7 inline-flex items-center justify-center rounded-md text-[#64748B] hover:text-[#DC2626] hover:bg-red-50 transition-colors cursor-pointer">
+                          class="w-7 h-7 inline-flex items-center justify-center rounded-md text-muted hover:text-danger hover:bg-red-50 transition-colors cursor-pointer">
                           <i class="pi pi-trash text-xs"></i>
                         </button>
                       }
@@ -216,11 +216,11 @@
                 </tr>
               } @empty {
                 <tr>
-                  <td colspan="6" class="py-10 text-center text-[#64748B]">
+                  <td colspan="6" class="py-10 text-center text-muted">
                     <div class="flex flex-col items-center justify-center space-y-1">
                       <i class="pi pi-inbox text-2xl text-slate-300 mb-1"></i>
                       <p class="font-medium text-slate-700">No se encontraron estructuras</p>
-                      <p class="text-[11px] text-slate-400">Intenta con otros términos de búsqueda o registra una nueva.</p>
+                      <p class="text-[11px] text-muted">Intenta con otros términos de búsqueda o registra una nueva.</p>
                     </div>
                   </td>
                 </tr>
@@ -231,7 +231,7 @@
       </div>
 
       <!-- Paginador Compacto Alineado a la Derecha -->
-      <div class="border-t border-[#E2E8F0] bg-white flex justify-end">
+      <div class="border-t border-line bg-white flex justify-end">
         <p-paginator
           [first]="first()"
           [rows]="rows()"
@@ -255,15 +255,15 @@
     <!-- ======================================================================= -->
     <!-- BLOQUE 2: ESTRUCTURA SELECCIONADA (IZQUIERDA, MÁS ANCHO: 8 cols) -->
     <!-- ======================================================================= -->
-    <div class="lg:col-span-8 bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs space-y-4">
+    <div class="lg:col-span-8 bg-white rounded-xl border border-line p-4 shadow-xs space-y-4">
       
       @if (selectedBom(); as bom) {
         <!-- Cabecera de la Estructura Seleccionada -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E8F0] pb-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-3">
           <div class="space-y-0.5">
             <div class="flex items-center gap-2 flex-wrap">
-              <h2 class="text-sm sm:text-base font-bold text-[#0F172A] tracking-tight">
-                Estructura: <span class="font-mono text-[#0F172A]">{{ bom.codigoArticulo }}</span>
+              <h2 class="text-sm sm:text-base font-bold text-ink tracking-tight">
+                Estructura: <span class="font-mono text-ink">{{ bom.codigoArticulo }}</span>
               </h2>
               <p-tag
                 [value]="getEstadoLabel(bom.estado)"
@@ -271,22 +271,22 @@
                 styleClass="!rounded-full text-[11px] px-2.5 py-0.5"
               />
             </div>
-            <p class="text-[11px] sm:text-xs text-[#64748B]">
+            <p class="text-[11px] sm:text-xs text-muted">
               {{ bom.descripcionArticulo }}
             </p>
           </div>
 
           <!-- Alternancia de vistas: Explosión / Implosión -->
-          <div class="inline-flex rounded-lg border border-[#E2E8F0] p-0.5 bg-slate-50 shrink-0">
+          <div class="inline-flex rounded-lg border border-line p-0.5 bg-slate-50 shrink-0">
             <button
               type="button"
               (click)="setVistaActiva('explosion')"
               class="px-3.5 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5"
-              [class.bg-[#2563EB]]="vistaActiva() === 'explosion'"
+              [class.bg-brand]="vistaActiva() === 'explosion'"
               [class.text-white]="vistaActiva() === 'explosion'"
               [class.shadow-2xs]="vistaActiva() === 'explosion'"
-              [class.text-[#64748B]]="vistaActiva() !== 'explosion'"
-              [class.hover:text-[#0F172A]]="vistaActiva() !== 'explosion'">
+              [class.text-muted]="vistaActiva() !== 'explosion'"
+              [class.hover:text-ink]="vistaActiva() !== 'explosion'">
               <i class="pi pi-sitemap text-xs"></i>
               <span>Explosión</span>
             </button>
@@ -294,11 +294,11 @@
               type="button"
               (click)="setVistaActiva('implosion')"
               class="px-3.5 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5"
-              [class.bg-[#2563EB]]="vistaActiva() === 'implosion'"
+              [class.bg-brand]="vistaActiva() === 'implosion'"
               [class.text-white]="vistaActiva() === 'implosion'"
               [class.shadow-2xs]="vistaActiva() === 'implosion'"
-              [class.text-[#64748B]]="vistaActiva() !== 'implosion'"
-              [class.hover:text-[#0F172A]]="vistaActiva() !== 'implosion'">
+              [class.text-muted]="vistaActiva() !== 'implosion'"
+              [class.hover:text-ink]="vistaActiva() !== 'implosion'">
               <i class="pi pi-search text-xs"></i>
               <span>Implosión</span>
             </button>
@@ -335,13 +335,13 @@
               <p-skeleton width="100%" height="2.2rem" />
             </div>
           } @else {
-            <div class="rounded-lg border border-[#E2E8F0] overflow-x-auto bg-white">
+            <div class="rounded-lg border border-line overflow-x-auto bg-white">
               <p-treetable
                 [value]="explosionTreeNodes()"
                 styleClass="p-treetable-sm w-full min-w-[560px]">
                 
                 <ng-template #header>
-                  <tr class="bg-[#F8FAFC] text-[0.6875rem] font-semibold text-[#64748B] uppercase tracking-wider border-b border-[#E2E8F0]">
+                  <tr class="bg-subtle text-[0.6875rem] font-semibold text-muted uppercase tracking-wider border-b border-line">
                     <th style="width: 34%;" class="text-left py-2 px-3">Componente</th>
                     <th style="width: 34%;" class="text-left py-2 px-3">Descripción</th>
                     <th style="width: 16%;" class="text-right py-2 px-3">Cantidad</th>
@@ -367,7 +367,7 @@
                         <i [class]="getIconoArticulo(rowData.idArticulo, rowData.tieneHijos) + ' text-xs shrink-0'"></i>
 
                         <!-- Código en negrita si es raíz o semibold si es componente -->
-                        <span class="font-mono text-[#0F172A]" [class.font-bold]="rowData.esRaiz" [class.font-semibold]="!rowData.esRaiz">
+                        <span class="font-mono text-ink" [class.font-bold]="rowData.esRaiz" [class.font-semibold]="!rowData.esRaiz">
                           {{ rowData.codigo }}
                         </span>
                       </div>
@@ -380,14 +380,14 @@
 
                     <!-- Columna 3: Cantidad (número y unidad en la misma línea) -->
                     <td style="width: 16%;" class="text-right py-1.5 px-3 font-mono whitespace-nowrap">
-                      <span class="font-semibold text-[#0F172A]">{{ rowData.cantidadPorUnidad | number:'1.2-2' }}</span>
+                      <span class="font-semibold text-ink">{{ rowData.cantidadPorUnidad | number:'1.2-2' }}</span>
                       @if (rowData.unidadMedida && !rowData.esRaiz) {
-                        <span class="text-[0.75rem] text-[#64748B] ml-1">{{ rowData.unidadMedida }}</span>
+                        <span class="text-[0.75rem] text-muted ml-1">{{ rowData.unidadMedida }}</span>
                       }
                     </td>
 
                     <!-- Columna 4: Merma -->
-                    <td style="width: 16%;" class="text-right py-1.5 px-3 font-mono text-[#64748B] whitespace-nowrap">
+                    <td style="width: 16%;" class="text-right py-1.5 px-3 font-mono text-muted whitespace-nowrap">
                       {{ (rowData.merma ?? 0) | number:'1.2-2' }}%
                     </td>
                   </tr>
@@ -395,7 +395,7 @@
 
                 <ng-template #emptymessage>
                   <tr>
-                    <td colspan="4" class="p-6 text-center text-[#64748B] text-xs">
+                    <td colspan="4" class="p-6 text-center text-muted text-xs">
                       Sin componentes registrados para esta estructura.
                     </td>
                   </tr>
@@ -428,10 +428,10 @@
               <p-skeleton width="100%" height="2.2rem" />
             </div>
           } @else {
-            <div class="rounded-lg border border-[#E2E8F0] overflow-x-auto bg-white">
+            <div class="rounded-lg border border-line overflow-x-auto bg-white">
               <table class="w-full text-left border-collapse min-w-[560px] text-[0.8125rem]">
                 <thead>
-                  <tr class="bg-[#F8FAFC] text-[0.6875rem] font-semibold text-[#64748B] uppercase tracking-wider border-b border-[#E2E8F0]">
+                  <tr class="bg-subtle text-[0.6875rem] font-semibold text-muted uppercase tracking-wider border-b border-line">
                     <th style="width: 28%;" class="text-left py-2 px-3">Artículo Padre</th>
                     <th style="width: 36%;" class="text-left py-2 px-3">Descripción</th>
                     <th style="width: 14%;" class="text-right py-2 px-3">Cantidad Requerida</th>
@@ -442,19 +442,19 @@
                 <tbody class="divide-y divide-slate-100">
                   @for (item of implosionItems(); track item.idBom + '-' + item.idArticuloPadre) {
                     <tr class="hover:bg-slate-50/80 transition-colors">
-                      <td style="width: 28%;" class="py-2 px-3 font-mono font-semibold text-[#0F172A]">
+                      <td style="width: 28%;" class="py-2 px-3 font-mono font-semibold text-ink">
                         <div class="inline-flex items-center gap-1.5">
-                          <i class="pi pi-box text-[#2563EB] text-xs shrink-0"></i>
+                          <i class="pi pi-box text-brand text-xs shrink-0"></i>
                           <span>{{ item.codigoPadre }}</span>
                         </div>
                       </td>
                       <td style="width: 36%;" class="py-2 px-3 text-slate-700">
                         {{ item.descripcionPadre }}
                       </td>
-                      <td style="width: 14%;" class="py-2 px-3 text-right font-mono font-semibold text-[#0F172A] whitespace-nowrap">
+                      <td style="width: 14%;" class="py-2 px-3 text-right font-mono font-semibold text-ink whitespace-nowrap">
                         {{ item.cantidadRequerida | number:'1.2-2' }}
                       </td>
-                      <td style="width: 11%;" class="py-2 px-3 text-right font-mono text-[#64748B] whitespace-nowrap">
+                      <td style="width: 11%;" class="py-2 px-3 text-right font-mono text-muted whitespace-nowrap">
                         {{ item.merma | number:'1.2-2' }}%
                       </td>
                       <td style="width: 11%;" class="py-2 px-3 text-center">
@@ -467,7 +467,7 @@
                     </tr>
                   } @empty {
                     <tr>
-                      <td colspan="5" class="py-8 text-center text-[#64748B] text-xs">
+                      <td colspan="5" class="py-8 text-center text-muted text-xs">
                         Este artículo no se utiliza como componente en ninguna estructura registrada.
                       </td>
                     </tr>
@@ -481,14 +481,14 @@
 
       } @else {
         <!-- Estado vacío: Sin estructura seleccionada -->
-        <div class="py-12 text-center text-[#64748B] space-y-1.5">
-          <div class="w-12 h-12 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#2563EB] mx-auto mb-2 shadow-2xs">
+        <div class="py-12 text-center text-muted space-y-1.5">
+          <div class="w-12 h-12 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-brand mx-auto mb-2 shadow-2xs">
             <i class="pi pi-sitemap text-xl"></i>
           </div>
-          <h3 class="text-xs sm:text-sm font-semibold text-[#0F172A]">
+          <h3 class="text-xs sm:text-sm font-semibold text-ink">
             Selecciona una estructura para ver su detalle
           </h3>
-          <p class="text-[11px] text-[#64748B] max-w-sm mx-auto">
+          <p class="text-[11px] text-muted max-w-sm mx-auto">
             Haz clic en una fila del listado o en el icono de visualización para ver su árbol de explosión e implosión.
           </p>
         </div>
@@ -502,8 +502,8 @@
     <div class="lg:col-span-4 space-y-4">
       
       <!-- Card Información de la Estructura (Filas simples y limpias sin cajas) -->
-      <div class="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs space-y-4">
-        <h3 class="text-sm font-bold text-[#0F172A]">
+      <div class="bg-white rounded-xl border border-line p-4 shadow-xs space-y-4">
+        <h3 class="text-sm font-bold text-ink">
           Información de la estructura
         </h3>
 
@@ -511,19 +511,19 @@
           <div class="space-y-2.5 text-xs">
             <!-- Fila: Artículo padre -->
             <div class="flex items-center justify-between">
-              <span class="text-[#64748B]">Artículo padre</span>
-              <span class="font-mono font-medium text-[#0F172A]">{{ bom.codigoArticulo }}</span>
+              <span class="text-muted">Artículo padre</span>
+              <span class="font-mono font-medium text-ink">{{ bom.codigoArticulo }}</span>
             </div>
 
             <!-- Fila: Descripción -->
             <div class="flex items-center justify-between">
-              <span class="text-[#64748B]">Descripción</span>
-              <span class="text-[#0F172A] text-right font-medium max-w-[180px] truncate">{{ bom.descripcionArticulo }}</span>
+              <span class="text-muted">Descripción</span>
+              <span class="text-ink text-right font-medium max-w-[180px] truncate">{{ bom.descripcionArticulo }}</span>
             </div>
 
             <!-- Fila: Estado -->
             <div class="flex items-center justify-between">
-              <span class="text-[#64748B]">Estado</span>
+              <span class="text-muted">Estado</span>
               <p-tag
                 [value]="getEstadoLabel(bom.estado)"
                 [severity]="getEstadoSeverity(bom.estado)"
@@ -533,31 +533,31 @@
 
             <!-- Fila: Fecha -->
             <div class="flex items-center justify-between">
-              <span class="text-[#64748B]">Fecha</span>
-              <span class="text-[#0F172A] font-medium">{{ formatDisplayDate(bom.fecha) }}</span>
+              <span class="text-muted">Fecha</span>
+              <span class="text-ink font-medium">{{ formatDisplayDate(bom.fecha) }}</span>
             </div>
 
             <!-- Fila: Componentes directos -->
             <div class="flex items-center justify-between">
-              <span class="text-[#64748B]">Componentes directos</span>
-              <span class="text-[#0F172A] font-medium">{{ bom.componentes.length }}</span>
+              <span class="text-muted">Componentes directos</span>
+              <span class="text-ink font-medium">{{ bom.componentes.length }}</span>
             </div>
 
             <!-- Fila: Niveles -->
             <div class="flex items-center justify-between">
-              <span class="text-[#64748B]">Niveles</span>
-              <span class="text-[#0F172A] font-medium">{{ nivelesEstructura() }}</span>
+              <span class="text-muted">Niveles</span>
+              <span class="text-ink font-medium">{{ nivelesEstructura() }}</span>
             </div>
           </div>
         } @else {
-          <div class="py-5 text-center text-slate-400 text-xs">
+          <div class="py-5 text-center text-muted text-xs">
             No hay información para mostrar hasta seleccionar una estructura.
           </div>
         }
 
         <!-- Sección Acciones MRP dentro del mismo bloque sin scroll -->
-        <div class="pt-3 border-t border-[#E2E8F0] space-y-2.5">
-          <h3 class="text-sm font-bold text-[#2563EB]">
+        <div class="pt-3 border-t border-line space-y-2.5">
+          <h3 class="text-sm font-bold text-brand">
             Acciones MRP
           </h3>
 
@@ -568,16 +568,16 @@
               (click)="setVistaActiva('explosion')"
               [disabled]="!selectedBom()"
               class="w-full flex items-start gap-3 p-3 rounded-xl border text-left transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-              [class.border-[#2563EB]]="vistaActiva() === 'explosion'"
+              [class.border-brand]="vistaActiva() === 'explosion'"
               [class.bg-blue-50/40]="vistaActiva() === 'explosion'"
-              [class.border-[#E2E8F0]]="vistaActiva() !== 'explosion'"
+              [class.border-line]="vistaActiva() !== 'explosion'"
               [class.bg-white]="vistaActiva() !== 'explosion'"
               [class.hover:bg-slate-50]="vistaActiva() !== 'explosion'">
               
-              <i class="pi pi-sitemap text-[#2563EB] text-base mt-0.5 shrink-0"></i>
+              <i class="pi pi-sitemap text-brand text-base mt-0.5 shrink-0"></i>
               <div class="min-w-0">
-                <span class="block text-xs font-bold text-[#2563EB]">Explosión de materiales</span>
-                <span class="block text-[11px] text-[#64748B] mt-0.5 leading-snug">Visualiza todos los componentes de la estructura en múltiples niveles.</span>
+                <span class="block text-xs font-bold text-brand">Explosión de materiales</span>
+                <span class="block text-[11px] text-muted mt-0.5 leading-snug">Visualiza todos los componentes de la estructura en múltiples niveles.</span>
               </div>
             </button>
 
@@ -587,16 +587,16 @@
               (click)="setVistaActiva('implosion')"
               [disabled]="!selectedBom()"
               class="w-full flex items-start gap-3 p-3 rounded-xl border text-left transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-              [class.border-[#2563EB]]="vistaActiva() === 'implosion'"
+              [class.border-brand]="vistaActiva() === 'implosion'"
               [class.bg-blue-50/40]="vistaActiva() === 'implosion'"
-              [class.border-[#E2E8F0]]="vistaActiva() !== 'implosion'"
+              [class.border-line]="vistaActiva() !== 'implosion'"
               [class.bg-white]="vistaActiva() !== 'implosion'"
               [class.hover:bg-slate-50]="vistaActiva() !== 'implosion'">
               
-              <i class="pi pi-search text-[#2563EB] text-base mt-0.5 shrink-0"></i>
+              <i class="pi pi-search text-brand text-base mt-0.5 shrink-0"></i>
               <div class="min-w-0">
-                <span class="block text-xs font-bold text-[#2563EB]">Implosión / Dónde se utiliza</span>
-                <span class="block text-[11px] text-[#64748B] mt-0.5 leading-snug">Muestra en qué estructuras se utiliza este componente.</span>
+                <span class="block text-xs font-bold text-brand">Implosión / Dónde se utiliza</span>
+                <span class="block text-[11px] text-muted mt-0.5 leading-snug">Muestra en qué estructuras se utiliza este componente.</span>
               </div>
             </button>
           </div>
@@ -625,7 +625,7 @@
       <div class="space-y-3.5 mb-4">
         <!-- Fila 1: Artículo Padre (Ancho completo) -->
         <div class="space-y-1">
-          <label class="block font-semibold text-[#0F172A] text-xs">
+          <label class="block font-semibold text-ink text-xs">
             Artículo padre <span class="text-red-500">*</span>
           </label>
           <p-select
@@ -647,19 +647,19 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <!-- Columna Izquierda: Fecha de vigencia (input nativo estilizado) -->
           <div class="space-y-1">
-            <label class="block font-semibold text-[#0F172A] text-xs">
+            <label class="block font-semibold text-ink text-xs">
               Fecha de vigencia
             </label>
             <input
               type="date"
               [(ngModel)]="formFecha"
-              class="w-full h-9 rounded-lg border border-[#E2E8F0] bg-slate-50 px-3 py-1.5 text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] focus:bg-white transition-all cursor-pointer"
+              class="w-full h-9 rounded-lg border border-line bg-slate-50 px-3 py-1.5 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all cursor-pointer"
             />
           </div>
 
           <!-- Columna Derecha: Estado de la BOM -->
           <div class="space-y-1">
-            <label class="block font-semibold text-[#0F172A] text-xs">
+            <label class="block font-semibold text-ink text-xs">
               Estado
             </label>
             <p-select
@@ -677,19 +677,19 @@
 
       <!-- Líneas de Componentes -->
       <div class="space-y-2 pt-1">
-        <div class="flex items-center justify-between border-b border-[#E2E8F0] pb-1.5">
+        <div class="flex items-center justify-between border-b border-line pb-1.5">
           <div>
-            <h4 class="font-bold text-[#0F172A] text-xs uppercase tracking-wider">
+            <h4 class="font-bold text-ink text-xs uppercase tracking-wider">
               Componentes e insumos
             </h4>
-            <p class="text-[10.5px] text-[#64748B]">
+            <p class="text-[10.5px] text-muted">
               Artículos requeridos para producir una unidad del padre
             </p>
           </div>
           <button
             type="button"
             (click)="agregarLinea()"
-            class="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-[#2563EB] rounded-lg text-xs font-semibold transition-colors cursor-pointer">
+            class="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-brand rounded-lg text-xs font-semibold transition-colors cursor-pointer">
             <i class="pi pi-plus text-xs"></i>
             <span>Agregar componente</span>
           </button>
@@ -698,11 +698,11 @@
         <!-- Lista de componentes -->
         <div class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
           @for (linea of formLineas; track $index; let i = $index) {
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center bg-slate-50 p-2.5 rounded-xl border border-[#E2E8F0] shadow-2xs">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center bg-slate-50 p-2.5 rounded-xl border border-line shadow-2xs">
               
               <!-- 1. Selector de Componente (7 columnas) -->
               <div class="sm:col-span-7 space-y-1">
-                <label class="block text-[11px] font-semibold text-[#64748B]">
+                <label class="block text-[11px] font-semibold text-muted">
                   Componente #{{ i + 1 }} <span class="text-red-500">*</span>
                 </label>
                 <p-select
@@ -721,7 +721,7 @@
 
               <!-- 2. Cantidad requerida (2 columnas) -->
               <div class="sm:col-span-2 space-y-1">
-                <label class="block text-[11px] font-semibold text-[#64748B]">
+                <label class="block text-[11px] font-semibold text-muted">
                   Cantidad <span class="text-red-500">*</span>
                 </label>
                 <input
@@ -730,13 +730,13 @@
                   min="0.01"
                   step="any"
                   placeholder="1.0"
-                  class="w-full h-9 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-mono text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] transition-all"
+                  class="w-full h-9 rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand transition-all"
                 />
               </div>
 
               <!-- 3. Porcentaje de Merma (2 columnas) -->
               <div class="sm:col-span-2 space-y-1">
-                <label class="block text-[11px] font-semibold text-[#64748B]">
+                <label class="block text-[11px] font-semibold text-muted">
                   Merma (%)
                 </label>
                 <input
@@ -746,7 +746,7 @@
                   max="100"
                   step="any"
                   placeholder="0.0"
-                  class="w-full h-9 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-mono text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] transition-all"
+                  class="w-full h-9 rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand transition-all"
                 />
               </div>
 
@@ -757,7 +757,7 @@
                   (click)="eliminarLinea(i)"
                   pTooltip="Quitar línea"
                   tooltipPosition="top"
-                  class="w-8 h-8 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-[#DC2626] hover:bg-red-50 border border-transparent hover:border-red-100 transition-all cursor-pointer"
+                  class="w-8 h-8 inline-flex items-center justify-center rounded-lg text-muted hover:text-danger hover:bg-red-50 border border-transparent hover:border-red-100 transition-all cursor-pointer"
                   aria-label="Quitar línea"
                 >
                   <i class="pi pi-trash text-xs"></i>
@@ -773,18 +773,18 @@
 
     <!-- Footer del Modal -->
     <ng-template #footer>
-      <div class="flex items-center justify-end gap-2 pt-2.5 border-t border-[#E2E8F0]">
+      <div class="flex items-center justify-end gap-2 pt-2.5 border-t border-line">
         <button
           type="button"
           (click)="cerrarModal()"
-          class="px-3.5 py-1.5 border border-[#E2E8F0] hover:bg-slate-50 text-[#64748B] hover:text-[#0F172A] rounded-lg text-xs font-semibold transition-colors cursor-pointer">
+          class="px-3.5 py-1.5 border border-line hover:bg-slate-50 text-muted hover:text-ink rounded-lg text-xs font-semibold transition-colors cursor-pointer">
           Cancelar
         </button>
         <button
           type="button"
           (click)="guardarEstructura()"
           [disabled]="saving()"
-          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-50 text-white rounded-lg text-xs font-semibold transition-all cursor-pointer shadow-xs">
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-brand hover:bg-brand-strong disabled:opacity-50 text-white rounded-lg text-xs font-semibold transition-all cursor-pointer shadow-xs">
           @if (saving()) {
             <i class="pi pi-spin pi-spinner text-xs"></i>
           }

@@ -1,0 +1,74 @@
+# 10. Reportes
+
+**Informes › Reportes** (planes Intermedio o Avanzado, con permiso de consultar reportes) tiene
+cuatro niveles en pestañas: **1. Catálogo de Reportes**, **2. Consultas QBE**, **3. Tablero BI** y,
+con el plan Avanzado, **4. Asistente por voz**.
+
+## 10.1 Catálogo de reportes
+
+Reportes definidos, cada uno con sus filtros:
+
+| Reporte | Para qué sirve |
+|---|---|
+| Inventario Proyectado MRP | Evolución semana a semana del inventario de una corrida MRP |
+| Faltantes Críticos & Quiebres | Qué artículos se quedarían sin stock, en qué semana, cuánto falta y si se compra o se fabrica |
+| Catálogo de Artículos Valorizado ABC | Artículos con su clase ABC y su valor |
+| Kárdex de Movimientos | Entradas, salidas y ajustes con su trazabilidad |
+| Programa Maestro de Producción (MPS) | El plan maestro y su cumplimiento |
+| Cartera de Pedidos de Clientes | Los compromisos con los clientes y su estado |
+
+1. Elige el reporte.
+2. Ajusta los filtros (por ejemplo, la **Ejecución MRP**, la **Clase ABC** o un texto en **Buscar
+   SKU / nombre**) y pulsa **Consultar**. En el inventario proyectado, el interruptor **Quiebres
+   críticos › Mostrar solo quiebres** deja solo los artículos que se quedarían sin stock.
+3. Descarga el resultado con **Excel** o **PDF**.
+
+> Los reportes del MRP necesitan al menos una corrida completada ([9.2](09-mrp.md#92-ejecutar-el-mrp)).
+
+## 10.2 Consultas QBE
+
+QBE (consulta por ejemplo) arma una consulta a partir de lo que quieres ver, dicho con tus palabras.
+Sirve para artículos, existencias por almacén, pedidos de clientes, plan maestro y órdenes del MRP.
+
+1. Abre **2. Consultas QBE**.
+2. Escribe lo que buscas y pulsa **Consultar**, por ejemplo "qué pedidos hay que entregar en
+   noviembre" o "materias primas compradas que tardan más de una semana en llegar". También puedes
+   pulsar uno de los **Ejemplos** (usan los nombres reales de tu empresa) o el micrófono **Dictar por
+   voz** (en Chrome o Edge) y decirlo.
+3. Revisa **Así lo entendimos**: la entidad consultada y cada criterio en palabras ("Fecha
+   Comprometida entre 2026-11-01 y 2026-11-30"). Con la marca **Traducido con IA**, la frase la
+   interpretó un modelo de lenguaje; sin ella, el intérprete por palabras clave de NexoMRP. Quita un
+   criterio con su ✕.
+4. Si la pregunta no se relaciona con nada que NexoMRP consulte, aparece **No entendimos la
+   pregunta** con ejemplos que sí funcionan; no se muestra un resultado inventado.
+5. Para afinar, pulsa **Ajustar Filtros Manualmente**: elige la entidad, agrega condiciones
+   (contiene, igual a, diferente de, mayor que, menor que) y pulsa **Consultar**.
+6. Descarga el resultado con **Descargar › Excel**, **CSV** o **PDF**, o pulsa **Visualizar en
+   Tablero BI** para graficarlo.
+
+**Guardar una consulta para usarla otra vez**
+
+1. Con el resultado a la vista, pulsa **Guardar consulta**, escribe un nombre y pulsa **Guardar**.
+2. La consulta aparece en **Mis consultas**, arriba de la pestaña, para todos los usuarios de la
+   empresa. Púlsala para aplicarla de nuevo con los datos del momento.
+3. Para borrarla, pulsa el ícono de papelera y confirma con **Borrar**.
+
+## 10.3 Tablero BI
+
+**3. Tablero BI** grafica la consulta activa: registros analizados, total de la métrica, promedio por
+grupo y categoría predominante. Elige el **Tipo de Visualización** (barras, circular o tendencia).
+**Editar Filtros en QBE** vuelve a la consulta y **Actualizar BI** recalcula.
+
+## 10.4 Asistente por voz (plan Avanzado)
+
+1. Abre **4. Asistente por voz**. Al entrar muestra un resumen del estado del inventario.
+2. Pulsa **Hablar** y haz tu pregunta en voz alta (Chrome o Edge), o escríbela y pulsa
+   **Preguntar**. También puedes usar las **Consultas rápidas**: quiebres de stock, valorización de
+   inventario, pedidos de clientes y plan maestro.
+3. La respuesta llega en texto y, cuando corresponde, con una tabla. **Escuchar** la lee en voz alta.
+4. Para que el asistente lea cada respuesta sin tener que pulsar **Escuchar**, activa **Leer en voz
+   alta** (arriba a la derecha). Viene apagado; tu navegador recuerda lo que elijas y al apagarlo se
+   calla lo que estaba leyendo.
+
+Ejemplos: "¿Qué artículos tienen quiebre de stock?", "¿Cuánto vale mi inventario?", "¿Qué pedidos
+están pendientes de entrega?".

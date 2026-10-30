@@ -11,16 +11,16 @@ import { CampoOrdenacionProveedor, ProveedorResponse } from '../models/proveedor
   imports: [CommonModule, PaginatorModule, SkeletonModule, TooltipModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+    <div class="bg-white rounded-xl border border-line shadow-xs overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-[0.8125rem] min-w-[1000px]">
           <thead>
-            <tr class="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[0.6875rem] font-semibold text-[#64748B] uppercase tracking-wider">
+            <tr class="border-b border-line bg-subtle text-[0.6875rem] font-semibold text-muted uppercase tracking-wider">
               <th class="py-2.5 px-3.5 w-14 text-center">ID</th>
 
               <!-- RAZÓN SOCIAL (Ordenable) -->
               <th
-                class="py-2.5 px-3.5 min-w-[220px] cursor-pointer select-none hover:text-[#0F172A] transition-colors"
+                class="py-2.5 px-3.5 min-w-[220px] cursor-pointer select-none hover:text-ink transition-colors"
                 (click)="onSort('razonSocial')"
                 title="Ordenar por razón social">
                 <div class="flex items-center gap-1.5">
@@ -35,7 +35,7 @@ import { CampoOrdenacionProveedor, ProveedorResponse } from '../models/proveedor
 
               <!-- LEAD TIME (Ordenable) -->
               <th
-                class="py-2.5 px-3.5 min-w-[110px] cursor-pointer select-none hover:text-[#0F172A] transition-colors"
+                class="py-2.5 px-3.5 min-w-[110px] cursor-pointer select-none hover:text-ink transition-colors"
                 (click)="onSort('leadTimeDias')"
                 title="Ordenar por tiempo de entrega">
                 <div class="flex items-center gap-1.5">
@@ -71,27 +71,27 @@ import { CampoOrdenacionProveedor, ProveedorResponse } from '../models/proveedor
                   (keydown.enter)="verDetalle.emit(p)"
                   class="hover:bg-slate-50/80 transition-colors cursor-pointer group focus:outline-none focus:bg-blue-50/40">
 
-                  <td class="py-2.5 px-3.5 text-center font-mono text-[11px] text-[#64748B]">
+                  <td class="py-2.5 px-3.5 text-center font-mono text-[11px] text-muted">
                     #{{ p.id }}
                   </td>
 
-                  <td class="py-2.5 px-3.5 text-xs text-[#0F172A] font-semibold leading-snug group-hover:text-[#2563EB] transition-colors">
+                  <td class="py-2.5 px-3.5 text-xs text-ink font-semibold leading-snug group-hover:text-brand transition-colors">
                     {{ p.razonSocial }}
                   </td>
 
-                  <td class="py-2.5 px-3.5 text-xs text-[#0F172A]">
+                  <td class="py-2.5 px-3.5 text-xs text-ink">
                     {{ p.contacto || '—' }}
                   </td>
 
-                  <td class="py-2.5 px-3.5 text-xs text-[#64748B] font-mono">
+                  <td class="py-2.5 px-3.5 text-xs text-muted font-mono">
                     {{ p.telefono || '—' }}
                   </td>
 
-                  <td class="py-2.5 px-3.5 text-xs text-[#64748B]">
+                  <td class="py-2.5 px-3.5 text-xs text-muted">
                     {{ p.email || '—' }}
                   </td>
 
-                  <td class="py-2.5 px-3.5 text-xs text-[#0F172A] font-mono">
+                  <td class="py-2.5 px-3.5 text-xs text-ink font-mono">
                     {{ formatLeadTime(p.leadTimeDias) }}
                   </td>
 
@@ -117,7 +117,7 @@ import { CampoOrdenacionProveedor, ProveedorResponse } from '../models/proveedor
                         pTooltip="Ver detalle"
                         tooltipPosition="top"
                         aria-label="Ver detalle del proveedor"
-                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#64748B] hover:text-[#2563EB] hover:bg-blue-50 transition cursor-pointer">
+                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-blue-50 transition cursor-pointer">
                         <i class="pi pi-eye text-xs"></i>
                       </button>
 
@@ -127,7 +127,7 @@ import { CampoOrdenacionProveedor, ProveedorResponse } from '../models/proveedor
                         pTooltip="Artículos suministrados"
                         tooltipPosition="top"
                         aria-label="Artículos suministrados"
-                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#64748B] hover:text-[#2563EB] hover:bg-blue-50 transition cursor-pointer">
+                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-blue-50 transition cursor-pointer">
                         <i class="pi pi-box text-xs"></i>
                       </button>
 
@@ -138,7 +138,7 @@ import { CampoOrdenacionProveedor, ProveedorResponse } from '../models/proveedor
                           pTooltip="Editar proveedor"
                           tooltipPosition="top"
                           aria-label="Editar proveedor"
-                          class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#64748B] hover:text-[#2563EB] hover:bg-blue-50 transition cursor-pointer">
+                          class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-blue-50 transition cursor-pointer">
                           <i class="pi pi-pencil text-xs"></i>
                         </button>
                       }
@@ -151,7 +151,7 @@ import { CampoOrdenacionProveedor, ProveedorResponse } from '../models/proveedor
                             pTooltip="Desactivar proveedor"
                             tooltipPosition="top"
                             aria-label="Desactivar proveedor"
-                            class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer">
+                            class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-red-600 hover:bg-red-50 transition cursor-pointer">
                             <i class="pi pi-ban text-xs"></i>
                           </button>
                         } @else {
@@ -161,7 +161,7 @@ import { CampoOrdenacionProveedor, ProveedorResponse } from '../models/proveedor
                             pTooltip="Reactivar proveedor"
                             tooltipPosition="top"
                             aria-label="Reactivar proveedor"
-                            class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition cursor-pointer">
+                            class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-emerald-600 hover:bg-emerald-50 transition cursor-pointer">
                             <i class="pi pi-check-circle text-xs"></i>
                           </button>
                         }
@@ -171,13 +171,13 @@ import { CampoOrdenacionProveedor, ProveedorResponse } from '../models/proveedor
                 </tr>
               } @empty {
                 <tr>
-                  <td colspan="8" class="py-12 text-center text-[#64748B]">
+                  <td colspan="8" class="py-12 text-center text-muted">
                     <div class="flex flex-col items-center justify-center space-y-2">
-                      <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-1">
+                      <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-muted mb-1">
                         <i class="pi pi-users text-2xl"></i>
                       </div>
                       <p class="font-medium text-slate-700">No se encontraron proveedores</p>
-                      <p class="text-[11px] text-slate-400">Intenta modificando los filtros de búsqueda o registra un nuevo proveedor.</p>
+                      <p class="text-[11px] text-muted">Intenta modificando los filtros de búsqueda o registra un nuevo proveedor.</p>
                       <div class="flex items-center gap-2 pt-2">
                         <button
                           type="button"
@@ -189,7 +189,7 @@ import { CampoOrdenacionProveedor, ProveedorResponse } from '../models/proveedor
                           <button
                             type="button"
                             (click)="crearNuevo.emit()"
-                            class="px-3 py-1.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-lg text-xs font-semibold transition cursor-pointer">
+                            class="px-3 py-1.5 bg-brand hover:bg-brand-strong text-white rounded-lg text-xs font-semibold transition cursor-pointer">
                             + Nuevo proveedor
                           </button>
                         }
@@ -203,7 +203,7 @@ import { CampoOrdenacionProveedor, ProveedorResponse } from '../models/proveedor
         </table>
       </div>
 
-      <div class="border-t border-[#E2E8F0] bg-white flex justify-end">
+      <div class="border-t border-line bg-white flex justify-end">
         <p-paginator
           [first]="(page() - 1) * pageSize()"
           [rows]="pageSize()"
@@ -246,11 +246,11 @@ export class ProveedoresTabla {
 
   getSortIcon(field: CampoOrdenacionProveedor): string {
     if (this.sortField() !== field) {
-      return 'pi pi-sort text-slate-300';
+      return 'pi pi-sort text-muted';
     }
     return this.sortOrder() === 1
-      ? 'pi pi-sort-amount-up-alt text-[#2563EB]'
-      : 'pi pi-sort-amount-down text-[#2563EB]';
+      ? 'pi pi-sort-amount-up-alt text-brand'
+      : 'pi pi-sort-amount-down text-brand';
   }
 
   formatLeadTime(leadTime: number | null): string {

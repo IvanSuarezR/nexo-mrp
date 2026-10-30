@@ -21,7 +21,7 @@ interface RoleCount {
       <!-- Header -->
       <div class="mb-4">
         <h3 class="text-sm font-bold text-slate-900 tracking-tight">Usuarios por rol</h3>
-        <p class="text-xs text-slate-400 mt-0.5">Distribución de perfiles registrados</p>
+        <p class="text-xs text-muted mt-0.5">Distribución de perfiles registrados</p>
       </div>
 
       <!-- Contenido -->
@@ -55,7 +55,7 @@ interface RoleCount {
         </div>
       }
 
-      <div class="pt-3 mt-2 border-t border-slate-100 text-[11px] text-slate-400 text-right">
+      <div class="pt-3 mt-2 border-t border-slate-100 text-[11px] text-muted text-right">
         Total: <span class="font-bold text-slate-700">{{ totalUsers() }} usuarios</span>
       </div>
     </div>
@@ -74,14 +74,15 @@ export class RolesChart {
     const list = this.usuarios();
     const map = new Map<string, number>();
 
-    // Inicializar todos los roles conocidos
-    ALL_ROLES.forEach((r) => map.set(r, 0));
+    // Roles de la empresa: el de la plataforma no se muestra en su tablero.
+    ALL_ROLES.filter((r) => r !== 'SUPER_ADMIN').forEach((r) => map.set(r, 0));
 
-    // Contar ocurrencias
     for (const u of list) {
       if (Array.isArray(u.roles)) {
         for (const r of u.roles) {
-          map.set(r, (map.get(r) ?? 0) + 1);
+          if (r !== 'SUPER_ADMIN') {
+            map.set(r, (map.get(r) ?? 0) + 1);
+          }
         }
       }
     }

@@ -1,0 +1,230 @@
+import { TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
+import { describe, expect, it, vi } from 'vitest';
+import { AuthService } from '@core/auth/auth.service';
+import { ReportesService } from '../services/reportes.service';
+import { InformesComponent } from './informes.component';
+
+const METADATOS = [
+  {
+    entidad: 'ARTICULOS',
+    etiqueta: 'Catálogo de Artículos y Materiales',
+    descripcion: '',
+    campos: [
+      { campo: 'codigo', etiqueta: 'Código SKU', tipo: 'TEXTO', opciones: [] },
+      { campo: 'tipo', etiqueta: 'Tipo de Artículo', tipo: 'OPCION', opciones: ['PRODUCTO_TERMINADO'] },
+      { campo: 'clasificacionAbc', etiqueta: 'Clase ABC', tipo: 'OPCION', opciones: ['A', 'B', 'C'] },
+      { campo: 'activo', etiqueta: 'Estado Activo', tipo: 'BOOLEANO', opciones: ['true', 'false'] },
+    ],
+  },
+];
+
+const GUARDADA = {
+  id: 7,
+  nombre: 'Terminados clase A',
+  descripcion: '',
+  entidad: 'ARTICULOS',
+  configuracionJson: JSON.stringify({
+    entidad: 'ARTICULOS',
+    filtros: [{ campo: 'tipo', operador: 'IGUAL', valor: 'PRODUCTO_TERMINADO' }],
+    pregunta: 'productos terminados',
+  }),
+  usuarioEmail: 'admin@empresa.test',
+  fechaCreacion: '2026-10-30T10:00:00Z',
+};
+
+function crear(modulos: string[]) {
+  const servicio = {
+    getCorridas: vi.fn().mockReturnValue(of([])),
+    getMetadatosQbe: vi.fn().mockReturnValue(of(METADATOS)),
+    consultarQbe: vi.fn().mockReturnValue(
+      of({
+        entidad: 'ARTICULOS',
+        totalRegistros: 1,
+        pagina: 0,
+        totalPaginas: 1,
+        columnas: ['codigo', 'tipo', 'clasificacionAbc', 'activo'],
+        filas: [{ codigo: 'PT-1', tipo: 'PRODUCTO_TERMINADO', clasificacionAbc: 'A', activo: true }],
+      }),
+    ),
+    interpretarQbe: vi.fn(),
+    getSugerenciasQbe: vi.fn().mockReturnValue(of(['Pedidos confirmados de Hotel Los Tajibos'])),
+    getConsultasQbeGuardadas: vi.fn().mockReturnValue(of([GUARDADA])),
+    guardarConsultaQbe: vi.fn().mockImplementation((r: { nombre: string }) => of({ ...GUARDADA, id: 8, nombre: r.nombre })),
+    eliminarConsultaQbe: vi.fn().mockReturnValue(of(undefined)),
+    consultarAsistenteIa: vi.fn().mockReturnValue(
+      of({
+        habilitadoPorPlan: true,
+        intencion: 'QUIEBRES_STOCK',
+        preguntaOriginal: 'Resumen de estado de inventario',
+        mensajeTexto: '**Alerta:** se detectaron **2 artículos** en riesgo <b>.',
+        mensajeVoz: 'Se detectaron 2 artículos en riesgo.',
+        tipoVisualizacion: 'TABLA',
+        metadata: {},
+        datos: [{ codigo: 'CA-1', cantidadFaltante: 186, semanaQuiebre: 45 }],
+      }),
+    ),
+  };
+  TestBed.configureTestingModule({
+    imports: [InformesComponent],
+    providers: [
+      { provide: ReportesService, useValue: servicio },
+      {
+        provide: AuthService,
+        useValue: {
+          hasModule: (modulo: string) => modulos.includes(modulo),
+          hasPermission: () => true,
+          hasAnyRole: () => true,
+        },
+      },
+    ],
+  });
+  const fixture = TestBed.createComponent(InformesComponent);
+  fixture.detectChanges();
+  return { fixture, servicio };
+}
+
+describe('InformesComponent', () => {
+  it('con el plan Avanzado muestra el asistente por voz y lo abre con un resumen', () => {
+    const { fixture, servicio } = crear(['REPORTES', 'REPORTES_IA']);
+    const pestana: HTMLButtonElement = fixture.nativeElement.querySelector('[data-testid="pestana-asistente"]');
+    expect(pestana).toBeTruthy();
+
+    pestana.click();
+    fixture.detectChanges();
+
+    expect(servicio.consultarAsistenteIa).toHaveBeenCalledWith('Resumen de estado de inventario');
+    const respuesta: HTMLElement = fixture.nativeElement.querySelector('[data-testid="respuesta-asistente"]');
+    // El énfasis se ve en negrita, sin asteriscos, y el texto del servidor no se interpreta como HTML.
+    expect(respuesta.textContent).toBe('Alerta: se detectaron 2 artículos en riesgo <b>.');
+    expect(respuesta.querySelectorAll('strong').length).toBe(2);
+    const encabezados = [...fixture.nativeElement.querySelectorAll('th')].map((th: Element) => th.textContent?.trim());
+    expect(encabezados).toEqual(['Código', 'Cantidad faltante', 'Semana de quiebre']);
+    expect(fixture.nativeElement.textContent).toContain('Quiebres stock');
+  });
+
+  it('el asistente no lee en voz alta hasta que se activa, y recuerda la preferencia', () => {
+    const clave = 'nexomrp.reportes.leerEnVozAlta';
+    localStorage.removeItem(clave);
+    const { fixture } = crear(['REPORTES', 'REPORTES_IA']);
+    const pagina = fixture.componentInstance;
+    const leer = vi.spyOn(pagina, 'reproducirAudio').mockImplementation(() => undefined);
+
+    pagina.cambiarPestana('asistente');
+    fixture.detectChanges();
+    expect(pagina.lecturaEnVozAlta()).toBe(false);
+    expect(fixture.nativeElement.querySelector('[data-testid="leer-en-voz-alta"]').textContent).toContain(
+      'Leer en voz alta',
+    );
+    expect(leer).not.toHaveBeenCalled();
+
+    pagina.cambiarLecturaEnVozAlta(true);
+    pagina.consultarAsistente('¿Cuánto vale mi inventario?');
+    expect(leer).toHaveBeenCalledWith('Se detectaron 2 artículos en riesgo.');
+    expect(localStorage.getItem(clave)).toBe('true');
+    localStorage.removeItem(clave);
+  });
+
+  it('el filtro de quiebres críticos tiene su título como los demás filtros', () => {
+    const { fixture } = crear(['REPORTES']);
+    const filtro: HTMLElement = fixture.nativeElement.querySelector('[data-testid="filtro-quiebres"]');
+    expect(filtro.querySelector('span')?.textContent).toBe('Quiebres críticos');
+    expect(filtro.textContent).toContain('Mostrar solo quiebres');
+  });
+
+  it('sin el módulo de voz del plan no muestra la pestaña', () => {
+    const { fixture } = crear(['REPORTES']);
+    expect(fixture.nativeElement.querySelector('[data-testid="pestana-asistente"]')).toBeNull();
+  });
+
+  it('QBE: muestra cómo entendió la pregunta traducida con IA, con nombres legibles', () => {
+    const { fixture, servicio } = crear(['REPORTES']);
+    servicio.interpretarQbe.mockReturnValue(
+      of({
+        consulta: {
+          entidad: 'ARTICULOS',
+          filtros: [{ campo: 'clasificacionAbc', operador: 'IGUAL', valor: 'A' }],
+          pagina: 0,
+          tamano: 25,
+        },
+        explicacion: 'Consulta sobre catálogo de artículos y materiales.',
+        entidadDetectada: 'ARTICULOS',
+        sugerencias: [],
+        motor: 'IA',
+        entendido: true,
+      }),
+    );
+    const pagina = fixture.componentInstance;
+    pagina.cambiarPestana('qbe');
+    pagina.interpretarPromptIa('productos clase A');
+    fixture.detectChanges();
+
+    const html: HTMLElement = fixture.nativeElement;
+    expect(html.querySelector('[data-testid="qbe-traducido-ia"]')).toBeTruthy();
+    expect(html.querySelector('[data-testid="qbe-criterio"]')?.textContent?.trim()).toBe('Clase ABC es A');
+    expect(html.textContent).toContain('Catálogo de Artículos y Materiales');
+    const encabezados = [...html.querySelectorAll('th')].map((th) => th.textContent?.trim());
+    expect(encabezados).toEqual(['Código SKU', 'Tipo de Artículo', 'Clase ABC', 'Estado Activo']);
+    const celdas = [...html.querySelectorAll('tbody td')].map((td) => td.textContent?.trim());
+    expect(celdas).toEqual(['PT-1', 'Producto terminado', 'A', 'Sí']);
+  });
+
+  it('QBE: si no entiende la pregunta no consulta nada y ofrece ejemplos con nombres reales', () => {
+    const { fixture, servicio } = crear(['REPORTES']);
+    servicio.interpretarQbe.mockReturnValue(
+      of({
+        consulta: { entidad: 'ARTICULOS', filtros: [], pagina: 0, tamano: 25 },
+        explicacion: '',
+        entidadDetectada: 'ARTICULOS',
+        sugerencias: ['Pedidos confirmados de Hotel Los Tajibos'],
+        motor: 'LOCAL',
+        entendido: false,
+      }),
+    );
+    const pagina = fixture.componentInstance;
+    pagina.cambiarPestana('qbe');
+    const consultasAlAbrir = servicio.consultarQbe.mock.calls.length;
+    pagina.interpretarPromptIa('receta de cocina');
+    fixture.detectChanges();
+
+    expect(servicio.consultarQbe.mock.calls.length).toBe(consultasAlAbrir);
+    const aviso: HTMLElement = fixture.nativeElement.querySelector('[data-testid="qbe-no-entendido"]');
+    expect(aviso.textContent).toContain('No entendimos la pregunta');
+    expect(aviso.textContent).toContain('Pedidos confirmados de Hotel Los Tajibos');
+  });
+
+  it('QBE: guarda la consulta actual, la vuelve a aplicar y la borra tras confirmar', () => {
+    const { fixture, servicio } = crear(['REPORTES']);
+    const pagina = fixture.componentInstance;
+    pagina.cambiarPestana('qbe');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="qbe-guardadas"]').textContent).toContain(
+      'Terminados clase A',
+    );
+
+    // Aplicar: entidad, criterios y pregunta guardados, y se ejecuta la consulta.
+    pagina.aplicarConsultaGuardadaQbe(GUARDADA);
+    expect(pagina.qbeFiltros()).toEqual([{ campo: 'tipo', operador: 'IGUAL', valor: 'PRODUCTO_TERMINADO' }]);
+    expect(pagina.qbePromptIa()).toBe('productos terminados');
+    expect(servicio.consultarQbe).toHaveBeenLastCalledWith(
+      expect.objectContaining({ entidad: 'ARTICULOS', filtros: pagina.qbeFiltros() }),
+    );
+
+    // Guardar con un nombre.
+    pagina.abrirGuardarConsultaQbe();
+    pagina.qbeNombreGuardar.set('Mis terminados');
+    pagina.guardarConsultaQbe();
+    const pedido = servicio.guardarConsultaQbe.mock.calls[0][0];
+    expect(pedido.nombre).toBe('Mis terminados');
+    expect(JSON.parse(pedido.configuracionJson).filtros).toEqual(pagina.qbeFiltros());
+    expect(pagina.qbeConsultasGuardadas().map((c) => c.nombre)).toEqual(['Mis terminados', 'Terminados clase A']);
+
+    // Borrar pide confirmación en la misma fila.
+    pagina.qbeBorrandoId.set(GUARDADA.id);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="qbe-guardadas"]').textContent).toContain('Borrar');
+    pagina.eliminarConsultaGuardadaQbe(GUARDADA);
+    expect(servicio.eliminarConsultaQbe).toHaveBeenCalledWith(7);
+    expect(pagina.qbeConsultasGuardadas().map((c) => c.nombre)).toEqual(['Mis terminados']);
+  });
+});

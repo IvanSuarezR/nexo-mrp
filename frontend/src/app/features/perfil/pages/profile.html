@@ -21,7 +21,7 @@
             <p class="mt-1 text-sm text-slate-500">{{ u.email }}</p>
             <div class="mt-2 flex flex-wrap justify-center sm:justify-start gap-1.5">
               @for (role of u.roles; track role) {
-                <span class="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700">{{ role }}</span>
+                <span class="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700">{{ rolLabel(role) }}</span>
               }
             </div>
           </div>
@@ -76,12 +76,12 @@
           </form>
         } @else {
           <div class="grid grid-cols-1 gap-5 p-6 sm:grid-cols-2 sm:p-8">
-            <div><p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Nombre</p><p class="mt-1 text-sm font-medium text-slate-800">{{ u.nombre || u.fullName }}</p></div>
-            <div><p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Apellido</p><p class="mt-1 text-sm font-medium text-slate-800">{{ u.apellido || '—' }}</p></div>
-            <div><p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Correo electrónico</p><p class="mt-1 text-sm font-medium text-slate-800">{{ u.email }}</p></div>
-            <div><p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Teléfono</p><p class="mt-1 text-sm font-medium text-slate-800">{{ u.telefono || 'No registrado' }}</p></div>
-            <div><p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Roles asignados</p><p class="mt-1 text-sm font-medium text-slate-800">{{ rolesFormatted() }}</p></div>
-            <div><p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Fecha de registro</p><p class="mt-1 text-sm font-medium text-slate-800">{{ u.creadoEn ? (u.creadoEn | date:'dd/MM/yyyy HH:mm') : 'No disponible' }}</p></div>
+            <div><p class="text-xs font-semibold uppercase tracking-wide text-muted">Nombre</p><p class="mt-1 text-sm font-medium text-slate-800">{{ u.nombre || u.fullName }}</p></div>
+            <div><p class="text-xs font-semibold uppercase tracking-wide text-muted">Apellido</p><p class="mt-1 text-sm font-medium text-slate-800">{{ u.apellido || '—' }}</p></div>
+            <div><p class="text-xs font-semibold uppercase tracking-wide text-muted">Correo electrónico</p><p class="mt-1 text-sm font-medium text-slate-800">{{ u.email }}</p></div>
+            <div><p class="text-xs font-semibold uppercase tracking-wide text-muted">Teléfono</p><p class="mt-1 text-sm font-medium text-slate-800">{{ u.telefono || 'No registrado' }}</p></div>
+            <div><p class="text-xs font-semibold uppercase tracking-wide text-muted">Roles asignados</p><p class="mt-1 text-sm font-medium text-slate-800">{{ rolesFormatted() }}</p></div>
+            <div><p class="text-xs font-semibold uppercase tracking-wide text-muted">Fecha de registro</p><p class="mt-1 text-sm font-medium text-slate-800">{{ u.creadoEn ? (u.creadoEn | date:'dd/MM/yyyy HH:mm') : 'No disponible' }}</p></div>
           </div>
         }
       </section>

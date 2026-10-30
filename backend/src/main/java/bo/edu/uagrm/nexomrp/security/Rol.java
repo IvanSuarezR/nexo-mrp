@@ -23,8 +23,15 @@ public class Rol {
     @Column(name = "id_rol")
     private Long id;
 
-    @Column(name = "nombre", nullable = false, unique = true, length = 50)
+    @Column(name = "nombre", nullable = false, length = 50)
     private String nombre;
+
+    /** Null = rol de sistema (global). Non-null = rol personalizado de esa empresa. */
+    @Column(name = "id_empresa")
+    private Long empresaId;
+
+    @Column(name = "es_personalizado", nullable = false, columnDefinition = "boolean default false")
+    private boolean esPersonalizado = false;
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
@@ -57,11 +64,32 @@ public class Rol {
         this.nombre = nombre;
     }
 
+    public Long getEmpresaId() {
+        return empresaId;
+    }
+
+    public void setEmpresaId(Long empresaId) {
+        this.empresaId = empresaId;
+    }
+
+    public boolean isEsPersonalizado() {
+        return esPersonalizado;
+    }
+
+    public void setEsPersonalizado(boolean esPersonalizado) {
+        this.esPersonalizado = esPersonalizado;
+    }
+
     public Set<Permiso> getPermisos() {
         return permisos;
     }
 
     public void setPermisos(Set<Permiso> permisos) {
         this.permisos = permisos;
+    }
+
+    /** Un rol de sistema tiene id_empresa = null y no puede ser modificado por tenants. */
+    public boolean esDeSistema() {
+        return this.empresaId == null;
     }
 }

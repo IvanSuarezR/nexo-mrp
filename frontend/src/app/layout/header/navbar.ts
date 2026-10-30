@@ -1,16 +1,20 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '@core/auth/auth.service';
+import { rolLabel } from '@core/permissions/role.model';
+import { TenantThemeService } from '@core/theme/tenant-theme.service';
 import { LayoutService } from '../layout.service';
 
 import { getInitials } from '@shared/utils/initials.helper';
 import { NotificacionesStore } from '../../features/notificaciones/services/notificaciones.store';
+import { AsistenteAyudaService } from '@core/ayuda/asistente-ayuda.service';
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, DatePipe, TranslatePipe],
   templateUrl: './navbar.html',
   styleUrl: './navbar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -18,6 +22,20 @@ import { NotificacionesStore } from '../../features/notificaciones/services/noti
 export class Navbar implements OnInit, OnDestroy {
   protected readonly auth = inject(AuthService);
   protected readonly sidebarService = inject(LayoutService);
+  protected readonly theme = inject(TenantThemeService);
+  protected readonly asistente = inject(AsistenteAyudaService);
+  protected readonly rolLabel = rolLabel;
+
+  protected readonly nivelLabel = computed(() => {
+    switch (this.auth.nivel()) {
+      case 'SUPER_ADMIN':
+        return 'Super Admin';
+      case 'ADMIN':
+        return 'Admin de empresa';
+      default:
+        return 'Usuario';
+    }
+  });
   private readonly router = inject(Router);
   readonly notificacionesStore = inject(NotificacionesStore);
   private pollingId: ReturnType<typeof setInterval> | null = null;
@@ -79,6 +97,13 @@ export class Navbar implements OnInit, OnDestroy {
 
   protected closeMobileMenu(): void {
     this.isMobileMenuOpen.set(false);
+  }
+
+  /** Cambia entre claro y oscuro al instante y lo guarda en la cuenta de la persona. */
+  protected alternarModo(): void {
+    const tema = this.theme.modoEfectivo() === 'OSCURO' ? 'CLARO' : 'OSCURO';
+    this.theme.establecerTema(tema);
+    this.auth.guardarTema(tema).subscribe({ error: () => undefined });
   }
 
   protected logout(): void {

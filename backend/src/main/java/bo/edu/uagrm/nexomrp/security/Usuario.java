@@ -4,6 +4,8 @@ import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
 
+import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -31,7 +33,7 @@ public class Usuario {
     @Column(name = "apellido", nullable = false, length = 100)
     private String apellido;
 
-    @Column(name = "email", nullable = false, unique = true, length = 150)
+    @Column(name = "email", nullable = false, length = 150)
     private String email;
 
     @Column(name = "id_empresa")
@@ -45,6 +47,9 @@ public class Usuario {
 
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
+
+    @Column(name = "token_version", nullable = false)
+    private int tokenVersion;
 
     @Column(name = "credencial_inicial", nullable = false)
     private boolean credencialInicial;
@@ -60,6 +65,10 @@ public class Usuario {
 
     @Column(name = "creado_en")
     private Instant creadoEn;
+
+    /** Apariencia que eligió la persona: EMPRESA (la de la personalización), CLARO, OSCURO o SISTEMA. */
+    @Column(name = "tema_preferido", length = 10)
+    private String temaPreferido;
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
@@ -83,6 +92,9 @@ public class Usuario {
     void onCreate() {
         if (creadoEn == null) {
             creadoEn = Instant.now();
+        }
+        if (empresaId == null && !"SUPER_ADMIN".equalsIgnoreCase(tipoUsuario)) {
+            this.empresaId = TenantContext.requireTenantId();
         }
     }
 
@@ -132,6 +144,15 @@ public class Usuario {
 
     public void setPasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
+    }
+
+    public void cambiarPasswordHashYRevocarTokens(String passwordHash) {
+        this.passwordHash = passwordHash;
+        this.tokenVersion++;
+    }
+
+    public int getTokenVersion() {
+        return tokenVersion;
     }
 
     public boolean isCredencialInicial() {
@@ -196,6 +217,15 @@ public class Usuario {
 
     public void setTipoUsuario(String tipoUsuario) {
         this.tipoUsuario = tipoUsuario;
+    }
+
+    /** Sin elección guardada se usa la apariencia de la empresa. */
+    public String getTemaPreferido() {
+        return temaPreferido == null ? "EMPRESA" : temaPreferido;
+    }
+
+    public void setTemaPreferido(String temaPreferido) {
+        this.temaPreferido = temaPreferido;
     }
 
     public String getFullName() {

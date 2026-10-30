@@ -21,7 +21,7 @@ interface OpcionFiltro {
 }
 
 /**
- * Disponible para prometer (HU-18): bandas ATP de un producto terminado.
+ * Disponible para prometer: bandas ATP de un producto terminado.
  *
  * Vista presentacional + consulta directa a `MpsService.getAtp` (endpoint `GET /api/mps/atp`).
  * El ATP puede ser negativo (sobreventa) y se pinta en rojo con tooltip explicativo.
@@ -34,10 +34,10 @@ interface OpcionFiltro {
   template: `
     <div class="space-y-4">
       <!-- Tarjeta de consulta -->
-      <div class="bg-white rounded-xl border border-[#E2E8F0] p-3 shadow-xs">
+      <div class="bg-white rounded-xl border border-line p-3 shadow-xs">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
           <div class="lg:col-span-5">
-            <label for="atp-articulo" class="block text-[10px] font-semibold text-[#64748B] uppercase tracking-wide mb-0.5">
+            <label for="atp-articulo" class="block text-[10px] font-semibold text-muted uppercase tracking-wide mb-0.5">
               Producto terminado <span class="text-red-500">*</span>
             </label>
             <p-select
@@ -56,7 +56,7 @@ interface OpcionFiltro {
           </div>
 
           <div class="lg:col-span-2">
-            <label for="atp-anio" class="block text-[10px] font-semibold text-[#64748B] uppercase tracking-wide mb-0.5">
+            <label for="atp-anio" class="block text-[10px] font-semibold text-muted uppercase tracking-wide mb-0.5">
               Año
             </label>
             <p-select
@@ -74,7 +74,7 @@ interface OpcionFiltro {
           </div>
 
           <div class="lg:col-span-2">
-            <label for="atp-desde" class="block text-[10px] font-semibold text-[#64748B] uppercase tracking-wide mb-0.5">
+            <label for="atp-desde" class="block text-[10px] font-semibold text-muted uppercase tracking-wide mb-0.5">
               Semana desde
             </label>
             <p-select
@@ -92,7 +92,7 @@ interface OpcionFiltro {
           </div>
 
           <div class="lg:col-span-2">
-            <label for="atp-hasta" class="block text-[10px] font-semibold text-[#64748B] uppercase tracking-wide mb-0.5">
+            <label for="atp-hasta" class="block text-[10px] font-semibold text-muted uppercase tracking-wide mb-0.5">
               Semana hasta
             </label>
             <p-select
@@ -117,7 +117,7 @@ interface OpcionFiltro {
               pTooltip="Consultar ATP"
               tooltipPosition="bottom"
               aria-label="Consultar ATP"
-              class="w-full h-9 inline-flex items-center justify-center gap-1.5 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-50 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer">
+              class="w-full h-9 inline-flex items-center justify-center gap-1.5 bg-brand hover:bg-brand-strong disabled:opacity-50 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer">
               <i class="pi text-xs" [class.pi-search]="!loading()" [class.pi-spinner]="loading()" [class.animate-spin]="loading()"></i>
             </button>
           </div>
@@ -134,30 +134,30 @@ interface OpcionFiltro {
       @if (resultado(); as atp) {
         <!-- Tarjetas resumen -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="bg-white rounded-xl border border-[#E2E8F0] p-3 shadow-xs">
-            <p class="text-[10px] font-semibold text-[#64748B] uppercase tracking-wide">Stock inicial</p>
-            <p class="text-lg font-bold text-[#0F172A] font-mono mt-0.5">
+          <div class="bg-white rounded-xl border border-line p-3 shadow-xs">
+            <p class="text-[10px] font-semibold text-muted uppercase tracking-wide">Stock inicial</p>
+            <p class="text-lg font-bold text-ink font-mono mt-0.5">
               {{ (atp.stockInicial ?? 0) | number: '1.0-4' }}
             </p>
           </div>
-          <div class="bg-white rounded-xl border border-[#E2E8F0] p-3 shadow-xs">
-            <p class="text-[10px] font-semibold text-[#64748B] uppercase tracking-wide">Recepción MPS</p>
-            <p class="text-lg font-bold text-[#0F172A] font-mono mt-0.5">
+          <div class="bg-white rounded-xl border border-line p-3 shadow-xs">
+            <p class="text-[10px] font-semibold text-muted uppercase tracking-wide">Recepción MPS</p>
+            <p class="text-lg font-bold text-ink font-mono mt-0.5">
               {{ totalMps() | number: '1.0-4' }}
             </p>
           </div>
-          <div class="bg-white rounded-xl border border-[#E2E8F0] p-3 shadow-xs">
-            <p class="text-[10px] font-semibold text-[#64748B] uppercase tracking-wide">Pedidos firmes</p>
-            <p class="text-lg font-bold text-[#0F172A] font-mono mt-0.5">
+          <div class="bg-white rounded-xl border border-line p-3 shadow-xs">
+            <p class="text-[10px] font-semibold text-muted uppercase tracking-wide">Pedidos firmes</p>
+            <p class="text-lg font-bold text-ink font-mono mt-0.5">
               {{ totalFirmes() | number: '1.0-4' }}
             </p>
           </div>
-          <div class="bg-white rounded-xl border border-[#E2E8F0] p-3 shadow-xs">
-            <p class="text-[10px] font-semibold text-[#64748B] uppercase tracking-wide">ATP total</p>
+          <div class="bg-white rounded-xl border border-line p-3 shadow-xs">
+            <p class="text-[10px] font-semibold text-muted uppercase tracking-wide">ATP total</p>
             <p
               class="text-lg font-bold font-mono mt-0.5"
               [ngClass]="{
-                'text-[#DC2626]': totalAtp() < 0,
+                'text-danger': totalAtp() < 0,
                 'text-emerald-700': totalAtp() >= 0,
               }">
               {{ totalAtp() | number: '1.0-4' }}
@@ -165,25 +165,25 @@ interface OpcionFiltro {
           </div>
         </div>
 
-        <div class="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
-          <div class="px-4 py-2.5 border-b border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between gap-2">
+        <div class="bg-white rounded-xl border border-line shadow-xs overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-line bg-subtle flex items-center justify-between gap-2">
             <div>
-              <p class="text-xs font-bold text-[#0F172A]">
+              <p class="text-xs font-bold text-ink">
                 {{ atp.codigoArticulo }} · {{ atp.descripcionArticulo }}
               </p>
-              <p class="text-[11px] text-[#64748B]">
+              <p class="text-[11px] text-muted">
                 Bandas ATP por período con recepción del MPS (ATP discreto APICS).
               </p>
             </div>
             @if (atp.unidadMedida) {
-              <span class="text-[11px] text-[#64748B] font-mono shrink-0">unidad: {{ atp.unidadMedida }}</span>
+              <span class="text-[11px] text-muted font-mono shrink-0">unidad: {{ atp.unidadMedida }}</span>
             }
           </div>
 
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-[0.8125rem] min-w-[720px]">
               <thead>
-                <tr class="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[0.6875rem] font-semibold text-[#64748B] uppercase tracking-wider">
+                <tr class="border-b border-line bg-subtle text-[0.6875rem] font-semibold text-muted uppercase tracking-wider">
                   <th class="py-2.5 px-3.5 w-20 text-center">Año</th>
                   <th class="py-2.5 px-3.5 w-24 text-center">Semana</th>
                   <th class="py-2.5 px-3.5 w-36 text-right">Recepción MPS</th>
@@ -196,7 +196,7 @@ interface OpcionFiltro {
                 @for (p of atp.periodos; track p.anio + '-' + p.semanaPeriodo) {
                   <tr class="hover:bg-slate-50/70 transition-colors">
                     <td class="py-2.5 px-3.5 text-center font-mono text-slate-600">{{ p.anio }}</td>
-                    <td class="py-2.5 px-3.5 text-center font-mono font-semibold text-[#0F172A]">
+                    <td class="py-2.5 px-3.5 text-center font-mono font-semibold text-ink">
                       S{{ p.semanaPeriodo }}
                     </td>
                     <td class="py-2.5 px-3.5 text-right font-mono text-slate-600">
@@ -208,7 +208,7 @@ interface OpcionFiltro {
                     <td class="py-2.5 px-3.5 text-right font-mono">
                       @if ((p.atp ?? 0) < 0) {
                         <span
-                          class="font-bold text-[#DC2626]"
+                          class="font-bold text-danger"
                           pTooltip="ATP negativo: los pedidos firmes superan la recepción (sobreventa)"
                           tooltipPosition="top">
                           {{ p.atp | number: '1.0-4' }}
@@ -223,22 +223,22 @@ interface OpcionFiltro {
                           <div
                             class="h-full rounded-full"
                             [ngClass]="{
-                              'bg-[#DC2626]': (p.atp ?? 0) < 0,
-                              'bg-[#2563EB]': (p.atp ?? 0) >= 0,
+                              'bg-danger': (p.atp ?? 0) < 0,
+                              'bg-brand': (p.atp ?? 0) >= 0,
                             }"
                             [style.width.%]="barraPct(p.atp)"></div>
                         </div>
-                        <span class="text-[10px] text-slate-400 font-mono w-9 text-right">{{ barraPct(p.atp) }}%</span>
+                        <span class="text-[10px] text-muted font-mono w-9 text-right">{{ barraPct(p.atp) }}%</span>
                       </div>
                     </td>
                   </tr>
                 } @empty {
                   <tr>
-                    <td colspan="6" class="py-12 text-center text-[#64748B]">
+                    <td colspan="6" class="py-12 text-center text-muted">
                       <div class="flex flex-col items-center justify-center space-y-1.5">
                         <i class="pi pi-chart-bar text-2xl text-slate-300"></i>
                         <p class="font-medium text-slate-700 text-sm">Sin bandas ATP en el rango</p>
-                        <p class="text-[11px] text-slate-400">
+                        <p class="text-[11px] text-muted">
                           El artículo no tiene recepciones de MPS en el horizonte consultado.
                         </p>
                       </div>
@@ -250,13 +250,13 @@ interface OpcionFiltro {
           </div>
         </div>
       } @else if (!loading() && !error() && !consultado()) {
-        <div class="bg-white rounded-xl border border-dashed border-[#E2E8F0] py-14 text-center">
+        <div class="bg-white rounded-xl border border-dashed border-line py-14 text-center">
           <div class="flex flex-col items-center justify-center gap-2">
-            <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
+            <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-muted">
               <i class="pi pi-chart-line text-xl"></i>
             </div>
             <p class="text-sm font-semibold text-slate-700">Consulta el ATP de un producto terminado</p>
-            <p class="text-[11px] text-slate-400 max-w-md">
+            <p class="text-[11px] text-muted max-w-md">
               Selecciona el artículo y, opcionalmente, el año y el rango de semanas; el ATP se calcula
               por bandas con el stock inicial y la recepción del MPS.
             </p>

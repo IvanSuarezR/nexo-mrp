@@ -14,6 +14,9 @@ import java.time.temporal.WeekFields;
 import java.util.List;
 import java.util.Set;
 
+import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
+
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,6 +42,7 @@ import bo.edu.uagrm.nexomrp.catalog.TipoArticulo;
 import bo.edu.uagrm.nexomrp.inventory.Almacen;
 import bo.edu.uagrm.nexomrp.inventory.AlmacenRepository;
 import bo.edu.uagrm.nexomrp.inventory.StockRepository;
+import bo.edu.uagrm.nexomrp.notification.NotificacionRepository;
 import bo.edu.uagrm.nexomrp.security.Permiso;
 import bo.edu.uagrm.nexomrp.security.PermisoRepository;
 import bo.edu.uagrm.nexomrp.security.Rol;
@@ -102,6 +106,9 @@ class MrpPoliticaLoteIntegrationTest {
     private PermisoRepository permisoRepository;
 
     @Autowired
+    private NotificacionRepository notificacionRepository;
+
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
     private String tokenPlanificador;
@@ -109,6 +116,8 @@ class MrpPoliticaLoteIntegrationTest {
 
     @BeforeEach
     void setUp() throws Exception {
+        TenantContext.setTenantId(1L);
+        notificacionRepository.deleteAll();
         ordenRepository.deleteAll();
         matrizRepository.deleteAll();
         excepcionRepository.deleteAll();
@@ -139,7 +148,15 @@ class MrpPoliticaLoteIntegrationTest {
         usuarioRepository.save(planificador);
 
         tokenPlanificador = obtenerToken("maria@nexomrp.com", "Pass123!");
+        TenantContext.setTenantId(1L);
         unidadPza = unidadMedidaRepository.save(new UnidadMedida("Pieza", "PZA"));
+    }
+
+    /** Las excepciones MRP notifican al planificador; sin esto otras suites no podrían borrar usuarios. */
+    @AfterEach
+    void limpiarNotificaciones() {
+        TenantContext.setTenantId(1L);
+        notificacionRepository.deleteAll();
     }
 
     private String obtenerToken(String email, String password) throws Exception {
@@ -154,7 +171,7 @@ class MrpPoliticaLoteIntegrationTest {
 
     @Test
     void testCasoA_CantidadFijaMinimoYMultiplo() throws Exception {
-        // Caso A de feedback.md: NN = 15, L_min = 50, L_mult = 25 => Q = 50
+        // Caso A de docs/sprint-2/guia-integracion-mrp-reportes.md: NN = 15, L_min = 50, L_mult = 25 => Q = 50
         Articulo artA = new Articulo(unidadPza, "ART-CASO-A", "Artículo Prueba Caso A",
                 TipoArticulo.PRODUCTO_TERMINADO, OrigenArticulo.FABRICADO, 0, BigDecimal.ZERO);
         artA.setLowLevelCode(0);
@@ -205,7 +222,7 @@ class MrpPoliticaLoteIntegrationTest {
 
     @Test
     void testCasoB_CantidadFijaRedondeoMultiploSuperior() throws Exception {
-        // Caso B de feedback.md: NN = 60, L_min = 50, L_mult = 25 => Q = 75
+        // Caso B de docs/sprint-2/guia-integracion-mrp-reportes.md: NN = 60, L_min = 50, L_mult = 25 => Q = 75
         Articulo artB = new Articulo(unidadPza, "ART-CASO-B", "Artículo Prueba Caso B",
                 TipoArticulo.PRODUCTO_TERMINADO, OrigenArticulo.FABRICADO, 0, BigDecimal.ZERO);
         artB.setLowLevelCode(0);
@@ -336,4 +353,9 @@ class MrpPoliticaLoteIntegrationTest {
                 .andExpect(jsonPath("$.politicaLote").value("POQ"))
                 .andExpect(jsonPath("$.periodosPoq").value(4));
     }
+    @AfterEach
+    void limpiarTenantContextTest() {
+        TenantContext.clear();
+    }
+
 }

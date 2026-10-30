@@ -84,7 +84,15 @@ public class ReportService {
 
     private Long resolveTenantId() {
         Long tenantId = TenantContext.getTenantId();
-        return tenantId != null ? tenantId : TenantContext.DEFAULT_TENANT_ID;
+        if (tenantId != null) {
+            return tenantId;
+        }
+        var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated()
+                && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)) {
+            throw new IllegalStateException("No se pueden generar reportes sin un contexto de tenant activo");
+        }
+        return TenantContext.requireTenantId();
     }
 
     public MrpCorrida resolveCorrida(Long corridaId) {
@@ -132,23 +140,37 @@ public class ReportService {
             Long corridaId, String clasificacionAbc, String origen, Integer page, Integer size) {
 
         MrpCorrida corrida = resolveCorrida(corridaId);
-        List<ArticuloInventarioItem> itemsInventario = generarItemsInventarioProyectado(corrida, clasificacionAbc, origen);
+        List<MrpMatrizPeriodo> matriz = matrizRepository.findByCorridaIdWithArticulo(corrida.getId(), corrida.getEmpresaId());
+        List<ArticuloInventarioItem> itemsInventario = generarItemsInventarioProyectado(corrida, matriz, clasificacionAbc, origen);
+
+        // El inventario proyectado ya incluye las órdenes planificadas, que lo llevan justo al stock de
+        // seguridad; lo que faltaría sin ellas es la necesidad neta de la semana.
+        Map<String, BigDecimal> necesidadNeta = new HashMap<>();
+        for (MrpMatrizPeriodo m : matriz) {
+            if (m.getNecesidadesNetas() != null) {
+                necesidadNeta.put(claveSemana(m.getArticulo().getId(), m.getAnio(), m.getPeriodoSemana()),
+                        m.getNecesidadesNetas());
+            }
+        }
 
         List<FaltanteCriticoItem> faltantes = new ArrayList<>();
 
         for (ArticuloInventarioItem item : itemsInventario) {
-            // Buscar primer periodo en alerta QUIEBRE o SEGURIDAD
+            // Buscar el primer periodo en alerta QUIEBRE o SEGURIDAD en el que realmente falte algo
             for (PeriodoInventarioItem p : item.periodos()) {
                 if ("QUIEBRE".equals(p.alerta()) || "SEGURIDAD".equals(p.alerta())) {
-                    BigDecimal deficit = item.stockSeguridad().subtract(p.inventarioProyectado());
-                    BigDecimal cantidadFaltante = deficit.compareTo(BigDecimal.ZERO) > 0 ? deficit : BigDecimal.ZERO;
+                    BigDecimal deficit = item.stockSeguridad().subtract(p.inventarioProyectado()).max(BigDecimal.ZERO);
+                    BigDecimal cantidadFaltante = deficit.max(necesidadNeta.getOrDefault(
+                            claveSemana(item.articuloId(), p.anio(), p.semana()), BigDecimal.ZERO));
                     if ("QUIEBRE".equals(p.alerta()) && p.inventarioProyectado().compareTo(BigDecimal.ZERO) < 0) {
-                        cantidadFaltante = p.inventarioProyectado().abs().add(item.stockSeguridad());
+                        cantidadFaltante = cantidadFaltante.max(p.inventarioProyectado().abs().add(item.stockSeguridad()));
+                    }
+                    if (cantidadFaltante.signum() <= 0) {
+                        continue; // en el stock de seguridad sin necesidad neta: no falta nada
                     }
 
                     // Determinar acción recomendada según origen del artículo
-                    String accion = (item.clasificacionAbc() != null && item.clasificacionAbc().contains("FABRICADO"))
-                            ? "PRODUCCION" : "COMPRA";
+                    String accion = "FABRICADO".equals(item.origen()) ? "PRODUCCION" : "COMPRA";
 
                     faltantes.add(new FaltanteCriticoItem(
                             item.articuloId(),
@@ -168,8 +190,9 @@ public class ReportService {
             }
         }
 
-        // Ordenar por semana del primer quiebre ASC, luego por cantidad faltante DESC
-        faltantes.sort(Comparator.comparing(FaltanteCriticoItem::semanaPrimerQuiebre)
+        // Ordenar por fecha del primer quiebre ASC (la semana sola no basta si el horizonte cruza
+        // el fin de año), luego por cantidad faltante DESC
+        faltantes.sort(Comparator.comparing(FaltanteCriticoItem::fechaEstimada)
                 .thenComparing(FaltanteCriticoItem::cantidadFaltante, Comparator.reverseOrder()));
 
         if (page != null && size != null && size > 0) {
@@ -181,13 +204,24 @@ public class ReportService {
         return faltantes;
     }
 
+    private static String claveSemana(Long articuloId, int anio, int semana) {
+        return articuloId + "-" + anio + "-" + semana;
+    }
+
     private List<ArticuloInventarioItem> generarItemsInventarioProyectado(
             MrpCorrida corrida, String clasificacionAbc, String origen) {
+        return generarItemsInventarioProyectado(corrida,
+                matrizRepository.findByCorridaIdWithArticulo(corrida.getId(), corrida.getEmpresaId()),
+                clasificacionAbc, origen);
+    }
 
-        List<MrpMatrizPeriodo> matriz = matrizRepository.findByCorridaIdWithArticulo(corrida.getId());
+    private List<ArticuloInventarioItem> generarItemsInventarioProyectado(
+            MrpCorrida corrida, List<MrpMatrizPeriodo> matriz, String clasificacionAbc, String origen) {
 
-        // 1. Cargar mapa de stock físico actual por artículo
-        List<Stock> allStocks = stockRepository.findAllWithArticuloAndAlmacen();
+        Long empresaId = corrida.getEmpresaId();
+
+        // 1. Cargar mapa de stock físico actual por artículo filtrado por empresa
+        List<Stock> allStocks = stockRepository.findAllByEmpresaIdWithArticuloAndAlmacen(empresaId);
         Map<Long, BigDecimal> stockMap = new HashMap<>();
         for (Stock s : allStocks) {
             if (s.getArticulo() != null) {
@@ -195,8 +229,8 @@ public class ReportService {
             }
         }
 
-        // 2. Cargar parámetros de planificación por artículo
-        List<ParametroPlanificacion> allParams = parametroPlanificacionRepository.findAllWithArticulo();
+        // 2. Cargar parámetros de planificación por artículo filtrados por empresa
+        List<ParametroPlanificacion> allParams = parametroPlanificacionRepository.findAllByEmpresaIdWithArticulo(empresaId);
         Map<Long, BigDecimal> ssMap = new HashMap<>();
         for (ParametroPlanificacion p : allParams) {
             if (p.getArticulo() != null) {
@@ -230,7 +264,8 @@ public class ReportService {
             BigDecimal ss = ssMap.getOrDefault(a.getId(), BigDecimal.ZERO);
 
             List<MrpMatrizPeriodo> periodosArticulo = entry.getValue();
-            periodosArticulo.sort(Comparator.comparing(MrpMatrizPeriodo::getPeriodoSemana));
+            periodosArticulo.sort(Comparator.comparing(MrpMatrizPeriodo::getAnio)
+                    .thenComparing(MrpMatrizPeriodo::getPeriodoSemana));
 
             List<PeriodoInventarioItem> periodosItems = new ArrayList<>();
 
@@ -264,6 +299,7 @@ public class ReportService {
                     a.getDescripcion(),
                     a.getUnidadMedida() != null ? a.getUnidadMedida().getSimbolo() : "U",
                     a.getClasificacionAbc() != null ? a.getClasificacionAbc().name() : "-",
+                    a.getOrigen() != null ? a.getOrigen().name() : null,
                     stockActual,
                     ss,
                     periodosItems

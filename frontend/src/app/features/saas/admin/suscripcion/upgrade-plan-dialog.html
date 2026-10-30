@@ -1,0 +1,213 @@
+<p-dialog
+  [visible]="visible()"
+  (visibleChange)="onVisibleChange($event)"
+  [modal]="true"
+  [dismissableMask]="!procesando()"
+  [closeOnEscape]="!procesando()"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '68rem', maxWidth: '96vw' }"
+  [contentStyle]="{ padding: '0' }"
+>
+  <ng-template #header>
+    <div class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-6">
+      <h2 class="text-base font-bold text-ink sm:text-lg">Mejorar tu plan</h2>
+      <!-- Pasos -->
+      <ol class="flex items-center gap-2 text-meta font-semibold" aria-label="Pasos">
+        <li class="flex items-center gap-1.5" [class]="paso() === 'plan' ? 'text-brand' : 'text-muted'"
+          [attr.aria-current]="paso() === 'plan' ? 'step' : null">
+          <span class="flex h-5 w-5 items-center justify-center rounded-full text-meta"
+            [class]="paso() === 'plan' ? 'bg-brand text-[var(--tenant-primary-contrast)]' : 'bg-emerald-600 text-white'">
+            @if (paso() === 'plan') { 1 } @else { <i class="pi pi-check text-[9px]" aria-hidden="true"></i> }
+          </span>
+          Elige tu plan
+        </li>
+        <li aria-hidden="true" class="h-px w-6 bg-line"></li>
+        <li class="flex items-center gap-1.5" [class]="paso() === 'pago' ? 'text-brand' : 'text-muted'"
+          [attr.aria-current]="paso() === 'pago' ? 'step' : null">
+          <span class="flex h-5 w-5 items-center justify-center rounded-full text-meta"
+            [class]="paso() === 'pago' ? 'bg-brand text-[var(--tenant-primary-contrast)]' : 'bg-subtle text-muted'">2</span>
+          Paga
+        </li>
+      </ol>
+    </div>
+  </ng-template>
+
+  <div class="space-y-5 px-4 pb-5 sm:px-6">
+    @if (errorPago()) {
+      <div role="alert" class="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-meta font-medium text-rose-700">
+        <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+        <span>{{ errorPago() }}</span>
+      </div>
+    }
+
+    @if (cargandoPlanes()) {
+      <div class="flex justify-center py-12">
+        <p-progress-spinner strokeWidth="4" ariaLabel="Cargando planes" />
+      </div>
+    } @else if (paso() === 'plan') {
+      <!-- PASO 1: elegir el plan -->
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-sm text-muted">
+          Tu plan actual es <strong class="text-ink">{{ nombre(planActual()?.nombre) }}</strong>. Elige uno superior:
+          los módulos nuevos se activan apenas se confirma el pago.
+        </p>
+        <div class="inline-flex shrink-0 self-start rounded-lg border border-line bg-subtle p-1" role="radiogroup" aria-label="Periodicidad del pago">
+          <button type="button" role="radio" [attr.aria-checked]="periodicidad() === 'MENSUAL'" (click)="cambiarPeriodo('MENSUAL')"
+            class="rounded-md px-3 py-1.5 text-meta font-semibold"
+            [class]="periodicidad() === 'MENSUAL' ? 'bg-card text-ink shadow-xs' : 'text-muted hover:text-ink'">
+            Mensual
+          </button>
+          <button type="button" role="radio" [attr.aria-checked]="periodicidad() === 'ANUAL'" (click)="cambiarPeriodo('ANUAL')"
+            class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-meta font-semibold"
+            [class]="periodicidad() === 'ANUAL' ? 'bg-card text-ink shadow-xs' : 'text-muted hover:text-ink'">
+            Anual
+            <span class="rounded bg-emerald-100 px-1.5 py-0.5 text-meta font-bold text-emerald-800">-20 %</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid gap-4"
+        [class]="superiores().length === 1 ? 'mx-auto w-full max-w-md grid-cols-1' : 'grid-cols-1 sm:grid-cols-2 ' + (superiores().length > 2 ? 'lg:grid-cols-3' : '')">
+        @for (resumen of superiores(); track resumen.plan.id) {
+          <article class="relative flex flex-col rounded-2xl border-2 bg-card p-5"
+            [class]="recomendado()?.plan?.id === resumen.plan.id || superiores().length === 1 ? 'border-brand shadow-md' : 'border-line'">
+            @if (recomendado()?.plan?.id === resumen.plan.id) {
+              <span class="absolute -top-3 left-5 rounded-full bg-brand px-2.5 py-0.5 text-meta font-bold text-[var(--tenant-primary-contrast)]">
+                Recomendado
+              </span>
+            }
+            <h3 class="text-lg font-bold text-ink">{{ resumen.nombre }}</h3>
+            <p class="mt-1 line-clamp-2 min-h-[2.5rem] text-meta text-muted">{{ resumen.plan.descripcion }}</p>
+
+            <div class="mt-4">
+              <span class="text-3xl font-bold tracking-tight text-ink">USD {{ precioMensualVisible(resumen) | number: '1.0-2' }}</span>
+              <span class="text-meta text-muted"> / mes</span>
+              <p class="mt-0.5 h-4 text-meta font-semibold" [class]="periodicidad() === 'ANUAL' ? 'text-emerald-700' : 'text-muted'">
+                @if (periodicidad() === 'ANUAL') {
+                  USD {{ calcularPrecio(resumen.plan) | number: '1.2-2' }} al año · ahorras USD {{ ahorro(resumen) | number: '1.0-2' }}
+                } @else {
+                  Facturado cada mes
+                }
+              </p>
+            </div>
+
+            <ul class="mt-4 grid grid-cols-1 gap-1.5 border-y border-line py-3 text-meta text-ink">
+              @for (limite of resumen.limites; track limite.icono) {
+                <li class="flex items-center gap-2">
+                  <i class="pi {{ limite.icono }} w-4 text-center text-muted" aria-hidden="true"></i>{{ limite.texto }}
+                </li>
+              }
+            </ul>
+
+            <p class="mt-3 text-meta font-bold uppercase tracking-wider text-muted">
+              {{ resumen.anterior ? 'Todo lo de ' + resumen.anterior + ', más:' : 'Incluye:' }}
+            </p>
+            <ul class="mt-2 flex-1 space-y-1.5 text-meta text-ink">
+              @for (novedad of resumen.novedades; track novedad) {
+                <li class="flex items-start gap-2">
+                  <i class="pi pi-check mt-0.5 text-[11px] text-emerald-600" aria-hidden="true"></i>{{ novedad }}
+                </li>
+              }
+            </ul>
+
+            <button type="button" (click)="elegirYContinuar(resumen.plan.id)"
+              class="mt-5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl text-sm font-bold"
+              [class]="recomendado()?.plan?.id === resumen.plan.id || superiores().length === 1
+                ? 'bg-brand text-[var(--tenant-primary-contrast)] hover:bg-brand-strong'
+                : 'border border-line bg-card text-ink hover:bg-subtle'">
+              Elegir {{ resumen.nombre }}
+              <i class="pi pi-arrow-right text-meta" aria-hidden="true"></i>
+            </button>
+          </article>
+        } @empty {
+          <div class="rounded-xl border border-line bg-subtle p-8 text-center text-sm text-muted sm:col-span-2 lg:col-span-3">
+            <i class="pi pi-star text-xl text-muted" aria-hidden="true"></i>
+            <p class="mt-2 font-semibold text-ink">Ya tienes el plan más completo.</p>
+            <p class="mt-1">Si necesitas más capacidad, escribe al equipo de NexoMRP.</p>
+          </div>
+        }
+      </div>
+
+      <div class="flex flex-col gap-2 rounded-xl bg-subtle px-4 py-3 text-meta text-muted sm:flex-row sm:items-center sm:justify-between">
+        <p><span class="font-semibold text-ink">Todos los planes incluyen:</span> {{ incluidoEnTodos }}.</p>
+        <button type="button" (click)="verComparacion.set(!verComparacion())" [attr.aria-expanded]="verComparacion()"
+          aria-controls="comparacion-planes"
+          class="inline-flex shrink-0 items-center gap-1.5 font-semibold text-brand hover:underline">
+          {{ verComparacion() ? 'Ocultar la comparación' : 'Comparar planes en detalle' }}
+          <i class="pi text-[10px]" [class.pi-chevron-down]="!verComparacion()" [class.pi-chevron-up]="verComparacion()" aria-hidden="true"></i>
+        </button>
+      </div>
+      @if (verComparacion()) {
+        <div id="comparacion-planes">
+          <app-comparar-planes [planes]="planes()" [periodicidad]="periodicidad()" [resaltar]="planActual()?.id ?? null" />
+        </div>
+      }
+    } @else if (planSeleccionado(); as plan) {
+      <!-- PASO 2: pagar -->
+      <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <section aria-label="Pago">
+          <app-pago-saas
+            #pago
+            [plan]="plan"
+            [periodicidad]="periodicidad()"
+            [email]="suscripcion()?.empresa?.adminEmail || ''"
+            [nit]="suscripcion()?.empresa?.nit || ''"
+          />
+        </section>
+
+        <aside class="h-fit space-y-4 rounded-2xl border border-line bg-subtle p-4" aria-label="Resumen del pedido">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-meta font-bold uppercase tracking-wider text-muted">Tu pedido</p>
+              <p class="text-lg font-bold text-ink">Plan {{ nombre(plan.nombre) }}</p>
+            </div>
+            <button type="button" (click)="paso.set('plan')" [disabled]="procesando()"
+              class="text-meta font-semibold text-brand hover:underline disabled:opacity-50">Cambiar</button>
+          </div>
+          <div class="inline-flex w-full rounded-lg border border-line bg-card p-1" role="radiogroup" aria-label="Periodicidad del pago">
+            <button type="button" role="radio" [attr.aria-checked]="periodicidad() === 'MENSUAL'" (click)="cambiarPeriodo('MENSUAL')"
+              [disabled]="procesando()"
+              class="flex-1 rounded-md px-3 py-1.5 text-meta font-semibold"
+              [class]="periodicidad() === 'MENSUAL' ? 'bg-brand-soft text-brand' : 'text-muted hover:text-ink'">Mensual</button>
+            <button type="button" role="radio" [attr.aria-checked]="periodicidad() === 'ANUAL'" (click)="cambiarPeriodo('ANUAL')"
+              [disabled]="procesando()"
+              class="flex-1 rounded-md px-3 py-1.5 text-meta font-semibold"
+              [class]="periodicidad() === 'ANUAL' ? 'bg-brand-soft text-brand' : 'text-muted hover:text-ink'">Anual -20 %</button>
+          </div>
+          @if (resumenSeleccionado(); as r) {
+            <ul class="space-y-1.5 text-meta text-ink">
+              @for (novedad of r.novedades; track novedad) {
+                <li class="flex items-start gap-2"><i class="pi pi-check mt-0.5 text-[11px] text-emerald-600" aria-hidden="true"></i>{{ novedad }}</li>
+              }
+              @for (limite of r.limites; track limite.icono) {
+                <li class="flex items-start gap-2"><i class="pi {{ limite.icono }} mt-0.5 text-[11px] text-muted" aria-hidden="true"></i>{{ limite.texto }}</li>
+              }
+            </ul>
+          }
+          <dl class="space-y-1 border-t border-line pt-3 text-meta">
+            <div class="flex justify-between"><dt class="text-muted">Periodo</dt><dd class="font-semibold text-ink">{{ periodicidad() === 'ANUAL' ? '12 meses' : '1 mes' }}</dd></div>
+            @if (periodicidad() === 'ANUAL') {
+              <div class="flex justify-between"><dt class="text-muted">Ahorro</dt><dd class="font-semibold text-emerald-700">USD {{ ahorroDe(plan) | number: '1.2-2' }}</dd></div>
+            }
+            <div class="flex items-baseline justify-between pt-1">
+              <dt class="font-semibold text-ink">Total</dt>
+              <dd class="text-2xl font-bold text-ink">USD {{ calcularPrecio(plan) | number: '1.2-2' }}</dd>
+            </div>
+          </dl>
+          <button type="button" (click)="confirmarPago()" [disabled]="procesando()"
+            class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand text-sm font-bold text-[var(--tenant-primary-contrast)] shadow-sm hover:bg-brand-strong disabled:opacity-50">
+            @if (procesando()) {
+              <i class="pi pi-spin pi-spinner text-meta" aria-hidden="true"></i>Procesando…
+            } @else {
+              <i class="pi pi-lock text-meta" aria-hidden="true"></i>{{ etiquetaBoton() }}
+            }
+          </button>
+          <p class="text-center text-meta text-muted">
+            {{ esPagoQr() ? 'El plan cambia cuando el equipo de NexoMRP verifica tu comprobante.' : 'El plan cambia en cuanto se confirma el pago.' }}
+          </p>
+        </aside>
+      </div>
+    }
+  </div>
+</p-dialog>

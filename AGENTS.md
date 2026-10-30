@@ -4,10 +4,52 @@ NexoMRP: monolito modular (Spring Boot 4 + Angular 22) para planificación de re
 de materiales (MRP). **El idioma de trabajo del proyecto es español**: documentación, commits,
 comentarios y respuestas deben ir en español.
 
-> ⚠️ **Estado de integración del Sprint 2: INCOMPLETO.** `main`/`staging-main` NO reflejan el
-> trabajo del Sprint 2. El código del sprint está repartido en varias ramas divergentes que
-> todavía no se unificaron. Lee la sección "Estado de ramas y unificación" antes de asumir que
-> una funcionalidad "no existe" mirando solo `main`.
+> **Estado al 30/10/2026.** `staging-main` integra el Sprint 2 (13 HU, backend y UI) y el
+> **Sprint Especial** completo (HU-48…54: SaaS, tres niveles de usuario, bitácora de auditoría,
+> reportes/BI con QBE traducido por IA, personalización, respaldos y app móvil en `mobile/` con guía
+> de ayuda), más el manual de usuario. `main` (producción) tiene solo el Sprint 2 (desplegado el
+> 21/10): el paso a producción es un PR `staging-main` → `main` y requiere aprobación. Estado por HU
+> en `docs/sprint-especial/README.md`; qué cambió del 28 al 30/10, lecciones y pendientes en
+> `docs/sprint-especial/cambios-2026-10-28-al-30.md`. Las mejoras del 30/10 (consola del Super Admin
+> con ficha de empresa, ajuste de suscripción, miembros y bitácoras con clave; mejora de plan en dos
+> pasos; Configuración y modo oscuro por persona, `V42`; asistente del manual con IA en web y celular;
+> app sin "Servidor") están en `docs/sprint-especial/cambios-2026-10-30-mejoras.md`. Las secciones
+> "Estado de ramas" y "Plan de implementación" de abajo son el registro histórico de la unificación
+> del Sprint 2.
+>
+> Documentación: índice en `docs/README.md` (por tema y por sprint/módulo).
+
+## Para retomar el trabajo (personas y asistentes de IA)
+
+1. Lee `docs/sprint-especial/cambios-2026-10-28-al-30.md` y `cambios-2026-10-30-mejoras.md` (qué se
+   hizo y qué falta) y el capítulo del manual (`docs/manual-usuario/`) de la pantalla que vas a tocar.
+2. Menú y rutas por **permiso** (`permission` / `permissionGuard`), no por rol fijo: las empresas
+   crean roles propios. `roleGuard` solo para administración o plataforma.
+3. Si cambias un botón, un texto o un flujo, actualiza el manual y el tema del asistente:
+   `backend/src/main/resources/ayuda/web.json` (web) y, si la tarea existe en el celular,
+   `mobile/assets/guia.json`, copiándolo sobre `backend/src/main/resources/ayuda/movil.json` (una
+   prueba falla si difieren). Guía en `docs/sprint-especial/ayuda/asistente-del-manual.md`.
+4. En la interfaz no van etiquetas de proceso ("HU-xx", "Sprint") ni códigos internos: nombres
+   legibles.
+5. PrimeNG 22: `class`, no `styleClass`, en `p-select` (ver `docs/arquitectura/frontend-guia.md`).
+6. Credenciales solo por nombre de variable (`.env.verify.local` es local y está ignorado por git).
+   Anula en las pruebas las variables locales que puedan filtrarse (`application-test.yml`).
+7. Documenta cada cambio en el `.md` de su módulo (`docs/<sprint>/<módulo>/`) y verifica viendo la
+   pantalla en modo claro y oscuro, no solo con pruebas.
+
+## UI/UX skills
+
+Estética, accesibilidad, prohibiciones, voz e íconos del proyecto están en `.ux-profile.md` (lo leen
+los skills de vectorlab-ux-skills y `frontend-design`). Edítalo directamente si cambian.
+Antes de tocar UI o textos, lee `.ux-profile.md` y el skill del tema (`page-patterns`, `viewports`,
+`forms`, `surfaces`, `loaders`, `empty-states`, `motion`). Antes de crear una página, nombra su
+patrón con `page-patterns` (el esqueleto de listado está en la guía del frontend, sección 13).
+Las pantallas deben pasar `viewports` a 375px y 1280px, y el contraste en claro y oscuro.
+Antes de terminar UI, corre `ux-audit`.
+
+Skills de ingeniería por tarea: `code-review` antes de abrir un PR, `testing-strategy` al diseñar
+pruebas de una HU, `debug` ante un error sin causa clara, `deploy-checklist` antes del PR
+`staging-main` → `main` (migraciones Flyway y secretos) y `tech-debt` para priorizar limpieza.
 
 ---
 
@@ -36,8 +78,21 @@ npm test                 # Vitest vía @angular/build:unit-test (NO Karma)
 npm test -- --run src/app/routes.spec.ts   # un solo spec
 npm start                # ng serve + proxy a localhost:8080
 npm run build
-npm run lint             # solo existe en las ramas con eslint.config.js (main/ev-H)
+npm run lint             # ESLint con las reglas de fronteras (eslint.config.js)
 ```
+
+App móvil (Flutter 3.47, Android):
+
+```bash
+cd mobile
+flutter pub get
+flutter analyze && flutter test
+flutter build apk --release --split-per-abi   # APK por arquitectura (el de x86_64 para MEmu); apunta a la nube
+flutter build apk --release --split-per-abi --dart-define=API_URL=http://127.0.0.1:8080   # APK contra el backend local
+adb reverse tcp:8080 tcp:8080                 # el emulador o el teléfono usan el backend local
+```
+
+- La app **no pide servidor**: depuración → `127.0.0.1:8080`; release → la nube, salvo `API_URL`.
 
 - **`frontend/src/environments/license.ts` está en `.gitignore` y lo importa `app.config.ts`**:
   sin él fallan `build` y `test`. CI lo crea copiando `license.example.ts`. No lo subas.
@@ -51,15 +106,18 @@ npm run lint             # solo existe en las ramas con eslint.config.js (main/e
 - `test`: H2 en memoria, Flyway off, `create-drop`. Anota las pruebas nuevas con
   `@ActiveProfiles("test")`.
 - `postgres`: Flyway **on** y `ddl-auto=validate` (el esquema lo manda Flyway).
-- Verificación previa a merge (lo que corre CI): `./mvnw -B -ntp verify` en backend y
-  `npm test && npm run build` en frontend.
+- Verificación previa a merge (lo que corre CI): `./mvnw -B -ntp verify` en backend,
+  `npm test && npm run build` en frontend y `flutter analyze && flutter test` en `mobile/`.
+- Las pruebas sobre PostgreSQL (`*PostgresIntegrationTest`) solo corren con
+  `NEXOMRP_TEST_POSTGRES_URL`, `…_USERNAME` y `…_PASSWORD` definidas.
 
 ## Arquitectura backend
 
 - Paquete raíz `bo.edu.uagrm.nexomrp`. Cada dominio es autocontenido
   (controller / service / modelo / repo / DTO): `auth`, `catalog`, `bom`, `inventory`,
-  `settings`, `security`, `system`, `common`, `config`; más los del Sprint 2
-  (`mrp`, `reports`, `notification`, `demand`, `compras`, `config/tenant` — según rama).
+  `settings`, `security`, `system`, `common`, `config`; Sprint 2: `mrp`, `reports`,
+  `notification`, `demand`, `compras`; Sprint Especial: `saas`, `config/tenant`, `auditoria`,
+  `respaldos` y `common/almacenamiento` (archivos locales o Google Cloud Storage).
 - Un dominio puede usar servicios públicos de otro, pero **no** acceder directamente a sus
   repositorios ni tablas.
 - Migraciones Flyway en `backend/src/main/resources/db/migration/V{n}__nombre.sql`. No edites
@@ -71,11 +129,20 @@ npm run lint             # solo existe en las ramas con eslint.config.js (main/e
   arranca.** Roles → `ROLE_*`, permisos → `PERMISO_*`.
 - Rutas públicas: `/api/auth/login`, `/api/system/info`, `/actuator/health/**`.
   `/api/users/**` solo ADMINISTRADOR.
-- **Multi-tenant** (existe en `bruno`/`ev-H`, NO en `main`): `TenantContext` (ThreadLocal)
-  resuelto por `TenantInterceptor` desde el claim JWT `empresaId` o la cabecera `X-Tenant-Id`;
-  si falta, usa el tenant por defecto `1`. Las consultas deben filtrar por `id_empresa`.
+- **Multi-tenant**: `TenantContext` (ThreadLocal) lo fija `TenantInterceptor` solo desde el claim
+  JWT `empresaId`; la cabecera `X-Tenant-Id` se ignora (el intento del Super Admin queda en el log).
+  Un usuario sin empresa recibe 403. Las entidades extienden `TenantEntity` (`@TenantId`); sin tenant,
+  Hibernate usa un centinela que no devuelve filas. Para tareas en segundo plano: `TenantContext.runAs`.
+- **Niveles**: Super Admin (plataforma: `/api/saas/**`, `/api/users`, `/api/roles`,
+  `/api/auditoria`; `PlataformaAccesoInterceptor` le niega los datos de las empresas), Admin y Usuario.
+- Interceptores de plan: `SuscripcionInterceptor` (402 sin suscripción activa) y
+  `PlanModuleInterceptor` (403 si el plan no incluye el módulo).
 - Convenciones de código: `.editorconfig` (Java 4 espacios, resto 2). Prettier del frontend:
   `printWidth 100`, `singleQuote`. Commits `feat(mrp): ...`, `fix(users): ...`, `docs: ...`.
+- Frontend: colores con los tokens del tema (`text-ink`, `bg-card`, `border-line`, `bg-brand`…), nunca
+  fijos (`text-[#0F172A]`): así siguen el color de la empresa y el modo oscuro
+  (`docs/arquitectura/frontend-guia.md`, sección 12). Las etiquetas del menú se traducen como
+  `MENU.<etiqueta>` en `public/i18n/es.json` y `en.json`.
 
 ## Flujo git
 
@@ -84,9 +151,8 @@ npm run lint             # solo existe en las ramas con eslint.config.js (main/e
 - Ramas de trabajo: `feature/sp-XX-descripcion`, `fix/descripcion`.
 - No versionar `.env`, `license.ts` ni `backend/data/`.
 
-> Nota: el `ci.yml` de `main` hoy es **solo manual** (`workflow_dispatch`); el de las ramas
-> feature se dispara con push a `staging-main`. Revisa el archivo de la rama antes de asumir
-> cuándo corre CI.
+> `ci.yml` corre en cada push a `staging-main`, en los PR hacia `staging-main` o `main` y a mano;
+> publica el APK de la app móvil como artefacto `nexomrp-movil-apk`.
 
 ---
 
@@ -115,24 +181,26 @@ Datos clave:
 
 | HU | Requerimiento | PHU | Estado real | Falta |
 |---|---|---:|---|---|
-| HU-16 | Registro de pedidos de clientes | 5 | ✅ backend en `integration/sprint2` (`demand`, con `id_empresa`, `V15` permisos) | UI (Sp2-03) |
-| HU-17 | Plan Maestro de Producción (MPS) | 8 | ✅ backend (`/api/mps` + consolidación de pedidos firmes; `V16` permisos) | UI (Sp2-08) |
-| HU-18 | Disponible para prometer (ATP) | — | ✅ backend (`GET /api/mps/atp`, persistido al consolidar) | UI (Sp2-08) |
+| HU-16 | Registro de pedidos de clientes | 5 | ✅ backend (`demand`, con `id_empresa`, `V15` permisos) + UI `/produccion/pedidos-clientes` | — |
+| HU-17 | Plan Maestro de Producción (MPS) | 8 | ✅ backend (`/api/mps` + consolidación de pedidos firmes; `V16` permisos) + UI `/produccion/mps` | — |
+| HU-18 | Disponible para prometer (ATP) | — | ✅ backend (`GET /api/mps/atp`, persistido al consolidar) + pestaña ATP del MPS | — |
 | HU-19 | Cálculo MRP | 13 | ✅ `bruno`/`ev-H` (`MrpController`, 6 endpoints) | — |
 | HU-20 | Políticas de dimensionamiento de lote | 5 | ✅ `bruno`/`ev-H` | — |
 | HU-21 | Órdenes planificadas con desfase | 5 | ✅ `bruno`/`ev-H` | — |
 | HU-22 | Mensajes de excepción | 5 | ✅ `bruno`/`ev-H` | — |
-| HU-23 | Pegging visible | — | ✅ backend (`/api/mrp/corridas/{id}/pegging`, agregado) | UI |
-| HU-25 | Gestión de proveedores | 5 | ✅ backend (`/api/proveedores` + artículos; `V17` permisos) | UI |
+| HU-23 | Pegging visible | — | ✅ backend (`/api/mrp/corridas/{id}/pegging`, agregado) + UI `/mrp/pegging` | — |
+| HU-25 | Gestión de proveedores | 5 | ✅ backend (`/api/proveedores` + artículos; `V17` permisos) + UI `/compras/proveedores` | — |
 | HU-37 | Matriz MRP por artículo | 5 | ✅ `bruno`/`ev-H` (`/api/mrp/corridas/{id}/matriz`) | — |
 | HU-38 | Inventario proyectado y faltantes | 5 | ✅ `bruno`/`ev-H` (backend + UI) | — |
 | HU-40 | Exportación Excel/PDF | 5 | ✅ `bruno`/`ev-H` (backend + UI) | — |
 | HU-42 | Notificaciones y alertas | 8 | ✅ `main`/`ev-H`/`Martinez`/`sp2-*` (`NotificacionController`) | — |
 | 2.5 | Base SaaS / multi-tenant | — | ⚠️ tablas V14 + `Long idEmpresa` + `config/tenant` (sin RBAC 2 niveles, backup ni personalización) | Sprint 2.5 |
 
-Resumen: en `integration/sprint2` el **backend de las 11 HU del Sprint 2 está completo**
-(16, 17, 18, 19, 20, 21, 22, 23, 25, 37, 38, 40, 42). Lo pendiente es **frontend** (pedidos, MPS,
-proveedores, ATP y pegging) y el **Sprint 2.5**.
+Resumen: en `staging-main` el **Sprint 2 está completo, backend y UI**
+(16, 17, 18, 19, 20, 21, 22, 23, 25, 37, 38, 40, 42). Lo pendiente es el **Sprint 2.5**.
+La verificación del 28/10 corrigió cuatro defectos (conteo de artículos por corrida, orden de la
+matriz al cruzar el año, acción recomendada de faltantes y alertas de excepción MRP); detalle en
+`docs/sprint-2/verificacion-2026-10-28.md`.
 
 ## Sprint 1 (verificado: COMPLETO en `main`)
 
@@ -193,14 +261,18 @@ a `Long`, entidades `compras`). Ver Fase 1.
 
 ## Documentación del proyecto (fuentes de verdad)
 
+Índice completo en `docs/README.md`. Los documentos nuevos van en `docs/<sprint>/<módulo>/`.
+
 - `sprint2_grupo8.pdf` (117 pág.): documento integral. Sprint 2 en §10.3; backlog HU-01..47 en §10.1.7.
-- `sprint2.5.txt`: los 7 requisitos del Sprint Especial/2.5 (SaaS, RBAC, auditoría, reportes,
+- `docs/sprint-especial/requisitos-docente.txt`: los 7 requisitos del Sprint Especial/2.5 (SaaS, RBAC, auditoría, reportes,
   personalización, backup, app móvil).
-- `db2.5.txt`: **DDL de referencia del esquema 2.5** (SaaS + RBAC + bitácora + tablas MRP).
-  `scripts/sprint2_actualizada.sql` es una versión previa incompleta (sin tablas MRP).
-- `hu19 y 20.md`, `hu38 y 40.md`, `feedback.md`: especificación técnica de HU-19/20/38/40
-  (endpoints, fórmulas APICS). `feedback.md` es la guía de integración backend↔frontend.
-- `front.md`: **guía de arquitectura y patrones del frontend** (stack, carpetas, fronteras,
+- `docs/base-de-datos/db2.5.txt`: **DDL de referencia del esquema 2.5** (SaaS + RBAC + bitácora + tablas MRP).
+  `docs/base-de-datos/historico/sprint2_actualizada.sql` es una versión previa incompleta (sin tablas MRP).
+- `docs/sprint-2/mrp/hu19-hu20-calculo-mrp-y-lotes.md`, `docs/sprint-2/reportes/hu38-hu40-reportes-y-exportacion.md`, `docs/sprint-2/guia-integracion-mrp-reportes.md`: especificación técnica de HU-19/20/38/40
+  (endpoints, fórmulas APICS). `docs/sprint-2/guia-integracion-mrp-reportes.md` es la guía de integración backend↔frontend.
+- `docs/manual-usuario/`: **manual de usuario** (por nivel y por módulo, web y app móvil). Escrito con
+  los textos reales de las pantallas: si cambias un botón o un flujo, actualiza el capítulo.
+- `docs/arquitectura/frontend-guia.md`: **guía de arquitectura y patrones del frontend** (stack, carpetas, fronteras,
   routing, señales/stores, diseño y tokens, tablas, diálogos/formularios, pruebas y checklist).
   Obligatoria para cualquier vista nueva en `frontend/`.
 
@@ -240,7 +312,7 @@ Secuencia Flyway destino (una sola):
    # renombrar V12__sprint2_pedidos_cliente.sql -> V15__sprint2_pedidos_cliente.sql
    ```
    > **Hallazgo:** `V14__sprint2_5_saas.sql` **ya crea** `pedido_cliente` y `pedido_cliente_detalle`
-   > (esquema de `db2.5.txt`), y `mrp_pegging` referencia `pedido_cliente(id_pedido)`. Por tanto el
+   > (esquema de `docs/base-de-datos/db2.5.txt`), y `mrp_pegging` referencia `pedido_cliente(id_pedido)`. Por tanto el
    > `CREATE TABLE` de `sp2-02` colisiona y su esquema es distinto. **El esquema de V14 es autoritativo**:
    - V15 se reduce a **sembrar permisos** del módulo `PEDIDOS` (las tablas ya existen).
    - **Alinear el Java de `demand` al esquema de V14**: `codigo_pedido`, `cliente`, `fecha_emision`,
@@ -279,37 +351,45 @@ Criterio de terminado (Fase 1): `ev-H` + `main` + pedidos integrados, una sola s
 - **Backend**: unificar nombres de paquetes; evitar duplicados de `mrp`/`reports` entre `bruno`
   y el `mrp` parcial de `Martinez` (un solo `MrpService`/`MrpController`). Reconciliar el
   multi-tenant en **una única** clase `TenantContext` (`config/tenant`).
-- Consolidar `scripts/sprint2_actualizada.sql` → `db2.5.txt` como única referencia.
+- Consolidar `docs/base-de-datos/historico/sprint2_actualizada.sql` → `docs/base-de-datos/db2.5.txt` como única referencia.
 - Revisar `pizarro`: eliminar la rama (ya está en `main`).
 - Actualizar `staging-main` (hoy desactualizada) tras integrar.
 
-## Fase 3 — HU del Sprint 2 (backend completo)
+## Fase 3 — HU del Sprint 2 (completo)
 
-Backend terminado; lo pendiente de esta fase es **frontend** y el **Sprint 2.5**:
+Backend y UI terminados (UI en los commits `8e0e522`…`606f96b`); lo pendiente es el **Sprint 2.5**:
 
 - **HU-16 backend**: ✅ `demand` alineado al esquema SaaS de `V14`, multi-tenant y permisos `PEDIDOS` en `V15`.
-  **Falta la UI (Sp2-03)**: la ruta `/pedidos-clientes` sigue siendo *placeholder*.
+  UI en `/produccion/pedidos-clientes`.
 - **HU-17 MPS**: ✅ CRUD `/api/mps` (`MpsController`/`MpsService`/`MpsDtos`), consolidación de
-  pedidos firmes (`POST /api/mps/consolidar`) y permisos `MPS` en `V16`.
-  **Falta la UI (Sp2-08)**.
+  pedidos firmes (`POST /api/mps/consolidar`) y permisos `MPS` en `V16`. UI en `/produccion/mps`.
 - **HU-18 ATP**: ✅ `GET /api/mps/atp` (ATP discreto APICS por bandas, stock vía
   `InventoryService.disponibleTotal`); se persiste en `disponible_para_prometer` al consolidar.
-  Ver `docs/sprint2-hu18-atp.md`.
+  Ver `docs/sprint-2/produccion/hu18-atp.md`.
 - **HU-23 Pegging**: ✅ `GET /api/mrp/corridas/{id}/pegging`; pasada posterior sobre las órdenes
   persistidas, con cadena pedido → PT → componentes (aproximación agregada documentada).
-  Ver `docs/sprint2-hu23-pegging.md`.
+  Ver `docs/sprint-2/mrp/hu23-pegging.md`.
 - **HU-25 Proveedores**: ✅ API completa `/api/proveedores` (+ artículos suministrados), baja
-  lógica y permisos `PROVEEDORES` en `V17`. **Falta la UI**.
-  Ver `docs/sprint2-hu25-proveedores.md`.
+  lógica y permisos `PROVEEDORES` en `V17`. UI en `/compras/proveedores`.
+  Ver `docs/sprint-2/compras/hu25-proveedores.md`.
 - **HU-24** Simulación de escenarios — no implementada.
 - **HU-26..33** Órdenes de compra reales, recepción, producción — no implementadas.
 - **HU-34..36** IA (pronóstico, recomendación, anomalías) — no implementadas.
-- **HU-41** Bitácora de auditoría como API — tabla `caja_negra_log` creada, sin código.
-- **Sprint 2.5 pendiente**: RBAC de 2 niveles (tablas `formulario_vista`/`componente_ui`/
-  `rol_permiso_*` creadas, sin API ni UI), personalización de interfaz
-  (`configuracion_ui_empresa`), backup/restore (`backup_empresa_registro`), reportes QBE/BI/voz,
-  app móvil (HU-43..46). La RLS está **comentada** en `V14` y `db2.5.txt` (PASO 9), pendiente de
-  activar tras el `TenantInterceptor`.
+- **HU-41** Bitácora de auditoría — cubierta por la bitácora inmutable de la HU-50 (`V37`).
+- **Sprint Especial**: HU-48…54 integradas en `staging-main` (`V35`–`V42`; `V41` amplía los planes y
+  `V42` agrega la apariencia propia de cada usuario y el permiso `PERSONALIZACION_EDITAR`).
+  El asistente de reportes por voz (`/api/reportes/asistente-ia/consultar`, pestaña visible solo con
+  el plan Avanzado) interpreta la pregunta por palabras clave, sin un modelo de IA. Las consultas QBE
+  sí se traducen con un modelo compatible con OpenAI si hay clave (`ASISTENTE_IA_ENDPOINT`,
+  `ASISTENTE_IA_API_KEY`, `ASISTENTE_IA_MODELO`; en local, Groq en `.env.verify.local`):
+  `QbeTraductorIa` solo produce la consulta estructurada, la valida campo por campo y, sin clave o si
+  falla, responde el intérprete local. Manual de usuario
+  en `docs/manual-usuario/`; la guía **Ayuda** de la app (`mobile/assets/guia.json` +
+  `mobile/lib/guia.dart`) responde con esos pasos según rol y plan: si cambia una pantalla, actualiza
+  el capítulo del manual y el tema de la guía. Fuera de alcance: RBAC por componente de interfaz
+  (tablas `formulario_vista`/`componente_ui` sin API), librería de Python para análisis y la RLS de PostgreSQL (**comentada** en `V14` y
+  `docs/base-de-datos/db2.5.txt`, PASO 9). Guion de presentación en
+  `docs/sprint-especial/guion-presentacion.md`.
 
 ## Correcciones aplicadas en la integración (Fase 1)
 
@@ -334,11 +414,11 @@ Backend terminado; lo pendiente de esta fase es **frontend** y el **Sprint 2.5**
 ## Riesgos y notas
 
 - No mergear a `main` hasta que `staging-main` esté estable: `main` despliega a producción.
-- Los `.md` de HU y `feedback.md` describen el estado de `bruno`; verifica contra el código
+- Los `.md` de HU y `docs/sprint-2/guia-integracion-mrp-reportes.md` describen el estado de `bruno`; verifica contra el código
   antes de confiar en ellos.
-- `db2.5.txt` y las migraciones de `bruno` crean las tablas del 2.5, pero **no hay Java que las
-  use**: no asumas que la funcionalidad SaaS/RBAC está operativa (el multi-tenant básico sí se usa
-  mediante `config/tenant`).
+- `docs/base-de-datos/db2.5.txt` crea más tablas de las que usa el código (RBAC por componente,
+  `caja_negra_log`): la bitácora real es `bitacora_auditoria` (`V37`) y los respaldos usan
+  `backup_empresa_registro` ampliada en `V38`.
 - **`feature/sp2-02` ya está integrada** en `integration/sprint2` con multi-tenant canónico
   (`Long idEmpresa`), esquema de `V14` y permisos `PEDIDOS`.
 - **`Martinez` no es mergeable tal cual**: su modelo de tenant (`@ManyToOne Empresa` +

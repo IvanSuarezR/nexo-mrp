@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.env.Environment;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,7 +24,13 @@ public class InitialAdminCredentialSynchronizer implements ApplicationRunner {
             UsuarioRepository usuarioRepository,
             PasswordEncoder passwordEncoder,
             @Value("${app.initial-admin.email}") String adminEmail,
-            @Value("${app.initial-admin.password:}") String adminPassword) {
+            @Value("${app.initial-admin.password:}") String adminPassword,
+            Environment environment) {
+        String superAdminEmail = SuperAdminConfiguration.email(environment);
+        if (adminEmail != null && adminEmail.trim().equalsIgnoreCase(superAdminEmail.trim())) {
+            throw new IllegalStateException(
+                    "app.initial-admin.email no puede coincidir con el email configurado para SUPER_ADMIN.");
+        }
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
         this.adminEmail = adminEmail;
@@ -43,12 +50,16 @@ public class InitialAdminCredentialSynchronizer implements ApplicationRunner {
             return;
         }
 
+        if (RolBaseService.SUPER_ADMIN.equalsIgnoreCase(admin.getTipoUsuario())) {
+            return;
+        }
+
         if (!admin.isCredencialInicial()) {
             return;
         }
 
         if (!passwordEncoder.matches(adminPassword, admin.getPasswordHash())) {
-            admin.setPasswordHash(passwordEncoder.encode(adminPassword));
+            admin.cambiarPasswordHashYRevocarTokens(passwordEncoder.encode(adminPassword));
             usuarioRepository.save(admin);
             LOGGER.info("Credencial de la cuenta administrativa inicial sincronizada desde Secret Manager");
         }

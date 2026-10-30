@@ -1,0 +1,60 @@
+name: Datos de demostración
+
+# Prepara la demostración en el servidor desplegado: registra la empresa de demostración (plan
+# Avanzado, pago aprobado) y una segunda con el pago por verificar, carga la fábrica de muebles
+# (artículos, BOM, inventario, proveedores, pedidos, plan maestro y MRP) y crea un usuario por rol.
+# Se puede correr varias veces: lo que ya existe no se duplica. Ver scripts/poblar-produccion.py.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: datos-demo
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  PROJECT_ID: grupo8-mrp
+  REGION: us-central1
+
+jobs:
+  poblar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPER_ADMIN_EMAIL: ${{ secrets.SUPER_ADMIN_EMAIL }}
+      SUPER_ADMIN_PASSWORD: ${{ secrets.SUPER_ADMIN_PASSWORD }}
+      DEMO_ADMIN_EMAIL: ${{ secrets.DEMO_ADMIN_EMAIL }}
+      DEMO_ADMIN_PASSWORD: ${{ secrets.DEMO_ADMIN_PASSWORD }}
+      DEMO_QR_ADMIN_EMAIL: ${{ secrets.DEMO_QR_ADMIN_EMAIL }}
+      DEMO_QR_ADMIN_PASSWORD: ${{ secrets.DEMO_QR_ADMIN_PASSWORD }}
+      DEMO_ALMACENERO_EMAIL: ${{ secrets.DEMO_ALMACENERO_EMAIL }}
+      DEMO_ALMACENERO_PASSWORD: ${{ secrets.DEMO_ALMACENERO_PASSWORD }}
+      DEMO_PLANIFICADOR_EMAIL: ${{ secrets.DEMO_PLANIFICADOR_EMAIL }}
+      DEMO_PLANIFICADOR_PASSWORD: ${{ secrets.DEMO_PLANIFICADOR_PASSWORD }}
+      DEMO_COMPRADOR_EMAIL: ${{ secrets.DEMO_COMPRADOR_EMAIL }}
+      DEMO_COMPRADOR_PASSWORD: ${{ secrets.DEMO_COMPRADOR_PASSWORD }}
+      DEMO_JEFE_PRODUCCION_EMAIL: ${{ secrets.DEMO_JEFE_PRODUCCION_EMAIL }}
+      DEMO_JEFE_PRODUCCION_PASSWORD: ${{ secrets.DEMO_JEFE_PRODUCCION_PASSWORD }}
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v5
+
+      - name: Autenticar en Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+
+      - name: Configurar gcloud
+        uses: google-github-actions/setup-gcloud@v3
+        with:
+          project_id: ${{ env.PROJECT_ID }}
+
+      - name: Obtener la URL del backend
+        run: echo "BACKEND_URL=$(gcloud run services describe nexomrp-backend --region "$REGION" --format='value(status.url)')" >> "$GITHUB_ENV"
+
+      - name: Cargar los datos de demostración
+        run: python3 -u scripts/poblar-produccion.py "$BACKEND_URL"

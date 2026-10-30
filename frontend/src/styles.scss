@@ -4,14 +4,22 @@
 @use "@fontsource/open-sans/500.css" as os500;
 @use "@fontsource/open-sans/600.css" as os600;
 @use "@fontsource/open-sans/700.css" as os700;
+@use "./app/core/theme/tema-oscuro";
 
+// Tokens del tema. Las pantallas usan estas clases (text-ink, bg-card, border-line, bg-brand...)
+// en lugar de colores fijos para seguir el color de la empresa y el modo oscuro.
 @theme {
   --font-sans: 'Open Sans', system-ui, sans-serif;
-  --color-brand: #2563eb;
-  --color-brand-hover: #1d4ed8;
+  --color-brand: var(--tenant-primary, #2563eb);
+  --color-brand-contrast: var(--tenant-primary-contrast, #ffffff);
+  --color-brand-strong: color-mix(in oklab, var(--tenant-primary, #2563eb) 82%, #000);
+  --color-brand-soft: color-mix(in oklab, var(--tenant-primary, #2563eb) 10%, var(--color-card));
+  --color-brand-hover: var(--tenant-secondary, #1d4ed8);
+  --color-brand-hover-contrast: var(--tenant-secondary-contrast, #ffffff);
   --color-app-bg: #eef2f7;
   --color-card: #ffffff;
-  --color-sidebar: #0f172a;
+  --color-subtle: #f8fafc;
+  --color-sidebar: var(--tenant-secondary, #0f172a);
   --color-ink: #0f172a;
   --color-muted: #64748b;
   --color-line: #e2e8f0;
@@ -19,6 +27,41 @@
   --color-warning: #f59e0b;
   --color-danger: #dc2626;
   --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06);
+  --color-accent: var(--tenant-accent, #f59e0b);
+  --color-accent-contrast: var(--tenant-accent-contrast, #000000);
+  /* Texto de apoyo (rótulos, fechas, ayudas): 12 px, el mínimo legible. La raíz mide 14 px, así que
+     text-xs queda en 10,5 px; en lo nuevo usa text-meta. */
+  --text-meta: 12px;
+  --text-meta--line-height: 16px;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-app-bg: #0b1120;
+  --color-card: #111a2e;
+  --color-subtle: #162036;
+  --color-ink: #e6edf7;
+  --color-muted: #94a3b8;
+  --color-line: #23304a;
+  --color-brand-soft: color-mix(in oklab, var(--tenant-primary, #2563eb) 20%, var(--color-card));
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+body {
+  background-color: var(--color-app-bg);
+  color: var(--color-ink);
+}
+
+:root .bg-brand.text-white {
+  color: var(--color-brand-contrast) !important;
+}
+
+:root .hover\:bg-brand-hover.text-white:hover {
+  color: var(--color-brand-hover-contrast) !important;
+}
+
+.page-container {
+  @apply max-w-7xl mx-auto px-4 sm:px-8;
 }
 
 html,
@@ -33,10 +76,11 @@ body {
 
 /* Modal de detalle de articulo - Top Layer Dialog */
 dialog#modal-detalle-articulo {
-  border: 1px solid rgba(226, 232, 240, 0.9);
+  border: 1px solid var(--color-line);
   padding: 0;
   border-radius: 1rem;
-  background-color: #ffffff;
+  background-color: var(--color-card);
+  color: var(--color-ink);
   box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
   margin: auto;
   outline: none;
@@ -81,7 +125,7 @@ dialog#modal-detalle-articulo::backdrop {
 
   .p-paginator-current {
     font-size: 0.75rem !important;
-    color: #64748B !important;
+    color: var(--color-muted) !important;
     margin-right: 0.5rem !important;
   }
 
@@ -97,8 +141,8 @@ dialog#modal-detalle-articulo::backdrop {
   }
 
   .p-paginator-page.p-paginator-page-selected {
-    background-color: #DBEAFE !important;
-    color: #2563EB !important;
+    background-color: color-mix(in srgb, var(--tenant-primary, #2563eb) 16%, var(--color-card)) !important;
+    color: var(--tenant-primary, #2563eb) !important;
     font-weight: 700 !important;
   }
 

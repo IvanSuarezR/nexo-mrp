@@ -14,6 +14,8 @@ import java.util.List;
 import java.util.Set;
 
 import org.junit.jupiter.api.AfterEach;
+import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,6 +49,8 @@ import bo.edu.uagrm.nexomrp.inventory.Almacen;
 import bo.edu.uagrm.nexomrp.inventory.AlmacenRepository;
 import bo.edu.uagrm.nexomrp.inventory.Stock;
 import bo.edu.uagrm.nexomrp.inventory.StockRepository;
+import bo.edu.uagrm.nexomrp.notification.NotificacionRepository;
+import bo.edu.uagrm.nexomrp.notification.TipoNotificacion;
 import bo.edu.uagrm.nexomrp.security.Permiso;
 import bo.edu.uagrm.nexomrp.security.PermisoRepository;
 import bo.edu.uagrm.nexomrp.security.Rol;
@@ -116,6 +120,9 @@ class MrpIntegrationTest {
     private PermisoRepository permisoRepository;
 
     @Autowired
+    private NotificacionRepository notificacionRepository;
+
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
     private String tokenPlanificador;
@@ -123,6 +130,8 @@ class MrpIntegrationTest {
 
     @BeforeEach
     void setUp() throws Exception {
+        TenantContext.setTenantId(1L);
+        notificacionRepository.deleteAll();
         peggingRepository.deleteAll();
         ordenRepository.deleteAll();
         matrizRepository.deleteAll();
@@ -167,15 +176,18 @@ class MrpIntegrationTest {
         // 4. Obtener tokens JWT
         tokenPlanificador = obtenerToken("plan@nexomrp.com", "Pass123!");
         tokenSinPermiso = obtenerToken("oper@nexomrp.com", "Pass123!");
+        TenantContext.setTenantId(1L);
     }
 
     /**
      * El perfil de pruebas comparte una única base H2 en memoria entre clases: al terminar se
-     * eliminan pegging, órdenes, corridas y pedidos para no romper el borrado de artículos de
+     * eliminan notificaciones, pegging, órdenes, corridas y pedidos para no romper el borrado de artículos de
      * otras clases de prueba.
      */
     @AfterEach
     void limpiarDatos() {
+        TenantContext.setTenantId(1L);
+        notificacionRepository.deleteAll();
         peggingRepository.deleteAll();
         ordenRepository.deleteAll();
         matrizRepository.deleteAll();
@@ -282,7 +294,23 @@ class MrpIntegrationTest {
                         .header("Authorization", "Bearer " + tokenPlanificador))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(corridaId))
-                .andExpect(jsonPath("$[0].codigo").value("MRP-TEST-W01"));
+                .andExpect(jsonPath("$[0].codigo").value("MRP-TEST-W01"))
+                .andExpect(jsonPath("$[0].totalArticulosProcesados").value(2));
+
+        mockMvc.perform(get("/api/mrp/corridas/" + corridaId)
+                        .header("Authorization", "Bearer " + tokenPlanificador))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalArticulosProcesados").value(2));
+
+        // HU-22 -> HU-42: la tabla (LT 14 días) se libera en el pasado, y cada mensaje de
+        // excepción llega como notificación al planificador. Cada petición limpia el contexto de
+        // empresa, así que se restablece antes de consultar los repositorios.
+        TenantContext.setTenantId(1L);
+        long excepciones = excepcionRepository.count();
+        assertTrue(excepciones > 0, "El escenario debe generar al menos una excepción LEAD_TIME_VENCIDO");
+        assertEquals(excepciones, notificacionRepository.findAll().stream()
+                .filter(n -> n.getTipo() == TipoNotificacion.EXCEPCION_MRP)
+                .count());
 
         // 2. Consultar matriz de PT Mesa: GET /api/mrp/corridas/{id}/matriz?articuloId={ptId}
         MvcResult resultMatrizPt = mockMvc.perform(get("/api/mrp/corridas/" + corridaId + "/matriz?articuloId=" + ptMesa.getId())
@@ -441,4 +469,9 @@ class MrpIntegrationTest {
                         .header("Authorization", "Bearer " + tokenSinPermiso))
                 .andExpect(status().isForbidden());
     }
+    @AfterEach
+    void limpiarTenantContextTest() {
+        TenantContext.clear();
+    }
+
 }

@@ -41,7 +41,7 @@ export class MpsPage implements OnInit {
   private readonly confirmationService = inject(ConfirmationService);
   private readonly route = inject(ActivatedRoute);
 
-  /** Pestaña activa; la ruta `produccion/mps/atp` abre directamente la vista ATP (HU-18). */
+  /** Pestaña activa; la ruta `produccion/mps/atp` abre directamente la vista ATP. */
   readonly tabActivo = signal<'mps' | 'atp'>(
     this.route.snapshot.data['tab'] === 'atp' ? 'atp' : 'mps',
   );

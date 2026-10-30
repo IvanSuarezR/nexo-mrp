@@ -1,12 +1,9 @@
 import { Routes } from '@angular/router';
-import { roleGuard } from '@core/guards/role.guard';
-import { ALL_ROLES } from '@core/permissions/role.model';
 
+/** Cualquier usuario con sesión, también con roles propios de su empresa, ve y edita su perfil. */
 export const PERFIL_ROUTES: Routes = [
   {
     path: '',
-    canActivate: [roleGuard],
-    data: { roles: ALL_ROLES },
     loadComponent: () =>
       import('./pages/profile').then((m) => m.ProfileComponent),
   },

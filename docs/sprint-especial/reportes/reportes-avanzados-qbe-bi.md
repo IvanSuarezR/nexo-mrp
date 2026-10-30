@@ -1,0 +1,240 @@
+# NexoMRP — Módulo de Reportes Avanzados (Sprint 2.5)
+
+Este documento detalla la arquitectura, archivos y pasos necesarios para integrar o extraer **exclusivamente el módulo de Reportes Avanzados** desarrollado en la rama `bruno`, garantizando el aislamiento multi-tenant SaaS y evitando conflictos con otros dominios del sistema.
+
+---
+
+## 1. Alcance y Funcionalidades Implementadas
+
+El módulo de Reportes Avanzados cubre los requerimientos analíticos del Sprint 2.5 y HU-38/40:
+
+1. **Inventario Proyectado y Faltantes (HU-38 / HU-40)**:
+   - Matriz de proyección de inventario basada en la última corrida MRP oficial completada o seleccionada.
+   - Cálculo por período (necesidades brutas, recepciones programadas, inventario proyectado, necesidades netas y liberación de órdenes planificadas).
+   - Detección de riesgo de quiebre frente al stock de seguridad y punto de reorden.
+   - **Exportación en formatos estándar**:
+     - **Excel (.xlsx)**: Generación con Apache POI (`poi-ooxml`), formateo de celdas, cabeceras estilizadas y semáforos de stock.
+     - **PDF**: Generación con OpenPDF (`openpdf`), tablas limpias, paginación y cabeceras corporativas.
+2. **Motor de Consultas Dinámicas QBE (Query By Example)**:
+   - Endpoint de metadatos dinámicos por entidad (`/api/reportes/qbe/metadatos`).
+   - Consultas con filtros combinados (campo, operador, valor, límite y ordenamiento) sobre:
+     - `ARTICULOS`: Catálogo, clasificación ABC, origen y tipos.
+     - `PEDIDOS`: Pedidos de clientes, clientes, fechas comprometidas y estados.
+     - `ORDENES_MRP`: Órdenes planificadas de producción y compra generadas por el motor MRP.
+   - **Aislamiento Multi-Tenant estricto**: Cada consulta incluye forzosamente `WHERE id_empresa = :tenantId`.
+3. **Panel Analítico de Business Intelligence (BI)**:
+   - Endpoint consolidado `/api/reportes/bi/dashboard`.
+   - Tarjetas de KPIs en tiempo real:
+     - Total de SKUs activos monitoreados.
+     - Valor estimado total del inventario disponible.
+     - Demanda agregada de clientes del mes.
+     - Tasa de riesgo de quiebre de stock (porcentaje de ítems bajo stock de seguridad).
+   - Gráficos dinámicos interactivos:
+     - Distribución del catálogo por Clase ABC.
+     - Existencias físicas distribuidas por Almacén.
+     - Balance comparativo de Demanda vs MPS proyectado.
+     - Top de faltantes críticos priorizados.
+4. **Diseño de Interfaz**:
+   - Vistas limpias y sobrias (sin emojis ni adornos visuales innecesarios).
+   - Acceso enfocado en las 3 herramientas activas: *Inventario Proyectado*, *Consultas QBE* y *Panel Analítico BI*.
+
+---
+
+## 2. Inventario de Archivos Necesarios
+
+Para incorporar únicamente la funcionalidad de reportes en otra rama o entorno, los siguientes archivos son los indispensables:
+
+### A. Backend (Spring Boot 4 / Java 21)
+
+| Archivo | Tipo | Descripción |
+| :--- | :---: | :--- |
+| `backend/src/main/java/bo/edu/uagrm/nexomrp/reports/ReportController.java` | **Código** | Endpoints REST públicos del módulo (`/api/reportes/*`). |
+| `backend/src/main/java/bo/edu/uagrm/nexomrp/reports/ReportService.java` | **Código** | Lógica de negocio de inventario proyectado, exportación POI y PDF. |
+| `backend/src/main/java/bo/edu/uagrm/nexomrp/reports/ReportDtos.java` | **Código** | DTOs y records inmutables de respuesta para inventario y exportaciones. |
+| `backend/src/main/java/bo/edu/uagrm/nexomrp/reports/QbeReportService.java` | **Código** | Motor SQL dinámico y seguro parametrizado por tenant para QBE. |
+| `backend/src/main/java/bo/edu/uagrm/nexomrp/reports/BiReportService.java` | **Código** | Agregaciones estadísticas, métricas y series para el dashboard BI. |
+| `backend/src/main/java/bo/edu/uagrm/nexomrp/reports/AsistenteIaReportService.java` | **Código** | Servicio de soporte para consultas analíticas. |
+| `backend/src/test/java/bo/edu/uagrm/nexomrp/reports/ReportIntegrationTest.java` | **Test** | Suite completa de 10 pruebas de integración de reportes (H2 / mock). |
+
+#### Dependencias requeridas en `backend/pom.xml`:
+Asegurarse de que `pom.xml` incluya las librerías de exportación:
+```xml
+<!-- Apache POI para exportación Excel (.xlsx) -->
+<dependency>
+    <groupId>org.apache.poi</groupId>
+    <artifactId>poi-ooxml</artifactId>
+    <version>5.4.1</version>
+</dependency>
+
+<!-- OpenPDF para exportación PDF -->
+<dependency>
+    <groupId>com.github.librepdf</groupId>
+    <artifactId>openpdf</artifactId>
+    <version>2.0.3</version>
+</dependency>
+```
+
+#### Métodos de Repositorio Auxiliares:
+Verificar que existan las consultas por empresa en:
+- `backend/src/main/java/bo/edu/uagrm/nexomrp/inventory/StockRepository.java`:
+  ```java
+  @Query("SELECT s FROM Stock s JOIN FETCH s.articulo a JOIN FETCH s.almacen alm WHERE s.idEmpresa = :empresaId")
+  List<Stock> findAllByEmpresaIdWithArticuloAndAlmacen(@Param("empresaId") Long empresaId);
+  ```
+- `backend/src/main/java/bo/edu/uagrm/nexomrp/catalog/ParametroPlanificacionRepository.java`:
+  ```java
+  @Query("SELECT p FROM ParametroPlanificacion p JOIN FETCH p.articulo a WHERE p.idEmpresa = :empresaId")
+  List<ParametroPlanificacion> findAllByEmpresaIdWithArticulo(@Param("empresaId") Long empresaId);
+  ```
+
+---
+
+### B. Frontend (Angular 22 / TypeScript / Tailwind)
+
+| Archivo | Tipo | Descripción |
+| :--- | :---: | :--- |
+| `frontend/src/app/features/reportes/pages/informes.component.ts` | **Vista/Lógica** | Componente principal con pestañas (Inventario, QBE, Panel BI). |
+| `frontend/src/app/features/reportes/pages/informes.component.html` | **Plantilla** | Template HTML reactivo, tablas de datos y gráficos analíticos SVG. |
+| `frontend/src/app/features/reportes/services/reportes.service.ts` | **Servicio** | Cliente HTTP que consume los endpoints `/api/reportes/*`. |
+| `frontend/src/app/features/reportes/models/reportes.models.ts` | **Tipos** | Interfaces TypeScript para respuestas de QBE, BI e Inventario. |
+
+#### Enrutamiento y Navegación:
+- **`frontend/src/app/routes.ts`**:
+  ```typescript
+  {
+    path: 'reportes',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/reportes/pages/informes.component').then((m) => m.InformesComponent),
+  }
+  ```
+- **`frontend/src/app/layout/sidebar/sidebar-menu.ts`**:
+  ```typescript
+  {
+    label: 'Reportes y BI',
+    icon: 'chart-bar',
+    route: '/reportes',
+    permiso: 'REPORTES_VER'
+  }
+  ```
+
+---
+
+## 3. Guía Paso a Paso para Extraer / Integrar (Git)
+
+Si otro desarrollador se encuentra en otra rama (ej. `integration/sprint2`, `staging-main` o `main`) y desea incorporar **únicamente** la funcionalidad de reportes sin hacer un merge completo de ramas, debe ejecutar:
+
+### Paso 1: Actualizar referencias remotas
+```bash
+git fetch origin bruno
+```
+
+### Paso 2: Extraer de forma selectiva los archivos de reportes
+```bash
+# 1. Backend: Código de reportes
+git checkout origin/bruno -- backend/src/main/java/bo/edu/uagrm/nexomrp/reports/
+git checkout origin/bruno -- backend/src/test/java/bo/edu/uagrm/nexomrp/reports/ReportIntegrationTest.java
+
+# 2. Frontend: Módulo completo de reportes
+git checkout origin/bruno -- frontend/src/app/features/reportes/
+```
+
+### Paso 3: Validar la compilación y pruebas
+
+**En Backend:**
+```bash
+cd backend
+./mvnw -B -ntp test -Dtest=ReportIntegrationTest
+```
+*(Debe resultar en `Tests run: 10, Failures: 0, Errors: 0, BUILD SUCCESS`)*.
+
+**En Frontend:**
+```bash
+cd frontend
+npm test -- --run src/app/routes.spec.ts
+```
+*(Verifica que la ruta `/reportes` y los componentes asociados compilan y cargan limpiamente)*.
+
+---
+
+## 3.1 Consultas QBE en lenguaje natural con un modelo de lenguaje
+
+`POST /api/reportes/qbe/interpretar` convierte una frase en la consulta estructurada del QBE
+(entidad, filtros y orden). Funciona igual que los reportes a pedido de BoutiqueCruz:
+
+1. **Modelo de lenguaje** (`QbeTraductorIa`), si hay `ASISTENTE_IA_ENDPOINT` y `ASISTENTE_IA_API_KEY`.
+   Habla "chat completions" compatible con OpenAI (Groq, OpenAI o Azure; `ASISTENTE_IA_MODELO`,
+   por defecto `openai/gpt-oss-120b`). La instrucción describe las entidades y sus campos (de
+   `/qbe/metadatos`), la fecha de hoy y los nombres de los almacenes; el modelo responde solo un
+   JSON, **nunca SQL**. Cada filtro se valida contra los campos de la entidad: el operador debe
+   corresponder al tipo, las opciones deben existir, los números y fechas deben poder leerse. Lo que no
+   cumple se descarta; sin una entidad válida no hay consulta.
+2. **Intérprete local** por palabras clave, si no hay clave, si el proveedor tarda más de 15 s, falla
+   o responde `{"error": ...}`. Reconoce los almacenes y clientes reales de la empresa.
+
+La respuesta trae `motor` (`IA` o `LOCAL`, que la pantalla muestra como **Traducido con IA**) y
+`entendido`: si la frase no se relaciona con ninguna entidad, la pantalla dice **No entendimos la
+pregunta** con ejemplos y no consulta nada. La consulta final la ejecuta `QbeReportService` con SQL
+parametrizado y el `id_empresa` del token, igual que una consulta armada a mano.
+
+Otros endpoints:
+
+| Endpoint | Uso |
+|---|---|
+| `GET /api/reportes/qbe/sugerencias` | Cinco preguntas de ejemplo con nombres reales (un almacén, el cliente con más pedidos, la semana actual) |
+| `POST /api/reportes/qbe/exportar?formato=xlsx\|csv\|pdf` | Descarga hasta 5000 filas con los nombres legibles de cada campo y valor |
+| `GET/POST/DELETE /api/reportes/qbe/consultas-guardadas` | Consultas guardadas por empresa (`V35`); la configuración guarda entidad, filtros y pregunta |
+
+Al proveedor solo le llegan la frase, la descripción de las entidades y los nombres de los
+almacenes. Pruebas: `QbeTraductorIaTest` (validación, respaldo y proveedor caído) y
+`ReportIntegrationTest` (intérprete local, `entendido`, ejemplos, exportaciones y nombre obligatorio).
+
+---
+
+## 3.2 Asistente por voz y lectura en voz alta
+
+- La pestaña **4. Asistente por voz** solo aparece si el plan incluye `REPORTES_IA` (Avanzado):
+  `asistenteVozDisponible = auth.hasModule('REPORTES_IA')` en `informes.component.ts`. El backend
+  (`AsistenteIaReportService`) vuelve a comprobar el plan.
+- El asistente interpreta la pregunta por palabras clave (sin modelo de lenguaje). El texto del
+  servidor se escapa antes de mostrar negritas (`mensajeAsistenteHtml`), y la intención y las
+  columnas se muestran con nombres legibles.
+- **Leer en voz alta** (interruptor arriba a la derecha) viene **apagado**; la preferencia se guarda
+  en `localStorage` (`nexomrp.reportes.leerEnVozAlta`) de cada navegador. Encendido, cada
+  respuesta se lee con `speechSynthesis`; al apagarlo o al salir de la página se cancela.
+  **Escuchar** lee una respuesta a pedido.
+- El reconocimiento de voz (botón **Hablar** y **Dictar por voz** del QBE) usa el del navegador:
+  Chrome o Edge.
+
+## 3.3 Filtros del catálogo de reportes
+
+Cada filtro tiene su título arriba y la fila usa `items-end` para que los controles terminen a la
+misma altura (`h-[2.2rem]`). Las listas usan `class="w-full ..."`, no `styleClass`, que PrimeNG 22
+ignora en `p-select`. El filtro **Quiebres críticos › Mostrar solo quiebres** del inventario
+proyectado tiene su propia columna y su texto (`<label for>`) activa el interruptor.
+
+## 4. Notas de Seguridad y Multi-Tenant
+
+- Todos los endpoints de `/api/reportes/**` requieren autenticación JWT (`Bearer <token>`).
+- Las consultas extraen automáticamente el tenant activo mediante `TenantContext.get()` resuelto por `TenantInterceptor`.
+- Ninguna empresa puede ver inventario proyectado, pedidos ni estadísticas de otra empresa.
+
+---
+
+## 5. Reportes de la plataforma (Super Admin)
+
+Criterio de la HU-51: el Super Admin consulta reportes generales del SaaS (empresas, planes,
+suscripciones y estadísticas globales), exclusivos de su nivel y exportables a Excel y PDF.
+
+| Endpoint | Uso |
+|---|---|
+| `GET /api/saas/superadmin/reporte?plan=&estado=&texto=` | Indicadores: empresas, suscripciones activas, usuarios, artículos, ingreso mensual estimado (USD; las anuales cuentan 1/12), vencen en 30 días, registradas en 30 días, empresas por plan y por estado |
+| `GET /api/saas/superadmin/reporte/export?formato=xlsx\|pdf&plan=&estado=&texto=` | Excel (hojas *Resumen* y *Empresas*) o PDF con los mismos filtros |
+
+- Solo `SUPER_ADMIN` (`@PreAuthorize`); un Admin de empresa recibe 403.
+- El texto busca en la razón social, el NIT y la ciudad.
+- Pantalla: **Consola global de empresas** (`/saas-admin/tenants`): filtros, indicadores con barras por
+  plan y por estado, y botones *Exportar Excel* / *Exportar PDF*. La tabla aplica los mismos filtros.
+- Pruebas: `ReportePlataformaIntegrationTest` (indicadores y filtros, exportación filtrada a Excel y PDF,
+  acceso exclusivo) y `tenants-dashboard.spec.ts`.
+

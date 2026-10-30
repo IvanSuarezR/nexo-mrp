@@ -4,8 +4,8 @@ Sistema web para la planificación de requerimientos de materiales y producción
 
 ## Tecnologías
 
-- Java 25 y Spring Boot 4.1.1
-- Angular 22.1 y TypeScript 6
+- Java 25 y Spring Boot 4.1.2
+- Angular 22.2, PrimeNG 22.1 y TypeScript 6.0 (Angular 22 no admite TypeScript 7)
 - Node.js 24.21 LTS
 - PostgreSQL 18.6
 - H2 para ejecución local sin Docker

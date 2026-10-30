@@ -116,7 +116,11 @@ public final class ReportDtos {
             QbeConsultaRequest consulta,
             String explicacion,
             String entidadDetectada,
-            List<String> sugerencias
+            List<String> sugerencias,
+            /** IA (la tradujo un modelo de lenguaje) o LOCAL (el intérprete por palabras clave). */
+            String motor,
+            /** false si la frase no se pudo relacionar con ninguna entidad: no se consulta nada. */
+            boolean entendido
     ) {
     }
 

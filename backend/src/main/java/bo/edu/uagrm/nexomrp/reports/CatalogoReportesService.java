@@ -664,9 +664,16 @@ public class CatalogoReportesService {
     @Transactional
     public ConsultaQbeGuardadaItem guardarConsulta(GuardarConsultaQbeRequest request, String usuarioEmail) {
         Long tenantId = resolveTenantId();
+        if (request.nombre() == null || request.nombre().isBlank() || request.nombre().trim().length() > 120) {
+            throw new bo.edu.uagrm.nexomrp.common.BadRequestException(
+                    "Escribe un nombre de hasta 120 caracteres para la consulta.");
+        }
+        if (request.entidad() == null || request.entidad().isBlank() || request.configuracionJson() == null) {
+            throw new bo.edu.uagrm.nexomrp.common.BadRequestException("La consulta a guardar está incompleta.");
+        }
         QbeConsultaGuardada entidad = new QbeConsultaGuardada(
                 tenantId,
-                request.nombre(),
+                request.nombre().trim(),
                 request.descripcion(),
                 request.entidad(),
                 request.configuracionJson(),

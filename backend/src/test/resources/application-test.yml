@@ -16,6 +16,9 @@ app:
     enabled: true
     max-requests: 100000
     window: PT1M
+  # Las pruebas no llaman a un proveedor de lenguaje aunque el equipo tenga una clave configurada.
+  asistente-ia:
+    api-key: ""
 
 stripe:
   mock-enabled: true

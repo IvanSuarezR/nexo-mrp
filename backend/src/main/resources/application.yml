@@ -86,6 +86,12 @@ app:
     prefijo: ${RESPALDOS_PREFIJO:}
     token-programador: ${RESPALDOS_TOKEN_PROGRAMADOR:}
     cron: ${RESPALDOS_CRON:0 */15 * * * *}
+  # Traducción de consultas QBE con un modelo de lenguaje compatible con OpenAI (Groq, OpenAI,
+  # Azure…). Sin endpoint o sin clave, las consultas las interpreta el intérprete local.
+  asistente-ia:
+    endpoint: ${ASISTENTE_IA_ENDPOINT:}
+    api-key: ${ASISTENTE_IA_API_KEY:}
+    modelo: ${ASISTENTE_IA_MODELO:openai/gpt-oss-120b}
   password-recovery:
     mail-enabled: ${PASSWORD_RECOVERY_MAIL_ENABLED:false}
     from: ${PASSWORD_RECOVERY_FROM:}

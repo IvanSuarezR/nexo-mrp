@@ -467,7 +467,54 @@ class ReportIntegrationTest {
                 .andExpect(jsonPath("$.consulta.entidad").value("ARTICULOS"))
                 .andExpect(jsonPath("$.consulta.filtros").isArray())
                 .andExpect(jsonPath("$.explicacion").isNotEmpty())
-                .andExpect(jsonPath("$.sugerencias").isArray());
+                .andExpect(jsonPath("$.sugerencias").isArray())
+                // Sin proveedor de lenguaje configurado responde el intérprete local.
+                .andExpect(jsonPath("$.motor").value("LOCAL"))
+                .andExpect(jsonPath("$.entendido").value(true))
+                .andExpect(jsonPath("$.consulta.filtros.length()").value(3));
+
+        // Una frase sin relación con ninguna entidad no se convierte en una consulta inventada.
+        mockMvc.perform(post("/api/reportes/qbe/interpretar")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"prompt\": \"receta de cocina para el domingo\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.entendido").value(false));
+    }
+
+    @Test
+    void testQbeSugerenciasYExportacionEnExcelYPdf() throws Exception {
+        mockMvc.perform(get("/api/reportes/qbe/sugerencias")
+                        .header("Authorization", "Bearer " + tokenReportes))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(5))
+                .andExpect(jsonPath("$[3]").value("Órdenes de compra planificadas"));
+
+        String consulta = """
+                { "entidad": "ARTICULOS", "filtros": [ { "campo": "origen", "operador": "IGUAL", "valor": "FABRICADO" } ] }
+                """;
+        mockMvc.perform(post("/api/reportes/qbe/exportar").param("formato", "xlsx")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(consulta))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", org.hamcrest.Matchers.containsString("spreadsheetml")))
+                .andExpect(header().string("Content-Disposition", org.hamcrest.Matchers.containsString(".xlsx")));
+        mockMvc.perform(post("/api/reportes/qbe/exportar").param("formato", "pdf")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(consulta))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "application/pdf"));
+    }
+
+    @Test
+    void testGuardarConsultaQbeExigeNombre() throws Exception {
+        mockMvc.perform(post("/api/reportes/qbe/consultas-guardadas")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nombre\": \"  \", \"entidad\": \"ARTICULOS\", \"configuracionJson\": \"{}\"}"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

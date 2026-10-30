@@ -181,17 +181,26 @@ public class ReportController {
         return ResponseEntity.ok(qbeReportService.interpretarLenguajeNatural(request));
     }
 
+    @GetMapping("/qbe/sugerencias")
+    @PreAuthorize("hasAuthority('PERMISO_REPORTES_CONSULTAR')")
+    public ResponseEntity<List<String>> sugerenciasQbe() {
+        return ResponseEntity.ok(qbeReportService.sugerencias());
+    }
+
+    /** Exporta la consulta en csv (por defecto), xlsx o pdf. */
     @PostMapping("/qbe/exportar")
     @PreAuthorize("hasAuthority('PERMISO_REPORTES_EXPORTAR')")
-    public ResponseEntity<byte[]> exportarConsultaQbeCsv(@RequestBody QbeConsultaRequest request) {
-        byte[] csv = qbeReportService.exportarCsv(request);
+    public ResponseEntity<byte[]> exportarConsultaQbe(
+            @RequestBody QbeConsultaRequest request,
+            @RequestParam(name = "formato", defaultValue = "csv") String formato) {
+        QbeReportService.ArchivoQbe archivo = qbeReportService.exportar(request, formato);
         String timestamp = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss").format(Instant.now().atZone(java.time.ZoneOffset.UTC));
-        String filename = String.format("Consulta_QBE_%s_%s.csv", request.entidad(), timestamp);
+        String filename = String.format("Consulta_QBE_%s_%s.%s", request.entidad(), timestamp, archivo.extension());
 
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
-                .header(HttpHeaders.CONTENT_TYPE, "text/csv; charset=UTF-8")
-                .body(csv);
+                .header(HttpHeaders.CONTENT_TYPE, archivo.tipoContenido())
+                .body(archivo.contenido());
     }
 
     // =========================================================================

@@ -338,12 +338,15 @@ Backend y UI terminados (UI en los commits `8e0e522`…`606f96b`); lo pendiente 
 - **HU-41** Bitácora de auditoría — cubierta por la bitácora inmutable de la HU-50 (`V37`).
 - **Sprint Especial**: HU-48…54 integradas en `staging-main` (`V35`–`V41`; `V41` amplía los planes).
   El asistente de reportes por voz (`/api/reportes/asistente-ia/consultar`, pestaña visible solo con
-  el plan Avanzado) interpreta la pregunta por palabras clave, sin un modelo de IA. Manual de usuario
+  el plan Avanzado) interpreta la pregunta por palabras clave, sin un modelo de IA. Las consultas QBE
+  sí se traducen con un modelo compatible con OpenAI si hay clave (`ASISTENTE_IA_ENDPOINT`,
+  `ASISTENTE_IA_API_KEY`, `ASISTENTE_IA_MODELO`; en local, Groq en `.env.verify.local`):
+  `QbeTraductorIa` solo produce la consulta estructurada, la valida campo por campo y, sin clave o si
+  falla, responde el intérprete local. Manual de usuario
   en `docs/manual-usuario/`; la guía **Ayuda** de la app (`mobile/assets/guia.json` +
   `mobile/lib/guia.dart`) responde con esos pasos según rol y plan: si cambia una pantalla, actualiza
   el capítulo del manual y el tema de la guía. Fuera de alcance: RBAC por componente de interfaz
-  (tablas `formulario_vista`/`componente_ui` sin API), librería de Python para análisis, pantalla de
-  consultas QBE guardadas (la API de `V35` existe) y la RLS de PostgreSQL (**comentada** en `V14` y
+  (tablas `formulario_vista`/`componente_ui` sin API), librería de Python para análisis y la RLS de PostgreSQL (**comentada** en `V14` y
   `docs/base-de-datos/db2.5.txt`, PASO 9). Guion de presentación en
   `docs/sprint-especial/guion-presentacion.md`.
 

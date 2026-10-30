@@ -26,16 +26,31 @@ Reportes definidos, cada uno con sus filtros:
 
 ## 10.2 Consultas QBE
 
-QBE (consulta por ejemplo) arma una consulta a partir de lo que quieres ver.
+QBE (consulta por ejemplo) arma una consulta a partir de lo que quieres ver, dicho con tus palabras.
+Sirve para artículos, existencias por almacén, pedidos de clientes, plan maestro y órdenes del MRP.
 
 1. Abre **2. Consultas QBE**.
-2. Escribe lo que buscas, por ejemplo "Artículos fabricados clase A con lead time mayor a 3 días", y
-   pulsa **Consultar**. También puedes pulsar un ejemplo, o el micrófono **Dictar por voz** (en
-   Chrome o Edge) y decirlo.
-3. NexoMRP muestra la entidad consultada y los criterios que entendió, con el resultado.
-4. Para afinar, pulsa **Ajustar Filtros Manualmente**: elige la entidad, agrega condiciones
+2. Escribe lo que buscas y pulsa **Consultar**, por ejemplo "qué pedidos hay que entregar en
+   noviembre" o "materias primas compradas que tardan más de una semana en llegar". También puedes
+   pulsar uno de los **Ejemplos** (usan los nombres reales de tu empresa) o el micrófono **Dictar por
+   voz** (en Chrome o Edge) y decirlo.
+3. Revisa **Así lo entendimos**: la entidad consultada y cada criterio en palabras ("Fecha
+   Comprometida entre 2026-11-01 y 2026-11-30"). Con la marca **Traducido con IA**, la frase la
+   interpretó un modelo de lenguaje; sin ella, el intérprete por palabras clave de NexoMRP. Quita un
+   criterio con su ✕.
+4. Si la pregunta no se relaciona con nada que NexoMRP consulte, aparece **No entendimos la
+   pregunta** con ejemplos que sí funcionan; no se muestra un resultado inventado.
+5. Para afinar, pulsa **Ajustar Filtros Manualmente**: elige la entidad, agrega condiciones
    (contiene, igual a, diferente de, mayor que, menor que) y pulsa **Consultar**.
-5. **Exportar CSV** descarga el resultado y **Visualizar en Tablero BI** lo grafica.
+6. Descarga el resultado con **Descargar › Excel**, **CSV** o **PDF**, o pulsa **Visualizar en
+   Tablero BI** para graficarlo.
+
+**Guardar una consulta para usarla otra vez**
+
+1. Con el resultado a la vista, pulsa **Guardar consulta**, escribe un nombre y pulsa **Guardar**.
+2. La consulta aparece en **Mis consultas**, arriba de la pestaña, para todos los usuarios de la
+   empresa. Púlsala para aplicarla de nuevo con los datos del momento.
+3. Para borrarla, pulsa el ícono de papelera y confirma con **Borrar**.
 
 ## 10.3 Tablero BI
 

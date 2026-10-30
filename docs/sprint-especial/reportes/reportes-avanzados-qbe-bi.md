@@ -157,6 +157,40 @@ npm test -- --run src/app/routes.spec.ts
 
 ---
 
+## 3.1 Consultas QBE en lenguaje natural con un modelo de lenguaje
+
+`POST /api/reportes/qbe/interpretar` convierte una frase en la consulta estructurada del QBE
+(entidad, filtros y orden). Funciona igual que los reportes a pedido de BoutiqueCruz:
+
+1. **Modelo de lenguaje** (`QbeTraductorIa`), si hay `ASISTENTE_IA_ENDPOINT` y `ASISTENTE_IA_API_KEY`.
+   Habla "chat completions" compatible con OpenAI (Groq, OpenAI o Azure; `ASISTENTE_IA_MODELO`,
+   por defecto `openai/gpt-oss-120b`). La instrucción describe las entidades y sus campos (de
+   `/qbe/metadatos`), la fecha de hoy y los nombres de los almacenes; el modelo responde solo un
+   JSON, **nunca SQL**. Cada filtro se valida contra los campos de la entidad: el operador debe
+   corresponder al tipo, las opciones deben existir, los números y fechas deben poder leerse. Lo que no
+   cumple se descarta; sin una entidad válida no hay consulta.
+2. **Intérprete local** por palabras clave, si no hay clave, si el proveedor tarda más de 15 s, falla
+   o responde `{"error": ...}`. Reconoce los almacenes y clientes reales de la empresa.
+
+La respuesta trae `motor` (`IA` o `LOCAL`, que la pantalla muestra como **Traducido con IA**) y
+`entendido`: si la frase no se relaciona con ninguna entidad, la pantalla dice **No entendimos la
+pregunta** con ejemplos y no consulta nada. La consulta final la ejecuta `QbeReportService` con SQL
+parametrizado y el `id_empresa` del token, igual que una consulta armada a mano.
+
+Otros endpoints:
+
+| Endpoint | Uso |
+|---|---|
+| `GET /api/reportes/qbe/sugerencias` | Cinco preguntas de ejemplo con nombres reales (un almacén, el cliente con más pedidos, la semana actual) |
+| `POST /api/reportes/qbe/exportar?formato=xlsx\|csv\|pdf` | Descarga hasta 5000 filas con los nombres legibles de cada campo y valor |
+| `GET/POST/DELETE /api/reportes/qbe/consultas-guardadas` | Consultas guardadas por empresa (`V35`); la configuración guarda entidad, filtros y pregunta |
+
+Al proveedor solo le llegan la frase, la descripción de las entidades y los nombres de los
+almacenes. Pruebas: `QbeTraductorIaTest` (validación, respaldo y proveedor caído) y
+`ReportIntegrationTest` (intérprete local, `entendido`, ejemplos, exportaciones y nombre obligatorio).
+
+---
+
 ## 4. Notas de Seguridad y Multi-Tenant
 
 - Todos los endpoints de `/api/reportes/**` requieren autenticación JWT (`Bearer <token>`).

@@ -261,11 +261,26 @@
       "id": "reportes",
       "titulo": "Ver y exportar reportes",
       "preguntas": ["¿Dónde veo los reportes?", "¿Cómo exporto a Excel?"],
-      "claves": ["reporte", "reportes", "informe", "excel", "pdf", "exportar", "exporto", "faltante", "qbe", "tablero", "grafico"],
+      "claves": ["reporte", "reportes", "informe", "excel", "pdf", "exportar", "exporto", "faltante", "tablero", "grafico"],
       "pasos": [
         "En la web abre **Informes › Reportes**.",
         "En **1. Catálogo de Reportes** elige el reporte, ajusta los filtros y pulsa **Consultar**.",
-        "Descárgalo con **Excel** o **PDF**. En **2. Consultas QBE** escribes lo que buscas y en **3. Tablero BI** lo graficas."
+        "Descárgalo con **Excel** o **PDF**. En **3. Tablero BI** lo graficas."
+      ],
+      "web": true,
+      "permisos": ["REPORTES_CONSULTAR"],
+      "modulo": "REPORTES"
+    },
+    {
+      "id": "consultas-qbe",
+      "titulo": "Consultar datos escribiendo lo que buscas",
+      "preguntas": ["¿Cómo hago una consulta con mis palabras?", "¿Cómo guardo una consulta?"],
+      "claves": ["qbe", "consulta", "consultas", "buscar", "pregunta", "guardar", "guardo", "lenguaje"],
+      "pasos": [
+        "En la web abre **Informes › Reportes › 2. Consultas QBE**.",
+        "Escribe o dicta lo que buscas, por ejemplo \"qué pedidos hay que entregar en noviembre\", y pulsa **Consultar**.",
+        "Revisa **Así lo entendimos**; quita un criterio con su ✕ o usa **Ajustar Filtros Manualmente**.",
+        "Pulsa **Guardar consulta** para tenerla en **Mis consultas**, o descárgala en **Excel**, **CSV** o **PDF**."
       ],
       "web": true,
       "permisos": ["REPORTES_CONSULTAR"],

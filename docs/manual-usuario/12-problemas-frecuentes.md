@@ -12,6 +12,7 @@
 | Mejoré el plan y no veo los módulos nuevos | El pago por QR o transferencia todavía no se aprobó, o la página no se recargó | Revisa **Mi suscripción**; cuando esté aprobado, recarga la página |
 | No aparece la pestaña del asistente por voz | Es del plan Avanzado | El Admin puede mejorar el plan |
 | El micrófono no funciona en Reportes | El navegador no reconoce voz o no tiene permiso de micrófono | Usa Chrome o Edge y permite el micrófono; también puedes escribir la pregunta |
+| Una consulta QBE no muestra "Traducido con IA" | El modelo de lenguaje no está configurado o no respondió a tiempo, y la interpretó el intérprete por palabras clave | Revisa **Así lo entendimos**; si no es lo que pediste, reescribe la pregunta con el nombre de lo que buscas o usa **Ajustar Filtros Manualmente** |
 | Los reportes del MRP salen vacíos | No hay corridas MRP completadas | Ejecuta el MRP ([9.2](09-mrp.md#92-ejecutar-el-mrp)) |
 | No puedo registrar una salida | La cantidad supera la existencia del almacén | Revisa el saldo ([7.3](07-inventario.md#73-saldos-de-inventario)) o registra primero la entrada |
 | La app dice "No hay conexión con el servidor" | Sin internet o dirección del servidor equivocada | Revisa la red y el **Servidor** en la pantalla de inicio de sesión ([11.2](11-app-movil.md#112-iniciar-sesión)) |

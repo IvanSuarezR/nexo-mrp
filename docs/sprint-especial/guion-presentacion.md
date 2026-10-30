@@ -135,9 +135,13 @@ de negocios y consultas por voz. Detalle en [reportes/reportes-avanzados-qbe-bi.
    proyectado y faltantes críticos, con filtros y exportación a Excel y PDF. Los faltantes indican la
    semana y la cantidad que faltaría sin las órdenes planificadas (por ejemplo, 110 sillas en la
    semana 46) y si se compra o se fabrica.
-2. **QBE**: escribir la consulta en lenguaje natural (por ejemplo, "artículos fabricados clase A con
-   lead time mayor a 3 días") o dictarla con el micrófono, ver los criterios que entendió, ajustarlos
-   con *Ajustar Filtros Manualmente*, exportar a CSV y pasarla al tablero BI.
+2. **QBE**: escribir o dictar una pregunta libre, por ejemplo "qué pedidos hay que entregar en
+   noviembre" o "órdenes de compra que se liberan esta semana". Un modelo de lenguaje (Groq) la
+   traduce a la consulta estructurada (nunca a SQL); el servidor valida cada campo antes de
+   consultar y, si el proveedor no responde, la interpreta el intérprete local. Mostrar *Así lo
+   entendimos* con la marca *Traducido con IA*, una pregunta sin sentido ("receta de cocina") que
+   responde *No entendimos la pregunta* con ejemplos, *Guardar consulta* y aplicarla desde *Mis
+   consultas*, y la descarga en Excel, CSV o PDF.
 3. **Tablero BI**: indicadores, inventario por clase ABC, stock por almacén, demanda frente al plan
    maestro y artículos críticos.
 4. **Por voz**: la pestaña *4. Asistente por voz* solo aparece con el plan Avanzado (María Rojas,
@@ -198,7 +202,6 @@ trae la guía *Ayuda*, que responde "¿cómo hago…?" con esos pasos según el 
 | Pedido del docente | Estado |
 |---|---|
 | Librería de Python para análisis dinámico de datos (punto 4) | No hay; Python se usa en el lector de la bitácora y en los scripts. El análisis dinámico está en QBE y el tablero BI |
-| Guardar consultas QBE para reutilizarlas (punto 4) | La API existe (`V35`), pero la pantalla todavía no guarda consultas: se vuelven a escribir o se exportan |
 | Permisos por componente de interfaz (punto 2) | Los permisos llegan a módulo y acción; las tablas `formulario_vista` y `componente_ui` del esquema no tienen API |
 | Seguridad a nivel de fila en PostgreSQL | Comentada en `V14`; el aislamiento lo hace `@TenantId` más el claim del token |
 

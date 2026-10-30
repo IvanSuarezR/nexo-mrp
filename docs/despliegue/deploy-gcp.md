@@ -23,6 +23,10 @@ Configura solo estos secretos en **Settings > Secrets and variables > Actions**:
 - `STRIPE_PUBLIC_KEY`: clave Sandbox publica `pk_test_...`
 - `SUPER_ADMIN_EMAIL`: correo de la consola SUPER_ADMIN
 - `SUPER_ADMIN_PASSWORD`: contrasena inicial de la consola SUPER_ADMIN, usada para sincronizar la credencial semilla
+- `ASISTENTE_IA_API_KEY` (opcional): clave de Groq para traducir las consultas QBE con un modelo de
+  lenguaje. El workflow la copia al secreto `nexomrp-asistente-ia-key` y, si ese secreto existe,
+  despliega el backend con `ASISTENTE_IA_ENDPOINT=https://api.groq.com/openai` y
+  `ASISTENTE_IA_MODELO=openai/gpt-oss-120b`. Sin ella, las consultas las interpreta el intérprete local.
 
 Las contrasenas de PostgreSQL y de la cuenta administrativa, junto con el secreto JWT, se generan y almacenan en Google Secret Manager por el workflow. Los valores de Stripe y SUPER_ADMIN se copian desde los secretos de GitHub a Secret Manager en cada despliegue. La credencial semilla conocida de SUPER_ADMIN queda bloqueada por la migracion V30 y el backend la sincroniza desde el secreto al iniciar; si se cambia desde la aplicacion deja de sincronizarse. El backend se despliega con `STRIPE_MOCK_ENABLED=false` y `STRIPE_MOCK_ALLOWED=false`. No subas `.env`, claves JSON ni contrasenas al repositorio.
 

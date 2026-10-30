@@ -121,6 +121,7 @@ jobs:
           STRIPE_PUBLIC_KEY: ${{ secrets.STRIPE_PUBLIC_KEY }}
           SUPER_ADMIN_EMAIL: ${{ secrets.SUPER_ADMIN_EMAIL }}
           SUPER_ADMIN_PASSWORD: ${{ secrets.SUPER_ADMIN_PASSWORD }}
+          ASISTENTE_IA_API_KEY: ${{ secrets.ASISTENTE_IA_API_KEY }}
         run: |
           set -euo pipefail
           if ! gcloud secrets describe nexomrp-db-password >/dev/null 2>&1; then
@@ -155,6 +156,11 @@ jobs:
           upsert_secret nexomrp-stripe-public-key "$STRIPE_PUBLIC_KEY"
           upsert_secret nexomrp-super-admin-email "$SUPER_ADMIN_EMAIL"
           upsert_secret nexomrp-super-admin-password "$SUPER_ADMIN_PASSWORD"
+          # Opcional: clave del modelo de lenguaje (Groq u otro compatible con OpenAI) que traduce
+          # las consultas QBE. Sin ella, las consultas las interpreta el intérprete local.
+          if [ -n "${ASISTENTE_IA_API_KEY:-}" ]; then
+            upsert_secret nexomrp-asistente-ia-key "$ASISTENTE_IA_API_KEY"
+          fi
 
       - name: Crear PostgreSQL si no existe
         shell: bash
@@ -224,6 +230,12 @@ jobs:
         run: |
           set -euo pipefail
           CONNECTION_NAME="${PROJECT_ID}:${REGION}:${SQL_INSTANCE}"
+          SECRETOS="DB_PASSWORD=nexomrp-db-password:latest,JWT_SECRET=nexomrp-jwt-secret:latest,NEXO_ADMIN_PASSWORD=nexomrp-admin-password:latest,STRIPE_SECRET_KEY=nexomrp-stripe-secret-key:latest,STRIPE_PUBLIC_KEY=nexomrp-stripe-public-key:latest,SUPER_ADMIN_EMAIL=nexomrp-super-admin-email:latest,SUPER_ADMIN_PASSWORD=nexomrp-super-admin-password:latest,BITACORA_CLAVE=nexomrp-bitacora-clave:latest,RESPALDOS_TOKEN_PROGRAMADOR=nexomrp-respaldos-token:latest"
+          VARIABLES_IA=""
+          if gcloud secrets describe nexomrp-asistente-ia-key >/dev/null 2>&1; then
+            SECRETOS="${SECRETOS},ASISTENTE_IA_API_KEY=nexomrp-asistente-ia-key:latest"
+            VARIABLES_IA="|ASISTENTE_IA_ENDPOINT=https://api.groq.com/openai|ASISTENTE_IA_MODELO=openai/gpt-oss-120b"
+          fi
           gcloud run deploy nexomrp-backend \
             --image "${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/backend:${GITHUB_SHA}" \
             --region "$REGION" \
@@ -231,8 +243,8 @@ jobs:
             --allow-unauthenticated \
             --add-cloudsql-instances "$CONNECTION_NAME" \
             --min "$CLOUD_RUN_MIN_INSTANCES" --max 1 --cpu 1 --memory 512Mi --timeout 300 --cpu-throttling \
-            --set-env-vars "^|^SPRING_PROFILES_ACTIVE=postgres|DB_URL=jdbc:postgresql:///nexomrp?socketFactory=com.google.cloud.sql.postgres.SocketFactory&cloudSqlInstance=${CONNECTION_NAME}&ipTypes=PUBLIC|DB_USERNAME=${SQL_USER}|NEXO_ADMIN_EMAIL=admin@nexomrp.local|STRIPE_MOCK_ENABLED=false|STRIPE_MOCK_ALLOWED=false|CORS_ALLOWED_ORIGINS=${DEPLOY_CORS_ORIGINS}|ALMACENAMIENTO_PROVEEDOR=gcs|BITACORA_BUCKET=${BITACORA_BUCKET}|RESPALDOS_BUCKET=${RESPALDOS_BUCKET}" \
-            --set-secrets "DB_PASSWORD=nexomrp-db-password:latest,JWT_SECRET=nexomrp-jwt-secret:latest,NEXO_ADMIN_PASSWORD=nexomrp-admin-password:latest,STRIPE_SECRET_KEY=nexomrp-stripe-secret-key:latest,STRIPE_PUBLIC_KEY=nexomrp-stripe-public-key:latest,SUPER_ADMIN_EMAIL=nexomrp-super-admin-email:latest,SUPER_ADMIN_PASSWORD=nexomrp-super-admin-password:latest,BITACORA_CLAVE=nexomrp-bitacora-clave:latest,RESPALDOS_TOKEN_PROGRAMADOR=nexomrp-respaldos-token:latest"
+            --set-env-vars "^|^SPRING_PROFILES_ACTIVE=postgres|DB_URL=jdbc:postgresql:///nexomrp?socketFactory=com.google.cloud.sql.postgres.SocketFactory&cloudSqlInstance=${CONNECTION_NAME}&ipTypes=PUBLIC|DB_USERNAME=${SQL_USER}|NEXO_ADMIN_EMAIL=admin@nexomrp.local|STRIPE_MOCK_ENABLED=false|STRIPE_MOCK_ALLOWED=false|CORS_ALLOWED_ORIGINS=${DEPLOY_CORS_ORIGINS}|ALMACENAMIENTO_PROVEEDOR=gcs|BITACORA_BUCKET=${BITACORA_BUCKET}|RESPALDOS_BUCKET=${RESPALDOS_BUCKET}${VARIABLES_IA}" \
+            --set-secrets "$SECRETOS"
           echo "BACKEND_URL=$(gcloud run services describe nexomrp-backend --region "$REGION" --format='value(status.url)')" >> "$GITHUB_ENV"
 
       - name: Construir y publicar imagen frontend

@@ -192,6 +192,40 @@ Deuda de toda la app (no se cambió aquí, porque toca todas las pantallas):
 | Asistente | Barrido de ~50 preguntas × 5 perfiles × 2 canales sin bloqueos equivocados |
 | Teléfono real | Almacenero, Super Admin y Admin; ver la tabla de [movil/hu54](movil/hu54-app-movil-y-escaneo.md#prueba-en-un-teléfono-real-30102026) |
 
+## Paso a producción y datos de demostración
+
+**Migraciones en PostgreSQL.** CI usa H2 con Flyway apagado y nunca había aplicado V18–V42. Antes del
+paso a producción se probó en un PostgreSQL 18 temporal (cluster propio con `initdb`, puerto 55432):
+
+- **Desde cero:** V1–V42 se aplican y Hibernate valida el esquema. Pasan `AuditoriaPostgresIntegrationTest`
+  y `RespaldoPostgresIntegrationTest`, con `NEXOMRP_TEST_POSTGRES_*`; el nombre de la base debe incluir
+  `test`.
+- **Como en producción:** el backend de `main` (exportado con `git archive`) deja la base en V17 con sus
+  datos iniciales, y `staging-main` aplica V18–V42 encima sin fallas. Pasan también las pruebas de
+  bitácora y recuperación de contraseña sobre esa base.
+
+**Datos de demostración en producción.** El flujo **Actions › Datos de demostración**
+(`.github/workflows/datos-demo.yml`, manual) corre `scripts/poblar-produccion.py` con los secrets de
+GitHub. No imprime credenciales y no duplica nada si se repite:
+
+1. Registra **Muebles Chiquitanos S.R.L.** (Santa Cruz, plan Avanzado, pago por QR) y el Super Admin
+   aprueba el pago.
+2. Registra **Panificadora La Espiga S.R.L.** (Cochabamba, plan Intermedio) y la deja con el pago por
+   verificar, para la consola del Super Admin.
+3. Corre `scripts/demo-presentacion.py` con `-` (variables de entorno). Carga una fábrica de muebles:
+   - 9 artículos con clase ABC, 3 BOM de varios niveles, parámetros de planificación y 2 almacenes.
+   - Stock inicial y 7 movimientos del mes (compra, consumos, despacho y ajustes).
+   - 3 proveedores con lo que suministran y 5 pedidos de clientes.
+   - Plan maestro y una corrida MRP, que solo se hace si la empresa no tiene ninguna.
+   - Un usuario por rol: Almacenero, Planificador, Comprador y Jefe de producción.
+4. Comprueba que las seis cuentas inician sesión y muestra cuántos datos quedaron.
+
+Secrets que pide, además de `SUPER_ADMIN_*`: `DEMO_ADMIN_*`, `DEMO_QR_ADMIN_*`, `DEMO_ALMACENERO_*`,
+`DEMO_PLANIFICADOR_*`, `DEMO_COMPRADOR_*` y `DEMO_JEFE_PRODUCCION_*` (`EMAIL` y `PASSWORD`). Son las
+mismas cuentas de `.env.verify.local`: si faltan las de Comprador o Jefe de producción, correr el script
+en local las genera y las agrega al archivo. Se prueba en local con
+`scripts/poblar-produccion.py http://localhost:<puerto>` y las variables definidas.
+
 ## Lecciones
 
 1. **Verifica el formato de un enlace de punta a punta**: el enlace de recuperación nunca funcionó
@@ -217,13 +251,15 @@ Deuda de toda la app (no se cambió aquí, porque toca todas las pantallas):
    se calcula con el ancho completo y el contenido queda corto en pantallas anchas. Usa un margen.
 9. **Prueba la app en un teléfono real**: la barra de estado ilegible, los textos cortados y el
    orden de **Empresas** no se veían en las pruebas ni en el emulador.
+10. **Antes de llevar migraciones a producción, aplícalas sobre el estado real**: con el backend de
+    `main` se llega a la versión de producción y con el de `staging-main` se aplican las nuevas. Sin
+    Docker basta un cluster temporal con `initdb` y `pg_ctl` en otro puerto.
 
 ## Pendientes
 
 | Pendiente | Dónde empezar |
 |---|---|
 | Activar el correo de recuperación en producción | Secretos `SMTP_*` y `PASSWORD_RECOVERY_*` en `deploy-gcp.yml` |
-| APK apuntando a la nube | Cuando `staging-main` llegue a producción: `flutter build apk --release --split-per-abi` (sin `API_URL`, usa la nube) |
 | Clave de la bitácora por empresa | Hoy una sola clave abre todas las bitácoras; separar claves exigiría cifrar cada cadena con una clave derivada |
 | Insignia "Invalid PrimeUI License" en local | Tapa la esquina inferior derecha (también el botón de enviar del asistente); pegar la clave en `license.ts` |
 | Empresas "Industrias E2E" en la base de demostración | Siguen apareciendo en la consola y en Bitácoras |

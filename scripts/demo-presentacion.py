@@ -1,31 +1,40 @@
 """Carga datos de demostración en una empresa de NexoMRP para presentar el sistema.
 
 Crea (si no existen) almacenes, artículos de una fábrica de muebles, sus estructuras (BOM),
-parámetros de planificación, stock inicial, proveedores, pedidos de clientes, el plan maestro y una
-corrida MRP, además de dos usuarios con rol Almacenero y Planificador. Se puede correr varias veces:
-lo que ya existe no se duplica.
+parámetros de planificación, stock inicial con algunos movimientos del mes, proveedores, pedidos de
+clientes, el plan maestro y una corrida MRP, además de un usuario por rol: Almacenero, Planificador,
+Comprador y Jefe de producción. Se puede correr varias veces: lo que ya existe no se duplica y la
+corrida MRP solo se hace si la empresa todavía no tiene ninguna.
 
 La empresa debe existir y tener un plan con planificación (Intermedio o Avanzado). Las credenciales
-salen de un archivo de variables (por defecto .env.verify.local) y nunca se imprimen:
+salen de un archivo de variables (por defecto .env.verify.local) o, si en su lugar se pasa "-", de las
+variables de entorno (GitHub Actions). Nunca se imprimen:
 
-  DEMO_ADMIN_EMAIL / DEMO_ADMIN_PASSWORD             Admin de la empresa (obligatorias)
-  DEMO_ALMACENERO_EMAIL / DEMO_ALMACENERO_PASSWORD   se generan y se agregan al archivo si faltan
-  DEMO_PLANIFICADOR_EMAIL / DEMO_PLANIFICADOR_PASSWORD
+  DEMO_ADMIN_EMAIL / DEMO_ADMIN_PASSWORD                     Admin de la empresa (obligatorias)
+  DEMO_ALMACENERO_EMAIL / DEMO_ALMACENERO_PASSWORD           con un archivo se generan y se agregan
+  DEMO_PLANIFICADOR_EMAIL / DEMO_PLANIFICADOR_PASSWORD       si faltan; con "-" son obligatorias
+  DEMO_COMPRADOR_EMAIL / DEMO_COMPRADOR_PASSWORD
+  DEMO_JEFE_PRODUCCION_EMAIL / DEMO_JEFE_PRODUCCION_PASSWORD
 
-Uso: python scripts/demo-presentacion.py [http://localhost:8080] [.env.verify.local]
+Uso: python scripts/demo-presentacion.py [http://localhost:8080] [.env.verify.local | -]
 """
 import datetime
 import json
+import os
 import secrets
 import sys
+import unicodedata
 import urllib.error
 import urllib.request
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8080'
 ARCHIVO = sys.argv[2] if len(sys.argv) > 2 else '.env.verify.local'
+DESDE_ENTORNO = ARCHIVO == '-'
 
 
 def leer_variables():
+    if DESDE_ENTORNO:
+        return {clave: valor for clave, valor in os.environ.items() if clave.startswith('DEMO_')}
     valores = {}
     with open(ARCHIVO, encoding='utf-8') as archivo:
         for linea in archivo:
@@ -42,10 +51,16 @@ ENV = leer_variables()
 def asegurar_variable(clave, valor):
     """Agrega una variable al archivo si falta (para las cuentas que crea el script)."""
     if clave not in ENV:
+        if DESDE_ENTORNO:
+            raise SystemExit(f'Falta la variable {clave}.')
         with open(ARCHIVO, 'a', encoding='utf-8') as archivo:
             archivo.write(f'{clave}={valor}\n')
         ENV[clave] = valor
     return ENV[clave]
+
+
+def sin_tildes(texto):
+    return unicodedata.normalize('NFKD', texto).encode('ascii', 'ignore').decode()
 
 
 class ErrorApi(Exception):
@@ -175,6 +190,28 @@ for codigo, almacen, cantidad in STOCK:
         }, TOKEN)
 resumen.append(f'stock inicial de {len(STOCK)} artículos')
 
+# Movimientos del mes, para que el Kardex tenga historia: (artículo, almacén, tipo, cantidad, motivo)
+MOVIMIENTOS = [
+    ('MP-TOR-002', MP, 'ENTRADA', 2000, 'Compra a Ferretería Industrial Santa Cruz, factura 4512'),
+    ('MP-TAB-018', MP, 'SALIDA', 18, 'Consumo del lote 14 de sillas de comedor'),
+    ('CP-PAT-001', MP, 'SALIDA', 48, 'Consumo del lote 14 de sillas de comedor'),
+    ('MP-TEL-001', MP, 'SALIDA', 7, 'Consumo del lote 14 de sillas de comedor'),
+    ('PT-SIL-001', PT, 'SALIDA', 12, 'Despacho a Restaurante El Arriero, nota de entrega 0231'),
+    ('MP-BAR-001', MP, 'AJUSTE_NEGATIVO', 2, 'Ajuste por inventario físico: envase dañado'),
+    ('MP-ESP-001', MP, 'AJUSTE_POSITIVO', 3, 'Ajuste por inventario físico: piezas sin registrar'),
+]
+# El Kardex se consulta por almacén
+motivos = {m.get('motivo') for almacen in (MP, PT)
+           for m in lista(llamar('GET', f'/api/movimientos?almacenId={almacen}', token=TOKEN))}
+for codigo, almacen, tipo, cantidad, motivo in MOVIMIENTOS:
+    if motivo not in motivos:
+        llamar('POST', '/api/movimientos', {
+            'idArticulo': articulos[codigo], 'idAlmacen': almacen, 'tipo': tipo,
+            'cantidad': cantidad, 'motivo': motivo,
+        }, TOKEN)
+        motivos.add(motivo)
+resumen.append(f'{len(MOVIMIENTOS)} movimientos de inventario del mes')
+
 # Proveedores y lo que suministran: (artículo, precio unitario USD, días de entrega)
 PROVEEDORES = {
     ('Maderas del Oriente S.A.', 'Jorge Saucedo', '+591 3 3341122', 'ventas@maderasdeloriente.test', 5):
@@ -202,6 +239,8 @@ PEDIDOS = [
     ('Hotel Los Tajibos', 14, [('PT-SIL-001', 120), ('PT-MES-001', 20)]),
     ('Restaurante El Arriero', 21, [('PT-SIL-001', 40), ('PT-MES-001', 8)]),
     ('Unidad Educativa San Andrés', 35, [('PT-SIL-001', 200)]),
+    ('Mueblería El Roble', 28, [('PT-MES-001', 10), ('PT-SIL-001', 60)]),
+    ('Condominio Las Palmas', 49, [('PT-SIL-001', 24), ('PT-MES-001', 4)]),
 ]
 existentes = {p.get('cliente') for p in lista(llamar('GET', '/api/pedidos-clientes', token=TOKEN))}
 for cliente, dias, lineas in PEDIDOS:
@@ -213,26 +252,33 @@ for cliente, dias, lineas in PEDIDOS:
         }, TOKEN)
 resumen.append(f'{len(PEDIDOS)} pedidos de clientes')
 
-# Plan maestro: consolida los pedidos firmes y ejecuta el MRP
-llamar('POST', '/api/mps/consolidar', {
-    'desde': hoy.isoformat(), 'hasta': (hoy + datetime.timedelta(weeks=8)).isoformat(),
-}, TOKEN)
-corrida = llamar('POST', '/api/mrp/ejecutar', {'tipo': 'OFICIAL', 'observaciones': 'Corrida de demostración'}, TOKEN)
-resumen.append(f"corrida MRP {corrida.get('codigo')} con {corrida.get('totalOrdenesGeneradas')} órdenes planificadas")
+# Plan maestro y MRP: solo la primera vez, para no sumar una corrida en cada ejecución del script
+if lista(llamar('GET', '/api/mrp/corridas', token=TOKEN)):
+    resumen.append('la empresa ya tenía corridas MRP (no se repite)')
+else:
+    llamar('POST', '/api/mps/consolidar', {
+        'desde': hoy.isoformat(), 'hasta': (hoy + datetime.timedelta(weeks=8)).isoformat(),
+    }, TOKEN)
+    corrida = llamar('POST', '/api/mrp/ejecutar', {'tipo': 'OFICIAL', 'observaciones': 'Corrida de demostración'}, TOKEN)
+    resumen.append(f"corrida MRP {corrida.get('codigo')} con {corrida.get('totalOrdenesGeneradas')} órdenes planificadas")
 
-# Usuarios del equipo (nivel Usuario) con contraseña generada y guardada en el archivo de variables
+# Un usuario por rol (nivel Usuario); con un archivo, la contraseña se genera y se guarda en él
 roles = {r['nombre']: r['id'] for r in lista(llamar('GET', '/api/roles', token=TOKEN))}
 usuarios = {u['email'] for u in lista(llamar('GET', '/api/users', token=TOKEN))}
 dominio = ENV['DEMO_ADMIN_EMAIL'].split('@', 1)[1]
-for prefijo, nombre, apellido, rol in [('ALMACENERO', 'Luis', 'Vaca', 'ALMACENERO'),
-                                       ('PLANIFICADOR', 'Ana', 'Suárez', 'PLANIFICADOR')]:
-    email = asegurar_variable(f'DEMO_{prefijo}_EMAIL', f'{nombre.lower()}.{apellido.lower().replace("á", "a")}@{dominio}')
+EQUIPO = [('ALMACENERO', 'Luis', 'Vaca', 'ALMACENERO'),
+          ('PLANIFICADOR', 'Ana', 'Suárez', 'PLANIFICADOR'),
+          ('COMPRADOR', 'Carla', 'Rojas', 'COMPRADOR'),
+          ('JEFE_PRODUCCION', 'Marco', 'Gutiérrez', 'JEFE_PRODUCCION')]
+for prefijo, nombre, apellido, rol in EQUIPO:
+    email = asegurar_variable(f'DEMO_{prefijo}_EMAIL', sin_tildes(f'{nombre}.{apellido}@{dominio}').lower())
     clave = asegurar_variable(f'DEMO_{prefijo}_PASSWORD', 'Demo-' + secrets.token_urlsafe(9))
     if email not in usuarios:
         llamar('POST', '/api/users', {
             'nombre': nombre, 'apellido': apellido, 'email': email, 'password': clave,
             'passwordConfirmation': clave, 'rolIds': [roles[rol]],
         }, TOKEN)
-resumen.append(f'usuarios Almacenero y Planificador (credenciales en {ARCHIVO})')
+origen = 'variables de entorno' if DESDE_ENTORNO else ARCHIVO
+resumen.append(f'usuarios Almacenero, Planificador, Comprador y Jefe de producción (credenciales en {origen})')
 
 print('Datos de demostración listos: ' + '; '.join(resumen) + '.')

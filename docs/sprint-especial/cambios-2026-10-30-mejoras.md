@@ -220,6 +220,13 @@ producción. El backend se niega a arrancar así por dos controles a propósito:
 - **Solución:** un correo propio para la cuenta de plataforma en `SUPER_ADMIN_EMAIL`. El despliegue ahora
   lo valida en su primer paso, con un mensaje claro.
 
+**La web publicada buscaba el backend en `localhost`.** El build de producción usa
+`environment.ts`, que desde septiembre tenía `apiUrl: 'http://localhost:8080'`. La web desplegada le
+pedía la API a la computadora de quien la abría: funcionaba solo con un backend local encendido y, para
+el resto, el navegador bloqueaba la petición (`ERR_BLOCKED_BY_CLIENT`). La verificación del despliegue no
+lo detectaba porque prueba `/api` con `curl`, sin pasar por la app. Ahora `apiUrl` es `''`: rutas
+relativas que nginx reenvía al backend. `ng serve` sigue con `environment.development.ts` y su proxy.
+
 **Datos de demostración en producción.** El flujo **Actions › Datos de demostración**
 (`.github/workflows/datos-demo.yml`, manual) corre `scripts/poblar-produccion.py` con los secrets de
 GitHub. No imprime credenciales y no duplica nada si se repite:
@@ -273,6 +280,9 @@ en local las genera y las agrega al archivo. Se prueba en local con
 11. **Una validación que detiene el arranque tiene que repetirse antes de desplegar**: si el backend se
     niega a arrancar por la configuración, Cloud Run solo dice "no escuchó en el puerto". El flujo de
     despliegue debe comprobar lo mismo en su primer paso y decir qué secret corregir.
+12. **Prueba la web publicada desde un navegador sin backend local**: con un backend en `localhost:8080`
+    encendido, una web desplegada que apunta a `localhost` parece funcionar. Revisa las peticiones de
+    red en producción.
 
 ## Pendientes
 

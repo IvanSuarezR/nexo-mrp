@@ -123,7 +123,8 @@ class _TarjetaModulo extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(modulo.icono, size: 32, color: tema.colorScheme.primary),
-              const Spacer(),
+              // Título a la misma altura en todas las tarjetas, aunque la descripción ocupe una línea.
+              const SizedBox(height: 22),
               Text(modulo.titulo, style: tema.textTheme.titleMedium),
               const SizedBox(height: 2),
               Text(

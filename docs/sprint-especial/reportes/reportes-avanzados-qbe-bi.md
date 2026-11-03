@@ -181,6 +181,7 @@ Otros endpoints:
 
 | Endpoint | Uso |
 |---|---|
+| `POST /api/reportes/qbe/consultar` | Hasta 5000 filas: el tablero BI calcula sobre todas y las tablas de la pantalla muestran las primeras 100 |
 | `GET /api/reportes/qbe/sugerencias` | Cinco preguntas de ejemplo con nombres reales (un almacén, el cliente con más pedidos, la semana actual) |
 | `POST /api/reportes/qbe/exportar?formato=xlsx\|csv\|pdf` | Descarga hasta 5000 filas con los nombres legibles de cada campo y valor |
 | `GET/POST/DELETE /api/reportes/qbe/consultas-guardadas` | Consultas guardadas por empresa (`V35`); la configuración guarda entidad, filtros y pregunta |

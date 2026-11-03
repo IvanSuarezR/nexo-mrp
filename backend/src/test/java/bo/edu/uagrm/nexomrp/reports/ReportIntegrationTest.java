@@ -442,6 +442,26 @@ class ReportIntegrationTest {
     }
 
     @Test
+    void testQbeDevuelveTodasLasFilasParaQueElTableroNoCalculeSobreUnaMuestra() throws Exception {
+        TenantContext.setTenantId(1L);
+        UnidadMedida caja = unidadMedidaRepository.save(new UnidadMedida("Caja", "CJA"));
+        for (int i = 0; i < 120; i++) {
+            articuloRepository.save(new Articulo(caja, "QBE-" + i, "Artículo " + i, TipoArticulo.MATERIA_PRIMA,
+                    OrigenArticulo.COMPRADO, 1, BigDecimal.ONE));
+        }
+
+        mockMvc.perform(post("/api/reportes/qbe/consultar")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "entidad": "ARTICULOS", "filtros": [], "pagina": 0, "tamano": 5000 }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalRegistros").value(122))
+                .andExpect(jsonPath("$.filas.length()").value(122));
+    }
+
+    @Test
     void testBiDashboardMetricas() throws Exception {
         mockMvc.perform(get("/api/reportes/bi/dashboard")
                         .header("Authorization", "Bearer " + tokenReportes))

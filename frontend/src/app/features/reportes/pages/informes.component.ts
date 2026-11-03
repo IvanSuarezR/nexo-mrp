@@ -18,6 +18,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
 import { Permissions } from '@core/permissions/permission.constants';
+import { LegiblePipe } from '@shared/pipes/legible.pipe';
 import { MrpCorridaResponse, MrpMatrizFilaResponse } from '../../mrp/models/mrp.models';
 import {
   AnaliticaCarteraPedidosDto,
@@ -80,6 +81,17 @@ interface OpcionAbc {
   value: string;
 }
 
+const SIN_ASIGNAR = '(Sin asignar)';
+/** El tablero calcula sobre todas las filas (hasta el tope del servidor); las tablas muestran las primeras. */
+const FILAS_QBE = 5000;
+const FILAS_EN_TABLA = 100;
+const CATEGORIAS_EN_GRAFICO = 30;
+
+/** Valor con el que se agrupa una fila en el gráfico del tablero. */
+function claveGrupoQbe(valor: unknown): string {
+  return valor !== undefined && valor !== null && String(valor).trim() !== '' ? String(valor) : SIN_ASIGNAR;
+}
+
 @Component({
   selector: 'app-informes',
   standalone: true,
@@ -99,6 +111,7 @@ interface OpcionAbc {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InformesComponent implements OnInit, OnDestroy {
+  private readonly codigoLegible = new LegiblePipe();
   private readonly reportesService = inject(ReportesService);
   private readonly auth = inject(AuthService);
   private readonly messageService = inject(MessageService);
@@ -502,10 +515,7 @@ export class InformesComponent implements OnInit, OnDestroy {
 
     const grupos = new Map<string, { total: number; sum: number; count: number }>();
     for (const f of res.filas) {
-      const rawKey = f[campoEje];
-      const key = rawKey !== undefined && rawKey !== null && String(rawKey).trim() !== ''
-        ? String(rawKey)
-        : '(Sin asignar)';
+      const key = claveGrupoQbe(f[campoEje]);
 
       const entry = grupos.get(key) ?? { total: 0, sum: 0, count: 0 };
       entry.count += 1;
@@ -537,20 +547,28 @@ export class InformesComponent implements OnInit, OnDestroy {
     items.sort((a, b) => b.valor - a.valor);
 
     let colorIdx = 0;
+    let acumulado = 0;
     return items.map((it) => {
       const pct = sumaTotalMetrica > 0 ? Math.round((it.valor / sumaTotalMetrica) * 1000) / 10 : 0;
+      const inicio = acumulado;
+      acumulado += pct;
       const color = paleta[colorIdx % paleta.length];
       colorIdx++;
       return {
-        etiqueta: it.key,
+        clave: it.key,
+        etiqueta: it.key === SIN_ASIGNAR ? it.key : this.valorCeldaQbe(campoEje, it.key),
         valor: it.valor,
         porcentaje: pct,
+        inicio,
         color,
         registros: it.count,
         detalle: `${it.valor} (${pct}%)`,
       };
     });
   });
+
+  /** Las mayores: agrupar por un código daría una barra por registro. Los KPI usan todas. */
+  readonly qbeCategoriasGrafico = computed(() => this.qbeDatosGrafico().slice(0, CATEGORIAS_EN_GRAFICO));
 
   readonly qbeValorMaximoGrafico = computed(() => {
     const datos = this.qbeDatosGrafico();
@@ -570,11 +588,36 @@ export class InformesComponent implements OnInit, OnDestroy {
       campoEje = categ.length > 0 ? categ[0] : res.columnas[0];
     }
 
-    return res.filas.filter((f) => {
-      const raw = f[campoEje];
-      const val = raw !== undefined && raw !== null ? String(raw) : '(Sin asignar)';
-      return val === filtro;
-    });
+    return res.filas.filter((f) => claveGrupoQbe(f[campoEje]) === filtro);
+  });
+
+  readonly qbeFilasTabla = computed(() => (this.qbeResultado()?.filas ?? []).slice(0, FILAS_EN_TABLA));
+
+  readonly qbeHayFilasOcultas = computed(() => (this.qbeResultado()?.filas?.length ?? 0) > FILAS_EN_TABLA);
+
+  readonly qbeDesglose = computed(() => this.qbeFilasFiltradasPorGrafico().slice(0, FILAS_EN_TABLA));
+
+  readonly qbeAnalisisParcial = computed(() => {
+    const resultado = this.qbeResultado();
+    return !!resultado && (resultado.filas?.length ?? 0) < resultado.totalRegistros;
+  });
+
+  readonly qbeFiltroEtiqueta = computed(() => {
+    const filtro = this.qbeFiltroSeleccionGrafico();
+    return this.qbeDatosGrafico().find((d) => d.clave === filtro)?.etiqueta ?? filtro;
+  });
+
+  readonly qbeAgrupacionEtiqueta = computed(() => {
+    const campo = this.qbeCampoAgrupacion();
+    return campo ? this.etiquetaCampoQbe(campo) : '';
+  });
+
+  readonly qbeCalculoTexto = computed(() => {
+    const tipo = this.qbeTipoAgregacion();
+    if (tipo === 'CONTEO') return 'conteo de registros';
+    const calculo = tipo === 'SUMA' ? 'suma' : 'promedio';
+    const campo = this.qbeCampoMetrica();
+    return campo ? `${calculo} de ${this.etiquetaCampoQbe(campo)}` : calculo;
   });
 
   // KPIs Dinámicos de BI calculados en vivo a partir de la consulta QBE
@@ -649,15 +692,13 @@ export class InformesComponent implements OnInit, OnDestroy {
 
   cambiarPestana(p: 'inventario' | 'qbe' | 'bi' | 'asistente'): void {
     this.pestanaActiva.set(p);
+    if (p === 'bi' && this.qbeTipoGrafico() === 'tabla') {
+      this.qbeTipoGrafico.set('barras');
+    }
     if ((p === 'qbe' || p === 'bi') && this.qbeEntidades().length === 0) {
       this.cargarMetadatosQbe();
-    } else if (p === 'bi') {
-      if (this.qbeTipoGrafico() === 'tabla') {
-        this.qbeTipoGrafico.set('barras');
-      }
-      if (!this.qbeResultado()) {
-        this.ejecutarConsultaQbe();
-      }
+    } else if (p === 'bi' && !this.qbeResultado()) {
+      this.ejecutarConsultaQbe();
     } else if (p === 'asistente' && !this.asistenteRespuesta()) {
       this.consultarAsistente('Resumen de estado de inventario');
     }
@@ -1204,7 +1245,7 @@ export class InformesComponent implements OnInit, OnDestroy {
       entidad: this.qbeEntidadSeleccionada(),
       filtros: this.qbeFiltros().filter((f) => f.valor && f.valor.trim() !== ''),
       pagina: 0,
-      tamano: 100,
+      tamano: FILAS_QBE,
     };
 
     this.reportesService.consultarQbe(request).subscribe({
@@ -1215,7 +1256,7 @@ export class InformesComponent implements OnInit, OnDestroy {
         // tipo, estado...) en lugar del código, que daría una barra por registro.
         const categs = this.qbeCamposCategoricos();
         if (!categs.includes(this.qbeCampoAgrupacion()) && categs.length > 0) {
-          const preferidos = ['clasificacionAbc', 'tipo', 'estado', 'nombreAlmacen', 'almacen', 'cliente', 'origen'];
+          const preferidos = ['clasificacionAbc', 'tipo', 'tipoOrden', 'estado', 'nombreAlmacen', 'almacen', 'cliente', 'origen'];
           this.qbeCampoAgrupacion.set(preferidos.find((c) => categs.includes(c)) ?? categs[0]);
         }
         const nums = this.qbeCamposNumericos();
@@ -1303,8 +1344,7 @@ export class InformesComponent implements OnInit, OnDestroy {
   /** Código interno en palabras: MATERIA_PRIMA → Materia prima. */
   legible(codigo: unknown): string {
     if (codigo === null || codigo === undefined || codigo === '') return '-';
-    const texto = String(codigo).replace(/_/g, ' ').toLowerCase();
-    return texto.charAt(0).toUpperCase() + texto.slice(1);
+    return this.codigoLegible.transform(String(codigo));
   }
 
   /** Respuesta del asistente: los códigos y los sí o no en palabras; el resto, tal cual. */

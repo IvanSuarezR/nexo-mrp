@@ -57,9 +57,9 @@ export function claseOperacionBitacora(codigo: string | null): string {
             </button>
             @if (expandido() === r.id) {
               <dl class="space-y-1 bg-subtle px-3 py-2 text-meta">
-                <div><dt class="inline font-semibold text-muted">Registro:</dt> <dd class="inline font-mono">#{{ r.id }}</dd></div>
-                <div><dt class="inline font-semibold text-muted">Datos enviados:</dt> <dd class="inline break-all font-mono">{{ r.datos || '—' }}</dd></div>
-                <div><dt class="inline font-semibold text-muted">Hash:</dt> <dd class="inline break-all font-mono text-muted">{{ r.hash }}</dd></div>
+                <div><dt class="inline font-semibold text-muted">Registro:</dt> <dd class="ml-1 inline font-mono">#{{ r.id }}</dd></div>
+                <div><dt class="inline font-semibold text-muted">Datos enviados:</dt> <dd class="ml-1 inline break-all font-mono">{{ r.datos || '—' }}</dd></div>
+                <div><dt class="inline font-semibold text-muted">Hash:</dt> <dd class="ml-1 inline break-all font-mono text-muted">{{ r.hash }}</dd></div>
               </dl>
             }
           </li>
@@ -115,15 +115,15 @@ export function claseOperacionBitacora(codigo: string | null): string {
                 <tr class="bg-subtle">
                   <td colspan="6" class="px-3.5 py-3">
                     <dl class="grid grid-cols-1 gap-x-6 gap-y-1.5 text-meta md:grid-cols-2">
-                      <div><dt class="inline font-semibold text-muted">Registro:</dt> <dd class="inline font-mono">#{{ r.id }}</dd></div>
-                      <div><dt class="inline font-semibold text-muted">Usuario:</dt> <dd class="inline break-all">{{ r.usuario || 'Sin sesión' }}</dd></div>
-                      <div><dt class="inline font-semibold text-muted">IP:</dt> <dd class="inline break-all font-mono">{{ r.ip }}</dd></div>
-                      <div><dt class="inline font-semibold text-muted">Operación del sistema:</dt> <dd class="inline font-mono">{{ r.accion || '—' }}</dd></div>
-                      <div><dt class="inline font-semibold text-muted">Entidad:</dt> <dd class="inline">{{ r.entidad || '—' }}{{ r.idEntidad ? ' #' + r.idEntidad : '' }}</dd></div>
-                      <div><dt class="inline font-semibold text-muted">Equipo o navegador:</dt> <dd class="inline">{{ r.agente || '—' }}</dd></div>
-                      <div class="md:col-span-2"><dt class="inline font-semibold text-muted">Petición:</dt> <dd class="inline break-all font-mono">{{ r.metodo }} {{ r.ruta }}</dd></div>
-                      <div class="md:col-span-2"><dt class="inline font-semibold text-muted">Datos enviados:</dt> <dd class="inline break-all font-mono">{{ r.datos || '—' }}</dd></div>
-                      <div class="md:col-span-2"><dt class="inline font-semibold text-muted">Hash:</dt> <dd class="inline break-all font-mono text-muted">{{ r.hash }}</dd></div>
+                      <div><dt class="inline font-semibold text-muted">Registro:</dt> <dd class="ml-1 inline font-mono">#{{ r.id }}</dd></div>
+                      <div><dt class="inline font-semibold text-muted">Usuario:</dt> <dd class="ml-1 inline break-all">{{ r.usuario || 'Sin sesión' }}</dd></div>
+                      <div><dt class="inline font-semibold text-muted">IP:</dt> <dd class="ml-1 inline break-all font-mono">{{ r.ip }}</dd></div>
+                      <div><dt class="inline font-semibold text-muted">Operación del sistema:</dt> <dd class="ml-1 inline font-mono">{{ r.accion || '—' }}</dd></div>
+                      <div><dt class="inline font-semibold text-muted">Entidad:</dt> <dd class="ml-1 inline">{{ r.entidad || '—' }}{{ r.idEntidad ? ' #' + r.idEntidad : '' }}</dd></div>
+                      <div><dt class="inline font-semibold text-muted">Equipo o navegador:</dt> <dd class="ml-1 inline">{{ r.agente || '—' }}</dd></div>
+                      <div class="md:col-span-2"><dt class="inline font-semibold text-muted">Petición:</dt> <dd class="ml-1 inline break-all font-mono">{{ r.metodo }} {{ r.ruta }}</dd></div>
+                      <div class="md:col-span-2"><dt class="inline font-semibold text-muted">Datos enviados:</dt> <dd class="ml-1 inline break-all font-mono">{{ r.datos || '—' }}</dd></div>
+                      <div class="md:col-span-2"><dt class="inline font-semibold text-muted">Hash:</dt> <dd class="ml-1 inline break-all font-mono text-muted">{{ r.hash }}</dd></div>
                     </dl>
                   </td>
                 </tr>

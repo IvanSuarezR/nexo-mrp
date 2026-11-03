@@ -311,6 +311,111 @@ describe('InformesComponent', () => {
     expect(celdas).toEqual(['PT-1', 'Producto terminado', 'A', 'Sí']);
   });
 
+  it('Tablero BI: campos y categorías en palabras; el filtro del gráfico usa el valor real', () => {
+    const { fixture, servicio } = crear(['REPORTES']);
+    servicio.consultarQbe.mockReturnValue(
+      of({
+        entidad: 'ARTICULOS',
+        totalRegistros: 3,
+        pagina: 0,
+        totalPaginas: 1,
+        columnas: ['codigo', 'tipo', 'clasificacionAbc', 'leadTime'],
+        filas: [
+          { codigo: 'PT-1', tipo: 'PRODUCTO_TERMINADO', clasificacionAbc: 'A', leadTime: 2 },
+          { codigo: 'PT-2', tipo: 'PRODUCTO_TERMINADO', clasificacionAbc: 'B', leadTime: 3 },
+          { codigo: 'MP-1', tipo: 'MATERIA_PRIMA', clasificacionAbc: 'A', leadTime: 5 },
+        ],
+      }),
+    );
+    const pagina = fixture.componentInstance;
+    pagina.cambiarPestana('bi');
+    pagina.qbeCampoAgrupacion.set('tipo');
+    fixture.detectChanges();
+
+    expect(pagina.qbeTipoGrafico()).toBe('barras');
+    expect(pagina.qbeDatosGrafico().map((d) => [d.clave, d.etiqueta, d.registros])).toEqual([
+      ['PRODUCTO_TERMINADO', 'Producto terminado', 2],
+      ['MATERIA_PRIMA', 'Materia prima', 1],
+    ]);
+    const html: HTMLElement = fixture.nativeElement;
+    expect(html.textContent).toContain('Cálculo: conteo de registros');
+    expect(html.querySelector('#biEjeSelect')?.textContent).toContain('Clase ABC');
+    expect(html.textContent).not.toContain('PRODUCTO_TERMINADO');
+    expect(html.textContent).not.toContain('clasificacionAbc');
+
+    pagina.filtrarPorCategoriaGrafico('MATERIA_PRIMA');
+    fixture.detectChanges();
+    expect(pagina.qbeFilasFiltradasPorGrafico().map((f) => f['codigo'])).toEqual(['MP-1']);
+    expect(html.textContent).toContain('"Materia prima"');
+  });
+
+  it('Tablero BI: cada sector del donut empieza donde termina el anterior', () => {
+    const { fixture, servicio } = crear(['REPORTES']);
+    servicio.consultarQbe.mockReturnValue(
+      of({
+        entidad: 'ARTICULOS',
+        totalRegistros: 4,
+        pagina: 0,
+        totalPaginas: 1,
+        columnas: ['codigo', 'clasificacionAbc'],
+        filas: [
+          { codigo: 'A-1', clasificacionAbc: 'A' },
+          { codigo: 'A-2', clasificacionAbc: 'A' },
+          { codigo: 'A-3', clasificacionAbc: 'A' },
+          { codigo: 'B-1', clasificacionAbc: 'B' },
+        ],
+      }),
+    );
+    const pagina = fixture.componentInstance;
+    pagina.cambiarPestana('bi');
+    pagina.seleccionarTipoGraficoQbe('donut');
+    fixture.detectChanges();
+
+    const sectores = [...fixture.nativeElement.querySelectorAll('svg circle[stroke-dashoffset]')] as Element[];
+    const desplazamientos = sectores.map((c) => Number(c.getAttribute('stroke-dashoffset')));
+    expect(desplazamientos).toHaveLength(2);
+    expect(desplazamientos[0]).toBe(0);
+    expect(desplazamientos[1]).toBeCloseTo(-179.07, 2);
+  });
+
+  it('Tablero BI: agrupar por un código no dibuja una barra por registro, y lo dice', () => {
+    const { fixture, servicio } = crear(['REPORTES']);
+    const filas = Array.from({ length: 40 }, (_, i) => ({ codigo: `A-${i}`, clasificacionAbc: 'A' }));
+    servicio.consultarQbe.mockReturnValue(
+      of({ entidad: 'ARTICULOS', totalRegistros: 40, pagina: 0, totalPaginas: 1, columnas: ['codigo', 'clasificacionAbc'], filas }),
+    );
+    const pagina = fixture.componentInstance;
+    pagina.cambiarPestana('bi');
+    pagina.qbeCampoAgrupacion.set('codigo');
+    fixture.detectChanges();
+
+    expect(pagina.qbeCategoriasGrafico()).toHaveLength(30);
+    expect(pagina.qbeKpiSumaMetrica()).toBe(40);
+    expect(fixture.nativeElement.textContent).toContain('Se grafican las 30 categorías mayores de 40.');
+  });
+
+  it('Tablero BI: calcula sobre todas las filas y las tablas muestran las primeras 100', () => {
+    const { fixture, servicio } = crear(['REPORTES']);
+    const filas = Array.from({ length: 150 }, (_, i) => ({ codigo: `A-${i}`, tipo: 'MATERIA_PRIMA', clasificacionAbc: 'A' }));
+    servicio.consultarQbe.mockReturnValue(
+      of({ entidad: 'ARTICULOS', totalRegistros: 150, pagina: 0, totalPaginas: 1, columnas: ['codigo', 'tipo', 'clasificacionAbc'], filas }),
+    );
+    const pagina = fixture.componentInstance;
+    pagina.cambiarPestana('bi');
+    fixture.detectChanges();
+
+    expect(servicio.consultarQbe).toHaveBeenLastCalledWith(expect.objectContaining({ tamano: 5000 }));
+    expect(pagina.qbeKpiSumaMetrica()).toBe(150);
+    expect(pagina.qbeAnalisisParcial()).toBe(false);
+    const html: HTMLElement = fixture.nativeElement;
+    expect(html.textContent).toContain('Mostrando 100 de 150 registros');
+
+    pagina.cambiarPestana('qbe');
+    fixture.detectChanges();
+    expect(html.querySelectorAll('tbody tr')).toHaveLength(100);
+    expect(html.textContent).toContain('se muestran los primeros 100');
+  });
+
   it('QBE: si no entiende la pregunta no consulta nada y ofrece ejemplos con nombres reales', () => {
     const { fixture, servicio } = crear(['REPORTES']);
     servicio.interpretarQbe.mockReturnValue(

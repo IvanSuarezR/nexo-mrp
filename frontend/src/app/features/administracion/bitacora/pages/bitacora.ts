@@ -1,12 +1,11 @@
-import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { PaginatorModule, PaginatorState } from 'primeng/paginator';
 import { SelectModule } from 'primeng/select';
-import { SkeletonModule } from 'primeng/skeleton';
 import { TooltipModule } from 'primeng/tooltip';
 import { AuthService } from '@core/auth/auth.service';
+import { BitacoraTabla } from '@shared/components/bitacora-tabla/bitacora-tabla';
 import {
   FiltroBitacora,
   OPERACIONES_BITACORA,
@@ -21,7 +20,7 @@ import { BitacoraService } from '../services/bitacora.service';
  */
 @Component({
   selector: 'app-bitacora',
-  imports: [DatePipe, FormsModule, PaginatorModule, SelectModule, SkeletonModule, TooltipModule],
+  imports: [BitacoraTabla, FormsModule, PaginatorModule, SelectModule, TooltipModule],
   templateUrl: './bitacora.html',
 })
 export class Bitacora implements OnInit {
@@ -44,7 +43,6 @@ export class Bitacora implements OnInit {
   readonly cargando = signal(false);
   readonly error = signal<string | null>(null);
   readonly archivosCifrados = signal(false);
-  readonly expandido = signal<number | null>(null);
   readonly verificando = signal(false);
   readonly verificacion = signal<VerificacionBitacora | null>(null);
 
@@ -102,35 +100,5 @@ export class Bitacora implements OnInit {
         });
       },
     });
-  }
-
-  alternar(id: number): void {
-    this.expandido.set(this.expandido() === id ? null : id);
-  }
-
-  etiquetaOperacion(codigo: string): string {
-    return OPERACIONES_BITACORA.find((o) => o.value === codigo)?.label ?? codigo;
-  }
-
-  claseOperacion(codigo: string): string {
-    if (codigo === 'ACCESO_DENEGADO' || codigo === 'INICIO_SESION_FALLIDO' || codigo === 'NO_AUTENTICADO') {
-      return 'bg-rose-50 text-rose-700 border-rose-200';
-    }
-    if (codigo.startsWith('INICIO_SESION') || codigo === 'CIERRE_SESION') {
-      return 'bg-indigo-50 text-indigo-700 border-indigo-200';
-    }
-    if (codigo === 'ELIMINAR') {
-      return 'bg-amber-50 text-amber-700 border-amber-200';
-    }
-    if (codigo.endsWith('BITACORA')) {
-      return 'bg-slate-50 text-slate-600 border-slate-200';
-    }
-    return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-  }
-
-  claseResultado(codigo: number): string {
-    return codigo < 400
-      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-      : 'bg-rose-50 text-rose-700 border-rose-200';
   }
 }

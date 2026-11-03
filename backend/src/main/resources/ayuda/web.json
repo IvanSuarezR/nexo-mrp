@@ -529,6 +529,7 @@
       "pasos": [
         "Abre **Administración › Bitácora**.",
         "Filtra por **Usuario**, **Operación**, **Resultado**, fechas **Desde** y **Hasta** o **IP**, y pulsa **Buscar**.",
+        "Pulsa un registro para ver su detalle completo: usuario, IP, petición, datos enviados y hash.",
         "Pulsa **Verificar integridad** para comprobar que ningún registro fue alterado; si alguno lo fue, NexoMRP indica cuál."
       ],
       "ruta": "/bitacora",

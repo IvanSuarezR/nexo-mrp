@@ -2,8 +2,9 @@
  * Recorrido de la web desplegada desde afuera, con un navegador real y cada rol de la demostración.
  *
  * Entra con cada cuenta, abre todas las pantallas de su menú y cada pestaña, y anota lo que un usuario notaría:
- * respuestas de error de la API, errores de la consola, tablas vacías, desbordes en el celular y textos que no
- * deberían verse ("undefined", códigos internos). Deja capturas a 1280 y 375 px, en claro y en oscuro.
+ * respuestas de error de la API, peticiones lentas, errores de la consola, tablas vacías, desbordes en el celular,
+ * tablas y botones que no caben a 1280 px y textos que no deberían verse ("undefined", códigos internos). Deja capturas
+ * a 1280 y 375 px, en claro y en oscuro.
  * No crea ni cambia datos: abre los formularios y los cierra sin guardar.
  *
  * Las credenciales salen de las variables de entorno y nunca se imprimen (ver scripts/demo/cuentas.py):
@@ -31,11 +32,13 @@ fs.mkdirSync(CAPTURAS, { recursive: true });
 const ESCRITORIO = { width: 1280, height: 800 };
 const CELULAR = { width: 375, height: 812 };
 const TEXTOS_PROHIBIDOS = [
-  /\bundefined\b/, /\bNaN\b/, /\[object Object\]/, /Invalid Date/, /\{\{/, /\bHU-\d+/, /\bSprint\b/, /ROLE_[A-Z]/, /PERMISO_[A-Z]/,
-  /\b(MENU|NAVBAR|LOGIN|DASHBOARD|COMMON)\.[A-Za-z]/, /PENDIENTE_VERIFICACION/, /EN_PRODUCCION/, /JEFE_PRODUCCION/, /PRODUCTO_TERMINADO/,
-  /MATERIA_PRIMA/, /LOTE_A_LOTE/, /CANTIDAD_FIJA/,
+  /\bundefined\b/, /\bNaN\b/, /\[object Object\]/, /Invalid Date/, /\{\{/, /\bHU-\d+/, /\bSprint\b/,
+  /\b(MENU|NAVBAR|LOGIN|DASHBOARD|COMMON)\.[A-Za-z]/,
+  /\b[A-Z]{2,}(?:_[A-Z]+)+\b/, // códigos: EN_PRODUCCION, ROLE_ADMIN
+  /\b[a-z]{3,}[A-Z][a-z]+\b/, // nombres de campos: clasificacionAbc, leadTime
 ];
 const TEXTOS_VACIO = /(no hay |sin datos|sin registros|sin resultados|todavía no|aún no)/i;
+const PETICION_LENTA_MS = 8000;
 
 const resultado = { web: WEB, inicio: new Date().toISOString(), cuentas: [], problemas: [] };
 let numeroCaptura = 0;
@@ -62,10 +65,23 @@ class Sesion {
                                                       colorScheme: this.opciones.esquema ?? 'light' });
     this.page = await this.contexto.newPage();
     this.page.setDefaultTimeout(20000);
-    this.enCurso = 0;
-    this.page.on('request', () => { this.enCurso++; });
-    this.page.on('requestfinished', () => { this.enCurso--; });
-    this.page.on('requestfailed', () => { this.enCurso--; });
+    // Solo se espera a la API: el script de Stripe deja peticiones que nunca avisan que terminaron.
+    this.enCurso = new Set();
+    this.page.on('request', (peticion) => {
+      if (peticion.url().includes('/api/')) this.enCurso.add(peticion);
+    });
+    this.page.on('requestfinished', (peticion) => {
+      this.enCurso.delete(peticion);
+      const ms = Math.round(peticion.timing().responseEnd);
+      if (ms > PETICION_LENTA_MS && peticion.url().includes('/api/')) {
+        anotar(this.etiqueta, new URL(this.page.url()).pathname, 'peticion-lenta', `${peticion.method()} ${new URL(peticion.url()).pathname}: ${ms} ms`);
+      }
+    });
+    this.page.on('requestfailed', (peticion) => { this.enCurso.delete(peticion); });
+    // Al cambiar de documento, las peticiones de la página anterior ya no avisan.
+    this.page.on('framenavigated', (marco) => {
+      if (marco === this.page.mainFrame()) this.enCurso.clear();
+    });
     this.page.on('response', (respuesta) => {
       const url = respuesta.url();
       if (respuesta.status() >= 400 && url.includes('/api/')) {
@@ -91,7 +107,7 @@ class Sesion {
     let tranquilo = 0;
     while (tranquilo < 3 && Date.now() < limite) {
       await this.page.waitForTimeout(100);
-      tranquilo = this.enCurso <= 0 ? tranquilo + 1 : 0;
+      tranquilo = this.enCurso.size === 0 ? tranquilo + 1 : 0;
     }
     await this.page.waitForTimeout(350);
   }
@@ -118,6 +134,16 @@ class Sesion {
   async medir() {
     return this.page.evaluate(() => {
       const visible = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+      const partido = (boton) => {
+        const andador = document.createTreeWalker(boton, NodeFilter.SHOW_TEXT);
+        for (let nodo = andador.nextNode(); nodo; nodo = andador.nextNode()) {
+          if (!nodo.textContent.trim()) continue;
+          const rango = document.createRange();
+          rango.selectNodeContents(nodo);
+          if (new Set([...rango.getClientRects()].map((r) => Math.round(r.top))).size > 1) return true;
+        }
+        return false;
+      };
       const principal = document.querySelector('main') ?? document.body;
       const texto = principal.innerText ?? '';
       const titulo = [...principal.querySelectorAll('h1, h2')].find(visible)?.innerText?.trim() ?? document.title;
@@ -130,6 +156,10 @@ class Sesion {
         desborde: document.documentElement.scrollWidth - window.innerWidth,
         tablaCortada: Math.max(0, ...[...principal.querySelectorAll('.p-datatable-table-container, .overflow-x-auto')]
           .filter(visible).map((el) => el.scrollWidth - el.clientWidth)),
+        // Las tarjetas que son botones pueden tener dos líneas; un botón de acción, no.
+        botonesPartidos: [...principal.querySelectorAll('button')].filter(visible)
+          .filter((boton) => boton.getBoundingClientRect().height <= 48 && partido(boton))
+          .map((boton) => boton.innerText.replace(/\s+/g, ' ').trim().slice(0, 40)),
         largo: texto.length,
         texto: texto.slice(0, 20000),
       };
@@ -155,6 +185,9 @@ class Sesion {
     }
     if (resumen.tablaCortada > 8 && ancho >= ESCRITORIO.width) {
       anotar(this.etiqueta, `${pantalla} (${sufijo})`, 'tabla-cortada', `${resumen.tablaCortada}px por fuera a ${ancho}px`);
+    }
+    if (resumen.botonesPartidos.length && ancho >= ESCRITORIO.width) {
+      anotar(this.etiqueta, `${pantalla} (${sufijo})`, 'boton-partido', resumen.botonesPartidos.join(' · '));
     }
     if (capturar) {
       numeroCaptura += 1;
@@ -355,6 +388,15 @@ async function recorrerReportes(sesion) {
     await boton.click({ timeout: 8000 }).catch(() => {});
     await sesion.quieto();
     sesion.pantallas.push(await sesion.revisar('/reportes', String(pestana.source)));
+    if (String(pestana.source) === 'Tablero BI') {
+      const conjuntos = sesion.page.getByText('Conjunto de Datos:').locator('xpath=following-sibling::button');
+      for (let i = 1; i < await conjuntos.count(); i += 1) {
+        const nombre = (await conjuntos.nth(i).innerText()).trim().slice(0, 40);
+        await conjuntos.nth(i).click({ timeout: 8000 }).catch(() => {});
+        await sesion.quieto();
+        sesion.pantallas.push(await sesion.revisar('/reportes', `Tablero BI ${nombre}`));
+      }
+    }
   }
   sesion.volcarErrores('/reportes');
 }
@@ -391,6 +433,9 @@ async function recorrerMrp(sesion) {
   await elegirPrimera(sesion, 0).catch((e) => anotar(sesion.etiqueta, '/mrp/pegging', 'fallo', e.message));
   await sesion.page.locator('main button', { hasText: /Consultar/ }).first().click({ timeout: 8000 }).catch(() => {});
   await sesion.quieto();
+  // Las filas de datos están dentro de cada pedido: se despliega el primero.
+  await sesion.page.locator('main tbody tr[aria-expanded]').first().click({ timeout: 8000 }).catch(() => {});
+  await sesion.page.waitForTimeout(200);
   const pegging = await sesion.revisar('/mrp/pegging', 'consulta');
   sesion.pantallas.push(pegging);
   if (!pegging.filas) anotar(sesion.etiqueta, '/mrp/pegging', 'sin-filas', 'El pegging no muestra filas');

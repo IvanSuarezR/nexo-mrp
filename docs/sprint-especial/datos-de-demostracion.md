@@ -87,8 +87,9 @@ python scripts/poblar-produccion.py http://localhost:8080
 **Actions › Recorrido de la web** (`scripts/e2e-web/recorrido.mjs`, con Playwright). Entra con 25 cuentas (Super Admin,
 cada rol de Muebles Chiquitanos, otras empresas por plan y las bloqueadas), abre cada pantalla de su menú, cada pestaña,
 cada reporte, el detalle de la corrida MRP, el pegging, el ATP, el Kardex, el asistente y las bitácoras con clave, y
-anota lo que un usuario notaría: respuestas de error de la API, errores de consola, reportes sin filas, desbordes a 375
-px, tablas cortadas a 1280 px y textos que no deberían verse (`undefined`, códigos internos). No crea ni cambia datos.
+anota lo que un usuario notaría: respuestas de error de la API, peticiones de más de 8 s, errores de consola, reportes
+sin filas, desbordes a 375 px, tablas cortadas y botones partidos a 1280 px y textos que no deberían verse (`undefined`,
+códigos internos). No crea ni cambia datos.
 Deja `resumen.md`, `resumen.json` y las capturas en el artefacto `recorrido-web` (14 días). El campo `solo` del flujo
 acepta una expresión regular para recorrer algunas cuentas.
 
@@ -143,6 +144,7 @@ siguen desplazándose dentro de su tarjeta.
 | `/mrp/politicas-lote` | 194–220 px | Sin ID. El tipo pasa debajo del código. El botón de guardar queda solo con ícono: disco si hay cambios, visto si ya se guardó |
 | `/inventario/saldos` (Kardex) | 65 px | El motivo se recorta sin estirar la columna |
 | `/saas-admin/bitacoras` | 228–232 px | La IP pasa debajo del usuario. Usuario y petición se recortan; al desplegar un registro se ven completos |
+| `/bitacora` | 20 px | Usa la misma tabla que `/saas-admin/bitacoras`; antes tenía una propia |
 | `/reportes` | 45 px | Las pestañas bajan a su propia fila. La descripción del inventario proyectado se recorta sin estirar la columna |
 
 Todo lo recortado lleva el texto completo en el título (`title`). Desde 1536 px vuelven las columnas ID, Origen, Tipo e
@@ -161,8 +163,6 @@ en oscuro, y a 1024, 1536 y 1920 px en claro.
 
 - **Producción:** falta repetir **Actions › Recorrido de la web** después de desplegar.
 - **Empresas bloqueadas:** en local no se recorrieron, porque el perfil `local` deja a todas en plan Avanzado y activas.
-- **Reporte de movimientos:** el recorrido busca "Kárdex de Movimientos" y la tarjeta dice "Kártex", así que no lo abre. Se
-  midió aparte y cabe.
 
 ## Errores que encontró este trabajo
 

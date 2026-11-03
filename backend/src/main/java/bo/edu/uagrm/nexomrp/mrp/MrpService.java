@@ -338,6 +338,18 @@ public class MrpService {
                 nb[t] = bruta;
             }
 
+            // Un fantasma no se planifica: sin stock, lote, stock de seguridad ni plazo propios, su
+            // necesidad bruta pasa en el mismo período a sus componentes. No deja órdenes ni matriz.
+            if (articulo.getOrigen() == OrigenArticulo.FANTASMA) {
+                Bom bomFantasma = bomRepository.findByArticuloIdAndEstado(artId, EstadoBom.ACTIVO).orElse(null);
+                if (bomFantasma != null) {
+                    explotarHaciaComponentes(bomFantasma, nb, necesidadesBrutasExplosion);
+                } else {
+                    registrarFantasmaSinEstructura(empresaId, corrida, articulo, nb, excepcionesAGuardar);
+                }
+                continue;
+            }
+
             BigDecimal ipPrevio = stockInicialMap.getOrDefault(artId, BigDecimal.ZERO);
 
             for (int t = 0; t < horizonteSemanas; t++) {
@@ -428,24 +440,7 @@ public class MrpService {
             // Las liberaciones LOP del artículo generan Necesidades Brutas en sus componentes
             Bom bomActivo = bomRepository.findByArticuloIdAndEstado(artId, EstadoBom.ACTIVO).orElse(null);
             if (bomActivo != null) {
-                List<BomDetalle> componentes = bomDetalleRepository.findWithComponenteByBomId(bomActivo.getId());
-                for (BomDetalle det : componentes) {
-                    Long compId = det.getComponente().getId();
-                    BigDecimal cantBom = det.getCantidad();
-                    BigDecimal factorMerma = BigDecimal.ONE.add(
-                            det.getMerma().divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_UP));
-
-                    BigDecimal[] nbComp = necesidadesBrutasExplosion.get(compId);
-                    if (nbComp != null) {
-                        for (int t = 0; t < horizonteSemanas; t++) {
-                            BigDecimal releasePadre = lop[t];
-                            if (releasePadre.compareTo(BigDecimal.ZERO) > 0) {
-                                BigDecimal reqHijo = releasePadre.multiply(cantBom).multiply(factorMerma);
-                                nbComp[t] = nbComp[t].add(reqHijo);
-                            }
-                        }
-                    }
-                }
+                explotarHaciaComponentes(bomActivo, lop, necesidadesBrutasExplosion);
             }
         }
 
@@ -472,7 +467,59 @@ public class MrpService {
         corrida.setEstado(EstadoCorrida.COMPLETADA);
         corrida = corridaRepository.save(corrida);
 
-        return MrpCorridaResponse.from(corrida, articulos.size(), ordenesAGuardar.size());
+        // Igual que al consultar la corrida: se cuentan los artículos con filas en la matriz.
+        int articulosPlanificados = (int) articulos.stream()
+                .filter(articulo -> articulo.getOrigen() != OrigenArticulo.FANTASMA)
+                .count();
+        return MrpCorridaResponse.from(corrida, articulosPlanificados, ordenesAGuardar.size());
+    }
+
+    /** Suma la demanda por período de un artículo a las necesidades brutas de los componentes de su BOM. */
+    private void explotarHaciaComponentes(
+            Bom bom,
+            BigDecimal[] demanda,
+            Map<Long, BigDecimal[]> necesidadesBrutasExplosion) {
+        List<BomDetalle> componentes = bomDetalleRepository.findWithComponenteByBomId(bom.getId());
+        for (BomDetalle det : componentes) {
+            BigDecimal[] nbComp = necesidadesBrutasExplosion.get(det.getComponente().getId());
+            if (nbComp != null) {
+                BigDecimal porUnidad = det.getCantidad().multiply(factorMerma(det));
+                for (int t = 0; t < demanda.length; t++) {
+                    if (demanda[t].compareTo(BigDecimal.ZERO) > 0) {
+                        nbComp[t] = nbComp[t].add(demanda[t].multiply(porUnidad));
+                    }
+                }
+            }
+        }
+    }
+
+    private BigDecimal factorMerma(BomDetalle detalle) {
+        return BigDecimal.ONE.add(detalle.getMerma().divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_UP));
+    }
+
+    /** Sin BOM activo, la necesidad de un fantasma no llega a nadie: se avisa en vez de perderla en silencio. */
+    private void registrarFantasmaSinEstructura(
+            Long empresaId,
+            MrpCorrida corrida,
+            Articulo fantasma,
+            BigDecimal[] nb,
+            List<MensajeExcepcionMrp> excepciones) {
+        BigDecimal necesidad = BigDecimal.ZERO;
+        for (BigDecimal bruta : nb) {
+            necesidad = necesidad.add(bruta);
+        }
+        if (necesidad.signum() > 0) {
+            excepciones.add(new MensajeExcepcionMrp(
+                    empresaId,
+                    corrida,
+                    fantasma,
+                    "FANTASMA_SIN_ESTRUCTURA",
+                    "El artículo fantasma " + fantasma.getCodigo() + " tiene una necesidad de "
+                            + necesidad.setScale(4, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
+                            + " en el horizonte, pero no tiene una estructura (BOM) activa: esa necesidad no"
+                            + " llega a ningún componente."
+            ));
+        }
     }
 
     /**
@@ -482,7 +529,8 @@ public class MrpService {
      * el requerimiento. En el nivel 0 el origen son los pedidos firmes del período (el remanente es
      * pronóstico y queda sin pedido); en los niveles inferiores se hereda el origen de las órdenes
      * del padre y se registra el artículo padre. Es una aproximación <em>agregada</em>: conserva la
-     * cadena pedido → producto terminado → componentes, sin desagregar por número de orden padre.</p>
+     * cadena pedido → producto terminado → componentes, sin desagregar por número de orden padre.
+     * Un fantasma no tiene órdenes ni filas de pegging: sus orígenes pasan a sus componentes.</p>
      */
     private void generarPegging(
             List<PeriodoSemanal> periodos,
@@ -545,6 +593,10 @@ public class MrpService {
 
         // 'articulos' viene ordenado por low_level_code ASC: los padres se procesan antes que los hijos.
         for (Articulo articulo : articulos) {
+            if (articulo.getOrigen() == OrigenArticulo.FANTASMA) {
+                pasarOrigenesDeFantasma(articulo, origenes);
+                continue;
+            }
             List<OrdenPlanificadaMrp> ordenesArticulo = ordenesPorArticulo.get(articulo.getId());
             if (ordenesArticulo == null || ordenesArticulo.isEmpty()) {
                 continue;
@@ -599,8 +651,7 @@ public class MrpService {
                 for (BomDetalle detalle : componentes) {
                     BigDecimal requerimiento = totalOrden
                             .multiply(detalle.getCantidad())
-                            .multiply(BigDecimal.ONE.add(detalle.getMerma()
-                                    .divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_UP)));
+                            .multiply(factorMerma(detalle));
                     if (requerimiento.signum() <= 0) {
                         continue;
                     }
@@ -629,6 +680,37 @@ public class MrpService {
 
         if (!peggingAGuardar.isEmpty()) {
             peggingRepository.saveAll(peggingAGuardar);
+        }
+    }
+
+    /**
+     * Pasa en la misma semana los orígenes de un fantasma a sus componentes. El padre registrado sigue
+     * siendo el artículo que lo usa (el fantasma solo si está en el nivel superior), porque un fantasma
+     * no tiene filas de pegging y la cadena pedido → producto → componente se cortaría en él.
+     */
+    private void pasarOrigenesDeFantasma(Articulo fantasma, Map<Long, Map<Integer, List<Origen>>> origenes) {
+        Map<Integer, List<Origen>> origenesFantasma = origenes.get(fantasma.getId());
+        if (origenesFantasma == null) {
+            return;
+        }
+        Bom bomActivo = bomRepository.findByArticuloIdAndEstado(fantasma.getId(), EstadoBom.ACTIVO).orElse(null);
+        if (bomActivo == null) {
+            return;
+        }
+        for (BomDetalle detalle : bomDetalleRepository.findWithComponenteByBomId(bomActivo.getId())) {
+            BigDecimal porUnidad = detalle.getCantidad().multiply(factorMerma(detalle));
+            Map<Integer, List<Origen>> origenesComponente =
+                    origenes.computeIfAbsent(detalle.getComponente().getId(), k -> new HashMap<>());
+            for (Map.Entry<Integer, List<Origen>> semana : origenesFantasma.entrySet()) {
+                List<Origen> destino = origenesComponente.computeIfAbsent(semana.getKey(), k -> new ArrayList<>());
+                for (Origen origen : semana.getValue()) {
+                    BigDecimal requerimiento = origen.cantidad().multiply(porUnidad);
+                    if (requerimiento.signum() > 0) {
+                        Articulo padre = origen.articuloPadre() != null ? origen.articuloPadre() : fantasma;
+                        destino.add(new Origen(origen.pedidoId(), padre, requerimiento));
+                    }
+                }
+            }
         }
     }
 

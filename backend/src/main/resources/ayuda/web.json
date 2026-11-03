@@ -1131,7 +1131,8 @@
       "titulo": "Revisar órdenes y excepciones de una corrida MRP",
       "preguntas": [
         "¿Dónde veo las órdenes planificadas?",
-        "¿Qué significan las excepciones del MRP?"
+        "¿Qué significan las excepciones del MRP?",
+        "¿Por qué un artículo fantasma no aparece en el MRP?"
       ],
       "claves": [
         "ordenes",
@@ -1141,13 +1142,15 @@
         "apics",
         "liberacion",
         "requerida",
-        "explorar"
+        "explorar",
+        "fantasma"
       ],
       "pasos": [
         "En **Motor MRP › Ejecución MRP**, en el historial, pulsa **Explorar corrida**.",
         "**Órdenes Planificadas**: cada orden con su tipo, cantidad y fechas de **Liberación** y **Requerida**.",
         "**Matriz APICS**: necesidades brutas, inventario proyectado y recepciones por semana.",
-        "**Excepciones**: avisos que requieren atención, como una orden que debió liberarse antes."
+        "**Excepciones**: avisos que requieren atención, como una orden que debió liberarse antes.",
+        "Un artículo **Fantasma** no aparece en las órdenes ni en la matriz: su necesidad pasa en la misma semana a sus componentes. Si no tiene una estructura activa, la corrida avisa con la excepción **Fantasma sin estructura**."
       ],
       "ruta": "/mrp/ejecucion",
       "alcance": "empresa",
@@ -1174,7 +1177,7 @@
       "pasos": [
         "Abre **Motor MRP › Pegging**.",
         "Elige la **Corrida MRP** y, si quieres, un **Artículo**.",
-        "Pulsa **Consultar**: verás la cadena desde el pedido del cliente hasta los componentes."
+        "Pulsa **Consultar**: verás la cadena desde el pedido del cliente hasta los componentes. Los componentes de un artículo **Fantasma** muestran como **Artículo padre** el producto que lo usa."
       ],
       "ruta": "/mrp/pegging",
       "alcance": "empresa",

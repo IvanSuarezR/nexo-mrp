@@ -299,6 +299,9 @@ export class EjecucionMrpPage implements OnInit {
     if (tipo === 'LEAD_TIME_VENCIDO') {
       return 'Fecha de necesidad requiere liberación inmediata. Negociar plazo urgente con proveedor o adelantar turno en planta.';
     }
+    if (tipo === 'FANTASMA_SIN_ESTRUCTURA') {
+      return 'Activar la estructura (BOM) del artículo fantasma y volver a ejecutar el MRP.';
+    }
     return 'Revisar orden y reprogramar fecha sugerida.';
   }
 }

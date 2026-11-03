@@ -306,8 +306,6 @@ en local las genera y las agrega al archivo. Se prueba en local con
 | Clave de la bitácora por empresa | Hoy una sola clave abre todas las bitácoras; separar claves exigiría cifrar cada cadena con una clave derivada |
 | Insignia "Invalid PrimeUI License" en local | Tapa la esquina inferior derecha (también el botón de enviar del asistente); pegar la clave en `license.ts` |
 | Empresas "Industrias E2E" en la base de demostración | Siguen apareciendo en la consola y en Bitácoras |
-| Clase ABC por valor | Sale de `consumo_anual` en unidades, así que mezcla tornillos con roperos y la clase C puede retener más capital que la A. Con `ValoracionInventarioService` ya se puede clasificar por consumo por costo; el valor del inventario ya se corrigió ([reportes](reportes/reportes-avanzados-qbe-bi.md#34-valor-del-inventario)) |
-| Artículos fantasma en el MRP | `MrpService` los planifica como orden de **compra**; deberían pasar la necesidad a sus componentes sin generar orden |
 | Semana laboral en el calendario | La pantalla la deduce de las filas (`finesDeSemanaLaborables`); sería más firme que el backend exponga los días laborales del registro |
 | Advertencias del lint (159, anteriores) | Sobre todo en Reportes, artículos y BOM (`any`, etiquetas sin control asociado) |
 | Asistente: preguntas ambiguas | "¿Cómo doy acceso a alguien?" responde **Crear un rol**; con más preguntas reales, ajustar las claves de `web.json` |

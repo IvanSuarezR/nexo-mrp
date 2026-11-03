@@ -62,6 +62,10 @@ class Sesion {
                                                       colorScheme: this.opciones.esquema ?? 'light' });
     this.page = await this.contexto.newPage();
     this.page.setDefaultTimeout(20000);
+    this.enCurso = 0;
+    this.page.on('request', () => { this.enCurso++; });
+    this.page.on('requestfinished', () => { this.enCurso--; });
+    this.page.on('requestfailed', () => { this.enCurso--; });
     this.page.on('response', (respuesta) => {
       const url = respuesta.url();
       if (respuesta.status() >= 400 && url.includes('/api/')) {
@@ -80,8 +84,15 @@ class Sesion {
     await this.contexto.close();
   }
 
+  // networkidle solo sirve para la carga de la página: las peticiones que salen al pulsar algo no las espera.
   async quieto(milisegundos = 20000) {
     await this.page.waitForLoadState('networkidle', { timeout: milisegundos }).catch(() => {});
+    const limite = Date.now() + milisegundos;
+    let tranquilo = 0;
+    while (tranquilo < 3 && Date.now() < limite) {
+      await this.page.waitForTimeout(100);
+      tranquilo = this.enCurso <= 0 ? tranquilo + 1 : 0;
+    }
     await this.page.waitForTimeout(350);
   }
 
@@ -112,7 +123,8 @@ class Sesion {
       const titulo = [...principal.querySelectorAll('h1, h2')].find(visible)?.innerText?.trim() ?? document.title;
       return {
         titulo: titulo.slice(0, 80),
-        filas: [...principal.querySelectorAll('tbody tr')].filter(visible).length,
+        // La fila con colspan es el mensaje de tabla vacía, no un dato
+        filas: [...principal.querySelectorAll('tbody tr')].filter(visible).filter((tr) => !tr.querySelector('td[colspan]')).length,
         tarjetas: [...principal.querySelectorAll('article, li')].filter(visible).length,
         graficos: [...principal.querySelectorAll('canvas, svg[role=img], .p-chart')].filter(visible).length,
         desborde: document.documentElement.scrollWidth - window.innerWidth,
@@ -327,6 +339,11 @@ async function recorrerReportes(sesion) {
     const fila = await sesion.revisar('/reportes', nombre);
     sesion.pantallas.push(fila);
     if (!fila.filas) anotar(sesion.etiqueta, `/reportes ${nombre}`, 'sin-filas', 'El reporte no muestra filas');
+    if (nombre.startsWith('Catálogo')) {
+      const capital = await sesion.page.getByText(/Capital Total:/).first().innerText({ timeout: 3000 }).catch(() => '');
+      sesion.opciones.datos = { ...sesion.opciones.datos, capitalTotal: capital.trim() };
+      if (!/^Capital Total: [A-Z]{3} /.test(capital.trim())) anotar(sesion.etiqueta, `/reportes ${nombre}`, 'fallo', `Capital sin moneda: ${capital}`);
+    }
     for (const formato of ['Excel', 'PDF']) {
       await sesion.page.locator('main button', { hasText: new RegExp(`^\\s*${formato}\\s*$`) }).first().click({ timeout: 3000 }).catch(() => {});
       await sesion.quieto();

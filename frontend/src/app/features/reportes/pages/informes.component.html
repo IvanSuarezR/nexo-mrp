@@ -112,10 +112,10 @@
                 {{ rep.modulo.split('/')[0].trim() }}
               </span>
             </div>
-            <span class="text-xs font-bold text-slate-800 line-clamp-1 group-hover:text-brand transition-colors">
+            <span class="text-xs font-bold text-slate-800 line-clamp-2 group-hover:text-brand transition-colors">
               {{ rep.titulo }}
             </span>
-            <span class="text-meta text-slate-500 line-clamp-1 mt-0.5">
+            <span class="text-meta text-slate-500 line-clamp-2 mt-0.5">
               {{ rep.descripcion }}
             </span>
           </button>
@@ -846,7 +846,7 @@
             <ng-template #emptymessage>
               <tr>
                 <td colspan="11" class="text-center py-8 text-slate-500 text-xs">
-                  No hay datos proyectados para los filtros seleccionados.
+                  {{ loading() ? 'Cargando…' : 'No hay datos proyectados para los filtros seleccionados.' }}
                 </td>
               </tr>
             </ng-template>
@@ -920,7 +920,7 @@
             <ng-template #emptymessage>
               <tr>
                 <td colspan="10" class="text-center py-8 text-slate-500 text-xs">
-                  No se detectaron faltantes críticos para la corrida seleccionada.
+                  {{ loading() ? 'Cargando…' : 'No se detectaron faltantes críticos para la corrida seleccionada.' }}
                 </td>
               </tr>
             </ng-template>
@@ -990,7 +990,7 @@
                 } @empty {
                   <tr>
                     <td colspan="10" class="text-center py-8 text-slate-500 text-meta">
-                      No se encontraron artículos para los criterios de filtro especificados.
+                      {{ loading() ? 'Cargando…' : 'No se encontraron artículos para los criterios de filtro especificados.' }}
                     </td>
                   </tr>
                 }
@@ -1101,7 +1101,7 @@
                 } @empty {
                   <tr>
                     <td colspan="9" class="text-center py-8 text-slate-500 text-xs">
-                      No hay movimientos de almacén registrados para los filtros seleccionados.
+                      {{ loading() ? 'Cargando…' : 'No hay movimientos de almacén registrados para los filtros seleccionados.' }}
                     </td>
                   </tr>
                 }
@@ -1181,7 +1181,7 @@
                 } @empty {
                   <tr>
                     <td colspan="7" class="text-center py-8 text-slate-500 text-xs">
-                      No se encontraron registros de planificación MPS para el año indicado.
+                      {{ loading() ? 'Cargando…' : 'No se encontraron registros de planificación MPS para el año indicado.' }}
                     </td>
                   </tr>
                 }
@@ -1277,7 +1277,7 @@
                 } @empty {
                   <tr>
                     <td colspan="7" class="text-center py-8 text-slate-500 text-xs">
-                      No se encontraron pedidos de clientes para los filtros especificados.
+                      {{ loading() ? 'Cargando…' : 'No se encontraron pedidos de clientes para los filtros especificados.' }}
                     </td>
                   </tr>
                 }

@@ -75,9 +75,9 @@ export function claseOperacionBitacora(codigo: string | null): string {
         <thead class="bg-subtle text-meta uppercase tracking-wider text-muted">
           <tr>
             <th scope="col" class="w-24 px-3.5 py-2.5 2xl:w-40">Fecha y hora</th>
-            <th scope="col" class="w-[30%] min-w-[160px] px-3.5 py-2.5">Usuario</th>
-            <th scope="col" class="min-w-[130px] px-3.5 py-2.5">Operación</th>
-            <th scope="col" class="w-[30%] min-w-[170px] px-3.5 py-2.5">Petición</th>
+            <th scope="col" class="w-[30%] min-w-[130px] px-3.5 py-2.5">Usuario</th>
+            <th scope="col" class="min-w-[120px] px-3.5 py-2.5">Operación</th>
+            <th scope="col" class="w-[30%] min-w-[140px] px-3.5 py-2.5">Petición</th>
             <th scope="col" class="hidden min-w-[120px] px-3.5 py-2.5 2xl:table-cell">IP</th>
             <th scope="col" class="w-24 px-3.5 py-2.5 text-center">Resultado</th>
           </tr>

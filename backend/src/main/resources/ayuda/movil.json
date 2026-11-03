@@ -141,7 +141,7 @@
       "pasos": [
         "En **Planificación MRP** toca una corrida (la más reciente está primera).",
         "En **Órdenes planificadas** ves cada orden con su cantidad, si es de compra o de producción, cuándo liberarla y cuándo se necesita.",
-        "En **Excepciones** ves los avisos que requieren atención, como una orden que ya debió liberarse."
+        "En **Excepciones** ves los avisos que requieren atención, como una orden que ya debió liberarse o un artículo fantasma sin una estructura activa (se corrige en la web)."
       ],
       "pantalla": "mrp",
       "permisos": ["MRP_CONSULTAR"],

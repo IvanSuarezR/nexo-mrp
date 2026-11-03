@@ -184,4 +184,9 @@ describe('EjecucionMrpPage Component', () => {
     expect(component.loading()).toBe(false);
     expect(component.error()).toBe('Error de servidor');
   });
+
+  it('debe explicar en palabras la excepción de un fantasma sin estructura', () => {
+    expect(component.getTipoExcepcion('FANTASMA_SIN_ESTRUCTURA')).toBe('Fantasma sin estructura');
+    expect(component.getRecomendacionExcepcion('FANTASMA_SIN_ESTRUCTURA')).toContain('Activar la estructura');
+  });
 });

@@ -52,7 +52,10 @@ export class PeggingPage implements OnInit {
 
   readonly articuloOpciones = computed<OpcionSelect[]>(() => [
     { label: 'Todos los artículos', value: null },
-    ...this.articulos().map((a) => ({ label: `${a.codigo} – ${a.descripcion}`, value: a.id })),
+    // Un fantasma no tiene órdenes ni filas de pegging: sus componentes cuelgan del producto que lo usa.
+    ...this.articulos()
+      .filter((a) => a.origen !== 'FANTASMA')
+      .map((a) => ({ label: `${a.codigo} – ${a.descripcion}`, value: a.id })),
   ]);
 
   readonly corridaSeleccionada = computed(() =>

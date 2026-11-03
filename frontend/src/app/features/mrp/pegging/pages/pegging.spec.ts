@@ -104,6 +104,19 @@ describe('Pegging', () => {
     expect(comp.totalAsignado()).toBe(550);
   });
 
+  it('no ofrece filtrar por un artículo fantasma, que no tiene filas de pegging', () => {
+    mrpServiceMock.getArticulos = vi.fn().mockReturnValue(
+      of([
+        { id: 1, codigo: 'PT-ROPERO', descripcion: 'Ropero', origen: 'FABRICADO' },
+        { id: 2, codigo: 'SE-KIT', descripcion: 'Juego de herrajes', origen: 'FANTASMA' },
+      ]),
+    );
+
+    const opciones = renderPage().componentInstance.articuloOpciones();
+
+    expect(opciones.map((o) => o.value)).toEqual([null, 1]);
+  });
+
   it('sin corrida seleccionada no consulta y pide elegir una', () => {
     const fixture = renderPage();
     const comp = fixture.componentInstance;

@@ -12,6 +12,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { PermisoResponse, RolResponse, UpsertRolRequest } from '../models/rol.model';
 import { ModalBase } from '@shared/components/modal-base/modal-base';
+import { accionLabel, permisoConEfecto } from '../utils/rol-labels';
 
 export interface ModulePermissionGroup {
   moduleKey: string;
@@ -40,8 +41,8 @@ export interface ModulePermissionGroup {
           @if (role(); as r) {
             <span
               class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border {{
-                getRoleBadgeClass(r.nombre)
-              }}"
+ getRoleBadgeClass(r.nombre)
+ }}"
             >
               {{ etiquetaRol(r.nombre) }}
             </span>
@@ -89,7 +90,7 @@ export interface ModulePermissionGroup {
             </svg>
             <div>
               <p class="font-semibold">Rol Administrador protegido</p>
-              <p class="text-[11px] text-purple-800 mt-0.5">
+              <p class="text-meta text-purple-800 mt-0.5">
                 El rol ADMINISTRADOR conserva siempre todos los permisos para asegurar la
                 administración continua del sistema.
               </p>
@@ -97,10 +98,10 @@ export interface ModulePermissionGroup {
           </div>
         } @else if (isSystem()) {
           <div
-            class="p-3.5 bg-blue-50/80 border border-blue-200/80 text-blue-900 rounded-xl text-xs flex items-start gap-2.5"
+            class="p-3.5 bg-brand-soft border border-line text-ink rounded-xl text-xs flex items-start gap-2.5"
           >
             <svg
-              class="w-4 h-4 text-blue-600 shrink-0 mt-0.5"
+              class="w-4 h-4 text-brand shrink-0 mt-0.5"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -114,7 +115,7 @@ export interface ModulePermissionGroup {
             </svg>
             <div>
               <p class="font-semibold">Rol base del sistema (solo lectura)</p>
-              <p class="text-[11px] text-blue-800 mt-0.5">
+              <p class="text-meta text-ink mt-0.5">
                 Los roles estándar del sistema están protegidos globalmente. Para definir permisos específicos,
                 crea un rol personalizado para tu empresa con el botón "Nuevo Rol".
               </p>
@@ -132,21 +133,21 @@ export interface ModulePermissionGroup {
                   <span class="text-xs font-bold text-slate-800 tracking-tight">{{
                     group.moduleLabel
                   }}</span>
-                  <span class="text-[10px] text-muted font-medium">
+                  <span class="text-meta text-muted font-medium">
                     ({{ getGroupSelectedCount(group) }}/{{ group.permissions.length }})
                   </span>
                 </div>
 
                 @if (!isReadOnly()) {
                   <label
-                    class="inline-flex items-center gap-1.5 text-[11px] text-blue-600 font-medium hover:text-blue-700 cursor-pointer select-none"
+                    class="inline-flex items-center gap-1.5 text-meta text-brand font-medium hover:text-brand cursor-pointer select-none"
                   >
                     <input
                       type="checkbox"
                       [checked]="isGroupAllSelected(group)"
                       [indeterminate]="isGroupIndeterminate(group)"
                       (change)="toggleGroup(group, $any($event.target).checked)"
-                      class="w-3.5 h-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                      class="w-3.5 h-3.5 rounded border-slate-300 text-brand focus:ring-brand"
                     />
                     <span>Todo</span>
                   </label>
@@ -158,17 +159,17 @@ export interface ModulePermissionGroup {
                 @for (perm of group.permissions; track perm.id) {
                   <label
                     class="inline-flex items-center gap-2 text-xs text-slate-700 select-none {{
-                      isReadOnly()
-                        ? 'opacity-70 cursor-not-allowed'
-                        : 'cursor-pointer hover:text-slate-900'
-                    }}"
+ isReadOnly()
+ ? 'opacity-70 cursor-not-allowed'
+ : 'cursor-pointer hover:text-slate-900'
+ }}"
                   >
                     <input
                       type="checkbox"
                       [checked]="isAdmin() || isSelected(perm.id)"
                       [disabled]="isReadOnly()"
                       (change)="togglePermission(perm.id, $any($event.target).checked)"
-                      class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 disabled:bg-slate-100"
+                      class="w-4 h-4 rounded border-slate-300 text-brand focus:ring-brand disabled:bg-slate-100"
                     />
                     <span class="font-medium">{{ getAccionLabel(perm.accion) }}</span>
                   </label>
@@ -209,7 +210,7 @@ export interface ModulePermissionGroup {
               type="button"
               (click)="handleSave()"
               [disabled]="!hasChanges() || saving() || selectedIds().length === 0"
-              class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold disabled:opacity-40 transition-colors inline-flex items-center gap-2 cursor-pointer shadow-xs shadow-blue-500/20"
+              class="px-4 py-2 bg-brand hover:bg-brand-strong text-brand-contrast rounded-xl text-xs font-semibold disabled:opacity-40 transition-colors inline-flex items-center gap-2 cursor-pointer shadow-xs"
             >
               @if (saving()) {
                 <div
@@ -269,7 +270,7 @@ export class PermisosModal {
   readonly groupedPermissions = computed<ModulePermissionGroup[]>(() => {
     const list = this.catalog();
     const map = new Map<string, PermisoResponse[]>();
-    for (const p of list) {
+    for (const p of list.filter(permisoConEfecto)) {
       const arr = map.get(p.modulo) ?? [];
       arr.push(p);
       map.set(p.modulo, arr);
@@ -371,13 +372,7 @@ export class PermisosModal {
   }
 
   getAccionLabel(accion: string): string {
-    const map: Record<string, string> = {
-      CONSULTAR: 'Consultar',
-      CREAR: 'Crear',
-      EDITAR: 'Editar',
-      DESACTIVAR: 'Desactivar',
-    };
-    return map[accion] ?? accion;
+    return accionLabel(accion);
   }
 
   getRoleDescription(name?: string): string {

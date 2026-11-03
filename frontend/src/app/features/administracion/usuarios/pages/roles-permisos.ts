@@ -110,6 +110,28 @@ export class RolesPermisos implements OnInit {
     });
   }
 
+  // --- Eliminar rol: se confirma en la misma fila, nombrando el rol ---
+  readonly rolAEliminar = signal<number | null>(null);
+  readonly eliminandoRol = signal(false);
+
+  eliminarRol(item: RolTableItem): void {
+    this.eliminandoRol.set(true);
+    this.errorMessage.set(null);
+    this.rolesService.deleteRole(item.id).subscribe({
+      next: () => {
+        this.eliminandoRol.set(false);
+        this.rolAEliminar.set(null);
+        this.roles.update((list) => list.filter((r) => r.id !== item.id));
+        this.showSuccess(`Rol ${rolLabel(item.nombre)} eliminado.`);
+      },
+      error: (err) => {
+        this.eliminandoRol.set(false);
+        this.rolAEliminar.set(null);
+        this.errorMessage.set(this.extractErrorMessage(err, 'No se pudo eliminar el rol.'));
+      },
+    });
+  }
+
   // --- Permisos Modal ---
   openPermissions(item: RolTableItem): void {
     const rawRole = this.roles().find((r) => r.id === item.id) ?? {

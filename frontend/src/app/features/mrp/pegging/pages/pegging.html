@@ -8,7 +8,7 @@
       <div class="flex items-center gap-2">
         <h1 class="text-lg sm:text-xl font-bold text-ink tracking-tight">Pegging (rastreo)</h1>
         @if (consultado()) {
-          <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-muted border border-slate-200 font-mono">
+          <span class="px-2 py-0.5 text-meta font-semibold rounded-full bg-slate-100 text-muted border border-slate-200 font-mono">
             {{ totalFilas() }}
           </span>
         }
@@ -33,7 +33,7 @@
   </div>
 
   <!-- Nota metodológica: el pegging es agregado (detalle en la documentación de MRP) -->
-  <div class="flex items-start gap-2 bg-blue-50/70 border border-blue-100 text-blue-900 rounded-xl px-3.5 py-2.5 text-[11px] shadow-2xs">
+  <div class="flex items-start gap-2 bg-brand-soft border border-line text-ink rounded-xl px-3.5 py-2.5 text-meta shadow-2xs">
     <i class="pi pi-info-circle text-brand text-sm mt-0.5 shrink-0"></i>
     <p class="leading-relaxed">
       El pegging se reconstruye en una pasada posterior sobre las órdenes ya persistidas: agrupa por
@@ -65,7 +65,7 @@
   <div class="bg-white rounded-xl border border-line p-3 shadow-xs">
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
       <div class="lg:col-span-6">
-        <label for="pegging-corrida" class="block text-[10px] font-semibold text-muted uppercase tracking-wide mb-0.5">
+        <label for="pegging-corrida" class="block text-meta font-semibold text-muted uppercase tracking-wide mb-0.5">
           Corrida MRP <span class="text-red-500">*</span>
         </label>
         <p-select
@@ -85,7 +85,7 @@
       </div>
 
       <div class="lg:col-span-4">
-        <label for="pegging-articulo" class="block text-[10px] font-semibold text-muted uppercase tracking-wide mb-0.5">
+        <label for="pegging-articulo" class="block text-meta font-semibold text-muted uppercase tracking-wide mb-0.5">
           Artículo (opcional)
         </label>
         <p-select
@@ -108,7 +108,7 @@
           type="button"
           (click)="consultar()"
           [disabled]="loading() || corridaId() === null"
-          class="w-full h-9 inline-flex items-center justify-center gap-1.5 bg-brand hover:bg-brand-strong disabled:opacity-50 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer">
+          class="w-full h-9 inline-flex items-center justify-center gap-1.5 bg-brand hover:bg-brand-strong disabled:opacity-50 text-brand-contrast rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer">
           <i class="pi text-xs" [ngClass]="loading() ? 'pi-spinner animate-spin' : 'pi-search'"></i>
           <span>Consultar</span>
         </button>
@@ -116,10 +116,10 @@
     </div>
 
     @if (corridaSeleccionada(); as corrida) {
-      <div class="pt-2.5 mt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500">
+      <div class="pt-2.5 mt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-x-4 gap-y-1 text-meta text-slate-500">
         <span>
           Corrida <span class="font-mono font-semibold text-ink">{{ corrida.codigo }}</span>
-          ({{ corrida.tipo }})
+          ({{ corrida.tipo | legible }})
         </span>
         <span>
           Órdenes generadas:
@@ -145,7 +145,7 @@
           <i class="pi pi-sitemap text-xl"></i>
         </div>
         <p class="text-sm font-semibold text-slate-700">Selecciona una corrida MRP</p>
-        <p class="text-[11px] text-muted max-w-md">
+        <p class="text-meta text-muted max-w-md">
           Elige una corrida para ver el rastreo de origen de sus órdenes planificadas, agrupado por el
           pedido de cliente que lo origina.
         </p>

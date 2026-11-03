@@ -38,7 +38,7 @@ import { ConsolidarRequest } from '../models/mps.models';
               id="consolidar-desde"
               [ngModel]="desde()"
               (ngModelChange)="desde.set($event)"
-              class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
+              class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white transition-all"
             />
           </div>
           <div>
@@ -50,13 +50,13 @@ import { ConsolidarRequest } from '../models/mps.models';
               id="consolidar-hasta"
               [ngModel]="hasta()"
               (ngModelChange)="hasta.set($event)"
-              class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
+              class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white transition-all"
             />
           </div>
         </div>
 
         @if (rangoInvalido()) {
-          <p class="text-[11px] text-red-600 flex items-center gap-1.5">
+          <p class="text-meta text-red-600 flex items-center gap-1.5">
             <i class="pi pi-exclamation-circle"></i>
             <span>La fecha 'desde' no puede ser posterior a la fecha 'hasta'.</span>
           </p>
@@ -74,7 +74,7 @@ import { ConsolidarRequest } from '../models/mps.models';
             type="button"
             (click)="consolidar()"
             [disabled]="consolidando() || rangoInvalido()"
-            class="inline-flex items-center gap-1.5 px-4 py-2 bg-brand hover:bg-brand-strong disabled:opacity-50 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer">
+            class="inline-flex items-center gap-1.5 px-4 py-2 bg-brand hover:bg-brand-strong disabled:opacity-50 text-brand-contrast rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer">
             @if (consolidando()) {
               <i class="pi pi-spinner animate-spin text-xs"></i>
               <span>Consolidando...</span>

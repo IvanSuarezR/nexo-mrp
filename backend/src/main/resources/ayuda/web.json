@@ -265,7 +265,8 @@
       "preguntas": [
         "¿Cómo creo un usuario?",
         "¿Cómo agrego a alguien de mi equipo?",
-        "¿Cómo doy acceso a un empleado?"
+        "¿Cómo doy acceso a un empleado?",
+        "¿Cómo doy acceso a alguien?"
       ],
       "claves": [
         "usuario",
@@ -366,6 +367,28 @@
         "Escribe el **Nombre del rol** y, si quieres, una **Descripción**.",
         "Marca los permisos de cada módulo: **Consultar** muestra la opción; **Crear**, **Editar** y **Desactivar** habilitan esos botones. **Todo** marca todas las acciones de un módulo.",
         "Pulsa **Crear rol** y asígnalo en **Usuarios › Editar usuario**. Quien lo reciba debe volver a iniciar sesión."
+      ],
+      "ruta": "/roles-permisos",
+      "alcance": "admin"
+    },
+    {
+      "id": "eliminar-rol",
+      "titulo": "Eliminar un rol propio",
+      "preguntas": [
+        "¿Cómo elimino un rol?",
+        "¿Cómo borro un rol que ya no uso?"
+      ],
+      "claves": [
+        "eliminar",
+        "elimino",
+        "borrar",
+        "borro",
+        "rol"
+      ],
+      "pasos": [
+        "Abre **Administración › Roles y permisos** y pulsa la papelera en la fila del rol.",
+        "Confirma con **Eliminar rol**. Solo se puede con los roles propios que nadie tiene.",
+        "Si alguien lo usa, cámbiale el rol en **Usuarios › Editar usuario** y vuelve a intentarlo."
       ],
       "ruta": "/roles-permisos",
       "alcance": "admin"
@@ -718,7 +741,7 @@
       ],
       "pasos": [
         "Abre **Productos y BOM › Artículos** y pulsa **Calcular ABC** › **Calcular**.",
-        "A concentra el 80 % del consumo, B el 15 % y C el 5 %.",
+        "Clasifica por consumo anual por costo: A concentra el 80 % de ese valor, B el 15 % y C el 5 %. Un artículo sin costo queda en clase C; sin ningún precio registrado se usa el consumo en unidades.",
         "Para corregir un artículo a mano pulsa su clase ABC en la fila (**Cambiar clase ABC**)."
       ],
       "ruta": "/articulos",
@@ -1131,7 +1154,8 @@
       "titulo": "Revisar órdenes y excepciones de una corrida MRP",
       "preguntas": [
         "¿Dónde veo las órdenes planificadas?",
-        "¿Qué significan las excepciones del MRP?"
+        "¿Qué significan las excepciones del MRP?",
+        "¿Por qué un artículo fantasma no aparece en el MRP?"
       ],
       "claves": [
         "ordenes",
@@ -1141,13 +1165,15 @@
         "apics",
         "liberacion",
         "requerida",
-        "explorar"
+        "explorar",
+        "fantasma"
       ],
       "pasos": [
         "En **Motor MRP › Ejecución MRP**, en el historial, pulsa **Explorar corrida**.",
         "**Órdenes Planificadas**: cada orden con su tipo, cantidad y fechas de **Liberación** y **Requerida**.",
         "**Matriz APICS**: necesidades brutas, inventario proyectado y recepciones por semana.",
-        "**Excepciones**: avisos que requieren atención, como una orden que debió liberarse antes."
+        "**Excepciones**: avisos que requieren atención, como una orden que debió liberarse antes.",
+        "Un artículo **Fantasma** no aparece en las órdenes ni en la matriz: su necesidad pasa en la misma semana a sus componentes. Si no tiene una estructura activa, la corrida avisa con la excepción **Fantasma sin estructura**."
       ],
       "ruta": "/mrp/ejecucion",
       "alcance": "empresa",
@@ -1174,7 +1200,7 @@
       "pasos": [
         "Abre **Motor MRP › Pegging**.",
         "Elige la **Corrida MRP** y, si quieres, un **Artículo**.",
-        "Pulsa **Consultar**: verás la cadena desde el pedido del cliente hasta los componentes."
+        "Pulsa **Consultar**: verás la cadena desde el pedido del cliente hasta los componentes. Los componentes de un artículo **Fantasma** muestran como **Artículo padre** el producto que lo usa."
       ],
       "ruta": "/mrp/pegging",
       "alcance": "empresa",
@@ -1205,6 +1231,34 @@
         "Abre **Informes › Reportes**, pestaña **1. Catálogo de Reportes**.",
         "Elige el reporte (por ejemplo **Faltantes Críticos & Quiebres** o **Inventario Proyectado MRP**).",
         "Ajusta los filtros y pulsa **Consultar**. Los reportes del MRP necesitan al menos una corrida completada."
+      ],
+      "ruta": "/reportes",
+      "alcance": "empresa",
+      "permisos": [
+        "REPORTES_CONSULTAR"
+      ],
+      "modulo": "REPORTES"
+    },
+    {
+      "id": "valor-inventario",
+      "titulo": "De dónde sale el valor del inventario",
+      "preguntas": [
+        "¿Cómo se calcula el valor del inventario?",
+        "¿De dónde sale el capital total?",
+        "¿Por qué un artículo no tiene costo?"
+      ],
+      "claves": [
+        "capital",
+        "valor",
+        "valoracion",
+        "valorizacion",
+        "costo"
+      ],
+      "pasos": [
+        "Abre **Informes › Reportes** y elige **Catálogo de Artículos Valorizado ABC**.",
+        "Lo comprado vale el precio de su proveedor predeterminado (sin uno, el promedio de sus proveedores). Lo fabricado vale el costo de materiales de su BOM activa, con su merma; no incluye mano de obra.",
+        "El **Capital Total** suma existencias por costo de los artículos activos, en la moneda de **Parámetros**.",
+        "Un artículo sin costo muestra **—** y no suma: registra su precio en **Compras › Proveedores** o su estructura en **Productos y BOM › Estructuras (BOM)**."
       ],
       "ruta": "/reportes",
       "alcance": "empresa",

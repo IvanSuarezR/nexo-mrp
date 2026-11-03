@@ -4,10 +4,10 @@
   <!-- ========================================================================= -->
   <!-- 1. CABECERA PRINCIPAL Y SELECTOR DE NIVELES (REPORTES AVANZADOS)          -->
   <!-- ========================================================================= -->
-  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+  <div class="flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-4">
     <div>
       <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-brand shrink-0 shadow-2xs">
+        <div class="w-10 h-10 rounded-xl bg-brand-soft border border-line flex items-center justify-center text-brand shrink-0 shadow-2xs">
           <i class="pi pi-chart-scatter text-lg"></i>
         </div>
         <div>
@@ -24,12 +24,12 @@
     </div>
 
     <!-- Navegación por Pestañas / Niveles -->
-    <div class="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200 overflow-x-auto max-w-full self-start lg:self-auto">
+    <div class="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200 overflow-x-auto max-w-full self-start 2xl:self-auto">
       <button
         type="button"
         (click)="cambiarPestana('inventario')"
         [class.bg-white]="pestanaActiva() === 'inventario'"
-        [class.text-blue-600]="pestanaActiva() === 'inventario'"
+        [class.text-brand]="pestanaActiva() === 'inventario'"
         [class.shadow-xs]="pestanaActiva() === 'inventario'"
         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer whitespace-nowrap"
       >
@@ -41,7 +41,7 @@
         type="button"
         (click)="cambiarPestana('qbe')"
         [class.bg-white]="pestanaActiva() === 'qbe'"
-        [class.text-blue-600]="pestanaActiva() === 'qbe'"
+        [class.text-brand]="pestanaActiva() === 'qbe'"
         [class.shadow-xs]="pestanaActiva() === 'qbe'"
         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer whitespace-nowrap"
       >
@@ -53,7 +53,7 @@
         type="button"
         (click)="cambiarPestana('bi')"
         [class.bg-white]="pestanaActiva() === 'bi'"
-        [class.text-blue-600]="pestanaActiva() === 'bi'"
+        [class.text-brand]="pestanaActiva() === 'bi'"
         [class.shadow-xs]="pestanaActiva() === 'bi'"
         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer whitespace-nowrap"
       >
@@ -67,7 +67,7 @@
           data-testid="pestana-asistente"
           (click)="cambiarPestana('asistente')"
           [class.bg-white]="pestanaActiva() === 'asistente'"
-          [class.text-blue-600]="pestanaActiva() === 'asistente'"
+          [class.text-brand]="pestanaActiva() === 'asistente'"
           [class.shadow-xs]="pestanaActiva() === 'asistente'"
           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer whitespace-nowrap"
         >
@@ -92,30 +92,30 @@
           <button
             type="button"
             (click)="seleccionarReporteFijo(rep.codigo)"
-            [class.border-blue-600]="reporteFijoSeleccionado() === rep.codigo"
-            [class.bg-blue-50/50]="reporteFijoSeleccionado() === rep.codigo"
+            [class.border-brand]="reporteFijoSeleccionado() === rep.codigo"
+            [class.bg-brand-soft]="reporteFijoSeleccionado() === rep.codigo"
             [class.ring-1]="reporteFijoSeleccionado() === rep.codigo"
-            [class.ring-blue-600]="reporteFijoSeleccionado() === rep.codigo"
+            [class.ring-brand]="reporteFijoSeleccionado() === rep.codigo"
             class="flex flex-col text-left p-3 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition-all cursor-pointer shadow-2xs group"
           >
             <div class="flex items-center justify-between mb-1.5">
               <span
                 class="w-7 h-7 rounded-lg flex items-center justify-center text-xs"
-                [class.bg-blue-100]="reporteFijoSeleccionado() === rep.codigo"
-                [class.text-blue-700]="reporteFijoSeleccionado() === rep.codigo"
+                [class.bg-brand-soft]="reporteFijoSeleccionado() === rep.codigo"
+                [class.text-brand]="reporteFijoSeleccionado() === rep.codigo"
                 [class.bg-slate-100]="reporteFijoSeleccionado() !== rep.codigo"
                 [class.text-slate-600]="reporteFijoSeleccionado() !== rep.codigo"
               >
                 <i class="pi" [ngClass]="rep.icono"></i>
               </span>
-              <span class="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
+              <span class="text-meta font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
                 {{ rep.modulo.split('/')[0].trim() }}
               </span>
             </div>
-            <span class="text-xs font-bold text-slate-800 line-clamp-1 group-hover:text-blue-600 transition-colors">
+            <span class="text-xs font-bold text-slate-800 line-clamp-1 group-hover:text-brand transition-colors">
               {{ rep.titulo }}
             </span>
-            <span class="text-[10px] text-slate-500 line-clamp-1 mt-0.5">
+            <span class="text-meta text-slate-500 line-clamp-1 mt-0.5">
               {{ rep.descripcion }}
             </span>
           </button>
@@ -128,7 +128,7 @@
           <div>
             <div class="flex items-center gap-2">
               <h2 class="text-sm font-bold text-slate-900">{{ reporteFijoActual().titulo }}</h2>
-              <span class="px-2 py-0.5 text-[10px] font-semibold rounded bg-slate-100 text-slate-600 border border-slate-200">
+              <span class="px-2 py-0.5 text-meta font-semibold rounded bg-slate-100 text-slate-600 border border-slate-200">
                 {{ reporteFijoActual().modulo }}
               </span>
             </div>
@@ -141,7 +141,7 @@
               type="button"
               (click)="ejecutarReporteFijo()"
               [disabled]="loading()"
-              class="inline-flex items-center gap-1.5 h-8 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition-all cursor-pointer disabled:opacity-50"
+              class="inline-flex items-center gap-1.5 h-8 px-3 bg-brand hover:bg-brand-strong text-brand-contrast rounded-lg text-xs font-semibold transition-all cursor-pointer disabled:opacity-50"
             >
               <i class="pi pi-refresh text-xs" [class.animate-spin]="loading()"></i>
               <span>Consultar</span>
@@ -152,18 +152,18 @@
                 type="button"
                 (click)="exportarReporteFijo('xlsx')"
                 [disabled]="loading() || exportando()"
-                class="inline-flex items-center gap-1.5 h-8 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition-all cursor-pointer disabled:opacity-50"
+                class="inline-flex items-center gap-1.5 h-8 px-3 bg-card border border-line text-ink hover:bg-subtle rounded-lg text-xs font-semibold transition-all cursor-pointer disabled:opacity-50"
               >
-                <i class="pi pi-file-excel text-xs"></i>
+                <i class="pi pi-file-excel text-emerald-600"></i>
                 <span>Excel</span>
               </button>
               <button
                 type="button"
                 (click)="exportarReporteFijo('pdf')"
                 [disabled]="loading() || exportando()"
-                class="inline-flex items-center gap-1.5 h-8 px-3 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-semibold transition-all cursor-pointer disabled:opacity-50"
+                class="inline-flex items-center gap-1.5 h-8 px-3 bg-card border border-line text-ink hover:bg-subtle rounded-lg text-xs font-semibold transition-all cursor-pointer disabled:opacity-50"
               >
-                <i class="pi pi-file-pdf text-xs"></i>
+                <i class="pi pi-file-pdf text-rose-600"></i>
                 <span>PDF</span>
               </button>
             }
@@ -176,8 +176,8 @@
           <!-- Filtros para INVENTARIO_PROYECTADO y FALTANTES_CRITICOS -->
           @if (reporteFijoSeleccionado() === 'INVENTARIO_PROYECTADO' || reporteFijoSeleccionado() === 'FALTANTES_CRITICOS') {
             <div class="w-72">
-              <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Ejecución MRP</label>
-              <p-select
+              <label for="informes-corridaSeleccionadaId" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Ejecución MRP</label>
+              <p-select inputId="informes-corridaSeleccionadaId"
                 [options]="opcionesCorridas()"
                 [ngModel]="corridaSeleccionadaId()"
                 (onChange)="onCorridaChange($event)"
@@ -188,8 +188,8 @@
             </div>
 
             <div class="w-52">
-              <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Clase ABC</label>
-              <p-select
+              <label for="informes-filtroAbc" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Clase ABC</label>
+              <p-select inputId="informes-filtroAbc"
                 [options]="opcionesAbc"
                 [ngModel]="filtroAbc()"
                 (onChange)="onAbcChange($event)"
@@ -200,7 +200,7 @@
 
             @if (reporteFijoSeleccionado() === 'INVENTARIO_PROYECTADO') {
               <div data-testid="filtro-quiebres">
-                <span class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Quiebres críticos</span>
+                <span class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Quiebres críticos</span>
                 <div class="h-[2.2rem] inline-flex items-center gap-2">
                   <p-toggleswitch
                     inputId="solo-quiebres-criticos"
@@ -214,13 +214,13 @@
               </div>
 
               <div class="w-56">
-                <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Buscar SKU / Nombre</label>
-                <input
+                <label for="informes-filtroTexto" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Buscar SKU / Nombre</label>
+                <input id="informes-filtroTexto"
                   type="text"
                   [ngModel]="filtroTexto()"
                   (ngModelChange)="filtroTexto.set($event)"
                   placeholder="Filtrar por texto..."
-                  class="w-full h-[2.2rem] px-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-600"
+                  class="w-full h-[2.2rem] px-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-brand"
                 />
               </div>
             }
@@ -229,8 +229,8 @@
           <!-- Filtros para CATALOGO_ABC -->
           @if (reporteFijoSeleccionado() === 'CATALOGO_ABC') {
             <div class="w-44">
-              <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Clase ABC</label>
-              <p-select
+              <label for="informes-filtroAbcClase" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Clase ABC</label>
+              <p-select inputId="informes-filtroAbcClase"
                 [options]="opcionesAbc"
                 [ngModel]="filtroAbcClase()"
                 (ngModelChange)="filtroAbcClase.set($event); ejecutarReporteFijo()"
@@ -240,8 +240,8 @@
             </div>
 
             <div class="w-48">
-              <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Tipo de Artículo</label>
-              <p-select
+              <label for="informes-filtroAbcTipo" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Tipo de Artículo</label>
+              <p-select inputId="informes-filtroAbcTipo"
                 [options]="opcionesTipoArticulo"
                 [ngModel]="filtroAbcTipo()"
                 (ngModelChange)="filtroAbcTipo.set($event); ejecutarReporteFijo()"
@@ -251,8 +251,8 @@
             </div>
 
             <div class="w-44">
-              <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Origen</label>
-              <p-select
+              <label for="informes-filtroAbcOrigen" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Origen</label>
+              <p-select inputId="informes-filtroAbcOrigen"
                 [options]="opcionesOrigenArticulo"
                 [ngModel]="filtroAbcOrigen()"
                 (ngModelChange)="filtroAbcOrigen.set($event); ejecutarReporteFijo()"
@@ -273,8 +273,8 @@
           <!-- Filtros para KARDEX_MOVIMIENTOS -->
           @if (reporteFijoSeleccionado() === 'KARDEX_MOVIMIENTOS') {
             <div class="w-56">
-              <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Tipo de Movimiento</label>
-              <p-select
+              <label for="informes-filtroKardexTipoMovimiento" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Tipo de Movimiento</label>
+              <p-select inputId="informes-filtroKardexTipoMovimiento"
                 [options]="opcionesTipoMovimientoKardex"
                 [ngModel]="filtroKardexTipoMovimiento()"
                 (ngModelChange)="filtroKardexTipoMovimiento.set($event); ejecutarReporteFijo()"
@@ -284,22 +284,22 @@
             </div>
 
             <div class="w-40">
-              <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Fecha Desde</label>
-              <input
+              <label for="informes-filtroKardexFechaInicio" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Fecha Desde</label>
+              <input id="informes-filtroKardexFechaInicio"
                 type="date"
                 [ngModel]="filtroKardexFechaInicio()"
                 (ngModelChange)="filtroKardexFechaInicio.set($event); ejecutarReporteFijo()"
-                class="w-full h-[2.2rem] px-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-blue-600"
+                class="w-full h-[2.2rem] px-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-brand"
               />
             </div>
 
             <div class="w-40">
-              <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Fecha Hasta</label>
-              <input
+              <label for="informes-filtroKardexFechaFin" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Fecha Hasta</label>
+              <input id="informes-filtroKardexFechaFin"
                 type="date"
                 [ngModel]="filtroKardexFechaFin()"
                 (ngModelChange)="filtroKardexFechaFin.set($event); ejecutarReporteFijo()"
-                class="w-full h-[2.2rem] px-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-blue-600"
+                class="w-full h-[2.2rem] px-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-brand"
               />
             </div>
           }
@@ -307,13 +307,13 @@
           <!-- Filtros para MPS_CUMPLIMIENTO -->
           @if (reporteFijoSeleccionado() === 'MPS_CUMPLIMIENTO') {
             <div class="w-36">
-              <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Año de Planificación</label>
-              <input
+              <label for="informes-filtroMpsAnio" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Año de Planificación</label>
+              <input id="informes-filtroMpsAnio"
                 type="number"
                 [ngModel]="filtroMpsAnio()"
                 (ngModelChange)="filtroMpsAnio.set($event); ejecutarReporteFijo()"
                 placeholder="2026"
-                class="w-full h-[2.2rem] px-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-blue-600 font-mono"
+                class="w-full h-[2.2rem] px-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-brand font-mono"
               />
             </div>
           }
@@ -321,8 +321,8 @@
           <!-- Filtros para PEDIDOS_CLIENTES -->
           @if (reporteFijoSeleccionado() === 'PEDIDOS_CLIENTES') {
             <div class="w-48">
-              <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Estado del Pedido</label>
-              <p-select
+              <label for="informes-filtroPedidosEstado" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Estado del Pedido</label>
+              <p-select inputId="informes-filtroPedidosEstado"
                 [options]="opcionesEstadoPedido"
                 [ngModel]="filtroPedidosEstado()"
                 (ngModelChange)="filtroPedidosEstado.set($event); ejecutarReporteFijo()"
@@ -332,13 +332,13 @@
             </div>
 
             <div class="w-56">
-              <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Cliente</label>
-              <input
+              <label for="informes-filtroPedidosCliente" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Cliente</label>
+              <input id="informes-filtroPedidosCliente"
                 type="text"
                 [ngModel]="filtroPedidosCliente()"
                 (ngModelChange)="filtroPedidosCliente.set($event); ejecutarReporteFijo()"
                 placeholder="Buscar por cliente..."
-                class="w-full h-[2.2rem] px-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-600"
+                class="w-full h-[2.2rem] px-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-brand"
               />
             </div>
           }
@@ -358,13 +358,13 @@
                   Evolución Temporal de Quiebres y Riesgo de Desabastecimiento MRP
                 </h3>
               </div>
-              <p class="text-[11px] text-slate-500 mt-0.5">
+              <p class="text-meta text-slate-500 mt-0.5">
                 Proyección período a período del inventario neto y detección anticipada de rupturas sobre el horizonte de planificación.
               </p>
             </div>
             @if (inventarioReporte(); as inv) {
               <div class="flex items-center gap-2 self-start sm:self-auto font-mono text-xs">
-                <span class="px-2.5 py-1 font-bold rounded-lg bg-blue-50 text-blue-700 border border-blue-200">
+                <span class="px-2.5 py-1 font-bold rounded-lg bg-brand-soft text-brand border border-line">
                   Corrida: {{ inv.codigoCorrida }}
                 </span>
                 <span class="px-2.5 py-1 font-semibold rounded-lg bg-red-50 text-red-700 border border-red-200">
@@ -389,27 +389,27 @@
                     [class.bg-slate-50/50]="!sem.esQuiebre && !sem.esSeguridad"
                   >
                     <div>
-                      <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 font-mono">
+                      <div class="text-meta font-bold uppercase tracking-wider text-slate-500 font-mono">
                         Sem {{ sem.semana }}
                       </div>
                       <div class="mt-1 text-xs font-bold font-mono" [class.text-red-700]="sem.inventarioProyectado < 0" [class.text-slate-800]="sem.inventarioProyectado >= 0">
                         {{ sem.inventarioProyectado | number:'1.0-0' }}
                       </div>
-                      <div class="text-[9px] text-muted">Stock Proy.</div>
+                      <div class="text-meta text-muted">Stock Proy.</div>
                     </div>
 
                     <!-- Indicadores de riesgo en la semana -->
                     <div class="mt-2 pt-1.5 border-t border-slate-200/60 flex items-center justify-center gap-1.5">
                       @if (sem.esQuiebre) {
-                        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-red-600 text-white font-mono">
+                        <span class="px-1.5 py-0.5 rounded text-meta font-bold bg-red-600 text-white font-mono">
                           QUIEBRE
                         </span>
                       } @else if (sem.esSeguridad) {
-                        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500 text-white font-mono">
+                        <span class="px-1.5 py-0.5 rounded text-meta font-bold bg-amber-500 text-white font-mono">
                           SEGURIDAD
                         </span>
                       } @else {
-                        <span class="text-[9px] font-semibold text-emerald-600">
+                        <span class="text-meta font-semibold text-emerald-600">
                           Estable
                         </span>
                       }
@@ -417,7 +417,7 @@
                   </div>
                 }
               </div>
-              <div class="flex items-center justify-end gap-3 mt-2 text-[10px] text-slate-500">
+              <div class="flex items-center justify-end gap-3 mt-2 text-meta text-slate-500">
                 <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-red-600"></span> Quiebre Crítico (&lt;0)</span>
                 <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-500"></span> Zona de Seguridad</span>
                 <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-slate-200"></span> Nivel Estable</span>
@@ -440,51 +440,59 @@
         <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
             <div>
-              <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">
+              <h3 class="text-meta font-semibold text-slate-900 uppercase tracking-wider">
                 Concentración de Capital Inmovilizado — Curva de Pareto 80/20
               </h3>
-              <p class="text-[11px] text-slate-500 mt-0.5">
-                Evaluación del valor monetario retenido en almacén vs volumen de SKUs para priorización de inventario.
+              <p class="text-meta text-muted mt-0.5 max-w-[75ch]">
+                Valor de las existencias de los artículos activos: precio del proveedor para lo comprado y costo de materiales de la BOM activa para lo fabricado. La clase ABC sale de lo que se consume al año (consumo anual por costo), no de lo que hay hoy en almacén.
               </p>
             </div>
             @if (analiticaParetoAbc(); as pareto) {
-              <div class="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-mono font-bold self-start sm:self-auto">
-                Capital Total: ${{ pareto.capitalTotalInventario | number:'1.2-2' }}
+              <div class="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-meta font-mono font-semibold self-start sm:self-auto shrink-0 whitespace-nowrap">
+                Capital Total: {{ pareto.moneda }} {{ pareto.capitalTotalInventario | number:'1.2-2' }}
               </div>
             }
           </div>
 
+          @if (analiticaParetoAbc()?.articulosSinCosto; as sinCosto) {
+            <p class="text-meta text-muted max-w-[75ch]" data-testid="aviso-sin-costo">
+              <i class="pi pi-info-circle" aria-hidden="true"></i>
+              {{ sinCosto === 1 ? '1 artículo con existencias no tiene costo y no suma' : sinCosto + ' artículos con existencias no tienen costo y no suman' }}
+              a este total. Registra su precio en Compras › Proveedores o su estructura en Productos y BOM.
+            </p>
+          }
+
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <!-- Distribución por Categoría ABC -->
             <div class="lg:col-span-6 space-y-3">
-              <h4 class="text-[11px] font-bold text-slate-700 uppercase tracking-wider">Distribución por Categoría</h4>
+              <h4 class="text-meta font-semibold text-slate-700 uppercase tracking-wider">Distribución por Categoría</h4>
               @for (cat of analiticaParetoAbc()?.categorias; track cat.clase) {
                 <div class="p-3 rounded-lg border border-slate-200 bg-slate-50/50 space-y-2">
                   <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
                       <span
-                        class="w-5 h-5 rounded flex items-center justify-center text-[10px] font-bold text-white"
+                        class="w-5 h-5 rounded flex items-center justify-center text-meta font-semibold text-white"
                         [class.bg-rose-600]="cat.clase === 'A'"
                         [class.bg-amber-500]="cat.clase === 'B'"
                         [class.bg-blue-600]="cat.clase === 'C'"
                       >
                         {{ cat.clase }}
                       </span>
-                      <span class="text-xs font-bold text-slate-800">
+                      <span class="text-meta font-semibold text-slate-800">
                         Clase {{ cat.clase }}
-                        <span class="text-[11px] font-normal text-slate-500">({{ cat.totalArticulos }} artículos)</span>
+                        <span class="text-meta font-normal text-slate-500">({{ cat.totalArticulos }} artículos)</span>
                       </span>
                     </div>
-                    <span class="text-xs font-mono font-bold text-slate-900">
-                      ${{ cat.valorTotal | number:'1.2-2' }}
+                    <span class="text-meta font-mono font-semibold text-slate-900">
+                      {{ analiticaParetoAbc()?.moneda }} {{ cat.valorTotal | number:'1.2-2' }}
                     </span>
                   </div>
 
                   <!-- Barra de concentración de valor -->
                   <div>
-                    <div class="flex justify-between text-[10px] text-slate-500 mb-0.5">
+                    <div class="flex justify-between text-meta text-slate-500 mb-0.5">
                       <span>Concentración de Capital</span>
-                      <span class="font-mono font-bold">{{ cat.porcentajeCapital | number:'1.1-1' }}% del valor total</span>
+                      <span class="font-mono font-semibold">{{ cat.porcentajeCapital | number:'1.1-1' }}% del valor total</span>
                     </div>
                     <div class="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
                       <div
@@ -502,34 +510,61 @@
 
             <!-- Top Artículos que Retienen Mayor Capital -->
             <div class="lg:col-span-6 space-y-2.5">
-              <h4 class="text-[11px] font-bold text-slate-700 uppercase tracking-wider">Top Artículos con Mayor Capital Retenido</h4>
-              <div class="border border-slate-200 rounded-lg overflow-hidden bg-white">
-                <table class="w-full text-xs text-left">
-                  <thead class="bg-slate-50 text-[10px] uppercase font-semibold text-slate-600 border-b border-slate-200">
+              <h4 class="text-meta font-semibold text-slate-700 uppercase tracking-wider">Top Artículos con Mayor Capital Retenido</h4>
+              <div class="border border-slate-200 rounded-lg overflow-x-auto bg-white" tabindex="0" role="region" aria-label="Artículos con mayor capital retenido">
+                <table class="w-full text-meta text-left">
+                  <thead class="bg-slate-50 text-meta uppercase [&_th]:font-semibold text-slate-600 border-b border-slate-200">
                     <tr>
                       <th class="p-2">Artículo</th>
                       <th class="p-2 text-center">Clase</th>
                       <th class="p-2 text-right">Existencia</th>
-                      <th class="p-2 text-right">Valor Retenido</th>
+                      <th class="p-2 text-right">Valor Retenido{{ sufijoMonedaAbc() }}</th>
                       <th class="p-2 text-right">% Acumulado</th>
                     </tr>
                   </thead>
-                  <tbody class="divide-y divide-slate-100 font-mono text-[11px]">
+                  <tbody class="divide-y divide-slate-100 font-mono text-meta">
                     @for (top of analiticaParetoAbc()?.topArticulos; track top.codigo) {
                       <tr class="hover:bg-slate-50/70">
                         <td class="p-2 font-sans font-medium text-slate-800">
-                          <span class="font-mono font-bold text-blue-600">{{ top.codigo }}</span>
-                          <span class="block text-[10px] text-slate-500 truncate max-w-[160px]">{{ top.descripcion }}</span>
+                          <span class="font-mono font-semibold text-brand">{{ top.codigo }}</span>
+                          <span class="block text-meta text-slate-500 truncate max-w-[132px]">{{ top.descripcion }}</span>
                         </td>
                         <td class="p-2 text-center">
-                          <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-100 text-rose-700">
+                          <span
+                            class="px-1.5 py-0.5 rounded text-meta font-semibold"
+                            [class.bg-rose-100]="top.clase === 'A'"
+                            [class.text-rose-700]="top.clase === 'A'"
+                            [class.bg-amber-100]="top.clase === 'B'"
+                            [class.text-amber-700]="top.clase === 'B'"
+                            [class.bg-blue-100]="top.clase === 'C'"
+                            [class.text-blue-700]="top.clase === 'C'"
+                          >
                             {{ top.clase }}
                           </span>
                         </td>
                         <td class="p-2 text-right text-slate-700">{{ top.existencia | number:'1.0-0' }}</td>
-                        <td class="p-2 text-right font-bold text-emerald-700">${{ top.valorTotal | number:'1.2-2' }}</td>
-                        <td class="p-2 text-right font-bold text-slate-900">{{ top.porcentajeAcumulado | number:'1.1-1' }}%</td>
+                        <td class="p-2 text-right font-semibold text-emerald-700">{{ top.valorTotal | number:'1.2-2' }}</td>
+                        <td class="p-2 text-right font-semibold text-slate-900">{{ top.porcentajeAcumulado | number:'1.1-1' }}%</td>
                       </tr>
+                    } @empty {
+                      @if (analiticaParetoAbc()) {
+                        <tr>
+                          <td colspan="5" class="p-4 text-center font-sans" data-testid="top-sin-valor">
+                            <p class="font-semibold text-ink">Todavía no hay artículos con valor</p>
+                            <p class="mt-0.5 text-muted">
+                              Aquí verás qué artículos retienen más capital cuando tengan existencias y un precio de proveedor o una BOM.
+                            </p>
+                            @if (puedeRegistrarPrecios()) {
+                              <a
+                                routerLink="/compras/proveedores"
+                                class="inline-flex items-center h-8 px-3 mt-2 rounded-lg bg-brand hover:bg-brand-strong text-brand-contrast font-semibold"
+                              >
+                                Registrar precios
+                              </a>
+                            }
+                          </td>
+                        </tr>
+                      }
                     }
                   </tbody>
                 </table>
@@ -547,7 +582,7 @@
               <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">
                 Flujo Neto de Inventario y Balance de Operaciones de Almacén
               </h3>
-              <p class="text-[11px] text-slate-500 mt-0.5">
+              <p class="text-meta text-slate-500 mt-0.5">
                 Balance histórico de entradas y salidas de mercancía para detectar acumulación innecesaria o ritmo de consumo.
               </p>
             </div>
@@ -568,7 +603,7 @@
                   <div class="flex items-center justify-between text-xs font-bold text-slate-800 font-mono">
                     <span>{{ per.periodo }}</span>
                     <span
-                      class="text-[11px] px-1.5 py-0.5 rounded font-bold"
+                      class="text-meta px-1.5 py-0.5 rounded font-bold"
                       [class.bg-emerald-100]="per.balanceNeto >= 0"
                       [class.text-emerald-800]="per.balanceNeto >= 0"
                       [class.bg-rose-100]="per.balanceNeto < 0"
@@ -578,13 +613,13 @@
                     </span>
                   </div>
 
-                  <div class="space-y-1 font-mono text-[11px]">
+                  <div class="space-y-1 font-mono text-meta">
                     <div class="flex justify-between text-emerald-700">
-                      <span class="text-[10px] text-slate-500 font-sans">Entradas:</span>
+                      <span class="text-meta text-slate-500 font-sans">Entradas:</span>
                       <span class="font-bold">+{{ per.entradas | number:'1.0-0' }}</span>
                     </div>
                     <div class="flex justify-between text-rose-600">
-                      <span class="text-[10px] text-slate-500 font-sans">Salidas:</span>
+                      <span class="text-meta text-slate-500 font-sans">Salidas:</span>
                       <span class="font-bold">-{{ per.salidas | number:'1.0-0' }}</span>
                     </div>
                   </div>
@@ -607,13 +642,13 @@
               <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">
                 Balance Plan Maestro de Producción (MPS) vs Demanda Comprometida
               </h3>
-              <p class="text-[11px] text-slate-500 mt-0.5">
+              <p class="text-meta text-slate-500 mt-0.5">
                 Comparativa entre la demanda total (pronósticos + pedidos firmes) y la producción planificada por semana.
               </p>
             </div>
             @if (analiticaMps(); as mps) {
               <div class="flex items-center gap-2 self-start sm:self-auto font-mono text-xs">
-                <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 font-bold">
+                <span class="px-2.5 py-1 rounded-lg bg-brand-soft text-brand border border-line font-bold">
                   Año: {{ mps.anio }}
                 </span>
                 <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
@@ -637,19 +672,19 @@
                   [class.border-slate-200]="!sem.sobrecarga"
                   [class.bg-slate-50/50]="!sem.sobrecarga"
                 >
-                  <div class="text-[10px] font-bold text-slate-600 font-mono uppercase tracking-wider">
+                  <div class="text-meta font-bold text-slate-600 font-mono uppercase tracking-wider">
                     Sem {{ sem.semana }}
                   </div>
 
-                  <div class="my-1.5 space-y-0.5 text-[11px] font-mono">
-                    <div class="text-blue-600 font-medium">Pron: {{ sem.pronosticoTotal | number:'1.0-0' }}</div>
+                  <div class="my-1.5 space-y-0.5 text-meta font-mono">
+                    <div class="text-brand font-medium">Pron: {{ sem.pronosticoTotal | number:'1.0-0' }}</div>
                     <div class="text-slate-700 font-medium">Firm: {{ sem.pedidosFirmesTotal | number:'1.0-0' }}</div>
                     <div class="text-emerald-600 font-bold">MPS: {{ sem.mpsFinalTotal | number:'1.0-0' }}</div>
                   </div>
 
                   <div class="pt-1 border-t border-slate-200">
                     <span
-                      class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded"
+                      class="text-meta font-mono font-bold px-1.5 py-0.5 rounded"
                       [class.bg-red-600]="sem.sobrecarga"
                       [class.text-white]="sem.sobrecarga"
                       [class.bg-emerald-100]="!sem.sobrecarga"
@@ -677,7 +712,7 @@
               <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">
                 Salud de la Cartera Comercial y Compromisos de Entrega
               </h3>
-              <p class="text-[11px] text-slate-500 mt-0.5">
+              <p class="text-meta text-slate-500 mt-0.5">
                 Seguimiento de pedidos por estado operativo y monitoreo de riesgos de incumplimiento en fecha comprometida.
               </p>
             </div>
@@ -686,7 +721,7 @@
                 <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
                   Cumplimiento: {{ cartera.tasaCumplimiento | number:'1.1-1' }}%
                 </span>
-                <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 font-bold">
+                <span class="px-2.5 py-1 rounded-lg bg-brand-soft text-brand border border-line font-bold">
                   {{ cartera.unidadesTotalesComprometidas | number:'1.0-0' }} uds comprometidas
                 </span>
                 @if (cartera.pedidosEnRiesgo > 0) {
@@ -704,15 +739,15 @@
               @for (est of analiticaCarteraPedidos()!.distribucionPorEstado; track est.estado) {
                 <div class="p-3 rounded-lg border border-slate-200 bg-slate-50/50 space-y-1.5">
                   <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold text-slate-700">{{ legible(est.estado) }}</span>
+                    <span class="text-meta font-bold text-slate-700">{{ legible(est.estado) }}</span>
                     <span class="text-xs font-mono font-bold text-slate-900">{{ est.cantidadPedidos }} ped.</span>
                   </div>
-                  <div class="text-[10px] text-slate-500 font-mono">
+                  <div class="text-meta text-slate-500 font-mono">
                     {{ est.totalUnidades | number:'1.0-0' }} unidades totales
                   </div>
                   <div class="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
                     <div
-                      class="h-full bg-blue-600 rounded-full"
+                      class="h-full bg-brand rounded-full"
                       [style.width.%]="analiticaCarteraPedidos()!.totalPedidos > 0 ? (est.cantidadPedidos / analiticaCarteraPedidos()!.totalPedidos) * 100 : 0"
                     ></div>
                   </div>
@@ -741,10 +776,10 @@
             size="small"
           >
             <ng-template #header>
-              <tr class="bg-slate-50 text-[11px] font-semibold text-slate-600 uppercase border-b border-slate-200">
+              <tr class="bg-slate-50 text-meta font-semibold text-slate-600 uppercase border-b border-slate-200">
                 <th>Semana</th>
                 <th>Código SKU</th>
-                <th>Descripción</th>
+                <th class="w-[20%] min-w-[140px]">Descripción</th>
                 <th class="text-center">ABC</th>
                 <th class="text-right">Inv. Inicial</th>
                 <th class="text-right">Demanda Bruta</th>
@@ -758,12 +793,12 @@
 
             <ng-template #body let-f>
               <tr class="border-b border-slate-100 hover:bg-slate-50/70 text-xs">
-                <td class="font-mono font-semibold text-blue-600">Sem {{ f.periodoSemana }}</td>
+                <td class="font-mono font-semibold text-brand">Sem {{ f.periodoSemana }}</td>
                 <td class="font-mono font-medium text-slate-900">{{ f.codigo }}</td>
-                <td class="text-slate-700 truncate max-w-xs">{{ f.descripcion }}</td>
+                <td class="text-slate-700 truncate max-w-0" [title]="f.descripcion">{{ f.descripcion }}</td>
                 <td class="text-center">
                   <span
-                    class="px-1.5 py-0.5 text-[10px] font-bold rounded"
+                    class="px-1.5 py-0.5 text-meta font-bold rounded"
                     [class.bg-rose-100]="f.clasificacionAbc === 'A'"
                     [class.text-rose-700]="f.clasificacionAbc === 'A'"
                     [class.bg-amber-100]="f.clasificacionAbc === 'B'"
@@ -788,23 +823,23 @@
                 <td class="text-right font-mono text-muted">{{ f.stockSeguridad | number:'1.2-2' }}</td>
                 <td class="text-center">
                   @if (f.alerta === 'QUIEBRE') {
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-meta font-bold bg-red-100 text-red-700">
                       <span class="w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse"></span>
                       QUIEBRE
                     </span>
                   } @else if (f.alerta === 'SEGURIDAD') {
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-meta font-bold bg-amber-100 text-amber-700">
                       <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
                       SEGURIDAD
                     </span>
                   } @else {
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-meta font-bold bg-emerald-100 text-emerald-700">
                       <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
                       NORMAL
                     </span>
                   }
                 </td>
-                <td class="text-slate-600 text-[11px]">{{ f.accionRecomendada }}</td>
+                <td class="text-slate-600 text-meta">{{ f.accionRecomendada }}</td>
               </tr>
             </ng-template>
 
@@ -831,7 +866,7 @@
             size="small"
           >
             <ng-template #header>
-              <tr class="bg-slate-50 text-[11px] font-semibold text-slate-600 uppercase border-b border-slate-200">
+              <tr class="bg-slate-50 text-meta font-semibold text-slate-600 uppercase border-b border-slate-200">
                 <th>Código SKU</th>
                 <th>Descripción del Artículo</th>
                 <th>Unidad</th>
@@ -849,10 +884,10 @@
               <tr class="border-b border-slate-100 hover:bg-slate-50/70 text-xs">
                 <td class="font-mono font-medium text-slate-900">{{ item.codigo }}</td>
                 <td class="text-slate-700 font-medium">{{ item.descripcion }}</td>
-                <td class="text-slate-500 text-[11px]">{{ item.unidad }}</td>
+                <td class="text-slate-500 text-meta">{{ item.unidad }}</td>
                 <td class="text-center">
                   <span
-                    class="px-1.5 py-0.5 text-[10px] font-bold rounded"
+                    class="px-1.5 py-0.5 text-meta font-bold rounded"
                     [class.bg-rose-100]="item.clasificacionAbc === 'A'"
                     [class.text-rose-700]="item.clasificacionAbc === 'A'"
                     [class.bg-amber-100]="item.clasificacionAbc === 'B'"
@@ -866,11 +901,11 @@
                 <td class="text-right font-mono">{{ item.stockActual | number:'1.2-2' }}</td>
                 <td class="text-right font-mono text-slate-500">{{ item.stockSeguridad | number:'1.2-2' }}</td>
                 <td class="text-center font-mono font-bold text-red-600">Sem {{ item.semanaPrimerQuiebre }}</td>
-                <td class="text-slate-600 font-mono text-[11px]">{{ item.fechaEstimada || '-' }}</td>
+                <td class="text-slate-600 font-mono text-meta">{{ item.fechaEstimada || '-' }}</td>
                 <td class="text-right font-mono font-bold text-red-600">-{{ item.cantidadFaltante | number:'1.2-2' }}</td>
                 <td>
                   <span
-                    class="px-2 py-0.5 rounded text-[10px] font-bold"
+                    class="px-2 py-0.5 rounded text-meta font-bold"
                     [class.bg-blue-100]="item.tipoAccionRecomendada === 'PRODUCCION'"
                     [class.text-blue-700]="item.tipoAccionRecomendada === 'PRODUCCION'"
                     [class.bg-amber-100]="item.tipoAccionRecomendada === 'COMPRA'"
@@ -896,32 +931,32 @@
       <!-- TABLA 3: CATALOGO DE ARTÍCULOS VALORIZADO ABC -->
       @if (reporteFijoSeleccionado() === 'CATALOGO_ABC') {
         <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
-          <div class="overflow-x-auto">
+          <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Catálogo de artículos valorizado">
             <table class="w-full text-left border-collapse">
               <thead>
-                <tr class="bg-slate-50 text-[11px] font-semibold text-slate-600 uppercase border-b border-slate-200">
+                <tr class="bg-slate-50 text-meta [&_th]:font-semibold text-slate-600 uppercase border-b border-slate-200">
                   <th class="p-3">Código SKU</th>
                   <th class="p-3">Descripción</th>
                   <th class="p-3">Unidad</th>
                   <th class="p-3">Tipo</th>
                   <th class="p-3">Origen</th>
                   <th class="p-3 text-center">Clase ABC</th>
-                  <th class="p-3 text-right">Costo Unit.</th>
+                  <th class="p-3 text-right">Costo Unit.{{ sufijoMonedaAbc() }}</th>
                   <th class="p-3 text-right">Stock Seg.</th>
                   <th class="p-3 text-right">Stock Actual</th>
-                  <th class="p-3 text-right">Valor Estimado</th>
+                  <th class="p-3 text-right">Valor Estimado{{ sufijoMonedaAbc() }}</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100 text-xs">
+              <tbody class="divide-y divide-slate-100 text-meta">
                 @for (art of reporteAbc()?.datos; track art.idArticulo) {
                   <tr class="hover:bg-slate-50/70 transition-colors">
-                    <td class="p-3 font-mono font-medium text-slate-900">{{ art.codigo }}</td>
+                    <td class="p-3 font-mono font-medium text-slate-900 whitespace-nowrap">{{ art.codigo }}</td>
                     <td class="p-3 font-medium text-slate-800">{{ art.descripcion }}</td>
-                    <td class="p-3 text-slate-500 font-mono text-[11px]">{{ art.unidad }}</td>
-                    <td class="p-3 text-slate-600 text-[11px]">{{ legible(art.tipo) }}</td>
+                    <td class="p-3 text-slate-500 font-mono text-meta">{{ art.unidad }}</td>
+                    <td class="p-3 text-slate-600 text-meta">{{ legible(art.tipo) }}</td>
                     <td class="p-3">
                       <span
-                        class="px-1.5 py-0.5 rounded text-[10px] font-semibold"
+                        class="px-1.5 py-0.5 rounded text-meta font-semibold"
                         [class.bg-blue-50]="art.origen === 'FABRICADO'"
                         [class.text-blue-700]="art.origen === 'FABRICADO'"
                         [class.bg-slate-100]="art.origen !== 'FABRICADO'"
@@ -932,7 +967,7 @@
                     </td>
                     <td class="p-3 text-center">
                       <span
-                        class="px-2 py-0.5 text-[10px] font-bold rounded"
+                        class="px-2 py-0.5 text-meta font-semibold rounded"
                         [class.bg-rose-100]="art.clasificacionAbc === 'A'"
                         [class.text-rose-700]="art.clasificacionAbc === 'A'"
                         [class.bg-amber-100]="art.clasificacionAbc === 'B'"
@@ -943,14 +978,18 @@
                         {{ art.clasificacionAbc || 'C' }}
                       </span>
                     </td>
-                    <td class="p-3 text-right font-mono text-slate-600">${{ art.costoUnitario | number:'1.2-2' }}</td>
+                    <td class="p-3 text-right font-mono text-slate-600" [title]="art.costoUnitario === null ? 'Sin costo: registra su precio de proveedor o su BOM' : ''">
+                      {{ art.costoUnitario !== null ? (art.costoUnitario | number:(art.costoUnitario < 1 ? '1.2-4' : '1.2-2')) : '—' }}
+                    </td>
                     <td class="p-3 text-right font-mono text-slate-500">{{ art.stockSeguridad | number:'1.2-2' }}</td>
                     <td class="p-3 text-right font-mono font-semibold text-slate-900">{{ art.stockActual | number:'1.2-2' }}</td>
-                    <td class="p-3 text-right font-mono font-bold text-emerald-600">${{ art.valorTotalEstimado | number:'1.2-2' }}</td>
+                    <td class="p-3 text-right font-mono font-semibold text-emerald-600">
+                      {{ art.valorTotalEstimado !== null ? (art.valorTotalEstimado | number:'1.2-2') : '—' }}
+                    </td>
                   </tr>
                 } @empty {
                   <tr>
-                    <td colspan="10" class="text-center py-8 text-slate-500 text-xs">
+                    <td colspan="10" class="text-center py-8 text-slate-500 text-meta">
                       No se encontraron artículos para los criterios de filtro especificados.
                     </td>
                   </tr>
@@ -961,13 +1000,14 @@
 
           <!-- Paginador Común -->
           @if (reporteAbc(); as rep) {
-            <div class="flex items-center justify-between p-3 border-t border-slate-100 text-xs text-slate-500">
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3 border-t border-slate-100 text-meta text-slate-500">
               <div class="flex items-center gap-2">
                 <span>Registros por página:</span>
                 <select
                   [ngModel]="tamanoPaginaGeneral()"
                   (change)="cambiarTamanoGeneral($event)"
-                  class="h-7 px-2 border border-slate-200 rounded text-xs text-slate-700 focus:outline-none"
+                  aria-label="Registros por página"
+                  class="h-8 px-2 border border-slate-200 rounded text-meta text-slate-700 focus:outline-none"
                 >
                   <option [value]="10">10</option>
                   <option [value]="15">15</option>
@@ -982,18 +1022,22 @@
                   <button
                     type="button"
                     (click)="cambiarPaginaGeneral(-1)"
+                    aria-label="Página anterior"
+                    pTooltip="Página anterior"
                     [disabled]="rep.paginaActual === 0"
-                    class="w-7 h-7 flex items-center justify-center rounded border border-slate-200 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+                    class="size-8 flex items-center justify-center rounded border border-slate-200 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
                   >
-                    <i class="pi pi-chevron-left text-xs"></i>
+                    <i class="pi pi-chevron-left text-meta"></i>
                   </button>
                   <button
                     type="button"
                     (click)="cambiarPaginaGeneral(1)"
+                    aria-label="Página siguiente"
+                    pTooltip="Página siguiente"
                     [disabled]="rep.paginaActual >= rep.totalPaginas - 1"
-                    class="w-7 h-7 flex items-center justify-center rounded border border-slate-200 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+                    class="size-8 flex items-center justify-center rounded border border-slate-200 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
                   >
-                    <i class="pi pi-chevron-right text-xs"></i>
+                    <i class="pi pi-chevron-right text-meta"></i>
                   </button>
                 </div>
               </div>
@@ -1008,7 +1052,7 @@
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
-                <tr class="bg-slate-50 text-[11px] font-semibold text-slate-600 uppercase border-b border-slate-200">
+                <tr class="bg-slate-50 text-meta font-semibold text-slate-600 uppercase border-b border-slate-200">
                   <th class="p-3">ID</th>
                   <th class="p-3">Fecha / Hora</th>
                   <th class="p-3">Almacén</th>
@@ -1024,11 +1068,11 @@
                 @for (mov of reporteKardex()?.datos; track mov.idMovimiento) {
                   <tr class="hover:bg-slate-50/70 transition-colors">
                     <td class="p-3 font-mono text-muted">#{{ mov.idMovimiento }}</td>
-                    <td class="p-3 font-mono text-slate-600 text-[11px]">{{ mov.fecha }}</td>
+                    <td class="p-3 font-mono text-slate-600 text-meta">{{ mov.fecha }}</td>
                     <td class="p-3 font-medium text-slate-800">{{ mov.nombreAlmacen }}</td>
                     <td class="p-3 text-center">
                       <span
-                        class="px-2 py-0.5 rounded text-[10px] font-bold"
+                        class="px-2 py-0.5 rounded text-meta font-bold"
                         [class.bg-emerald-100]="mov.tipoMovimiento === 'ENTRADA'"
                         [class.text-emerald-700]="mov.tipoMovimiento === 'ENTRADA'"
                         [class.bg-rose-100]="mov.tipoMovimiento === 'SALIDA'"
@@ -1051,8 +1095,8 @@
                     >
                       {{ mov.tipoMovimiento === 'ENTRADA' ? '+' : '' }}{{ mov.cantidad | number:'1.2-2' }}
                     </td>
-                    <td class="p-3 text-slate-500 text-[11px]">{{ mov.motivo || '-' }}</td>
-                    <td class="p-3 text-slate-600 text-[11px]">{{ mov.usuarioNombre || 'Sistema' }}</td>
+                    <td class="p-3 text-slate-500 text-meta">{{ mov.motivo || '-' }}</td>
+                    <td class="p-3 text-slate-600 text-meta">{{ mov.usuarioNombre || 'Sistema' }}</td>
                   </tr>
                 } @empty {
                   <tr>
@@ -1113,7 +1157,7 @@
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
-                <tr class="bg-slate-50 text-[11px] font-semibold text-slate-600 uppercase border-b border-slate-200">
+                <tr class="bg-slate-50 text-meta font-semibold text-slate-600 uppercase border-b border-slate-200">
                   <th class="p-3">Año / Semana</th>
                   <th class="p-3">Código SKU</th>
                   <th class="p-3">Artículo Fabricable</th>
@@ -1126,11 +1170,11 @@
               <tbody class="divide-y divide-slate-100 text-xs">
                 @for (m of reporteMps()?.datos; track m.idMps) {
                   <tr class="hover:bg-slate-50/70 transition-colors">
-                    <td class="p-3 font-mono font-semibold text-blue-600">{{ m.anio }} - Sem {{ m.semana }}</td>
+                    <td class="p-3 font-mono font-semibold text-brand">{{ m.anio }} - Sem {{ m.semana }}</td>
                     <td class="p-3 font-mono text-slate-900">{{ m.codigoArticulo }}</td>
                     <td class="p-3 font-medium text-slate-800">{{ m.nombreArticulo }}</td>
                     <td class="p-3 text-right font-mono text-slate-500">{{ m.pronostico | number:'1.2-2' }}</td>
-                    <td class="p-3 text-right font-mono text-blue-600 font-semibold">{{ m.pedidosFirmes | number:'1.2-2' }}</td>
+                    <td class="p-3 text-right font-mono text-brand font-semibold">{{ m.pedidosFirmes | number:'1.2-2' }}</td>
                     <td class="p-3 text-right font-mono font-bold text-slate-900">{{ m.mpsFinal | number:'1.2-2' }}</td>
                     <td class="p-3 text-right font-mono font-bold text-emerald-600">{{ m.disponibleParaPrometer | number:'1.2-2' }}</td>
                   </tr>
@@ -1193,7 +1237,7 @@
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
-                <tr class="bg-slate-50 text-[11px] font-semibold text-slate-600 uppercase border-b border-slate-200">
+                <tr class="bg-slate-50 text-meta font-semibold text-slate-600 uppercase border-b border-slate-200">
                   <th class="p-3">Código Pedido</th>
                   <th class="p-3">Cliente / Razón Social</th>
                   <th class="p-3">Fecha Emisión</th>
@@ -1206,13 +1250,13 @@
               <tbody class="divide-y divide-slate-100 text-xs">
                 @for (ped of reportePedidos()?.datos; track ped.idPedido) {
                   <tr class="hover:bg-slate-50/70 transition-colors">
-                    <td class="p-3 font-mono font-semibold text-blue-600">{{ ped.codigoPedido }}</td>
+                    <td class="p-3 font-mono font-semibold text-brand">{{ ped.codigoPedido }}</td>
                     <td class="p-3 font-medium text-slate-800">{{ ped.cliente }}</td>
-                    <td class="p-3 font-mono text-slate-500 text-[11px]">{{ ped.fechaEmision }}</td>
-                    <td class="p-3 font-mono text-slate-700 text-[11px] font-semibold">{{ ped.fechaComprometida }}</td>
+                    <td class="p-3 font-mono text-slate-500 text-meta">{{ ped.fechaEmision }}</td>
+                    <td class="p-3 font-mono text-slate-700 text-meta font-semibold">{{ ped.fechaComprometida }}</td>
                     <td class="p-3 text-center">
                       <span
-                        class="px-2 py-0.5 rounded-full text-[10px] font-bold"
+                        class="px-2 py-0.5 rounded-full text-meta font-bold"
                         [class.bg-slate-100]="ped.estado === 'BORRADOR'"
                         [class.text-slate-700]="ped.estado === 'BORRADOR'"
                         [class.bg-blue-100]="ped.estado === 'CONFIRMADO'"
@@ -1298,13 +1342,13 @@
         <div class="space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
             <div class="flex items-center gap-2">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-blue-400 border border-slate-700">
-                <i class="pi pi-search text-[10px]"></i>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-meta font-bold bg-slate-800 text-brand border border-slate-700">
+                <i class="pi pi-search text-meta"></i>
                 Query By Example
               </span>
               <h2 class="text-sm sm:text-base font-bold text-white tracking-tight">Consultas Dinámicas en Lenguaje Natural</h2>
             </div>
-            <span class="text-[11px] text-slate-400 hidden sm:inline">Traduce expresiones cotidianas a consultas estructuradas y visualizaciones</span>
+            <span class="text-meta text-slate-400 hidden sm:inline">Traduce expresiones cotidianas a consultas estructuradas y visualizaciones</span>
           </div>
 
           <!-- Barra de Búsqueda / Prompt QBE -->
@@ -1318,13 +1362,13 @@
                 [(ngModel)]="qbePromptIa"
                 (keyup.enter)="interpretarPromptIa()"
                 placeholder="Escribe tu consulta, ej: Artículos fabricados clase A con lead time mayor a 3 días..."
-                class="w-full pl-10 pr-24 py-2.5 bg-slate-800 hover:bg-slate-800/80 focus:bg-slate-800 border border-slate-700 focus:border-blue-500 rounded-xl text-xs sm:text-sm text-white placeholder-slate-400 outline-none transition-all shadow-inner"
+                class="w-full pl-10 pr-24 py-2.5 bg-slate-800 hover:bg-slate-800/80 focus:bg-slate-800 border border-slate-700 focus:border-brand rounded-xl text-xs sm:text-sm text-white placeholder-slate-400 outline-none transition-all shadow-inner"
               />
               @if (speechRecognitionDisponible()) {
                 <button
                   type="button"
                   (click)="dictarPromptQbe()"
-                  [pTooltip]="qbeDictandoPrompt() ? 'Escuchando dictado...' : 'Dictar por voz'"
+                  [attr.aria-label]="qbeDictandoPrompt() ? 'Escuchando dictado...' : 'Dictar por voz'" [pTooltip]="qbeDictandoPrompt() ? 'Escuchando dictado...' : 'Dictar por voz'"
                   tooltipPosition="top"
                   class="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg flex items-center justify-center transition-all cursor-pointer"
                   [class.bg-red-500]="qbeDictandoPrompt()"
@@ -1344,7 +1388,7 @@
                 type="button"
                 (click)="interpretarPromptIa()"
                 [disabled]="qbeInterpretandoIa() || !qbePromptIa().trim()"
-                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold cursor-pointer disabled:opacity-50 transition-all shadow-xs"
+                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-brand hover:bg-brand-strong text-brand-contrast rounded-xl text-xs font-semibold cursor-pointer disabled:opacity-50 transition-all shadow-xs"
               >
                 <i class="pi pi-search text-xs" [class.animate-spin]="qbeInterpretandoIa()"></i>
                 <span>{{ qbeInterpretandoIa() ? 'Interpretando...' : 'Consultar' }}</span>
@@ -1354,12 +1398,12 @@
 
           <!-- Sugerencias Rápidas en Chips -->
           <div class="flex flex-wrap items-center gap-1.5 pt-1">
-            <span class="text-[11px] font-semibold text-slate-400 mr-1">Ejemplos:</span>
+            <span class="text-meta font-semibold text-slate-400 mr-1">Ejemplos:</span>
             @for (sug of qbeSugerenciasIa(); track sug) {
               <button
                 type="button"
                 (click)="aplicarSugerenciaQbe(sug)"
-                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 hover:text-white transition-all cursor-pointer inline-flex items-center gap-1"
+                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-meta text-slate-300 hover:text-white transition-all cursor-pointer inline-flex items-center gap-1"
               >
                 <span>{{ sug }}</span>
               </button>
@@ -1371,17 +1415,17 @@
       <!-- Consultas guardadas de la empresa -->
       @if (qbeConsultasGuardadas().length > 0) {
         <div data-testid="qbe-guardadas" class="flex flex-wrap items-center gap-1.5">
-          <span class="text-[11px] font-semibold text-muted mr-1">Mis consultas:</span>
+          <span class="text-meta font-semibold text-muted mr-1">Mis consultas:</span>
           @for (c of qbeConsultasGuardadas(); track c.id) {
-            <span class="inline-flex items-center rounded-lg border border-line bg-card text-[11px] text-ink">
+            <span class="inline-flex items-center rounded-lg border border-line bg-card text-meta text-ink">
               <button
                 type="button"
                 (click)="aplicarConsultaGuardadaQbe(c)"
-                [pTooltip]="c.descripcion || undefined"
+                [attr.aria-label]="c.descripcion || undefined" [pTooltip]="c.descripcion || undefined"
                 tooltipPosition="top"
                 class="px-2.5 py-1 cursor-pointer hover:text-brand"
               >
-                <i class="pi pi-bookmark text-[10px] mr-1"></i>{{ c.nombre }}
+                <i class="pi pi-bookmark text-meta mr-1"></i>{{ c.nombre }}
               </button>
               @if (qbeBorrandoId() === c.id) {
                 <button type="button" (click)="eliminarConsultaGuardadaQbe(c)" class="px-2 py-1 font-semibold text-red-600 cursor-pointer">
@@ -1397,7 +1441,7 @@
                   [attr.aria-label]="'Borrar la consulta ' + c.nombre"
                   class="px-2 py-1 text-muted hover:text-red-600 cursor-pointer"
                 >
-                  <i class="pi pi-trash text-[10px]"></i>
+                  <i class="pi pi-trash text-meta"></i>
                 </button>
               }
             </span>
@@ -1411,7 +1455,7 @@
           <p class="text-xs font-bold text-amber-900">
             <i class="pi pi-question-circle mr-1"></i>No entendimos la pregunta
           </p>
-          <p class="text-[11px] text-amber-800">
+          <p class="text-meta text-amber-800">
             Nombra qué quieres ver (artículos, stock, pedidos, plan maestro u órdenes del MRP) y un criterio. Prueba con uno de estos ejemplos:
           </p>
           <div class="flex flex-wrap gap-1.5">
@@ -1419,7 +1463,7 @@
               <button
                 type="button"
                 (click)="aplicarSugerenciaQbe(sug)"
-                class="px-2.5 py-1 rounded-lg bg-white border border-amber-200 text-[11px] text-amber-900 hover:bg-amber-100 cursor-pointer"
+                class="px-2.5 py-1 rounded-lg bg-white border border-amber-200 text-meta text-amber-900 hover:bg-amber-100 cursor-pointer"
               >
                 {{ sug }}
               </button>
@@ -1430,19 +1474,19 @@
 
       <!-- Explicación y Criterios Inferidos -->
       @if (qbeExplicacionIa()) {
-        <div class="bg-blue-50/80 border border-blue-200 rounded-xl p-3.5 shadow-2xs space-y-2">
+        <div class="bg-brand-soft border border-line rounded-xl p-3.5 shadow-2xs space-y-2">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div class="flex items-start gap-2.5">
-              <div class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+              <div class="w-7 h-7 rounded-lg bg-brand text-brand-contrast flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
                 <i class="pi pi-filter text-xs"></i>
               </div>
               <div>
                 <p class="text-xs font-bold text-slate-900">{{ qbeExplicacionIa() }}</p>
-                <p class="text-[11px] text-blue-700 flex flex-wrap items-center gap-1.5">
+                <p class="text-meta text-brand flex flex-wrap items-center gap-1.5">
                   <span>Entidad analizada: <strong>{{ qbeEntidadActual()?.etiqueta ?? qbeEntidadSeleccionada() }}</strong></span>
                   @if (qbeMotor() === 'IA') {
                     <span data-testid="qbe-traducido-ia" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 border border-violet-200 font-semibold">
-                      <i class="pi pi-sparkles text-[10px]"></i>Traducido con IA
+                      <i class="pi pi-sparkles text-meta"></i>Traducido con IA
                     </span>
                   }
                 </p>
@@ -1472,9 +1516,9 @@
           <!-- Chips de Filtros Activos Inferidos -->
           @if (qbeFiltros().length > 0) {
             <div class="flex flex-wrap items-center gap-1.5 pt-1">
-              <span class="text-[10px] font-bold text-indigo-600 uppercase tracking-wider">Así lo entendimos:</span>
+              <span class="text-meta font-bold text-indigo-600 uppercase tracking-wider">Así lo entendimos:</span>
               @for (f of qbeFiltros(); track $index; let idx = $index) {
-                <span data-testid="qbe-criterio" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] bg-white border border-indigo-200 text-indigo-900 shadow-2xs">
+                <span data-testid="qbe-criterio" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-meta bg-white border border-indigo-200 text-indigo-900 shadow-2xs">
                   <span>{{ describirFiltroQbe(f) }}</span>
                   <button
                     type="button"
@@ -1482,7 +1526,7 @@
                     class="text-muted hover:text-red-500 cursor-pointer ml-0.5"
                     aria-label="Quitar filtro"
                   >
-                    <i class="pi pi-times text-[9px]"></i>
+                    <i class="pi pi-times text-meta"></i>
                   </button>
                 </span>
               }
@@ -1516,7 +1560,7 @@
                 type="button"
                 (click)="ejecutarConsultaQbe()"
                 [disabled]="qbeLoading()"
-                class="inline-flex items-center gap-1.5 h-8 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold cursor-pointer shadow-xs"
+                class="inline-flex items-center gap-1.5 h-8 px-4 bg-brand hover:bg-brand-strong text-brand-contrast rounded-lg text-xs font-semibold cursor-pointer shadow-xs"
               >
                 <i class="pi pi-search text-xs" [class.animate-spin]="qbeLoading()"></i>
                 <span>Consultar</span>
@@ -1530,9 +1574,9 @@
               <button
                 type="button"
                 (click)="cambiarEntidadQbe(ent.entidad)"
-                [class.bg-blue-50]="qbeEntidadSeleccionada() === ent.entidad"
-                [class.border-blue-300]="qbeEntidadSeleccionada() === ent.entidad"
-                [class.text-blue-700]="qbeEntidadSeleccionada() === ent.entidad"
+                [class.bg-brand-soft]="qbeEntidadSeleccionada() === ent.entidad"
+                [class.border-line]="qbeEntidadSeleccionada() === ent.entidad"
+                [class.text-brand]="qbeEntidadSeleccionada() === ent.entidad"
                 class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-all cursor-pointer"
               >
                 {{ ent.etiqueta }}
@@ -1543,13 +1587,13 @@
           <!-- Lista de Criterios Manuales -->
           <div class="space-y-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
             <div class="flex items-center justify-between mb-1">
-              <span class="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Criterios de Filtrado</span>
+              <span class="text-meta font-bold text-slate-600 uppercase tracking-wider">Criterios de Filtrado</span>
               <button
                 type="button"
                 (click)="agregarFiltroQbe()"
-                class="text-xs font-semibold text-blue-600 hover:text-blue-800 inline-flex items-center gap-1 cursor-pointer"
+                class="text-xs font-semibold text-brand hover:text-brand inline-flex items-center gap-1 cursor-pointer"
               >
-                <i class="pi pi-plus text-[10px]"></i>
+                <i class="pi pi-plus text-meta"></i>
                 Añadir Criterio
               </button>
             </div>
@@ -1620,7 +1664,7 @@
               type="button"
               (click)="ejecutarConsultaQbe()"
               [disabled]="qbeLoading()"
-              class="inline-flex items-center gap-1.5 h-8 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold cursor-pointer shadow-xs"
+              class="inline-flex items-center gap-1.5 h-8 px-4 bg-brand hover:bg-brand-strong text-brand-contrast rounded-lg text-xs font-semibold cursor-pointer shadow-xs"
             >
               <i class="pi pi-search text-xs" [class.animate-spin]="qbeLoading()"></i>
               <span>Refrescar</span>
@@ -1632,16 +1676,16 @@
       <!-- Indicador visual de carga QBE -->
       @if (qbeLoading()) {
         <div class="bg-white p-8 rounded-xl border border-slate-200 text-center text-slate-500 text-xs shadow-2xs">
-          <i class="pi pi-spin pi-spinner text-2xl text-blue-600 mb-2"></i>
+          <i class="pi pi-spin pi-spinner text-2xl text-brand mb-2"></i>
           <p class="font-semibold text-slate-800">Consultando registros fabriles...</p>
-          <p class="text-[11px] text-muted mt-0.5">Analizando criterios del inquilino y estructurando datos</p>
+          <p class="text-meta text-muted mt-0.5">Analizando criterios del inquilino y estructurando datos</p>
         </div>
       } @else if (qbeResultado()) {
         <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden space-y-0">
           <!-- Cabecera de la Tabla de Resultados QBE -->
           <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-2">
-              <i class="pi pi-table text-blue-600 text-sm"></i>
+              <i class="pi pi-table text-brand text-sm"></i>
               <span class="text-xs text-slate-700">
                 Resultado de la Consulta: <strong class="text-slate-900">{{ qbeResultado()?.totalRegistros }} registros encontrados</strong>
               </span>
@@ -1660,7 +1704,7 @@
               </button>
 
               <div class="inline-flex items-center rounded-lg border border-slate-200 bg-white shadow-2xs overflow-hidden" role="group" aria-label="Descargar el resultado">
-                <span class="px-2.5 text-[11px] text-slate-500"><i class="pi pi-download text-[10px] mr-1"></i>Descargar</span>
+                <span class="px-2.5 text-meta text-slate-500"><i class="pi pi-download text-meta mr-1"></i>Descargar</span>
                 @for (f of formatosExportacionQbe; track f.formato) {
                   <button
                     type="button"
@@ -1676,11 +1720,11 @@
               <button
                 type="button"
                 (click)="irATableroBi('barras')"
-                class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold cursor-pointer shadow-xs transition-colors"
+                class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-brand hover:bg-brand-strong text-brand-contrast rounded-lg text-xs font-semibold cursor-pointer shadow-xs transition-colors"
               >
                 <i class="pi pi-chart-bar text-xs"></i>
                 <span>Visualizar en Tablero BI</span>
-                <i class="pi pi-arrow-right text-[10px]"></i>
+                <i class="pi pi-arrow-right text-meta"></i>
               </button>
             </div>
           </div>
@@ -1700,14 +1744,14 @@
                   [ngModel]="qbeNombreGuardar()"
                   (ngModelChange)="qbeNombreGuardar.set($event)"
                   placeholder="Ej.: Materiales comprados clase A"
-                  class="mt-1 w-full h-9 px-3 border border-slate-200 rounded-lg text-xs font-normal bg-white text-slate-800 outline-none focus:border-blue-500"
+                  class="mt-1 w-full h-9 px-3 border border-slate-200 rounded-lg text-xs font-normal bg-white text-slate-800 outline-none focus:border-brand"
                 />
               </label>
               <div class="flex gap-2">
                 <button
                   type="submit"
                   [disabled]="qbeGuardando() || !qbeNombreGuardar().trim()"
-                  class="h-9 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50"
+                  class="h-9 px-4 bg-brand hover:bg-brand-strong text-brand-contrast rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50"
                 >
                   {{ qbeGuardando() ? 'Guardando…' : 'Guardar' }}
                 </button>
@@ -1725,7 +1769,7 @@
           <!-- Tabla de Datos Relacionales Pura -->
           <div class="overflow-x-auto max-h-[500px]">
             <table class="w-full text-xs text-left">
-              <thead class="bg-slate-50 text-[11px] font-semibold text-slate-600 uppercase border-b border-slate-200 sticky top-0 z-10">
+              <thead class="bg-slate-50 text-meta font-semibold text-slate-600 uppercase border-b border-slate-200 sticky top-0 z-10">
                 <tr>
                   @for (col of qbeResultado()?.columnas; track col) {
                     <th class="px-3.5 py-2.5">{{ etiquetaCampoQbe(col) }}</th>
@@ -1788,7 +1832,7 @@
               type="button"
               (click)="ejecutarConsultaQbe()"
               [disabled]="qbeLoading()"
-              class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold cursor-pointer shadow-xs transition-colors"
+              class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-brand hover:bg-brand-strong text-brand-contrast rounded-lg text-xs font-semibold cursor-pointer shadow-xs transition-colors"
             >
               <i class="pi pi-refresh text-xs" [class.animate-spin]="qbeLoading()"></i>
               <span>Actualizar BI</span>
@@ -1822,42 +1866,42 @@
         <div class="bg-white p-8 rounded-xl border border-slate-200 text-center text-slate-500 text-xs shadow-2xs">
           <i class="pi pi-spin pi-spinner text-2xl text-indigo-600 mb-2"></i>
           <p class="font-semibold text-slate-800">Generando métricas y gráficos interactivos...</p>
-          <p class="text-[11px] text-muted mt-0.5">Calculando agrupaciones analíticas sobre los registros QBE</p>
+          <p class="text-meta text-muted mt-0.5">Calculando agrupaciones analíticas sobre los registros QBE</p>
         </div>
       } @else if (qbeResultado()) {
         <!-- Fila de 4 KPIs Analíticos Dinámicos calculados sobre la consulta -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-            <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Registros Analizados</p>
+            <p class="text-meta font-medium text-slate-500 uppercase tracking-wider">Registros Analizados</p>
             <p class="text-2xl font-bold text-slate-900 mt-1 font-mono">
               {{ qbeKpiTotalRegistros() }} <span class="text-xs font-normal text-muted">Filas</span>
             </p>
-            <p class="text-[10px] text-muted mt-0.5">Población total de la consulta activa</p>
+            <p class="text-meta text-muted mt-0.5">Población total de la consulta activa</p>
           </div>
 
           <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-            <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Total Métrica Evaluada</p>
+            <p class="text-meta font-medium text-slate-500 uppercase tracking-wider">Total Métrica Evaluada</p>
             <p class="text-2xl font-bold text-indigo-600 mt-1 font-mono">
               {{ qbeKpiSumaMetrica() | number:'1.0-2' }}
               <span class="text-xs font-normal text-muted">{{ qbeTipoAgregacion() === 'CONTEO' ? 'Casos' : 'Uds' }}</span>
             </p>
-            <p class="text-[10px] text-muted mt-0.5">Cálculo: {{ qbeTipoAgregacion() }} ({{ qbeCampoMetrica() || 'Registros' }})</p>
+            <p class="text-meta text-muted mt-0.5">Cálculo: {{ qbeTipoAgregacion() }} ({{ qbeCampoMetrica() || 'Registros' }})</p>
           </div>
 
           <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-            <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Promedio por Grupo</p>
+            <p class="text-meta font-medium text-slate-500 uppercase tracking-wider">Promedio por Grupo</p>
             <p class="text-2xl font-bold text-emerald-600 mt-1 font-mono">
               {{ qbeKpiPromedio() | number:'1.0-2' }}
             </p>
-            <p class="text-[10px] text-muted mt-0.5">{{ qbeDatosGrafico().length }} categorías identificadas</p>
+            <p class="text-meta text-muted mt-0.5">{{ qbeDatosGrafico().length }} categorías identificadas</p>
           </div>
 
           <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-            <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Categoría Predominante</p>
+            <p class="text-meta font-medium text-slate-500 uppercase tracking-wider">Categoría Predominante</p>
             <p class="text-lg font-bold text-slate-900 mt-1 font-mono truncate" [title]="qbeKpiCategoriaLider()">
               {{ qbeKpiCategoriaLider() }}
             </p>
-            <p class="text-[11px] font-semibold text-blue-600 mt-0.5">
+            <p class="text-meta font-semibold text-brand mt-0.5">
               {{ qbeKpiPorcentajeLider() }}% de representatividad
             </p>
           </div>
@@ -1990,12 +2034,12 @@
                     <div class="flex items-center gap-2">
                       <span class="w-3 h-3 rounded-full shrink-0 shadow-2xs" [style.backgroundColor]="item.color"></span>
                       <span class="font-bold text-slate-800 group-hover:text-indigo-900 font-mono">{{ item.etiqueta }}</span>
-                      <span class="text-[11px] text-muted">({{ item.registros }} registros)</span>
+                      <span class="text-meta text-muted">({{ item.registros }} registros)</span>
                     </div>
 
                     <div class="flex items-center gap-2 font-mono">
                       <span class="text-xs font-bold text-slate-900">{{ item.valor | number:'1.0-2' }}</span>
-                      <span class="text-[11px] font-semibold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded">{{ item.porcentaje }}%</span>
+                      <span class="text-meta font-semibold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded">{{ item.porcentaje }}%</span>
                     </div>
                   </div>
 
@@ -2045,9 +2089,9 @@
 
                   <!-- Centro del Donut -->
                   <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                    <span class="text-[11px] font-medium text-muted uppercase tracking-wider">Total</span>
+                    <span class="text-meta font-medium text-muted uppercase tracking-wider">Total</span>
                     <span class="text-2xl font-bold font-mono text-slate-900">{{ qbeResultado()?.totalRegistros }}</span>
-                    <span class="text-[10px] text-indigo-600 font-semibold truncate max-w-[100px]">{{ qbeCampoAgrupacion() || 'Grupos' }}</span>
+                    <span class="text-meta text-indigo-600 font-semibold truncate max-w-[100px]">{{ qbeCampoAgrupacion() || 'Grupos' }}</span>
                   </div>
                 </div>
               </div>
@@ -2086,7 +2130,7 @@
               <div class="bg-slate-50/70 p-4 rounded-xl border border-slate-200">
                 <div class="flex items-center justify-between mb-4">
                   <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Evolución y Picos por {{ qbeCampoAgrupacion() || 'Categoría' }}</span>
-                  <span class="text-[11px] text-slate-500 font-mono">Escala máxima: {{ qbeValorMaximoGrafico() | number:'1.0-2' }}</span>
+                  <span class="text-meta text-slate-500 font-mono">Escala máxima: {{ qbeValorMaximoGrafico() | number:'1.0-2' }}</span>
                 </div>
 
                 <!-- Gráfico de Columnas y Tendencia estilizada -->
@@ -2096,7 +2140,7 @@
                       (click)="filtrarPorCategoriaGrafico(item.etiqueta)"
                       class="flex-1 min-w-[50px] flex flex-col items-center gap-1 group cursor-pointer"
                     >
-                      <span class="text-[10px] font-mono font-bold text-slate-600 group-hover:text-indigo-600 transition-colors">
+                      <span class="text-meta font-mono font-bold text-slate-600 group-hover:text-indigo-600 transition-colors">
                         {{ item.valor | number:'1.0-0' }}
                       </span>
                       <div class="w-full bg-slate-200/80 rounded-t h-32 flex items-end overflow-hidden p-0.5">
@@ -2106,7 +2150,7 @@
                           [style.height.%]="(item.valor / qbeValorMaximoGrafico()) * 100"
                         ></div>
                       </div>
-                      <span class="text-[10px] font-mono text-slate-500 truncate max-w-[55px] text-center" [title]="item.etiqueta">
+                      <span class="text-meta font-mono text-slate-500 truncate max-w-[55px] text-center" [title]="item.etiqueta">
                         {{ item.etiqueta }}
                       </span>
                     </div>
@@ -2121,20 +2165,20 @@
           <!-- Desglose de Detalle de Filas / Drill-Down -->
           <div class="border-t border-slate-200">
             <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs text-slate-600">
-              <span class="font-bold uppercase tracking-wider text-[11px]">
+              <span class="font-bold uppercase tracking-wider text-meta">
                 Desglose Analítico de Datos
                 @if (qbeFiltroSeleccionGrafico()) {
                   <span class="text-indigo-600 font-normal"> — Filtrado por "{{ qbeFiltroSeleccionGrafico() }}"</span>
                 }
               </span>
-              <span class="font-mono text-[11px] text-slate-500">
+              <span class="font-mono text-meta text-slate-500">
                 Mostrando {{ qbeFilasFiltradasPorGrafico().length }} de {{ qbeResultado()?.totalRegistros }} registros
               </span>
             </div>
 
             <div class="overflow-x-auto max-h-72">
               <table class="w-full text-xs text-left">
-                <thead class="bg-slate-50 text-[11px] font-semibold text-slate-600 uppercase border-b border-slate-200 sticky top-0 z-10">
+                <thead class="bg-slate-50 text-meta font-semibold text-slate-600 uppercase border-b border-slate-200 sticky top-0 z-10">
                   <tr>
                     @for (col of qbeResultado()?.columnas; track col) {
                       <th class="px-3.5 py-2">{{ etiquetaCampoQbe(col) }}</th>
@@ -2158,7 +2202,7 @@
         <div class="bg-white p-8 rounded-xl border border-slate-200 text-center text-slate-500 text-xs shadow-2xs">
           <i class="pi pi-chart-bar text-3xl text-slate-300 mb-2"></i>
           <p class="font-semibold text-slate-700">No hay consulta QBE activa para graficar</p>
-          <p class="text-[11px] text-muted mt-1">Ejecuta una consulta en QBE o haz clic en Iniciar BI con datos de demostración</p>
+          <p class="text-meta text-muted mt-1">Ejecuta una consulta en QBE o haz clic en Iniciar BI con datos de demostración</p>
           <button
             type="button"
             (click)="ejecutarConsultaQbe()"
@@ -2179,7 +2223,7 @@
       <!-- Caja de Interacción con Voz y Prompt -->
       <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-brand-soft border border-line flex items-center justify-center text-brand shrink-0">
             <i class="pi pi-microphone text-lg"></i>
           </div>
           <div class="flex-1">
@@ -2213,9 +2257,9 @@
             [class.bg-red-600]="escuchandoVoz()"
             [class.hover:bg-red-700]="escuchandoVoz()"
             [class.animate-pulse]="escuchandoVoz()"
-            [class.bg-blue-600]="!escuchandoVoz()"
-            [class.hover:bg-blue-700]="!escuchandoVoz()"
-            pTooltip="Haz clic para hablar por micrófono"
+            [class.bg-brand]="!escuchandoVoz()"
+            [class.hover:bg-brand-strong]="!escuchandoVoz()"
+            aria-label="Haz clic para hablar por micrófono" pTooltip="Haz clic para hablar por micrófono"
             tooltipPosition="bottom"
             class="h-10 px-4 text-white rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer shadow-xs transition-all shrink-0"
           >
@@ -2229,7 +2273,7 @@
             [(ngModel)]="asistentePregunta"
             (keyup.enter)="consultarAsistente()"
             placeholder="Ej: ¿Cuáles productos tienen quiebre de stock urgente?"
-            class="h-10 px-3.5 border border-slate-200 rounded-xl text-xs bg-slate-50/50 text-slate-800 flex-1 focus:bg-white focus:border-blue-500 outline-none transition-all"
+            class="h-10 px-3.5 border border-slate-200 rounded-xl text-xs bg-slate-50/50 text-slate-800 flex-1 focus:bg-white focus:border-brand outline-none transition-all"
           />
 
           <!-- Botón Enviar -->
@@ -2246,32 +2290,32 @@
 
         <!-- Chips de Preguntas Frecuentes -->
         <div class="flex flex-wrap items-center gap-1.5 pt-1">
-          <span class="text-[11px] font-semibold text-muted mr-1">Consultas rápidas:</span>
+          <span class="text-meta font-semibold text-muted mr-1">Consultas rápidas:</span>
           <button
             type="button"
             (click)="consultarAsistente('¿Cuáles son los productos con quiebre de stock urgente?')"
-            class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] cursor-pointer"
+            class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-meta cursor-pointer"
           >
             Quiebres de stock
           </button>
           <button
             type="button"
             (click)="consultarAsistente('¿Cuál es el valor total del inventario?')"
-            class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] cursor-pointer"
+            class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-meta cursor-pointer"
           >
             Valorización de inventario
           </button>
           <button
             type="button"
             (click)="consultarAsistente('¿Qué pedidos de clientes están pendientes de entrega?')"
-            class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] cursor-pointer"
+            class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-meta cursor-pointer"
           >
             Pedidos de clientes
           </button>
           <button
             type="button"
             (click)="consultarAsistente('Muéstrame el plan de producción del MPS')"
-            class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] cursor-pointer"
+            class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-meta cursor-pointer"
           >
             Plan Maestro (MPS)
           </button>
@@ -2284,7 +2328,7 @@
           <!-- Cabecera de Respuesta con Audio -->
           <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <div class="flex items-center gap-2">
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+              <span class="px-2.5 py-0.5 rounded-full text-meta font-bold bg-brand-soft text-brand border border-line">
                 {{ etiquetaIntencion(asistenteRespuesta()?.intencion) }}
               </span>
               <span class="text-xs text-muted">Pregunta: "{{ asistenteRespuesta()?.preguntaOriginal }}"</span>
@@ -2314,7 +2358,7 @@
           @if (asistenteRespuesta()?.datos && asistenteRespuesta()!.datos.length > 0) {
             <div class="overflow-x-auto rounded-xl border border-slate-200">
               <table class="w-full text-xs text-left">
-                <thead class="bg-slate-50 text-[11px] font-semibold text-slate-600 uppercase border-b border-slate-200">
+                <thead class="bg-slate-50 text-meta font-semibold text-slate-600 uppercase border-b border-slate-200">
                   <tr>
                     @for (k of getObjetoKeys(asistenteRespuesta()!.datos[0]); track k) {
                       <th class="px-3 py-2">{{ etiquetaCampo(k) }}</th>

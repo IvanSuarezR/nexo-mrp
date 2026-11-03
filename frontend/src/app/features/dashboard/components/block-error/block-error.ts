@@ -13,7 +13,7 @@ import { MessageModule } from 'primeng/message';
         (click)="retry.emit()"
         class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-ink bg-card hover:bg-app-bg border border-line rounded-lg transition-colors cursor-pointer"
       >
-        <i class="pi pi-refresh text-[11px]"></i>
+        <i class="pi pi-refresh text-meta"></i>
         Reintentar
       </button>
     </div>

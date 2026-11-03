@@ -14,6 +14,7 @@ import { FormsModule } from '@angular/forms';
 import { PermisoResponse, UpsertRolRequest } from '../models/rol.model';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
+import { accionLabel, permisoConEfecto } from '../utils/rol-labels';
 
 interface ModulePermissionGroup {
   moduleKey: string;
@@ -56,15 +57,15 @@ interface ModulePermissionGroup {
             (ngModelChange)="onNombreChange($event)"
             placeholder="Ej. SUPERVISOR_PLANTA"
             class="w-full border rounded-xl px-3.5 py-2.5 text-xs focus:outline-none transition-colors {{
-              nombreError()
-                ? 'border-red-300 bg-red-50/30 focus:border-red-500'
-                : 'border-slate-200 focus:border-blue-500 bg-white'
-            }}"
+ nombreError()
+ ? 'border-red-300 bg-red-50/30 focus:border-red-500'
+ : 'border-slate-200 focus:border-brand bg-white'
+ }}"
           />
           @if (nombreError()) {
-            <p class="text-[11px] text-red-600 mt-1 font-medium">{{ nombreError() }}</p>
+            <p class="text-meta text-red-600 mt-1 font-medium">{{ nombreError() }}</p>
           } @else {
-            <p class="text-[10px] text-muted mt-1">
+            <p class="text-meta text-muted mt-1">
               El backend normalizará a mayúsculas con guiones bajos (máx. 50 caracteres).
             </p>
           }
@@ -82,7 +83,7 @@ interface ModulePermissionGroup {
             [ngModel]="descripcion()"
             (ngModelChange)="descripcion.set($event)"
             placeholder="Ej. Responsable de supervisar órdenes y operarios de línea"
-            class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-blue-500 bg-white"
+            class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-brand bg-white"
           />
         </div>
 
@@ -92,13 +93,13 @@ interface ModulePermissionGroup {
             <span class="text-xs font-bold text-slate-800">
               Permisos iniciales <span class="text-red-500">*</span>
             </span>
-            <span class="text-[11px] text-slate-500 font-medium">
+            <span class="text-meta text-slate-500 font-medium">
               {{ selectedPermissionIds().length }} seleccionados
             </span>
           </div>
 
           @if (permisosError()) {
-            <p class="text-[11px] text-red-600 font-medium">{{ permisosError() }}</p>
+            <p class="text-meta text-red-600 font-medium">{{ permisosError() }}</p>
           }
 
           <div class="space-y-3 max-h-60 overflow-y-auto pr-1 custom-scrollbar">
@@ -106,13 +107,13 @@ interface ModulePermissionGroup {
               <div class="bg-white rounded-xl border border-slate-200/80 p-3 shadow-2xs space-y-2">
                 <div class="flex items-center justify-between pb-1.5 border-b border-slate-100">
                   <span class="text-xs font-bold text-slate-700">{{ group.moduleLabel }}</span>
-                  <label class="inline-flex items-center gap-1.5 text-[11px] text-blue-600 font-medium hover:text-blue-700 cursor-pointer select-none">
+                  <label class="inline-flex items-center gap-1.5 text-meta text-brand font-medium hover:text-brand cursor-pointer select-none">
                     <input
                       type="checkbox"
                       [checked]="isGroupAllSelected(group)"
                       [indeterminate]="isGroupIndeterminate(group)"
                       (change)="toggleGroup(group, $any($event.target).checked)"
-                      class="w-3.5 h-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                      class="w-3.5 h-3.5 rounded border-slate-300 text-brand focus:ring-brand"
                     />
                     <span>Todo</span>
                   </label>
@@ -125,7 +126,7 @@ interface ModulePermissionGroup {
                         type="checkbox"
                         [checked]="isPermissionSelected(perm.id)"
                         (change)="togglePermission(perm.id, $any($event.target).checked)"
-                        class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                        class="w-4 h-4 rounded border-slate-300 text-brand focus:ring-brand"
                       />
                       <span>{{ getAccionLabel(perm.accion) }}</span>
                     </label>
@@ -182,7 +183,7 @@ export class NuevoRolModal {
   readonly groupedPermissions = computed<ModulePermissionGroup[]>(() => {
     const list = this.catalog();
     const map = new Map<string, PermisoResponse[]>();
-    for (const p of list) {
+    for (const p of list.filter(permisoConEfecto)) {
       const arr = map.get(p.modulo) ?? [];
       arr.push(p);
       map.set(p.modulo, arr);
@@ -283,12 +284,6 @@ export class NuevoRolModal {
   }
 
   getAccionLabel(accion: string): string {
-    const map: Record<string, string> = {
-      CONSULTAR: 'Consultar',
-      CREAR: 'Crear',
-      EDITAR: 'Editar',
-      DESACTIVAR: 'Desactivar',
-    };
-    return map[accion] ?? accion;
+    return accionLabel(accion);
   }
 }

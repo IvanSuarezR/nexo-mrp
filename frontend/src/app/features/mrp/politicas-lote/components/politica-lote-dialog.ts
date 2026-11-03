@@ -123,7 +123,7 @@ function puntoReordenValidator(control: AbstractControl): ValidationErrors | nul
                     ></span>
                     <span class="font-semibold text-xs text-ink">{{ opt.label }}</span>
                   </div>
-                  <p class="text-[11px] text-slate-500 mt-0.5 pl-4">{{ opt.descripcion }}</p>
+                  <p class="text-meta text-slate-500 mt-0.5 pl-4">{{ opt.descripcion }}</p>
                 </div>
               </ng-template>
             </p-select>
@@ -131,11 +131,11 @@ function puntoReordenValidator(control: AbstractControl): ValidationErrors | nul
 
           <!-- Banner Informativo según la política seleccionada -->
           @if (politicaActual() === 'LOTE_A_LOTE') {
-            <div class="p-3 bg-blue-50/70 border border-blue-200 rounded-xl text-xs text-blue-900 flex items-start gap-2.5">
-              <i class="pi pi-info-circle text-blue-600 text-sm shrink-0 mt-0.5"></i>
+            <div class="p-3 bg-brand-soft border border-line rounded-xl text-xs text-ink flex items-start gap-2.5">
+              <i class="pi pi-info-circle text-brand text-sm shrink-0 mt-0.5"></i>
               <div>
                 <p class="font-semibold">Lote a Lote (Lot-for-Lot):</p>
-                <p class="text-[11px] text-blue-800 mt-0.5">
+                <p class="text-meta text-ink mt-0.5">
                   La orden se genera por la cantidad exacta requerida en cada período (Q = NN),
                   minimizando los inventarios remanentes en almacén.
                 </p>
@@ -146,7 +146,7 @@ function puntoReordenValidator(control: AbstractControl): ValidationErrors | nul
               <i class="pi pi-check-circle text-emerald-600 text-sm shrink-0 mt-0.5"></i>
               <div>
                 <p class="font-semibold">Cantidad Fija (Mínimo y Múltiplo):</p>
-                <p class="text-[11px] text-emerald-800 mt-0.5">
+                <p class="text-meta text-emerald-800 mt-0.5">
                   La orden respeta el lote mínimo (Lmin) y se redondea hacia arriba al múltiplo (Lmult).
                   Fórmula: Q = ⌈max(NN, Lmin) / Lmult⌉ × Lmult.
                 </p>
@@ -157,7 +157,7 @@ function puntoReordenValidator(control: AbstractControl): ValidationErrors | nul
               <i class="pi pi-calendar text-purple-600 text-sm shrink-0 mt-0.5"></i>
               <div>
                 <p class="font-semibold">POQ (Period Order Quantity):</p>
-                <p class="text-[11px] text-purple-800 mt-0.5">
+                <p class="text-meta text-purple-800 mt-0.5">
                   Agrupa las necesidades netas de P períodos consecutivos en una sola orden emitida
                   en la semana inicial de requerimiento, reduciendo fletes y costos de emisión.
                 </p>
@@ -181,15 +181,15 @@ function puntoReordenValidator(control: AbstractControl): ValidationErrors | nul
                   formControlName="periodosPoq"
                   class="w-full h-9 px-3 bg-white border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-600 transition-all"
                 />
-                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-muted">
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-meta text-muted">
                   semanas
                 </span>
               </div>
-              <p class="text-[11px] text-slate-500">
+              <p class="text-meta text-slate-500">
                 Número de semanas de demanda futura agrupadas en cada lote de aprovisionamiento (mínimo 1, sugerido: 2 a 4).
               </p>
               @if (form.get('periodosPoq')?.invalid && form.get('periodosPoq')?.touched) {
-                <p class="text-[11px] text-red-600">El valor de períodos POQ debe ser un número entero mayor o igual a 1.</p>
+                <p class="text-meta text-red-600">El valor de períodos POQ debe ser un número entero mayor o igual a 1.</p>
               }
             </div>
           }
@@ -209,7 +209,7 @@ function puntoReordenValidator(control: AbstractControl): ValidationErrors | nul
                   formControlName="loteMinimo"
                   class="w-full h-9 px-3 bg-white border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-all"
                 />
-                <p class="text-[10px] text-slate-500">Tamaño mínimo por pedido/orden.</p>
+                <p class="text-meta text-slate-500">Tamaño mínimo por pedido/orden.</p>
               </div>
 
               <div class="space-y-1">
@@ -224,7 +224,7 @@ function puntoReordenValidator(control: AbstractControl): ValidationErrors | nul
                   formControlName="loteMultiplo"
                   class="w-full h-9 px-3 bg-white border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-all"
                 />
-                <p class="text-[10px] text-slate-500">Múltiplo de empaque / lote estándar.</p>
+                <p class="text-meta text-slate-500">Múltiplo de empaque / lote estándar.</p>
               </div>
             </div>
           }
@@ -245,9 +245,9 @@ function puntoReordenValidator(control: AbstractControl): ValidationErrors | nul
                   min="0"
                   step="0.01"
                   formControlName="stockSeguridad"
-                  class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
+                  class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white transition-all"
                 />
-                <p class="text-[10px] text-slate-500">Colchón amortiguador contra variabilidad.</p>
+                <p class="text-meta text-slate-500">Colchón amortiguador contra variabilidad.</p>
               </div>
 
               <div class="space-y-1">
@@ -260,14 +260,14 @@ function puntoReordenValidator(control: AbstractControl): ValidationErrors | nul
                   min="0"
                   step="0.01"
                   formControlName="puntoReorden"
-                  class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
+                  class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white transition-all"
                 />
-                <p class="text-[10px] text-slate-500">Nivel de disparo para reabastecimiento.</p>
+                <p class="text-meta text-slate-500">Nivel de disparo para reabastecimiento.</p>
               </div>
             </div>
 
             @if (form.hasError('puntoReordenMenorQueStockSeguridad')) {
-              <div class="p-2.5 mt-2.5 bg-amber-50 border border-amber-200 rounded-lg text-amber-800 text-[11px] flex items-center gap-1.5">
+              <div class="p-2.5 mt-2.5 bg-amber-50 border border-amber-200 rounded-lg text-amber-800 text-meta flex items-center gap-1.5">
                 <i class="pi pi-exclamation-triangle text-amber-600 text-xs shrink-0"></i>
                 <span>El punto de reorden debe ser mayor o igual al stock de seguridad.</span>
               </div>
@@ -295,7 +295,7 @@ function puntoReordenValidator(control: AbstractControl): ValidationErrors | nul
             <button
               type="submit"
               [disabled]="form.invalid || guardando()"
-              class="inline-flex items-center gap-2 px-5 py-2 bg-brand hover:bg-brand-strong active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all disabled:opacity-50 cursor-pointer"
+              class="inline-flex items-center gap-2 px-5 py-2 bg-brand hover:bg-brand-strong active:scale-98 text-brand-contrast rounded-lg text-xs font-semibold shadow-xs transition-all disabled:opacity-50 cursor-pointer"
             >
               @if (guardando()) {
                 <i class="pi pi-spin pi-spinner text-xs"></i>

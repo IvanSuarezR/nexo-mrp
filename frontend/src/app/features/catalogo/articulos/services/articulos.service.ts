@@ -1,12 +1,13 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { environment } from '@env/environment';
 import {
   ArticuloFiltros,
   ArticuloResponse,
   ClasificacionAbc,
   CreateArticuloRequest,
+  ResultadoCalculoAbc,
   UpdateArticuloRequest,
 } from '@shared/models/articulo.models';
 import {
@@ -72,11 +73,17 @@ export class ArticulosService {
   }
 
   /**
-   * Recalcula la clasificación ABC de todos los artículos activos (regla 80/15/5).
+   * Recalcula la clasificación ABC de todos los artículos activos (regla 80/15/5): por consumo anual
+   * por costo o, si todavía no hay precios registrados, por consumo en unidades.
    * POST /api/articulos/calcular-abc
    */
-  calcularAbc(): Observable<void> {
-    return this.http.post<void>(`${this.baseUrl}/calcular-abc`, {});
+  calcularAbc(): Observable<ResultadoCalculoAbc> {
+    return this.http.post(`${this.baseUrl}/calcular-abc`, {}, { observe: 'response' }).pipe(
+      map((respuesta) => ({
+        porValor: respuesta.headers.get('X-ABC-Criterio') !== 'UNIDADES',
+        sinCosto: Number(respuesta.headers.get('X-ABC-Sin-Costo') ?? 0),
+      })),
+    );
   }
 
   /**

@@ -129,6 +129,7 @@ jobs:
           SUPER_ADMIN_EMAIL: ${{ secrets.SUPER_ADMIN_EMAIL }}
           SUPER_ADMIN_PASSWORD: ${{ secrets.SUPER_ADMIN_PASSWORD }}
           ASISTENTE_IA_API_KEY: ${{ secrets.ASISTENTE_IA_API_KEY }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
         run: |
           set -euo pipefail
           if ! gcloud secrets describe nexomrp-db-password >/dev/null 2>&1; then
@@ -167,6 +168,10 @@ jobs:
           # las consultas QBE. Sin ella, las consultas las interpreta el intérprete local.
           if [ -n "${ASISTENTE_IA_API_KEY:-}" ]; then
             upsert_secret nexomrp-asistente-ia-key "$ASISTENTE_IA_API_KEY"
+          fi
+          # Opcional: sin SMTP, "Olvidé mi contraseña" lo dice y el enlace lo da el Admin de la empresa.
+          if [ -n "${SMTP_PASSWORD:-}" ]; then
+            upsert_secret nexomrp-smtp-password "$SMTP_PASSWORD"
           fi
 
       - name: Crear PostgreSQL si no existe
@@ -234,6 +239,11 @@ jobs:
 
       - name: Desplegar backend
         shell: bash
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          PASSWORD_RECOVERY_FROM: ${{ secrets.PASSWORD_RECOVERY_FROM }}
         run: |
           set -euo pipefail
           CONNECTION_NAME="${PROJECT_ID}:${REGION}:${SQL_INSTANCE}"
@@ -243,6 +253,12 @@ jobs:
             SECRETOS="${SECRETOS},ASISTENTE_IA_API_KEY=nexomrp-asistente-ia-key:latest"
             VARIABLES_IA="|ASISTENTE_IA_ENDPOINT=https://api.groq.com/openai|ASISTENTE_IA_MODELO=openai/gpt-oss-120b"
           fi
+          VARIABLES_CORREO=""
+          if [ -n "${SMTP_HOST:-}" ] && gcloud secrets describe nexomrp-smtp-password >/dev/null 2>&1; then
+            SECRETOS="${SECRETOS},SMTP_PASSWORD=nexomrp-smtp-password:latest"
+            FRONTEND_URL="$(gcloud run services describe nexomrp-frontend --region "$REGION" --format='value(status.url)' 2>/dev/null || true)"
+            VARIABLES_CORREO="|PASSWORD_RECOVERY_MAIL_ENABLED=true|SMTP_HOST=${SMTP_HOST}|SMTP_PORT=${SMTP_PORT:-587}|SMTP_USERNAME=${SMTP_USERNAME:-}|PASSWORD_RECOVERY_FROM=${PASSWORD_RECOVERY_FROM:-${SMTP_USERNAME:-}}|PASSWORD_RECOVERY_FRONTEND_URL=${FRONTEND_URL}"
+          fi
           gcloud run deploy nexomrp-backend \
             --image "${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/backend:${GITHUB_SHA}" \
             --region "$REGION" \
@@ -250,7 +266,7 @@ jobs:
             --allow-unauthenticated \
             --add-cloudsql-instances "$CONNECTION_NAME" \
             --min "$CLOUD_RUN_MIN_INSTANCES" --max 1 --cpu 1 --memory 512Mi --timeout 300 --cpu-throttling \
-            --set-env-vars "^|^SPRING_PROFILES_ACTIVE=postgres|DB_URL=jdbc:postgresql:///nexomrp?socketFactory=com.google.cloud.sql.postgres.SocketFactory&cloudSqlInstance=${CONNECTION_NAME}&ipTypes=PUBLIC|DB_USERNAME=${SQL_USER}|NEXO_ADMIN_EMAIL=${NEXO_ADMIN_EMAIL}|STRIPE_MOCK_ENABLED=false|STRIPE_MOCK_ALLOWED=false|CORS_ALLOWED_ORIGINS=${DEPLOY_CORS_ORIGINS}|ALMACENAMIENTO_PROVEEDOR=gcs|BITACORA_BUCKET=${BITACORA_BUCKET}|RESPALDOS_BUCKET=${RESPALDOS_BUCKET}${VARIABLES_IA}" \
+            --set-env-vars "^|^SPRING_PROFILES_ACTIVE=postgres|DB_URL=jdbc:postgresql:///nexomrp?socketFactory=com.google.cloud.sql.postgres.SocketFactory&cloudSqlInstance=${CONNECTION_NAME}&ipTypes=PUBLIC|DB_USERNAME=${SQL_USER}|NEXO_ADMIN_EMAIL=${NEXO_ADMIN_EMAIL}|STRIPE_MOCK_ENABLED=false|STRIPE_MOCK_ALLOWED=false|CORS_ALLOWED_ORIGINS=${DEPLOY_CORS_ORIGINS}|ALMACENAMIENTO_PROVEEDOR=gcs|BITACORA_BUCKET=${BITACORA_BUCKET}|RESPALDOS_BUCKET=${RESPALDOS_BUCKET}${VARIABLES_IA}${VARIABLES_CORREO}" \
             --set-secrets "$SECRETOS"
           echo "BACKEND_URL=$(gcloud run services describe nexomrp-backend --region "$REGION" --format='value(status.url)')" >> "$GITHUB_ENV"
 

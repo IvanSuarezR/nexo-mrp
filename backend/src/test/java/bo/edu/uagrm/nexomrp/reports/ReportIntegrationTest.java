@@ -44,6 +44,10 @@ import bo.edu.uagrm.nexomrp.catalog.ParametroPlanificacion;
 import bo.edu.uagrm.nexomrp.catalog.ParametroPlanificacionRepository;
 import bo.edu.uagrm.nexomrp.catalog.PoliticaLote;
 import bo.edu.uagrm.nexomrp.catalog.TipoArticulo;
+import bo.edu.uagrm.nexomrp.compras.ArticuloProveedor;
+import bo.edu.uagrm.nexomrp.compras.ArticuloProveedorRepository;
+import bo.edu.uagrm.nexomrp.compras.Proveedor;
+import bo.edu.uagrm.nexomrp.compras.ProveedorRepository;
 import bo.edu.uagrm.nexomrp.inventory.Almacen;
 import bo.edu.uagrm.nexomrp.inventory.AlmacenRepository;
 import bo.edu.uagrm.nexomrp.inventory.Stock;
@@ -61,6 +65,8 @@ import bo.edu.uagrm.nexomrp.security.Rol;
 import bo.edu.uagrm.nexomrp.security.RolRepository;
 import bo.edu.uagrm.nexomrp.security.Usuario;
 import bo.edu.uagrm.nexomrp.security.UsuarioRepository;
+import bo.edu.uagrm.nexomrp.settings.SettingsDtos;
+import bo.edu.uagrm.nexomrp.settings.SettingsService;
 import bo.edu.uagrm.nexomrp.settings.UnidadMedida;
 import bo.edu.uagrm.nexomrp.settings.UnidadMedidaRepository;
 
@@ -127,8 +133,18 @@ class ReportIntegrationTest {
     private QbeConsultaGuardadaRepository consultaGuardadaRepository;
 
     @Autowired
+    private ProveedorRepository proveedorRepository;
+
+    @Autowired
+    private ArticuloProveedorRepository articuloProveedorRepository;
+
+    @Autowired
+    private SettingsService settingsService;
+
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
+    private Articulo materiaPrima;
     private String tokenReportes;
     private String tokenSinPermisos;
     private Long corridaIdGenerada;
@@ -136,6 +152,8 @@ class ReportIntegrationTest {
     @BeforeEach
     void setUp() throws Exception {
         TenantContext.setTenantId(1L);
+        articuloProveedorRepository.deleteAll();
+        proveedorRepository.deleteAll();
         pedidoClienteRepository.deleteAll();
         ordenRepository.deleteAll();
         matrizRepository.deleteAll();
@@ -197,6 +215,7 @@ class ReportIntegrationTest {
         mpMadera.setLowLevelCode(1);
         mpMadera.setClasificacionAbc(ClasificacionAbc.B);
         mpMadera = articuloRepository.save(mpMadera);
+        materiaPrima = mpMadera;
 
         // Planificación
         ParametroPlanificacion pPt = new ParametroPlanificacion(ptSilla);
@@ -544,6 +563,146 @@ class ReportIntegrationTest {
                 .andExpect(jsonPath("$.totalRegistros").value(2));
     }
 
+    private void registrarPrecioDeMateriaPrima(String precio) {
+        TenantContext.setTenantId(1L);
+        Proveedor proveedor = proveedorRepository.save(new Proveedor("Maderas de Prueba"));
+        ArticuloProveedor oferta = new ArticuloProveedor(materiaPrima, proveedor, new BigDecimal(precio), 5);
+        oferta.setEsPredeterminado(true);
+        articuloProveedorRepository.save(oferta);
+    }
+
+    @Test
+    void testValorDelInventarioUsaPrecioDeProveedorYBom() throws Exception {
+        registrarPrecioDeMateriaPrima("12.50");
+        TenantContext.setTenantId(1L);
+        SettingsDtos.ParametroSistemaResponse original = settingsService.getConfiguracion();
+        settingsService.updateConfiguracion(new SettingsDtos.UpdateParametroSistemaRequest(
+                original.horizonteSemanas(), original.unidadTiempoDefecto(), "USD"));
+
+        try {
+            // Madera: 10 × 12,50 = 125. Silla: 1 silla = 2 maderas = 25, por 15 en stock = 375. Total: 500.
+            mockMvc.perform(get("/api/reportes/catalogo/articulos-abc")
+                            .header("Authorization", "Bearer " + tokenReportes))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.datos[?(@.codigo == 'MP-MADERA')].costoUnitario").value(12.5))
+                    .andExpect(jsonPath("$.datos[?(@.codigo == 'MP-MADERA')].valorTotalEstimado").value(125.0))
+                    .andExpect(jsonPath("$.datos[?(@.codigo == 'PT-SILLA')].costoUnitario").value(25.0))
+                    .andExpect(jsonPath("$.datos[?(@.codigo == 'PT-SILLA')].valorTotalEstimado").value(375.0));
+
+            mockMvc.perform(get("/api/reportes/catalogo/analitica/pareto-abc")
+                            .header("Authorization", "Bearer " + tokenReportes))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.capitalTotalInventario").value(500.0))
+                    .andExpect(jsonPath("$.moneda").value("USD"))
+                    .andExpect(jsonPath("$.articulosSinCosto").value(0))
+                    .andExpect(jsonPath("$.topArticulos[0].codigo").value("PT-SILLA"))
+                    .andExpect(jsonPath("$.topArticulos[0].porcentajeAcumulado").value(75.0))
+                    .andExpect(jsonPath("$.topArticulos[1].porcentajeAcumulado").value(100.0))
+                    .andExpect(jsonPath("$.categorias[?(@.clase == 'A')].valorTotal").value(375.0));
+
+            // El tablero y el reporte dan la misma cifra
+            mockMvc.perform(get("/api/reportes/bi/dashboard")
+                            .header("Authorization", "Bearer " + tokenReportes))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.kpis[?(@.clave == 'VALOR_INVENTARIO')].valor").value(500.0))
+                    .andExpect(jsonPath("$.kpis[?(@.clave == 'VALOR_INVENTARIO')].unidad").value("USD"));
+        } finally {
+            TenantContext.setTenantId(1L);
+            settingsService.updateConfiguracion(new SettingsDtos.UpdateParametroSistemaRequest(
+                    original.horizonteSemanas(), original.unidadTiempoDefecto(), original.moneda()));
+        }
+    }
+
+    @Test
+    void testArticuloSinCostoNoSumaYSeAvisa() throws Exception {
+        // Sin precio de la madera (un precio en cero es no haberlo registrado) tampoco se sabe cuánto cuesta
+        // la silla: el valor queda en blanco, no en cero.
+        registrarPrecioDeMateriaPrima("0");
+        mockMvc.perform(get("/api/reportes/catalogo/articulos-abc")
+                        .header("Authorization", "Bearer " + tokenReportes))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.datos[0].costoUnitario").value(org.hamcrest.Matchers.nullValue()))
+                .andExpect(jsonPath("$.datos[0].valorTotalEstimado").value(org.hamcrest.Matchers.nullValue()));
+
+        mockMvc.perform(get("/api/reportes/catalogo/analitica/pareto-abc")
+                        .header("Authorization", "Bearer " + tokenReportes))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.capitalTotalInventario").value(0.0))
+                .andExpect(jsonPath("$.articulosSinCosto").value(2))
+                .andExpect(jsonPath("$.topArticulos").isEmpty());
+
+        // Las exportaciones no fallan con artículos sin costo
+        for (String formato : List.of("xlsx", "pdf")) {
+            mockMvc.perform(get("/api/reportes/catalogo/exportar")
+                            .header("Authorization", "Bearer " + tokenReportes)
+                            .param("codigoReporte", "CATALOGO_ABC")
+                            .param("formato", formato))
+                    .andExpect(status().isOk());
+        }
+    }
+
+    @Test
+    void testExportarPdfConCantidadesConDecimales() throws Exception {
+        TenantContext.setTenantId(1L);
+        for (Stock saldo : stockRepository.findAll()) {
+            saldo.setCantidadDisponible(new BigDecimal("2.786"));
+            stockRepository.save(saldo);
+        }
+        Long corrida = mrpService.ejecutarMrp(null).id();
+
+        for (String reporte : List.of("inventario-proyectado", "faltantes-criticos")) {
+            mockMvc.perform(get("/api/reportes/" + reporte + "/export")
+                            .header("Authorization", "Bearer " + tokenReportes)
+                            .param("corridaId", corrida.toString())
+                            .param("formato", "pdf"))
+                    .andExpect(status().isOk())
+                    .andExpect(header().string("Content-Type", org.hamcrest.Matchers.containsString("pdf")));
+        }
+    }
+
+    @Test
+    void testExportarKardexDesdeLaWebTraeSusColumnas() throws Exception {
+        // La web lo llama KARDEX_MOVIMIENTOS; sin este caso salía un archivo sin datos.
+        MvcResult res = mockMvc.perform(get("/api/reportes/catalogo/exportar")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .param("codigoReporte", "KARDEX_MOVIMIENTOS")
+                        .param("formato", "xlsx"))
+                .andExpect(status().isOk())
+                .andReturn();
+        try (var libro = new org.apache.poi.xssf.usermodel.XSSFWorkbook(
+                new java.io.ByteArrayInputStream(res.getResponse().getContentAsByteArray()))) {
+            assertEquals("Fecha", libro.getSheetAt(0).getRow(0).getCell(0).getStringCellValue());
+        }
+    }
+
+    @Test
+    void testFiltroDeClaseEnCatalogoYSoloActivosAlExportar() throws Exception {
+        mockMvc.perform(get("/api/reportes/catalogo/articulos-abc")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .param("clasificacionAbc", "A"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalRegistros").value(1))
+                .andExpect(jsonPath("$.datos[0].codigo").value("PT-SILLA"));
+
+        TenantContext.setTenantId(1L);
+        materiaPrima.setActivo(false);
+        articuloRepository.save(materiaPrima);
+        for (var caso : java.util.Map.of("true", 2, "false", 3).entrySet()) {
+            MvcResult res = mockMvc.perform(get("/api/reportes/catalogo/exportar")
+                            .header("Authorization", "Bearer " + tokenReportes)
+                            .param("codigoReporte", "CATALOGO_ABC")
+                            .param("formato", "xlsx")
+                            .param("soloActivos", caso.getKey()))
+                    .andExpect(status().isOk())
+                    .andReturn();
+            try (var libro = new org.apache.poi.xssf.usermodel.XSSFWorkbook(
+                    new java.io.ByteArrayInputStream(res.getResponse().getContentAsByteArray()))) {
+                // Encabezado y filas
+                assertEquals(caso.getValue(), libro.getSheetAt(0).getPhysicalNumberOfRows());
+            }
+        }
+    }
+
     @Test
     void testGuardarYListarConsultaQbe() throws Exception {
         String requestBody = """
@@ -577,6 +736,8 @@ class ReportIntegrationTest {
     @org.junit.jupiter.api.AfterEach
     void tearDown() {
         TenantContext.setTenantId(1L);
+        articuloProveedorRepository.deleteAll();
+        proveedorRepository.deleteAll();
         consultaGuardadaRepository.deleteAll();
         pedidoClienteRepository.deleteAll();
         ordenRepository.deleteAll();

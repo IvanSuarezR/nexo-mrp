@@ -47,14 +47,14 @@ import { ProveedoresService } from '../services/proveedores.service';
             formControlName="razonSocial"
             placeholder="Ej. Acero Boliviano S.A."
             maxlength="150"
-            class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
+            class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white transition-all"
             [class.border-red-400]="isInvalid('razonSocial') || razonSocialConflictError()"
           />
           @if (isInvalid('razonSocial')) {
-            <p class="text-[11px] text-red-500 mt-1">La razón social es obligatoria (máx. 150).</p>
+            <p class="text-meta text-red-500 mt-1">La razón social es obligatoria (máx. 150).</p>
           }
           @if (razonSocialConflictError()) {
-            <p class="text-[11px] text-red-500 mt-1 font-medium">{{ razonSocialConflictError() }}</p>
+            <p class="text-meta text-red-500 mt-1 font-medium">{{ razonSocialConflictError() }}</p>
           }
         </div>
 
@@ -68,11 +68,11 @@ import { ProveedoresService } from '../services/proveedores.service';
               formControlName="contacto"
               placeholder="Nombre del contacto"
               maxlength="100"
-              class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
+              class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white transition-all"
               [class.border-red-400]="isInvalid('contacto')"
             />
             @if (isInvalid('contacto')) {
-              <p class="text-[11px] text-red-500 mt-1">El contacto admite hasta 100 caracteres.</p>
+              <p class="text-meta text-red-500 mt-1">El contacto admite hasta 100 caracteres.</p>
             }
           </div>
 
@@ -84,11 +84,11 @@ import { ProveedoresService } from '../services/proveedores.service';
               formControlName="telefono"
               placeholder="Ej. 700-00000"
               maxlength="50"
-              class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
+              class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white transition-all"
               [class.border-red-400]="isInvalid('telefono')"
             />
             @if (isInvalid('telefono')) {
-              <p class="text-[11px] text-red-500 mt-1">El teléfono admite hasta 50 caracteres.</p>
+              <p class="text-meta text-red-500 mt-1">El teléfono admite hasta 50 caracteres.</p>
             }
           </div>
         </div>
@@ -103,11 +103,11 @@ import { ProveedoresService } from '../services/proveedores.service';
               formControlName="email"
               placeholder="ventas@proveedor.com"
               maxlength="150"
-              class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
+              class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white transition-all"
               [class.border-red-400]="isInvalid('email')"
             />
             @if (isInvalid('email')) {
-              <p class="text-[11px] text-red-500 mt-1">El email no tiene un formato válido.</p>
+              <p class="text-meta text-red-500 mt-1">El email no tiene un formato válido.</p>
             }
           </div>
 
@@ -121,10 +121,10 @@ import { ProveedoresService } from '../services/proveedores.service';
               suffix=" días"
               placeholder="0 días"
               styleClass="w-full !h-9 text-xs"
-              inputStyleClass="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white"
+              inputStyleClass="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white"
             />
             @if (isInvalid('leadTimeDias')) {
-              <p class="text-[11px] text-red-500 mt-1">El tiempo de entrega no puede ser negativo.</p>
+              <p class="text-meta text-red-500 mt-1">El tiempo de entrega no puede ser negativo.</p>
             }
           </div>
         </div>
@@ -146,7 +146,7 @@ import { ProveedoresService } from '../services/proveedores.service';
           <button
             type="submit"
             [disabled]="form.invalid || saving()"
-            class="inline-flex items-center gap-1.5 px-4 py-2 bg-brand hover:bg-brand-strong disabled:opacity-50 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer">
+            class="inline-flex items-center gap-1.5 px-4 py-2 bg-brand hover:bg-brand-strong disabled:opacity-50 text-brand-contrast rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer">
             @if (saving()) {
               <i class="pi pi-spinner animate-spin text-xs"></i>
               <span>Guardando...</span>

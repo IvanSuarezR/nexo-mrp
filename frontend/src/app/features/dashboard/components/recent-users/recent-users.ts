@@ -20,7 +20,7 @@ import { rolLabel } from '@core/permissions/role.model';
         </div>
         <a
           routerLink="/users"
-          class="text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors flex items-center gap-1 shrink-0"
+          class="text-xs font-semibold text-brand hover:text-brand transition-colors flex items-center gap-1 shrink-0"
         >
           <span>Ver usuarios</span>
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -55,7 +55,7 @@ import { rolLabel } from '@core/permissions/role.model';
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
             <thead>
-              <tr class="border-b border-slate-100 text-muted font-medium text-[10px] uppercase tracking-wider">
+              <tr class="border-b border-slate-100 text-muted font-medium text-meta uppercase tracking-wider">
                 <th class="pb-2.5 font-semibold">Usuario</th>
                 <th class="pb-2.5 font-semibold">Rol</th>
                 <th class="pb-2.5 font-semibold">Estado</th>
@@ -69,7 +69,7 @@ import { rolLabel } from '@core/permissions/role.model';
                   <td class="py-3 pr-3">
                     <div class="flex items-center gap-2.5">
                       <div
-                        class="w-7.5 h-7.5 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-[11px] shrink-0 select-none"
+                        class="w-7.5 h-7.5 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-meta shrink-0 select-none"
                       >
                         {{ getInitial(u) }}
                       </div>
@@ -77,7 +77,7 @@ import { rolLabel } from '@core/permissions/role.model';
                         <p class="font-semibold text-slate-800 truncate">
                           {{ u.nombre }} {{ u.apellido }}
                         </p>
-                        <p class="text-[11px] text-muted truncate">{{ u.email }}</p>
+                        <p class="text-meta text-muted truncate">{{ u.email }}</p>
                       </div>
                     </div>
                   </td>
@@ -85,7 +85,7 @@ import { rolLabel } from '@core/permissions/role.model';
                   <!-- Rol Badge oscuro -->
                   <td class="py-3 px-2">
                     <span
-                      class="inline-block bg-slate-900 text-white text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md truncate max-w-[110px]"
+                      class="inline-block bg-slate-900 text-white text-meta font-bold uppercase tracking-wider px-2 py-0.5 rounded-md truncate max-w-[110px]"
                     >
                       {{ primaryRole(u) }}
                     </span>
@@ -95,14 +95,14 @@ import { rolLabel } from '@core/permissions/role.model';
                   <td class="py-3 px-2">
                     @if (u.activo) {
                       <span
-                        class="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-md"
+                        class="inline-flex items-center gap-1 text-meta font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-md"
                       >
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                         Activo
                       </span>
                     } @else {
                       <span
-                        class="inline-flex items-center gap-1 text-[10px] font-semibold text-red-700 bg-red-50 border border-red-200/80 px-2 py-0.5 rounded-md"
+                        class="inline-flex items-center gap-1 text-meta font-semibold text-red-700 bg-red-50 border border-red-200/80 px-2 py-0.5 rounded-md"
                       >
                         <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
                         Desactivado
@@ -111,7 +111,7 @@ import { rolLabel } from '@core/permissions/role.model';
                   </td>
 
                   <!-- Último acceso -->
-                  <td class="py-3 pl-2 text-right text-muted text-[11px] whitespace-nowrap">
+                  <td class="py-3 pl-2 text-right text-muted text-meta whitespace-nowrap">
                     {{ formatAccess(u) }}
                   </td>
                 </tr>

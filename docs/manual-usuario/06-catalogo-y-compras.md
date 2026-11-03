@@ -3,8 +3,9 @@
 ## 6.1 Artículos
 
 **Productos y BOM › Artículos** lista los artículos con su código, descripción, tipo, origen, tiempo
-de entrega (lead time), consumo anual, clase ABC y estado. Usa el buscador (código o descripción) y
-**Recargar catálogo** para volver a cargar la lista.
+de entrega (lead time), consumo anual, clase ABC y estado. En pantallas de menos de 1536 px el origen
+se ve debajo de la descripción. Usa el buscador (código o descripción) y **Recargar catálogo** para
+volver a cargar la lista.
 
 **Registrar un artículo**
 
@@ -14,7 +15,8 @@ de entrega (lead time), consumo anual, clase ABC y estado. Usa el buscador (cód
      se escanea con el celular.
    - **Descripción**.
    - **Tipo de artículo**: materia prima, componente, subensamble o producto terminado.
-   - **Origen**: comprado o fabricado. Decide si el MRP sugiere órdenes de compra o de producción.
+   - **Origen**: comprado o fabricado, que decide si el MRP sugiere órdenes de compra o de producción. Un
+     **fantasma** es un kit sin stock propio: no genera órdenes y su necesidad pasa directo a sus componentes.
    - **Unidad de medida**. Si no existe, créala con **+ Nueva unidad**.
    - **Lead time**: días que tarda en llegar o en fabricarse.
    - **Consumo anual proyectado**: se usa para la clasificación ABC.
@@ -31,8 +33,11 @@ de entrega (lead time), consumo anual, clase ABC y estado. Usa el buscador (cód
 **Calcular la clasificación ABC**
 
 1. Pulsa **Calcular ABC**.
-2. Pulsa **Calcular**. NexoMRP clasifica todos los artículos activos según su consumo anual: A
-   concentra el 80 % del consumo, B el 15 % y C el 5 %.
+2. Pulsa **Calcular**. NexoMRP clasifica todos los artículos activos según su impacto económico,
+   es decir, consumo anual por costo unitario: A concentra el 80 % de ese valor, B el 15 % y C el 5 %.
+   El costo sale del precio de proveedor o de la estructura ([10.1](10-reportes.md#101-catálogo-de-reportes)).
+   Un artículo sin costo queda en clase C, y si todavía no hay ningún precio registrado se usa el
+   consumo en unidades; el aviso al terminar dice cuál se usó.
 
 Los parámetros de planificación de cada artículo (lote, stock de seguridad y punto de reorden) se
 definen en **Motor MRP › Políticas de lote** ([9.1](09-mrp.md#91-políticas-de-lote)).

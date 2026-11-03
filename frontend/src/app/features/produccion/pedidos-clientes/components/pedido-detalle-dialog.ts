@@ -29,23 +29,23 @@ import { ESTADO_PEDIDO_LABELS, PedidoResponse } from '../models/pedido.models';
                   {{ p.codigoPedido }}
                 </h3>
                 <span
-                  class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border"
+                  class="inline-flex items-center px-2.5 py-0.5 rounded-full text-meta font-semibold border"
                   [class]="estadoClase()">
                   {{ estadoLabel() }}
                 </span>
               </div>
               <p class="text-xs text-ink mt-1 font-semibold">{{ p.cliente }}</p>
             </div>
-            <p class="text-[11px] text-muted font-mono shrink-0">#{{ p.id }}</p>
+            <p class="text-meta text-muted font-mono shrink-0">#{{ p.id }}</p>
           </div>
 
           <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3 text-xs">
             <div>
-              <dt class="text-[11px] font-semibold text-muted uppercase tracking-wide">Fecha de emisión</dt>
+              <dt class="text-meta font-semibold text-muted uppercase tracking-wide">Fecha de emisión</dt>
               <dd class="text-ink mt-0.5 font-mono">{{ p.fechaEmision | date: 'dd/MM/yyyy' }}</dd>
             </div>
             <div>
-              <dt class="text-[11px] font-semibold text-muted uppercase tracking-wide">Fecha comprometida</dt>
+              <dt class="text-meta font-semibold text-muted uppercase tracking-wide">Fecha comprometida</dt>
               <dd class="text-ink mt-0.5 font-mono">{{ p.fechaComprometida | date: 'dd/MM/yyyy' }}</dd>
             </div>
           </dl>
@@ -54,7 +54,7 @@ import { ESTADO_PEDIDO_LABELS, PedidoResponse } from '../models/pedido.models';
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse text-[0.8125rem] min-w-[560px]">
                 <thead>
-                  <tr class="border-b border-line bg-subtle text-[0.6875rem] font-semibold text-muted uppercase tracking-wider">
+                  <tr class="border-b border-line bg-subtle text-meta font-semibold text-muted uppercase tracking-wider">
                     <th class="py-2.5 px-3.5 min-w-[260px]">Artículo</th>
                     <th class="py-2.5 px-3.5 w-20 text-center">Unidad</th>
                     <th class="py-2.5 px-3.5 w-32 text-right">Cantidad</th>

@@ -40,37 +40,37 @@ import { UnidadesMedidaService } from '../../unidades-medida/services/unidades-m
         
         <!-- Nombre -->
         <div>
-          <label class="block text-xs font-semibold text-ink mb-1">
+          <label for="unidad-medida-dialog-nombre" class="block text-xs font-semibold text-ink mb-1">
             Nombre <span class="text-red-500">*</span>
           </label>
-          <input
+          <input id="unidad-medida-dialog-nombre"
             type="text"
             formControlName="nombre"
             placeholder="Ej. Kilogramo, Unidad, Litro"
             maxlength="50"
-            class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
+            class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white transition-all"
             [class.border-red-400]="isInvalid('nombre')"
           />
           @if (isInvalid('nombre')) {
-            <p class="text-[11px] text-red-500 mt-1">El nombre es obligatorio (máx. 50 caracteres).</p>
+            <p class="text-meta text-red-500 mt-1">El nombre es obligatorio (máx. 50 caracteres).</p>
           }
         </div>
 
         <!-- Símbolo -->
         <div>
-          <label class="block text-xs font-semibold text-ink mb-1">
+          <label for="unidad-medida-dialog-simbolo" class="block text-xs font-semibold text-ink mb-1">
             Símbolo <span class="text-red-500">*</span>
           </label>
-          <input
+          <input id="unidad-medida-dialog-simbolo"
             type="text"
             formControlName="simbolo"
             placeholder="Ej. kg, un, l"
             maxlength="10"
-            class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all font-mono"
+            class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white transition-all font-mono"
             [class.border-red-400]="isInvalid('simbolo')"
           />
           @if (isInvalid('simbolo')) {
-            <p class="text-[11px] text-red-500 mt-1">El símbolo es obligatorio (máx. 10 caracteres).</p>
+            <p class="text-meta text-red-500 mt-1">El símbolo es obligatorio (máx. 10 caracteres).</p>
           }
         </div>
 
@@ -92,7 +92,7 @@ import { UnidadesMedidaService } from '../../unidades-medida/services/unidades-m
           <button
             type="submit"
             [disabled]="form.invalid || saving()"
-            class="inline-flex items-center gap-1.5 px-4 py-2 bg-brand hover:bg-brand-strong disabled:opacity-50 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer">
+            class="inline-flex items-center gap-1.5 px-4 py-2 bg-brand hover:bg-brand-strong disabled:opacity-50 text-brand-contrast rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer">
             @if (saving()) {
               <i class="pi pi-spinner animate-spin text-xs"></i>
               <span>Guardando...</span>

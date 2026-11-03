@@ -23,7 +23,7 @@ import {
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-[0.8125rem] min-w-[850px]">
           <thead>
-            <tr class="border-b border-line bg-subtle text-[0.6875rem] font-semibold text-muted uppercase tracking-wider">
+            <tr class="border-b border-line bg-subtle text-meta font-semibold text-muted uppercase tracking-wider">
               <th class="py-2.5 px-3.5 w-14 text-center">ID</th>
 
               <!-- ARTÍCULO (Ordenable) -->
@@ -33,7 +33,7 @@ import {
                 title="Ordenar por artículo">
                 <div class="flex items-center gap-1.5">
                   <span>Artículo</span>
-                  <i [class]="getSortIcon('codigoArticulo')" class="text-[10px]"></i>
+                  <i [class]="getSortIcon('codigoArticulo')" class="text-meta"></i>
                 </div>
               </th>
 
@@ -44,7 +44,7 @@ import {
                 title="Ordenar por almacén">
                 <div class="flex items-center gap-1.5">
                   <span>Almacén</span>
-                  <i [class]="getSortIcon('nombreAlmacen')" class="text-[10px]"></i>
+                  <i [class]="getSortIcon('nombreAlmacen')" class="text-meta"></i>
                 </div>
               </th>
 
@@ -62,7 +62,7 @@ import {
                 title="Ordenar por cantidad disponible">
                 <div class="flex items-center justify-end gap-1.5">
                   <span>Cant. Disponible</span>
-                  <i [class]="getSortIcon('cantidadDisponible')" class="text-[10px]"></i>
+                  <i [class]="getSortIcon('cantidadDisponible')" class="text-meta"></i>
                 </div>
               </th>
 
@@ -73,7 +73,7 @@ import {
                 title="Ordenar por cantidad reservada">
                 <div class="flex items-center justify-end gap-1.5">
                   <span>Cant. Reservada</span>
-                  <i [class]="getSortIcon('cantidadReservada')" class="text-[10px]"></i>
+                  <i [class]="getSortIcon('cantidadReservada')" class="text-meta"></i>
                 </div>
               </th>
 
@@ -103,12 +103,12 @@ import {
                   (click)="onFilaClick(s)"
                   tabindex="0"
                   (keydown.enter)="onFilaClick(s)"
-                  class="hover:bg-slate-50/80 transition-colors cursor-pointer group focus:outline-none focus:bg-blue-50/40"
+                  class="hover:bg-slate-50/80 transition-colors cursor-pointer group focus:outline-none focus:bg-brand-soft"
                   [class.bg-emerald-50]="isHighlighted(s.id)"
                   [class.animate-pulse]="isHighlighted(s.id)">
 
                   <!-- ID -->
-                  <td class="py-2.5 px-3.5 text-center font-mono text-[11px] text-muted">
+                  <td class="py-2.5 px-3.5 text-center font-mono text-meta text-muted">
                     #{{ s.id || s.idArticulo }}
                   </td>
 
@@ -140,18 +140,18 @@ import {
                   <td class="py-2.5 px-3.5 text-right font-mono text-xs font-medium">
                     @if (s.cantidadDisponible <= 0) {
                       <div class="inline-flex items-center gap-1.5 justify-end">
-                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-red-50 text-red-600 border border-red-200">
+                        <span class="inline-flex items-center px-2 py-0.5 rounded text-meta font-semibold bg-red-50 text-red-600 border border-red-200">
                           Sin stock
                         </span>
                         <span class="text-muted font-normal">
-                          0.00 <span class="text-[10px]">{{ s.unidadMedida || 'un' }}</span>
+                          0.00 <span class="text-meta">{{ s.unidadMedida || 'un' }}</span>
                         </span>
                       </div>
                     } @else {
                       <span class="text-ink">
                         {{ s.cantidadDisponible | number:'1.2-2' }}
                       </span>
-                      <span class="text-muted font-normal ml-1 text-[11px]">
+                      <span class="text-muted font-normal ml-1 text-meta">
                         {{ s.unidadMedida || 'un' }}
                       </span>
                     }
@@ -168,7 +168,7 @@ import {
                         0.00
                       </span>
                     }
-                    <span class="text-muted font-normal ml-1 text-[11px]">
+                    <span class="text-muted font-normal ml-1 text-meta">
                       {{ s.unidadMedida || 'un' }}
                     </span>
                   </td>
@@ -185,7 +185,7 @@ import {
                           pTooltip="Registrar movimiento"
                           tooltipPosition="top"
                           aria-label="Registrar movimiento"
-                          class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-blue-50 transition cursor-pointer">
+                          class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-brand-soft transition cursor-pointer">
                           <i class="pi pi-plus-circle text-xs"></i>
                         </button>
                       }
@@ -198,7 +198,7 @@ import {
                           pTooltip="Ver Kardex"
                           tooltipPosition="top"
                           aria-label="Ver Kardex"
-                          class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-blue-50 transition cursor-pointer">
+                          class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-brand-soft transition cursor-pointer">
                           <i class="pi pi-history text-xs"></i>
                         </button>
                       }
@@ -221,7 +221,7 @@ import {
                       <p class="text-xs font-semibold text-ink">
                         No se encontraron saldos de inventario
                       </p>
-                      <p class="text-[11px] text-muted">
+                      <p class="text-meta text-muted">
                         No hay existencias registradas con los filtros actuales.
                       </p>
                       <div class="flex items-center gap-2 mt-2">
@@ -235,7 +235,7 @@ import {
                           <button
                             type="button"
                             (click)="crearNuevo.emit()"
-                            class="px-3 py-1.5 bg-brand hover:bg-brand-strong text-white rounded-lg text-xs font-semibold transition cursor-pointer">
+                            class="px-3 py-1.5 bg-brand hover:bg-brand-strong text-brand-contrast rounded-lg text-xs font-semibold transition cursor-pointer">
                             + Registrar movimiento
                           </button>
                         }

@@ -213,6 +213,47 @@ misma altura (`h-[2.2rem]`). Las listas usan `class="w-full ..."`, no `styleClas
 ignora en `p-select`. El filtro **Quiebres críticos › Mostrar solo quiebres** del inventario
 proyectado tiene su propia columna y su texto (`<label for>`) activa el interruptor.
 
+## 3.4 Valor del inventario
+
+El catálogo ABC, la curva de Pareto, el KPI `VALOR_INVENTARIO` del tablero BI y el asistente salen de una
+sola cuenta, en `ValoracionInventarioService` (el costo unitario, en `costos/CostoUnitarioService`). Antes cada uno tenía la suya, y ninguna era un costo: el
+catálogo y el Pareto usaban `articulo.consumo_anual` como si fuera el costo unitario (consumo por existencias
+daba miles de millones) y el BI, un valor fijo por clase ABC (150, 50 o 15) en "USD".
+
+- **Costo unitario** (`CalculadoraCostoUnitario`, sin base de datos): lo `COMPRADO` usa el precio del proveedor
+  predeterminado o, sin uno, el promedio; un proveedor inactivo solo cuenta si no hay otro. Lo `FABRICADO` y lo
+  `FANTASMA` suman los materiales de la BOM `ACTIVO` con su merma. Cada origen usa el otro dato como respaldo.
+- **Sin costo:** un artículo sin datos, o fabricado con un componente sin costo, da `null` en `costoUnitario` y
+  `valorTotalEstimado` (la pantalla muestra "—"), y no se estima con lo que haya: daría un valor menor al real
+  sin que nadie lo note. `articulosSinCosto` cuenta los que tienen existencias, y la pantalla y el asistente
+  los avisan.
+- **Un precio en cero** es un precio sin registrar: `articulo_proveedor.precio_unitario` queda así si no se llena.
+- **Total:** existencias por costo de los artículos activos, redondeado por fila, para que la columna del
+  archivo exportado sume lo mismo que el `capitalTotalInventario`. Las exportaciones respetan `soloActivos`.
+- **Moneda:** `parametro_sistema.moneda`, en `moneda` del Pareto, la `unidad` del KPI, los encabezados del Excel
+  y el PDF y la voz del asistente. Los precios no se convierten si la empresa cambia de moneda.
+- **Límites:** es costo de materiales a precio vigente, no un costo contable (sin mano de obra, gastos de
+  fabricación ni costo histórico de lo comprado).
+- **Clase ABC:** `CatalogService` clasifica por consumo anual por costo (`CostoUnitarioService`), porque la HU-06
+  pide el impacto económico. Lo que no tiene costo queda en clase C y `X-ABC-Sin-Costo` lo cuenta; sin ningún
+  precio registrado clasifica por unidades (`X-ABC-Criterio: UNIDADES`). La clase mide el consumo del año y este
+  panel, lo que hay hoy en almacén: no tienen por qué coincidir.
+
+Pruebas: `CalculadoraCostoUnitarioTest` (reglas), `ReportIntegrationTest` (API, moneda y exportación sin costo) y
+`AbcPorValorIntegrationTest` (clase ABC por valor y sus casos sin precio).
+
+Al revisar esto se encontró que los botones de descarga de la web fallaban, y el recorrido no lo notaba porque
+llamaba a la API directamente con los nombres correctos; ahora pulsa los botones:
+
+| Falla | Causa | Corrección |
+|---|---|---|
+| Excel y PDF de Catálogo, Kárdex, MPS y Pedidos daban 400 | La web mandaba `codigo`; la API pide `codigoReporte` | La web manda `codigoReporte` |
+| El filtro Clase ABC del catálogo no filtraba, en pantalla ni al exportar | La web mandaba `claseAbc`; la API pide `clasificacionAbc` | La web manda `clasificacionAbc` |
+| PDF de Inventario Proyectado y Faltantes daban 500 con cantidades con decimales | `setScale` sin modo de redondeo | `RoundingMode.HALF_UP` |
+| El Kárdex exportado no traía datos | La web lo llama `KARDEX_MOVIMIENTOS` y la exportación solo conocía `KARDEX_VALORIZADO` | Acepta los dos |
+| Faltantes Críticos descargaba el inventario si el interruptor estaba apagado | Miraba el interruptor, no el reporte elegido | Mira también el reporte |
+| Las exportaciones ignoraban Solo Artículos Activos y el año del plan maestro | No leían esos filtros | Los leen |
+
 ## 4. Notas de Seguridad y Multi-Tenant
 
 - Todos los endpoints de `/api/reportes/**` requieren autenticación JWT (`Bearer <token>`).

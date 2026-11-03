@@ -358,10 +358,9 @@ color (`text-blue-800/90`): el modo oscuro solo adapta la clase sin opacidad.
   Sans 14px), el caso especial del `<dialog id="modal-detalle-articulo">` y el paginador compacto
   (`.compact-paginator`).
 - Tamaños de control de la app: `h-8`/`h-9`; títulos `text-lg sm:text-xl font-bold tracking-tight`.
-  Ojo: `html` usa 14px, así que `1rem` = 14px: `h-8` mide 28px, `h-9` 31,5px, `text-sm` 12,25px y
-  **`text-xs` 10,5px**, por debajo del mínimo legible de 12px. Para rótulos, fechas, ayudas y textos
-  de controles usa **`text-meta`** (12px, token de `@theme`); `text-xs` y `text-[11px]` quedan en
-  pantallas anteriores al 30/10/2026. Si necesitas 32px exactos, usa `h-[32px]`/`size-[32px]`. Los
+  Ojo: `html` usa 14px, así que `1rem` = 14px: `h-8` mide 28px, `h-9` 31,5px y `text-sm` 12,25px. Nada
+  baja de 12px: `text-xs` y **`text-meta`** están fijados en 12px en `@theme`, y no se usan tamaños
+  arbitrarios menores, salvo las miniaturas de la portada y de Personalización. Si necesitas 32px exactos, usa `h-[32px]`/`size-[32px]`. Los
   botones táctiles principales del celular (barra superior) van a 44px con `size-[44px] sm:size-9`.
 
 ### Botonera estándar
@@ -389,7 +388,7 @@ color (`text-blue-800/90`): el modo oscuro solo adapta la clase sin opacidad.
 
 ```html
 <!-- activo -->
-<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-meta font-semibold
              bg-emerald-50 text-emerald-700 border border-emerald-200">
   <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>Activo</span>
 </span>
@@ -453,6 +452,19 @@ Reglas comunes:
 - Columnas de acciones: botones de icono con `pTooltip` y `aria-label`.
 - Montos/cantidades: `font-mono` y `| number:'1.2-2'`; IDs con `#{{ id }}`.
 
+**Que la tabla quepa a 1280 px.** Con el menú abierto quedan unos 940 px (1280 − 224 de menú − 56 y 42 de márgenes − 15 de
+barra de desplazamiento − 2 de borde). A 1280 px la tabla no se desplaza por dentro (el recorrido lo anota como
+`tabla-cortada`) y a 375 px sí, dentro de su tarjeta:
+
+- Ancho mínimo en la tabla (`min-w-[860px]`) que no pase de esos 940 px: mantiene el desplazamiento en el celular.
+- Columnas de poco valor, como el ID: `hidden 2xl:table-cell` en el encabezado, en las filas y en las filas de carga. Si el
+  dato importa, va debajo de otro con `2xl:hidden`: el origen debajo de la descripción, la IP debajo del usuario.
+- Texto que cede: `max-w-0 truncate` en la celda, `[title]` con el texto completo y `w-[30%] min-w-[150px]` en el encabezado.
+  `truncate max-w-xs` no sirve: sin espacio para cortar, estira la columna hasta 280 px.
+- Códigos sin partir y con tope: `<span class="block max-w-[120px] truncate 2xl:max-w-[260px]" [title]="…">`.
+- Prueba con datos largos y con la barra de desplazamiento visible: Playwright la oculta y en Windows resta 15 px.
+  Detalle y medidas en `docs/sprint-especial/datos-de-demostracion.md`.
+
 ---
 
 ## 15. Diálogos y formularios
@@ -487,7 +499,7 @@ export class XFormDialog {
 - Controles: `h-9 px-3 bg-slate-50 border border-[#E2E8F0] rounded-lg text-xs`, foco
   `focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] focus:bg-white`.
 - Campos requeridos con `<span class="text-red-500">*</span>`; error por control con
-  `@if (isInvalid('campo'))` y texto `text-[11px] text-red-500`.
+  `@if (isInvalid('campo'))` y texto `text-meta text-red-500`.
 - Validaciones **espejo del backend** (obligatorios, `maxLength`, mínimos y decimales).
 - Botón Guardar con estado `saving()`: spinner `pi pi-spinner animate-spin` + "Guardando...".
 - Footer a la derecha con separador `border-t border-[#E2E8F0]`; "Cancelar" neutro.

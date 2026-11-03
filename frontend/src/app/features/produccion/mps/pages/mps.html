@@ -10,7 +10,7 @@
           Plan Maestro de Producción
         </h1>
         @if (tabActivo() === 'mps') {
-          <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-muted border border-slate-200 font-mono">
+          <span class="px-2 py-0.5 text-meta font-semibold rounded-full bg-slate-100 text-muted border border-slate-200 font-mono">
             {{ store.filas().length }}
           </span>
         }
@@ -185,7 +185,7 @@
       </div>
 
       @if (store.hayFiltrosActivos()) {
-        <div class="pt-2.5 mt-2.5 border-t border-slate-100 text-[11px] text-slate-500">
+        <div class="pt-2.5 mt-2.5 border-t border-slate-100 text-meta text-slate-500">
           Filtros activos aplicados sobre el artículo, el año y el rango de semanas.
         </div>
       }

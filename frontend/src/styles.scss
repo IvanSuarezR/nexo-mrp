@@ -29,10 +29,12 @@
   --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06);
   --color-accent: var(--tenant-accent, #f59e0b);
   --color-accent-contrast: var(--tenant-accent-contrast, #000000);
-  /* Texto de apoyo (rótulos, fechas, ayudas): 12 px, el mínimo legible. La raíz mide 14 px, así que
-     text-xs queda en 10,5 px; en lo nuevo usa text-meta. */
+  /* Texto de apoyo (rótulos, fechas, ayudas): 12 px, el mínimo legible. La raíz mide 14 px y el
+     text-xs de Tailwind quedaría en 10,5 px: se fija aquí para que nada baje de 12 px. */
   --text-meta: 12px;
   --text-meta--line-height: 16px;
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
 }
 
 :root[data-theme='dark'] {
@@ -112,6 +114,30 @@ dialog#modal-detalle-articulo::backdrop {
   font-family: "primeicons" !important;
 }
 
+/* En pantallas táctiles las acciones de fila, las pestañas y el paginador miden al menos 44 px (.ux-profile.md);
+   con puntero fino se conservan los controles compactos. */
+@media (pointer: coarse) {
+  main table button,
+  main table a[href],
+  main [role='tab'],
+  header button,
+  header a[href] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .p-paginator {
+    .p-paginator-page,
+    .p-paginator-first,
+    .p-paginator-prev,
+    .p-paginator-next,
+    .p-paginator-last {
+      min-width: 44px !important;
+      height: 44px !important;
+    }
+  }
+}
+
 /* Paginador compacto alineado a la derecha estilo referencia */
 .compact-paginator.p-paginator {
   display: flex !important;
@@ -119,12 +145,12 @@ dialog#modal-detalle-articulo::backdrop {
   align-items: center !important;
   gap: 0.25rem !important;
   padding: 0.375rem 0.75rem !important;
-  font-size: 0.75rem !important;
+  font-size: var(--text-meta) !important;
   background: transparent !important;
   border: none !important;
 
   .p-paginator-current {
-    font-size: 0.75rem !important;
+    font-size: var(--text-meta) !important;
     color: var(--color-muted) !important;
     margin-right: 0.5rem !important;
   }
@@ -136,7 +162,7 @@ dialog#modal-detalle-articulo::backdrop {
   .p-paginator-last {
     min-width: 1.75rem !important;
     height: 1.75rem !important;
-    font-size: 0.75rem !important;
+    font-size: var(--text-meta) !important;
     border-radius: 9999px !important;
   }
 
@@ -148,6 +174,6 @@ dialog#modal-detalle-articulo::backdrop {
 
   .p-select {
     height: 1.75rem !important;
-    font-size: 0.75rem !important;
+    font-size: var(--text-meta) !important;
   }
 }

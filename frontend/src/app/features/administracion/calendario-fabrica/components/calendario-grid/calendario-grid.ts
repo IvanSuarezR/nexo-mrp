@@ -21,7 +21,7 @@ import { DIAS_SEMANA_COMPLETO } from '../../utils/date-utils';
     <div class="bg-white rounded-xl border border-line shadow-xs overflow-hidden select-none">
       
       <!-- Encabezados de días de la semana (Lunes a Domingo) -->
-      <div class="grid grid-cols-7 border-b border-line bg-subtle text-[0.6875rem] font-semibold text-muted uppercase tracking-wider text-center py-2.5">
+      <div class="grid grid-cols-7 border-b border-line bg-subtle text-meta font-semibold text-muted uppercase tracking-wider text-center py-2.5">
         @for (nombreDia of encabezadosDias; track nombreDia) {
           <div class="px-1 truncate">
             <span class="hidden sm:inline">{{ nombreDia }}</span>
@@ -64,7 +64,7 @@ import { DIAS_SEMANA_COMPLETO } from '../../utils/date-utils';
               [class.ring-2]="dia.esHoy"
               [class.ring-blue-500]="dia.esHoy"
               [class.ring-inset]="dia.esHoy"
-              [class]="getCeldaClases(dia) + ' relative group p-1.5 sm:p-2 flex flex-col justify-between transition-colors outline-none focus-visible:ring-2 focus-visible:ring-blue-500'">
+              [class]="getCeldaClases(dia) + ' relative group p-1.5 sm:p-2 flex flex-col justify-between transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand'">
               
               <!-- Parte Superior: Número de día y Chip de Estado -->
               <div>
@@ -83,7 +83,7 @@ import { DIAS_SEMANA_COMPLETO } from '../../utils/date-utils';
                   @if (dia.esDelMes) {
                     <!-- Caso 1: Fin de semana descanso (sin excepción) -->
                     @if (dia.esFinDeSemana && !dia.tieneExcepcion) {
-                      <span class="hidden sm:inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-200 text-muted">
+                      <span class="hidden sm:inline-block text-meta font-semibold px-1.5 py-0.5 rounded bg-slate-200 text-muted">
                         Descanso
                       </span>
                       <span class="sm:hidden w-2 h-2 rounded-full bg-slate-400"></span>
@@ -91,7 +91,7 @@ import { DIAS_SEMANA_COMPLETO } from '../../utils/date-utils';
 
                     <!-- Caso 2: Excepción NO laborable -->
                     @if (dia.tieneExcepcion && !dia.esLaborable) {
-                      <span class="hidden sm:inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-rose-100 text-danger">
+                      <span class="hidden sm:inline-block text-meta font-semibold px-1.5 py-0.5 rounded bg-rose-100 text-danger">
                         No laborable
                       </span>
                       <span class="sm:hidden w-2 h-2 rounded-full bg-danger"></span>
@@ -99,7 +99,7 @@ import { DIAS_SEMANA_COMPLETO } from '../../utils/date-utils';
 
                     <!-- Caso 3: Excepción Laborable especial -->
                     @if (dia.tieneExcepcion && dia.esLaborable) {
-                      <span class="hidden sm:inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">
+                      <span class="hidden sm:inline-block text-meta font-semibold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">
                         Laborable esp.
                       </span>
                       <span class="sm:hidden w-2 h-2 rounded-full bg-emerald-500 ring-1 ring-emerald-300"></span>
@@ -110,7 +110,7 @@ import { DIAS_SEMANA_COMPLETO } from '../../utils/date-utils';
                 <!-- Motivo / Descripción (si tiene excepción) -->
                 @if (dia.esDelMes && dia.tieneExcepcion && dia.motivo) {
                   <p
-                    class="hidden sm:block mt-1 text-[11px] font-medium leading-tight line-clamp-2 select-text"
+                    class="hidden sm:block mt-1 text-meta font-medium leading-tight line-clamp-2 select-text"
                     [class.text-danger]="!dia.esLaborable"
                     [class.text-emerald-800]="dia.esLaborable"
                     [pTooltip]="dia.motivo"
@@ -132,8 +132,8 @@ import { DIAS_SEMANA_COMPLETO } from '../../utils/date-utils';
                       pTooltip="Editar día especial"
                       tooltipPosition="top"
                       aria-label="Editar"
-                      class="w-6 h-6 rounded inline-flex items-center justify-center bg-white border border-line text-blue-600 hover:bg-blue-50 transition cursor-pointer shadow-2xs">
-                      <i class="pi pi-pencil text-[10px]"></i>
+                      class="w-6 h-6 rounded inline-flex items-center justify-center bg-white border border-line text-brand hover:bg-brand-soft transition cursor-pointer shadow-2xs">
+                      <i class="pi pi-pencil text-meta"></i>
                     </button>
                   }
 
@@ -145,7 +145,7 @@ import { DIAS_SEMANA_COMPLETO } from '../../utils/date-utils';
                       tooltipPosition="top"
                       aria-label="Eliminar"
                       class="w-6 h-6 rounded inline-flex items-center justify-center bg-white border border-line text-rose-600 hover:bg-rose-50 transition cursor-pointer shadow-2xs">
-                      <i class="pi pi-trash text-[10px]"></i>
+                      <i class="pi pi-trash text-meta"></i>
                     </button>
                   }
 

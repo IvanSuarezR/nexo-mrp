@@ -44,12 +44,12 @@ import { ArticulosService } from '../services/articulos.service';
               <span class="block text-xs font-mono font-bold text-ink truncate">
                 {{ art.codigo }}
               </span>
-              <span class="block text-[11px] text-muted truncate">
+              <span class="block text-meta text-muted truncate">
                 {{ art.descripcion }}
               </span>
             </div>
             <div class="shrink-0 text-right">
-              <span class="text-[10px] text-muted block uppercase font-semibold">Clase actual</span>
+              <span class="text-meta text-muted block uppercase font-semibold">Clase actual</span>
               <span class="font-bold text-xs text-ink font-mono">
                 {{ art.clasificacionAbc ?? 'Sin asignar' }}
               </span>

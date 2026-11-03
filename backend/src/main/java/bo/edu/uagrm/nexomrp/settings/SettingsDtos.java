@@ -39,6 +39,9 @@ public final class SettingsDtos {
     ) {
     }
 
+    public record SemanaLaboralResponse(Integer diasLaborables) {
+    }
+
     public record CalendarioResponse(
         Long id,
         LocalDate fecha,

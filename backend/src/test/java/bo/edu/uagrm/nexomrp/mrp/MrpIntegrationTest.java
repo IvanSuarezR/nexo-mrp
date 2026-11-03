@@ -1,6 +1,7 @@
 package bo.edu.uagrm.nexomrp.mrp;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -455,6 +456,251 @@ class MrpIntegrationTest {
                 .andExpect(jsonPath("$[0].articuloId").value(mpTablaId))
                 .andExpect(jsonPath("$[0].articuloPadreId").value(ptMesaId))
                 .andExpect(jsonPath("$[0].pedidoOrigenId").value(pedidoId));
+    }
+
+    @Test
+    void testFantasmaPasaSuNecesidadALosComponentesSinOrdenNiExcepcion() throws Exception {
+        UnidadMedida pza = unidadMedidaRepository.save(new UnidadMedida("Pieza", "PZA"));
+        Almacen almacen = almacenRepository.save(new Almacen("Almacen Principal"));
+
+        Articulo ropero = guardarArticulo(pza, "PT-ROPERO", TipoArticulo.PRODUCTO_TERMINADO, OrigenArticulo.FABRICADO, 7, 0);
+        // El fantasma tiene plazo, stock, stock de seguridad y lote mínimo: nada de eso debe influir.
+        Articulo kit = guardarArticulo(pza, "SE-KIT", TipoArticulo.SUBENSAMBLE, OrigenArticulo.FANTASMA, 21, 1);
+        Articulo bisagra = guardarArticulo(pza, "CP-BISAGRA", TipoArticulo.COMPONENTE, OrigenArticulo.COMPRADO, 14, 2);
+        Articulo tornillo = guardarArticulo(pza, "MP-TORNILLO", TipoArticulo.MATERIA_PRIMA, OrigenArticulo.COMPRADO, 0, 2);
+
+        ParametroPlanificacion planKit = new ParametroPlanificacion(kit);
+        planKit.setStockSeguridad(BigDecimal.valueOf(5));
+        planKit.setPoliticaLote(PoliticaLote.CANTIDAD_FIJA);
+        planKit.setLoteMinimo(BigDecimal.valueOf(50));
+        planKit.setLoteMultiplo(BigDecimal.valueOf(25));
+        parametroPlanificacionRepository.save(planKit);
+        Stock stockKit = new Stock(kit, almacen);
+        stockKit.setCantidadDisponible(BigDecimal.valueOf(7));
+        stockRepository.save(stockKit);
+
+        // El tornillo se usa en el ropero y dentro del juego: sus necesidades se suman.
+        Bom bomRopero = guardarBomActivo(ropero);
+        agregarComponente(bomRopero, kit, 2, 5);
+        agregarComponente(bomRopero, tornillo, 10, 0);
+        Bom bomKit = guardarBomActivo(kit);
+        agregarComponente(bomKit, bisagra, 3, 10);
+        agregarComponente(bomKit, tornillo, 30, 0);
+
+        LocalDate lunesDemanda = lunesDelHorizonte(2);
+        LocalDate lunesLiberacion = lunesDelHorizonte(1); // el ropero se libera una semana antes (plazo de 7 días)
+        planificar(ropero, lunesDemanda, 10);
+        Long pedidoId = guardarPedidoFirme("PED-FANTASMA", ropero, lunesDemanda, 10);
+
+        MvcResult resultCorrida = mockMvc.perform(post("/api/mrp/ejecutar")
+                        .header("Authorization", "Bearer " + tokenPlanificador)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"codigo\":\"MRP-FANTASMA\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("COMPLETADA"))
+                .andExpect(jsonPath("$.totalArticulosProcesados").value(3))
+                .andExpect(jsonPath("$.totalOrdenesGeneradas").value(3))
+                .andReturn();
+        Long corridaId = ((Number) JsonPath.read(resultCorrida.getResponse().getContentAsString(), "$.id")).longValue();
+
+        // Al consultar la corrida se cuenta lo mismo que al ejecutarla: el fantasma no deja filas en la matriz.
+        assertEquals(3, (int) JsonPath.read(consultarCorrida(corridaId, ""), "$.totalArticulosProcesados"));
+
+        // El fantasma no genera orden; el producto y los componentes conservan la suya.
+        String ordenes = consultarCorrida(corridaId, "/ordenes");
+        List<String> articulosConOrden = JsonPath.read(ordenes, "$[*].articuloCodigo");
+        assertEquals(3, articulosConOrden.size());
+        assertEquals(Set.of("PT-ROPERO", "CP-BISAGRA", "MP-TORNILLO"), Set.copyOf(articulosConOrden));
+        List<String> tipoRopero = JsonPath.read(ordenes, "$[?(@.articuloCodigo == 'PT-ROPERO')].tipoOrden");
+        assertEquals(List.of("PRODUCCION"), tipoRopero);
+
+        // Tampoco genera excepción (con 21 días se liberaría en el pasado); la bisagra sí conserva la suya.
+        List<String> articulosConExcepcion = JsonPath.read(consultarCorrida(corridaId, "/excepciones"), "$[*].articuloCodigo");
+        assertEquals(List.of("CP-BISAGRA"), articulosConExcepcion);
+
+        // Matriz: el fantasma no aparece y su necesidad llega a los componentes en la misma semana.
+        List<?> matrizKit = JsonPath.read(consultarCorrida(corridaId, "/matriz?articuloId=" + kit.getId()), "$");
+        assertTrue(matrizKit.isEmpty(), "El fantasma no debe tener filas en la matriz");
+        List<String> articulosEnMatriz = JsonPath.read(consultarCorrida(corridaId, "/matriz"), "$[*].articuloCodigo");
+        assertFalse(articulosEnMatriz.contains("SE-KIT"), "La matriz completa no debe incluir al fantasma");
+
+        // 10 roperos × 2 juegos × 1,05 de merma = 21 juegos, sin descontar stock ni aplicar el lote del fantasma.
+        // Bisagras: 21 × 3 × 1,10 = 69,3. Tornillos: 10 × 10 directos + 21 × 30 del juego = 730.
+        String matrizBisagra = consultarCorrida(corridaId, "/matriz?articuloId=" + bisagra.getId());
+        assertEquals(69.3, necesidadBruta(matrizBisagra, lunesLiberacion), 0.0001);
+        assertEquals(69.3, suma(JsonPath.read(matrizBisagra, "$[*].necesidadesBrutas")), 0.0001);
+        String matrizTornillo = consultarCorrida(corridaId, "/matriz?articuloId=" + tornillo.getId());
+        assertEquals(730.0, necesidadBruta(matrizTornillo, lunesLiberacion), 0.0001);
+        assertEquals(730.0, suma(JsonPath.read(matrizTornillo, "$[*].necesidadesBrutas")), 0.0001);
+
+        // Pegging: pedido → ropero → componente, sin cortarse en el fantasma.
+        String peggingBisagra = consultarCorrida(corridaId, "/pegging?articuloId=" + bisagra.getId());
+        List<String> padresBisagra = JsonPath.read(peggingBisagra, "$[*].articuloPadreCodigo");
+        List<Integer> pedidosBisagra = JsonPath.read(peggingBisagra, "$[*].pedidoOrigenId");
+        assertEquals(List.of("PT-ROPERO"), padresBisagra);
+        assertEquals(List.of(pedidoId.intValue()), pedidosBisagra);
+        assertEquals(69.3, suma(JsonPath.read(peggingBisagra, "$[*].cantidadAsignada")), 0.0001);
+
+        String peggingTornillo = consultarCorrida(corridaId, "/pegging?articuloId=" + tornillo.getId());
+        List<String> padresTornillo = JsonPath.read(peggingTornillo, "$[*].articuloPadreCodigo");
+        List<Integer> pedidosTornillo = JsonPath.read(peggingTornillo, "$[*].pedidoOrigenId");
+        assertEquals(Set.of("PT-ROPERO"), Set.copyOf(padresTornillo));
+        assertEquals(Set.of(pedidoId.intValue()), Set.copyOf(pedidosTornillo));
+        assertEquals(730.0, suma(JsonPath.read(peggingTornillo, "$[*].cantidadAsignada")), 0.0001);
+
+        List<?> peggingKit = JsonPath.read(consultarCorrida(corridaId, "/pegging?articuloId=" + kit.getId()), "$");
+        assertTrue(peggingKit.isEmpty(), "El fantasma no tiene órdenes, así que tampoco filas de pegging");
+    }
+
+    @Test
+    void testFantasmaDentroDeOtroFantasmaLlegaHastaElComponente() throws Exception {
+        UnidadMedida pza = unidadMedidaRepository.save(new UnidadMedida("Pieza", "PZA"));
+
+        Articulo mesa = guardarArticulo(pza, "PT-MESA", TipoArticulo.PRODUCTO_TERMINADO, OrigenArticulo.FABRICADO, 7, 0);
+        Articulo kitExterno = guardarArticulo(pza, "SE-KIT-A", TipoArticulo.SUBENSAMBLE, OrigenArticulo.FANTASMA, 7, 1);
+        Articulo kitInterno = guardarArticulo(pza, "SE-KIT-B", TipoArticulo.SUBENSAMBLE, OrigenArticulo.FANTASMA, 7, 2);
+        Articulo tornillo = guardarArticulo(pza, "MP-TORNILLO", TipoArticulo.MATERIA_PRIMA, OrigenArticulo.COMPRADO, 0, 3);
+
+        agregarComponente(guardarBomActivo(mesa), kitExterno, 2, 0);
+        agregarComponente(guardarBomActivo(kitExterno), kitInterno, 3, 0);
+        agregarComponente(guardarBomActivo(kitInterno), tornillo, 5, 0);
+        planificar(mesa, lunesDelHorizonte(2), 10);
+
+        Long corridaId = ejecutarCorrida("MRP-FANTASMA-ANIDADO");
+
+        List<String> articulosConOrden = JsonPath.read(consultarCorrida(corridaId, "/ordenes"), "$[*].articuloCodigo");
+        assertEquals(Set.of("PT-MESA", "MP-TORNILLO"), Set.copyOf(articulosConOrden));
+
+        // 10 mesas × 2 × 3 × 5, en la semana en que se libera la mesa.
+        String matrizTornillo = consultarCorrida(corridaId, "/matriz?articuloId=" + tornillo.getId());
+        assertEquals(300.0, necesidadBruta(matrizTornillo, lunesDelHorizonte(1)), 0.0001);
+
+        // Sin pedido firme (pronóstico), el padre del tornillo sigue siendo la mesa.
+        String peggingTornillo = consultarCorrida(corridaId, "/pegging?articuloId=" + tornillo.getId());
+        List<String> padres = JsonPath.read(peggingTornillo, "$[*].articuloPadreCodigo");
+        assertEquals(List.of("PT-MESA"), padres);
+    }
+
+    @Test
+    void testFantasmaEnElPlanMaestroPasaLaDemandaEnLaMismaSemana() throws Exception {
+        UnidadMedida pza = unidadMedidaRepository.save(new UnidadMedida("Pieza", "PZA"));
+
+        Articulo kit = guardarArticulo(pza, "PT-KIT", TipoArticulo.PRODUCTO_TERMINADO, OrigenArticulo.FANTASMA, 7, 0);
+        Articulo tornillo = guardarArticulo(pza, "MP-TORNILLO", TipoArticulo.MATERIA_PRIMA, OrigenArticulo.COMPRADO, 0, 1);
+        agregarComponente(guardarBomActivo(kit), tornillo, 4, 0);
+
+        LocalDate lunesDemanda = lunesDelHorizonte(1);
+        planificar(kit, lunesDemanda, 10);
+        Long pedidoId = guardarPedidoFirme("PED-KIT", kit, lunesDemanda, 10);
+
+        Long corridaId = ejecutarCorrida("MRP-FANTASMA-MPS");
+
+        List<String> articulosConOrden = JsonPath.read(consultarCorrida(corridaId, "/ordenes"), "$[*].articuloCodigo");
+        assertEquals(List.of("MP-TORNILLO"), articulosConOrden);
+
+        String matrizTornillo = consultarCorrida(corridaId, "/matriz?articuloId=" + tornillo.getId());
+        assertEquals(40.0, necesidadBruta(matrizTornillo, lunesDemanda), 0.0001);
+
+        // Sin un artículo por encima, el padre que se ve es el propio fantasma, y el pedido se conserva.
+        String peggingTornillo = consultarCorrida(corridaId, "/pegging?articuloId=" + tornillo.getId());
+        List<String> padres = JsonPath.read(peggingTornillo, "$[*].articuloPadreCodigo");
+        List<Integer> pedidos = JsonPath.read(peggingTornillo, "$[*].pedidoOrigenId");
+        assertEquals(List.of("PT-KIT"), padres);
+        assertEquals(List.of(pedidoId.intValue()), pedidos);
+    }
+
+    @Test
+    void testFantasmaSinEstructuraActivaAvisaQueSuNecesidadNoLlegaANadie() throws Exception {
+        UnidadMedida pza = unidadMedidaRepository.save(new UnidadMedida("Pieza", "PZA"));
+
+        Articulo mesa = guardarArticulo(pza, "PT-MESA", TipoArticulo.PRODUCTO_TERMINADO, OrigenArticulo.FABRICADO, 7, 0);
+        Articulo kit = guardarArticulo(pza, "SE-KIT", TipoArticulo.SUBENSAMBLE, OrigenArticulo.FANTASMA, 0, 1);
+        Articulo tornillo = guardarArticulo(pza, "MP-TORNILLO", TipoArticulo.MATERIA_PRIMA, OrigenArticulo.COMPRADO, 0, 2);
+        // Sin demanda no hay nada que avisar, aunque tampoco tenga estructura.
+        guardarArticulo(pza, "SE-KIT-SIN-USO", TipoArticulo.SUBENSAMBLE, OrigenArticulo.FANTASMA, 0, 0);
+
+        agregarComponente(guardarBomActivo(mesa), kit, 2, 0);
+        Bom bomBorrador = new Bom(kit);
+        bomBorrador.setEstado(EstadoBom.BORRADOR);
+        agregarComponente(bomRepository.save(bomBorrador), tornillo, 5, 0);
+        planificar(mesa, lunesDelHorizonte(2), 10);
+
+        Long corridaId = ejecutarCorrida("MRP-FANTASMA-SIN-BOM");
+
+        List<String> articulosConOrden = JsonPath.read(consultarCorrida(corridaId, "/ordenes"), "$[*].articuloCodigo");
+        assertEquals(List.of("PT-MESA"), articulosConOrden);
+
+        String excepciones = consultarCorrida(corridaId, "/excepciones");
+        List<String> articulosConExcepcion = JsonPath.read(excepciones, "$[*].articuloCodigo");
+        List<String> tipos = JsonPath.read(excepciones, "$[*].tipoExcepcion");
+        List<String> descripciones = JsonPath.read(excepciones, "$[*].descripcion");
+        assertEquals(List.of("SE-KIT"), articulosConExcepcion);
+        assertEquals(List.of("FANTASMA_SIN_ESTRUCTURA"), tipos);
+        assertTrue(descripciones.getFirst().contains("necesidad de 20 "), descripciones.getFirst());
+    }
+
+    private Articulo guardarArticulo(UnidadMedida unidad, String codigo, TipoArticulo tipo, OrigenArticulo origen,
+            int plazoDias, int nivel) {
+        Articulo articulo = new Articulo(unidad, codigo, codigo, tipo, origen, plazoDias, BigDecimal.ZERO);
+        articulo.setLowLevelCode(nivel);
+        return articuloRepository.save(articulo);
+    }
+
+    private Bom guardarBomActivo(Articulo padre) {
+        Bom bom = new Bom(padre);
+        bom.setEstado(EstadoBom.ACTIVO);
+        return bomRepository.save(bom);
+    }
+
+    private void agregarComponente(Bom bom, Articulo componente, long cantidad, long merma) {
+        bomDetalleRepository.save(new BomDetalle(bom, componente, BigDecimal.valueOf(cantidad), BigDecimal.valueOf(merma)));
+    }
+
+    /** Lunes de la semana del horizonte indicada (0 = la actual). */
+    private LocalDate lunesDelHorizonte(int semanas) {
+        return LocalDate.now().with(WeekFields.ISO.dayOfWeek(), 1).plusWeeks(semanas);
+    }
+
+    private void planificar(Articulo articulo, LocalDate lunes, long cantidad) {
+        mpsRepository.save(new PlanMaestroProduccion(1L, articulo, lunes.get(WeekFields.ISO.weekOfWeekBasedYear()),
+                lunes.get(WeekFields.ISO.weekBasedYear()), BigDecimal.valueOf(cantidad)));
+    }
+
+    private Long guardarPedidoFirme(String codigo, Articulo articulo, LocalDate fecha, long cantidad) {
+        PedidoCliente pedido = new PedidoCliente(codigo, "Cliente Demo", fecha);
+        pedido.setIdEmpresa(1L);
+        pedido.setEstado(EstadoPedido.CONFIRMADO);
+        pedido.addDetalle(new PedidoClienteDetalle(articulo, BigDecimal.valueOf(cantidad)));
+        return pedidoClienteRepository.save(pedido).getId();
+    }
+
+    private Long ejecutarCorrida(String codigo) throws Exception {
+        MvcResult resultado = mockMvc.perform(post("/api/mrp/ejecutar")
+                        .header("Authorization", "Bearer " + tokenPlanificador)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"codigo\":\"" + codigo + "\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("COMPLETADA"))
+                .andReturn();
+        return ((Number) JsonPath.read(resultado.getResponse().getContentAsString(), "$.id")).longValue();
+    }
+
+    private String consultarCorrida(Long corridaId, String ruta) throws Exception {
+        return mockMvc.perform(get("/api/mrp/corridas/" + corridaId + ruta)
+                        .header("Authorization", "Bearer " + tokenPlanificador))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+    }
+
+    private double necesidadBruta(String matriz, LocalDate lunes) {
+        int semana = lunes.get(WeekFields.ISO.weekOfWeekBasedYear());
+        int anio = lunes.get(WeekFields.ISO.weekBasedYear());
+        return suma(JsonPath.read(matriz,
+                "$[?(@.periodoSemana == " + semana + " && @.anio == " + anio + ")].necesidadesBrutas"));
+    }
+
+    private double suma(List<Number> valores) {
+        return valores.stream().mapToDouble(Number::doubleValue).sum();
     }
 
     @Test

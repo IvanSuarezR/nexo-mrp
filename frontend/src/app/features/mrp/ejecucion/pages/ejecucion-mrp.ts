@@ -26,6 +26,7 @@ import {
 } from '../../models/mrp.models';
 import { NuevaCorridaDialog } from '../components/nueva-corrida-dialog';
 import { CorridaDetalleDialog } from '../components/corrida-detalle-dialog';
+import { LegiblePipe } from '@shared/pipes/legible.pipe';
 
 interface OpcionSelect {
   label: string;
@@ -37,7 +38,7 @@ type TabConsola = 'matriz' | 'ordenes' | 'excepciones';
 @Component({
   selector: 'app-ejecucion-mrp',
   standalone: true,
-  imports: [
+  imports: [LegiblePipe, 
     CommonModule,
     DatePipe,
     DecimalPipe,
@@ -298,6 +299,9 @@ export class EjecucionMrpPage implements OnInit {
   getRecomendacionExcepcion(tipo: string): string {
     if (tipo === 'LEAD_TIME_VENCIDO') {
       return 'Fecha de necesidad requiere liberación inmediata. Negociar plazo urgente con proveedor o adelantar turno en planta.';
+    }
+    if (tipo === 'FANTASMA_SIN_ESTRUCTURA') {
+      return 'Activar la estructura (BOM) del artículo fantasma y volver a ejecutar el MRP.';
     }
     return 'Revisar orden y reprogramar fecha sugerida.';
   }

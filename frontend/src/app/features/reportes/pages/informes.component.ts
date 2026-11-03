@@ -15,6 +15,7 @@ import { TableModule } from 'primeng/table';
 import { ToastModule } from 'primeng/toast';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { TooltipModule } from 'primeng/tooltip';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
 import { Permissions } from '@core/permissions/permission.constants';
 import { MrpCorridaResponse, MrpMatrizFilaResponse } from '../../mrp/models/mrp.models';
@@ -86,6 +87,7 @@ interface OpcionAbc {
     CommonModule,
     DecimalPipe,
     FormsModule,
+    RouterLink,
     TableModule,
     SelectModule,
     ToggleSwitchModule,
@@ -139,7 +141,7 @@ export class InformesComponent implements OnInit, OnDestroy {
     },
     {
       codigo: 'KARDEX_MOVIMIENTOS',
-      titulo: 'Kártex de Movimientos',
+      titulo: 'Kárdex de Movimientos',
       modulo: 'Inventario',
       descripcion: 'Trazabilidad de entradas, salidas, ajustes y transferencias con almacén y usuario.',
       icono: 'pi-history',
@@ -231,6 +233,17 @@ export class InformesComponent implements OnInit, OnDestroy {
     { label: 'Cancelado', value: 'CANCELADO' },
   ];
 
+  /** Quien puede cargar precios ve el atajo a Proveedores cuando todavía no hay nada que valorizar. */
+  readonly puedeRegistrarPrecios = computed(
+    () => this.auth.hasModule('PROVEEDORES') && this.auth.hasPermission(Permissions.PROVEEDORES_EDITAR),
+  );
+
+  /** Moneda de la empresa para los encabezados de los montos del catálogo valorizado. */
+  readonly sufijoMonedaAbc = computed(() => {
+    const moneda = this.analiticaParetoAbc()?.moneda;
+    return moneda ? ` (${moneda})` : '';
+  });
+
   // Métricas computadas para los reportes generales
   readonly metricasAbc = computed(() => {
     const data = this.reporteAbc()?.datos ?? [];
@@ -299,7 +312,7 @@ export class InformesComponent implements OnInit, OnDestroy {
     return this.corridas().map((c) => {
       const fecha = c.fechaEjecucion ? new Date(c.fechaEjecucion).toLocaleDateString('es-ES') : '';
       return {
-        label: `${c.codigo} - ${c.tipo} (${fecha})`,
+        label: `${c.codigo} - ${this.legible(c.tipo)} (${fecha})`,
         value: c.id,
       };
     });
@@ -756,14 +769,14 @@ export class InformesComponent implements OnInit, OnDestroy {
     if (!corridaId) return;
 
     this.exportando.set(true);
-    const soloQuiebres = this.soloFaltantesCriticos();
+    const soloQuiebres = this.reporteFijoSeleccionado() === 'FALTANTES_CRITICOS' || this.soloFaltantesCriticos();
 
     const request$ = soloQuiebres
       ? this.reportesService.exportarFaltantesCriticos(corridaId, formato, this.filtroAbc())
       : this.reportesService.exportarInventarioProyectado(corridaId, formato, this.filtroAbc());
 
     const prefijo = soloQuiebres ? 'Faltantes_Criticos' : 'Inventario_Proyectado';
-    const timestamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 15);
+    const timestamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
     const nombreArchivo = `${prefijo}_Corrida_${corridaId}_${timestamp}.${formato}`;
 
     request$.subscribe({
@@ -862,7 +875,7 @@ export class InformesComponent implements OnInit, OnDestroy {
       .getArticulosAbc({
         page: this.paginaGeneral(),
         size: this.tamanoPaginaGeneral(),
-        claseAbc: this.filtroAbcClase(),
+        clasificacionAbc: this.filtroAbcClase(),
         tipo: this.filtroAbcTipo(),
         origen: this.filtroAbcOrigen(),
         soloActivos: this.filtroAbcSoloActivos(),
@@ -903,7 +916,7 @@ export class InformesComponent implements OnInit, OnDestroy {
         },
         error: (err) => {
           this.loading.set(false);
-          this.error.set(err?.error?.message ?? 'Error al cargar el Kártex de Movimientos.');
+          this.error.set(err?.error?.message ?? 'Error al cargar el Kárdex de Movimientos.');
         },
       });
   }
@@ -991,7 +1004,7 @@ export class InformesComponent implements OnInit, OnDestroy {
     const filtros: Record<string, any> = {};
 
     if (codigo === 'CATALOGO_ABC') {
-      filtros['claseAbc'] = this.filtroAbcClase();
+      filtros['clasificacionAbc'] = this.filtroAbcClase();
       filtros['tipo'] = this.filtroAbcTipo();
       filtros['origen'] = this.filtroAbcOrigen();
       filtros['soloActivos'] = this.filtroAbcSoloActivos();
@@ -1006,7 +1019,7 @@ export class InformesComponent implements OnInit, OnDestroy {
       filtros['cliente'] = this.filtroPedidosCliente();
     }
 
-    const timestamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 15);
+    const timestamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
     const nombreArchivo = `Reporte_${codigo}_${timestamp}.${formato}`;
 
     this.reportesService.exportarReporteGeneral(codigo, formato, filtros).subscribe({
@@ -1016,7 +1029,7 @@ export class InformesComponent implements OnInit, OnDestroy {
         this.messageService.add({
           severity: 'success',
           summary: 'Descarga Completa',
-          detail: `Reporte ${codigo} descargado en formato ${formato.toUpperCase()}.`,
+          detail: `Reporte descargado correctamente en formato ${formato.toUpperCase()}.`,
         });
       },
       error: () => {
@@ -1253,7 +1266,7 @@ export class InformesComponent implements OnInit, OnDestroy {
 
     this.reportesService.exportarQbe(request, formato).subscribe({
       next: (blob) => {
-        const timestamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 15);
+        const timestamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
         this.reportesService.descargarArchivo(blob, `Consulta_QBE_${request.entidad}_${timestamp}.${formato}`);
         this.qbeExportando.set(false);
       },

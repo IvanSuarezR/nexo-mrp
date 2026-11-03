@@ -57,7 +57,7 @@ interface AccionConMotivo {
   template: `
     <div class="mx-auto max-w-6xl space-y-4">
       <a routerLink="/saas-admin/tenants" class="inline-flex items-center gap-1.5 text-meta font-semibold text-brand hover:underline">
-        <i class="pi pi-arrow-left text-[10px]" aria-hidden="true"></i>Empresas y suscripciones
+        <i class="pi pi-arrow-left text-meta" aria-hidden="true"></i>Empresas y suscripciones
       </a>
 
       @if (error(); as mensaje) {
@@ -120,7 +120,7 @@ interface AccionConMotivo {
               <button type="button" role="tab" [attr.aria-selected]="pestana() === p.id" (click)="pestana.set(p.id)"
                 class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-meta font-semibold"
                 [class]="pestana() === p.id ? 'bg-card text-ink shadow-xs' : 'text-muted hover:text-ink'">
-                <i class="pi {{ p.icono }} text-[11px]" aria-hidden="true"></i>{{ p.titulo }}
+                <i class="pi {{ p.icono }} text-meta" aria-hidden="true"></i>{{ p.titulo }}
                 @if (p.id === 'miembros' && miembros().length) {
                   <span class="rounded-full bg-card px-1.5 text-meta text-muted">{{ miembros().length }}</span>
                 }
@@ -197,7 +197,7 @@ interface AccionConMotivo {
                       @if (m.activo) {
                         <button type="button" (click)="generarEnlace(m)" [disabled]="guardando()"
                           class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 text-meta font-semibold text-ink hover:bg-subtle disabled:opacity-40">
-                          <i class="pi pi-link text-[11px]" aria-hidden="true"></i>Enlace de recuperación
+                          <i class="pi pi-link text-meta" aria-hidden="true"></i>Enlace de recuperación
                         </button>
                         <button type="button" (click)="pedirMotivo({ tipo: 'desactivar-cuenta', titulo: 'Desactivar la cuenta de ' + m.nombre, explicacion: 'La persona deja de poder usar NexoMRP de inmediato, también en el celular.', boton: 'Desactivar cuenta', miembro: m })"
                           class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 text-meta font-semibold text-danger hover:bg-rose-50">
@@ -225,7 +225,7 @@ interface AccionConMotivo {
                   <h2 id="sus-titulo" class="text-sm font-bold text-ink">Suscripción actual</h2>
                   <button type="button" (click)="abrirAjuste()" [disabled]="!d.suscripcion"
                     class="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand px-3 text-meta font-semibold text-[var(--tenant-primary-contrast)] hover:bg-brand-strong disabled:opacity-40">
-                    <i class="pi pi-sliders-h text-[11px]" aria-hidden="true"></i>Ajustar suscripción
+                    <i class="pi pi-sliders-h text-meta" aria-hidden="true"></i>Ajustar suscripción
                   </button>
                 </div>
                 @if (d.suscripcion; as s) {
@@ -386,7 +386,7 @@ interface AccionConMotivo {
           class="h-9 rounded-lg border border-line bg-card px-3.5 text-meta font-semibold text-ink hover:bg-subtle">Cerrar</button>
         <button type="button" (click)="copiarEnlace()"
           class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand px-3.5 text-meta font-semibold text-[var(--tenant-primary-contrast)] hover:bg-brand-strong">
-          <i class="pi pi-copy text-[11px]" aria-hidden="true"></i>Copiar enlace
+          <i class="pi pi-copy text-meta" aria-hidden="true"></i>Copiar enlace
         </button>
       </ng-template>
     </p-dialog>

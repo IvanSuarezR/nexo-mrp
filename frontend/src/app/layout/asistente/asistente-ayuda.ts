@@ -148,7 +148,7 @@ import {
                   ></div>
                   @if (mensaje.bloqueo; as bloqueo) {
                     <p class="flex items-center gap-1.5 px-1 text-meta text-muted">
-                      <i class="pi pi-lock text-[10px]" aria-hidden="true"></i
+                      <i class="pi pi-lock text-meta" aria-hidden="true"></i
                       >{{ textoBloqueo(bloqueo) }}
                     </p>
                   }
@@ -159,7 +159,7 @@ import {
                         (click)="alNavegar()"
                         class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-card px-3 text-meta font-semibold text-brand hover:bg-brand-soft"
                       >
-                        <i class="pi pi-arrow-right text-[10px]" aria-hidden="true"></i>Ir a la
+                        <i class="pi pi-arrow-right text-meta" aria-hidden="true"></i>Ir a la
                         pantalla
                       </a>
                     }

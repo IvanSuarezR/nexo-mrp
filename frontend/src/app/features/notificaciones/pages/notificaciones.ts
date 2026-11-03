@@ -11,11 +11,12 @@ import {
 } from '../models/notificacion.model';
 import { NotificacionesService } from '../services/notificaciones.service';
 import { NotificacionesStore } from '../services/notificaciones.store';
+import { LegiblePipe } from '@shared/pipes/legible.pipe';
 
 @Component({
   selector: 'app-notificaciones-page',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [LegiblePipe, CommonModule, FormsModule],
   templateUrl: './notificaciones.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

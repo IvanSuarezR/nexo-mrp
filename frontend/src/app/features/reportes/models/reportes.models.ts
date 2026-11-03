@@ -169,7 +169,7 @@ export interface BiArticuloDemandaItem {
   descripcion: string;
   claseAbc: string;
   cantidadDemanda: number;
-  valorEstimado: number;
+  valorEstimado: number | null;
 }
 
 export interface BiDashboardResponse {
@@ -251,11 +251,11 @@ export interface ArticuloAbcReporteItem {
   tipo: string;
   origen: string;
   clasificacionAbc: string;
-  costoUnitario: number;
+  costoUnitario: number | null;
   stockSeguridad: number;
   loteMinimo: number;
   stockActual: number;
-  valorTotalEstimado: number;
+  valorTotalEstimado: number | null;
 }
 
 export interface MpsCumplimientoItem {
@@ -341,6 +341,8 @@ export interface TopArticuloCapital {
 
 export interface AnaliticaParetoAbcDto {
   capitalTotalInventario: number;
+  moneda: string;
+  articulosSinCosto: number;
   totalArticulos: number;
   categorias: CategoriaAbcResumen[];
   topArticulos: TopArticuloCapital[];

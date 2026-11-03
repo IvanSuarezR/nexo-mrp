@@ -19,7 +19,7 @@ import { Movimiento } from '@shared/models/movimiento.model';
         </div>
         <a
           routerLink="/inventario/saldos"
-          class="text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors flex items-center gap-1 shrink-0"
+          class="text-xs font-semibold text-brand hover:text-brand transition-colors flex items-center gap-1 shrink-0"
         >
           <span>Ver todo</span>
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -80,7 +80,7 @@ import { Movimiento } from '@shared/models/movimiento.model';
                 <p class="font-semibold text-slate-800 truncate">
                   {{ formatTitle(m) }}
                 </p>
-                <div class="flex items-center gap-2 text-[11px] text-muted mt-0.5">
+                <div class="flex items-center gap-2 text-meta text-muted mt-0.5">
                   <span class="truncate">{{ m.nombreAlmacen || 'Almacén' }}</span>
                   <span>•</span>
                   <span class="truncate">{{ m.motivo || 'Operación' }}</span>
@@ -88,7 +88,7 @@ import { Movimiento } from '@shared/models/movimiento.model';
               </div>
 
               <!-- Tiempo relativo -->
-              <span class="text-[11px] text-muted shrink-0 font-medium pt-0.5">
+              <span class="text-meta text-muted shrink-0 font-medium pt-0.5">
                 {{ formatTime(m.fecha) }}
               </span>
             </div>

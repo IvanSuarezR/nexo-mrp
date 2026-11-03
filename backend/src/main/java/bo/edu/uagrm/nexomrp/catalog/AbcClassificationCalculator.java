@@ -13,28 +13,29 @@ final class AbcClassificationCalculator {
     private static final BigDecimal A_LIMIT = new BigDecimal("80.0");
     private static final BigDecimal B_LIMIT = new BigDecimal("95.0");
 
-    Map<Long, ClasificacionAbc> calculate(List<Articulo> articles) {
-        List<Articulo> ordered = articles.stream()
-                .sorted(Comparator.comparing(Articulo::getConsumoAnual, Comparator.reverseOrder())
-                        .thenComparing(Articulo::getId))
+    /** A hasta el 80 % acumulado del impacto, B hasta el 95 % y C el resto; en un empate, primero el id menor. */
+    Map<Long, ClasificacionAbc> calculate(Map<Long, BigDecimal> impactoPorArticulo) {
+        List<Map.Entry<Long, BigDecimal>> ordered = impactoPorArticulo.entrySet().stream()
+                .sorted(Map.Entry.<Long, BigDecimal>comparingByValue(Comparator.reverseOrder())
+                        .thenComparing(Map.Entry.comparingByKey()))
                 .toList();
 
-        BigDecimal totalConsumption = ordered.stream()
-                .map(Articulo::getConsumoAnual)
+        BigDecimal total = ordered.stream()
+                .map(Map.Entry::getValue)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         Map<Long, ClasificacionAbc> result = new LinkedHashMap<>();
-        if (totalConsumption.signum() <= 0) {
-            ordered.forEach(article -> result.put(article.getId(), ClasificacionAbc.C));
+        if (total.signum() <= 0) {
+            ordered.forEach(entry -> result.put(entry.getKey(), ClasificacionAbc.C));
             return result;
         }
 
         BigDecimal accumulated = BigDecimal.ZERO;
-        for (Articulo article : ordered) {
+        for (Map.Entry<Long, BigDecimal> entry : ordered) {
             BigDecimal previousPercentage = accumulated.multiply(HUNDRED)
-                    .divide(totalConsumption, 4, RoundingMode.HALF_UP);
-            result.put(article.getId(), classificationFor(previousPercentage));
-            accumulated = accumulated.add(article.getConsumoAnual());
+                    .divide(total, 4, RoundingMode.HALF_UP);
+            result.put(entry.getKey(), classificationFor(previousPercentage));
+            accumulated = accumulated.add(entry.getValue());
         }
         return result;
     }

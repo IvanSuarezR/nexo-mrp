@@ -43,7 +43,7 @@ interface TipoOpcion {
     >
       <ng-template #header>
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-brand shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-brand-soft border border-line flex items-center justify-center text-brand shrink-0">
             <i class="pi pi-play text-sm"></i>
           </div>
           <div>
@@ -64,9 +64,9 @@ interface TipoOpcion {
             type="text"
             formControlName="codigo"
             [placeholder]="placeholderCodigo"
-            class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
+            class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white transition-all"
           />
-          <p class="text-[11px] text-slate-500">
+          <p class="text-meta text-slate-500">
             Si se deja en blanco, el sistema autogenerará un código semanal correlativo.
           </p>
         </div>
@@ -105,7 +105,7 @@ interface TipoOpcion {
                   ></span>
                   <span class="font-semibold text-xs text-ink">{{ opt.label }}</span>
                 </div>
-                <p class="text-[11px] text-slate-500 mt-0.5 pl-4">{{ opt.description }}</p>
+                <p class="text-meta text-slate-500 mt-0.5 pl-4">{{ opt.description }}</p>
               </div>
             </ng-template>
           </p-select>
@@ -122,7 +122,7 @@ interface TipoOpcion {
             rows="3"
             maxlength="255"
             placeholder="Ej. Corrida semanal con ajuste de lote mínimo para línea de ensamble..."
-            class="w-full px-3 py-2 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all resize-none"
+            class="w-full px-3 py-2 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white transition-all resize-none"
           ></textarea>
         </div>
 
@@ -147,7 +147,7 @@ interface TipoOpcion {
           <button
             type="submit"
             [disabled]="form.invalid || loading()"
-            class="inline-flex items-center gap-2 px-5 py-2 bg-brand hover:bg-brand-strong active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all disabled:opacity-50 cursor-pointer"
+            class="inline-flex items-center gap-2 px-5 py-2 bg-brand hover:bg-brand-strong active:scale-98 text-brand-contrast rounded-lg text-xs font-semibold shadow-xs transition-all disabled:opacity-50 cursor-pointer"
           >
             @if (loading()) {
               <i class="pi pi-spin pi-spinner text-xs"></i>

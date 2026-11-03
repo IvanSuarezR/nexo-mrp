@@ -97,7 +97,7 @@ Obtiene el detalle y metadatos de una corrida específica mediante su identifica
 ---
 
 ### 1.4 `GET /api/mrp/corridas/{id}/matriz`
-Retorna la matriz estándar APICS de 6 filas semanales para los artículos procesados en la corrida.
+Retorna la matriz estándar APICS de 6 filas semanales para los artículos procesados en la corrida. Un artículo fantasma no tiene filas (ver [3.3](#33-artículos-fantasma-origen--fantasma)).
 
 * **Método:** `GET`
 * **Ruta:** `/api/mrp/corridas/{id}/matriz`
@@ -341,6 +341,30 @@ Contiene la implementación algorítmica completa del motor determinista APICS.
 6. **Persistencia Transaccional:**
    Almacena en bloque (`saveAll`): matriz completa, órdenes planificadas y mensajes de excepción, actualizando el estado de la corrida a `COMPLETADA`.
 
+### 3.3 Artículos fantasma (`origen = FANTASMA`)
+
+Un fantasma (por ejemplo, un juego de herrajes) agrupa componentes dentro de la estructura: no se fabrica ni se compra por separado y no tiene stock. El motor no lo planifica, y su necesidad bruta (las liberaciones de su padre, o el MPS si está en el nivel 0) pasa en el **mismo período** a sus componentes:
+
+$$NB_{componente, t} \mathrel{+}= NB_{fantasma, t} \times \text{cantBom} \times \text{factorMerma}$$
+
+No se aplican su stock, su stock de seguridad, su política de lote ni su lead time, aunque los tenga cargados. Un fantasma dentro de otro funciona igual: el orden por `low_level_code` procesa primero al de arriba.
+
+| Qué | Con un fantasma | Por qué |
+| :--- | :--- | :--- |
+| Órdenes planificadas | Ninguna | No se compra ni se fabrica. Antes salía una orden de `COMPRA`, porque todo lo que no era `FABRICADO` se compraba. |
+| Excepciones | Ninguna por plazo | Sin orden ni plazo propio no hay `LEAD_TIME_VENCIDO`. El único caso con excepción está abajo. |
+| Matriz (`mrp_matriz_periodo`) | **No aparece** | Ver la decisión abajo. |
+| `totalArticulosProcesados` | No lo cuenta | `POST /ejecutar` y `GET /corridas` cuentan los artículos con filas en la matriz. |
+| Pegging | Sin filas propias; sus componentes cuelgan del producto que lo usa | Ver [hu23-pegging.md](hu23-pegging.md#3-cómo-se-calcula). |
+
+**Por qué no está en la matriz.** De sus seis filas solo tendría sentido la necesidad bruta: no tiene inventario, necesidad neta ni orden. Y la matriz alimenta los reportes: con el inventario en cero, `ReportService` lo marcaría en alerta `SEGURIDAD` todas las semanas (`0 ≤ SS`), lo listaría como faltante con acción `COMPRA` si tuviera stock de seguridad cargado, y el consolidado del BI sumaría una necesidad bruta que no corresponde a nada que se compre o se fabrique. La necesidad de cada componente ya incluye la del fantasma, y el pegging explica de qué producto viene.
+
+**Fantasma sin estructura activa.** Si no tiene un BOM `ACTIVO` (por ejemplo, quedó en borrador), su necesidad no llega a ningún componente. Para no perderla en silencio, la corrida deja **una** excepción `FANTASMA_SIN_ESTRUCTURA` con el total del horizonte (solo si tiene necesidad), que llega como alerta igual que las demás. Es el único caso en que un fantasma deja una excepción.
+
+Las corridas anteriores a este cambio conservan las órdenes, las excepciones y las filas que generaron sus fantasmas; el comportamiento nuevo se ve desde la siguiente corrida.
+
+**Comprobado con los datos de demostración (03/11/2026, PostgreSQL 18 y `scripts/poblar-produccion.py`).** Muebles Chiquitanos tiene 85 artículos, dos de ellos fantasma (`SE-KIT-001` y `SE-KIT-002`). La corrida oficial cuenta 83 artículos, con 581 órdenes y 89 excepciones, y ningún juego aparece en las órdenes, las excepciones, la matriz, el pegging ni los reportes de inventario proyectado y faltantes. Al recalcular desde los BOM y las liberaciones la necesidad bruta de los 56 componentes que no son producto terminado, las 672 celdas (12 semanas) coinciden con la matriz; 7594,52 unidades llegan a través de los juegos. Con el BOM de `SE-KIT-002` en borrador, una simulación deja una sola excepción `FANTASMA_SIN_ESTRUCTURA` y ninguna orden del juego.
+
 ---
 
 ## 4. Algoritmos de Dimensionamiento de Lote (HU-20)
@@ -394,6 +418,6 @@ Las pruebas se ejecutan de manera reproducible con Maven sobre H2 en memoria:
 
 | Clase de Prueba | Pruebas | Casos Verificados |
 | :--- | :---: | :--- |
-| [`MrpIntegrationTest.java`](../../../backend/src/test/java/bo/edu/uagrm/nexomrp/mrp/MrpIntegrationTest.java) | 2 | • **Flujo Determinista Multinivel:** Nivel 0 (PT Mesa) $\to$ Explosión BOM $25 \times 4 = 100$ hacia Nivel 1 (MP Tabla), cálculo neto $30+5-10=25$, generación de orden de `PRODUCCION` para mesa y orden de `COMPRA` para tabla, consulta de matriz 12 semanas.<br>• **Seguridad RBAC:** 401 Unauthorized sin token; 403 Forbidden para usuarios sin permisos `PERMISO_MRP_EJECUTAR` o `PERMISO_MRP_CONSULTAR`. |
+| [`MrpIntegrationTest.java`](../../../backend/src/test/java/bo/edu/uagrm/nexomrp/mrp/MrpIntegrationTest.java) | 7 | • **Flujo Determinista Multinivel:** Nivel 0 (PT Mesa) $\to$ Explosión BOM $25 \times 4 = 100$ hacia Nivel 1 (MP Tabla), cálculo neto $30+5-10=25$, generación de orden de `PRODUCCION` para mesa y orden de `COMPRA` para tabla, consulta de matriz 12 semanas.<br>• **Pegging:** cadena pedido $\to$ PT $\to$ componente.<br>• **Artículos fantasma:** producto con un fantasma que tiene plazo, stock, stock de seguridad y lote (ninguno influye): sin orden, excepción ni matriz para el fantasma, necesidad $10 \times 2 \times 1{,}05 \times 3 \times 1{,}10 = 69{,}3$ en la misma semana en el componente y pegging hasta el pedido y el producto; fantasma dentro de otro fantasma; fantasma en el plan maestro; fantasma sin BOM activo (`FANTASMA_SIN_ESTRUCTURA`).<br>• **Seguridad RBAC:** 401 Unauthorized sin token; 403 Forbidden para usuarios sin permisos `PERMISO_MRP_EJECUTAR` o `PERMISO_MRP_CONSULTAR`. |
 | [`MrpPoliticaLoteIntegrationTest.java`](../../../backend/src/test/java/bo/edu/uagrm/nexomrp/mrp/MrpPoliticaLoteIntegrationTest.java) | 4 | • **Caso A:** `CANTIDAD_FIJA` con $NN=15, L_{min}=50, L_{mult}=25 \implies Q=50, IP=35$.<br>• **Caso B:** `CANTIDAD_FIJA` con $NN=60, L_{min}=50, L_{mult}=25 \implies Q=75, IP=15$.<br>• **Caso C:** `POQ` con $P=3$ semanas, consolidación de 10+20+15 = 45 en una sola orden de liberación.<br>• **Configuración REST:** Endpoint `PUT` y `GET` para actualizar parámetros de planificación con `periodosPoq`. |
 | **Suite Completa del Backend** | **40** | **40 exitosas / 0 fallos / 0 errores** (Auth, Expiración JWT, Sprint 1, Catálogo, Inventario, MRP). |

@@ -12,7 +12,9 @@ las estructuras ([6.2](06-catalogo-y-compras.md#62-estructuras-bom)) y los movim
 ## 9.1 Políticas de lote
 
 **Motor MRP › Políticas de lote** muestra, por artículo, la política de lote, sus parámetros, el
-stock de seguridad y el punto de reorden.
+stock de seguridad y el punto de reorden. Puedes cambiarlos en la misma fila y guardarlos con su botón
+**Guardar**. En pantallas de menos de 1536 px ese botón queda solo con ícono (un disco si hay cambios
+por guardar, un visto si ya están guardados) y el tipo de artículo se ve debajo del código.
 
 1. En la fila del artículo pulsa **Configuración avanzada**.
 2. Elige la política:
@@ -50,6 +52,14 @@ planificadas y las excepciones; abajo, tres pestañas:
   pasó (hay que acelerarla). Cada excepción también llega como alerta
   ([1.7](01-primeros-pasos.md#17-notificaciones-y-alertas)).
 
+Un artículo con origen **Fantasma** (por ejemplo, un juego de herrajes que se arma junto con el
+producto) no se compra ni se fabrica por separado y no tiene stock. El MRP pasa su necesidad a sus
+componentes en la misma semana, con la cantidad y la merma de su estructura, sin usar su lote, su stock
+de seguridad ni su tiempo de entrega. Por eso no aparece en las órdenes ni en la matriz y no cuenta entre
+los artículos procesados. Si no tiene una estructura activa, su necesidad no llega a ningún componente y
+la corrida avisa con la excepción **Fantasma sin estructura**: activa su estructura y vuelve a ejecutar
+el MRP.
+
 ## 9.4 Pegging (rastreo)
 
 El pegging responde "¿por qué el MRP pide este material?": muestra la cadena desde el pedido del
@@ -60,7 +70,8 @@ cliente hasta el producto terminado y sus componentes.
 3. Pulsa **Consultar**.
 
 Cada grupo es un pedido, con su código y su cliente. Lo que no viene de un pedido sale del pronóstico del
-plan maestro.
+plan maestro. Un artículo fantasma no aparece en el rastreo: sus componentes muestran como **Artículo
+padre** el producto que lo usa.
 
 ## 9.5 Inventario proyectado y faltantes
 

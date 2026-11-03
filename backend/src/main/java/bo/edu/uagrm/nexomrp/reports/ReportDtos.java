@@ -344,6 +344,8 @@ public final class ReportDtos {
 
     public record AnaliticaParetoAbcDto(
             BigDecimal capitalTotalInventario,
+            String moneda,
+            long articulosSinCosto,
             long totalArticulos,
             List<CategoriaAbcResumen> categorias,
             List<TopArticuloCapital> topArticulos

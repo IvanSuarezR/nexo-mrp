@@ -44,6 +44,12 @@ export interface UpdateArticuloRequest {
   consumoAnual: number;
 }
 
+/** Cómo se clasificó: por consumo por costo o, sin ningún precio registrado, por unidades. */
+export interface ResultadoCalculoAbc {
+  porValor: boolean;
+  sinCosto: number;
+}
+
 export interface ArticuloFiltros {
   q?: string;
   tipo?: TipoArticulo;

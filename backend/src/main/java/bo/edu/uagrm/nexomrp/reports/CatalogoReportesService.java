@@ -8,9 +8,13 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.WeekFields;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.TreeMap;
 
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.FillPatternType;
@@ -62,6 +66,8 @@ import bo.edu.uagrm.nexomrp.reports.ReportDtos.PeriodoFlujoKardex;
 import bo.edu.uagrm.nexomrp.reports.ReportDtos.ReportePaginadoResponse;
 import bo.edu.uagrm.nexomrp.reports.ReportDtos.SemanaMpsResumen;
 import bo.edu.uagrm.nexomrp.reports.ReportDtos.TopArticuloCapital;
+import bo.edu.uagrm.nexomrp.reports.ValoracionInventarioService.ArticuloValorizado;
+import bo.edu.uagrm.nexomrp.reports.ValoracionInventarioService.Valoracion;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
@@ -73,14 +79,21 @@ public class CatalogoReportesService {
     @PersistenceContext
     private EntityManager entityManager;
 
+    /** Topes para no agotar la memoria; un Kárdex de un año cabe de sobra en el Excel, y el PDF avisa si no entra todo. */
+    private static final int MAX_FILAS_EXCEL = 20000;
+    private static final int MAX_FILAS_PDF = 2000;
+
     private final QbeConsultaGuardadaRepository consultaGuardadaRepository;
     private final MrpCorridaRepository corridaRepository;
+    private final ValoracionInventarioService valoracionInventario;
 
     public CatalogoReportesService(
             QbeConsultaGuardadaRepository consultaGuardadaRepository,
-            MrpCorridaRepository corridaRepository) {
+            MrpCorridaRepository corridaRepository,
+            ValoracionInventarioService valoracionInventario) {
         this.consultaGuardadaRepository = consultaGuardadaRepository;
         this.corridaRepository = corridaRepository;
+        this.valoracionInventario = valoracionInventario;
     }
 
 
@@ -287,7 +300,7 @@ public class CatalogoReportesService {
         int totalPaginas = (int) Math.ceil((double) totalRegistros / tamanio);
 
         String sql = "SELECT a.id_articulo, a.codigo, a.descripcion, u.simbolo, a.tipo, a.origen, a.clasificacion_abc, " +
-                "COALESCE(a.consumo_anual, 0), COALESCE(p.stock_seguridad, 0), COALESCE(p.lote_minimo, 0), " +
+                "COALESCE(p.stock_seguridad, 0), COALESCE(p.lote_minimo, 0), " +
                 "COALESCE((SELECT SUM(s.cantidad_disponible) FROM stock s WHERE s.id_articulo = a.id_articulo AND s.id_empresa = :tenantId), 0) AS stock_total " +
                 "FROM articulo a " +
                 "LEFT JOIN unidad_medida u ON u.id_unidad = a.id_unidad " +
@@ -304,14 +317,15 @@ public class CatalogoReportesService {
 
         @SuppressWarnings("unchecked")
         List<Object[]> rows = query.getResultList();
+        Map<Long, BigDecimal> costos = valoracionInventario.costosUnitarios(tenantId);
         List<ArticuloAbcReporteItem> datos = new ArrayList<>();
         for (Object[] r : rows) {
-            BigDecimal costo = r[7] != null ? new BigDecimal(r[7].toString()) : BigDecimal.ZERO;
-            BigDecimal stock = r[10] != null ? new BigDecimal(r[10].toString()) : BigDecimal.ZERO;
-            BigDecimal valorEstimado = costo.multiply(stock);
+            Long idArticulo = ((Number) r[0]).longValue();
+            BigDecimal costo = costos.get(idArticulo);
+            BigDecimal stock = r[9] != null ? new BigDecimal(r[9].toString()) : BigDecimal.ZERO;
 
             datos.add(new ArticuloAbcReporteItem(
-                    ((Number) r[0]).longValue(),
+                    idArticulo,
                     r[1] != null ? r[1].toString() : "",
                     r[2] != null ? r[2].toString() : "",
                     r[3] != null ? r[3].toString() : "und",
@@ -319,10 +333,10 @@ public class CatalogoReportesService {
                     r[5] != null ? r[5].toString() : "",
                     r[6] != null ? r[6].toString() : "C",
                     costo,
+                    r[7] != null ? new BigDecimal(r[7].toString()) : BigDecimal.ZERO,
                     r[8] != null ? new BigDecimal(r[8].toString()) : BigDecimal.ZERO,
-                    r[9] != null ? new BigDecimal(r[9].toString()) : BigDecimal.ZERO,
                     stock,
-                    valorEstimado
+                    ValoracionInventarioService.valorDe(stock, costo)
             ));
         }
 
@@ -488,31 +502,32 @@ public class CatalogoReportesService {
 
             switch (codigoReporte.toUpperCase()) {
                 case "CATALOGO_ABC" -> {
-                    headers = List.of("Código", "Descripción", "Unidad", "Tipo", "Origen", "Clase ABC", "Costo Unit.", "Stock Seg.", "Stock Actual", "Valor Total");
-                    var res = obtenerArticulosAbc(filtros.get("clasificacionAbc"), filtros.get("tipo"), filtros.get("origen"), null, 0, 1000);
+                    String moneda = valoracionInventario.moneda();
+                    headers = List.of("Código", "Descripción", "Unidad", "Tipo", "Origen", "Clase ABC", "Costo Unit. (" + moneda + ")", "Stock Seg.", "Stock Actual", "Valor Total (" + moneda + ")");
+                    var res = obtenerArticulosAbc(filtros.get("clasificacionAbc"), filtros.get("tipo"), filtros.get("origen"), Boolean.parseBoolean(filtros.get("soloActivos")), 0, MAX_FILAS_EXCEL);
                     for (var it : res.datos()) {
-                        rows.add(List.of(it.codigo(), it.descripcion(), it.unidad(), it.tipo(), it.origen(), it.clasificacionAbc(), it.costoUnitario(), it.stockSeguridad(), it.stockActual(), it.valorTotalEstimado()));
+                        rows.add(Arrays.asList(it.codigo(), it.descripcion(), it.unidad(), TextoLegible.de(it.tipo()), TextoLegible.de(it.origen()), it.clasificacionAbc(), it.costoUnitario(), it.stockSeguridad(), it.stockActual(), it.valorTotalEstimado()));
                     }
                 }
-                case "KARDEX_VALORIZADO" -> {
+                case "KARDEX_VALORIZADO", "KARDEX_MOVIMIENTOS" -> {
                     headers = List.of("Fecha", "Tipo", "Código", "Artículo", "Almacén", "Cantidad", "Motivo", "Usuario");
-                    var res = obtenerKardexMovimientos(null, null, filtros.get("tipoMovimiento"), filtros.get("fechaInicio"), filtros.get("fechaFin"), 0, 1000);
+                    var res = obtenerKardexMovimientos(null, null, filtros.get("tipoMovimiento"), filtros.get("fechaInicio"), filtros.get("fechaFin"), 0, MAX_FILAS_EXCEL);
                     for (var it : res.datos()) {
-                        rows.add(List.of(it.fecha(), it.tipoMovimiento(), it.codigoArticulo(), it.nombreArticulo(), it.nombreAlmacen(), it.cantidad(), it.motivo(), it.usuarioNombre()));
+                        rows.add(List.of(it.fecha(), TextoLegible.de(it.tipoMovimiento()), it.codigoArticulo(), it.nombreArticulo(), it.nombreAlmacen(), it.cantidad(), it.motivo(), it.usuarioNombre()));
                     }
                 }
                 case "MPS_CUMPLIMIENTO" -> {
                     headers = List.of("Semana", "Año", "Código", "Artículo", "Pronóstico", "Pedidos Firmes", "MPS Final", "ATP");
-                    var res = obtenerMpsCumplimiento(null, null, 0, 1000);
+                    var res = obtenerMpsCumplimiento(anioDe(filtros), null, 0, MAX_FILAS_EXCEL);
                     for (var it : res.datos()) {
                         rows.add(List.of(it.semana(), it.anio(), it.codigoArticulo(), it.nombreArticulo(), it.pronostico(), it.pedidosFirmes(), it.mpsFinal(), it.disponibleParaPrometer()));
                     }
                 }
                 case "PEDIDOS_CLIENTES" -> {
                     headers = List.of("Código Pedido", "Cliente", "Emisión", "Comprometida", "Estado", "Líneas", "Cantidad Total");
-                    var res = obtenerPedidosClientes(filtros.get("estado"), filtros.get("cliente"), 0, 1000);
+                    var res = obtenerPedidosClientes(filtros.get("estado"), filtros.get("cliente"), 0, MAX_FILAS_EXCEL);
                     for (var it : res.datos()) {
-                        rows.add(List.of(it.codigoPedido(), it.cliente(), it.fechaEmision(), it.fechaComprometida(), it.estado(), it.totalLineas(), it.cantidadTotal()));
+                        rows.add(List.of(it.codigoPedido(), it.cliente(), it.fechaEmision(), it.fechaComprometida(), TextoLegible.de(it.estado()), it.totalLineas(), it.cantidadTotal()));
                     }
                 }
                 default -> {
@@ -557,6 +572,21 @@ public class CatalogoReportesService {
         }
     }
 
+    private static String nombreReporte(String codigoReporte) {
+        return switch (codigoReporte.toUpperCase()) {
+            case "CATALOGO_ABC" -> "Catálogo de Artículos Valorizado ABC";
+            case "KARDEX_VALORIZADO", "KARDEX_MOVIMIENTOS" -> "Kárdex de Movimientos";
+            case "MPS_CUMPLIMIENTO" -> "Programa Maestro de Producción (MPS)";
+            case "PEDIDOS_CLIENTES" -> "Cartera de Pedidos de Clientes";
+            default -> TextoLegible.de(codigoReporte);
+        };
+    }
+
+    private static Integer anioDe(Map<String, String> filtros) {
+        String anio = filtros.get("anio");
+        return anio != null && !anio.isBlank() ? Integer.valueOf(anio.trim()) : null;
+    }
+
     public byte[] exportarReporteGeneralPdf(String codigoReporte, Map<String, String> filtros) {
         Document document = new Document(PageSize.A4.rotate(), 20, 20, 25, 25);
         ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -569,40 +599,46 @@ public class CatalogoReportesService {
             Font fontHeader = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9, Color.WHITE);
             Font fontData = FontFactory.getFont(FontFactory.HELVETICA, 8, new Color(51, 65, 85));
 
-            Paragraph titulo = new Paragraph("NexoMRP — Reporte Oficial: " + codigoReporte.replace("_", " "), fontTitulo);
+            Paragraph titulo = new Paragraph("NexoMRP — Reporte Oficial: " + nombreReporte(codigoReporte), fontTitulo);
             titulo.setSpacingAfter(10);
             document.add(titulo);
 
             List<String> headers = new ArrayList<>();
             List<List<Object>> rows = new ArrayList<>();
+            long totalRegistros = 0;
 
             switch (codigoReporte.toUpperCase()) {
                 case "CATALOGO_ABC" -> {
-                    headers = List.of("Código", "Descripción", "Unidad", "Tipo", "Clase", "Costo", "Stock Seg.", "Stock", "Valor Est.");
-                    var res = obtenerArticulosAbc(filtros.get("clasificacionAbc"), filtros.get("tipo"), filtros.get("origen"), null, 0, 500);
+                    String moneda = valoracionInventario.moneda();
+                    headers = List.of("Código", "Descripción", "Unidad", "Tipo", "Clase", "Costo (" + moneda + ")", "Stock Seg.", "Stock", "Valor Est. (" + moneda + ")");
+                    var res = obtenerArticulosAbc(filtros.get("clasificacionAbc"), filtros.get("tipo"), filtros.get("origen"), Boolean.parseBoolean(filtros.get("soloActivos")), 0, MAX_FILAS_PDF);
+                    totalRegistros = res.totalRegistros();
                     for (var it : res.datos()) {
-                        rows.add(List.of(it.codigo(), it.descripcion(), it.unidad(), it.tipo(), it.clasificacionAbc(), it.costoUnitario(), it.stockSeguridad(), it.stockActual(), it.valorTotalEstimado()));
+                        rows.add(Arrays.asList(it.codigo(), it.descripcion(), it.unidad(), TextoLegible.de(it.tipo()), it.clasificacionAbc(), it.costoUnitario(), it.stockSeguridad(), it.stockActual(), it.valorTotalEstimado()));
                     }
                 }
-                case "KARDEX_VALORIZADO" -> {
+                case "KARDEX_VALORIZADO", "KARDEX_MOVIMIENTOS" -> {
                     headers = List.of("Fecha", "Tipo", "Código", "Artículo", "Almacén", "Cantidad", "Motivo", "Usuario");
-                    var res = obtenerKardexMovimientos(null, null, filtros.get("tipoMovimiento"), filtros.get("fechaInicio"), filtros.get("fechaFin"), 0, 500);
+                    var res = obtenerKardexMovimientos(null, null, filtros.get("tipoMovimiento"), filtros.get("fechaInicio"), filtros.get("fechaFin"), 0, MAX_FILAS_PDF);
+                    totalRegistros = res.totalRegistros();
                     for (var it : res.datos()) {
-                        rows.add(List.of(it.fecha(), it.tipoMovimiento(), it.codigoArticulo(), it.nombreArticulo(), it.nombreAlmacen(), it.cantidad(), it.motivo(), it.usuarioNombre()));
+                        rows.add(List.of(it.fecha(), TextoLegible.de(it.tipoMovimiento()), it.codigoArticulo(), it.nombreArticulo(), it.nombreAlmacen(), it.cantidad(), it.motivo(), it.usuarioNombre()));
                     }
                 }
                 case "MPS_CUMPLIMIENTO" -> {
                     headers = List.of("Sem.", "Año", "Código", "Artículo", "Pronóstico", "Firmes", "MPS", "ATP");
-                    var res = obtenerMpsCumplimiento(null, null, 0, 500);
+                    var res = obtenerMpsCumplimiento(anioDe(filtros), null, 0, MAX_FILAS_PDF);
+                    totalRegistros = res.totalRegistros();
                     for (var it : res.datos()) {
                         rows.add(List.of(it.semana(), it.anio(), it.codigoArticulo(), it.nombreArticulo(), it.pronostico(), it.pedidosFirmes(), it.mpsFinal(), it.disponibleParaPrometer()));
                     }
                 }
                 case "PEDIDOS_CLIENTES" -> {
                     headers = List.of("Pedido", "Cliente", "Emisión", "Compromiso", "Estado", "Líneas", "Total Uds");
-                    var res = obtenerPedidosClientes(filtros.get("estado"), filtros.get("cliente"), 0, 500);
+                    var res = obtenerPedidosClientes(filtros.get("estado"), filtros.get("cliente"), 0, MAX_FILAS_PDF);
+                    totalRegistros = res.totalRegistros();
                     for (var it : res.datos()) {
-                        rows.add(List.of(it.codigoPedido(), it.cliente(), it.fechaEmision(), it.fechaComprometida(), it.estado(), it.totalLineas(), it.cantidadTotal()));
+                        rows.add(List.of(it.codigoPedido(), it.cliente(), it.fechaEmision(), it.fechaComprometida(), TextoLegible.de(it.estado()), it.totalLineas(), it.cantidadTotal()));
                     }
                 }
                 default -> {
@@ -632,6 +668,10 @@ public class CatalogoReportesService {
             }
 
             document.add(table);
+            if (totalRegistros > rows.size()) {
+                document.add(new Paragraph("Se muestran " + rows.size() + " de " + totalRegistros
+                        + " registros. El archivo de Excel los trae todos.", fontData));
+            }
             document.close();
             return out.toByteArray();
         } catch (Exception e) {
@@ -803,84 +843,58 @@ public class CatalogoReportesService {
 
     public AnaliticaParetoAbcDto obtenerAnaliticaParetoAbc() {
         Long tenantId = resolveTenantId();
+        Valoracion valoracion = valoracionInventario.valorarExistencias(tenantId);
+        BigDecimal capitalTotal = valoracion.valorTotal();
 
         // 1. Resumen por Clase ABC
-        String sqlCategorias = "SELECT a.clasificacion_abc, COUNT(a.id_articulo), " +
-                "COALESCE(SUM(COALESCE(a.consumo_anual, 0) * (SELECT COALESCE(SUM(s.cantidad_disponible), 0) FROM stock s WHERE s.id_articulo = a.id_articulo AND s.id_empresa = :tenantId)), 0) AS valor_total " +
-                "FROM articulo a " +
-                "WHERE a.id_empresa = :tenantId AND a.activo = true " +
-                "GROUP BY a.clasificacion_abc ORDER BY a.clasificacion_abc ASC";
-
-        Query qCat = entityManager.createNativeQuery(sqlCategorias);
-        qCat.setParameter("tenantId", tenantId);
-
-        @SuppressWarnings("unchecked")
-        List<Object[]> rowsCat = qCat.getResultList();
-
-        BigDecimal capitalTotal = BigDecimal.ZERO;
-        long totalArticulos = 0;
-        List<CategoriaAbcResumen> catList = new ArrayList<>();
-
-        for (Object[] r : rowsCat) {
-            BigDecimal val = r[2] != null ? new BigDecimal(r[2].toString()).setScale(2, RoundingMode.HALF_UP) : BigDecimal.ZERO;
-            capitalTotal = capitalTotal.add(val);
-            totalArticulos += ((Number) r[1]).longValue();
+        Map<String, List<ArticuloValorizado>> porClase = new TreeMap<>();
+        for (ArticuloValorizado articulo : valoracion.articulos()) {
+            porClase.computeIfAbsent(articulo.clase(), clase -> new ArrayList<>()).add(articulo);
         }
 
-        for (Object[] r : rowsCat) {
-            String clase = r[0] != null ? r[0].toString() : "C";
-            long count = ((Number) r[1]).longValue();
-            BigDecimal val = r[2] != null ? new BigDecimal(r[2].toString()).setScale(2, RoundingMode.HALF_UP) : BigDecimal.ZERO;
+        List<CategoriaAbcResumen> catList = new ArrayList<>();
+        for (var entrada : porClase.entrySet()) {
+            BigDecimal val = entrada.getValue().stream()
+                    .map(ArticuloValorizado::valor)
+                    .filter(Objects::nonNull)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
             BigDecimal pct = BigDecimal.ZERO;
             if (capitalTotal.compareTo(BigDecimal.ZERO) > 0) {
                 pct = val.multiply(BigDecimal.valueOf(100)).divide(capitalTotal, 1, RoundingMode.HALF_UP);
             }
-            catList.add(new CategoriaAbcResumen(clase, count, val, pct));
+            catList.add(new CategoriaAbcResumen(entrada.getKey(), entrada.getValue().size(), val, pct));
         }
 
-        // 2. Top Artículos para Curva de Pareto 80/20
-        String sqlTop = "SELECT a.codigo, a.descripcion, a.clasificacion_abc, " +
-                "COALESCE((SELECT SUM(s.cantidad_disponible) FROM stock s WHERE s.id_articulo = a.id_articulo AND s.id_empresa = :tenantId), 0) AS existencia, " +
-                "COALESCE(a.consumo_anual, 0) AS costo, " +
-                "COALESCE(a.consumo_anual, 0) * COALESCE((SELECT SUM(s.cantidad_disponible) FROM stock s WHERE s.id_articulo = a.id_articulo AND s.id_empresa = :tenantId), 0) AS valor_total " +
-                "FROM articulo a " +
-                "WHERE a.id_empresa = :tenantId AND a.activo = true " +
-                "ORDER BY valor_total DESC, a.codigo ASC";
+        // 2. Top Artículos para Curva de Pareto 80/20: solo los que retienen valor
+        List<ArticuloValorizado> mayores = valoracion.articulos().stream()
+                .filter(a -> a.valor() != null && a.valor().signum() > 0)
+                .sorted(Comparator.comparing(ArticuloValorizado::valor).reversed()
+                        .thenComparing(ArticuloValorizado::codigo))
+                .limit(15)
+                .toList();
 
-        Query qTop = entityManager.createNativeQuery(sqlTop);
-        qTop.setParameter("tenantId", tenantId);
-        qTop.setMaxResults(15);
-
-        @SuppressWarnings("unchecked")
-        List<Object[]> rowsTop = qTop.getResultList();
         List<TopArticuloCapital> topList = new ArrayList<>();
-
         BigDecimal acumulado = BigDecimal.ZERO;
-        for (Object[] r : rowsTop) {
-            BigDecimal val = r[5] != null ? new BigDecimal(r[5].toString()).setScale(2, RoundingMode.HALF_UP) : BigDecimal.ZERO;
-            acumulado = acumulado.add(val);
-            BigDecimal pctAcumulado = BigDecimal.ZERO;
-            if (capitalTotal.compareTo(BigDecimal.ZERO) > 0) {
-                pctAcumulado = acumulado.multiply(BigDecimal.valueOf(100)).divide(capitalTotal, 1, RoundingMode.HALF_UP);
-                if (pctAcumulado.compareTo(BigDecimal.valueOf(100)) > 0) {
-                    pctAcumulado = BigDecimal.valueOf(100);
-                }
-            }
+        for (ArticuloValorizado articulo : mayores) {
+            acumulado = acumulado.add(articulo.valor());
+            BigDecimal pctAcumulado = acumulado.multiply(BigDecimal.valueOf(100)).divide(capitalTotal, 1, RoundingMode.HALF_UP);
 
             topList.add(new TopArticuloCapital(
-                    r[0] != null ? r[0].toString() : "",
-                    r[1] != null ? r[1].toString() : "",
-                    r[2] != null ? r[2].toString() : "C",
-                    r[3] != null ? new BigDecimal(r[3].toString()).setScale(2, RoundingMode.HALF_UP) : BigDecimal.ZERO,
-                    r[4] != null ? new BigDecimal(r[4].toString()).setScale(2, RoundingMode.HALF_UP) : BigDecimal.ZERO,
-                    val,
+                    articulo.codigo(),
+                    articulo.descripcion(),
+                    articulo.clase(),
+                    articulo.existencia().setScale(2, RoundingMode.HALF_UP),
+                    articulo.costoUnitario(),
+                    articulo.valor(),
                     pctAcumulado
             ));
         }
 
         return new AnaliticaParetoAbcDto(
                 capitalTotal.setScale(2, RoundingMode.HALF_UP),
-                totalArticulos,
+                valoracion.moneda(),
+                valoracion.articulosSinCosto(),
+                valoracion.articulos().size(),
                 catList,
                 topList
         );

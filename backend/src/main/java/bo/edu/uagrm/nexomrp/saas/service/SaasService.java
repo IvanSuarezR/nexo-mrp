@@ -151,6 +151,13 @@ public class SaasService {
         this.almacenRepository = almacenRepository;
     }
 
+    /** Días que trabaja la empresa por semana (5, 6 o 7), los que eligió al registrarse. */
+    @Transactional(readOnly = true)
+    public Optional<Integer> diasLaborablesPorSemana(Long idEmpresa) {
+        return cuestionarioOnboardingRepository.findByIdEmpresa(idEmpresa)
+                .map(bo.edu.uagrm.nexomrp.saas.model.CuestionarioOnboarding::getDiasLaborales);
+    }
+
     @Transactional(readOnly = true)
     public List<PlanSuscripcionResponse> obtenerPlanesDisponibles() {
         return planSuscripcionRepository.findAllByOrderByPrecioMensualAsc()

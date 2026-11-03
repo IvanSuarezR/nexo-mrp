@@ -1,10 +1,12 @@
 package bo.edu.uagrm.nexomrp.reports;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
@@ -32,14 +34,17 @@ public class AsistenteIaReportService {
     private final SuscripcionEmpresaRepository suscripcionEmpresaRepository;
     private final BiReportService biReportService;
     private final ReportService reportService;
+    private final ValoracionInventarioService valoracionInventario;
 
     public AsistenteIaReportService(
             SuscripcionEmpresaRepository suscripcionEmpresaRepository,
             BiReportService biReportService,
-            ReportService reportService) {
+            ReportService reportService,
+            ValoracionInventarioService valoracionInventario) {
         this.suscripcionEmpresaRepository = suscripcionEmpresaRepository;
         this.biReportService = biReportService;
         this.reportService = reportService;
+        this.valoracionInventario = valoracionInventario;
     }
 
     public AsistenteIaConsultaResponse procesarConsulta(AsistenteIaConsultaRequest request) {
@@ -114,25 +119,31 @@ public class AsistenteIaReportService {
         } else if (contieneAlguno(textoLimpio, "valor", "cuanto vale", "costo", "dinero", "capital", "plata", "inversion", "monto")) {
             intencion = "VALOR_INVENTARIO";
             BiDashboardResponse bi = biReportService.obtenerDashboardBi();
-            BigDecimal valorInv = bi.kpis().stream()
-                    .filter(k -> "VALOR_INVENTARIO".equals(k.clave()))
-                    .map(ReportDtos.BiKpiItem::valor)
-                    .findFirst()
-                    .orElse(BigDecimal.ZERO);
+            ValoracionInventarioService.Valoracion valoracion = valoracionInventario.valorarExistencias(tenantId);
             BigDecimal totalArt = bi.kpis().stream()
                     .filter(k -> "ARTICULOS_TOTAL".equals(k.clave()))
                     .map(ReportDtos.BiKpiItem::valor)
                     .findFirst()
                     .orElse(BigDecimal.ZERO);
 
-            mensajeTexto = String.format(
-                    "**Valorización de Stock:** El inventario físico disponible en planta tiene un valor estimado de **$%s USD**, correspondiente a **%s artículos** activos monitoreados.",
-                    valorInv,
+            mensajeTexto = String.format(Locale.US,
+                    "**Valorización de Stock:** El inventario físico disponible en planta tiene un valor estimado de **%s %,.2f**, correspondiente a **%s artículos** activos monitoreados. Se calcula con el precio del proveedor para lo comprado y el costo de materiales de la BOM para lo fabricado.",
+                    valoracion.moneda(),
+                    valoracion.valorTotal(),
                     totalArt
             );
+            if (valoracion.articulosSinCosto() == 1) {
+                mensajeTexto += " **1 artículo** con existencias no tiene costo registrado y no suma a este valor.";
+            } else if (valoracion.articulosSinCosto() > 1) {
+                mensajeTexto += String.format(
+                        " **%d artículos** con existencias no tienen costo registrado y no suman a este valor.",
+                        valoracion.articulosSinCosto()
+                );
+            }
             mensajeVoz = String.format(
-                    "El valor estimado de tus existencias físicas es de %s dólares distribuidos en almacenes.",
-                    valorInv
+                    "El valor estimado de tus existencias físicas es de %s %s distribuidos en almacenes.",
+                    valoracion.valorTotal().setScale(0, RoundingMode.HALF_UP).toPlainString(),
+                    nombreMoneda(valoracion.moneda())
             );
             tipoVisualizacion = "LISTA";
             bi.inventarioPorClaseAbc().forEach(s -> {
@@ -278,6 +289,15 @@ public class AsistenteIaReportService {
                 metadata,
                 datos
         );
+    }
+
+    /** La voz dice el nombre de la moneda: "BOB" leído letra por letra no se entiende. */
+    private String nombreMoneda(String moneda) {
+        return switch (moneda) {
+            case "BOB" -> "bolivianos";
+            case "USD" -> "dólares";
+            default -> moneda;
+        };
     }
 
     private String normalizar(String str) {

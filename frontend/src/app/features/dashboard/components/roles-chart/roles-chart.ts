@@ -55,7 +55,7 @@ interface RoleCount {
         </div>
       }
 
-      <div class="pt-3 mt-2 border-t border-slate-100 text-[11px] text-muted text-right">
+      <div class="pt-3 mt-2 border-t border-slate-100 text-meta text-muted text-right">
         Total: <span class="font-bold text-slate-700">{{ totalUsers() }} usuarios</span>
       </div>
     </div>

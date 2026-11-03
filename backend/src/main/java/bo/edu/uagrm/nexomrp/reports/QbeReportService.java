@@ -313,10 +313,7 @@ public class QbeReportService {
                 .findFirst().orElse("TEXTO");
         String texto = String.valueOf(valor);
         return switch (tipo) {
-            case "OPCION" -> {
-                String legible = texto.replace('_', ' ').toLowerCase();
-                yield legible.isEmpty() ? legible : Character.toUpperCase(legible.charAt(0)) + legible.substring(1);
-            }
+            case "OPCION" -> TextoLegible.de(texto);
             case "BOOLEANO" -> Boolean.parseBoolean(texto) ? "Sí" : "No";
             default -> texto;
         };

@@ -18,7 +18,7 @@
           [attr.aria-current]="paso() === 'plan' ? 'step' : null">
           <span class="flex h-5 w-5 items-center justify-center rounded-full text-meta"
             [class]="paso() === 'plan' ? 'bg-brand text-[var(--tenant-primary-contrast)]' : 'bg-emerald-600 text-white'">
-            @if (paso() === 'plan') { 1 } @else { <i class="pi pi-check text-[9px]" aria-hidden="true"></i> }
+            @if (paso() === 'plan') { 1 } @else { <i class="pi pi-check text-meta" aria-hidden="true"></i> }
           </span>
           Elige tu plan
         </li>
@@ -106,7 +106,7 @@
             <ul class="mt-2 flex-1 space-y-1.5 text-meta text-ink">
               @for (novedad of resumen.novedades; track novedad) {
                 <li class="flex items-start gap-2">
-                  <i class="pi pi-check mt-0.5 text-[11px] text-emerald-600" aria-hidden="true"></i>{{ novedad }}
+                  <i class="pi pi-check mt-0.5 text-meta text-emerald-600" aria-hidden="true"></i>{{ novedad }}
                 </li>
               }
             </ul>
@@ -135,7 +135,7 @@
           aria-controls="comparacion-planes"
           class="inline-flex shrink-0 items-center gap-1.5 font-semibold text-brand hover:underline">
           {{ verComparacion() ? 'Ocultar la comparación' : 'Comparar planes en detalle' }}
-          <i class="pi text-[10px]" [class.pi-chevron-down]="!verComparacion()" [class.pi-chevron-up]="verComparacion()" aria-hidden="true"></i>
+          <i class="pi text-meta" [class.pi-chevron-down]="!verComparacion()" [class.pi-chevron-up]="verComparacion()" aria-hidden="true"></i>
         </button>
       </div>
       @if (verComparacion()) {
@@ -178,10 +178,10 @@
           @if (resumenSeleccionado(); as r) {
             <ul class="space-y-1.5 text-meta text-ink">
               @for (novedad of r.novedades; track novedad) {
-                <li class="flex items-start gap-2"><i class="pi pi-check mt-0.5 text-[11px] text-emerald-600" aria-hidden="true"></i>{{ novedad }}</li>
+                <li class="flex items-start gap-2"><i class="pi pi-check mt-0.5 text-meta text-emerald-600" aria-hidden="true"></i>{{ novedad }}</li>
               }
               @for (limite of r.limites; track limite.icono) {
-                <li class="flex items-start gap-2"><i class="pi {{ limite.icono }} mt-0.5 text-[11px] text-muted" aria-hidden="true"></i>{{ limite.texto }}</li>
+                <li class="flex items-start gap-2"><i class="pi {{ limite.icono }} mt-0.5 text-meta text-muted" aria-hidden="true"></i>{{ limite.texto }}</li>
               }
             </ul>
           }

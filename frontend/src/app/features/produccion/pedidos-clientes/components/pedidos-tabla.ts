@@ -14,26 +14,26 @@ import { CampoOrdenacionPedido } from '../services/pedidos.store';
   template: `
     <div class="bg-white rounded-xl border border-line shadow-xs overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-[0.8125rem] min-w-[1040px]">
+        <table class="w-full text-left border-collapse text-[0.8125rem] min-w-[860px]">
           <thead>
-            <tr class="border-b border-line bg-subtle text-[0.6875rem] font-semibold text-muted uppercase tracking-wider">
+            <tr class="border-b border-line bg-subtle text-meta font-semibold text-muted uppercase tracking-wider">
               <th
-                class="py-2.5 px-3.5 min-w-[150px] cursor-pointer select-none hover:text-ink transition-colors"
+                class="py-2.5 px-3.5 min-w-[110px] cursor-pointer select-none hover:text-ink transition-colors"
                 (click)="onSort('codigoPedido')"
                 title="Ordenar por código">
                 <div class="flex items-center gap-1.5">
                   <span>Código</span>
-                  <i [class]="getSortIcon('codigoPedido')" class="text-[10px]"></i>
+                  <i [class]="getSortIcon('codigoPedido')" class="text-meta"></i>
                 </div>
               </th>
 
               <th
-                class="py-2.5 px-3.5 min-w-[180px] cursor-pointer select-none hover:text-ink transition-colors"
+                class="py-2.5 px-3.5 min-w-[180px] w-[30%] cursor-pointer select-none hover:text-ink transition-colors"
                 (click)="onSort('cliente')"
                 title="Ordenar por cliente">
                 <div class="flex items-center gap-1.5">
                   <span>Cliente</span>
-                  <i [class]="getSortIcon('cliente')" class="text-[10px]"></i>
+                  <i [class]="getSortIcon('cliente')" class="text-meta"></i>
                 </div>
               </th>
 
@@ -45,7 +45,7 @@ import { CampoOrdenacionPedido } from '../services/pedidos.store';
                 title="Ordenar por fecha comprometida">
                 <div class="flex items-center gap-1.5">
                   <span>Comprometida</span>
-                  <i [class]="getSortIcon('fechaComprometida')" class="text-[10px]"></i>
+                  <i [class]="getSortIcon('fechaComprometida')" class="text-meta"></i>
                 </div>
               </th>
 
@@ -74,21 +74,21 @@ import { CampoOrdenacionPedido } from '../services/pedidos.store';
                   (click)="verDetalle.emit(p)"
                   tabindex="0"
                   (keydown.enter)="verDetalle.emit(p)"
-                  class="hover:bg-slate-50/80 transition-colors cursor-pointer group focus:outline-none focus:bg-blue-50/40">
+                  class="hover:bg-slate-50/80 transition-colors cursor-pointer group focus:outline-none focus:bg-brand-soft">
 
                   <td class="py-2.5 px-3.5 text-xs font-mono font-semibold text-brand group-hover:underline">
-                    {{ p.codigoPedido }}
+                    <span class="block max-w-[120px] truncate 2xl:max-w-[260px]" [title]="p.codigoPedido">{{ p.codigoPedido }}</span>
                   </td>
 
                   <td class="py-2.5 px-3.5 text-xs text-ink font-semibold leading-snug">
-                    {{ p.cliente }}
+                    <span class="line-clamp-2 [overflow-wrap:anywhere]" [title]="p.cliente">{{ p.cliente }}</span>
                   </td>
 
-                  <td class="py-2.5 px-3.5 text-xs text-muted font-mono">
+                  <td class="py-2.5 px-3.5 text-xs text-muted font-mono whitespace-nowrap">
                     {{ p.fechaEmision | date: 'dd/MM/yyyy' }}
                   </td>
 
-                  <td class="py-2.5 px-3.5 text-xs text-ink font-mono">
+                  <td class="py-2.5 px-3.5 text-xs text-ink font-mono whitespace-nowrap">
                     {{ p.fechaComprometida | date: 'dd/MM/yyyy' }}
                   </td>
 
@@ -98,7 +98,7 @@ import { CampoOrdenacionPedido } from '../services/pedidos.store';
 
                   <td class="py-2.5 px-3.5 text-center">
                     <span
-                      class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border"
+                      class="inline-flex items-center px-2.5 py-0.5 rounded-full text-meta font-semibold border whitespace-nowrap"
                       [class]="estadoClase(p)">
                       {{ estadoLabel(p) }}
                     </span>
@@ -112,7 +112,7 @@ import { CampoOrdenacionPedido } from '../services/pedidos.store';
                         pTooltip="Ver detalle"
                         tooltipPosition="top"
                         aria-label="Ver detalle del pedido"
-                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-blue-50 transition cursor-pointer">
+                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-brand-soft transition cursor-pointer">
                         <i class="pi pi-eye text-xs"></i>
                       </button>
 
@@ -123,7 +123,7 @@ import { CampoOrdenacionPedido } from '../services/pedidos.store';
                           pTooltip="Editar pedido"
                           tooltipPosition="top"
                           aria-label="Editar pedido"
-                          class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-blue-50 transition cursor-pointer">
+                          class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-brand-soft transition cursor-pointer">
                           <i class="pi pi-pencil text-xs"></i>
                         </button>
                       }
@@ -150,7 +150,7 @@ import { CampoOrdenacionPedido } from '../services/pedidos.store';
                         <i class="pi pi-shopping-cart text-2xl"></i>
                       </div>
                       <p class="font-medium text-slate-700">No se encontraron pedidos</p>
-                      <p class="text-[11px] text-muted">Intenta modificando los filtros o registra un nuevo pedido de cliente.</p>
+                      <p class="text-meta text-muted">Intenta modificando los filtros o registra un nuevo pedido de cliente.</p>
                       <div class="flex items-center gap-2 pt-2">
                         <button
                           type="button"
@@ -162,7 +162,7 @@ import { CampoOrdenacionPedido } from '../services/pedidos.store';
                           <button
                             type="button"
                             (click)="crearNuevo.emit()"
-                            class="px-3 py-1.5 bg-brand hover:bg-brand-strong text-white rounded-lg text-xs font-semibold transition cursor-pointer">
+                            class="px-3 py-1.5 bg-brand hover:bg-brand-strong text-brand-contrast rounded-lg text-xs font-semibold transition cursor-pointer">
                             + Nuevo pedido
                           </button>
                         }

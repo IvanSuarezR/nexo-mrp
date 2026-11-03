@@ -89,6 +89,12 @@ La pasada se ejecuta **después** de persistir las órdenes (no dentro del bucle
    Así se conserva la cadena **pedido → producto terminado → componentes**.
 4. Los artículos se procesan ordenados por `low_level_code` ascendente: los padres siempre se
    resuelven antes que los hijos.
+5. **Artículos fantasma:** no tienen órdenes y, como cada fila de `mrp_pegging` cuelga de una orden,
+   tampoco filas propias. Sus orígenes pasan en la misma semana a sus componentes (`pasarOrigenesDeFantasma`),
+   multiplicados por la cantidad y la merma del BOM, conservando el pedido y el **padre real**: el
+   componente queda colgado del producto que usa el fantasma, también si hay un fantasma dentro de otro. Si
+   el componente apuntara al fantasma, la cadena se cortaría en un artículo sin filas. Solo cuando el
+   fantasma está en el nivel superior (plan maestro directo sobre él) el padre es el propio fantasma.
 
 ### Aproximación documentada
 
@@ -127,6 +133,13 @@ HU-23 ("pegging visible"); la desagregación exacta queda para una mejora poster
 - **`./mvnw verify` (perfil `test`, H2):** *MrpIntegrationTest* **3/3** en verde. La prueba crea un
   pedido firme de 10 PT, ejecuta el MRP y verifica que el componente (`MP-TABLA`, 100 unidades)
   queda con `articuloPadre = PT-MESA` y `pedidoOrigenId = 1`.
+- **Artículos fantasma (`MrpIntegrationTest`, 03/11/2026):** con un producto, un fantasma y sus
+  componentes, cada componente queda con el producto como padre y con el pedido firme, sin filas para el
+  fantasma; también con un fantasma dentro de otro y con el plan maestro sobre el propio fantasma.
+- **Datos de demostración (PostgreSQL 18, 03/11/2026):** en la corrida oficial de Muebles Chiquitanos
+  ninguna fila corresponde a `SE-KIT-001` ni a `SE-KIT-002`, ni como artículo ni como padre. Sus componentes
+  cuelgan de los productos que usan el juego (`CP-CER-001`, de `PT-ROP-001` y `PT-ROP-002`), y el selector de
+  artículo de la pantalla no ofrece los juegos.
 - **Perfil `postgres` (PostgreSQL 16.4):** corrida `PG-E2E-2` con un pedido firme de 40 y MPS de 100.
   El pegging devolvió tres filas coherentes: PT 40 contra el pedido 1, MP 80 contra el pedido 1
   (2 unidades por PT) y MP 120 como pronóstico (`pedidoOrigenId = null`).

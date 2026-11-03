@@ -74,7 +74,7 @@ describe('ArticulosPage - Catálogo y Permisos', () => {
       activateArticulo: vi.fn().mockReturnValue(of({ ...mockArticulo, activo: true })),
       updateArticulo: vi.fn().mockReturnValue(of(mockArticulo)),
       createArticulo: vi.fn().mockReturnValue(of(mockArticulo)),
-      calcularAbc: vi.fn().mockReturnValue(of(void 0)),
+      calcularAbc: vi.fn().mockReturnValue(of({ porValor: true, sinCosto: 0 })),
     };
     unidadesServiceMock = {
       getUnidadesMedida: vi.fn().mockReturnValue(of([{ id: 1, nombre: 'Unidad', simbolo: 'un' }])),

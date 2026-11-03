@@ -26,6 +26,7 @@ export class CalendarioStore {
     this.vistaActiva.set('mes');
     this.excepciones.set([]);
     this.proximasExcepciones.set([]);
+    this.diasLaborables.set(null);
     this.loading.set(false);
     this.error.set(null);
   }
@@ -99,8 +100,16 @@ export class CalendarioStore {
     return mapa;
   });
 
-  // Fines de semana que la empresa trabaja siempre (lo elige al registrarse): no son días especiales.
+  // Días por semana que eligió la empresa al registrarse; null si no los indicó.
+  private readonly diasLaborables = signal<number | null>(null);
+
+  // Fines de semana que la empresa trabaja siempre: no son días especiales. Sin dato del registro se
+  // deducen de las filas cargadas.
   private readonly finesDeSemanaLaborables = computed(() => {
+    const dias = this.diasLaborables();
+    if (dias !== null) {
+      return new Set(dias >= 7 ? [0, 6] : dias === 6 ? [6] : []);
+    }
     const laborables = new Map<number, number>();
     const descansos = new Map<number, number>();
     const fechas = new Set<string>();
@@ -340,6 +349,13 @@ export class CalendarioStore {
 
     this.loading.set(true);
     this.error.set(null);
+
+    if (this.diasLaborables() === null) {
+      this.calendarioService.getSemanaLaboral().subscribe({
+        next: ({ diasLaborables }) => this.diasLaborables.set(diasLaborables),
+        error: () => this.diasLaborables.set(null),
+      });
+    }
 
     this.calendarioService.getCalendario(desde, hasta).subscribe({
       next: (data) => {

@@ -298,17 +298,38 @@ en local las genera y las agrega al archivo. Se prueba en local con
     encendido, una web desplegada que apunta a `localhost` parece funcionar. Revisa las peticiones de
     red en producción.
 
+## Actualización del 03/11: lo que faltaba
+
+Se integraron las tablas a 1280 px (PR #15), los artículos fantasma en el MRP y el valor del inventario, y se
+corrigió lo que esas tres líneas de trabajo dejaron anotado:
+
+- **Clase ABC por impacto económico** (HU-06): consumo anual por costo, con `costos/CostoUnitarioService`.
+- **Letra mínima de 12 px** en toda la app, y **acento azul fijo → color de la empresa** (quedan los azules con
+  significado: clase C, estados y roles). Excel y PDF de Reportes pasan a acciones secundarias.
+- **Táctil:** 44 px con `pointer: coarse` en acciones de fila, pestañas, paginador y barra superior.
+- **Exportados legibles:** `TextoLegible` en vez de `MATERIA_PRIMA` o `EN_PRODUCCION`.
+- **Perfil `local`:** arranca con una H2 nueva (`SaasDataInitializer` usa una transacción propia con su inquilino).
+- **Kits:** editar un fantasma ya no lo convierte en Fabricado, y **Origen** ofrece la opción.
+- **Semana laboral del calendario:** sale del registro (`GET /api/configuracion/calendario/semana-laboral`); solo
+  sin ese dato se deduce de las filas.
+- **Roles:** `DELETE /api/roles/{id}` y botón **Eliminar** para los roles propios sin usuarios; los permisos que
+  ningún endpoint exige (`LEER`, y `ELIMINAR` salvo en MPS) ya no se ofrecen, y las acciones se ven legibles.
+- **Botones de ícono** con `aria-label`; **Guardado** de Políticas de lote se inhabilita sin cambios.
+- **Correo de recuperación:** `deploy-gcp.yml` lo activa solo con los secretos `SMTP_HOST`, `SMTP_USERNAME` y
+  `SMTP_PASSWORD` (opcionales `SMTP_PORT` y `PASSWORD_RECOVERY_FROM`). Sin ellos la pantalla lo dice y el enlace lo
+  da el Admin.
+
+**Cómo se probó.** Además del recorrido, dos pruebas nuevas en `scripts/e2e-web/`, solo para una base local porque
+modifican datos: `barrido.mjs` pulsa todos los botones que no guardan en cada pantalla y con cada rol (921 clics, sin
+errores), y `flujos.mjs` y `flujos-guiados.mjs` llenan y envían los formularios (25 flujos). Se comparó además cada
+llamada HTTP de la web con los controladores, porque ese desajuste fue la causa de las descargas rotas.
+
 ## Pendientes
 
 | Pendiente | Dónde empezar |
 |---|---|
-| Activar el correo de recuperación en producción | Secretos `SMTP_*` y `PASSWORD_RECOVERY_*` en `deploy-gcp.yml` |
+| Activar el correo de recuperación en producción | Necesita una cuenta SMTP: secretos `SMTP_HOST`, `SMTP_USERNAME` y `SMTP_PASSWORD` en GitHub y volver a desplegar |
+| Librería de Python para análisis de datos (punto 4.3 de los requisitos) | No implementada; `scripts/` y `docs/sprint-especial/reportes/` |
 | Clave de la bitácora por empresa | Hoy una sola clave abre todas las bitácoras; separar claves exigiría cifrar cada cadena con una clave derivada |
 | Insignia "Invalid PrimeUI License" en local | Tapa la esquina inferior derecha (también el botón de enviar del asistente); pegar la clave en `license.ts` |
-| Empresas "Industrias E2E" en la base de demostración | Siguen apareciendo en la consola y en Bitácoras |
-| "Capital" en Reportes y valor del inventario en BI | El reporte multiplica consumo anual por existencias (da miles de millones) y el BI usa un valor fijo por clase ABC en "USD", aunque la moneda sea bolivianos. Conviene valorar con el precio del proveedor (`articulo_proveedor`) y el costo por BOM |
-| Artículos fantasma en el MRP | `MrpService` los planifica como orden de **compra**; deberían pasar la necesidad a sus componentes sin generar orden |
-| Tablas cortadas a 1280 px | Artículos, Proveedores, Pedidos, Ejecución MRP, Políticas de lote y Bitácoras se desplazan por dentro y la columna de acciones queda fuera de vista. El recorrido las marca como `tabla-cortada` |
-| Semana laboral en el calendario | La pantalla la deduce de las filas (`finesDeSemanaLaborables`); sería más firme que el backend exponga los días laborales del registro |
-| Advertencias del lint (159, anteriores) | Sobre todo en Reportes, artículos y BOM (`any`, etiquetas sin control asociado) |
-| Asistente: preguntas ambiguas | "¿Cómo doy acceso a alguien?" responde **Crear un rol**; con más preguntas reales, ajustar las claves de `web.json` |
+| Advertencias del lint (103, anteriores) | Sobre todo `any` en Reportes; las etiquetas sin control asociado ya se corrigieron |

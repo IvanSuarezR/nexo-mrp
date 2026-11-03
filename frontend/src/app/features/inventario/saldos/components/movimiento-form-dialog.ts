@@ -96,10 +96,10 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
 
         <!-- 2. ARTÍCULO -->
         <div class="space-y-1">
-          <label class="block text-xs font-semibold text-ink">
+          <label for="movimiento-form-dialog-idArticulo" class="block text-xs font-semibold text-ink">
             Artículo <span class="text-red-500">*</span>
           </label>
-          <p-select
+          <p-select inputId="movimiento-form-dialog-idArticulo"
             formControlName="idArticulo"
             [options]="articulos()"
             optionValue="id"
@@ -113,7 +113,7 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
             <ng-template #selectedItem let-selected>
               @if (selected) {
                 <div class="flex items-center gap-2 truncate">
-                  <span class="font-mono font-semibold text-blue-600">{{ selected.codigo }}</span>
+                  <span class="font-mono font-semibold text-brand">{{ selected.codigo }}</span>
                   <span class="text-muted">—</span>
                   <span class="truncate text-slate-800">{{ selected.descripcion }}</span>
                 </div>
@@ -122,15 +122,15 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
             <ng-template #item let-item>
               <div class="flex flex-col py-0.5">
                 <div class="flex items-center gap-2">
-                  <span class="font-mono font-semibold text-blue-600 text-xs">{{ item.codigo }}</span>
+                  <span class="font-mono font-semibold text-brand text-xs">{{ item.codigo }}</span>
                   <span class="text-xs text-slate-800 truncate">{{ item.descripcion }}</span>
                 </div>
-                <span class="text-[10px] text-muted">Unidad: {{ item.simboloUnidad || item.nombreUnidad || 'un' }}</span>
+                <span class="text-meta text-muted">Unidad: {{ item.simboloUnidad || item.nombreUnidad || 'un' }}</span>
               </div>
             </ng-template>
           </p-select>
           @if (form.get('idArticulo')?.touched && form.get('idArticulo')?.invalid) {
-            <p class="text-[11px] text-red-600">El artículo es requerido.</p>
+            <p class="text-meta text-red-600">El artículo es requerido.</p>
           }
         </div>
 
@@ -138,10 +138,10 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <!-- Almacén -->
           <div class="space-y-1">
-            <label class="block text-xs font-semibold text-ink">
+            <label for="movimiento-form-dialog-idAlmacen" class="block text-xs font-semibold text-ink">
               Almacén <span class="text-red-500">*</span>
             </label>
-            <p-select
+            <p-select inputId="movimiento-form-dialog-idAlmacen"
               formControlName="idAlmacen"
               [options]="almacenes()"
               optionLabel="nombre"
@@ -153,16 +153,16 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
               (onChange)="onAlmacenChange()"
             />
             @if (form.get('idAlmacen')?.touched && form.get('idAlmacen')?.invalid) {
-              <p class="text-[11px] text-red-600">El almacén es requerido.</p>
+              <p class="text-meta text-red-600">El almacén es requerido.</p>
             }
           </div>
 
           <!-- Ubicación (dependiente del almacén) -->
           <div class="space-y-1">
-            <label class="block text-xs font-semibold text-ink">
+            <label for="movimiento-form-dialog-idUbicacion" class="block text-xs font-semibold text-ink">
               Ubicación <span class="text-muted font-normal">(Opcional)</span>
             </label>
-            <p-select
+            <p-select inputId="movimiento-form-dialog-idUbicacion"
               formControlName="idUbicacion"
               [options]="ubicacionesOpciones()"
               optionLabel="label"
@@ -177,16 +177,16 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
 
         <!-- 4. PANEL INFORMATIVO DE DISPONIBILIDAD -->
         @if (form.get('idArticulo')?.value && form.get('idAlmacen')?.value) {
-          <div class="p-3 bg-blue-50/70 border border-blue-200/80 rounded-xl flex items-center justify-between text-xs">
-            <div class="flex items-center gap-2 text-blue-900">
-              <i class="pi pi-box text-blue-600"></i>
+          <div class="p-3 bg-brand-soft border border-line rounded-xl flex items-center justify-between text-xs">
+            <div class="flex items-center gap-2 text-ink">
+              <i class="pi pi-box text-brand"></i>
               <span class="font-medium">Disponible actual en almacén:</span>
             </div>
-            <div class="font-mono font-bold text-sm text-blue-950">
+            <div class="font-mono font-bold text-sm text-ink">
               @if (cargandoSaldo()) {
                 <span class="text-muted text-xs">Consultando...</span>
               } @else {
-                {{ disponibleActual() | number:'1.2-2' }} <span class="text-xs font-normal text-blue-700">{{ unidadArticulo() }}</span>
+                {{ disponibleActual() | number:'1.2-2' }} <span class="text-xs font-normal text-brand">{{ unidadArticulo() }}</span>
               }
             </div>
           </div>
@@ -194,10 +194,10 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
 
         <!-- 5. CANTIDAD -->
         <div class="space-y-1">
-          <label class="block text-xs font-semibold text-ink">
+          <label for="movimiento-form-dialog-cantidad" class="block text-xs font-semibold text-ink">
             Cantidad <span class="text-red-500">*</span>
           </label>
-          <p-inputnumber
+          <p-inputnumber inputId="movimiento-form-dialog-cantidad"
             formControlName="cantidad"
             [min]="0.01"
             [minFractionDigits]="2"
@@ -208,39 +208,39 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
             [inputStyleClass]="'w-full !h-9 text-xs font-mono font-semibold'"
           />
           @if (errorStockInsuficiente()) {
-            <p class="text-[11px] text-red-600 font-medium flex items-center gap-1">
-              <i class="pi pi-exclamation-circle text-[11px]"></i>
+            <p class="text-meta text-red-600 font-medium flex items-center gap-1">
+              <i class="pi pi-exclamation-circle text-meta"></i>
               <span>{{ errorStockInsuficiente() }}</span>
             </p>
           } @else if (form.get('cantidad')?.touched && form.get('cantidad')?.invalid) {
-            <p class="text-[11px] text-red-600">La cantidad debe ser mayor a 0.</p>
+            <p class="text-meta text-red-600">La cantidad debe ser mayor a 0.</p>
           }
         </div>
 
         <!-- 6. MOTIVO -->
         <div class="space-y-1">
           <div class="flex items-center justify-between">
-            <label class="block text-xs font-semibold text-ink">
+            <label for="movimiento-form-dialog-motivo" class="block text-xs font-semibold text-ink">
               Motivo <span class="text-red-500">*</span>
             </label>
-            <span class="text-[10px] text-muted font-mono">
+            <span class="text-meta text-muted font-mono">
               {{ (form.get('motivo')?.value || '').length }}/255
             </span>
           </div>
-          <textarea
+          <textarea id="movimiento-form-dialog-motivo"
             formControlName="motivo"
             rows="2"
             maxlength="255"
             placeholder="Describe la razón del movimiento (ej. Recepción de OC #102, Ajuste por inventario físico, Consumo de taller...)"
-            class="w-full p-2.5 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all resize-none"
+            class="w-full p-2.5 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white transition-all resize-none"
           ></textarea>
           @if (form.get('motivo')?.touched && form.get('motivo')?.invalid) {
-            <p class="text-[11px] text-red-600">El motivo es requerido (máx. 255 caracteres).</p>
+            <p class="text-meta text-red-600">El motivo es requerido (máx. 255 caracteres).</p>
           }
         </div>
 
         <!-- 7. AVISO DE AUDITORÍA -->
-        <div class="flex items-center gap-2 p-2.5 bg-slate-50 border border-slate-200/80 rounded-xl text-slate-600 text-[11px]">
+        <div class="flex items-center gap-2 p-2.5 bg-slate-50 border border-slate-200/80 rounded-xl text-slate-600 text-meta">
           <i class="pi pi-shield text-slate-500 text-xs shrink-0"></i>
           <span>El movimiento queda registrado a nombre de tu usuario.</span>
         </div>
@@ -266,7 +266,7 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
           <button
             type="submit"
             [disabled]="form.invalid || guardando() || !!errorStockInsuficiente()"
-            class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-brand hover:bg-brand-strong disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-xs transition-all cursor-pointer"
+            class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-brand-contrast bg-brand hover:bg-brand-strong disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-xs transition-all cursor-pointer"
           >
             @if (guardando()) {
               <i class="pi pi-spinner animate-spin text-xs"></i>

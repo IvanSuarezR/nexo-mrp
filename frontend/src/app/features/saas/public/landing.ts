@@ -74,20 +74,20 @@ import {
                     class="w-full sm:w-auto shrink-0 px-6 py-3.5 rounded-full bg-[#27e3ab] hover:bg-[#20cf9b] text-slate-950 font-black text-xs shadow-xl shadow-emerald-500/30 transition-all cursor-pointer flex items-center justify-center gap-1.5"
                   >
                     <span>Comenzar gratis</span>
-                    <i class="pi pi-arrow-right text-[10px]"></i>
+                    <i class="pi pi-arrow-right text-meta"></i>
                   </button>
                 </form>
 
                 <!-- MICRO BADGES DE CONFIANZA NEXOMRP -->
-                <div class="flex items-center justify-center lg:justify-start gap-4 pt-3 text-[11px] text-slate-400">
+                <div class="flex items-center justify-center lg:justify-start gap-4 pt-3 text-meta text-slate-400">
                   <span class="flex items-center gap-1">
-                    <i class="pi pi-check text-[#27e3ab] text-[10px]"></i> 14 días gratis
+                    <i class="pi pi-check text-[#27e3ab] text-meta"></i> 14 días gratis
                   </span>
                   <span class="flex items-center gap-1">
-                    <i class="pi pi-check text-[#27e3ab] text-[10px]"></i> Sin tarjeta de crédito
+                    <i class="pi pi-check text-[#27e3ab] text-meta"></i> Sin tarjeta de crédito
                   </span>
                   <span class="flex items-center gap-1">
-                    <i class="pi pi-check text-[#27e3ab] text-[10px]"></i> Configuración en 1 min
+                    <i class="pi pi-check text-[#27e3ab] text-meta"></i> Configuración en 1 min
                   </span>
                 </div>
               </div>
@@ -100,7 +100,7 @@ import {
                   </div>
                   <div>
                     <span class="font-bold text-white block text-xs">Multitenant</span>
-                    <span class="text-[10px] text-slate-400">Varias empresas</span>
+                    <span class="text-meta text-slate-400">Varias empresas</span>
                   </div>
                 </div>
 
@@ -110,7 +110,7 @@ import {
                   </div>
                   <div>
                     <span class="font-bold text-white block text-xs">Seguro</span>
-                    <span class="text-[10px] text-slate-400">Roles y auditoría</span>
+                    <span class="text-meta text-slate-400">Roles y auditoría</span>
                   </div>
                 </div>
 
@@ -120,7 +120,7 @@ import {
                   </div>
                   <div>
                     <span class="font-bold text-white block text-xs">En la nube</span>
-                    <span class="text-[10px] text-slate-400">Acceso 24/7</span>
+                    <span class="text-meta text-slate-400">Acceso 24/7</span>
                   </div>
                 </div>
               </div>
@@ -168,23 +168,23 @@ import {
             <div class="lg:col-span-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-xl text-xs space-y-3">
               <div class="flex items-center justify-between pb-2 border-b border-slate-100">
                 <span class="font-bold text-slate-800">Planificación de producción</span>
-                <span class="text-[10px] text-emerald-700 font-bold bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded">Gantt en vivo</span>
+                <span class="text-meta text-emerald-700 font-bold bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded">Gantt en vivo</span>
               </div>
               <div class="space-y-2.5 py-2">
                 <div class="flex items-center gap-2">
-                  <span class="w-20 text-[9px] text-slate-400 font-medium">Mesa Oficina</span>
+                  <span class="w-20 text-meta text-slate-400 font-medium">Mesa Oficina</span>
                   <div class="flex-1 bg-slate-100 h-3 rounded overflow-hidden">
                     <div class="w-2/3 bg-emerald-500 h-full"></div>
                   </div>
                 </div>
                 <div class="flex items-center gap-2">
-                  <span class="w-20 text-[9px] text-slate-400 font-medium">Silla Ergon.</span>
+                  <span class="w-20 text-meta text-slate-400 font-medium">Silla Ergon.</span>
                   <div class="flex-1 bg-slate-100 h-3 rounded overflow-hidden">
                     <div class="w-1/2 bg-sky-400 h-full"></div>
                   </div>
                 </div>
                 <div class="flex items-center gap-2">
-                  <span class="w-20 text-[9px] text-slate-400 font-medium">Estantería</span>
+                  <span class="w-20 text-meta text-slate-400 font-medium">Estantería</span>
                   <div class="flex-1 bg-slate-100 h-3 rounded overflow-hidden">
                     <div class="w-4/5 bg-amber-400 h-full"></div>
                   </div>
@@ -193,15 +193,15 @@ import {
               <div class="grid grid-cols-3 gap-2.5 pt-3 border-t border-slate-100">
                 <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
                   <i class="pi pi-building text-slate-500 text-lg"></i>
-                  <span class="block font-bold text-[10px] mt-1 text-slate-700">Empresa A</span>
+                  <span class="block font-bold text-meta mt-1 text-slate-700">Empresa A</span>
                 </div>
                 <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center shadow-xs">
                   <i class="pi pi-building text-emerald-600 text-lg"></i>
-                  <span class="block font-bold text-[10px] mt-1 text-emerald-950">Empresa B</span>
+                  <span class="block font-bold text-meta mt-1 text-emerald-950">Empresa B</span>
                 </div>
                 <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
                   <i class="pi pi-building text-slate-500 text-lg"></i>
-                  <span class="block font-bold text-[10px] mt-1 text-slate-700">Empresa C</span>
+                  <span class="block font-bold text-meta mt-1 text-slate-700">Empresa C</span>
                 </div>
               </div>
             </div>
@@ -258,7 +258,7 @@ import {
                       <i [class]="'pi ' + b.icon + ' text-emerald-600 font-bold text-sm'"></i>
                       <h4 class="font-bold text-xs text-slate-900">{{ b.title }}</h4>
                     </div>
-                    <p class="text-[11px] text-slate-500 pl-5">{{ b.description }}</p>
+                    <p class="text-meta text-slate-500 pl-5">{{ b.description }}</p>
                   </div>
                 }
               </div>
@@ -272,7 +272,7 @@ import {
                   class="w-full h-80 object-cover"
                 />
               </div>
-              <span class="absolute -bottom-4 right-6 bg-[#07111e] text-[#27e3ab] border border-emerald-500/30 text-[11px] font-bold px-4 py-1.5 rounded-full shadow-lg">
+              <span class="absolute -bottom-4 right-6 bg-[#07111e] text-[#27e3ab] border border-emerald-500/30 text-meta font-bold px-4 py-1.5 rounded-full shadow-lg">
                 Tu empresa, siempre conectada
               </span>
             </div>
@@ -314,7 +314,7 @@ import {
                 class="px-5 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
               >
                 <span>Anual</span>
-                <span class="bg-emerald-100 text-emerald-800 text-[9px] px-1.5 py-0.5 rounded-full font-black border border-emerald-200">-20%</span>
+                <span class="bg-emerald-100 text-emerald-800 text-meta px-1.5 py-0.5 rounded-full font-black border border-emerald-200">-20%</span>
               </button>
             </div>
           </div>
@@ -332,7 +332,7 @@ import {
                 [class.shadow-sm]="!esPopular(p.nombre)"
               >
                 @if (esPopular(p.nombre)) {
-                  <span class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-emerald-500 text-slate-950 text-[10px] font-black px-4 py-1 rounded-full uppercase tracking-wider shadow-md">
+                  <span class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-emerald-500 text-slate-950 text-meta font-black px-4 py-1 rounded-full uppercase tracking-wider shadow-md">
                     MÁS POPULAR
                   </span>
                 }
@@ -341,7 +341,7 @@ import {
                   <div class="flex items-start justify-between">
                     <div>
                       <h3 class="text-base font-black text-slate-900 tracking-wide uppercase">{{ p.nombre }}</h3>
-                      <p class="text-[11px] text-slate-500 mt-2 min-h-[34px] leading-relaxed">
+                      <p class="text-meta text-slate-500 mt-2 min-h-[34px] leading-relaxed">
                         {{ p.descripcion }}
                       </p>
                     </div>

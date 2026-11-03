@@ -40,23 +40,23 @@ import { AlmacenesService } from '../services/almacenes.service';
         
         <!-- Campo Nombre -->
         <div class="space-y-1">
-          <label class="block text-xs font-semibold text-ink">
+          <label for="almacen-form-dialog-nombre" class="block text-xs font-semibold text-ink">
             Nombre del almacén <span class="text-red-500">*</span>
           </label>
-          <input
+          <input id="almacen-form-dialog-nombre"
             type="text"
             formControlName="nombre"
             maxlength="100"
             placeholder="Ej. Almacén Central de Materia Prima"
-            class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
+            class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white transition-all"
           />
           @if (errorNombre()) {
-            <p class="text-[11px] text-red-600 font-medium flex items-center gap-1">
-              <i class="pi pi-exclamation-circle text-[11px]"></i>
+            <p class="text-meta text-red-600 font-medium flex items-center gap-1">
+              <i class="pi pi-exclamation-circle text-meta"></i>
               <span>{{ errorNombre() }}</span>
             </p>
           } @else if (form.get('nombre')?.touched && form.get('nombre')?.invalid) {
-            <p class="text-[11px] text-red-600">
+            <p class="text-meta text-red-600">
               El nombre es obligatorio (máximo 100 caracteres).
             </p>
           }
@@ -70,7 +70,7 @@ import { AlmacenesService } from '../services/almacenes.service';
                 <span class="text-xs font-semibold text-ink block">
                   Estado del almacén
                 </span>
-                <span class="text-[11px] text-muted">
+                <span class="text-meta text-muted">
                   {{ form.get('activo')?.value ? 'El almacén está activo y disponible' : 'Almacén inactivo' }}
                 </span>
               </div>
@@ -81,13 +81,13 @@ import { AlmacenesService } from '../services/almacenes.service';
             </div>
 
             <!-- Aviso bajo el toggle -->
-            <p class="text-[11px] text-muted flex items-center gap-1.5 pt-1 border-t border-slate-200/60">
+            <p class="text-meta text-muted flex items-center gap-1.5 pt-1 border-t border-slate-200/60">
               <i class="pi pi-info-circle text-muted text-xs shrink-0"></i>
               <span>No se puede desactivar un almacén con stock disponible.</span>
             </p>
 
             @if (!canDesactivar()) {
-              <p class="text-[10px] text-amber-600 font-medium">
+              <p class="text-meta text-amber-600 font-medium">
                 No tienes permiso para desactivar almacenes (ALMACENES_DESACTIVAR).
               </p>
             }
@@ -115,7 +115,7 @@ import { AlmacenesService } from '../services/almacenes.service';
           <button
             type="submit"
             [disabled]="form.invalid || guardando()"
-            class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-brand hover:bg-brand-strong disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-xs transition-all cursor-pointer"
+            class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-brand-contrast bg-brand hover:bg-brand-strong disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-xs transition-all cursor-pointer"
           >
             @if (guardando()) {
               <i class="pi pi-spinner animate-spin text-xs"></i>

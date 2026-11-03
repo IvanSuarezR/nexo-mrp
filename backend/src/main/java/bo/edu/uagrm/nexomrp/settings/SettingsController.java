@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
+import bo.edu.uagrm.nexomrp.saas.service.SaasService;
 import jakarta.validation.Valid;
 
 @RestController
@@ -24,9 +26,11 @@ import jakarta.validation.Valid;
 public class SettingsController {
 
     private final SettingsService settingsService;
+    private final SaasService saasService;
 
-    public SettingsController(SettingsService settingsService) {
+    public SettingsController(SettingsService settingsService, SaasService saasService) {
         this.settingsService = settingsService;
+        this.saasService = saasService;
     }
 
     // --- Parámetros de Sistema ---
@@ -44,6 +48,14 @@ public class SettingsController {
     }
 
     // --- Calendario de Fábrica ---
+    /** {@code diasLaborables} es null si la empresa no llenó el cuestionario de registro. */
+    @GetMapping("/configuracion/calendario/semana-laboral")
+    @PreAuthorize("hasAuthority('PERMISO_PARAMETROS_SISTEMA_CONSULTAR')")
+    public SettingsDtos.SemanaLaboralResponse getSemanaLaboral() {
+        return new SettingsDtos.SemanaLaboralResponse(
+                saasService.diasLaborablesPorSemana(TenantContext.requireTenantId()).orElse(null));
+    }
+
     @GetMapping("/configuracion/calendario")
     @PreAuthorize("hasAuthority('PERMISO_PARAMETROS_SISTEMA_CONSULTAR')")
     public List<SettingsDtos.CalendarioResponse> listCalendario(

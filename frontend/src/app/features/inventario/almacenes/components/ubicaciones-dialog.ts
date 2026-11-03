@@ -37,7 +37,7 @@ import { UbicacionesService } from '../services/ubicaciones.service';
       <ng-template #header>
         <div class="flex items-center justify-between gap-3 w-full pr-6">
           <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <div class="w-8 h-8 rounded-lg bg-brand-soft text-brand flex items-center justify-center shrink-0">
               <i class="pi pi-map-marker text-sm"></i>
             </div>
             <div>
@@ -47,19 +47,19 @@ import { UbicacionesService } from '../services/ubicaciones.service';
                 </h2>
                 @if (almacen(); as a) {
                   @if (a.activo) {
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-meta font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                       <span class="w-1 h-1 rounded-full bg-emerald-500"></span>
                       <span>Activo</span>
                     </span>
                   } @else {
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-meta font-semibold bg-slate-100 text-slate-600 border border-slate-200">
                       <span class="w-1 h-1 rounded-full bg-slate-400"></span>
                       <span>Inactivo</span>
                     </span>
                   }
                 }
               </div>
-              <p class="text-[11px] text-muted">
+              <p class="text-meta text-muted">
                 Organización física de estanterías, pasillos y posiciones.
               </p>
             </div>
@@ -91,14 +91,14 @@ import { UbicacionesService } from '../services/ubicaciones.service';
                 (keydown.enter)="agregarUbicacion()"
                 maxlength="50"
                 placeholder="Nombre de la nueva ubicación (ej. Pasillo A - Estante 3)..."
-                class="w-full h-8 pl-8 pr-3 bg-white border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand transition-all"
+                class="w-full h-8 pl-8 pr-3 bg-white border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition-all"
               />
             </div>
             <button
               type="button"
               (click)="agregarUbicacion()"
               [disabled]="!nuevoNombre().trim() || agregando()"
-              class="h-8 px-3.5 bg-brand hover:bg-brand-strong disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer inline-flex items-center gap-1.5 shrink-0"
+              class="h-8 px-3.5 bg-brand hover:bg-brand-strong disabled:opacity-50 disabled:cursor-not-allowed text-brand-contrast rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer inline-flex items-center gap-1.5 shrink-0"
             >
               @if (agregando()) {
                 <i class="pi pi-spinner animate-spin text-xs"></i>
@@ -118,10 +118,10 @@ import { UbicacionesService } from '../services/ubicaciones.service';
               type="text"
               [(ngModel)]="filtroTexto"
               placeholder="Buscar ubicación..."
-              class="w-full h-7 pl-7 pr-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:bg-white transition-all"
+              class="w-full h-7 pl-7 pr-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-brand focus:bg-white transition-all"
             />
           </div>
-          <span class="text-[11px] text-muted font-mono shrink-0">
+          <span class="text-meta text-muted font-mono shrink-0">
             {{ ubicacionesFiltradas().length }} de {{ ubicaciones().length }}
           </span>
         </div>
@@ -146,7 +146,7 @@ import { UbicacionesService } from '../services/ubicaciones.service';
         <div class="border border-line rounded-xl overflow-hidden bg-white shadow-2xs">
           <div class="overflow-x-auto max-h-[320px]">
             <table class="w-full text-left border-collapse text-[0.8125rem]">
-              <thead class="sticky top-0 z-10 bg-subtle border-b border-line text-[0.6875rem] font-semibold text-muted uppercase tracking-wider">
+              <thead class="sticky top-0 z-10 bg-subtle border-b border-line text-meta font-semibold text-muted uppercase tracking-wider">
                 <tr>
                   <th class="py-2.5 px-3 w-16 text-center">ID</th>
                   <th class="py-2.5 px-3">Ubicación</th>
@@ -175,7 +175,7 @@ import { UbicacionesService } from '../services/ubicaciones.service';
                           {{ filtroTexto() ? 'Sin resultados para la búsqueda' : 'Este almacén aún no tiene ubicaciones' }}
                         </p>
                         @if (!filtroTexto() && almacen()?.activo && canCrear()) {
-                          <p class="text-[11px] text-slate-500">
+                          <p class="text-meta text-slate-500">
                             Usa el campo superior para registrar la primera posición.
                           </p>
                         }
@@ -186,7 +186,7 @@ import { UbicacionesService } from '../services/ubicaciones.service';
                   @for (u of ubicacionesFiltradas(); track u.id) {
                     <tr class="hover:bg-slate-50/70 transition-colors">
                       <!-- ID -->
-                      <td class="py-2 px-3 text-center font-mono text-[11px] text-muted">
+                      <td class="py-2 px-3 text-center font-mono text-meta text-muted">
                         #{{ u.id }}
                       </td>
 
@@ -240,7 +240,7 @@ import { UbicacionesService } from '../services/ubicaciones.service';
                                 tooltipPosition="top"
                                 aria-label="Editar ubicación"
                                 class="w-6 h-6 inline-flex items-center justify-center rounded text-muted hover:text-amber-600 hover:bg-amber-50 transition cursor-pointer">
-                                <i class="pi pi-pencil text-[11px]"></i>
+                                <i class="pi pi-pencil text-meta"></i>
                               </button>
                             }
 
@@ -253,7 +253,7 @@ import { UbicacionesService } from '../services/ubicaciones.service';
                                 tooltipPosition="top"
                                 aria-label="Eliminar ubicación"
                                 class="w-6 h-6 inline-flex items-center justify-center rounded text-muted hover:text-red-600 hover:bg-red-50 transition cursor-pointer">
-                                <i class="pi pi-trash text-[11px]"></i>
+                                <i class="pi pi-trash text-meta"></i>
                               </button>
                             }
 

@@ -25,6 +25,27 @@ Reportes definidos, cada uno con sus filtros:
 
 > Los reportes del MRP necesitan al menos una corrida completada ([9.2](09-mrp.md#92-ejecutar-el-mrp)).
 
+**De dónde sale el valor del inventario**
+
+**Catálogo de Artículos Valorizado ABC**, su **Capital Total** y la pregunta "¿cuál es el valor del
+inventario?" del asistente hacen la misma cuenta, en la moneda de **Administración › Parámetros**:
+
+- **Lo comprado** vale el precio de su proveedor predeterminado o, si no hay uno, el promedio de sus
+  proveedores. Un proveedor dado de baja solo cuenta si el artículo no tiene otro.
+- **Lo fabricado** vale lo que cuestan los materiales de su estructura (BOM) activa, con su merma. No
+  incluye mano de obra ni gastos de fabricación, que el sistema no registra.
+- **Valor Estimado** es existencias por costo, y **Capital Total** suma los artículos activos.
+- Un artículo sin datos, o fabricado con un componente sin precio, muestra **—** y no suma; un aviso dice
+  cuántos están así con existencias. Registra su precio en
+  [Compras › Proveedores](06-catalogo-y-compras.md#63-proveedores) o su estructura en **Productos y BOM ›
+  Estructuras (BOM)**.
+- Si ningún artículo tiene valor todavía, **Top Artículos con Mayor Capital Retenido** lo dice y, a quien
+  puede editar proveedores, le ofrece **Registrar precios**.
+- Los precios se usan tal como están registrados: cambiar la moneda en **Parámetros** no los convierte.
+
+La clase ABC mide lo que se consume al año (consumo anual por costo), no lo que hay hoy en almacén: un
+artículo de clase B o C con muchas existencias puede retener mucho capital, y eso es lo que muestra este panel.
+
 ## 10.2 Consultas QBE
 
 QBE (consulta por ejemplo) arma una consulta a partir de lo que quieres ver, dicho con tus palabras.

@@ -14,7 +14,7 @@
           <h1 class="text-lg sm:text-xl font-bold text-ink tracking-tight">
             Saldos de inventario
           </h1>
-          <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-muted border border-slate-200 font-mono">
+          <span class="px-2 py-0.5 text-meta font-semibold rounded-full bg-slate-100 text-muted border border-slate-200 font-mono">
             {{ store.totalFiltrados() }}
           </span>
         </div>
@@ -41,7 +41,7 @@
           <button
             type="button"
             (click)="abrirNuevoMovimiento()"
-            class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-brand hover:bg-brand-strong active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0">
+            class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-brand hover:bg-brand-strong active:scale-98 text-brand-contrast rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0">
             <i class="pi pi-plus text-xs"></i>
             <span>Registrar nuevo movimiento</span>
           </button>
@@ -74,10 +74,10 @@
       
       <!-- Filtrar por Almacén -->
       <div class="lg:col-span-4 space-y-1">
-        <label class="block text-[11px] font-semibold text-ink">
+        <label for="saldos-inventario-almacenId" class="block text-meta font-semibold text-ink">
           Filtrar por almacén
         </label>
-        <p-select
+        <p-select inputId="saldos-inventario-almacenId"
           [options]="almacenes()"
           [ngModel]="store.almacenId()"
           (ngModelChange)="onAlmacenFiltroChange($event)"
@@ -92,17 +92,17 @@
 
       <!-- Buscar por código o descripción -->
       <div class="lg:col-span-6 space-y-1">
-        <label class="block text-[11px] font-semibold text-ink">
+        <label for="saldos-inventario-searchInput" class="block text-meta font-semibold text-ink">
           Buscar
         </label>
         <div class="relative">
           <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-muted text-xs"></i>
-          <input
+          <input id="saldos-inventario-searchInput"
             type="text"
             [ngModel]="searchInput()"
             (ngModelChange)="onSearchChange($event)"
             placeholder="Buscar por código o descripción..."
-            class="w-full h-9 pl-8 pr-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
+            class="w-full h-9 pl-8 pr-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white transition-all"
           />
         </div>
       </div>
@@ -113,7 +113,7 @@
           <button
             type="button"
             (click)="limpiarFiltros()"
-            class="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-semibold text-brand hover:text-brand-strong hover:bg-blue-50 border border-blue-200 rounded-lg transition-all cursor-pointer">
+            class="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-semibold text-brand hover:text-brand-strong hover:bg-brand-soft border border-line rounded-lg transition-all cursor-pointer">
             <i class="pi pi-filter-slash text-xs"></i>
             <span>Limpiar filtros</span>
           </button>

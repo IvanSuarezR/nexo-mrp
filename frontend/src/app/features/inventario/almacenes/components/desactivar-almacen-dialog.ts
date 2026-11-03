@@ -51,7 +51,7 @@ export type ModoConfirmacionAlmacen = 'DESACTIVAR' | 'REACTIVAR';
               <button
                 type="button"
                 (click)="irASaldosAlmacen()"
-                class="w-full sm:w-auto px-3.5 py-2 text-xs font-semibold text-brand hover:text-brand-strong hover:bg-blue-50 border border-blue-200 rounded-lg transition-all cursor-pointer inline-flex items-center justify-center gap-1.5"
+                class="w-full sm:w-auto px-3.5 py-2 text-xs font-semibold text-brand hover:text-brand-strong hover:bg-brand-soft border border-line rounded-lg transition-all cursor-pointer inline-flex items-center justify-center gap-1.5"
               >
                 <i class="pi pi-box text-xs"></i>
                 <span>Ver saldos de este almacén</span>
@@ -78,22 +78,22 @@ export type ModoConfirmacionAlmacen = 'DESACTIVAR' | 'REACTIVAR';
                   ¿Desactivar el almacén
                   <strong class="font-bold text-amber-950">{{ almacen()?.nombre }}</strong>?
                 </p>
-                <p class="mt-1 text-amber-800 text-[11px]">
+                <p class="mt-1 text-amber-800 text-meta">
                   No podrás desactivarlo si tiene stock disponible. Los movimientos históricos se conservan.
                 </p>
               </div>
             </div>
           } @else {
-            <div class="flex items-start gap-3 p-3.5 bg-blue-50 border border-blue-200/80 rounded-xl text-blue-900">
-              <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center shrink-0 text-blue-600 mt-0.5">
+            <div class="flex items-start gap-3 p-3.5 bg-brand-soft border border-line rounded-xl text-ink">
+              <div class="w-8 h-8 rounded-full bg-brand-soft flex items-center justify-center shrink-0 text-brand mt-0.5">
                 <i class="pi pi-refresh text-base"></i>
               </div>
               <div class="text-xs leading-relaxed">
                 <p>
                   ¿Reactivar el almacén
-                  <strong class="font-bold text-blue-950">{{ almacen()?.nombre }}</strong>?
+                  <strong class="font-bold text-ink">{{ almacen()?.nombre }}</strong>?
                 </p>
-                <p class="mt-1 text-blue-800 text-[11px]">
+                <p class="mt-1 text-ink text-meta">
                   Volverá a estar disponible para recibir y registrar movimientos de stock.
                 </p>
               </div>

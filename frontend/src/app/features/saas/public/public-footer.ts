@@ -31,7 +31,7 @@ import { SeccionesPublicas, SeccionPublica } from './secciones-publicas.service'
           </nav>
         </div>
 
-        <div class="border-t border-slate-800/80 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
+        <div class="border-t border-slate-800/80 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-meta text-slate-500">
           <p>© 2026 NexoMRP. Todos los derechos reservados.</p>
         </div>
 

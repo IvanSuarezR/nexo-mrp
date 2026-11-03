@@ -7,7 +7,7 @@
     <div>
       <div class="flex items-center gap-2">
         <h1 class="text-lg sm:text-xl font-bold text-ink tracking-tight">Pedidos de clientes</h1>
-        <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-muted border border-slate-200 font-mono">
+        <span class="px-2 py-0.5 text-meta font-semibold rounded-full bg-slate-100 text-muted border border-slate-200 font-mono">
           {{ store.totalFiltrados() }}
         </span>
       </div>
@@ -31,7 +31,7 @@
         <button
           type="button"
           (click)="abrirNuevo()"
-          class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-brand hover:bg-brand-strong active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0">
+          class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-brand hover:bg-brand-strong active:scale-98 text-brand-contrast rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0">
           <i class="pi pi-plus text-xs"></i>
           <span>Nuevo pedido</span>
         </button>
@@ -70,7 +70,7 @@
           (ngModelChange)="onSearchInput($event)"
           placeholder="Buscar por cliente..."
           aria-label="Buscar pedidos por cliente"
-          class="w-full h-9 pl-8 pr-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
+          class="w-full h-9 pl-8 pr-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white transition-all"
         />
       </div>
 
@@ -92,7 +92,7 @@
 
       <!-- Rango de fechas comprometidas -->
       <div class="lg:col-span-2">
-        <label for="filtro-pedido-desde" class="block text-[10px] font-semibold text-muted uppercase tracking-wide mb-0.5">
+        <label for="filtro-pedido-desde" class="block text-meta font-semibold text-muted uppercase tracking-wide mb-0.5">
           Comprometido desde
         </label>
         <input
@@ -100,12 +100,12 @@
           id="filtro-pedido-desde"
           [ngModel]="store.desde()"
           (ngModelChange)="onDesdeChange($event)"
-          class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
+          class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white transition-all"
         />
       </div>
 
       <div class="lg:col-span-2">
-        <label for="filtro-pedido-hasta" class="block text-[10px] font-semibold text-muted uppercase tracking-wide mb-0.5">
+        <label for="filtro-pedido-hasta" class="block text-meta font-semibold text-muted uppercase tracking-wide mb-0.5">
           Comprometido hasta
         </label>
         <input
@@ -113,7 +113,7 @@
           id="filtro-pedido-hasta"
           [ngModel]="store.hasta()"
           (ngModelChange)="onHastaChange($event)"
-          class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
+          class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white transition-all"
         />
       </div>
 
@@ -133,7 +133,7 @@
     </div>
 
     @if (store.hayFiltrosActivos()) {
-      <div class="pt-2.5 mt-2.5 border-t border-slate-100 text-[11px] text-slate-500">
+      <div class="pt-2.5 mt-2.5 border-t border-slate-100 text-meta text-slate-500">
         Filtros activos aplicados sobre la fecha comprometida y el cliente.
       </div>
     }

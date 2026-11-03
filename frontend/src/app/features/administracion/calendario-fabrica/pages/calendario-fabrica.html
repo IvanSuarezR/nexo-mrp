@@ -10,7 +10,7 @@
         <h1 class="text-lg sm:text-xl font-bold text-ink tracking-tight">
           Calendario de Fábrica
         </h1>
-        <span class="px-2 py-0.5 text-[11px] font-semibold rounded bg-slate-100 text-muted border border-slate-200 font-mono">
+        <span class="px-2 py-0.5 text-meta font-semibold rounded bg-slate-100 text-muted border border-slate-200 font-mono">
           {{ store.anio() }}
         </span>
       </div>
@@ -79,7 +79,7 @@
             <button
               type="button"
               (click)="store.irHoy()"
-              pTooltip="Ir a hoy"
+              aria-label="Ir a hoy" pTooltip="Ir a hoy"
               tooltipPosition="bottom"
               class="h-7 px-2.5 inline-flex items-center justify-center rounded-lg border border-line bg-white text-xs font-semibold text-ink hover:bg-slate-50 transition cursor-pointer shadow-2xs">
               Hoy

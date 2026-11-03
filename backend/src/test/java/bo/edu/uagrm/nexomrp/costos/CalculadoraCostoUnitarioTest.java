@@ -1,4 +1,4 @@
-package bo.edu.uagrm.nexomrp.reports;
+package bo.edu.uagrm.nexomrp.costos;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -9,8 +9,8 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
-import bo.edu.uagrm.nexomrp.reports.CalculadoraCostoUnitario.Componente;
-import bo.edu.uagrm.nexomrp.reports.CalculadoraCostoUnitario.PrecioProveedor;
+import bo.edu.uagrm.nexomrp.costos.CalculadoraCostoUnitario.Componente;
+import bo.edu.uagrm.nexomrp.costos.CalculadoraCostoUnitario.PrecioProveedor;
 
 class CalculadoraCostoUnitarioTest {
 

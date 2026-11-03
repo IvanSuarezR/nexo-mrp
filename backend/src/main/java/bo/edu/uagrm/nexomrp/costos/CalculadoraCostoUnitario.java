@@ -1,4 +1,4 @@
-package bo.edu.uagrm.nexomrp.reports;
+package bo.edu.uagrm.nexomrp.costos;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

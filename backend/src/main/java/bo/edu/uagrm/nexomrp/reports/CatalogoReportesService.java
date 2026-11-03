@@ -502,14 +502,14 @@ public class CatalogoReportesService {
                     headers = List.of("Código", "Descripción", "Unidad", "Tipo", "Origen", "Clase ABC", "Costo Unit. (" + moneda + ")", "Stock Seg.", "Stock Actual", "Valor Total (" + moneda + ")");
                     var res = obtenerArticulosAbc(filtros.get("clasificacionAbc"), filtros.get("tipo"), filtros.get("origen"), Boolean.parseBoolean(filtros.get("soloActivos")), 0, 1000);
                     for (var it : res.datos()) {
-                        rows.add(Arrays.asList(it.codigo(), it.descripcion(), it.unidad(), it.tipo(), it.origen(), it.clasificacionAbc(), it.costoUnitario(), it.stockSeguridad(), it.stockActual(), it.valorTotalEstimado()));
+                        rows.add(Arrays.asList(it.codigo(), it.descripcion(), it.unidad(), TextoLegible.de(it.tipo()), TextoLegible.de(it.origen()), it.clasificacionAbc(), it.costoUnitario(), it.stockSeguridad(), it.stockActual(), it.valorTotalEstimado()));
                     }
                 }
                 case "KARDEX_VALORIZADO", "KARDEX_MOVIMIENTOS" -> {
                     headers = List.of("Fecha", "Tipo", "Código", "Artículo", "Almacén", "Cantidad", "Motivo", "Usuario");
                     var res = obtenerKardexMovimientos(null, null, filtros.get("tipoMovimiento"), filtros.get("fechaInicio"), filtros.get("fechaFin"), 0, 1000);
                     for (var it : res.datos()) {
-                        rows.add(List.of(it.fecha(), it.tipoMovimiento(), it.codigoArticulo(), it.nombreArticulo(), it.nombreAlmacen(), it.cantidad(), it.motivo(), it.usuarioNombre()));
+                        rows.add(List.of(it.fecha(), TextoLegible.de(it.tipoMovimiento()), it.codigoArticulo(), it.nombreArticulo(), it.nombreAlmacen(), it.cantidad(), it.motivo(), it.usuarioNombre()));
                     }
                 }
                 case "MPS_CUMPLIMIENTO" -> {
@@ -523,7 +523,7 @@ public class CatalogoReportesService {
                     headers = List.of("Código Pedido", "Cliente", "Emisión", "Comprometida", "Estado", "Líneas", "Cantidad Total");
                     var res = obtenerPedidosClientes(filtros.get("estado"), filtros.get("cliente"), 0, 1000);
                     for (var it : res.datos()) {
-                        rows.add(List.of(it.codigoPedido(), it.cliente(), it.fechaEmision(), it.fechaComprometida(), it.estado(), it.totalLineas(), it.cantidadTotal()));
+                        rows.add(List.of(it.codigoPedido(), it.cliente(), it.fechaEmision(), it.fechaComprometida(), TextoLegible.de(it.estado()), it.totalLineas(), it.cantidadTotal()));
                     }
                 }
                 default -> {
@@ -568,6 +568,16 @@ public class CatalogoReportesService {
         }
     }
 
+    private static String nombreReporte(String codigoReporte) {
+        return switch (codigoReporte.toUpperCase()) {
+            case "CATALOGO_ABC" -> "Catálogo de Artículos Valorizado ABC";
+            case "KARDEX_VALORIZADO", "KARDEX_MOVIMIENTOS" -> "Kárdex de Movimientos";
+            case "MPS_CUMPLIMIENTO" -> "Programa Maestro de Producción (MPS)";
+            case "PEDIDOS_CLIENTES" -> "Cartera de Pedidos de Clientes";
+            default -> TextoLegible.de(codigoReporte);
+        };
+    }
+
     private static Integer anioDe(Map<String, String> filtros) {
         String anio = filtros.get("anio");
         return anio != null && !anio.isBlank() ? Integer.valueOf(anio.trim()) : null;
@@ -585,7 +595,7 @@ public class CatalogoReportesService {
             Font fontHeader = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9, Color.WHITE);
             Font fontData = FontFactory.getFont(FontFactory.HELVETICA, 8, new Color(51, 65, 85));
 
-            Paragraph titulo = new Paragraph("NexoMRP — Reporte Oficial: " + codigoReporte.replace("_", " "), fontTitulo);
+            Paragraph titulo = new Paragraph("NexoMRP — Reporte Oficial: " + nombreReporte(codigoReporte), fontTitulo);
             titulo.setSpacingAfter(10);
             document.add(titulo);
 
@@ -598,14 +608,14 @@ public class CatalogoReportesService {
                     headers = List.of("Código", "Descripción", "Unidad", "Tipo", "Clase", "Costo (" + moneda + ")", "Stock Seg.", "Stock", "Valor Est. (" + moneda + ")");
                     var res = obtenerArticulosAbc(filtros.get("clasificacionAbc"), filtros.get("tipo"), filtros.get("origen"), Boolean.parseBoolean(filtros.get("soloActivos")), 0, 500);
                     for (var it : res.datos()) {
-                        rows.add(Arrays.asList(it.codigo(), it.descripcion(), it.unidad(), it.tipo(), it.clasificacionAbc(), it.costoUnitario(), it.stockSeguridad(), it.stockActual(), it.valorTotalEstimado()));
+                        rows.add(Arrays.asList(it.codigo(), it.descripcion(), it.unidad(), TextoLegible.de(it.tipo()), it.clasificacionAbc(), it.costoUnitario(), it.stockSeguridad(), it.stockActual(), it.valorTotalEstimado()));
                     }
                 }
                 case "KARDEX_VALORIZADO", "KARDEX_MOVIMIENTOS" -> {
                     headers = List.of("Fecha", "Tipo", "Código", "Artículo", "Almacén", "Cantidad", "Motivo", "Usuario");
                     var res = obtenerKardexMovimientos(null, null, filtros.get("tipoMovimiento"), filtros.get("fechaInicio"), filtros.get("fechaFin"), 0, 500);
                     for (var it : res.datos()) {
-                        rows.add(List.of(it.fecha(), it.tipoMovimiento(), it.codigoArticulo(), it.nombreArticulo(), it.nombreAlmacen(), it.cantidad(), it.motivo(), it.usuarioNombre()));
+                        rows.add(List.of(it.fecha(), TextoLegible.de(it.tipoMovimiento()), it.codigoArticulo(), it.nombreArticulo(), it.nombreAlmacen(), it.cantidad(), it.motivo(), it.usuarioNombre()));
                     }
                 }
                 case "MPS_CUMPLIMIENTO" -> {
@@ -619,7 +629,7 @@ public class CatalogoReportesService {
                     headers = List.of("Pedido", "Cliente", "Emisión", "Compromiso", "Estado", "Líneas", "Total Uds");
                     var res = obtenerPedidosClientes(filtros.get("estado"), filtros.get("cliente"), 0, 500);
                     for (var it : res.datos()) {
-                        rows.add(List.of(it.codigoPedido(), it.cliente(), it.fechaEmision(), it.fechaComprometida(), it.estado(), it.totalLineas(), it.cantidadTotal()));
+                        rows.add(List.of(it.codigoPedido(), it.cliente(), it.fechaEmision(), it.fechaComprometida(), TextoLegible.de(it.estado()), it.totalLineas(), it.cantidadTotal()));
                     }
                 }
                 default -> {

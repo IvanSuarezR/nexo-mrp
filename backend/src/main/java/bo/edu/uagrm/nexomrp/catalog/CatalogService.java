@@ -2,7 +2,9 @@ package bo.edu.uagrm.nexomrp.catalog;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,6 +13,7 @@ import bo.edu.uagrm.nexomrp.common.BadRequestException;
 import bo.edu.uagrm.nexomrp.common.ConflictException;
 import bo.edu.uagrm.nexomrp.common.NotFoundException;
 import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
+import bo.edu.uagrm.nexomrp.costos.CostoUnitarioService;
 import bo.edu.uagrm.nexomrp.settings.UnidadMedida;
 import bo.edu.uagrm.nexomrp.settings.UnidadMedidaRepository;
 
@@ -22,17 +25,20 @@ public class CatalogService {
     private final UnidadMedidaRepository unidadMedidaRepository;
     private final ParametroPlanificacionRepository parametroPlanificacionRepository;
     private final bo.edu.uagrm.nexomrp.saas.service.LimiteService limiteService;
+    private final CostoUnitarioService costoUnitarioService;
     private final AbcClassificationCalculator abcClassificationCalculator = new AbcClassificationCalculator();
 
     public CatalogService(
             ArticuloRepository articuloRepository,
             UnidadMedidaRepository unidadMedidaRepository,
             ParametroPlanificacionRepository parametroPlanificacionRepository,
-            bo.edu.uagrm.nexomrp.saas.service.LimiteService limiteService) {
+            bo.edu.uagrm.nexomrp.saas.service.LimiteService limiteService,
+            CostoUnitarioService costoUnitarioService) {
         this.articuloRepository = articuloRepository;
         this.unidadMedidaRepository = unidadMedidaRepository;
         this.parametroPlanificacionRepository = parametroPlanificacionRepository;
         this.limiteService = limiteService;
+        this.costoUnitarioService = costoUnitarioService;
     }
 
     @Transactional(readOnly = true)
@@ -152,8 +158,8 @@ public class CatalogService {
     }
 
     public AbcCalculationResult calcularClasificacionAbc() {
-        List<Articulo> articulos = articuloRepository.findActivosForAbcRecalculation(
-                TenantContext.requireTenantId());
+        Long tenantId = TenantContext.requireTenantId();
+        List<Articulo> articulos = articuloRepository.findActivosForAbcRecalculation(tenantId);
         BigDecimal totalConsumption = articulos.stream()
                 .map(Articulo::getConsumoAnual)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -166,17 +172,44 @@ public class CatalogService {
                     "No se puede realizar la clasificación ABC. No existen datos de consumo registrados para realizar el cálculo.");
         }
 
-        abcClassificationCalculator.calculate(articulos)
+        // El impacto económico es consumo por costo (HU-06). Sin ningún precio registrado no hay con qué
+        // valorizar y se clasifica por unidades; con precios, lo que no tiene costo queda en clase C y se avisa.
+        Map<Long, BigDecimal> costos = costoUnitarioService.costosUnitarios(tenantId);
+        boolean porValor = articulos.stream()
+                .anyMatch(articulo -> articulo.getConsumoAnual().signum() > 0 && costos.containsKey(articulo.getId()));
+        Map<Long, BigDecimal> impacto = new HashMap<>();
+        long sinCosto = 0;
+        for (Articulo articulo : articulos) {
+            BigDecimal costo = costos.get(articulo.getId());
+            if (porValor && costo == null && articulo.getConsumoAnual().signum() > 0) {
+                sinCosto++;
+            }
+            impacto.put(articulo.getId(), !porValor
+                    ? articulo.getConsumoAnual()
+                    : articulo.getConsumoAnual().multiply(costo != null ? costo : BigDecimal.ZERO));
+        }
+
+        abcClassificationCalculator.calculate(impacto)
                 .forEach((id, classification) -> articulos.stream()
                         .filter(article -> article.getId().equals(id))
                         .findFirst()
                         .ifPresent(article -> article.setClasificacionAbc(classification)));
 
         articuloRepository.saveAllAndFlush(articulos);
-        return new AbcCalculationResult(listArticulos(null, null, null), articulos.size());
+        return new AbcCalculationResult(listArticulos(null, null, null), articulos.size(),
+                porValor ? CriterioAbc.VALOR : CriterioAbc.UNIDADES, sinCosto);
     }
 
-    public record AbcCalculationResult(List<CatalogDtos.ArticuloResponse> articles, int processedCount) {
+    public enum CriterioAbc {
+        VALOR,
+        UNIDADES
+    }
+
+    public record AbcCalculationResult(
+            List<CatalogDtos.ArticuloResponse> articles,
+            int processedCount,
+            CriterioAbc criterio,
+            long sinCosto) {
     }
 
     // --- Parámetros de Planificación ---

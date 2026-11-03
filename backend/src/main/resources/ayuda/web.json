@@ -718,7 +718,7 @@
       ],
       "pasos": [
         "Abre **Productos y BOM › Artículos** y pulsa **Calcular ABC** › **Calcular**.",
-        "A concentra el 80 % del consumo, B el 15 % y C el 5 %.",
+        "Clasifica por consumo anual por costo: A concentra el 80 % de ese valor, B el 15 % y C el 5 %. Un artículo sin costo queda en clase C; sin ningún precio registrado se usa el consumo en unidades.",
         "Para corregir un artículo a mano pulsa su clase ABC en la fila (**Cambiar clase ABC**)."
       ],
       "ruta": "/articulos",

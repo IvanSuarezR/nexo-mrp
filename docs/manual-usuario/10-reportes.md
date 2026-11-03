@@ -43,8 +43,8 @@ inventario?" del asistente hacen la misma cuenta, en la moneda de **Administraci
   puede editar proveedores, le ofrece **Registrar precios**.
 - Los precios se usan tal como están registrados: cambiar la moneda en **Parámetros** no los convierte.
 
-La clase ABC sale del consumo anual en unidades, no del valor: un artículo caro y de poco consumo, como un
-ropero, puede ser clase C y retener mucho capital.
+La clase ABC mide lo que se consume al año (consumo anual por costo), no lo que hay hoy en almacén: un
+artículo de clase B o C con muchas existencias puede retener mucho capital, y eso es lo que muestra este panel.
 
 ## 10.2 Consultas QBE
 

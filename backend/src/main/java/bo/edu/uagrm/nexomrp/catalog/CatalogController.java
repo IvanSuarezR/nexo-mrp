@@ -76,6 +76,8 @@ public class CatalogController {
         CatalogService.AbcCalculationResult result = catalogService.calcularClasificacionAbc();
         return ResponseEntity.ok()
                 .header("X-ABC-Processed-Count", Integer.toString(result.processedCount()))
+                .header("X-ABC-Criterio", result.criterio().name())
+                .header("X-ABC-Sin-Costo", Long.toString(result.sinCosto()))
                 .body(result.articles());
     }
 

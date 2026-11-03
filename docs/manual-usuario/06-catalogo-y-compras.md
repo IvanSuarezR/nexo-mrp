@@ -32,8 +32,11 @@ volver a cargar la lista.
 **Calcular la clasificación ABC**
 
 1. Pulsa **Calcular ABC**.
-2. Pulsa **Calcular**. NexoMRP clasifica todos los artículos activos según su consumo anual: A
-   concentra el 80 % del consumo, B el 15 % y C el 5 %.
+2. Pulsa **Calcular**. NexoMRP clasifica todos los artículos activos según su impacto económico,
+   es decir, consumo anual por costo unitario: A concentra el 80 % de ese valor, B el 15 % y C el 5 %.
+   El costo sale del precio de proveedor o de la estructura ([10.1](10-reportes.md#101-catálogo-de-reportes)).
+   Un artículo sin costo queda en clase C, y si todavía no hay ningún precio registrado se usa el
+   consumo en unidades; el aviso al terminar dice cuál se usó.
 
 Los parámetros de planificación de cada artículo (lote, stock de seguridad y punto de reorden) se
 definen en **Motor MRP › Políticas de lote** ([9.1](09-mrp.md#91-políticas-de-lote)).

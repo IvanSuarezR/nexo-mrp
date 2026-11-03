@@ -216,7 +216,7 @@ proyectado tiene su propia columna y su texto (`<label for>`) activa el interrup
 ## 3.4 Valor del inventario
 
 El catálogo ABC, la curva de Pareto, el KPI `VALOR_INVENTARIO` del tablero BI y el asistente salen de una
-sola cuenta, en `ValoracionInventarioService`. Antes cada uno tenía la suya, y ninguna era un costo: el
+sola cuenta, en `ValoracionInventarioService` (el costo unitario, en `costos/CostoUnitarioService`). Antes cada uno tenía la suya, y ninguna era un costo: el
 catálogo y el Pareto usaban `articulo.consumo_anual` como si fuera el costo unitario (consumo por existencias
 daba miles de millones) y el BI, un valor fijo por clase ABC (150, 50 o 15) en "USD".
 
@@ -233,10 +233,14 @@ daba miles de millones) y el BI, un valor fijo por clase ABC (150, 50 o 15) en "
 - **Moneda:** `parametro_sistema.moneda`, en `moneda` del Pareto, la `unidad` del KPI, los encabezados del Excel
   y el PDF y la voz del asistente. Los precios no se convierten si la empresa cambia de moneda.
 - **Límites:** es costo de materiales a precio vigente, no un costo contable (sin mano de obra, gastos de
-  fabricación ni costo histórico de lo comprado). La clase ABC sigue saliendo de `consumo_anual` en unidades
-  (`AbcClassificationCalculator`), así que la clase C puede retener más capital que la A.
+  fabricación ni costo histórico de lo comprado).
+- **Clase ABC:** `CatalogService` clasifica por consumo anual por costo (`CostoUnitarioService`), porque la HU-06
+  pide el impacto económico. Lo que no tiene costo queda en clase C y `X-ABC-Sin-Costo` lo cuenta; sin ningún
+  precio registrado clasifica por unidades (`X-ABC-Criterio: UNIDADES`). La clase mide el consumo del año y este
+  panel, lo que hay hoy en almacén: no tienen por qué coincidir.
 
-Pruebas: `CalculadoraCostoUnitarioTest` (reglas) y `ReportIntegrationTest` (API, moneda y exportación sin costo).
+Pruebas: `CalculadoraCostoUnitarioTest` (reglas), `ReportIntegrationTest` (API, moneda y exportación sin costo) y
+`AbcPorValorIntegrationTest` (clase ABC por valor y sus casos sin precio).
 
 Al revisar esto se encontró que los botones de descarga de la web fallaban, y el recorrido no lo notaba porque
 llamaba a la API directamente con los nombres correctos; ahora pulsa los botones:

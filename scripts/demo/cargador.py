@@ -147,7 +147,6 @@ class Carga:
             if any(float(actual.get(k) or 0) != float(parametro[k]) for k in ('stockSeguridad', 'puntoReorden', 'loteMinimo', 'loteMultiplo')) \
                     or actual.get('politicaLote') != parametro['politicaLote']:
                 self.llamar('parametros', 'PUT', ruta, parametro)
-        self.llamar('parametros', 'POST', '/api/articulos/calcular-abc')
 
     # --- Compras y ventas ---------------------------------------------------------------------------
     def cargar_proveedores(self):
@@ -366,6 +365,8 @@ class Carga:
         self.cargar_boms()
         self.cargar_parametros()
         self.cargar_proveedores()
+        # Después de los proveedores: la clase ABC se calcula con sus precios
+        self.llamar('parametros', 'POST', '/api/articulos/calcular-abc')
         self.cargar_pedidos()
         total = self.cargar_movimientos()
         self.dar_de_baja_articulos()

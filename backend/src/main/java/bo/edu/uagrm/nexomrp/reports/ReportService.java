@@ -490,7 +490,7 @@ public class ReportService {
                 c8.setCellValue(f.cantidadFaltante().doubleValue());
                 c8.setCellStyle(numStyle);
 
-                row.createCell(9).setCellValue(f.tipoAccionRecomendada());
+                row.createCell(9).setCellValue(TextoLegible.de(f.tipoAccionRecomendada()));
             }
 
             for (int i = 0; i < cols.length; i++) {
@@ -627,7 +627,7 @@ public class ReportService {
 
                 Color accionColor = "PRODUCCION".equalsIgnoreCase(f.tipoAccionRecomendada())
                         ? new Color(219, 234, 254) : new Color(254, 243, 199);
-                table.addCell(createCell(f.tipoAccionRecomendada(), tdFont, Element.ALIGN_CENTER, accionColor));
+                table.addCell(createCell(TextoLegible.de(f.tipoAccionRecomendada()), tdFont, Element.ALIGN_CENTER, accionColor));
             }
 
             document.add(table);

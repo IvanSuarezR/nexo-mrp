@@ -135,9 +135,13 @@ export type TipoGraficoQbe = 'tabla' | 'barras' | 'donut' | 'lineas';
 export type TipoAgregacionQbe = 'CONTEO' | 'SUMA' | 'PROMEDIO';
 
 export interface QbeGraficoSerieItem {
+  /** Valor real del campo: con él se filtra. */
+  clave: string;
   etiqueta: string;
   valor: number;
   porcentaje: number;
+  /** Porcentaje acumulado de las categorías anteriores: dónde empieza su sector en el donut. */
+  inicio: number;
   color: string;
   detalle?: string;
   registros: number;

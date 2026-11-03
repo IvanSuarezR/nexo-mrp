@@ -30,6 +30,9 @@ import jakarta.persistence.Query;
 @Transactional(readOnly = true)
 public class QbeReportService {
 
+    /** Tope de filas por consulta y por descarga: el tablero BI calcula sobre todas las que recibe. */
+    private static final int MAX_FILAS = 5000;
+
     @PersistenceContext
     private EntityManager entityManager;
 
@@ -114,7 +117,7 @@ public class QbeReportService {
     }
 
     public QbeResultadoResponse ejecutarConsulta(QbeConsultaRequest request) {
-        return ejecutar(request, 100);
+        return ejecutar(request, MAX_FILAS);
     }
 
     private QbeResultadoResponse ejecutar(QbeConsultaRequest request, int tamanoMaximo) {
@@ -276,7 +279,7 @@ public class QbeReportService {
     public ArchivoQbe exportar(QbeConsultaRequest request, String formato) {
         QbeResultadoResponse resultado = ejecutar(new QbeConsultaRequest(
                 request.entidad(), request.filtros(), request.columnas(), request.ordenCampo(),
-                request.ordenDireccion(), 0, 5000), 5000);
+                request.ordenDireccion(), 0, MAX_FILAS), MAX_FILAS);
         QbeEntidadMetadato entidad = metadato(resultado.entidad());
         List<String> titulos = resultado.columnas().stream().map(c -> etiquetaCampo(entidad, c)).toList();
         List<List<String>> filas = new ArrayList<>();

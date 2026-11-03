@@ -65,7 +65,8 @@ Sirve para artículos, existencias por almacén, pedidos de clientes, plan maest
 5. Para afinar, pulsa **Ajustar Filtros Manualmente**: elige la entidad, agrega condiciones
    (contiene, igual a, diferente de, mayor que, menor que) y pulsa **Consultar**.
 6. Descarga el resultado con **Descargar › Excel**, **CSV** o **PDF**, o pulsa **Visualizar en
-   Tablero BI** para graficarlo.
+   Tablero BI** para graficarlo. La tabla muestra los primeros 100 registros; la descarga trae hasta
+   5000.
 
 **Guardar una consulta para usarla otra vez**
 
@@ -76,8 +77,9 @@ Sirve para artículos, existencias por almacén, pedidos de clientes, plan maest
 
 ## 10.3 Tablero BI
 
-**3. Tablero BI** grafica la consulta activa: registros analizados, total de la métrica, promedio por
-grupo y categoría predominante. Elige el **Tipo de Visualización** (barras, circular o tendencia).
+**3. Tablero BI** grafica la consulta activa, hasta 5000 filas: registros analizados, total de la
+métrica, promedio por grupo y categoría predominante. Elige el **Tipo de Visualización** (barras,
+circular o tendencia). Se grafican las 30 categorías mayores; los totales cuentan todas.
 **Editar Filtros en QBE** vuelve a la consulta y **Actualizar BI** recalcula.
 
 ## 10.4 Asistente por voz (plan Avanzado)

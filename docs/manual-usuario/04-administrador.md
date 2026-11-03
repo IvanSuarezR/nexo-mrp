@@ -64,7 +64,9 @@ Si el Admin es quien olvidó la contraseña, el enlace lo genera el equipo de Ne
 Para cambiar los permisos de un rol propio pulsa **Permisos**, marca o desmarca y pulsa **Guardar
 cambios**. Quien tenga ese rol ve los cambios al volver a iniciar sesión.
 
-> Los roles no se borran. Si un rol propio ya no se usa, quítaselo a los usuarios que lo tengan.
+**Eliminar un rol propio**: pulsa el ícono de la papelera en su fila y confirma con **Eliminar rol**. Solo
+se puede si nadie lo tiene; si alguien lo usa, el botón queda inactivo: cámbiale el rol en **Usuarios ›
+Editar usuario** y vuelve a intentarlo. Los roles del sistema no se eliminan.
 
 ## 4.3 Parámetros del sistema
 

@@ -2,6 +2,7 @@ package bo.edu.uagrm.nexomrp.security;
 
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.not;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -138,6 +139,49 @@ public class RolCrossTenantTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(String.format("{\"nombre\":\"%s_EDITADO\",\"permisoIds\":[%d]}", nombreRolB, permisoId)))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("Solo se elimina un rol propio que nadie use: ni el de sistema ni el de otra empresa")
+    void adminB_eliminaSuRolSinUsuarios_yNingunOtro() throws Exception {
+        Long permisoId = permisoRepository.findAll().get(0).getId();
+        String nombreRolB = "TEMPORAL_B_" + System.nanoTime();
+        MvcResult creado = mockMvc.perform(post("/api/roles")
+                .header("Authorization", "Bearer " + tokenAdminB)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(String.format("{\"nombre\":\"%s\",\"permisoIds\":[%d]}", nombreRolB, permisoId)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        Long idRolB = ((Number) JsonPath.read(creado.getResponse().getContentAsString(), "$.id")).longValue();
+
+        mockMvc.perform(delete("/api/roles/" + idRolPlanificador)
+                .header("Authorization", "Bearer " + tokenAdminB))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(delete("/api/roles/" + idRolB)
+                .header("Authorization", "Bearer " + tokenAdminA))
+                .andExpect(status().isNotFound());
+
+        // Con alguien usándolo no se borra
+        Usuario adminB = usuarioRepository.findById(idAdminB).orElseThrow();
+        java.util.Set<Rol> rolesOriginales = new java.util.HashSet<>(
+                usuarioRepository.findGlobalByIdForSuperAdmin(idAdminB).orElseThrow().getRoles());
+        java.util.Set<Rol> conElNuevo = new java.util.HashSet<>(rolesOriginales);
+        conElNuevo.add(rolRepository.findById(idRolB).orElseThrow());
+        adminB.setRoles(conElNuevo);
+        usuarioRepository.save(adminB);
+        mockMvc.perform(delete("/api/roles/" + idRolB)
+                .header("Authorization", "Bearer " + tokenAdminB))
+                .andExpect(status().isConflict());
+
+        adminB.setRoles(rolesOriginales);
+        usuarioRepository.save(adminB);
+        mockMvc.perform(delete("/api/roles/" + idRolB)
+                .header("Authorization", "Bearer " + tokenAdminB))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(get("/api/roles")
+                .header("Authorization", "Bearer " + tokenAdminB))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].nombre", not(hasItem(nombreRolB))));
     }
 
     @Test

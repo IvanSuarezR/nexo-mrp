@@ -15,7 +15,8 @@ volver a cargar la lista.
      se escanea con el celular.
    - **Descripción**.
    - **Tipo de artículo**: materia prima, componente, subensamble o producto terminado.
-   - **Origen**: comprado o fabricado. Decide si el MRP sugiere órdenes de compra o de producción.
+   - **Origen**: comprado o fabricado, que decide si el MRP sugiere órdenes de compra o de producción. Un
+     **fantasma** es un kit sin stock propio: no genera órdenes y su necesidad pasa directo a sus componentes.
    - **Unidad de medida**. Si no existe, créala con **+ Nueva unidad**.
    - **Lead time**: días que tarda en llegar o en fabricarse.
    - **Consumo anual proyectado**: se usa para la clasificación ABC.

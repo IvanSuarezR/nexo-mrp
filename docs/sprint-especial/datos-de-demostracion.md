@@ -94,6 +94,22 @@ acepta una expresión regular para recorrer algunas cuentas.
 
 Para revisar las capturas de un vistazo conviene armar hojas de contacto: con cientos de imágenes, una por una no rinde.
 
+## Pruebas que modifican datos
+
+`recorrido.mjs` mira las pantallas y pulsa las descargas. Para lo demás hay tres pruebas en `scripts/e2e-web/` que se
+niegan a correr fuera de `localhost`, porque cambian datos:
+
+- `barrido.mjs`: abre cada opción del menú con cada rol y pulsa todo lo que no guarda; anota errores de la API, de la
+  consola y botones sin nombre. Personalización guarda sola, así que cambia la apariencia de la empresa.
+- `flujos.mjs`: llena y envía cada **Nuevo…** y la edición de la primera fila.
+- `flujos-guiados.mjs`: los formularios con detalle o varios pasos (rol, pedido, estructura, MPS, MRP, respaldo, QBE…).
+
+```bash
+E2E_WEB_URL=http://localhost:4200 E2E_SALIDA=salida node scripts/e2e-web/barrido.mjs
+```
+
+Usan las mismas variables `DEMO_*` y `SUPER_ADMIN_*`, y Playwright se instala aparte como en el recorrido.
+
 ## Estado en producción (03/11)
 
 - **Carga:** corrió sobre producción en 13 minutos (4833 llamadas), sin avisos ni movimientos rechazados. La repetición

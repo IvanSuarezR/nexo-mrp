@@ -120,7 +120,8 @@ adb reverse tcp:8080 tcp:8080                 # el emulador o el teléfono usan 
   (controller / service / modelo / repo / DTO): `auth`, `catalog`, `bom`, `inventory`,
   `settings`, `security`, `system`, `common`, `config`; Sprint 2: `mrp`, `reports`,
   `notification`, `demand`, `compras`; Sprint Especial: `saas`, `config/tenant`, `auditoria`,
-  `respaldos` y `common/almacenamiento` (archivos locales o Google Cloud Storage).
+  `respaldos` y `common/almacenamiento` (archivos locales o Google Cloud Storage); `costos` (costo
+  unitario con precio de proveedor y BOM, para la clase ABC y el valor del inventario).
 - Un dominio puede usar servicios públicos de otro, pero **no** acceder directamente a sus
   repositorios ni tablas.
 - Migraciones Flyway en `backend/src/main/resources/db/migration/V{n}__nombre.sql`. No edites

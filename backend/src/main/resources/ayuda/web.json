@@ -265,7 +265,8 @@
       "preguntas": [
         "¿Cómo creo un usuario?",
         "¿Cómo agrego a alguien de mi equipo?",
-        "¿Cómo doy acceso a un empleado?"
+        "¿Cómo doy acceso a un empleado?",
+        "¿Cómo doy acceso a alguien?"
       ],
       "claves": [
         "usuario",
@@ -366,6 +367,28 @@
         "Escribe el **Nombre del rol** y, si quieres, una **Descripción**.",
         "Marca los permisos de cada módulo: **Consultar** muestra la opción; **Crear**, **Editar** y **Desactivar** habilitan esos botones. **Todo** marca todas las acciones de un módulo.",
         "Pulsa **Crear rol** y asígnalo en **Usuarios › Editar usuario**. Quien lo reciba debe volver a iniciar sesión."
+      ],
+      "ruta": "/roles-permisos",
+      "alcance": "admin"
+    },
+    {
+      "id": "eliminar-rol",
+      "titulo": "Eliminar un rol propio",
+      "preguntas": [
+        "¿Cómo elimino un rol?",
+        "¿Cómo borro un rol que ya no uso?"
+      ],
+      "claves": [
+        "eliminar",
+        "elimino",
+        "borrar",
+        "borro",
+        "rol"
+      ],
+      "pasos": [
+        "Abre **Administración › Roles y permisos** y pulsa la papelera en la fila del rol.",
+        "Confirma con **Eliminar rol**. Solo se puede con los roles propios que nadie tiene.",
+        "Si alguien lo usa, cámbiale el rol en **Usuarios › Editar usuario** y vuelve a intentarlo."
       ],
       "ruta": "/roles-permisos",
       "alcance": "admin"

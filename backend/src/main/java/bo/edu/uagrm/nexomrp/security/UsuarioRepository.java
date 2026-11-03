@@ -19,6 +19,8 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     @Query("SELECT DISTINCT u FROM Usuario u LEFT JOIN FETCH u.roles WHERE u.id = :id")
     Optional<Usuario> findGlobalByIdForSuperAdmin(@Param("id") Long id);
 
+    long countByRolesId(Long rolId);
+
     @Query("SELECT DISTINCT u FROM Usuario u LEFT JOIN FETCH u.roles ORDER BY u.nombre, u.apellido")
     java.util.List<Usuario> findAllWithRoles();
 

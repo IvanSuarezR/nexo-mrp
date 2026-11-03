@@ -36,10 +36,15 @@ public class RolService {
 
     private final RolRepository rolRepository;
     private final PermisoRepository permisoRepository;
+    private final UsuarioRepository usuarioRepository;
 
-    public RolService(RolRepository rolRepository, PermisoRepository permisoRepository) {
+    public RolService(
+            RolRepository rolRepository,
+            PermisoRepository permisoRepository,
+            UsuarioRepository usuarioRepository) {
         this.rolRepository = rolRepository;
         this.permisoRepository = permisoRepository;
+        this.usuarioRepository = usuarioRepository;
     }
 
     // -------------------------------------------------------------------------
@@ -137,6 +142,21 @@ public class RolService {
         rol.setNombre(requestedName);
         rol.setPermisos(permisos);
         return RolDtos.RolResponse.from(rolRepository.save(rol));
+    }
+
+    /**
+     * Elimina un rol personalizado de la empresa del tenant actual. Roles de sistema y de otras empresas
+     * devuelven 404; un rol que alguien todavía usa no se borra, para no dejar a esa persona sin permisos.
+     */
+    @Transactional
+    public void delete(Long id) {
+        Rol rol = obtenerRolDeTenantOLanzar(id, TenantContext.getTenantId());
+        long usuarios = usuarioRepository.countByRolesId(id);
+        if (usuarios > 0) {
+            throw new ConflictException("El rol " + rol.getNombre() + " sigue asignado a " + usuarios
+                    + (usuarios == 1 ? " persona" : " personas") + ": cámbiales el rol en Usuarios y vuelve a intentarlo.");
+        }
+        rolRepository.delete(rol);
     }
 
     // -------------------------------------------------------------------------

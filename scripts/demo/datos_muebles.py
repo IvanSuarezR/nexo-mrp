@@ -400,5 +400,7 @@ MUEBLES = {
     'actores': {'catalogo': 'marco', 'parametros': 'ana', 'proveedores': 'carla', 'pedidos': 'veronica', 'plan': 'marco',
                 'mrp': 'ana', 'consultas': 'ana', 'almacenes': 'luis', 'bom': 'marco'},
     'corridas': [('SIMULACION', 'SIM-2026-S45', 'Escenario de prueba antes de la corrida oficial de la semana 45'),
-                 ('OFICIAL', 'MRP-2026-S45', 'Corrida oficial de la semana 45, con los pedidos consolidados')],
+                 ('OFICIAL', 'MRP-2026-S45', 'Corrida oficial de la semana 45, con los pedidos consolidados'),
+                 # Desde que los kits son fantasmas, sin órdenes propias
+                 ('OFICIAL', 'MRP-2026-S45-B', 'Corrida oficial de la semana 45, con los kits como fantasmas')],
 }

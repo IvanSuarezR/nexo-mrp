@@ -227,6 +227,10 @@ el resto, el navegador bloqueaba la petición (`ERR_BLOCKED_BY_CLIENT`). La veri
 lo detectaba porque prueba `/api` con `curl`, sin pasar por la app. Ahora `apiUrl` es `''`: rutas
 relativas que nginx reenvía al backend. `ng serve` sigue con `environment.development.ts` y su proxy.
 
+> **Actualización del 03/11:** el juego de datos creció a trece empresas con seis meses de historia y se
+> agregó el recorrido de la web con cada rol, que encontró varios errores. Lo vigente está en
+> [datos-de-demostracion.md](datos-de-demostracion.md); lo que sigue describe la primera carga, del 30/10.
+
 **Datos de demostración en producción.** El flujo **Actions › Datos de demostración**
 (`.github/workflows/datos-demo.yml`, manual) corre `scripts/poblar-produccion.py` con los secrets de
 GitHub. No imprime credenciales y no duplica nada si se repite:
@@ -302,5 +306,9 @@ en local las genera y las agrega al archivo. Se prueba en local con
 | Clave de la bitácora por empresa | Hoy una sola clave abre todas las bitácoras; separar claves exigiría cifrar cada cadena con una clave derivada |
 | Insignia "Invalid PrimeUI License" en local | Tapa la esquina inferior derecha (también el botón de enviar del asistente); pegar la clave en `license.ts` |
 | Empresas "Industrias E2E" en la base de demostración | Siguen apareciendo en la consola y en Bitácoras |
+| "Capital" en Reportes y valor del inventario en BI | El reporte multiplica consumo anual por existencias (da miles de millones) y el BI usa un valor fijo por clase ABC en "USD", aunque la moneda sea bolivianos. Conviene valorar con el precio del proveedor (`articulo_proveedor`) y el costo por BOM |
+| Artículos fantasma en el MRP | `MrpService` los planifica como orden de **compra**; deberían pasar la necesidad a sus componentes sin generar orden |
+| Tablas cortadas a 1280 px | Artículos, Proveedores, Pedidos, Ejecución MRP, Políticas de lote y Bitácoras se desplazan por dentro y la columna de acciones queda fuera de vista. El recorrido las marca como `tabla-cortada` |
+| Semana laboral en el calendario | La pantalla la deduce de las filas (`finesDeSemanaLaborables`); sería más firme que el backend exponga los días laborales del registro |
 | Advertencias del lint (159, anteriores) | Sobre todo en Reportes, artículos y BOM (`any`, etiquetas sin control asociado) |
 | Asistente: preguntas ambiguas | "¿Cómo doy acceso a alguien?" responde **Crear un rol**; con más preguntas reales, ajustar las claves de `web.json` |

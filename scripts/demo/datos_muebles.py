@@ -305,8 +305,12 @@ PREVIOS = [
     _previo(8, 17, 15, 'MP-ESP-001', MP, 'AJUSTE_POSITIVO', 3, 'Ajuste por inventario físico: piezas sin registrar'),
 ]
 
-# El primer juego de datos usó nombres de negocios reales: producción los cambia antes de cargar
+# El primer juego de datos usó nombres de negocios reales y códigos autogenerados: producción los
+# cambia antes de cargar
 RENOMBRES = {
+    'codigos': [('Hotel Mirador del Urubó', 'PED-2026-0077'), ('Restaurante La Cabaña del Río', 'PED-2026-0078'),
+                ('Unidad Educativa San Andrés', 'PED-2026-0079'), ('Mueblería El Roble', 'PED-2026-0080'),
+                ('Condominio Las Palmas', 'PED-2026-0081')],
     'clientes': [('Hotel Los Tajibos', 'Hotel Mirador del Urubó'), ('Restaurante El Arriero', 'Restaurante La Cabaña del Río')],
     'motivos': [('Despacho a Restaurante El Arriero, nota de entrega 0231', 'Despacho a Restaurante La Cabaña del Río, nota de entrega 0231')],
 }

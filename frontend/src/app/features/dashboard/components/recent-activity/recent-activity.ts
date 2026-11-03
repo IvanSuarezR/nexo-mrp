@@ -106,8 +106,10 @@ export class RecentActivity {
   readonly retry = output<void>();
 
   readonly recentMovimientos = computed(() => {
-    const list = [...this.movimientos()];
-    return list.slice(0, 5);
+    // La API entrega el Kardex de cada almacén en orden cronológico: lo reciente es lo último.
+    return [...this.movimientos()]
+      .sort((a, b) => new Date(b.fecha ?? 0).getTime() - new Date(a.fecha ?? 0).getTime())
+      .slice(0, 5);
   });
 
   formatTitle(m: Movimiento): string {

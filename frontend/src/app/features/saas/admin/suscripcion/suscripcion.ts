@@ -19,6 +19,8 @@ import {
   CuestionarioOnboardingResponse,
   MiSuscripcionResponse,
   PeriodicidadSaas,
+  estadoSuscripcion,
+  nombrePlan,
 } from '../../data/saas.models';
 import { UpgradePlanDialog } from './upgrade-plan-dialog';
 
@@ -42,6 +44,9 @@ export class SuscripcionPage implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+
+  protected readonly estadoEnPalabras = estadoSuscripcion;
+  protected readonly nombreDelPlan = nombrePlan;
 
   readonly loading = signal(false);
   readonly errorMsg = signal<string | null>(null);

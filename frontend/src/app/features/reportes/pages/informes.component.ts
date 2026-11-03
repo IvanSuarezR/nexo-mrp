@@ -1287,15 +1287,26 @@ export class InformesComponent implements OnInit, OnDestroy {
     return this.qbeEntidadActual()?.campos.find((c) => c.campo === campo)?.etiqueta ?? campo;
   }
 
+  /** Código interno en palabras: MATERIA_PRIMA → Materia prima. */
+  legible(codigo: unknown): string {
+    if (codigo === null || codigo === undefined || codigo === '') return '-';
+    const texto = String(codigo).replace(/_/g, ' ').toLowerCase();
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
+  }
+
+  /** Respuesta del asistente: los códigos y los sí o no en palabras; el resto, tal cual. */
+  legibleSiEsCodigo(valor: unknown): string {
+    if (valor === null || valor === undefined || valor === '') return '-';
+    if (typeof valor === 'boolean') return valor ? 'Sí' : 'No';
+    return typeof valor === 'string' && /^[A-Z]+_[A-Z_]+$/.test(valor) ? this.legible(valor) : String(valor);
+  }
+
   /** Valor para mostrar: PRODUCTO_TERMINADO → Producto terminado, true → Sí. */
   valorCeldaQbe(campo: string, valor: unknown): string {
     if (valor === null || valor === undefined || valor === '') return '-';
     const tipo = this.qbeEntidadActual()?.campos.find((c) => c.campo === campo)?.tipo;
     if (tipo === 'BOOLEANO') return String(valor) === 'true' ? 'Sí' : 'No';
-    if (tipo === 'OPCION') {
-      const texto = String(valor).replace(/_/g, ' ').toLowerCase();
-      return texto.charAt(0).toUpperCase() + texto.slice(1);
-    }
+    if (tipo === 'OPCION') return this.legible(valor);
     return String(valor);
   }
 

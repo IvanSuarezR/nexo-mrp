@@ -704,7 +704,7 @@
               @for (est of analiticaCarteraPedidos()!.distribucionPorEstado; track est.estado) {
                 <div class="p-3 rounded-lg border border-slate-200 bg-slate-50/50 space-y-1.5">
                   <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold text-slate-700">{{ est.estado }}</span>
+                    <span class="text-[11px] font-bold text-slate-700">{{ legible(est.estado) }}</span>
                     <span class="text-xs font-mono font-bold text-slate-900">{{ est.cantidadPedidos }} ped.</span>
                   </div>
                   <div class="text-[10px] text-slate-500 font-mono">
@@ -738,9 +738,9 @@
             [paginator]="true"
             [rows]="15"
             [rowsPerPageOptions]="[15, 30, 50]"
-            styleClass="p-datatable-sm"
+            size="small"
           >
-            <ng-template pTemplate="header">
+            <ng-template #header>
               <tr class="bg-slate-50 text-[11px] font-semibold text-slate-600 uppercase border-b border-slate-200">
                 <th>Semana</th>
                 <th>Código SKU</th>
@@ -756,7 +756,7 @@
               </tr>
             </ng-template>
 
-            <ng-template pTemplate="body" let-f>
+            <ng-template #body let-f>
               <tr class="border-b border-slate-100 hover:bg-slate-50/70 text-xs">
                 <td class="font-mono font-semibold text-blue-600">Sem {{ f.periodoSemana }}</td>
                 <td class="font-mono font-medium text-slate-900">{{ f.codigo }}</td>
@@ -808,7 +808,7 @@
               </tr>
             </ng-template>
 
-            <ng-template pTemplate="emptymessage">
+            <ng-template #emptymessage>
               <tr>
                 <td colspan="11" class="text-center py-8 text-slate-500 text-xs">
                   No hay datos proyectados para los filtros seleccionados.
@@ -828,9 +828,9 @@
             [paginator]="true"
             [rows]="15"
             [rowsPerPageOptions]="[15, 30, 50]"
-            styleClass="p-datatable-sm"
+            size="small"
           >
-            <ng-template pTemplate="header">
+            <ng-template #header>
               <tr class="bg-slate-50 text-[11px] font-semibold text-slate-600 uppercase border-b border-slate-200">
                 <th>Código SKU</th>
                 <th>Descripción del Artículo</th>
@@ -845,7 +845,7 @@
               </tr>
             </ng-template>
 
-            <ng-template pTemplate="body" let-item>
+            <ng-template #body let-item>
               <tr class="border-b border-slate-100 hover:bg-slate-50/70 text-xs">
                 <td class="font-mono font-medium text-slate-900">{{ item.codigo }}</td>
                 <td class="text-slate-700 font-medium">{{ item.descripcion }}</td>
@@ -882,7 +882,7 @@
               </tr>
             </ng-template>
 
-            <ng-template pTemplate="emptymessage">
+            <ng-template #emptymessage>
               <tr>
                 <td colspan="10" class="text-center py-8 text-slate-500 text-xs">
                   No se detectaron faltantes críticos para la corrida seleccionada.
@@ -918,7 +918,7 @@
                     <td class="p-3 font-mono font-medium text-slate-900">{{ art.codigo }}</td>
                     <td class="p-3 font-medium text-slate-800">{{ art.descripcion }}</td>
                     <td class="p-3 text-slate-500 font-mono text-[11px]">{{ art.unidad }}</td>
-                    <td class="p-3 text-slate-600 text-[11px]">{{ art.tipo }}</td>
+                    <td class="p-3 text-slate-600 text-[11px]">{{ legible(art.tipo) }}</td>
                     <td class="p-3">
                       <span
                         class="px-1.5 py-0.5 rounded text-[10px] font-semibold"
@@ -927,7 +927,7 @@
                         [class.bg-slate-100]="art.origen !== 'FABRICADO'"
                         [class.text-slate-700]="art.origen !== 'FABRICADO'"
                       >
-                        {{ art.origen }}
+                        {{ legible(art.origen) }}
                       </span>
                     </td>
                     <td class="p-3 text-center">
@@ -1038,7 +1038,7 @@
                         [class.bg-blue-100]="mov.tipoMovimiento === 'TRASLADO'"
                         [class.text-blue-700]="mov.tipoMovimiento === 'TRASLADO'"
                       >
-                        {{ mov.tipoMovimiento }}
+                        {{ legible(mov.tipoMovimiento) }}
                       </span>
                     </td>
                     <td class="p-3 font-mono text-slate-900">{{ mov.codigoArticulo }}</td>
@@ -1224,7 +1224,7 @@
                         [class.bg-rose-100]="ped.estado === 'CANCELADO'"
                         [class.text-rose-700]="ped.estado === 'CANCELADO'"
                       >
-                        {{ ped.estado }}
+                        {{ legible(ped.estado) }}
                       </span>
                     </td>
                     <td class="p-3 text-right font-mono text-slate-500">{{ ped.totalLineas }}</td>
@@ -2137,7 +2137,7 @@
                 <thead class="bg-slate-50 text-[11px] font-semibold text-slate-600 uppercase border-b border-slate-200 sticky top-0 z-10">
                   <tr>
                     @for (col of qbeResultado()?.columnas; track col) {
-                      <th class="px-3.5 py-2 font-mono">{{ col }}</th>
+                      <th class="px-3.5 py-2">{{ etiquetaCampoQbe(col) }}</th>
                     }
                   </tr>
                 </thead>
@@ -2145,7 +2145,7 @@
                   @for (fila of qbeFilasFiltradasPorGrafico(); track $index) {
                     <tr class="border-b border-slate-100 hover:bg-slate-50/70 transition-colors">
                       @for (col of qbeResultado()?.columnas; track col) {
-                        <td class="px-3.5 py-2 font-mono text-slate-800">{{ fila[col] ?? '-' }}</td>
+                        <td class="px-3.5 py-2 text-slate-800">{{ valorCeldaQbe(col, fila[col]) }}</td>
                       }
                     </tr>
                   }
@@ -2325,7 +2325,7 @@
                   @for (fila of asistenteRespuesta()!.datos; track $index) {
                     <tr class="border-b border-slate-100 hover:bg-slate-50">
                       @for (k of getObjetoKeys(asistenteRespuesta()!.datos[0]); track k) {
-                        <td class="px-3 py-2 font-mono text-slate-800">{{ fila[k] ?? '-' }}</td>
+                        <td class="px-3 py-2 text-slate-800">{{ legibleSiEsCodigo(fila[k]) }}</td>
                       }
                     </tr>
                   }

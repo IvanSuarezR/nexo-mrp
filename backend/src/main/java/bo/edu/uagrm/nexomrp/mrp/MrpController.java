@@ -37,7 +37,7 @@ public class MrpController {
     }
 
     @GetMapping("/corridas")
-    @PreAuthorize("hasAuthority('PERMISO_MRP_CONSULTAR')")
+    @PreAuthorize("hasAnyAuthority('PERMISO_MRP_CONSULTAR', 'PERMISO_REPORTES_CONSULTAR')")
     public ResponseEntity<List<MrpCorridaResponse>> listarCorridas() {
         return ResponseEntity.ok(mrpService.listarCorridas());
     }
@@ -49,7 +49,7 @@ public class MrpController {
     }
 
     @GetMapping("/corridas/{id}/matriz")
-    @PreAuthorize("hasAuthority('PERMISO_MRP_CONSULTAR')")
+    @PreAuthorize("hasAnyAuthority('PERMISO_MRP_CONSULTAR', 'PERMISO_REPORTES_CONSULTAR')")
     public ResponseEntity<List<MrpMatrizFilaResponse>> obtenerMatriz(
             @PathVariable Long id,
             @RequestParam(required = false) Long articuloId) {

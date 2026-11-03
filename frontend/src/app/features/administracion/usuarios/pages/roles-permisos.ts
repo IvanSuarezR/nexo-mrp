@@ -3,6 +3,7 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { MessageService } from 'primeng/api';
+import { rolLabel } from '@core/permissions/role.model';
 import { PermisoResponse, RolResponse, UpsertRolRequest } from '../models/rol.model';
 import { UsuarioResponse } from '@shared/models/usuario.model';
 import { RolesService } from '../services/roles.service';
@@ -32,6 +33,7 @@ export class RolesPermisos implements OnInit {
   private readonly usuariosService = inject(UsuariosService);
   private readonly messageService = inject(MessageService);
 
+  protected readonly etiquetaRol = rolLabel;
   readonly roles = signal<RolResponse[]>([]);
   readonly permissionsCatalog = signal<PermisoResponse[]>([]);
   readonly users = signal<UsuarioResponse[]>([]);
@@ -140,7 +142,7 @@ export class RolesPermisos implements OnInit {
         this.savingPermissions.set(false);
         this.roles.update((list) => list.map((r) => (r.id === updated.id ? updated : r)));
         this.closePermissionsModal();
-        this.showSuccess(`Permisos del rol ${updated.nombre} actualizados correctamente.`);
+        this.showSuccess(`Permisos del rol ${rolLabel(updated.nombre)} actualizados correctamente.`);
       },
       error: (err) => {
         this.savingPermissions.set(false);
@@ -169,7 +171,7 @@ export class RolesPermisos implements OnInit {
         this.creatingRole.set(false);
         this.roles.update((list) => [...list, created].sort((a, b) => a.nombre.localeCompare(b.nombre)));
         this.closeNewRoleModal();
-        this.showSuccess(`Rol ${created.nombre} creado correctamente.`);
+        this.showSuccess(`Rol ${rolLabel(created.nombre)} creado correctamente.`);
       },
       error: (err) => {
         this.creatingRole.set(false);

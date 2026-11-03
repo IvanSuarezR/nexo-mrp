@@ -1,3 +1,4 @@
+import { rolLabel } from '@core/permissions/role.model';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -26,7 +27,7 @@ export interface ModulePermissionGroup {
   template: `
     <app-modal-base
       [isOpen]="isOpen()"
-      [title]="'Permisos de ' + (role()?.nombre || 'Rol')"
+      [title]="'Permisos de ' + etiquetaRol(role()?.nombre || 'Rol')"
       maxWidthClass="max-w-xl"
       [hasUnsavedChanges]="hasChanges()"
       (close)="onCancel()"
@@ -42,7 +43,7 @@ export interface ModulePermissionGroup {
                 getRoleBadgeClass(r.nombre)
               }}"
             >
-              {{ r.nombre }}
+              {{ etiquetaRol(r.nombre) }}
             </span>
           }
         </div>
@@ -261,6 +262,7 @@ export class PermisosModal {
     );
   }
 
+  protected readonly etiquetaRol = rolLabel;
   readonly isAdmin = computed(() => this.role()?.nombre === 'ADMINISTRADOR');
   readonly isReadOnly = computed(() => this.isAdmin() || this.isSystem());
 

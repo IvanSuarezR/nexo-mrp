@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { MessageService } from 'primeng/api';
 import { AuthService } from '@core/auth/auth.service';
+import { rolLabel } from '@core/permissions/role.model';
 import { Permissions } from '@core/permissions/permission.constants';
 import { UsuariosService } from '../../administracion/usuarios/services/usuarios.service';
 import { ArticulosService } from '../../catalogo/articulos/services/articulos.service';
@@ -43,6 +44,7 @@ import { RecentActivity } from '../components/recent-activity/recent-activity';
 })
 export class Dashboard implements OnInit {
   protected readonly auth = inject(AuthService);
+  protected readonly rolActual = computed(() => rolLabel(this.auth.currentRole() ?? 'USUARIO'));
   private readonly usuariosService = inject(UsuariosService);
   private readonly articulosService = inject(ArticulosService);
   private readonly almacenesService = inject(AlmacenesService);

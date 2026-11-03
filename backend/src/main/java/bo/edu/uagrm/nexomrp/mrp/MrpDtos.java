@@ -143,10 +143,11 @@ public final class MrpDtos {
             Long articuloPadreId,
             String articuloPadreCodigo,
             Long pedidoOrigenId,
+            String pedidoOrigen,
             BigDecimal cantidadAsignada,
             Integer semanaPeriodo
     ) {
-        public static PeggingFilaResponse from(MrpPegging p) {
+        public static PeggingFilaResponse from(MrpPegging p, String pedidoOrigen) {
             OrdenPlanificadaMrp orden = p.getOrdenPlanificada();
             return new PeggingFilaResponse(
                     p.getId(),
@@ -158,6 +159,7 @@ public final class MrpDtos {
                     p.getArticuloPadre() != null ? p.getArticuloPadre().getId() : null,
                     p.getArticuloPadre() != null ? p.getArticuloPadre().getCodigo() : null,
                     p.getPedidoOrigenId(),
+                    pedidoOrigen,
                     p.getCantidadAsignada(),
                     orden.getSemanaPeriodo()
             );

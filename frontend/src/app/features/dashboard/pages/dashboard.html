@@ -51,7 +51,7 @@
     } @else {
       <app-kpi-card
         label="PERFIL DE USUARIO"
-        [value]="auth.currentRole() ?? 'USUARIO'"
+        [value]="rolActual()"
         subtext="Sesión activa"
         subtextClass="text-emerald-600"
         icon="users"

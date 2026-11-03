@@ -4,6 +4,7 @@ import { SkeletonModule } from 'primeng/skeleton';
 import { BlockError } from '../block-error/block-error';
 import { RouterLink } from '@angular/router';
 import { UsuarioResponse } from '@shared/models/usuario.model';
+import { rolLabel } from '@core/permissions/role.model';
 
 @Component({
   selector: 'app-recent-users',
@@ -144,9 +145,9 @@ export class RecentUsers {
 
   primaryRole(u: UsuarioResponse): string {
     if (Array.isArray(u.roles) && u.roles.length > 0) {
-      return u.roles[0];
+      return rolLabel(u.roles[0]);
     }
-    return 'USUARIO';
+    return 'Usuario';
   }
 
   formatAccess(u: UsuarioResponse): string {

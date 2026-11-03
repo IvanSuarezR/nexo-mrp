@@ -78,6 +78,7 @@ export interface PeggingFilaResponse {
   articuloPadreId: number | null;
   articuloPadreCodigo: string | null;
   pedidoOrigenId: number | null;
+  pedidoOrigen?: string | null;
   cantidadAsignada: number;
   semanaPeriodo: number;
 }

@@ -8,6 +8,7 @@ import { PeggingFilaResponse } from '../../models/mrp.models';
 export interface PeggingGrupo {
   clave: string;
   pedidoOrigenId: number | null;
+  pedidoOrigen: string | null;
   filas: PeggingFilaResponse[];
   totalAsignado: number;
 }
@@ -68,7 +69,7 @@ export interface PeggingGrupo {
                         <i class="pi pi-shopping-cart text-xs text-brand"></i>
                         <span class="text-xs font-bold text-ink">
                           @if (grupo.pedidoOrigenId !== null) {
-                            Pedido #{{ grupo.pedidoOrigenId }}
+                            {{ grupo.pedidoOrigen ?? 'Pedido #' + grupo.pedidoOrigenId }}
                           } @else {
                             Sin pedido de origen
                           }
@@ -81,7 +82,7 @@ export interface PeggingGrupo {
                       <div class="flex items-center gap-1.5 text-[11px] text-muted">
                         <span>Total asignado</span>
                         <span class="font-mono font-bold text-ink">
-                          {{ grupo.totalAsignado | number: '1.0-4' }}
+                          {{ grupo.totalAsignado | number: '1.0-2' }}
                         </span>
                       </div>
                     </div>
@@ -105,7 +106,7 @@ export interface PeggingGrupo {
                         S{{ fila.semanaPeriodo }}
                       </td>
                       <td class="py-2.5 px-3.5 text-right text-xs font-mono text-ink">
-                        {{ fila.cantidadAsignada | number: '1.0-4' }}
+                        {{ fila.cantidadAsignada | number: '1.0-2' }}
                       </td>
                       <td class="py-2.5 px-3.5 text-center text-xs font-mono text-slate-500">
                         #{{ fila.ordenPlanificadaId }}
@@ -166,6 +167,7 @@ export class PeggingArbol {
         grupo = {
           clave,
           pedidoOrigenId: fila.pedidoOrigenId,
+          pedidoOrigen: fila.pedidoOrigen ?? null,
           filas: [],
           totalAsignado: 0,
         };

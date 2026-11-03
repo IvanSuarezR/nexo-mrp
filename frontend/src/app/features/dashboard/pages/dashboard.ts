@@ -132,9 +132,10 @@ export class Dashboard implements OnInit {
       saldosMap.set(s.idArticulo, (saldosMap.get(s.idArticulo) ?? 0) + (s.cantidadDisponible || 0));
     }
 
-    // Calcular cuántos artículos activos tienen stock <= 0 (o bajo umbral)
+    // Calcular cuántos artículos activos tienen stock <= 0 (o bajo umbral); un fantasma no tiene stock propio
     let count = 0;
     for (const art of this.articulos()) {
+      if (!art.activo || art.origen === 'FANTASMA') continue;
       const stock = saldosMap.get(art.id) ?? 0;
       if (stock <= 0) {
         count++;

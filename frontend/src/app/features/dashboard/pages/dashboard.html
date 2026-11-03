@@ -76,8 +76,8 @@
     <!-- KPI 3: BAJO PUNTO DE REORDEN (Naranja) -->
     <app-kpi-card
       label="BAJO PUNTO DE REORDEN"
-      [value]="bajoPuntoReordenCount()"
-      subtext="Requieren reposición"
+      [value]="canViewInventario() ? bajoPuntoReordenCount() : '—'"
+      [subtext]="canViewInventario() ? 'Requieren reposición' : 'Sin acceso al inventario'"
       subtextClass="text-amber-600 font-medium"
       icon="alert"
       variant="amber"

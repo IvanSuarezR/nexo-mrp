@@ -31,6 +31,9 @@ def sql_renombres(empresa):
     partes = ['BEGIN;']
     for anterior, nuevo in renombres.get('clientes', []):
         partes.append(f'UPDATE pedido_cliente SET cliente = {texto(nuevo)} WHERE cliente = {texto(anterior)} AND id_empresa = {id_empresa};')
+    for cliente, codigo in renombres.get('codigos', []):
+        partes.append(f"UPDATE pedido_cliente SET codigo_pedido = {texto(codigo)} WHERE cliente = {texto(cliente)} "
+                      f"AND codigo_pedido ~ '^PED-[0-9]+-[0-9]{{10,}}$' AND id_empresa = {id_empresa};")
     for anterior, nuevo in renombres.get('motivos', []):
         partes.append(f'UPDATE movimiento_inventario SET motivo = {texto(nuevo)} WHERE motivo = {texto(anterior)} AND id_empresa = {id_empresa};')
     partes.append('COMMIT;')

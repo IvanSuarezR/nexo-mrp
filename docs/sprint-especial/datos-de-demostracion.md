@@ -109,6 +109,8 @@ Cargar datos reales y entrar con cada rol sacó a la luz errores que las pruebas
 | El pegging decía "Pedido #64" (identificador de la base) | No se podía ubicar el pedido | Código y cliente (`pedidoOrigen`) |
 | El gráfico del tablero tenía la línea azul fija y la leyenda con el color de la empresa | Leyenda y línea no coincidían; rejilla clara en modo oscuro | Tokens del tema |
 | El Kardex se abría con el calendario del filtro desplegado | Tapaba la tabla | Sin foco automático al abrir |
+| "Actividad reciente" del tablero tomaba las primeras filas del Kardex | Mostraba lo más antiguo (mayo) | Ordena por fecha, de lo último a lo primero |
+| "Bajo punto de reorden" contaba inactivos y fantasmas, y sin permiso de inventario todos | Un rol sin inventario veía 85 artículos por reponer | Solo activos con stock propio; sin permiso muestra "Sin acceso al inventario" |
 
 ## Lecciones
 

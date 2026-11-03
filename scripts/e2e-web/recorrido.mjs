@@ -458,6 +458,7 @@ async function extrasSuperAdmin(sesion) {
     await sesion.quieto(40000);
     sesion.pantallas.push(await sesion.revisar('/saas-admin/bitacoras', 'integridad'));
     await sesion.page.locator('main [role=tab]', { hasText: /Caja negra/ }).first().click({ timeout: 8000 }).catch(() => {});
+    await sesion.page.getByText(/Descifrando/).waitFor({ state: 'hidden', timeout: 60000 }).catch(() => anotar(sesion.etiqueta, 'caja negra', 'lenta', 'Sigue descifrando después de 60 s'));
     await sesion.quieto();
     sesion.pantallas.push(await sesion.revisar('/saas-admin/bitacoras', 'caja-negra'));
   }

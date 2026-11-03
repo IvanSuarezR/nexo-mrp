@@ -334,7 +334,8 @@ corrigió lo que esas tres líneas de trabajo dejaron anotado:
   empresa su color, mostró "Se aplicaron los valores por defecto" (por un logo que no cargó) y dejó sin efecto **Nuevo
   pedido** (por un módulo que no cargó). Ahora el logo no tira el tema, las consultas se reintentan dos veces, un módulo
   que no carga abre la pantalla desde cero (también sirve si se despliega con una pestaña abierta) y el frontend puede
-  tener 2 instancias durante el relevo. El backend sigue con 1, porque guarda estado en memoria.
+  tener 2 instancias durante el relevo. El backend sigue con 1, porque guarda estado en memoria. Comprobado: en el
+  siguiente despliegue el relevo se repitió a los 5,5 minutos, durante el recorrido, sin ningún 429 ni 5xx.
 - **Recorrido:** solo espera a la API. El script de Stripe deja una petición (`m.stripe.com/6`) que nunca avisa que terminó, así que desde
   Suscripción cada pantalla agotaba los 20 s de espera: 29 avisos `lenta` falsos y 32 minutos en vez de unos 10. Ahora
   anota `peticion-lenta` con la ruta si la API tarda más de 8 s y `boton-partido` si un botón no cabe en una línea a
@@ -354,5 +355,6 @@ llamada HTTP de la web con los controladores, porque ese desajuste fue la causa 
 | Activar el correo de recuperación en producción | Necesita una cuenta SMTP: secretos `SMTP_HOST`, `SMTP_USERNAME` y `SMTP_PASSWORD` en GitHub y volver a desplegar |
 | Librería de Python para análisis de datos (punto 4.3 de los requisitos) | No implementada; `scripts/` y `docs/sprint-especial/reportes/` |
 | Clave de la bitácora por empresa | Hoy una sola clave abre todas las bitácoras; separar claves exigiría cifrar cada cadena con una clave derivada |
+| Números en formato español (427.370,27) | Hoy salen en formato inglés (427,370.27) en toda la web, porque no se fija `LOCALE_ID`; afecta unos 130 usos de `number` y varias pruebas |
 | Insignia "Invalid PrimeUI License" en local | Tapa la esquina inferior derecha (también el botón de enviar del asistente); pegar la clave en `license.ts` |
 | Advertencias del lint (103, anteriores) | Sobre todo `any` en Reportes; las etiquetas sin control asociado ya se corrigieron |

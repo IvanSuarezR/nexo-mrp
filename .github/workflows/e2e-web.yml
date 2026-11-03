@@ -1,0 +1,89 @@
+name: Recorrido de la web
+
+# Abre la web desplegada desde afuera, con un navegador real y cada rol de la demostración, y deja el
+# resumen y las capturas como artefacto. No crea ni cambia datos. Ver scripts/e2e-web/recorrido.mjs.
+on:
+  workflow_dispatch:
+    inputs:
+      solo:
+        description: 'Expresión regular con las cuentas a recorrer (vacío: todas)'
+        required: false
+        default: ''
+
+concurrency:
+  group: e2e-web
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  PROJECT_ID: grupo8-mrp
+  REGION: us-central1
+
+jobs:
+  recorrer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SUPER_ADMIN_EMAIL: ${{ secrets.SUPER_ADMIN_EMAIL }}
+      SUPER_ADMIN_PASSWORD: ${{ secrets.SUPER_ADMIN_PASSWORD }}
+      DEMO_ADMIN_EMAIL: ${{ secrets.DEMO_ADMIN_EMAIL }}
+      DEMO_ADMIN_PASSWORD: ${{ secrets.DEMO_ADMIN_PASSWORD }}
+      DEMO_QR_ADMIN_EMAIL: ${{ secrets.DEMO_QR_ADMIN_EMAIL }}
+      DEMO_QR_ADMIN_PASSWORD: ${{ secrets.DEMO_QR_ADMIN_PASSWORD }}
+      DEMO_ALMACENERO_EMAIL: ${{ secrets.DEMO_ALMACENERO_EMAIL }}
+      DEMO_ALMACENERO_PASSWORD: ${{ secrets.DEMO_ALMACENERO_PASSWORD }}
+      DEMO_PLANIFICADOR_EMAIL: ${{ secrets.DEMO_PLANIFICADOR_EMAIL }}
+      DEMO_PLANIFICADOR_PASSWORD: ${{ secrets.DEMO_PLANIFICADOR_PASSWORD }}
+      DEMO_COMPRADOR_EMAIL: ${{ secrets.DEMO_COMPRADOR_EMAIL }}
+      DEMO_COMPRADOR_PASSWORD: ${{ secrets.DEMO_COMPRADOR_PASSWORD }}
+      DEMO_JEFE_PRODUCCION_EMAIL: ${{ secrets.DEMO_JEFE_PRODUCCION_EMAIL }}
+      DEMO_JEFE_PRODUCCION_PASSWORD: ${{ secrets.DEMO_JEFE_PRODUCCION_PASSWORD }}
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v5
+
+      - name: Autenticar en Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+
+      - name: Configurar gcloud
+        uses: google-github-actions/setup-gcloud@v3
+        with:
+          project_id: ${{ env.PROJECT_ID }}
+
+      - name: Obtener la URL de la web y la clave de las bitácoras
+        run: |
+          echo "E2E_WEB_URL=$(gcloud run services describe nexomrp-frontend --region "$REGION" --format='value(status.url)')" >> "$GITHUB_ENV"
+          CLAVE="$(gcloud secrets versions access latest --secret=nexomrp-bitacora-clave)"
+          echo "::add-mask::$CLAVE"
+          echo "E2E_BITACORA_CLAVE=$CLAVE" >> "$GITHUB_ENV"
+
+      - name: Instalar el navegador
+        run: |
+          mkdir -p "$RUNNER_TEMP/e2e"
+          cd "$RUNNER_TEMP/e2e"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+
+      - name: Recorrer la web
+        env:
+          E2E_SOLO: ${{ inputs.solo }}
+        run: |
+          (cd scripts && python3 -m demo.cuentas) > "$RUNNER_TEMP/e2e/cuentas.json"
+          cd "$RUNNER_TEMP/e2e"
+          E2E_CUENTAS=cuentas.json E2E_SALIDA="$GITHUB_WORKSPACE/e2e-salida" node "$GITHUB_WORKSPACE/scripts/e2e-web/recorrido.mjs"
+          cat "$GITHUB_WORKSPACE/e2e-salida/resumen.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Guardar el resumen y las capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: recorrido-web
+          path: e2e-salida
+          retention-days: 14

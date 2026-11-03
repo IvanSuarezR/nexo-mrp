@@ -1,9 +1,10 @@
 name: Datos de demostración
 
-# Prepara la demostración en el servidor desplegado: registra la empresa de demostración (plan
-# Avanzado, pago aprobado) y una segunda con el pago por verificar, carga la fábrica de muebles
-# (artículos, BOM, inventario, proveedores, pedidos, plan maestro y MRP) y crea un usuario por rol.
+# Prepara la demostración en el servidor desplegado: empresas ficticias con seis meses de historia
+# (artículos, BOM, inventario, proveedores, pedidos, plan maestro, MRP), un equipo por rol con correo y
+# teléfono, y una empresa por cada combinación de plan y estado de la suscripción.
 # Se puede correr varias veces: lo que ya existe no se duplica. Ver scripts/poblar-produccion.py.
+# El Cloud SQL Auth Proxy es solo para poner las fechas y estados que la API no permite (scripts/demo/sql.py).
 on:
   workflow_dispatch:
 
@@ -18,11 +19,12 @@ permissions:
 env:
   PROJECT_ID: grupo8-mrp
   REGION: us-central1
+  CONNECTION_NAME: grupo8-mrp:us-central1:nexomrp-db
 
 jobs:
   poblar:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     env:
       SUPER_ADMIN_EMAIL: ${{ secrets.SUPER_ADMIN_EMAIL }}
       SUPER_ADMIN_PASSWORD: ${{ secrets.SUPER_ADMIN_PASSWORD }}
@@ -55,6 +57,25 @@ jobs:
 
       - name: Obtener la URL del backend
         run: echo "BACKEND_URL=$(gcloud run services describe nexomrp-backend --region "$REGION" --format='value(status.url)')" >> "$GITHUB_ENV"
+
+      - name: Conectar con la base de datos por el proxy
+        run: |
+          curl -sSfL -o cloud-sql-proxy https://storage.googleapis.com/cloud-sql-connectors/cloud-sql-proxy/v2.14.1/cloud-sql-proxy.linux.amd64
+          chmod +x cloud-sql-proxy
+          ./cloud-sql-proxy --port 5432 "$CONNECTION_NAME" > proxy.log 2>&1 &
+          for _ in $(seq 1 30); do
+            (exec 3<>/dev/tcp/127.0.0.1/5432) 2>/dev/null && break
+            sleep 2
+          done
+          CLAVE_BD="$(gcloud secrets versions access latest --secret=nexomrp-db-password)"
+          echo "::add-mask::$CLAVE_BD"
+          {
+            echo "PGHOST=127.0.0.1"
+            echo "PGPORT=5432"
+            echo "PGUSER=nexomrp_app"
+            echo "PGDATABASE=nexomrp"
+            echo "PGPASSWORD=$CLAVE_BD"
+          } >> "$GITHUB_ENV"
 
       - name: Cargar los datos de demostración
         run: python3 -u scripts/poblar-produccion.py "$BACKEND_URL"

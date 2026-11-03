@@ -1,0 +1,385 @@
+"""Carga una empresa por la API, cada tarea con la cuenta de quien la haría en la fábrica.
+
+Se puede repetir: antes de crear algo pregunta si ya existe. Lo que la API no permite (fechas pasadas y
+estados de pedidos) se ajusta después con demo/sql.py.
+"""
+import datetime as dt
+import json
+
+from .cliente import ErrorApi
+from .emblema import emblema_png
+from .historial import CORTE, FERIADOS
+
+NOMBRES_FERIADOS = {(1, 1): 'Año Nuevo', (1, 22): 'Día del Estado Plurinacional', (2, 16): 'Carnaval', (2, 17): 'Carnaval',
+                    (4, 3): 'Viernes Santo', (5, 1): 'Día del Trabajo', (6, 4): 'Corpus Christi', (6, 22): 'Año Nuevo Andino',
+                    (8, 6): 'Día de la Independencia', (9, 24): 'Aniversario de Santa Cruz', (11, 2): 'Día de los Difuntos',
+                    (12, 25): 'Navidad'}
+TIPOS_ALERTA = ('STOCK_BAJO', 'EXCEPCION_MRP')
+DIAS_CON_ALERTAS = 21
+
+
+def credenciales(persona, entorno):
+    """Las cuentas nuevas de la demostración usan la clave del Admin; ninguna se escribe en el código."""
+    if persona['variable']:
+        return entorno[f"{persona['variable']}_EMAIL"], entorno[f"{persona['variable']}_PASSWORD"]
+    return persona['email'], entorno['DEMO_ADMIN_PASSWORD']
+
+
+class Carga:
+    def __init__(self, servidor, empresa, historia, entorno, avisar=print):
+        self.s = servidor
+        self.e = empresa
+        self.h = historia
+        self.env = entorno
+        self.avisar = avisar
+        self.equipo = {p['clave']: p for p in empresa['equipo']}
+        self.unidades = {}
+        self.almacenes = {}
+        self.ubicaciones = {}
+        self.articulos = {}
+        self.negados = 0
+        self.avisos = []
+
+    # --- Sesiones -----------------------------------------------------------------------------------
+    def sesion(self, clave):
+        return self.s.sesion(*credenciales(self.equipo[clave], self.env))
+
+    @property
+    def admin(self):
+        return self.sesion('admin')
+
+    def _actor(self, tarea):
+        return self.sesion(self.e.get('actores', {}).get(tarea, 'admin'))
+
+    def llamar(self, tarea, metodo, ruta, cuerpo=None, permitir=()):
+        """Lo hace quien corresponde a la tarea; si su rol no alcanza, el Admin (y se anota para revisarlo)."""
+        actor = self._actor(tarea)
+        try:
+            return actor.llamar(metodo, ruta, cuerpo, permitir)
+        except ErrorApi as error:
+            if error.estado != 403 or actor is self.admin:
+                raise
+            self.negados += 1
+            self.avisos.append(f'{tarea}: {metodo} {ruta} requirió al Admin')
+            return self.admin.llamar(metodo, ruta, cuerpo, permitir)
+
+    # --- Equipo -------------------------------------------------------------------------------------
+    def cargar_equipo(self):
+        admin = self.admin
+        permisos = {p['authority'].removeprefix('PERMISO_'): p['id'] for p in admin.listar('/api/roles/permisos')}
+        roles = {r['nombre']: r['id'] for r in admin.listar('/api/roles')}
+        for nombre, lista_permisos in self.e.get('roles_propios', {}).items():
+            if nombre not in roles:
+                roles[nombre] = admin.llamar('POST', '/api/roles', {'nombre': nombre, 'permisoIds': [permisos[p] for p in lista_permisos]})['id']
+        usuarios = {u['email'].lower(): u for u in admin.listar('/api/users')}
+        for persona in self.e['equipo']:
+            email, clave = credenciales(persona, self.env)
+            existente = usuarios.get(email.lower())
+            if existente is None:
+                cuerpo = {'nombre': persona['nombre'], 'apellido': persona['apellido'], 'email': email,
+                          'telefono': persona['telefono'], 'password': clave, 'passwordConfirmation': clave,
+                          'rolIds': [roles[persona['rol']]]}
+                existente = admin.llamar('POST', '/api/users', cuerpo)
+            if existente.get('telefono') != persona['telefono'] or existente.get('activo') != persona['activo']:
+                admin.llamar('PUT', f"/api/users/{existente['id']}", {
+                    'nombre': persona['nombre'], 'apellido': persona['apellido'], 'email': email, 'telefono': persona['telefono'],
+                    'activo': persona['activo']})
+
+    # --- Catálogo -----------------------------------------------------------------------------------
+    def cargar_unidades(self):
+        registradas = self.admin.listar('/api/unidades-medida')
+        por_simbolo = {u['simbolo'].lower(): u['id'] for u in registradas}
+        por_nombre = {u['nombre'].lower(): u['id'] for u in registradas}
+        for nombre, simbolo in self.e['unidades']:
+            self.unidades[simbolo] = (por_simbolo.get(simbolo.lower()) or por_nombre.get(nombre.lower())
+                                      or self.admin.llamar('POST', '/api/unidades-medida', {'nombre': nombre, 'simbolo': simbolo})['id'])
+
+    def cargar_almacenes(self):
+        activos = {a['nombre']: a for a in self.admin.listar('/api/almacenes')}
+        for nombre, ubicaciones in self.e['almacenes'].items():
+            if nombre not in activos:
+                activos[nombre] = self.llamar('almacenes', 'POST', '/api/almacenes', {'nombre': nombre})
+            identificador = activos[nombre]['id']
+            self.almacenes[nombre] = identificador
+            actuales = {u['nombre']: u['id'] for u in self.admin.listar(f'/api/almacenes/{identificador}/ubicaciones')}
+            for ubicacion in ubicaciones:
+                if ubicacion not in actuales and activos[nombre].get('activo', True):
+                    actuales[ubicacion] = self.llamar('almacenes', 'POST', f'/api/almacenes/{identificador}/ubicaciones',
+                                                      {'nombre': ubicacion})['id']
+                if ubicacion in actuales:
+                    self.ubicaciones[(nombre, ubicacion)] = actuales[ubicacion]
+        for nombre in self.e.get('almacenes_cerrados', []):
+            if activos[nombre].get('activo', True):
+                self.llamar('almacenes', 'PUT', f'/api/almacenes/{self.almacenes[nombre]}', {'nombre': nombre, 'activo': False})
+
+    def cargar_articulos(self):
+        actuales = {a['codigo']: a for a in self.admin.listar('/api/articulos')}
+        for codigo, articulo in self.e['articulos'].items():
+            consumo = self.h['consumo'].get(codigo, 0)
+            cuerpo = {'codigo': codigo, 'descripcion': articulo['descripcion'], 'tipo': articulo['tipo'],
+                      'origen': articulo['origen'], 'idUnidad': self.unidades[articulo['unidad']],
+                      'leadTime': articulo['plazo'], 'consumoAnual': consumo}
+            if codigo not in actuales:
+                actuales[codigo] = self.llamar('catalogo', 'POST', '/api/articulos', cuerpo)
+            elif float(actuales[codigo].get('consumoAnual') or 0) != float(consumo) and actuales[codigo].get('activo'):
+                self.llamar('catalogo', 'PUT', f"/api/articulos/{actuales[codigo]['id']}", {**cuerpo, 'activo': True})
+            self.articulos[codigo] = actuales[codigo]['id']
+        self.activos_al_iniciar = {c: a.get('activo', True) for c, a in actuales.items()}
+
+    def cargar_boms(self):
+        con_bom = {b['idArticulo'] for b in self.admin.listar('/api/boms')}
+        for padre, bom in self.e['boms'].items():
+            if self.articulos[padre] in con_bom:
+                continue
+            self.llamar('bom', 'POST', '/api/boms', {
+                'idArticulo': self.articulos[padre], 'fecha': bom['fecha'], 'estado': bom['estado'],
+                'componentes': [{'idComponente': self.articulos[c], 'cantidad': q, 'merma': m} for c, q, m in bom['lineas']]})
+
+    def dar_de_baja_articulos(self):
+        for codigo, articulo in self.e['articulos'].items():
+            if not articulo['activo'] and self.activos_al_iniciar.get(codigo, True):
+                self.llamar('catalogo', 'DELETE', f'/api/articulos/{self.articulos[codigo]}')
+
+    def cargar_parametros(self):
+        for codigo, parametro in self.h['parametros'].items():
+            ruta = f'/api/articulos/{self.articulos[codigo]}/parametros-planificacion'
+            actual = self.admin.llamar('GET', ruta, permitir=(404,)) or {}
+            if any(float(actual.get(k) or 0) != float(parametro[k]) for k in ('stockSeguridad', 'puntoReorden', 'loteMinimo', 'loteMultiplo')) \
+                    or actual.get('politicaLote') != parametro['politicaLote']:
+                self.llamar('parametros', 'PUT', ruta, parametro)
+        self.llamar('parametros', 'POST', '/api/articulos/calcular-abc')
+
+    # --- Compras y ventas ---------------------------------------------------------------------------
+    def cargar_proveedores(self):
+        if 'proveedores' not in self.e['modulos']:
+            return
+        actuales = {p['razonSocial']: p for p in self.admin.listar('/api/proveedores')}
+        for razon, contacto, telefono, correo, plazo, activo, suministros in self.e['proveedores']:
+            cuerpo = {'razonSocial': razon, 'contacto': contacto, 'telefono': telefono, 'email': correo, 'leadTimeDias': plazo}
+            if razon not in actuales:
+                actuales[razon] = self.llamar('proveedores', 'POST', '/api/proveedores', cuerpo)
+            identificador = actuales[razon]['id']
+            if not actuales[razon].get('activo', True):
+                continue
+            asociados = {a['idArticulo']: a for a in self.admin.listar(f'/api/proveedores/{identificador}/articulos')}
+            for codigo, precio, dias, predeterminado in suministros:
+                articulo = self.articulos[codigo]
+                if articulo not in asociados:
+                    self.llamar('proveedores', 'POST', f'/api/proveedores/{identificador}/articulos', {
+                        'idArticulo': articulo, 'precioUnitario': precio, 'tiempoEntregaDias': dias, 'esPredeterminado': predeterminado})
+                elif float(asociados[articulo].get('precioUnitario') or 0) != float(precio):
+                    self.llamar('proveedores', 'PUT', f"/api/proveedores/{identificador}/articulos/{asociados[articulo]['id']}", {
+                        'precioUnitario': precio, 'tiempoEntregaDias': dias, 'esPredeterminado': predeterminado})
+            if not activo:
+                self.llamar('proveedores', 'DELETE', f'/api/proveedores/{identificador}')
+
+    def cargar_pedidos(self):
+        if 'pedidos' not in self.e['modulos']:
+            return
+        existentes = {p.get('codigoPedido') for p in self.admin.listar('/api/pedidos-clientes')}
+        minimo = dt.date.today() + dt.timedelta(days=1)  # la API exige fecha futura; sql.py pone la real
+        for pedido in self.h['pedidos']:
+            if pedido['codigo'] in existentes:
+                continue
+            self.llamar('pedidos', 'POST', '/api/pedidos-clientes', {
+                'codigoPedido': pedido['codigo'], 'cliente': pedido['cliente'],
+                'fechaComprometida': max(pedido['comprometida'], minimo).isoformat(),
+                'lineas': [{'idArticulo': self.articulos[c], 'cantidad': q} for c, q in pedido['lineas']]})
+
+    # --- Inventario ---------------------------------------------------------------------------------
+    def _alertas(self, activas, tipos=TIPOS_ALERTA):
+        """Las alertas solo avisan a Administradores y Planificadores: se apagan mientras se carga la historia."""
+        for persona in self.e['equipo']:
+            if persona['rol'] in ('ADMINISTRADOR', 'PLANIFICADOR'):
+                self.sesion(persona['clave']).llamar('PUT', '/api/notificaciones/preferencias', {
+                    'preferencias': [{'tipo': t, 'habilitada': activas} for t in tipos]})
+
+    def _registrados(self):
+        """Claves de lo que ya está en el Kardex: artículo, almacén y motivo."""
+        registrados = set()
+        renombrados = dict(self.e.get('renombres', {}).get('motivos', []))
+        for identificador in self.almacenes.values():
+            for fila in self.admin.listar(f'/api/movimientos?almacenId={identificador}'):
+                registrados.add((fila['idArticulo'], fila['idAlmacen'], renombrados.get(fila['motivo'], fila['motivo'])))
+        return registrados
+
+    def _clave(self, movimiento):
+        return self.articulos[movimiento['articulo']], self.almacenes[movimiento['almacen']], movimiento['motivo']
+
+    def _enviar_movimiento(self, movimiento):
+        almacen = self.almacenes[movimiento['almacen']]
+        cuerpo = {'idArticulo': self.articulos[movimiento['articulo']], 'idAlmacen': almacen, 'tipo': movimiento['tipo'],
+                  'cantidad': movimiento['cantidad'], 'motivo': movimiento['motivo']}
+        ubicacion = self.ubicaciones.get((movimiento['almacen'], movimiento.get('ubicacion')))
+        if ubicacion:
+            cuerpo['idUbicacion'] = ubicacion
+        self.sesion(movimiento['actor']).llamar('POST', '/api/movimientos', cuerpo)
+
+    def cargar_movimientos(self):
+        registrados = self._registrados()
+        faltan = [m for m in self.h['movimientos'] if self._clave(m) not in registrados]
+        if not faltan:
+            return 0
+        desde_alertas = dt.datetime.combine(CORTE - dt.timedelta(days=DIAS_CON_ALERTAS), dt.time())
+        self._alertas(False, ('STOCK_BAJO',))
+        alertas_activas = False
+        rechazados = 0
+        try:
+            for movimiento in faltan:
+                if not alertas_activas and movimiento['fecha'] >= desde_alertas:
+                    self._alertas(True, ('STOCK_BAJO',))
+                    alertas_activas = True
+                try:
+                    self._enviar_movimiento(movimiento)
+                except ErrorApi as error:
+                    if error.estado != 409:
+                        raise
+                    rechazados += 1
+                    self.avisos.append(f"Movimiento rechazado ({movimiento['articulo']}): {str(error.detalle)[:120]}")
+        finally:
+            if not alertas_activas:
+                self._alertas(True, ('STOCK_BAJO',))
+        if rechazados:
+            self.avisar(f'  {rechazados} movimientos rechazados por stock (hay datos ajenos a la historia).')
+        return len(faltan)
+
+    def cargar_movimientos_de_hoy(self):
+        """Los últimos movimientos conservan la fecha real de la carga: el Kardex termina en hoy."""
+        if not self.e.get('movimientos_hoy'):
+            return
+        registrados = self._registrados()
+        for movimiento in self.e['movimientos_hoy']:
+            if self._clave(movimiento) in registrados:
+                continue
+            try:
+                self._enviar_movimiento(movimiento)
+            except ErrorApi as error:
+                if error.estado != 409:
+                    raise
+
+    # --- Planificación (después de ajustar fechas y estados de los pedidos) ----------------------------
+    def cargar_plan(self):
+        if 'mps' not in self.e['modulos']:
+            return
+        existentes = set()
+        for anio in sorted({f['anio'] for f in self.h['plan']}):
+            for fila in self.admin.listar(f'/api/mps?anio={anio}'):
+                existentes.add((fila['idArticulo'], fila['anio'], fila['semanaPeriodo']))
+        for fila in self.h['plan']:
+            articulo = self.articulos[fila['articulo']]
+            if (articulo, fila['anio'], fila['semana']) in existentes:
+                continue
+            self.llamar('plan', 'POST', '/api/mps', {
+                'idArticulo': articulo, 'anio': fila['anio'], 'semanaPeriodo': fila['semana'],
+                'cantidadPronosticada': fila['pronostico'], 'cantidadPedidosFirmes': fila['firmes'],
+                'cantidadMpsFinal': fila['final'], 'disponibleParaPrometer': fila['atp']}, permitir=(409,))
+
+    def correr_mrp(self):
+        if 'mrp' not in self.e['modulos']:
+            return []
+        corridas = {c['codigo']: c for c in self.admin.listar('/api/mrp/corridas')}
+        pendientes = [c for c in self.e.get('corridas', []) if c[1] not in corridas]
+        if not pendientes:
+            return []
+        hoy = dt.date.today()
+        self.llamar('plan', 'POST', '/api/mps/consolidar', {'desde': hoy.isoformat(), 'hasta': (hoy + dt.timedelta(weeks=12)).isoformat()})
+        resultado = []
+        for tipo, codigo, observaciones in pendientes:
+            # Las excepciones de una simulación no deben llegar como alertas: solo las de la corrida oficial.
+            if tipo == 'SIMULACION':
+                self._alertas(False, ('EXCEPCION_MRP',))
+            try:
+                corrida = self.llamar('mrp', 'POST', '/api/mrp/ejecutar', {'codigo': codigo, 'tipo': tipo, 'observaciones': observaciones})
+            finally:
+                if tipo == 'SIMULACION':
+                    self._alertas(True, ('EXCEPCION_MRP',))
+            resultado.append(f"{codigo}: {corrida.get('totalOrdenesGeneradas')} órdenes")
+        return resultado
+
+    # --- Reportes y apariencia ------------------------------------------------------------------------
+    def cargar_consultas(self):
+        if 'reportes' not in self.e['modulos'] or not self.e.get('consultas'):
+            return
+        existentes = {c['nombre'] for c in self.admin.listar('/api/reportes/qbe/consultas-guardadas')}
+        for nombre, descripcion, entidad, filtros in self.e['consultas']:
+            if nombre in existentes:
+                continue
+            configuracion = {'entidad': entidad, 'filtros': [{'campo': c, 'operador': o, 'valor': v, 'valorHasta': None} for c, o, v in filtros]}
+            self.llamar('consultas', 'POST', '/api/reportes/qbe/consultas-guardadas', {
+                'nombre': nombre, 'descripcion': descripcion, 'entidad': entidad, 'configuracionJson': json.dumps(configuracion, ensure_ascii=False)})
+
+    def personalizar(self):
+        quien = self.sesion(self.e.get('personalizacion_por', 'admin'))
+        actual = self.admin.llamar('GET', '/api/tenant/ui-config')
+        primario, secundario, acento = self.e['colores']
+        if actual.get('colorPrimario', '').upper() != primario.upper():
+            quien.llamar('PUT', '/api/tenant/ui-config', {
+                'colorPrimario': primario, 'colorSecundario': secundario, 'colorAcento': acento,
+                'modoTema': actual.get('modoTema', 'CLARO'), 'idiomaDefecto': actual.get('idiomaDefecto', 'es'),
+                'posicionMenu': actual.get('posicionMenu', 'LATERAL'), 'menuColapsado': bool(actual.get('menuColapsado')),
+                'itemsMenu': actual.get('itemsMenu') or {}})
+        if not actual.get('logoDisponible'):
+            forma, uno, dos = self.e['emblema']
+            quien.subir('/api/tenant/ui-config/logo', 'emblema.png', 'image/png', emblema_png(forma, uno, dos))
+        for clave in self.e.get('tema_oscuro', []):
+            self.sesion(clave).llamar('PUT', '/api/auth/me/preferencias', {'tema': 'OSCURO'})
+
+    def cargar_calendario(self):
+        actuales = {c['fecha']: c for c in self.admin.listar('/api/configuracion/calendario')}
+        for fecha in sorted(FERIADOS):
+            motivo = NOMBRES_FERIADOS.get((fecha.month, fecha.day))
+            if not motivo:
+                continue
+            fila = actuales.get(fecha.isoformat())
+            if fila is None:
+                self.admin.llamar('POST', '/api/configuracion/calendario', {'fecha': fecha.isoformat(), 'esLaborable': False,
+                                                                            'motivoNoLaborable': motivo}, permitir=(409,))
+            elif fila.get('esLaborable'):
+                self.admin.llamar('PUT', f"/api/configuracion/calendario/{fila['id']}", {'esLaborable': False, 'motivoNoLaborable': motivo})
+
+    def cargar_respaldos(self):
+        """Devuelve un aviso si el respaldo falla: en la nube sirve para saber si los buckets existen."""
+        ajustes = self.e.get('respaldos')
+        if not ajustes:
+            return
+        try:
+            if ajustes.get('programacion'):
+                self.admin.llamar('PUT', '/api/respaldos/programacion', ajustes['programacion'])
+            if not self.admin.listar('/api/respaldos'):
+                respaldo = self.admin.llamar('POST', '/api/respaldos', {'modulos': []})
+                self.avisar(f"  Respaldo manual: {respaldo.get('registros')} registros, {respaldo.get('tamanoBytes')} bytes.")
+        except ErrorApi as error:
+            self.avisos.append(f'Respaldo no disponible: HTTP {error.estado} {str(error.detalle)[:160]}')
+
+    def leer_notificaciones(self):
+        """Un planificador al día y los demás con alertas pendientes, como en cualquier equipo."""
+        for clave in self.e.get('leen_todo', []):
+            self.sesion(clave).llamar('PATCH', '/api/notificaciones/leer-todas')
+
+    # --- Fases ---------------------------------------------------------------------------------------
+    def cargar_base(self):
+        """Todo lo que no depende de las fechas: se corre antes de ajustarlas por SQL."""
+        self.cargar_equipo()
+        self.cargar_unidades()
+        self.cargar_almacenes()
+        self.cargar_articulos()
+        self.cargar_boms()
+        self.cargar_parametros()
+        self.cargar_proveedores()
+        self.cargar_pedidos()
+        total = self.cargar_movimientos()
+        self.dar_de_baja_articulos()
+        self.cargar_calendario()
+        return total
+
+    def cargar_final(self):
+        """Lo que usa las fechas reales: plan maestro, MRP, reportes y apariencia."""
+        self.cargar_plan()
+        corridas = self.correr_mrp()
+        self.cargar_consultas()
+        self.personalizar()
+        self.cargar_movimientos_de_hoy()
+        self.leer_notificaciones()
+        self.cargar_respaldos()
+        return corridas
+

@@ -32,3 +32,7 @@ sprin1.sql.txt
 # Clave de licencia PrimeUI
 frontend/src/environments/license.ts
 backup_h2_data_2247/
+
+# Python
+__pycache__/
+*.pyc

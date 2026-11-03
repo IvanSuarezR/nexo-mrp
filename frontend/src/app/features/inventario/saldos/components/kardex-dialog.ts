@@ -46,6 +46,7 @@ import { SaldosInventarioService } from '../services/saldos-inventario.service';
       [modal]="true"
       [dismissableMask]="true"
       [closeOnEscape]="true"
+      [focusOnShow]="false"
       [draggable]="false"
       [resizable]="false"
       styleClass="w-full max-w-5xl mx-4 !rounded-2xl overflow-hidden shadow-2xl"

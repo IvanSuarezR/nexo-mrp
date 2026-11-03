@@ -63,13 +63,13 @@ interface DayPoint {
             preserveAspectRatio="none"
           >
             <defs>
-              <!-- Gradiente Entradas (Índigo) -->
+              <!-- Gradiente Entradas (color de la empresa) -->
               <linearGradient id="gradEntradas" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#2563EB" stop-opacity="0.25" />
-                <stop offset="100%" stop-color="#2563EB" stop-opacity="0.0" />
+                <stop offset="0%" stop-color="var(--color-brand)" stop-opacity="0.25" />
+                <stop offset="100%" stop-color="var(--color-brand)" stop-opacity="0.0" />
               </linearGradient>
 
-              <!-- Gradiente Salidas (Rojo) -->
+              <!-- Gradiente Salidas (ámbar) -->
               <linearGradient id="gradSalidas" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.2" />
                 <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.0" />
@@ -77,10 +77,10 @@ interface DayPoint {
             </defs>
 
             <!-- Líneas de cuadrícula horizontales -->
-            <line x1="20" y1="30" x2="580" y2="30" stroke="#f1f5f9" stroke-width="1" stroke-dasharray="3 3" />
-            <line x1="20" y1="80" x2="580" y2="80" stroke="#f1f5f9" stroke-width="1" stroke-dasharray="3 3" />
-            <line x1="20" y1="130" x2="580" y2="130" stroke="#f1f5f9" stroke-width="1" stroke-dasharray="3 3" />
-            <line x1="20" y1="170" x2="580" y2="170" stroke="#e2e8f0" stroke-width="1" />
+            <line x1="20" y1="30" x2="580" y2="30" stroke="var(--color-line)" stroke-width="1" stroke-dasharray="3 3" />
+            <line x1="20" y1="80" x2="580" y2="80" stroke="var(--color-line)" stroke-width="1" stroke-dasharray="3 3" />
+            <line x1="20" y1="130" x2="580" y2="130" stroke="var(--color-line)" stroke-width="1" stroke-dasharray="3 3" />
+            <line x1="20" y1="170" x2="580" y2="170" stroke="var(--color-line)" stroke-width="1" />
 
             <!-- Área y Línea de Entradas -->
             @if (entradasAreaPath()) {
@@ -88,7 +88,7 @@ interface DayPoint {
               <path
                 [attr.d]="entradasLinePath()"
                 fill="none"
-                stroke="#2563EB"
+                stroke="var(--color-brand)"
                 stroke-width="2.5"
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -115,8 +115,8 @@ interface DayPoint {
                 [attr.cx]="pt.x"
                 [attr.cy]="pt.yEntradas"
                 r="3.5"
-                fill="#ffffff"
-                stroke="#2563EB"
+                fill="var(--color-card)"
+                stroke="var(--color-brand)"
                 stroke-width="2"
                 class="hover:r-5 transition-all cursor-pointer"
                 (mouseenter)="activePoint.set({ point: pt, type: 'entradas' })"
@@ -128,7 +128,7 @@ interface DayPoint {
                 [attr.cx]="pt.x"
                 [attr.cy]="pt.ySalidas"
                 r="3.5"
-                fill="#ffffff"
+                fill="var(--color-card)"
                 stroke="#F59E0B"
                 stroke-width="2"
                 class="hover:r-5 transition-all cursor-pointer"

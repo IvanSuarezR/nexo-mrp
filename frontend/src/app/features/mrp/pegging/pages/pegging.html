@@ -127,7 +127,7 @@
         </span>
         <span>
           Cantidad asignada total:
-          <span class="font-mono font-semibold text-ink">{{ totalAsignado() }}</span>
+          <span class="font-mono font-semibold text-ink">{{ totalAsignado() | number: '1.0-2' }}</span>
         </span>
       </div>
     }

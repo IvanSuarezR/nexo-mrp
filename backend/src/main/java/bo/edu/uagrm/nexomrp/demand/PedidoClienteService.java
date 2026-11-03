@@ -69,6 +69,19 @@ public class PedidoClienteService {
         return resultado;
     }
 
+    /** Código y cliente de cada pedido del tenant, para nombrarlos en otros módulos (pegging del MRP). */
+    @Transactional(readOnly = true)
+    public Map<Long, String> nombresDePedidos(Collection<Long> ids) {
+        Long idEmpresa = idEmpresaActual();
+        Map<Long, String> nombres = new LinkedHashMap<>();
+        for (PedidoCliente pedido : pedidoRepository.findAllById(ids)) {
+            if (idEmpresa.equals(pedido.getIdEmpresa())) {
+                nombres.put(pedido.getId(), pedido.getCodigoPedido() + " · " + pedido.getCliente());
+            }
+        }
+        return nombres;
+    }
+
     @Transactional(readOnly = true)
     public List<PedidoResponse> listar(EstadoPedido estado, String cliente, LocalDate desde, LocalDate hasta) {
         if (desde != null && hasta != null && desde.isAfter(hasta)) {

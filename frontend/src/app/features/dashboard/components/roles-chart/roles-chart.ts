@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { SkeletonModule } from 'primeng/skeleton';
 import { BlockError } from '../block-error/block-error';
 import { UsuarioResponse } from '@shared/models/usuario.model';
-import { ALL_ROLES } from '@core/permissions/role.model';
+import { rolLabel } from '@core/permissions/role.model';
 
 interface RoleCount {
   role: string;
@@ -75,8 +75,6 @@ export class RolesChart {
     const map = new Map<string, number>();
 
     // Roles de la empresa: el de la plataforma no se muestra en su tablero.
-    ALL_ROLES.filter((r) => r !== 'SUPER_ADMIN').forEach((r) => map.set(r, 0));
-
     for (const u of list) {
       if (Array.isArray(u.roles)) {
         for (const r of u.roles) {
@@ -87,15 +85,6 @@ export class RolesChart {
       }
     }
 
-    const labels: Record<string, string> = {
-      ADMINISTRADOR: 'Administrador',
-      PLANIFICADOR: 'Planificador',
-      COMPRADOR: 'Comprador',
-      ALMACENERO: 'Almacenero',
-      JEFE_PRODUCCION: 'Jefe de producción',
-      OPERADOR_DE_PLANTA: 'Operador de planta',
-    };
-
     let max = 1;
     map.forEach((count) => {
       if (count > max) max = count;
@@ -105,7 +94,7 @@ export class RolesChart {
     map.forEach((count, role) => {
       result.push({
         role,
-        label: labels[role] ?? role,
+        label: rolLabel(role),
         count,
         percentage: Math.max(Math.round((count / max) * 100), count > 0 ? 6 : 0),
       });

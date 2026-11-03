@@ -243,6 +243,16 @@ GitHub. No imprime credenciales y no duplica nada si se repite:
    - Un usuario por rol: Almacenero, Planificador, Comprador y Jefe de producción.
 4. Comprueba que las seis cuentas inician sesión y muestra cuántos datos quedaron.
 
+**Estado en producción (30/10, 19:30):**
+- **Despliegues:** PR #9 (Sprint Especial), #10 (validación del Super Admin) y #11 (rutas relativas). El
+  flujo verificó el inicio de sesión del Super Admin.
+- **Datos de demostración:** cargados. Muebles Chiquitanos (Avanzado, activa) tiene 9 artículos, 3 BOM,
+  2 almacenes, 3 proveedores, 5 pedidos, una corrida MRP con 41 órdenes y las cinco cuentas por rol.
+  La Espiga (Intermedio) quedó con el pago por verificar.
+- **Web publicada:** pide `/api` a su propio origen.
+- **APK 1.1.0+5000:** probado por 4G en el TECNO KM4. El servidor responde a un inicio de sesión de
+  prueba.
+
 Secrets que pide, además de `SUPER_ADMIN_*`: `DEMO_ADMIN_*`, `DEMO_QR_ADMIN_*`, `DEMO_ALMACENERO_*`,
 `DEMO_PLANIFICADOR_*`, `DEMO_COMPRADOR_*` y `DEMO_JEFE_PRODUCCION_*` (`EMAIL` y `PASSWORD`). Son las
 mismas cuentas de `.env.verify.local`: si faltan las de Comprador o Jefe de producción, correr el script

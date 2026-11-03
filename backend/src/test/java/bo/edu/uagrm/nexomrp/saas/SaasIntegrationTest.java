@@ -1284,6 +1284,11 @@ class SaasIntegrationTest {
                 .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.estado").value("PENDIENTE_VERIFICACION"));
+
+        // La apariencia de la empresa se sigue leyendo: no es operar
+        mockMvc.perform(get("/api/tenant/ui-config")
+                .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
     }
 
     @Test

@@ -14,6 +14,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -182,9 +183,13 @@ public class MrpService {
         Long empresaId = resolveTenantId();
         corridaRepository.findByIdAndEmpresaId(corridaId, empresaId)
                 .orElseThrow(() -> new NotFoundException("Corrida MRP no encontrada: " + corridaId));
-        return peggingRepository.listarPorCorrida(
-                        corridaId, empresaId, articuloId != null ? articuloId : -1L)
-                .stream().map(PeggingFilaResponse::from).toList();
+        List<MrpPegging> filas = peggingRepository.listarPorCorrida(
+                corridaId, empresaId, articuloId != null ? articuloId : -1L);
+        Map<Long, String> pedidos = pedidoClienteService.nombresDePedidos(filas.stream()
+                .map(MrpPegging::getPedidoOrigenId).filter(Objects::nonNull).distinct().toList());
+        return filas.stream()
+                .map(fila -> PeggingFilaResponse.from(fila, pedidos.get(fila.getPedidoOrigenId())))
+                .toList();
     }
 
     @Transactional

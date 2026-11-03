@@ -36,6 +36,11 @@ public class SuscripcionInterceptor implements HandlerInterceptor {
             return true;
         }
 
+        // Una empresa bloqueada conserva sus colores y su logo: leerlos no es operar
+        if ("GET".equalsIgnoreCase(request.getMethod()) && uri.startsWith("/api/tenant/ui-config")) {
+            return true;
+        }
+
         // SUPER_ADMIN exento de restricciones de suscripción
         if (TenantContext.isSuperAdmin()) {
             return true;

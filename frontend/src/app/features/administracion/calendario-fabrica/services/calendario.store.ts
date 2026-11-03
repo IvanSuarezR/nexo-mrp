@@ -99,6 +99,34 @@ export class CalendarioStore {
     return mapa;
   });
 
+  // Fines de semana que la empresa trabaja siempre (lo elige al registrarse): no son días especiales.
+  private readonly finesDeSemanaLaborables = computed(() => {
+    const laborables = new Map<number, number>();
+    const descansos = new Map<number, number>();
+    const fechas = new Set<string>();
+    for (const reg of [...this.excepciones(), ...this.proximasExcepciones()]) {
+      if (fechas.has(reg.fecha)) continue;
+      fechas.add(reg.fecha);
+      const dia = new Date(`${reg.fecha}T12:00:00`).getDay();
+      if (dia !== 0 && dia !== 6) continue;
+      const cuenta = reg.esLaborable ? laborables : descansos;
+      cuenta.set(dia, (cuenta.get(dia) ?? 0) + 1);
+    }
+    return new Set([...laborables]
+      .filter(([dia, veces]) => veces >= 3 && veces > (descansos.get(dia) ?? 0))
+      .map(([dia]) => dia));
+  });
+
+  /** El calendario guarda todos los días del año: solo es especial lo que se aparta de la semana normal. */
+  esDiaEspecial(reg: CalendarioResponse): boolean {
+    const dia = new Date(`${reg.fecha}T12:00:00`).getDay();
+    const esFinDeSemana = dia === 0 || dia === 6;
+    if (!reg.esLaborable) {
+      return !esFinDeSemana || !!(reg.motivoNoLaborable && reg.motivoNoLaborable !== 'Fin de semana');
+    }
+    return esFinDeSemana && !this.finesDeSemanaLaborables().has(dia);
+  }
+
   // Celdas para la vista MES
   readonly diasMesGrid = computed<DiaCalendarioCell[]>(() => {
     const { fechaInicio, fechaFin } = this.rangoMesVisible();
@@ -114,9 +142,9 @@ export class CalendarioStore {
       const iso = formatearFechaIso(actual);
       const reg = mapa.get(iso);
       const dayOfWeek = actual.getDay();
-      const esFinDeSemana = dayOfWeek === 0 || dayOfWeek === 6;
-      const tieneExcepcion = !!reg;
-      const esLaborable = tieneExcepcion ? reg.esLaborable : !esFinDeSemana;
+      const esFinDeSemana = (dayOfWeek === 0 || dayOfWeek === 6) && !this.finesDeSemanaLaborables().has(dayOfWeek);
+      const tieneExcepcion = !!reg && this.esDiaEspecial(reg);
+      const esLaborable = reg ? reg.esLaborable : !esFinDeSemana;
       const esDelMes = actual.getFullYear() === anio && actual.getMonth() + 1 === mes;
       const esHoy = iso === hoyIso;
 
@@ -154,9 +182,9 @@ export class CalendarioStore {
       const iso = formatearFechaIso(actual);
       const reg = mapa.get(iso);
       const dayOfWeek = actual.getDay();
-      const esFinDeSemana = dayOfWeek === 0 || dayOfWeek === 6;
-      const tieneExcepcion = !!reg;
-      const esLaborable = tieneExcepcion ? reg.esLaborable : !esFinDeSemana;
+      const esFinDeSemana = (dayOfWeek === 0 || dayOfWeek === 6) && !this.finesDeSemanaLaborables().has(dayOfWeek);
+      const tieneExcepcion = !!reg && this.esDiaEspecial(reg);
+      const esLaborable = reg ? reg.esLaborable : !esFinDeSemana;
       const esDelMes = actual.getFullYear() === anio && actual.getMonth() + 1 === mes;
       const esHoy = iso === hoyIso;
 
@@ -186,7 +214,7 @@ export class CalendarioStore {
     const prefix = `${anio}-${String(mes).padStart(2, '0')}`;
 
     return this.excepciones()
-      .filter((exc) => exc.fecha.startsWith(prefix))
+      .filter((exc) => exc.fecha.startsWith(prefix) && this.esDiaEspecial(exc))
       .sort((a, b) => a.fecha.localeCompare(b.fecha));
   });
 
@@ -230,7 +258,7 @@ export class CalendarioStore {
   readonly proximasCinco = computed<CalendarioResponse[]>(() => {
     const hoyIso = formatearFechaIso(new Date());
     return this.proximasExcepciones()
-      .filter((exc) => exc.fecha >= hoyIso)
+      .filter((exc) => exc.fecha >= hoyIso && this.esDiaEspecial(exc))
       .sort((a, b) => a.fecha.localeCompare(b.fecha))
       .slice(0, 5);
   });

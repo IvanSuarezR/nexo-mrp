@@ -49,6 +49,7 @@ Permiso: `MRP_CONSULTAR`. `404` si la corrida no existe o es de otra empresa.
     "articuloPadreId": null,
     "articuloPadreCodigo": null,
     "pedidoOrigenId": 1,
+    "pedidoOrigen": "PED-2026-0001 · Hotel Mirador del Urubó",
     "cantidadAsignada": 40.0000,
     "semanaPeriodo": 43
   },
@@ -62,6 +63,7 @@ Permiso: `MRP_CONSULTAR`. `404` si la corrida no existe o es de otra empresa.
     "articuloPadreId": 1,
     "articuloPadreCodigo": "PT-MESA",
     "pedidoOrigenId": 1,
+    "pedidoOrigen": "PED-2026-0001 · Hotel Mirador del Urubó",
     "cantidadAsignada": 80.0000,
     "semanaPeriodo": 43
   }

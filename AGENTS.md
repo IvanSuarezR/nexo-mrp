@@ -7,13 +7,16 @@ comentarios y respuestas deben ir en español.
 > **Estado al 30/10/2026.** `staging-main` integra el Sprint 2 (13 HU, backend y UI) y el
 > **Sprint Especial** completo (HU-48…54: SaaS, tres niveles de usuario, bitácora de auditoría,
 > reportes/BI con QBE traducido por IA, personalización, respaldos y app móvil en `mobile/` con guía
-> de ayuda), más el manual de usuario. `main` (producción) tiene solo el Sprint 2 (desplegado el
-> 21/10): el paso a producción es un PR `staging-main` → `main` y requiere aprobación. Estado por HU
+> de ayuda), más el manual de usuario. `main` (producción) tiene todo eso desde el 30/10 (PR #9–#11),
+> con datos de demostración (Actions › Datos de demostración); cada paso a producción es un PR
+> `staging-main` → `main` y requiere aprobación. Estado por HU
 > en `docs/sprint-especial/README.md`; qué cambió del 28 al 30/10, lecciones y pendientes en
 > `docs/sprint-especial/cambios-2026-10-28-al-30.md`. Las mejoras del 30/10 (consola del Super Admin
 > con ficha de empresa, ajuste de suscripción, miembros y bitácoras con clave; mejora de plan en dos
 > pasos; Configuración y modo oscuro por persona, `V42`; asistente del manual con IA en web y celular;
-> app sin "Servidor") están en `docs/sprint-especial/cambios-2026-10-30-mejoras.md`. Las secciones
+> app sin "Servidor") están en `docs/sprint-especial/cambios-2026-10-30-mejoras.md`. Las trece empresas
+> de demostración de producción y el recorrido de la web con cada rol (Actions › Recorrido de la web) están
+> en `docs/sprint-especial/datos-de-demostracion.md`. Las secciones
 > "Estado de ramas" y "Plan de implementación" de abajo son el registro histórico de la unificación
 > del Sprint 2.
 >
@@ -376,8 +379,9 @@ Backend y UI terminados (UI en los commits `8e0e522`…`606f96b`); lo pendiente 
 - **HU-26..33** Órdenes de compra reales, recepción, producción — no implementadas.
 - **HU-34..36** IA (pronóstico, recomendación, anomalías) — no implementadas.
 - **HU-41** Bitácora de auditoría — cubierta por la bitácora inmutable de la HU-50 (`V37`).
-- **Sprint Especial**: HU-48…54 integradas en `staging-main` (`V35`–`V42`; `V41` amplía los planes y
-  `V42` agrega la apariencia propia de cada usuario y el permiso `PERSONALIZACION_EDITAR`).
+- **Sprint Especial**: HU-48…54 integradas en `staging-main` (`V35`–`V43`; `V41` amplía los planes,
+  `V42` agrega la apariencia propia de cada usuario y el permiso `PERSONALIZACION_EDITAR` y `V43` admite el
+  ajuste de la suscripción en la auditoría de pagos).
   El asistente de reportes por voz (`/api/reportes/asistente-ia/consultar`, pestaña visible solo con
   el plan Avanzado) interpreta la pregunta por palabras clave, sin un modelo de IA. Las consultas QBE
   sí se traducen con un modelo compatible con OpenAI si hay clave (`ASISTENTE_IA_ENDPOINT`,

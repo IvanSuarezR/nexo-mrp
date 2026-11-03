@@ -59,6 +59,9 @@ cliente hasta el producto terminado y sus componentes.
 2. Elige la **Corrida MRP** y, si quieres, un **Artículo**.
 3. Pulsa **Consultar**.
 
+Cada grupo es un pedido, con su código y su cliente. Lo que no viene de un pedido sale del pronóstico del
+plan maestro.
+
 ## 9.5 Inventario proyectado y faltantes
 
 Los reportes de inventario proyectado y de faltantes críticos de cada corrida están en

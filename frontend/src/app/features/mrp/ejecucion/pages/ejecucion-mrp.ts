@@ -287,6 +287,14 @@ export class EjecucionMrpPage implements OnInit {
     this.filtroEstado.set('');
   }
 
+  getTipoExcepcion(tipo: string): string {
+    if (tipo === 'LEAD_TIME_VENCIDO') {
+      return 'Plazo de entrega vencido';
+    }
+    const texto = tipo.replace(/_/g, ' ').toLowerCase();
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
+  }
+
   getRecomendacionExcepcion(tipo: string): string {
     if (tipo === 'LEAD_TIME_VENCIDO') {
       return 'Fecha de necesidad requiere liberación inmediata. Negociar plazo urgente con proveedor o adelantar turno en planta.';

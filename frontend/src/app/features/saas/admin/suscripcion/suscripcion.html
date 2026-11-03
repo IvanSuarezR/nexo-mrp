@@ -7,7 +7,7 @@
         <h1 class="text-2xl font-black text-slate-900 tracking-tight">Mi suscripción</h1>
         @if (datos(); as d) {
           <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">
-            {{ d.plan.nombre }}
+            {{ nombreDelPlan(d.plan.nombre) }}
           </span>
         }
       </div>
@@ -71,7 +71,7 @@
         <i class="pi pi-clock text-amber-600 text-lg mt-0.5"></i>
         <div class="text-xs">
           <p class="font-bold text-amber-900">
-            Cambio al plan {{ solicitud.planSolicitadoNombre }} pendiente de verificación
+            Cambio al plan {{ nombreDelPlan(solicitud.planSolicitadoNombre) }} pendiente de verificación
           </p>
           <p class="text-amber-800 mt-0.5">
             Pago {{ solicitud.periodicidad === 'ANUAL' ? 'anual' : 'mensual' }} de
@@ -102,7 +102,7 @@
         <div>
           <span class="text-[11px] font-bold uppercase tracking-wider text-muted">Plan actual</span>
           <div class="flex items-center gap-3 mt-1">
-            <h2 class="text-3xl font-black text-slate-900 tracking-tight">{{ d.plan.nombre }}</h2>
+            <h2 class="text-3xl font-black text-slate-900 tracking-tight">{{ nombreDelPlan(d.plan.nombre) }}</h2>
             
             <!-- Badge Activo tipo Artículos -->
             <span
@@ -120,7 +120,7 @@
                 [class.bg-emerald-500]="d.estado === 'ACTIVA'"
                 [class.bg-amber-500]="d.estado !== 'ACTIVA'"
               ></span>
-              <span>{{ d.estado === 'ACTIVA' ? 'Activo' : d.estado }}</span>
+              <span>{{ estadoEnPalabras(d.estado) }}</span>
             </span>
           </div>
           <p class="text-sm font-bold text-brand mt-1">

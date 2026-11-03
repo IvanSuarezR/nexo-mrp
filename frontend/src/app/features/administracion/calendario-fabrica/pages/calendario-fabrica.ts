@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { switchMap, throwError } from 'rxjs';
 import { RouterModule } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { SelectButtonModule } from 'primeng/selectbutton';
@@ -154,9 +155,27 @@ export class CalendarioFabrica implements OnInit {
           },
         });
     } else {
-      // Creación: POST /api/configuracion/calendario
+      // El día puede estar guardado como parte de la semana normal: entonces se actualiza esa fila.
+      const nuevo = event.payload as CreateCalendarioRequest;
       this.calendarioService
-        .createDia(event.payload as CreateCalendarioRequest)
+        .getCalendario(nuevo.fecha, nuevo.fecha)
+        .pipe(
+          switchMap((filas) => {
+            const existente = filas?.find((fila) => fila.fecha === nuevo.fecha);
+            if (existente && this.store.esDiaEspecial(existente)) {
+              return throwError(() => new HttpErrorResponse({
+                status: 409,
+                error: { message: `El ${formatearFechaVisual(nuevo.fecha)} ya es un día especial: edítalo desde el calendario.` },
+              }));
+            }
+            return existente
+              ? this.calendarioService.updateDia(existente.id, {
+                  esLaborable: nuevo.esLaborable,
+                  motivoNoLaborable: nuevo.motivoNoLaborable,
+                })
+              : this.calendarioService.createDia(nuevo);
+          }),
+        )
         .subscribe({
           next: (created) => {
             this.saving.set(false);

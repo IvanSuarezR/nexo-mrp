@@ -127,6 +127,7 @@ class MrpIntegrationTest {
 
     private String tokenPlanificador;
     private String tokenSinPermiso;
+    private String tokenSoloReportes;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -154,6 +155,7 @@ class MrpIntegrationTest {
         Permiso mrpEjecutar = permisoRepository.save(new Permiso("MRP", "EJECUTAR"));
         Permiso mrpConsultar = permisoRepository.save(new Permiso("MRP", "CONSULTAR"));
         Permiso otrosConsultar = permisoRepository.save(new Permiso("INVENTARIO", "CONSULTAR"));
+        Permiso reportesConsultar = permisoRepository.save(new Permiso("REPORTES", "CONSULTAR"));
 
         // 2. Roles
         Rol rolPlanificador = new Rol("PLANIFICADOR");
@@ -164,6 +166,10 @@ class MrpIntegrationTest {
         rolOperador.setPermisos(Set.of(otrosConsultar));
         rolOperador = rolRepository.save(rolOperador);
 
+        Rol rolAuditor = new Rol("AUDITOR");
+        rolAuditor.setPermisos(Set.of(reportesConsultar));
+        rolAuditor = rolRepository.save(rolAuditor);
+
         // 3. Usuarios
         Usuario planificador = new Usuario("Juan", "Planificador", "plan@nexomrp.com", passwordEncoder.encode("Pass123!"));
         planificador.setRoles(Set.of(rolPlanificador));
@@ -173,9 +179,14 @@ class MrpIntegrationTest {
         operador.setRoles(Set.of(rolOperador));
         usuarioRepository.save(operador);
 
+        Usuario auditor = new Usuario("Ana", "Auditora", "audit@nexomrp.com", passwordEncoder.encode("Pass123!"));
+        auditor.setRoles(Set.of(rolAuditor));
+        usuarioRepository.save(auditor);
+
         // 4. Obtener tokens JWT
         tokenPlanificador = obtenerToken("plan@nexomrp.com", "Pass123!");
         tokenSinPermiso = obtenerToken("oper@nexomrp.com", "Pass123!");
+        tokenSoloReportes = obtenerToken("audit@nexomrp.com", "Pass123!");
         TenantContext.setTenantId(1L);
     }
 
@@ -467,6 +478,19 @@ class MrpIntegrationTest {
         // Petición con usuario sin permiso PERMISO_MRP_CONSULTAR -> 403 Forbidden
         mockMvc.perform(get("/api/mrp/corridas")
                         .header("Authorization", "Bearer " + tokenSinPermiso))
+                .andExpect(status().isForbidden());
+
+        // Quien ve los reportes del MRP puede elegir la corrida, pero no ejecutarla ni ver sus órdenes
+        mockMvc.perform(get("/api/mrp/corridas")
+                        .header("Authorization", "Bearer " + tokenSoloReportes))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/mrp/corridas/1/ordenes")
+                        .header("Authorization", "Bearer " + tokenSoloReportes))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/mrp/ejecutar")
+                        .header("Authorization", "Bearer " + tokenSoloReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
                 .andExpect(status().isForbidden());
     }
     @AfterEach

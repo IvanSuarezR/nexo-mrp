@@ -40,10 +40,10 @@ import { AlmacenesService } from '../services/almacenes.service';
         
         <!-- Campo Nombre -->
         <div class="space-y-1">
-          <label class="block text-xs font-semibold text-ink">
+          <label for="almacen-form-dialog-nombre" class="block text-xs font-semibold text-ink">
             Nombre del almacén <span class="text-red-500">*</span>
           </label>
-          <input
+          <input id="almacen-form-dialog-nombre"
             type="text"
             formControlName="nombre"
             maxlength="100"

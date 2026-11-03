@@ -92,10 +92,10 @@ import { SaldosInventarioService } from '../services/saldos-inventario.service';
             
             <!-- Selector de Rango de Fechas -->
             <div class="space-y-1 sm:w-64">
-              <label class="block text-meta font-semibold text-ink">
+              <label for="kardex-dialog-rangoFechas" class="block text-meta font-semibold text-ink">
                 Rango de fechas
               </label>
-              <p-datepicker
+              <p-datepicker inputId="kardex-dialog-rangoFechas"
                 [(ngModel)]="rangoFechas"
                 selectionMode="range"
                 [readonlyInput]="true"
@@ -109,10 +109,10 @@ import { SaldosInventarioService } from '../services/saldos-inventario.service';
 
             <!-- Selector de Almacén (si se desea cambiar) -->
             <div class="space-y-1 sm:w-56">
-              <label class="block text-meta font-semibold text-ink">
+              <label for="kardex-dialog-selectedAlmacenId" class="block text-meta font-semibold text-ink">
                 Almacén
               </label>
-              <p-select
+              <p-select inputId="kardex-dialog-selectedAlmacenId"
                 [(ngModel)]="selectedAlmacenId"
                 [options]="almacenes()"
                 optionLabel="nombre"

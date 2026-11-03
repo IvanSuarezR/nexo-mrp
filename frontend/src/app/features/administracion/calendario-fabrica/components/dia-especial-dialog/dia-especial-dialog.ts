@@ -54,10 +54,10 @@ import {
         
         <!-- Campo Fecha: DatePicker -->
         <div>
-          <label class="block font-semibold text-ink mb-1">
+          <label for="dia-especial-dialog-fecha" class="block font-semibold text-ink mb-1">
             Fecha *
           </label>
-          <p-datepicker
+          <p-datepicker inputId="dia-especial-dialog-fecha"
             formControlName="fecha"
             dateFormat="dd/mm/yy"
             [showIcon]="true"
@@ -80,7 +80,7 @@ import {
 
         <!-- Campo Tipo de día: SelectButton -->
         <div>
-          <label class="block font-semibold text-ink mb-1">
+          <label for="dia-especial-dialog-motivoNoLaborable" class="block font-semibold text-ink mb-1">
             Tipo de día *
           </label>
           <p-selectbutton
@@ -96,7 +96,7 @@ import {
         <!-- Campo Motivo (textarea) -->
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label class="font-semibold text-ink">
+            <label for="dia-especial-dialog-motivoNoLaborable" class="font-semibold text-ink">
               Motivo {{ esLaborableCtrl.value ? '(opcional)' : '*' }}
             </label>
             <span class="text-meta text-muted font-mono">
@@ -104,7 +104,7 @@ import {
             </span>
           </div>
 
-          <textarea
+          <textarea id="dia-especial-dialog-motivoNoLaborable"
             formControlName="motivoNoLaborable"
             rows="3"
             maxlength="150"

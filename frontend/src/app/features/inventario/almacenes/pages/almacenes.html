@@ -74,12 +74,12 @@
       
       <!-- Buscador con icono (debounce 300 ms) -->
       <div class="lg:col-span-7 space-y-1">
-        <label class="block text-meta font-semibold text-ink">
+        <label for="almacenes-searchInput" class="block text-meta font-semibold text-ink">
           Buscar
         </label>
         <div class="relative">
           <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-muted text-xs"></i>
-          <input
+          <input id="almacenes-searchInput"
             type="text"
             [ngModel]="searchInput()"
             (ngModelChange)="onSearchInput($event)"
@@ -91,10 +91,10 @@
 
       <!-- Filtro por Estado (p-select) -->
       <div class="lg:col-span-3 space-y-1">
-        <label class="block text-meta font-semibold text-ink">
+        <label for="almacenes-estadoFilter" class="block text-meta font-semibold text-ink">
           Estado
         </label>
-        <p-select
+        <p-select inputId="almacenes-estadoFilter"
           [options]="opcionesEstado"
           [ngModel]="store.estadoFilter()"
           (ngModelChange)="onEstadoChange($event)"

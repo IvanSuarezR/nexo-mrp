@@ -24,4 +24,8 @@ export class RolesService {
   updateRole(id: number, request: UpsertRolRequest): Observable<RolResponse> {
     return this.http.put<RolResponse>(`${this.baseUrl}/${id}`, request);
   }
+
+  deleteRole(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  }
 }

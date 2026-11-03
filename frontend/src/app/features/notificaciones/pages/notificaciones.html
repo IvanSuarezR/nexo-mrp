@@ -126,7 +126,7 @@
                       <span
                         class="rounded-full px-2 py-0.5 text-meta font-bold uppercase"
                         [ngClass]="severidadClass(item.severidad)"
-                        >{{ item.severidad }}</span
+                        >{{ item.severidad | legible }}</span
                       >
                       <span class="text-meta font-semibold text-muted">{{
                         tipoLabel(item.tipo)
@@ -135,7 +135,7 @@
                     <h3 class="mt-2 text-sm font-bold text-ink">{{ item.titulo }}</h3>
                     <p class="mt-1 text-xs leading-5 text-muted">{{ item.detalle }}</p>
                     <p class="mt-2 text-meta text-muted">
-                      {{ item.creadaEn | date: 'dd/MM/yyyy HH:mm' }} · {{ item.origen }}
+                      {{ item.creadaEn | date: 'dd/MM/yyyy HH:mm' }} · {{ item.origen | legible }}
                     </p>
                   </div>
                   <div class="flex shrink-0 gap-2">

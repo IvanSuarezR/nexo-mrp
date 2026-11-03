@@ -40,10 +40,10 @@ import { UnidadesMedidaService } from '../../unidades-medida/services/unidades-m
         
         <!-- Nombre -->
         <div>
-          <label class="block text-xs font-semibold text-ink mb-1">
+          <label for="unidad-medida-dialog-nombre" class="block text-xs font-semibold text-ink mb-1">
             Nombre <span class="text-red-500">*</span>
           </label>
-          <input
+          <input id="unidad-medida-dialog-nombre"
             type="text"
             formControlName="nombre"
             placeholder="Ej. Kilogramo, Unidad, Litro"
@@ -58,10 +58,10 @@ import { UnidadesMedidaService } from '../../unidades-medida/services/unidades-m
 
         <!-- Símbolo -->
         <div>
-          <label class="block text-xs font-semibold text-ink mb-1">
+          <label for="unidad-medida-dialog-simbolo" class="block text-xs font-semibold text-ink mb-1">
             Símbolo <span class="text-red-500">*</span>
           </label>
-          <input
+          <input id="unidad-medida-dialog-simbolo"
             type="text"
             formControlName="simbolo"
             placeholder="Ej. kg, un, l"

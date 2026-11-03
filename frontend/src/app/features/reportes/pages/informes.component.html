@@ -176,8 +176,8 @@
           <!-- Filtros para INVENTARIO_PROYECTADO y FALTANTES_CRITICOS -->
           @if (reporteFijoSeleccionado() === 'INVENTARIO_PROYECTADO' || reporteFijoSeleccionado() === 'FALTANTES_CRITICOS') {
             <div class="w-72">
-              <label class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Ejecución MRP</label>
-              <p-select
+              <label for="informes-corridaSeleccionadaId" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Ejecución MRP</label>
+              <p-select inputId="informes-corridaSeleccionadaId"
                 [options]="opcionesCorridas()"
                 [ngModel]="corridaSeleccionadaId()"
                 (onChange)="onCorridaChange($event)"
@@ -188,8 +188,8 @@
             </div>
 
             <div class="w-52">
-              <label class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Clase ABC</label>
-              <p-select
+              <label for="informes-filtroAbc" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Clase ABC</label>
+              <p-select inputId="informes-filtroAbc"
                 [options]="opcionesAbc"
                 [ngModel]="filtroAbc()"
                 (onChange)="onAbcChange($event)"
@@ -214,8 +214,8 @@
               </div>
 
               <div class="w-56">
-                <label class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Buscar SKU / Nombre</label>
-                <input
+                <label for="informes-filtroTexto" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Buscar SKU / Nombre</label>
+                <input id="informes-filtroTexto"
                   type="text"
                   [ngModel]="filtroTexto()"
                   (ngModelChange)="filtroTexto.set($event)"
@@ -229,8 +229,8 @@
           <!-- Filtros para CATALOGO_ABC -->
           @if (reporteFijoSeleccionado() === 'CATALOGO_ABC') {
             <div class="w-44">
-              <label class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Clase ABC</label>
-              <p-select
+              <label for="informes-filtroAbcClase" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Clase ABC</label>
+              <p-select inputId="informes-filtroAbcClase"
                 [options]="opcionesAbc"
                 [ngModel]="filtroAbcClase()"
                 (ngModelChange)="filtroAbcClase.set($event); ejecutarReporteFijo()"
@@ -240,8 +240,8 @@
             </div>
 
             <div class="w-48">
-              <label class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Tipo de Artículo</label>
-              <p-select
+              <label for="informes-filtroAbcTipo" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Tipo de Artículo</label>
+              <p-select inputId="informes-filtroAbcTipo"
                 [options]="opcionesTipoArticulo"
                 [ngModel]="filtroAbcTipo()"
                 (ngModelChange)="filtroAbcTipo.set($event); ejecutarReporteFijo()"
@@ -251,8 +251,8 @@
             </div>
 
             <div class="w-44">
-              <label class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Origen</label>
-              <p-select
+              <label for="informes-filtroAbcOrigen" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Origen</label>
+              <p-select inputId="informes-filtroAbcOrigen"
                 [options]="opcionesOrigenArticulo"
                 [ngModel]="filtroAbcOrigen()"
                 (ngModelChange)="filtroAbcOrigen.set($event); ejecutarReporteFijo()"
@@ -273,8 +273,8 @@
           <!-- Filtros para KARDEX_MOVIMIENTOS -->
           @if (reporteFijoSeleccionado() === 'KARDEX_MOVIMIENTOS') {
             <div class="w-56">
-              <label class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Tipo de Movimiento</label>
-              <p-select
+              <label for="informes-filtroKardexTipoMovimiento" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Tipo de Movimiento</label>
+              <p-select inputId="informes-filtroKardexTipoMovimiento"
                 [options]="opcionesTipoMovimientoKardex"
                 [ngModel]="filtroKardexTipoMovimiento()"
                 (ngModelChange)="filtroKardexTipoMovimiento.set($event); ejecutarReporteFijo()"
@@ -284,8 +284,8 @@
             </div>
 
             <div class="w-40">
-              <label class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Fecha Desde</label>
-              <input
+              <label for="informes-filtroKardexFechaInicio" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Fecha Desde</label>
+              <input id="informes-filtroKardexFechaInicio"
                 type="date"
                 [ngModel]="filtroKardexFechaInicio()"
                 (ngModelChange)="filtroKardexFechaInicio.set($event); ejecutarReporteFijo()"
@@ -294,8 +294,8 @@
             </div>
 
             <div class="w-40">
-              <label class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Fecha Hasta</label>
-              <input
+              <label for="informes-filtroKardexFechaFin" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Fecha Hasta</label>
+              <input id="informes-filtroKardexFechaFin"
                 type="date"
                 [ngModel]="filtroKardexFechaFin()"
                 (ngModelChange)="filtroKardexFechaFin.set($event); ejecutarReporteFijo()"
@@ -307,8 +307,8 @@
           <!-- Filtros para MPS_CUMPLIMIENTO -->
           @if (reporteFijoSeleccionado() === 'MPS_CUMPLIMIENTO') {
             <div class="w-36">
-              <label class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Año de Planificación</label>
-              <input
+              <label for="informes-filtroMpsAnio" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Año de Planificación</label>
+              <input id="informes-filtroMpsAnio"
                 type="number"
                 [ngModel]="filtroMpsAnio()"
                 (ngModelChange)="filtroMpsAnio.set($event); ejecutarReporteFijo()"
@@ -321,8 +321,8 @@
           <!-- Filtros para PEDIDOS_CLIENTES -->
           @if (reporteFijoSeleccionado() === 'PEDIDOS_CLIENTES') {
             <div class="w-48">
-              <label class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Estado del Pedido</label>
-              <p-select
+              <label for="informes-filtroPedidosEstado" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Estado del Pedido</label>
+              <p-select inputId="informes-filtroPedidosEstado"
                 [options]="opcionesEstadoPedido"
                 [ngModel]="filtroPedidosEstado()"
                 (ngModelChange)="filtroPedidosEstado.set($event); ejecutarReporteFijo()"
@@ -332,8 +332,8 @@
             </div>
 
             <div class="w-56">
-              <label class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Cliente</label>
-              <input
+              <label for="informes-filtroPedidosCliente" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Cliente</label>
+              <input id="informes-filtroPedidosCliente"
                 type="text"
                 [ngModel]="filtroPedidosCliente()"
                 (ngModelChange)="filtroPedidosCliente.set($event); ejecutarReporteFijo()"
@@ -1368,7 +1368,7 @@
                 <button
                   type="button"
                   (click)="dictarPromptQbe()"
-                  [pTooltip]="qbeDictandoPrompt() ? 'Escuchando dictado...' : 'Dictar por voz'"
+                  [attr.aria-label]="qbeDictandoPrompt() ? 'Escuchando dictado...' : 'Dictar por voz'" [pTooltip]="qbeDictandoPrompt() ? 'Escuchando dictado...' : 'Dictar por voz'"
                   tooltipPosition="top"
                   class="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg flex items-center justify-center transition-all cursor-pointer"
                   [class.bg-red-500]="qbeDictandoPrompt()"
@@ -1421,7 +1421,7 @@
               <button
                 type="button"
                 (click)="aplicarConsultaGuardadaQbe(c)"
-                [pTooltip]="c.descripcion || undefined"
+                [attr.aria-label]="c.descripcion || undefined" [pTooltip]="c.descripcion || undefined"
                 tooltipPosition="top"
                 class="px-2.5 py-1 cursor-pointer hover:text-brand"
               >
@@ -2259,7 +2259,7 @@
             [class.animate-pulse]="escuchandoVoz()"
             [class.bg-brand]="!escuchandoVoz()"
             [class.hover:bg-brand-strong]="!escuchandoVoz()"
-            pTooltip="Haz clic para hablar por micrófono"
+            aria-label="Haz clic para hablar por micrófono" pTooltip="Haz clic para hablar por micrófono"
             tooltipPosition="bottom"
             class="h-10 px-4 text-white rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer shadow-xs transition-all shrink-0"
           >

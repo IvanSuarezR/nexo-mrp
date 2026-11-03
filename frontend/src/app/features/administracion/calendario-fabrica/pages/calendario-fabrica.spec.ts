@@ -36,6 +36,7 @@ describe('CalendarioFabrica Component', () => {
 
   beforeEach(async () => {
     mockCalService = {
+      getSemanaLaboral: vi.fn().mockReturnValue(of({ diasLaborables: null })),
       getCalendario: vi.fn().mockReturnValue(of(mockDias)),
       createDia: vi.fn().mockImplementation((req) => of({ id: 99, ...req })),
       updateDia: vi.fn().mockImplementation((id, req) =>

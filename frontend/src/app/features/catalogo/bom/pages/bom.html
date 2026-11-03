@@ -24,7 +24,7 @@
           type="button"
           (click)="exportarPdf()"
           [disabled]="!selectedBom()"
-          pTooltip="Exportar vista a PDF"
+          aria-label="Exportar vista a PDF" pTooltip="Exportar vista a PDF"
           tooltipPosition="bottom"
           class="inline-flex items-center gap-1.5 h-8 px-2.5 bg-white hover:bg-slate-50 border border-line text-muted hover:text-ink rounded-lg text-xs font-semibold transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
           <i class="pi pi-file-pdf text-rose-600 text-xs"></i>
@@ -35,7 +35,7 @@
           type="button"
           (click)="exportarExcel()"
           [disabled]="!selectedBom()"
-          pTooltip="Exportar explosión a CSV"
+          aria-label="Exportar explosión a CSV" pTooltip="Exportar explosión a CSV"
           tooltipPosition="bottom"
           class="inline-flex items-center gap-1.5 h-8 px-2.5 bg-white hover:bg-slate-50 border border-line text-muted hover:text-ink rounded-lg text-xs font-semibold transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
           <i class="pi pi-file-excel text-emerald-600 text-xs"></i>
@@ -183,7 +183,7 @@
                       <button
                         type="button"
                         (click)="seleccionarBom(bom)"
-                        pTooltip="Ver estructura"
+                        aria-label="Ver estructura" pTooltip="Ver estructura"
                         tooltipPosition="top"
                         class="w-7 h-7 inline-flex items-center justify-center rounded-md text-muted hover:text-brand hover:bg-brand-soft transition-colors cursor-pointer">
                         <i class="pi pi-eye text-xs"></i>
@@ -193,7 +193,7 @@
                         <button
                           type="button"
                           (click)="abrirModalEditar(bom)"
-                          pTooltip="Editar estructura"
+                          aria-label="Editar estructura" pTooltip="Editar estructura"
                           tooltipPosition="top"
                           class="w-7 h-7 inline-flex items-center justify-center rounded-md text-muted hover:text-amber-600 hover:bg-amber-50 transition-colors cursor-pointer">
                           <i class="pi pi-pencil text-xs"></i>
@@ -205,7 +205,7 @@
                         <button
                           type="button"
                           (click)="confirmarDesactivar(bom)"
-                          pTooltip="Desactivar"
+                          aria-label="Desactivar" pTooltip="Desactivar"
                           tooltipPosition="top"
                           class="w-7 h-7 inline-flex items-center justify-center rounded-md text-muted hover:text-danger hover:bg-red-50 transition-colors cursor-pointer">
                           <i class="pi pi-trash text-xs"></i>
@@ -625,10 +625,10 @@
       <div class="space-y-3.5 mb-4">
         <!-- Fila 1: Artículo Padre (Ancho completo) -->
         <div class="space-y-1">
-          <label class="block font-semibold text-ink text-xs">
+          <label for="bom-formIdArticuloPadre" class="block font-semibold text-ink text-xs">
             Artículo padre <span class="text-red-500">*</span>
           </label>
-          <p-select
+          <p-select inputId="bom-formIdArticuloPadre"
             [options]="articulosPadresOptions()"
             [(ngModel)]="formIdArticuloPadre"
             [appendTo]="'body'"
@@ -647,10 +647,10 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <!-- Columna Izquierda: Fecha de vigencia (input nativo estilizado) -->
           <div class="space-y-1">
-            <label class="block font-semibold text-ink text-xs">
+            <label for="bom-formFecha" class="block font-semibold text-ink text-xs">
               Fecha de vigencia
             </label>
-            <input
+            <input id="bom-formFecha"
               type="date"
               [(ngModel)]="formFecha"
               class="w-full h-9 rounded-lg border border-line bg-slate-50 px-3 py-1.5 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white transition-all cursor-pointer"
@@ -659,10 +659,10 @@
 
           <!-- Columna Derecha: Estado de la BOM -->
           <div class="space-y-1">
-            <label class="block font-semibold text-ink text-xs">
+            <label for="bom-formEstado" class="block font-semibold text-ink text-xs">
               Estado
             </label>
-            <p-select
+            <p-select inputId="bom-formEstado"
               [options]="opcionesEstadoForm"
               [(ngModel)]="formEstado"
               [appendTo]="'body'"
@@ -736,10 +736,10 @@
 
               <!-- 3. Porcentaje de Merma (2 columnas) -->
               <div class="sm:col-span-2 space-y-1">
-                <label class="block text-meta font-semibold text-muted">
+                <label for="bom-merma" class="block text-meta font-semibold text-muted">
                   Merma (%)
                 </label>
-                <input
+                <input id="bom-merma"
                   type="number"
                   [(ngModel)]="linea.merma"
                   min="0"

@@ -21,13 +21,14 @@ import {
   MrpMatrizFilaResponse,
   OrdenPlanificadaResponse,
 } from '../../models/mrp.models';
+import { LegiblePipe } from '@shared/pipes/legible.pipe';
 
 type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
 
 @Component({
   selector: 'app-corrida-detalle-dialog',
   standalone: true,
-  imports: [
+  imports: [LegiblePipe, 
     CommonModule,
     DatePipe,
     DecimalPipe,
@@ -69,7 +70,7 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
                     [class.text-purple-700]="c.tipo === 'SIMULACION'"
                     [class.border-purple-200]="c.tipo === 'SIMULACION'"
                   >
-                    {{ c.tipo }}
+                    {{ c.tipo | legible }}
                   </span>
                   <span
                     class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-meta font-medium border"
@@ -89,7 +90,7 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
                       [class.bg-rose-500]="c.estado === 'FALLIDA'"
                       [class.bg-amber-500]="c.estado === 'EN_PROCESO'"
                     ></span>
-                    <span>{{ c.estado }}</span>
+                    <span>{{ c.estado | legible }}</span>
                   </span>
                 </div>
                 <p class="text-xs text-muted mt-0.5">
@@ -251,7 +252,7 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
                               [class.bg-blue-50]="o.tipoOrden === 'COMPRA'"
                               [class.text-blue-700]="o.tipoOrden === 'COMPRA'"
                             >
-                              {{ o.tipoOrden }}
+                              {{ o.tipoOrden | legible }}
                             </span>
                           </td>
                           <td class="py-2 px-3 text-right font-mono font-semibold">{{ o.cantidad | number:'1.0-2' }}</td>
@@ -260,7 +261,7 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
                           <td class="py-2 px-3 font-mono">W{{ o.semanaPeriodo }}</td>
                           <td class="py-2 px-3">
                             <span class="px-2 py-0.5 rounded-full text-meta font-semibold bg-slate-100 text-slate-700">
-                              {{ o.estado }}
+                              {{ o.estado | legible }}
                             </span>
                           </td>
                         </tr>
@@ -357,7 +358,7 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
                         <td class="py-2.5 px-3 font-mono font-semibold text-slate-800">{{ e.articuloCodigo }}</td>
                         <td class="py-2.5 px-3">
                           <span class="px-2 py-0.5 rounded-full text-meta font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-                            {{ e.tipoExcepcion }}
+                            {{ e.tipoExcepcion | legible }}
                           </span>
                         </td>
                         <td class="py-2.5 px-3 text-slate-700">{{ e.descripcion }}</td>

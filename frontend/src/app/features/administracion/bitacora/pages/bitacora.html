@@ -68,9 +68,9 @@
         placeholder="Correo o parte de él"
         class="h-9 px-3 rounded-lg border border-line text-xs text-ink focus:outline-none focus:border-brand" />
     </label>
-    <label class="flex flex-col gap-1 text-meta font-semibold text-muted">
+    <label for="bitacora-operacion" class="flex flex-col gap-1 text-meta font-semibold text-muted">
       Operación
-      <p-select
+      <p-select inputId="bitacora-operacion"
         name="operacion"
         [options]="operaciones"
         optionLabel="label"
@@ -78,9 +78,9 @@
         [(ngModel)]="filtro.operacion"
         styleClass="w-full text-xs" />
     </label>
-    <label class="flex flex-col gap-1 text-meta font-semibold text-muted">
+    <label for="bitacora-resultado" class="flex flex-col gap-1 text-meta font-semibold text-muted">
       Resultado
-      <p-select
+      <p-select inputId="bitacora-resultado"
         name="resultado"
         [options]="resultados"
         optionLabel="label"

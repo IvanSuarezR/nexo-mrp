@@ -160,7 +160,7 @@ import {
                           type="button"
                           [disabled]="!canEditar()"
                           (click)="onCambiarClase(a)"
-                          [pTooltip]="canEditar() ? 'Cambiar clase ABC' : 'Clasificación ABC ' + a.clasificacionAbc"
+                          [attr.aria-label]="canEditar() ? 'Cambiar clase ABC' : 'Clasificación ABC ' + a.clasificacionAbc" [pTooltip]="canEditar() ? 'Cambiar clase ABC' : 'Clasificación ABC ' + a.clasificacionAbc"
                           tooltipPosition="top"
                           [class.cursor-pointer]="canEditar()"
                           [class.hover:scale-105]="canEditar()"

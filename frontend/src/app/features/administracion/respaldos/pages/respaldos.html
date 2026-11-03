@@ -47,13 +47,13 @@
             Respaldar automáticamente
           </label>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <label class="flex flex-col gap-1 text-meta font-semibold text-muted">
+            <label for="respaldos-frecuencia" class="flex flex-col gap-1 text-meta font-semibold text-muted">
               Frecuencia
-              <p-select [options]="frecuencias" optionLabel="label" optionValue="value" [(ngModel)]="frecuencia" styleClass="w-full text-xs" />
+              <p-select inputId="respaldos-frecuencia" [options]="frecuencias" optionLabel="label" optionValue="value" [(ngModel)]="frecuencia" styleClass="w-full text-xs" />
             </label>
-            <label class="flex flex-col gap-1 text-meta font-semibold text-muted">
+            <label for="respaldos-hora" class="flex flex-col gap-1 text-meta font-semibold text-muted">
               Hora
-              <p-select [options]="horas" optionLabel="label" optionValue="value" [(ngModel)]="hora" styleClass="w-full text-xs" />
+              <p-select inputId="respaldos-hora" [options]="horas" optionLabel="label" optionValue="value" [(ngModel)]="hora" styleClass="w-full text-xs" />
             </label>
             <label class="flex flex-col gap-1 text-meta font-semibold text-muted">
               Conservar últimos
@@ -124,13 +124,13 @@
               <td class="py-2.5 px-3.5 text-slate-700">{{ r.creadoPor === 'sistema' ? 'Programado' : r.creadoPor }}</td>
               <td class="py-2.5 px-3.5">
                 <div class="flex items-center justify-center gap-1">
-                  <button type="button" (click)="abrirRestauracion(r)" pTooltip="Restaurar" class="w-7 h-7 rounded-md hover:bg-slate-100 cursor-pointer">
+                  <button type="button" (click)="abrirRestauracion(r)" aria-label="Restaurar" pTooltip="Restaurar" class="w-7 h-7 rounded-md hover:bg-slate-100 cursor-pointer">
                     <i class="pi pi-replay text-xs text-brand"></i>
                   </button>
-                  <button type="button" (click)="descargar(r)" pTooltip="Descargar" class="w-7 h-7 rounded-md hover:bg-slate-100 cursor-pointer">
+                  <button type="button" (click)="descargar(r)" aria-label="Descargar" pTooltip="Descargar" class="w-7 h-7 rounded-md hover:bg-slate-100 cursor-pointer">
                     <i class="pi pi-download text-xs text-slate-600"></i>
                   </button>
-                  <button type="button" (click)="eliminar(r)" pTooltip="Eliminar" class="w-7 h-7 rounded-md hover:bg-rose-50 cursor-pointer">
+                  <button type="button" (click)="eliminar(r)" aria-label="Eliminar" pTooltip="Eliminar" class="w-7 h-7 rounded-md hover:bg-rose-50 cursor-pointer">
                     <i class="pi pi-trash text-xs text-rose-600"></i>
                   </button>
                 </div>

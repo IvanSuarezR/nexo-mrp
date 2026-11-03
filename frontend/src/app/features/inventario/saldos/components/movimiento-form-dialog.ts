@@ -96,10 +96,10 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
 
         <!-- 2. ARTÍCULO -->
         <div class="space-y-1">
-          <label class="block text-xs font-semibold text-ink">
+          <label for="movimiento-form-dialog-idArticulo" class="block text-xs font-semibold text-ink">
             Artículo <span class="text-red-500">*</span>
           </label>
-          <p-select
+          <p-select inputId="movimiento-form-dialog-idArticulo"
             formControlName="idArticulo"
             [options]="articulos()"
             optionValue="id"
@@ -138,10 +138,10 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <!-- Almacén -->
           <div class="space-y-1">
-            <label class="block text-xs font-semibold text-ink">
+            <label for="movimiento-form-dialog-idAlmacen" class="block text-xs font-semibold text-ink">
               Almacén <span class="text-red-500">*</span>
             </label>
-            <p-select
+            <p-select inputId="movimiento-form-dialog-idAlmacen"
               formControlName="idAlmacen"
               [options]="almacenes()"
               optionLabel="nombre"
@@ -159,10 +159,10 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
 
           <!-- Ubicación (dependiente del almacén) -->
           <div class="space-y-1">
-            <label class="block text-xs font-semibold text-ink">
+            <label for="movimiento-form-dialog-idUbicacion" class="block text-xs font-semibold text-ink">
               Ubicación <span class="text-muted font-normal">(Opcional)</span>
             </label>
-            <p-select
+            <p-select inputId="movimiento-form-dialog-idUbicacion"
               formControlName="idUbicacion"
               [options]="ubicacionesOpciones()"
               optionLabel="label"
@@ -194,10 +194,10 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
 
         <!-- 5. CANTIDAD -->
         <div class="space-y-1">
-          <label class="block text-xs font-semibold text-ink">
+          <label for="movimiento-form-dialog-cantidad" class="block text-xs font-semibold text-ink">
             Cantidad <span class="text-red-500">*</span>
           </label>
-          <p-inputnumber
+          <p-inputnumber inputId="movimiento-form-dialog-cantidad"
             formControlName="cantidad"
             [min]="0.01"
             [minFractionDigits]="2"
@@ -220,14 +220,14 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
         <!-- 6. MOTIVO -->
         <div class="space-y-1">
           <div class="flex items-center justify-between">
-            <label class="block text-xs font-semibold text-ink">
+            <label for="movimiento-form-dialog-motivo" class="block text-xs font-semibold text-ink">
               Motivo <span class="text-red-500">*</span>
             </label>
             <span class="text-meta text-muted font-mono">
               {{ (form.get('motivo')?.value || '').length }}/255
             </span>
           </div>
-          <textarea
+          <textarea id="movimiento-form-dialog-motivo"
             formControlName="motivo"
             rows="2"
             maxlength="255"

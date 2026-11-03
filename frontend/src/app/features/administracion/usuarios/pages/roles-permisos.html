@@ -159,6 +159,37 @@
                 <!-- ACCIONES (BOTÓN PERMISOS + MENÚ 3 PUNTOS) -->
                 <td class="py-4 px-6 text-right whitespace-nowrap">
                   <div class="inline-flex items-center gap-2 relative">
+                    @if (!item.isSystem) {
+                      @if (rolAEliminar() === item.id) {
+                        <span class="text-meta text-ink" data-testid="confirmar-eliminar-rol">¿Eliminar {{ etiquetaRol(item.nombre) }}?</span>
+                        <button
+                          type="button"
+                          (click)="eliminarRol(item)"
+                          [disabled]="eliminandoRol()"
+                          class="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                        >
+                          Eliminar rol
+                        </button>
+                        <button
+                          type="button"
+                          (click)="rolAEliminar.set(null)"
+                          class="px-3 py-1.5 rounded-xl border border-line bg-card hover:bg-subtle text-ink text-xs font-semibold cursor-pointer"
+                        >
+                          Cancelar
+                        </button>
+                      } @else {
+                        <button
+                          type="button"
+                          (click)="rolAEliminar.set(item.id)"
+                          [disabled]="item.userCount > 0"
+                          [title]="item.userCount > 0 ? 'Cámbiales el rol en Usuarios antes de eliminarlo' : 'Eliminar rol'"
+                          [attr.aria-label]="'Eliminar rol ' + etiquetaRol(item.nombre)"
+                          class="size-8 inline-flex items-center justify-center rounded-xl border border-line bg-card hover:bg-subtle cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                        >
+                          <i class="pi pi-trash text-xs text-danger" aria-hidden="true"></i>
+                        </button>
+                      }
+                    }
                     <button
                       type="button"
                       (click)="openPermissions(item)"

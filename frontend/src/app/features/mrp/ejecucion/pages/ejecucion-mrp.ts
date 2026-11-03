@@ -26,6 +26,7 @@ import {
 } from '../../models/mrp.models';
 import { NuevaCorridaDialog } from '../components/nueva-corrida-dialog';
 import { CorridaDetalleDialog } from '../components/corrida-detalle-dialog';
+import { LegiblePipe } from '@shared/pipes/legible.pipe';
 
 interface OpcionSelect {
   label: string;
@@ -37,7 +38,7 @@ type TabConsola = 'matriz' | 'ordenes' | 'excepciones';
 @Component({
   selector: 'app-ejecucion-mrp',
   standalone: true,
-  imports: [
+  imports: [LegiblePipe, 
     CommonModule,
     DatePipe,
     DecimalPipe,

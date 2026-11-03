@@ -312,7 +312,7 @@ export class InformesComponent implements OnInit, OnDestroy {
     return this.corridas().map((c) => {
       const fecha = c.fechaEjecucion ? new Date(c.fechaEjecucion).toLocaleDateString('es-ES') : '';
       return {
-        label: `${c.codigo} - ${c.tipo} (${fecha})`,
+        label: `${c.codigo} - ${this.legible(c.tipo)} (${fecha})`,
         value: c.id,
       };
     });

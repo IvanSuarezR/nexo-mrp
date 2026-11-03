@@ -12,6 +12,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { PermisoResponse, RolResponse, UpsertRolRequest } from '../models/rol.model';
 import { ModalBase } from '@shared/components/modal-base/modal-base';
+import { accionLabel, permisoConEfecto } from '../utils/rol-labels';
 
 export interface ModulePermissionGroup {
   moduleKey: string;
@@ -269,7 +270,7 @@ export class PermisosModal {
   readonly groupedPermissions = computed<ModulePermissionGroup[]>(() => {
     const list = this.catalog();
     const map = new Map<string, PermisoResponse[]>();
-    for (const p of list) {
+    for (const p of list.filter(permisoConEfecto)) {
       const arr = map.get(p.modulo) ?? [];
       arr.push(p);
       map.set(p.modulo, arr);
@@ -371,13 +372,7 @@ export class PermisosModal {
   }
 
   getAccionLabel(accion: string): string {
-    const map: Record<string, string> = {
-      CONSULTAR: 'Consultar',
-      CREAR: 'Crear',
-      EDITAR: 'Editar',
-      DESACTIVAR: 'Desactivar',
-    };
-    return map[accion] ?? accion;
+    return accionLabel(accion);
   }
 
   getRoleDescription(name?: string): string {

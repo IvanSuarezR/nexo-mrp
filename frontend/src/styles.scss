@@ -114,6 +114,30 @@ dialog#modal-detalle-articulo::backdrop {
   font-family: "primeicons" !important;
 }
 
+/* En pantallas táctiles las acciones de fila, las pestañas y el paginador miden al menos 44 px (.ux-profile.md);
+   con puntero fino se conservan los controles compactos. */
+@media (pointer: coarse) {
+  main table button,
+  main table a[href],
+  main [role='tab'],
+  header button,
+  header a[href] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .p-paginator {
+    .p-paginator-page,
+    .p-paginator-first,
+    .p-paginator-prev,
+    .p-paginator-next,
+    .p-paginator-last {
+      min-width: 44px !important;
+      height: 44px !important;
+    }
+  }
+}
+
 /* Paginador compacto alineado a la derecha estilo referencia */
 .compact-paginator.p-paginator {
   display: flex !important;

@@ -64,10 +64,10 @@ import {
           
           <!-- Código -->
           <div class="sm:col-span-4">
-            <label class="block text-xs font-semibold text-ink mb-1">
+            <label for="articulo-form-dialog-codigo" class="block text-xs font-semibold text-ink mb-1">
               Código <span class="text-red-500">*</span>
             </label>
-            <input
+            <input id="articulo-form-dialog-codigo"
               type="text"
               formControlName="codigo"
               (input)="onCodigoInput($event)"
@@ -86,10 +86,10 @@ import {
 
           <!-- Descripción -->
           <div class="sm:col-span-8">
-            <label class="block text-xs font-semibold text-ink mb-1">
+            <label for="articulo-form-dialog-descripcion" class="block text-xs font-semibold text-ink mb-1">
               Descripción <span class="text-red-500">*</span>
             </label>
-            <input
+            <input id="articulo-form-dialog-descripcion"
               type="text"
               formControlName="descripcion"
               placeholder="Descripción detallada del artículo"
@@ -109,10 +109,10 @@ import {
           
           <!-- Tipo -->
           <div>
-            <label class="block text-xs font-semibold text-ink mb-1">
+            <label for="articulo-form-dialog-tipo" class="block text-xs font-semibold text-ink mb-1">
               Tipo de artículo <span class="text-red-500">*</span>
             </label>
-            <p-select
+            <p-select inputId="articulo-form-dialog-tipo"
               [options]="tipoOpciones"
               formControlName="tipo"
               optionLabel="label"
@@ -128,10 +128,10 @@ import {
 
           <!-- Origen -->
           <div>
-            <label class="block text-xs font-semibold text-ink mb-1">
+            <label for="articulo-form-dialog-origen" class="block text-xs font-semibold text-ink mb-1">
               Origen <span class="text-red-500">*</span>
             </label>
-            <p-select
+            <p-select inputId="articulo-form-dialog-origen"
               [options]="origenOpciones"
               formControlName="origen"
               optionLabel="label"
@@ -150,7 +150,7 @@ import {
         <!-- Fila 3: Unidad de Medida (con enlace rápida a + Nueva unidad) -->
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label class="block text-xs font-semibold text-ink">
+            <label for="articulo-form-dialog-idUnidad" class="block text-xs font-semibold text-ink">
               Unidad de medida <span class="text-red-500">*</span>
             </label>
             @if (canCrearUnidad()) {
@@ -162,7 +162,7 @@ import {
               </button>
             }
           </div>
-          <p-select
+          <p-select inputId="articulo-form-dialog-idUnidad"
             [options]="unidadOpciones()"
             formControlName="idUnidad"
             optionLabel="label"
@@ -183,10 +183,10 @@ import {
           
           <!-- Lead Time -->
           <div>
-            <label class="block text-xs font-semibold text-ink mb-1">
+            <label for="articulo-form-dialog-leadTime" class="block text-xs font-semibold text-ink mb-1">
               Lead time <span class="text-red-500">*</span>
             </label>
-            <p-inputnumber
+            <p-inputnumber inputId="articulo-form-dialog-leadTime"
               formControlName="leadTime"
               [min]="0"
               [max]="9999"
@@ -202,10 +202,10 @@ import {
 
           <!-- Consumo Anual -->
           <div>
-            <label class="block text-xs font-semibold text-ink mb-1">
+            <label for="articulo-form-dialog-consumoAnual" class="block text-xs font-semibold text-ink mb-1">
               Consumo anual proyectado <span class="text-red-500">*</span>
             </label>
-            <p-inputnumber
+            <p-inputnumber inputId="articulo-form-dialog-consumoAnual"
               formControlName="consumoAnual"
               [min]="0"
               [minFractionDigits]="2"
@@ -311,6 +311,7 @@ export class ArticuloFormDialog {
   readonly origenOpciones: { value: OrigenArticulo; label: string }[] = [
     { value: 'FABRICADO', label: 'Fabricado' },
     { value: 'COMPRADO', label: 'Comprado' },
+    { value: 'FANTASMA', label: 'Fantasma (kit sin stock propio)' },
   ];
 
   readonly unidadOpciones = computed(() =>
@@ -365,7 +366,7 @@ export class ArticuloFormDialog {
             codigo: art.codigo,
             descripcion: art.descripcion,
             tipo: art.tipo,
-            origen: art.origen === 'FANTASMA' ? 'FABRICADO' : art.origen,
+            origen: art.origen,
             idUnidad: art.idUnidad,
             leadTime: art.leadTime ?? 0,
             consumoAnual: art.consumoAnual ?? 0,

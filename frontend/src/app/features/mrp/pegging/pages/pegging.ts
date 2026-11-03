@@ -8,6 +8,7 @@ import { ArticuloResponse } from '@shared/models/articulo.models';
 import { MrpCorridaResponse, PeggingFilaResponse } from '../../models/mrp.models';
 import { MrpService } from '../../services/mrp.service';
 import { PeggingArbol } from '../components/pegging-arbol';
+import { LegiblePipe } from '@shared/pipes/legible.pipe';
 
 interface OpcionSelect {
   label: string;
@@ -23,7 +24,7 @@ interface OpcionSelect {
 @Component({
   selector: 'app-pegging-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, SelectModule, TooltipModule, PeggingArbol],
+  imports: [LegiblePipe, CommonModule, FormsModule, SelectModule, TooltipModule, PeggingArbol],
   templateUrl: './pegging.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -45,7 +46,7 @@ export class PeggingPage implements OnInit {
 
   readonly corridaOpciones = computed<OpcionSelect[]>(() =>
     this.corridas().map((c) => ({
-      label: `${c.codigo} · ${c.fechaEjecucion} · ${c.estado}`,
+      label: `${c.codigo} · ${new Date(c.fechaEjecucion).toLocaleDateString('es-ES')} · ${c.estado.charAt(0)}${c.estado.slice(1).toLowerCase()}`,
       value: c.id,
     })),
   );

@@ -29,7 +29,7 @@
         <button
           type="button"
           (click)="cargar()"
-          pTooltip="Recargar listado"
+          aria-label="Recargar listado" pTooltip="Recargar listado"
           tooltipPosition="bottom"
           class="inline-flex items-center justify-center w-8 h-8 bg-white hover:bg-slate-50 border border-line text-muted hover:text-ink rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer shrink-0">
           <i class="pi pi-refresh text-xs" [class.animate-spin]="loading()"></i>
@@ -40,7 +40,7 @@
             type="button"
             (click)="abrirCrear()"
             [disabled]="limiteAlcanzado()"
-            [pTooltip]="limiteAlcanzado() ? 'Límite de usuarios del plan alcanzado' : ''"
+            [attr.aria-label]="limiteAlcanzado() ? 'Límite de usuarios del plan alcanzado' : ''" [pTooltip]="limiteAlcanzado() ? 'Límite de usuarios del plan alcanzado' : ''"
             tooltipPosition="bottom"
             class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-brand hover:bg-brand-strong active:scale-98 text-brand-contrast rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed">
             <i class="pi pi-plus text-xs"></i>
@@ -185,9 +185,9 @@
       <table class="w-full text-left border-collapse text-[0.8125rem] min-w-[720px]">
         <thead>
           <tr class="border-b border-line bg-subtle text-meta font-semibold text-muted uppercase tracking-wider">
-            <th class="py-2.5 px-3.5 w-16 text-center">ID</th>
-            <th class="py-2.5 px-3.5 min-w-[200px]">Usuario</th>
-            <th class="py-2.5 px-3.5 min-w-[200px]">Correo electrónico</th>
+            <th class="py-2.5 px-3.5 w-16 text-center hidden 2xl:table-cell">ID</th>
+            <th class="py-2.5 px-3.5 min-w-[170px]">Usuario</th>
+            <th class="py-2.5 px-3.5 min-w-[170px]">Correo electrónico</th>
             <th class="py-2.5 px-3.5 w-28 text-center">Nivel</th>
             <th class="py-2.5 px-3.5 min-w-[160px]">Roles</th>
             <th class="py-2.5 px-3.5 w-28 text-center">Estado</th>
@@ -198,7 +198,7 @@
           @if (loading()) {
             @for (i of [1, 2, 3, 4, 5]; track i) {
               <tr class="h-12">
-                <td class="py-2.5 px-3.5 text-center"><p-skeleton width="2rem" height="1rem" styleClass="mx-auto" /></td>
+                <td class="py-2.5 px-3.5 text-center hidden 2xl:table-cell"><p-skeleton width="2rem" height="1rem" styleClass="mx-auto" /></td>
                 <td class="py-2.5 px-3.5">
                   <div class="flex items-center gap-2.5">
                     <p-skeleton shape="circle" size="2rem" />
@@ -221,7 +221,7 @@
                 [class.bg-blue-50/50]="selected()?.id === u.id">
                 
                 <!-- ID -->
-                <td class="py-2.5 px-3.5 text-center font-mono text-meta text-muted">
+                <td class="py-2.5 px-3.5 text-center font-mono text-meta text-muted hidden 2xl:table-cell">
                   #{{ u.id }}
                 </td>
 
@@ -242,7 +242,7 @@
 
                 <!-- Correo electrónico -->
                 <td class="py-2.5 px-3.5 font-mono text-xs text-ink">
-                  {{ u.email }}
+                  <span class="block max-w-[210px] truncate 2xl:max-w-none" [title]="u.email">{{ u.email }}</span>
                 </td>
 
                 <!-- Nivel de la cuenta -->
@@ -290,7 +290,7 @@
                       <button
                         type="button"
                         (click)="abrirEditar(u)"
-                        pTooltip="Editar usuario"
+                        aria-label="Editar usuario" pTooltip="Editar usuario"
                         tooltipPosition="top"
                         class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-brand-soft transition cursor-pointer">
                         <i class="pi pi-pencil text-xs"></i>
@@ -317,7 +317,7 @@
                           type="button"
                           (click)="desactivar(u)"
                           [disabled]="isCurrentUser(u)"
-                          [pTooltip]="isCurrentUser(u) ? 'No puedes desactivar tu propia cuenta' : 'Desactivar usuario'"
+                          [attr.aria-label]="isCurrentUser(u) ? 'No puedes desactivar tu propia cuenta' : 'Desactivar usuario'" [pTooltip]="isCurrentUser(u) ? 'No puedes desactivar tu propia cuenta' : 'Desactivar usuario'"
                           tooltipPosition="top"
                           class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-red-600 hover:bg-red-50 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
                           <i class="pi pi-ban text-xs"></i>
@@ -328,7 +328,7 @@
                         <button
                           type="button"
                           (click)="activar(u)"
-                          pTooltip="Activar usuario"
+                          aria-label="Activar usuario" pTooltip="Activar usuario"
                           tooltipPosition="top"
                           class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-emerald-600 hover:bg-emerald-50 transition cursor-pointer">
                           <i class="pi pi-check-circle text-xs"></i>
@@ -514,8 +514,8 @@
       <!-- Nombre y Apellido -->
       <div class="grid grid-cols-2 gap-3">
         <div>
-          <label class="block font-semibold text-ink mb-1">Nombre *</label>
-          <input
+          <label for="users-nombre" class="block font-semibold text-ink mb-1">Nombre *</label>
+          <input id="users-nombre"
             [(ngModel)]="formNombre"
             name="nombre"
             required
@@ -525,8 +525,8 @@
           />
         </div>
         <div>
-          <label class="block font-semibold text-ink mb-1">Apellido *</label>
-          <input
+          <label for="users-apellido" class="block font-semibold text-ink mb-1">Apellido *</label>
+          <input id="users-apellido"
             [(ngModel)]="formApellido"
             name="apellido"
             required
@@ -539,13 +539,13 @@
 
       <!-- Correo electrónico -->
       <div>
-        <label class="block font-semibold text-ink mb-1">
+        <label for="users-email" class="block font-semibold text-ink mb-1">
           Correo electrónico *
           @if (isEditing()) {
             <span class="text-meta font-normal text-muted">(editable)</span>
           }
         </label>
-        <input
+        <input id="users-email"
           type="email"
           [(ngModel)]="formEmail"
           name="email"
@@ -560,10 +560,10 @@
       <div class="space-y-1.5">
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block font-semibold text-ink mb-1">
+            <label for="users-password" class="block font-semibold text-ink mb-1">
               Contraseña {{ isEditing() ? '(opcional)' : '*' }}
             </label>
-            <input
+            <input id="users-password"
               type="password"
               [(ngModel)]="formPassword"
               name="password"
@@ -576,10 +576,10 @@
             />
           </div>
           <div>
-            <label class="block font-semibold text-ink mb-1">
+            <label for="users-passwordConfirmation" class="block font-semibold text-ink mb-1">
               Confirmar contraseña {{ isEditing() ? '(opcional)' : '*' }}
             </label>
-            <input
+            <input id="users-passwordConfirmation"
               type="password"
               [(ngModel)]="formPasswordConfirmation"
               name="passwordConfirmation"
@@ -603,8 +603,8 @@
 
       <!-- Teléfono -->
       <div>
-        <label class="block font-semibold text-ink mb-1">Teléfono (opcional)</label>
-        <input
+        <label for="users-telefono" class="block font-semibold text-ink mb-1">Teléfono (opcional)</label>
+        <input id="users-telefono"
           type="tel"
           [(ngModel)]="formTelefono"
           name="telefono"
@@ -616,7 +616,7 @@
 
       <!-- Roles (Selector Múltiple) -->
       <div>
-        <label class="block font-semibold text-ink mb-1">
+        <label for="users-campo619" class="block font-semibold text-ink mb-1">
           Roles asignados * <span class="text-xs font-normal text-slate-500">(selección múltiple)</span>
         </label>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-2.5 bg-slate-50 border border-line rounded-xl max-h-44 overflow-y-auto">
@@ -629,7 +629,7 @@
               [class.border-transparent]="!isRolSelected(rol.id)"
               [class.hover:bg-white/70]="!isRolSelected(rol.id)"
             >
-              <input
+              <input id="users-campo619"
                 type="checkbox"
                 [checked]="isRolSelected(rol.id)"
                 (change)="toggleRol(rol.id)"

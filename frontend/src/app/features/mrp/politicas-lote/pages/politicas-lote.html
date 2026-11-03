@@ -310,7 +310,7 @@
                 <button
                   type="button"
                   (click)="guardarFila(row)"
-                  [disabled]="row.isSaving"
+                  [disabled]="row.isSaving || !row.isModified"
                   [pTooltip]="row.isModified ? 'Guardar cambios de política' : 'Actualizar política'"
                   tooltipPosition="top"
                   tooltipEvent="both"

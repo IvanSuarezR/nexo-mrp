@@ -30,6 +30,14 @@ export class CalendarioFabricaService {
   }
 
   /**
+   * Días que trabaja la empresa por semana, los que eligió al registrarse; null si no los indicó.
+   * Endpoint: GET /api/configuracion/calendario/semana-laboral
+   */
+  getSemanaLaboral(): Observable<{ diasLaborables: number | null }> {
+    return this.http.get<{ diasLaborables: number | null }>(`${this.baseUrl}/semana-laboral`);
+  }
+
+  /**
    * Registra un nuevo día en el calendario de fábrica.
    * Endpoint: POST /api/configuracion/calendario
    * Permiso: PARAMETROS_SISTEMA_CREAR

@@ -292,7 +292,7 @@
               </span>
             </div>
             <h2 class="text-base sm:text-lg font-bold text-white tracking-tight mt-0.5">
-              Corrida {{ corridaActiva.tipo }} #{{ corridaActiva.id }}
+              Corrida {{ corridaActiva.tipo | legible }} #{{ corridaActiva.id }}
               <span class="text-xs font-normal text-slate-300 ml-2">
                 ({{ corridaActiva.fechaEjecucion | date:'dd/MM/yyyy HH:mm' }})
               </span>
@@ -622,7 +622,7 @@
                           <!-- Estado -->
                           <td class="py-2.5 px-3.5 text-center font-sans">
                             <span class="px-2 py-0.5 rounded-full text-meta font-semibold bg-slate-100 text-slate-700">
-                              {{ o.estado }}
+                              {{ o.estado | legible }}
                             </span>
                           </td>
                         </tr>

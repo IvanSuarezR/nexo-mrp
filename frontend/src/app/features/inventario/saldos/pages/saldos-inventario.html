@@ -74,10 +74,10 @@
       
       <!-- Filtrar por Almacén -->
       <div class="lg:col-span-4 space-y-1">
-        <label class="block text-meta font-semibold text-ink">
+        <label for="saldos-inventario-almacenId" class="block text-meta font-semibold text-ink">
           Filtrar por almacén
         </label>
-        <p-select
+        <p-select inputId="saldos-inventario-almacenId"
           [options]="almacenes()"
           [ngModel]="store.almacenId()"
           (ngModelChange)="onAlmacenFiltroChange($event)"
@@ -92,12 +92,12 @@
 
       <!-- Buscar por código o descripción -->
       <div class="lg:col-span-6 space-y-1">
-        <label class="block text-meta font-semibold text-ink">
+        <label for="saldos-inventario-searchInput" class="block text-meta font-semibold text-ink">
           Buscar
         </label>
         <div class="relative">
           <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-muted text-xs"></i>
-          <input
+          <input id="saldos-inventario-searchInput"
             type="text"
             [ngModel]="searchInput()"
             (ngModelChange)="onSearchChange($event)"

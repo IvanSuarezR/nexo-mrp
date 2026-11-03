@@ -271,10 +271,10 @@ type TabTipo = 'general' | 'planificacion' | 'donde-se-usa';
                     
                     <!-- Stock de seguridad -->
                     <div>
-                      <label class="block text-xs font-semibold text-ink mb-1">
+                      <label for="articulo-detalle-dialog-stockSeguridad" class="block text-xs font-semibold text-ink mb-1">
                         Stock de seguridad <span class="text-red-500">*</span>
                       </label>
-                      <p-inputnumber
+                      <p-inputnumber inputId="articulo-detalle-dialog-stockSeguridad"
                         formControlName="stockSeguridad"
                         [min]="0"
                         [minFractionDigits]="2"
@@ -287,10 +287,10 @@ type TabTipo = 'general' | 'planificacion' | 'donde-se-usa';
 
                     <!-- Punto de reorden -->
                     <div>
-                      <label class="block text-xs font-semibold text-ink mb-1">
+                      <label for="articulo-detalle-dialog-puntoReorden" class="block text-xs font-semibold text-ink mb-1">
                         Punto de reorden <span class="text-red-500">*</span>
                       </label>
-                      <p-inputnumber
+                      <p-inputnumber inputId="articulo-detalle-dialog-puntoReorden"
                         formControlName="puntoReorden"
                         [min]="0"
                         [minFractionDigits]="2"
@@ -303,10 +303,10 @@ type TabTipo = 'general' | 'planificacion' | 'donde-se-usa';
 
                     <!-- Lote mínimo -->
                     <div>
-                      <label class="block text-xs font-semibold text-ink mb-1">
+                      <label for="articulo-detalle-dialog-loteMinimo" class="block text-xs font-semibold text-ink mb-1">
                         Lote mínimo <span class="text-red-500">*</span>
                       </label>
-                      <p-inputnumber
+                      <p-inputnumber inputId="articulo-detalle-dialog-loteMinimo"
                         formControlName="loteMinimo"
                         [min]="0"
                         [minFractionDigits]="2"
@@ -319,10 +319,10 @@ type TabTipo = 'general' | 'planificacion' | 'donde-se-usa';
 
                     <!-- Lote múltiplo -->
                     <div>
-                      <label class="block text-xs font-semibold text-ink mb-1">
+                      <label for="articulo-detalle-dialog-loteMultiplo" class="block text-xs font-semibold text-ink mb-1">
                         Lote múltiplo <span class="text-red-500">*</span>
                       </label>
-                      <p-inputnumber
+                      <p-inputnumber inputId="articulo-detalle-dialog-loteMultiplo"
                         formControlName="loteMultiplo"
                         [min]="0"
                         [minFractionDigits]="2"
@@ -335,10 +335,10 @@ type TabTipo = 'general' | 'planificacion' | 'donde-se-usa';
 
                     <!-- Política de lote -->
                     <div class="sm:col-span-2">
-                      <label class="block text-xs font-semibold text-ink mb-1">
+                      <label for="articulo-detalle-dialog-politicaLote" class="block text-xs font-semibold text-ink mb-1">
                         Política de lote <span class="text-red-500">*</span>
                       </label>
-                      <p-select
+                      <p-select inputId="articulo-detalle-dialog-politicaLote"
                         [options]="politicasLoteOpciones"
                         formControlName="politicaLote"
                         [appendTo]="'body'"

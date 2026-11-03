@@ -3,8 +3,9 @@
 ## 6.1 Artículos
 
 **Productos y BOM › Artículos** lista los artículos con su código, descripción, tipo, origen, tiempo
-de entrega (lead time), consumo anual, clase ABC y estado. Usa el buscador (código o descripción) y
-**Recargar catálogo** para volver a cargar la lista.
+de entrega (lead time), consumo anual, clase ABC y estado. En pantallas de menos de 1536 px el origen
+se ve debajo de la descripción. Usa el buscador (código o descripción) y **Recargar catálogo** para
+volver a cargar la lista.
 
 **Registrar un artículo**
 

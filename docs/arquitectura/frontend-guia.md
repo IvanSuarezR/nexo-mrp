@@ -453,6 +453,19 @@ Reglas comunes:
 - Columnas de acciones: botones de icono con `pTooltip` y `aria-label`.
 - Montos/cantidades: `font-mono` y `| number:'1.2-2'`; IDs con `#{{ id }}`.
 
+**Que la tabla quepa a 1280 px.** Con el menú abierto quedan unos 940 px (1280 − 224 de menú − 56 y 42 de márgenes − 15 de
+barra de desplazamiento − 2 de borde). A 1280 px la tabla no se desplaza por dentro (el recorrido lo anota como
+`tabla-cortada`) y a 375 px sí, dentro de su tarjeta:
+
+- Ancho mínimo en la tabla (`min-w-[860px]`) que no pase de esos 940 px: mantiene el desplazamiento en el celular.
+- Columnas de poco valor, como el ID: `hidden 2xl:table-cell` en el encabezado, en las filas y en las filas de carga. Si el
+  dato importa, va debajo de otro con `2xl:hidden`: el origen debajo de la descripción, la IP debajo del usuario.
+- Texto que cede: `max-w-0 truncate` en la celda, `[title]` con el texto completo y `w-[30%] min-w-[150px]` en el encabezado.
+  `truncate max-w-xs` no sirve: sin espacio para cortar, estira la columna hasta 280 px.
+- Códigos sin partir y con tope: `<span class="block max-w-[120px] truncate 2xl:max-w-[260px]" [title]="…">`.
+- Prueba con datos largos y con la barra de desplazamiento visible: Playwright la oculta y en Windows resta 15 px.
+  Detalle y medidas en `docs/sprint-especial/datos-de-demostracion.md`.
+
 ---
 
 ## 15. Diálogos y formularios

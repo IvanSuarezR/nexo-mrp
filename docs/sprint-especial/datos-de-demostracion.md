@@ -99,7 +99,8 @@ Para revisar las capturas de un vistazo conviene armar hojas de contacto: con ci
 - **Carga:** corrió sobre producción en 13 minutos (4833 llamadas), sin avisos ni movimientos rechazados. La repetición
   agregó 0 movimientos. Saldos sin negativos en el ensayo sobre PostgreSQL con el estado de producción.
 - **Recorrido final:** 25 cuentas y 334 vistas, sin respuestas de error de la API, sin errores de consola, sin códigos
-  internos y sin desbordes a 375 px. Solo anota tablas que se desplazan por dentro a 1280 px (ver pendientes).
+  internos y sin desbordes a 375 px. Solo anotó tablas que se desplazaban por dentro a 1280 px; se corrigieron después
+  (ver [Tablas a 1280 px](#tablas-a-1280-px)).
 - **Comprobado en la nube:** respaldos en el bucket (manual y automático), bitácora íntegra y caja negra con clave
   (300 registros comparados, 0 diferencias, 2 s), exportaciones a Excel y PDF, y empresas bloqueadas con su mensaje.
 - **La consola muestra 14 empresas:** las trece de la tabla y Empresa Principal Demo, que ya existía.
@@ -109,6 +110,43 @@ Para revisar las capturas de un vistazo conviene armar hojas de contacto: con ci
   carga no los renueva; se renuevan desde la consola del Super Admin. Muebles Chiquitanos vence el 01/05/2027.
 - **No se probó en esta ronda:** la app móvil en un teléfono. El backend solo agregó un campo al pegging, y la app no
   cambió.
+
+## Tablas a 1280 px
+
+El recorrido anotaba `tabla-cortada` cuando una tabla se desplazaba por dentro a 1280 px: la página no desbordaba, pero
+la columna de acciones quedaba fuera de vista. Con el menú lateral abierto quedan 956 px para la tabla (941 con la barra
+de desplazamiento de Windows); en Bitácoras, con su lista de empresas al lado, 746 (731). Ahora todas caben y a 375 px
+siguen desplazándose dentro de su tarjeta.
+
+| Pantalla | Por fuera en producción | Qué cambió por debajo de 1536 px (`2xl`) |
+|---|---:|---|
+| `/articulos` | 117–150 px | Sin ID. El origen pasa debajo de la descripción (hasta dos líneas). El candado de la clase ABC queda solo con ícono |
+| `/compras/proveedores` | 44–115 px | Sin ID. El correo se recorta; razón social y contacto llegan hasta dos líneas |
+| `/produccion/pedidos-clientes` | 84 px | No oculta nada: bajó el ancho mínimo de 1040 a 860 px y el cliente llega hasta dos líneas |
+| `/mrp/ejecucion` | 65 px | Sin ID en corridas ni en órdenes. Las observaciones se recortan sin estirar la columna. En las tablas de la consola el código ya no se parte |
+| `/mrp/politicas-lote` | 194–220 px | Sin ID. El tipo pasa debajo del código. El botón de guardar queda solo con ícono: disco si hay cambios, visto si ya se guardó |
+| `/inventario/saldos` (Kardex) | 65 px | El motivo se recorta sin estirar la columna |
+| `/saas-admin/bitacoras` | 228–232 px | La IP pasa debajo del usuario. Usuario y petición se recortan; al desplegar un registro se ven completos |
+| `/reportes` | 45 px | Las pestañas bajan a su propia fila. La descripción del inventario proyectado se recorta sin estirar la columna |
+
+Todo lo recortado lleva el texto completo en el título (`title`). Desde 1536 px vuelven las columnas ID, Origen, Tipo e
+IP y la palabra del botón. Los códigos largos tienen tope (120 px; 260 desde 1536 px) para que no empujen la tabla.
+
+A 375 px la consola MRP recortaba su cabecera y la pestaña **Mensajes de Excepción** quedaba fuera de alcance: ahora
+envuelven. El ícono de guardar de Políticas de lote se veía como un cuadrito porque el `class` estaba repetido.
+
+**Cómo se comprobó (03/11):** el mismo `recorrido.mjs` contra un backend local con esta misma carga. Antes de los cambios,
+con 6 cuentas, reproduce los excesos de producción: 47 anotaciones `tabla-cortada`, todas en estas ocho pantallas. Después,
+con 18 cuentas y 353 vistas, 0 anotaciones y ningún otro problema. Aparte se midió con la barra de desplazamiento visible
+y con textos de la API muy alargados (códigos de 40 caracteres, correos y rutas largas, IPv6); a 1280 y 375 px en claro y
+en oscuro, y a 1024, 1536 y 1920 px en claro.
+
+**Lo que no cubre:**
+
+- **Producción:** falta repetir **Actions › Recorrido de la web** después de desplegar.
+- **Empresas bloqueadas:** en local no se recorrieron, porque el perfil `local` deja a todas en plan Avanzado y activas.
+- **Reporte de movimientos:** el recorrido busca "Kárdex de Movimientos" y la tarjeta dice "Kártex", así que no lo abre. Se
+  midió aparte y cabe.
 
 ## Errores que encontró este trabajo
 
@@ -142,3 +180,7 @@ Cargar datos reales y entrar con cada rol sacó a la luz errores que las pruebas
    fallido. La carga deja 2,3 segundos entre uno y otro.
 6. **Espera a que termine lo que estás midiendo.** Una captura tomada mientras decía "Descifrando" parecía un cuelgue;
    medir el tiempo mostró que eran 2 segundos.
+7. **Mide con la barra de desplazamiento visible.** Playwright la oculta y en Windows resta 15 px: una tabla que "cabe"
+   en el recorrido puede no caber en el navegador de una persona (`ignoreDefaultArgs: ['--hide-scrollbars']`).
+8. **Prueba con textos peores que los de la demo.** Alargar las respuestas de la API con `page.route` mostró que un código
+   largo sin espacios todavía empujaba tablas que con los datos de la demo ya cabían.

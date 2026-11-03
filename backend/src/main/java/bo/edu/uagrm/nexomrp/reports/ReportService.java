@@ -3,6 +3,7 @@ package bo.edu.uagrm.nexomrp.reports;
 import java.awt.Color;
 import java.io.ByteArrayOutputStream;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -558,8 +559,8 @@ public class ReportService {
                 table.addCell(createCell(item.descripcion(), tdFont, Element.ALIGN_LEFT, Color.WHITE));
                 table.addCell(createCell(item.unidad(), tdFont, Element.ALIGN_CENTER, Color.WHITE));
                 table.addCell(createCell(item.clasificacionAbc(), tdFont, Element.ALIGN_CENTER, Color.WHITE));
-                table.addCell(createCell(item.stockActual().setScale(2).toString(), tdFont, Element.ALIGN_RIGHT, Color.WHITE));
-                table.addCell(createCell(item.stockSeguridad().setScale(2).toString(), tdFont, Element.ALIGN_RIGHT, Color.WHITE));
+                table.addCell(createCell(item.stockActual().setScale(2, RoundingMode.HALF_UP).toString(), tdFont, Element.ALIGN_RIGHT, Color.WHITE));
+                table.addCell(createCell(item.stockSeguridad().setScale(2, RoundingMode.HALF_UP).toString(), tdFont, Element.ALIGN_RIGHT, Color.WHITE));
 
                 for (PeriodoInventarioItem p : item.periodos()) {
                     Color bg = Color.WHITE;
@@ -570,7 +571,7 @@ public class ReportService {
                     } else {
                         bg = new Color(220, 252, 231); // Verde
                     }
-                    table.addCell(createCell(p.inventarioProyectado().setScale(1).toString(), tdFont, Element.ALIGN_RIGHT, bg));
+                    table.addCell(createCell(p.inventarioProyectado().setScale(1, RoundingMode.HALF_UP).toString(), tdFont, Element.ALIGN_RIGHT, bg));
                 }
             }
 
@@ -619,10 +620,10 @@ public class ReportService {
                 table.addCell(createCell(f.codigo(), tdFont, Element.ALIGN_CENTER, Color.WHITE));
                 table.addCell(createCell(f.descripcion(), tdFont, Element.ALIGN_LEFT, Color.WHITE));
                 table.addCell(createCell(f.unidad(), tdFont, Element.ALIGN_CENTER, Color.WHITE));
-                table.addCell(createCell(f.stockActual().setScale(2).toString(), tdFont, Element.ALIGN_RIGHT, Color.WHITE));
-                table.addCell(createCell(f.stockSeguridad().setScale(2).toString(), tdFont, Element.ALIGN_RIGHT, Color.WHITE));
+                table.addCell(createCell(f.stockActual().setScale(2, RoundingMode.HALF_UP).toString(), tdFont, Element.ALIGN_RIGHT, Color.WHITE));
+                table.addCell(createCell(f.stockSeguridad().setScale(2, RoundingMode.HALF_UP).toString(), tdFont, Element.ALIGN_RIGHT, Color.WHITE));
                 table.addCell(createCell("Sem " + f.semanaPrimerQuiebre(), tdFont, Element.ALIGN_CENTER, new Color(254, 226, 226)));
-                table.addCell(createCell(f.cantidadFaltante().setScale(2).toString(), tdFont, Element.ALIGN_RIGHT, new Color(254, 226, 226)));
+                table.addCell(createCell(f.cantidadFaltante().setScale(2, RoundingMode.HALF_UP).toString(), tdFont, Element.ALIGN_RIGHT, new Color(254, 226, 226)));
 
                 Color accionColor = "PRODUCCION".equalsIgnoreCase(f.tipoAccionRecomendada())
                         ? new Color(219, 234, 254) : new Color(254, 243, 199);

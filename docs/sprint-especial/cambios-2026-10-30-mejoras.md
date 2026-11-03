@@ -306,7 +306,7 @@ en local las genera y las agrega al archivo. Se prueba en local con
 | Clave de la bitácora por empresa | Hoy una sola clave abre todas las bitácoras; separar claves exigiría cifrar cada cadena con una clave derivada |
 | Insignia "Invalid PrimeUI License" en local | Tapa la esquina inferior derecha (también el botón de enviar del asistente); pegar la clave en `license.ts` |
 | Empresas "Industrias E2E" en la base de demostración | Siguen apareciendo en la consola y en Bitácoras |
-| "Capital" en Reportes y valor del inventario en BI | El reporte multiplica consumo anual por existencias (da miles de millones) y el BI usa un valor fijo por clase ABC en "USD", aunque la moneda sea bolivianos. Conviene valorar con el precio del proveedor (`articulo_proveedor`) y el costo por BOM |
+| Clase ABC por valor | Sale de `consumo_anual` en unidades, así que mezcla tornillos con roperos y la clase C puede retener más capital que la A. Con `ValoracionInventarioService` ya se puede clasificar por consumo por costo; el valor del inventario ya se corrigió ([reportes](reportes/reportes-avanzados-qbe-bi.md#34-valor-del-inventario)) |
 | Artículos fantasma en el MRP | `MrpService` los planifica como orden de **compra**; deberían pasar la necesidad a sus componentes sin generar orden |
 | Tablas cortadas a 1280 px | Artículos, Proveedores, Pedidos, Ejecución MRP, Políticas de lote y Bitácoras se desplazan por dentro y la columna de acciones queda fuera de vista. El recorrido las marca como `tabla-cortada` |
 | Semana laboral en el calendario | La pantalla la deduce de las filas (`finesDeSemanaLaborables`); sería más firme que el backend exponga los días laborales del registro |

@@ -440,51 +440,59 @@
         <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
             <div>
-              <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">
+              <h3 class="text-meta font-semibold text-slate-900 uppercase tracking-wider">
                 Concentración de Capital Inmovilizado — Curva de Pareto 80/20
               </h3>
-              <p class="text-[11px] text-slate-500 mt-0.5">
-                Evaluación del valor monetario retenido en almacén vs volumen de SKUs para priorización de inventario.
+              <p class="text-meta text-muted mt-0.5 max-w-[75ch]">
+                Valor de las existencias de los artículos activos: precio del proveedor para lo comprado y costo de materiales de la BOM activa para lo fabricado. La clase ABC sale del consumo anual en unidades, no del valor.
               </p>
             </div>
             @if (analiticaParetoAbc(); as pareto) {
-              <div class="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-mono font-bold self-start sm:self-auto">
-                Capital Total: ${{ pareto.capitalTotalInventario | number:'1.2-2' }}
+              <div class="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-meta font-mono font-semibold self-start sm:self-auto shrink-0 whitespace-nowrap">
+                Capital Total: {{ pareto.moneda }} {{ pareto.capitalTotalInventario | number:'1.2-2' }}
               </div>
             }
           </div>
 
+          @if (analiticaParetoAbc()?.articulosSinCosto; as sinCosto) {
+            <p class="text-meta text-muted max-w-[75ch]" data-testid="aviso-sin-costo">
+              <i class="pi pi-info-circle" aria-hidden="true"></i>
+              {{ sinCosto === 1 ? '1 artículo con existencias no tiene costo y no suma' : sinCosto + ' artículos con existencias no tienen costo y no suman' }}
+              a este total. Registra su precio en Compras › Proveedores o su estructura en Productos y BOM.
+            </p>
+          }
+
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <!-- Distribución por Categoría ABC -->
             <div class="lg:col-span-6 space-y-3">
-              <h4 class="text-[11px] font-bold text-slate-700 uppercase tracking-wider">Distribución por Categoría</h4>
+              <h4 class="text-meta font-semibold text-slate-700 uppercase tracking-wider">Distribución por Categoría</h4>
               @for (cat of analiticaParetoAbc()?.categorias; track cat.clase) {
                 <div class="p-3 rounded-lg border border-slate-200 bg-slate-50/50 space-y-2">
                   <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
                       <span
-                        class="w-5 h-5 rounded flex items-center justify-center text-[10px] font-bold text-white"
+                        class="w-5 h-5 rounded flex items-center justify-center text-meta font-semibold text-white"
                         [class.bg-rose-600]="cat.clase === 'A'"
                         [class.bg-amber-500]="cat.clase === 'B'"
                         [class.bg-blue-600]="cat.clase === 'C'"
                       >
                         {{ cat.clase }}
                       </span>
-                      <span class="text-xs font-bold text-slate-800">
+                      <span class="text-meta font-semibold text-slate-800">
                         Clase {{ cat.clase }}
-                        <span class="text-[11px] font-normal text-slate-500">({{ cat.totalArticulos }} artículos)</span>
+                        <span class="text-meta font-normal text-slate-500">({{ cat.totalArticulos }} artículos)</span>
                       </span>
                     </div>
-                    <span class="text-xs font-mono font-bold text-slate-900">
-                      ${{ cat.valorTotal | number:'1.2-2' }}
+                    <span class="text-meta font-mono font-semibold text-slate-900">
+                      {{ analiticaParetoAbc()?.moneda }} {{ cat.valorTotal | number:'1.2-2' }}
                     </span>
                   </div>
 
                   <!-- Barra de concentración de valor -->
                   <div>
-                    <div class="flex justify-between text-[10px] text-slate-500 mb-0.5">
+                    <div class="flex justify-between text-meta text-slate-500 mb-0.5">
                       <span>Concentración de Capital</span>
-                      <span class="font-mono font-bold">{{ cat.porcentajeCapital | number:'1.1-1' }}% del valor total</span>
+                      <span class="font-mono font-semibold">{{ cat.porcentajeCapital | number:'1.1-1' }}% del valor total</span>
                     </div>
                     <div class="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
                       <div
@@ -502,34 +510,61 @@
 
             <!-- Top Artículos que Retienen Mayor Capital -->
             <div class="lg:col-span-6 space-y-2.5">
-              <h4 class="text-[11px] font-bold text-slate-700 uppercase tracking-wider">Top Artículos con Mayor Capital Retenido</h4>
-              <div class="border border-slate-200 rounded-lg overflow-hidden bg-white">
-                <table class="w-full text-xs text-left">
-                  <thead class="bg-slate-50 text-[10px] uppercase font-semibold text-slate-600 border-b border-slate-200">
+              <h4 class="text-meta font-semibold text-slate-700 uppercase tracking-wider">Top Artículos con Mayor Capital Retenido</h4>
+              <div class="border border-slate-200 rounded-lg overflow-x-auto bg-white" tabindex="0" role="region" aria-label="Artículos con mayor capital retenido">
+                <table class="w-full text-meta text-left">
+                  <thead class="bg-slate-50 text-meta uppercase [&_th]:font-semibold text-slate-600 border-b border-slate-200">
                     <tr>
                       <th class="p-2">Artículo</th>
                       <th class="p-2 text-center">Clase</th>
                       <th class="p-2 text-right">Existencia</th>
-                      <th class="p-2 text-right">Valor Retenido</th>
+                      <th class="p-2 text-right">Valor Retenido{{ sufijoMonedaAbc() }}</th>
                       <th class="p-2 text-right">% Acumulado</th>
                     </tr>
                   </thead>
-                  <tbody class="divide-y divide-slate-100 font-mono text-[11px]">
+                  <tbody class="divide-y divide-slate-100 font-mono text-meta">
                     @for (top of analiticaParetoAbc()?.topArticulos; track top.codigo) {
                       <tr class="hover:bg-slate-50/70">
                         <td class="p-2 font-sans font-medium text-slate-800">
-                          <span class="font-mono font-bold text-blue-600">{{ top.codigo }}</span>
-                          <span class="block text-[10px] text-slate-500 truncate max-w-[160px]">{{ top.descripcion }}</span>
+                          <span class="font-mono font-semibold text-blue-600">{{ top.codigo }}</span>
+                          <span class="block text-meta text-slate-500 truncate max-w-[132px]">{{ top.descripcion }}</span>
                         </td>
                         <td class="p-2 text-center">
-                          <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-100 text-rose-700">
+                          <span
+                            class="px-1.5 py-0.5 rounded text-meta font-semibold"
+                            [class.bg-rose-100]="top.clase === 'A'"
+                            [class.text-rose-700]="top.clase === 'A'"
+                            [class.bg-amber-100]="top.clase === 'B'"
+                            [class.text-amber-700]="top.clase === 'B'"
+                            [class.bg-blue-100]="top.clase === 'C'"
+                            [class.text-blue-700]="top.clase === 'C'"
+                          >
                             {{ top.clase }}
                           </span>
                         </td>
                         <td class="p-2 text-right text-slate-700">{{ top.existencia | number:'1.0-0' }}</td>
-                        <td class="p-2 text-right font-bold text-emerald-700">${{ top.valorTotal | number:'1.2-2' }}</td>
-                        <td class="p-2 text-right font-bold text-slate-900">{{ top.porcentajeAcumulado | number:'1.1-1' }}%</td>
+                        <td class="p-2 text-right font-semibold text-emerald-700">{{ top.valorTotal | number:'1.2-2' }}</td>
+                        <td class="p-2 text-right font-semibold text-slate-900">{{ top.porcentajeAcumulado | number:'1.1-1' }}%</td>
                       </tr>
+                    } @empty {
+                      @if (analiticaParetoAbc()) {
+                        <tr>
+                          <td colspan="5" class="p-4 text-center font-sans" data-testid="top-sin-valor">
+                            <p class="font-semibold text-ink">Todavía no hay artículos con valor</p>
+                            <p class="mt-0.5 text-muted">
+                              Aquí verás qué artículos retienen más capital cuando tengan existencias y un precio de proveedor o una BOM.
+                            </p>
+                            @if (puedeRegistrarPrecios()) {
+                              <a
+                                routerLink="/compras/proveedores"
+                                class="inline-flex items-center h-8 px-3 mt-2 rounded-lg bg-brand hover:bg-brand-strong text-brand-contrast font-semibold"
+                              >
+                                Registrar precios
+                              </a>
+                            }
+                          </td>
+                        </tr>
+                      }
                     }
                   </tbody>
                 </table>
@@ -896,32 +931,32 @@
       <!-- TABLA 3: CATALOGO DE ARTÍCULOS VALORIZADO ABC -->
       @if (reporteFijoSeleccionado() === 'CATALOGO_ABC') {
         <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
-          <div class="overflow-x-auto">
+          <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Catálogo de artículos valorizado">
             <table class="w-full text-left border-collapse">
               <thead>
-                <tr class="bg-slate-50 text-[11px] font-semibold text-slate-600 uppercase border-b border-slate-200">
+                <tr class="bg-slate-50 text-meta [&_th]:font-semibold text-slate-600 uppercase border-b border-slate-200">
                   <th class="p-3">Código SKU</th>
                   <th class="p-3">Descripción</th>
                   <th class="p-3">Unidad</th>
                   <th class="p-3">Tipo</th>
                   <th class="p-3">Origen</th>
                   <th class="p-3 text-center">Clase ABC</th>
-                  <th class="p-3 text-right">Costo Unit.</th>
+                  <th class="p-3 text-right">Costo Unit.{{ sufijoMonedaAbc() }}</th>
                   <th class="p-3 text-right">Stock Seg.</th>
                   <th class="p-3 text-right">Stock Actual</th>
-                  <th class="p-3 text-right">Valor Estimado</th>
+                  <th class="p-3 text-right">Valor Estimado{{ sufijoMonedaAbc() }}</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100 text-xs">
+              <tbody class="divide-y divide-slate-100 text-meta">
                 @for (art of reporteAbc()?.datos; track art.idArticulo) {
                   <tr class="hover:bg-slate-50/70 transition-colors">
-                    <td class="p-3 font-mono font-medium text-slate-900">{{ art.codigo }}</td>
+                    <td class="p-3 font-mono font-medium text-slate-900 whitespace-nowrap">{{ art.codigo }}</td>
                     <td class="p-3 font-medium text-slate-800">{{ art.descripcion }}</td>
-                    <td class="p-3 text-slate-500 font-mono text-[11px]">{{ art.unidad }}</td>
-                    <td class="p-3 text-slate-600 text-[11px]">{{ legible(art.tipo) }}</td>
+                    <td class="p-3 text-slate-500 font-mono text-meta">{{ art.unidad }}</td>
+                    <td class="p-3 text-slate-600 text-meta">{{ legible(art.tipo) }}</td>
                     <td class="p-3">
                       <span
-                        class="px-1.5 py-0.5 rounded text-[10px] font-semibold"
+                        class="px-1.5 py-0.5 rounded text-meta font-semibold"
                         [class.bg-blue-50]="art.origen === 'FABRICADO'"
                         [class.text-blue-700]="art.origen === 'FABRICADO'"
                         [class.bg-slate-100]="art.origen !== 'FABRICADO'"
@@ -932,7 +967,7 @@
                     </td>
                     <td class="p-3 text-center">
                       <span
-                        class="px-2 py-0.5 text-[10px] font-bold rounded"
+                        class="px-2 py-0.5 text-meta font-semibold rounded"
                         [class.bg-rose-100]="art.clasificacionAbc === 'A'"
                         [class.text-rose-700]="art.clasificacionAbc === 'A'"
                         [class.bg-amber-100]="art.clasificacionAbc === 'B'"
@@ -943,14 +978,18 @@
                         {{ art.clasificacionAbc || 'C' }}
                       </span>
                     </td>
-                    <td class="p-3 text-right font-mono text-slate-600">${{ art.costoUnitario | number:'1.2-2' }}</td>
+                    <td class="p-3 text-right font-mono text-slate-600" [title]="art.costoUnitario === null ? 'Sin costo: registra su precio de proveedor o su BOM' : ''">
+                      {{ art.costoUnitario !== null ? (art.costoUnitario | number:(art.costoUnitario < 1 ? '1.2-4' : '1.2-2')) : '—' }}
+                    </td>
                     <td class="p-3 text-right font-mono text-slate-500">{{ art.stockSeguridad | number:'1.2-2' }}</td>
                     <td class="p-3 text-right font-mono font-semibold text-slate-900">{{ art.stockActual | number:'1.2-2' }}</td>
-                    <td class="p-3 text-right font-mono font-bold text-emerald-600">${{ art.valorTotalEstimado | number:'1.2-2' }}</td>
+                    <td class="p-3 text-right font-mono font-semibold text-emerald-600">
+                      {{ art.valorTotalEstimado !== null ? (art.valorTotalEstimado | number:'1.2-2') : '—' }}
+                    </td>
                   </tr>
                 } @empty {
                   <tr>
-                    <td colspan="10" class="text-center py-8 text-slate-500 text-xs">
+                    <td colspan="10" class="text-center py-8 text-slate-500 text-meta">
                       No se encontraron artículos para los criterios de filtro especificados.
                     </td>
                   </tr>
@@ -961,13 +1000,14 @@
 
           <!-- Paginador Común -->
           @if (reporteAbc(); as rep) {
-            <div class="flex items-center justify-between p-3 border-t border-slate-100 text-xs text-slate-500">
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3 border-t border-slate-100 text-meta text-slate-500">
               <div class="flex items-center gap-2">
                 <span>Registros por página:</span>
                 <select
                   [ngModel]="tamanoPaginaGeneral()"
                   (change)="cambiarTamanoGeneral($event)"
-                  class="h-7 px-2 border border-slate-200 rounded text-xs text-slate-700 focus:outline-none"
+                  aria-label="Registros por página"
+                  class="h-8 px-2 border border-slate-200 rounded text-meta text-slate-700 focus:outline-none"
                 >
                   <option [value]="10">10</option>
                   <option [value]="15">15</option>
@@ -982,18 +1022,22 @@
                   <button
                     type="button"
                     (click)="cambiarPaginaGeneral(-1)"
+                    aria-label="Página anterior"
+                    pTooltip="Página anterior"
                     [disabled]="rep.paginaActual === 0"
-                    class="w-7 h-7 flex items-center justify-center rounded border border-slate-200 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+                    class="size-8 flex items-center justify-center rounded border border-slate-200 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
                   >
-                    <i class="pi pi-chevron-left text-xs"></i>
+                    <i class="pi pi-chevron-left text-meta"></i>
                   </button>
                   <button
                     type="button"
                     (click)="cambiarPaginaGeneral(1)"
+                    aria-label="Página siguiente"
+                    pTooltip="Página siguiente"
                     [disabled]="rep.paginaActual >= rep.totalPaginas - 1"
-                    class="w-7 h-7 flex items-center justify-center rounded border border-slate-200 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+                    class="size-8 flex items-center justify-center rounded border border-slate-200 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
                   >
-                    <i class="pi pi-chevron-right text-xs"></i>
+                    <i class="pi pi-chevron-right text-meta"></i>
                   </button>
                 </div>
               </div>

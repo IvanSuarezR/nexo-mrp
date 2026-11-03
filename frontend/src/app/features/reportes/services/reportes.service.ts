@@ -247,7 +247,7 @@ export class ReportesService {
   }
 
   /**
-   * Consulta paginada del Kártex de Movimientos de Inventario.
+   * Consulta paginada del Kárdex de Movimientos de Inventario.
    * GET /api/reportes/catalogo/kardex-movimientos
    */
   getKardexMovimientos(params: {
@@ -281,7 +281,7 @@ export class ReportesService {
   getArticulosAbc(params: {
     page?: number;
     size?: number;
-    claseAbc?: string;
+    clasificacionAbc?: string;
     tipo?: string;
     origen?: string;
     soloActivos?: boolean;
@@ -289,7 +289,7 @@ export class ReportesService {
     let httpParams = new HttpParams();
     if (params.page != null) httpParams = httpParams.set('page', params.page.toString());
     if (params.size != null) httpParams = httpParams.set('size', params.size.toString());
-    if (params.claseAbc?.trim()) httpParams = httpParams.set('claseAbc', params.claseAbc.trim());
+    if (params.clasificacionAbc?.trim()) httpParams = httpParams.set('clasificacionAbc', params.clasificacionAbc.trim());
     if (params.tipo?.trim()) httpParams = httpParams.set('tipo', params.tipo.trim());
     if (params.origen?.trim()) httpParams = httpParams.set('origen', params.origen.trim());
     if (params.soloActivos != null) httpParams = httpParams.set('soloActivos', params.soloActivos.toString());
@@ -346,7 +346,7 @@ export class ReportesService {
 
   /**
    * Exportación universal del catálogo de reportes generales (Excel o PDF).
-   * GET /api/reportes/catalogo/exportar?codigo={codigo}&formato={xlsx|pdf}&...
+   * GET /api/reportes/catalogo/exportar?codigoReporte={codigo}&formato={xlsx|pdf}&...
    */
   exportarReporteGeneral(
     codigo: string,
@@ -354,7 +354,7 @@ export class ReportesService {
     filtros: Record<string, any>
   ): Observable<Blob> {
     let httpParams = new HttpParams()
-      .set('codigo', codigo)
+      .set('codigoReporte', codigo)
       .set('formato', formato);
 
     for (const [key, value] of Object.entries(filtros)) {

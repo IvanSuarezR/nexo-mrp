@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { AuthService } from '@core/auth/auth.service';
@@ -33,6 +34,23 @@ const GUARDADA = {
   fechaCreacion: '2026-10-30T10:00:00Z',
 };
 
+function articuloAbc(codigo: string, costoUnitario: number | null, valorTotalEstimado: number | null) {
+  return {
+    idArticulo: codigo.length,
+    codigo,
+    descripcion: codigo,
+    unidad: 'und',
+    tipo: 'PRODUCTO_TERMINADO',
+    origen: 'FABRICADO',
+    clasificacionAbc: 'A',
+    costoUnitario,
+    stockSeguridad: 0,
+    loteMinimo: 0,
+    stockActual: 1,
+    valorTotalEstimado,
+  };
+}
+
 function crear(modulos: string[]) {
   const servicio = {
     getCorridas: vi.fn().mockReturnValue(of([])),
@@ -52,6 +70,41 @@ function crear(modulos: string[]) {
     getConsultasQbeGuardadas: vi.fn().mockReturnValue(of([GUARDADA])),
     guardarConsultaQbe: vi.fn().mockImplementation((r: { nombre: string }) => of({ ...GUARDADA, id: 8, nombre: r.nombre })),
     eliminarConsultaQbe: vi.fn().mockReturnValue(of(undefined)),
+    getAnaliticaParetoAbc: vi.fn().mockReturnValue(
+      of({
+        capitalTotalInventario: 429069.33,
+        moneda: 'BOB',
+        articulosSinCosto: 2,
+        totalArticulos: 3,
+        categorias: [{ clase: 'A', totalArticulos: 3, valorTotal: 429069.33, porcentajeCapital: 100 }],
+        topArticulos: [
+          {
+            codigo: 'PT-ROP-001',
+            descripcion: 'Ropero',
+            clase: 'A',
+            existencia: 36,
+            costoUnitario: 1556.33,
+            valorTotal: 56028.04,
+            porcentajeAcumulado: 13.1,
+          },
+        ],
+      }),
+    ),
+    getArticulosAbc: vi.fn().mockReturnValue(
+      of({
+        codigoReporte: 'CATALOGO_ABC',
+        nombreReporte: 'Catálogo',
+        totalRegistros: 3,
+        paginaActual: 0,
+        totalPaginas: 1,
+        tamanoPagina: 15,
+        datos: [
+          articuloAbc('PT-ROP-001', 1556.3268, 56028.04),
+          articuloAbc('MP-TOR-002', 0.28, 700),
+          articuloAbc('PT-SIL-006', null, null),
+        ],
+      }),
+    ),
     consultarAsistenteIa: vi.fn().mockReturnValue(
       of({
         habilitadoPorPlan: true,
@@ -68,6 +121,7 @@ function crear(modulos: string[]) {
   TestBed.configureTestingModule({
     imports: [InformesComponent],
     providers: [
+      provideRouter([]),
       { provide: ReportesService, useValue: servicio },
       {
         provide: AuthService,
@@ -130,6 +184,94 @@ describe('InformesComponent', () => {
     const filtro: HTMLElement = fixture.nativeElement.querySelector('[data-testid="filtro-quiebres"]');
     expect(filtro.querySelector('span')?.textContent).toBe('Quiebres críticos');
     expect(filtro.textContent).toContain('Mostrar solo quiebres');
+  });
+
+  it('el catálogo valorizado muestra los montos en la moneda de la empresa y avisa lo que no tiene costo', () => {
+    const { fixture } = crear(['REPORTES']);
+    const pagina = fixture.componentInstance;
+    pagina.reporteFijoSeleccionado.set('CATALOGO_ABC');
+    pagina.cargarReporteAbc();
+    fixture.detectChanges();
+
+    const html: HTMLElement = fixture.nativeElement;
+    const texto = html.textContent ?? '';
+    expect(texto).toContain('Capital Total: BOB 429,069.33');
+    expect(texto).not.toContain('$');
+    expect(html.querySelector('[data-testid="aviso-sin-costo"]')?.textContent).toContain(
+      '2 artículos con existencias no tienen costo',
+    );
+
+    const encabezados = [...html.querySelectorAll('th')].map((th) => th.textContent?.trim());
+    expect(encabezados).toContain('Costo Unit. (BOB)');
+    expect(encabezados).toContain('Valor Estimado (BOB)');
+
+    const filas = [...html.querySelectorAll('tbody tr')].map((tr) =>
+      [...tr.querySelectorAll('td')].map((td) => td.textContent?.trim()),
+    );
+    const fila = (codigo: string) => filas.find((celdas) => celdas[0] === codigo) ?? [];
+    expect(fila('PT-ROP-001').slice(6)).toEqual(['1,556.33', '0.00', '1.00', '56,028.04']);
+    // Lo barato conserva sus decimales y lo que no tiene costo queda en blanco, no en cero.
+    expect(fila('MP-TOR-002')[6]).toBe('0.28');
+    expect(fila('PT-SIL-006').slice(6)).toEqual(['—', '0.00', '1.00', '—']);
+  });
+
+  it('el catálogo pide la clase con el nombre que entiende el backend y Faltantes descarga faltantes', () => {
+    const { fixture, servicio } = crear(['REPORTES']);
+    servicio.getCorridas.mockReturnValue(of([]));
+    const exportarFaltantes = vi.fn().mockReturnValue(of(new Blob()));
+    const exportarInventario = vi.fn().mockReturnValue(of(new Blob()));
+    Object.assign(servicio, {
+      exportarFaltantesCriticos: exportarFaltantes,
+      exportarInventarioProyectado: exportarInventario,
+      descargarArchivo: vi.fn(),
+    });
+    const pagina = fixture.componentInstance;
+
+    pagina.filtroAbcClase.set('A');
+    pagina.cargarReporteAbc();
+    expect(servicio.getArticulosAbc).toHaveBeenLastCalledWith(expect.objectContaining({ clasificacionAbc: 'A' }));
+
+    pagina.corridaSeleccionadaId.set(3);
+    pagina.reporteFijoSeleccionado.set('FALTANTES_CRITICOS');
+    pagina.soloFaltantesCriticos.set(false);
+    pagina.exportar('pdf');
+    expect(exportarFaltantes).toHaveBeenCalled();
+    expect(exportarInventario).not.toHaveBeenCalled();
+  });
+
+  it('sin artículos sin costo no muestra el aviso', () => {
+    const { fixture, servicio } = crear(['REPORTES']);
+    servicio.getAnaliticaParetoAbc.mockReturnValue(
+      of({ capitalTotalInventario: 0, moneda: 'USD', articulosSinCosto: 0, totalArticulos: 0, categorias: [], topArticulos: [] }),
+    );
+    const pagina = fixture.componentInstance;
+    pagina.reporteFijoSeleccionado.set('CATALOGO_ABC');
+    pagina.cargarReporteAbc();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('[data-testid="aviso-sin-costo"]')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Capital Total: USD 0.00');
+  });
+
+  it('sin artículos con valor explica qué falta, y el atajo a Proveedores es para quien tiene el módulo', () => {
+    const paretoVacio = { capitalTotalInventario: 0, moneda: 'BOB', articulosSinCosto: 3, totalArticulos: 3, categorias: [], topArticulos: [] };
+    for (const [modulos, conAtajo] of [[['REPORTES', 'PROVEEDORES'], true], [['REPORTES'], false]] as const) {
+      TestBed.resetTestingModule();
+      const { fixture, servicio } = crear([...modulos]);
+      servicio.getAnaliticaParetoAbc.mockReturnValue(of(paretoVacio));
+      const pagina = fixture.componentInstance;
+      pagina.reporteFijoSeleccionado.set('CATALOGO_ABC');
+
+      // Mientras no llegan los datos no se anuncia que falta algo
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('[data-testid="top-sin-valor"]')).toBeNull();
+
+      pagina.cargarReporteAbc();
+      fixture.detectChanges();
+      const vacio: HTMLElement = fixture.nativeElement.querySelector('[data-testid="top-sin-valor"]');
+      expect(vacio.textContent).toContain('Todavía no hay artículos con valor');
+      expect(vacio.querySelector('a')?.getAttribute('href') ?? null).toBe(conAtajo ? '/compras/proveedores' : null);
+    }
   });
 
   it('sin el módulo de voz del plan no muestra la pestaña', () => {

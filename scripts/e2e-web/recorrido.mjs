@@ -327,6 +327,10 @@ async function recorrerReportes(sesion) {
     const fila = await sesion.revisar('/reportes', nombre);
     sesion.pantallas.push(fila);
     if (!fila.filas) anotar(sesion.etiqueta, `/reportes ${nombre}`, 'sin-filas', 'El reporte no muestra filas');
+    for (const formato of ['Excel', 'PDF']) {
+      await sesion.page.locator('main button', { hasText: new RegExp(`^\\s*${formato}\\s*$`) }).first().click({ timeout: 3000 }).catch(() => {});
+      await sesion.quieto();
+    }
   }
   for (const pestana of [/Consultas QBE/, /Tablero BI/, /Asistente/]) {
     const boton = sesion.page.locator('main button', { hasText: pestana }).first();

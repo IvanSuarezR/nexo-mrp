@@ -1214,6 +1214,34 @@
       "modulo": "REPORTES"
     },
     {
+      "id": "valor-inventario",
+      "titulo": "De dónde sale el valor del inventario",
+      "preguntas": [
+        "¿Cómo se calcula el valor del inventario?",
+        "¿De dónde sale el capital total?",
+        "¿Por qué un artículo no tiene costo?"
+      ],
+      "claves": [
+        "capital",
+        "valor",
+        "valoracion",
+        "valorizacion",
+        "costo"
+      ],
+      "pasos": [
+        "Abre **Informes › Reportes** y elige **Catálogo de Artículos Valorizado ABC**.",
+        "Lo comprado vale el precio de su proveedor predeterminado (sin uno, el promedio de sus proveedores). Lo fabricado vale el costo de materiales de su BOM activa, con su merma; no incluye mano de obra.",
+        "El **Capital Total** suma existencias por costo de los artículos activos, en la moneda de **Parámetros**.",
+        "Un artículo sin costo muestra **—** y no suma: registra su precio en **Compras › Proveedores** o su estructura en **Productos y BOM › Estructuras (BOM)**."
+      ],
+      "ruta": "/reportes",
+      "alcance": "empresa",
+      "permisos": [
+        "REPORTES_CONSULTAR"
+      ],
+      "modulo": "REPORTES"
+    },
+    {
       "id": "exportar-reporte",
       "titulo": "Exportar un reporte a Excel o PDF",
       "preguntas": [

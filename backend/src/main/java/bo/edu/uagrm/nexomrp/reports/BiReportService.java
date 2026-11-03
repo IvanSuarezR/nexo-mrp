@@ -28,10 +28,15 @@ public class BiReportService {
 
     private final ReportService reportService;
     private final bo.edu.uagrm.nexomrp.mrp.MrpCorridaRepository corridaRepository;
+    private final ValoracionInventarioService valoracionInventario;
 
-    public BiReportService(ReportService reportService, bo.edu.uagrm.nexomrp.mrp.MrpCorridaRepository corridaRepository) {
+    public BiReportService(
+            ReportService reportService,
+            bo.edu.uagrm.nexomrp.mrp.MrpCorridaRepository corridaRepository,
+            ValoracionInventarioService valoracionInventario) {
         this.reportService = reportService;
         this.corridaRepository = corridaRepository;
+        this.valoracionInventario = valoracionInventario;
     }
 
     public BiDashboardResponse obtenerDashboardBi() {
@@ -73,12 +78,8 @@ public class BiReportService {
                     .divide(BigDecimal.valueOf(totalArticulos), 1, RoundingMode.HALF_UP);
         }
 
-        // Estimación de Valorización Monetaria de Stock (Demanda anual ponderada)
-        Query qValorEstimado = entityManager.createNativeQuery(
-                "SELECT COALESCE(SUM(s.cantidad_disponible * CASE WHEN a.clasificacion_abc = 'A' THEN 150.0 WHEN a.clasificacion_abc = 'B' THEN 50.0 ELSE 15.0 END), 0) " +
-                "FROM stock s JOIN articulo a ON a.id_articulo = s.id_articulo WHERE s.id_empresa = :tenantId");
-        qValorEstimado.setParameter("tenantId", tenantId);
-        BigDecimal valorTotal = new BigDecimal(qValorEstimado.getSingleResult().toString()).setScale(2, RoundingMode.HALF_UP);
+        // Valor de las existencias: precio del proveedor para lo comprado y materiales de la BOM para lo fabricado
+        ValoracionInventarioService.Valoracion valoracion = valoracionInventario.valorarExistencias(tenantId);
 
         // Lista de KPIs Ejecutivos
         List<BiKpiItem> kpis = List.of(
@@ -93,8 +94,8 @@ public class BiReportService {
                 new BiKpiItem(
                         "VALOR_INVENTARIO",
                         "Valor Estimado de Existencias",
-                        valorTotal,
-                        "USD",
+                        valoracion.valorTotal(),
+                        valoracion.moneda(),
                         "POSITIVA",
                         "EXCELENTE"
                 ),
@@ -198,13 +199,8 @@ public class BiReportService {
             String desc = String.valueOf(r[2]);
             String abc = String.valueOf(r[3]);
             BigDecimal cant = new BigDecimal(r[4].toString());
-            BigDecimal mult = switch (abc) {
-                case "A" -> BigDecimal.valueOf(150);
-                case "B" -> BigDecimal.valueOf(50);
-                default -> BigDecimal.valueOf(15);
-            };
-            BigDecimal valEst = cant.multiply(mult);
-            topArticulosDemanda.add(new BiArticuloDemandaItem(artId, cod, desc, abc, cant, valEst));
+            topArticulosDemanda.add(new BiArticuloDemandaItem(artId, cod, desc, abc, cant,
+                    ValoracionInventarioService.valorDe(cant, valoracion.costos().get(artId))));
         }
 
         // Top faltantes (máximo 5)

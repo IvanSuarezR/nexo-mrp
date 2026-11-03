@@ -127,6 +127,7 @@ Cargar datos reales y entrar con cada rol sacó a la luz errores que las pruebas
 | El Kardex se abría con el calendario del filtro desplegado | Tapaba la tabla | Sin foco automático al abrir |
 | "Actividad reciente" del tablero tomaba las primeras filas del Kardex | Mostraba lo más antiguo (mayo) | Ordena por fecha, de lo último a lo primero |
 | "Bajo punto de reorden" contaba inactivos y fantasmas, y sin permiso de inventario todos | Un rol sin inventario veía 85 artículos por reponer | Solo activos con stock propio; sin permiso muestra "Sin acceso al inventario" |
+| "Capital Total" multiplicaba consumo anual por existencias, en "$", y el BI usaba un valor fijo por clase ABC en "USD" | Muebles Chiquitanos parecía tener casi $2.000 millones en inventario | Precio de proveedor y materiales de la BOM, en la moneda de la empresa: unos Bs 427 mil ([detalle](reportes/reportes-avanzados-qbe-bi.md#34-valor-del-inventario)) |
 
 ## Lecciones
 

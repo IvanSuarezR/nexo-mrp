@@ -172,6 +172,11 @@ export class TenantThemeService {
         this.logoState.set(this.objectUrl);
       }),
       map(() => undefined),
+      // Sin logo la empresa conserva sus colores: no es motivo para descartar el tema.
+      catchError(() => {
+        this.logoState.set(null);
+        return of(undefined);
+      }),
     );
   }
 

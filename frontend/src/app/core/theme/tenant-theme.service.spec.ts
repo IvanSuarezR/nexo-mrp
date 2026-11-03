@@ -61,6 +61,25 @@ describe('TenantThemeService', () => {
     expect(translate.use).toHaveBeenCalledWith('en');
   });
 
+  it('si el logo no carga conserva los colores de la empresa y no avisa ningún error', () => {
+    const config: TenantUiConfig = {
+      ...DEFAULT_TENANT_UI_CONFIG,
+      colorPrimario: '#6B4423',
+      logoDisponible: true,
+    };
+
+    service.loadAuthenticated().subscribe();
+    http.expectOne(`${environment.apiUrl}/api/tenant/ui-config`).flush(config);
+    http
+      .expectOne(`${environment.apiUrl}/api/tenant/ui-config/logo`)
+      .flush(new Blob(), { status: 429, statusText: 'Too Many Requests' });
+
+    expect(service.config().colorPrimario).toBe('#6B4423');
+    expect(document.documentElement.style.getPropertyValue('--tenant-primary')).toBe('#6B4423');
+    expect(service.logoSrc()).toBeNull();
+    expect(messageAdd).not.toHaveBeenCalled();
+  });
+
   it('carga solo el tema público para login sin logo ni datos de auditoría', () => {
     service.loadPublic().subscribe();
     http.expectOne(`${environment.apiUrl}/api/public/tenant-ui-config`).flush({

@@ -280,12 +280,13 @@ jobs:
 
       - name: Desplegar frontend
         run: |
+          # --max 2: con una sola instancia, Cloud Run responde 429 mientras la releva. nginx no guarda estado.
           gcloud run deploy nexomrp-frontend \
             --image "${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/frontend:${GITHUB_SHA}" \
             --region "$REGION" \
             --platform managed \
             --allow-unauthenticated \
-            --min "$CLOUD_RUN_MIN_INSTANCES" --max 1 --cpu 1 --memory 256Mi --timeout 60 --cpu-throttling \
+            --min "$CLOUD_RUN_MIN_INSTANCES" --max 2 --cpu 1 --memory 256Mi --timeout 60 --cpu-throttling \
             --set-env-vars "BACKEND_URL=${BACKEND_URL}"
           echo "FRONTEND_URL=$(gcloud run services describe nexomrp-frontend --region "$REGION" --format='value(status.url)')" >> "$GITHUB_ENV"
 

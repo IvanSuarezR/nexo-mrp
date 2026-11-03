@@ -61,7 +61,8 @@ src/
     ├── core/                # infraestructura transversal (SIN dependencias de features)
     │   ├── auth/            # AuthService, modelos, SessionResetService
     │   ├── guards/          # authGuard, permissionGuard, roleGuard, superAdminGuard
-    │   ├── interceptors/    # authInterceptor (Bearer + 401)
+    │   ├── interceptors/    # authInterceptor (Bearer + 401), reintentoInterceptor (cortes pasajeros)
+    │   ├── navegacion/      # qué hacer si no carga el módulo de una pantalla
     │   ├── permissions/     # Permissions (constantes) y AppRole
     │   ├── tenant/          # contexto temporal de auditoría global SUPER_ADMIN
     │   └── theme/           # NexoPreset (tema PrimeNG)
@@ -261,6 +262,11 @@ Reglas:
   servicio.
 - `authInterceptor` agrega `Authorization: Bearer` y, ante **401**, hace logout y navega a
   `/login` (salvo en el login mismo). No dupliques esa lógica.
+- `reintentoInterceptor` repite dos veces las consultas (`GET`) que reciben 429 o 503: Cloud Run los responde unos
+  segundos cuando releva una instancia. Lo que cambia datos no se repite. Si una pantalla necesita saberlo al instante,
+  no uses 429 ni 503 para un error de negocio.
+- Si no carga el módulo de una pantalla (corte pasajero, o versión nueva desplegada con la pestaña abierta),
+  `recargarSiNoCargoElModulo` abre esa dirección desde cero, a lo sumo una vez por minuto; si vuelve a fallar, lo avisa.
 - Errores del backend tienen forma `ApiError`: `{ status, error, message, path, details }`. Los
   componentes usan `err.error?.message ?? err.error?.detail ?? '<mensaje por defecto>'`.
 

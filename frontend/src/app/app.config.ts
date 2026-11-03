@@ -1,11 +1,13 @@
 import { ApplicationConfig, inject, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withNavigationErrorHandler } from '@angular/router';
 import { providePrimeNG } from 'primeng/config';
 import { ConfirmationService, MessageService } from 'primeng/api';
 
 import { routes } from './app.routes';
 import { authInterceptor } from '@core/interceptors/auth.interceptor';
+import { reintentoInterceptor } from '@core/interceptors/reintento.interceptor';
+import { recargarSiNoCargoElModulo } from '@core/navegacion/modulo-no-cargado';
 import { PRIMEUI_LICENSE } from '@env/license';
 import { NexoPreset } from '@core/theme/nexo-preset';
 import { provideTranslateService, TranslateLoader } from '@ngx-translate/core';
@@ -14,8 +16,8 @@ import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes),
-    provideHttpClient(withInterceptors([authInterceptor])),
+    provideRouter(routes, withNavigationErrorHandler(recargarSiNoCargoElModulo)),
+    provideHttpClient(withInterceptors([authInterceptor, reintentoInterceptor])),
     provideTranslateService({
       loader: () => inject(TranslateLoader),
       fallbackLang: 'es',

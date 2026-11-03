@@ -140,14 +140,14 @@
       >
         <ng-template #header>
           <tr class="border-b border-line bg-slate-50/80 text-[11px] font-semibold text-muted uppercase tracking-wider">
-            <th class="py-3 px-4 text-left w-16">ID</th>
+            <th class="hidden 2xl:table-cell py-3 px-4 text-left w-16">ID</th>
             <th class="py-3 px-4 text-left w-48">CÓDIGO</th>
             <th class="py-3 px-4 text-left w-40">FECHA EJECUCIÓN</th>
             <th class="py-3 px-4 text-left w-28">TIPO</th>
             <th class="py-3 px-4 text-left w-36">ESTADO</th>
             <th class="py-3 px-4 text-right w-24">ARTÍCULOS</th>
             <th class="py-3 px-4 text-right w-24">ÓRDENES</th>
-            <th class="py-3 px-4 text-left min-w-[180px]">OBSERVACIONES</th>
+            <th class="py-3 px-4 text-left min-w-[140px] w-[30%]">OBSERVACIONES</th>
             <th class="py-3 px-4 text-center w-24">ACCIONES</th>
           </tr>
         </ng-template>
@@ -161,13 +161,13 @@
             [class.border-l-brand]="corridaSeleccionada()?.id === row.id"
           >
             <!-- ID -->
-            <td class="py-3 px-4 font-mono text-muted">
+            <td class="hidden 2xl:table-cell py-3 px-4 font-mono text-muted">
               #{{ row.id }}
             </td>
 
             <!-- CÓDIGO -->
             <td class="py-3 px-4 font-mono font-bold text-ink">
-              {{ row.codigo }}
+              <span class="block max-w-[120px] truncate 2xl:max-w-[260px]" [title]="row.codigo">{{ row.codigo }}</span>
             </td>
 
             <!-- FECHA DE EJECUCIÓN -->
@@ -219,7 +219,7 @@
             </td>
 
             <!-- OBSERVACIONES -->
-            <td class="py-3 px-4 text-slate-500 truncate max-w-xs" [title]="row.observaciones || ''">
+            <td class="py-3 px-4 text-slate-500 truncate max-w-0" [title]="row.observaciones || ''">
               {{ row.observaciones || '—' }}
             </td>
 
@@ -300,8 +300,8 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-3">
-          <div class="flex items-center gap-2 bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700 text-xs">
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex flex-wrap items-center gap-2 bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700 text-xs">
             <span class="text-slate-400">Artículos:</span>
             <span class="font-mono font-bold text-white">{{ corridaActiva.totalArticulosProcesados }}</span>
             <span class="text-slate-500">|</span>
@@ -336,7 +336,7 @@
 
       <!-- Barra de Pestañas de la Consola -->
       <div class="flex items-center justify-between px-4 sm:px-5 py-2.5 bg-slate-50 border-b border-line">
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <!-- Pestaña Matriz MRP -->
           <button
             type="button"
@@ -449,7 +449,7 @@
                   <table class="w-full text-xs text-left border-collapse">
                     <thead class="bg-slate-100 text-[11px] font-semibold text-slate-600 uppercase tracking-wider border-b border-line">
                       <tr>
-                        <th class="py-3 px-3.5 w-44">Artículo</th>
+                        <th class="py-3 px-3.5 w-[24%] min-w-[150px]">Artículo</th>
                         <th class="py-3 px-3.5 w-28 text-center">Período</th>
                         <th class="py-3 px-3.5 text-right font-mono">Nec. Brutas (NB)</th>
                         <th class="py-3 px-3.5 text-right font-mono">Recep. Prog. (RP)</th>
@@ -463,14 +463,14 @@
                       @for (m of matrizFiltrada(); track m.id) {
                         <tr class="hover:bg-slate-50/80 transition-colors">
                           <!-- Artículo -->
-                          <td class="py-2.5 px-3.5 font-sans font-medium text-slate-800">
-                            <span class="font-bold text-brand-strong">{{ m.articuloCodigo }}</span>
-                            <div class="text-[10px] text-slate-500 truncate max-w-xs">{{ m.articuloDescripcion }}</div>
+                          <td class="py-2.5 px-3.5 font-sans font-medium text-slate-800 max-w-0">
+                            <span class="block truncate font-bold text-brand-strong" [title]="m.articuloCodigo">{{ m.articuloCodigo }}</span>
+                            <div class="text-[10px] text-slate-500 truncate" [title]="m.articuloDescripcion">{{ m.articuloDescripcion }}</div>
                           </td>
 
                           <!-- Período -->
                           <td class="py-2.5 px-3.5 text-center font-sans">
-                            <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-slate-200 text-slate-700">
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-slate-200 text-slate-700 whitespace-nowrap">
                               Sem {{ m.periodoSemana }} / {{ m.anio }}
                             </span>
                           </td>
@@ -529,7 +529,7 @@
             <div class="space-y-3">
               <!-- Filtros de Órdenes -->
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                   <p-select
                     [options]="opcionesTipoOrden"
                     [ngModel]="filtroTipoOrden()"
@@ -562,9 +562,9 @@
                   <table class="w-full text-xs text-left border-collapse">
                     <thead class="bg-slate-100 text-[11px] font-semibold text-slate-600 uppercase tracking-wider border-b border-line">
                       <tr>
-                        <th class="py-3 px-3.5 w-16 text-center">ID</th>
+                        <th class="hidden 2xl:table-cell py-3 px-3.5 w-16 text-center">ID</th>
                         <th class="py-3 px-3.5 w-32">Código</th>
-                        <th class="py-3 px-3.5 min-w-[200px]">Artículo</th>
+                        <th class="py-3 px-3.5 min-w-[150px]">Artículo</th>
                         <th class="py-3 px-3.5 w-36 text-center">Tipo de Orden</th>
                         <th class="py-3 px-3.5 text-right font-mono w-28">Cantidad</th>
                         <th class="py-3 px-3.5 w-32 font-mono">Fecha Liberación</th>
@@ -576,8 +576,10 @@
                     <tbody class="divide-y divide-slate-100 font-mono">
                       @for (o of ordenesFiltradas(); track o.id) {
                         <tr class="hover:bg-slate-50/80 transition-colors">
-                          <td class="py-2.5 px-3.5 text-center text-muted">#{{ o.id }}</td>
-                          <td class="py-2.5 px-3.5 font-bold text-slate-800">{{ o.articuloCodigo }}</td>
+                          <td class="hidden 2xl:table-cell py-2.5 px-3.5 text-center text-muted">#{{ o.id }}</td>
+                          <td class="py-2.5 px-3.5 font-bold text-slate-800">
+                            <span class="block max-w-[120px] truncate 2xl:max-w-[260px]" [title]="o.articuloCodigo">{{ o.articuloCodigo }}</span>
+                          </td>
                           <td class="py-2.5 px-3.5 font-sans text-slate-700">{{ o.articuloDescripcion }}</td>
 
                           <!-- Tipo de Orden con Badges Claros (COMPRA = Azul/Verde, PRODUCCION = Violeta) -->
@@ -645,14 +647,14 @@
             <div class="space-y-3">
               <div class="border border-line rounded-xl overflow-hidden shadow-2xs">
                 <div class="overflow-x-auto">
-                  <table class="w-full text-xs text-left border-collapse">
+                  <table class="w-full text-xs text-left border-collapse min-w-[860px]">
                     <thead class="bg-slate-100 text-[11px] font-semibold text-slate-600 uppercase tracking-wider border-b border-line">
                       <tr>
                         <th class="py-3 px-3.5 w-36">Artículo</th>
                         <th class="py-3 px-3.5 w-44">Tipo Excepción</th>
                         <th class="py-3 px-3.5 w-28 text-center">Severidad</th>
-                        <th class="py-3 px-3.5 min-w-[280px]">Descripción del Conflicto</th>
-                        <th class="py-3 px-3.5 min-w-[280px]">Acción Recomendada</th>
+                        <th class="py-3 px-3.5 min-w-[200px]">Descripción del Conflicto</th>
+                        <th class="py-3 px-3.5 min-w-[200px]">Acción Recomendada</th>
                         <th class="py-3 px-3.5 w-28 text-center">Estado</th>
                       </tr>
                     </thead>
@@ -661,7 +663,7 @@
                         <tr class="hover:bg-slate-50/80 transition-colors">
                           <!-- Artículo -->
                           <td class="py-3 px-3.5 font-mono font-bold text-slate-800">
-                            {{ e.articuloCodigo }}
+                            <span class="block max-w-[120px] truncate 2xl:max-w-[260px]" [title]="e.articuloCodigo">{{ e.articuloCodigo }}</span>
                           </td>
 
                           <!-- Tipo de Excepción -->

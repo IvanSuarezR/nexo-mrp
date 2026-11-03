@@ -74,11 +74,11 @@ export function claseOperacionBitacora(codigo: string | null): string {
       <table class="w-full text-left text-meta">
         <thead class="bg-subtle text-meta uppercase tracking-wider text-muted">
           <tr>
-            <th scope="col" class="w-40 px-3.5 py-2.5">Fecha y hora</th>
-            <th scope="col" class="min-w-[180px] px-3.5 py-2.5">Usuario</th>
-            <th scope="col" class="min-w-[150px] px-3.5 py-2.5">Operación</th>
-            <th scope="col" class="min-w-[220px] px-3.5 py-2.5">Petición</th>
-            <th scope="col" class="w-32 px-3.5 py-2.5">IP</th>
+            <th scope="col" class="w-24 px-3.5 py-2.5 2xl:w-40">Fecha y hora</th>
+            <th scope="col" class="w-[30%] min-w-[160px] px-3.5 py-2.5">Usuario</th>
+            <th scope="col" class="min-w-[130px] px-3.5 py-2.5">Operación</th>
+            <th scope="col" class="w-[30%] min-w-[170px] px-3.5 py-2.5">Petición</th>
+            <th scope="col" class="hidden min-w-[120px] px-3.5 py-2.5 2xl:table-cell">IP</th>
             <th scope="col" class="w-24 px-3.5 py-2.5 text-center">Resultado</th>
           </tr>
         </thead>
@@ -91,14 +91,19 @@ export function claseOperacionBitacora(codigo: string | null): string {
             @for (r of registros(); track r.id) {
               <tr class="cursor-pointer hover:bg-subtle" tabindex="0" (click)="alternar(r.id)" (keydown.enter)="alternar(r.id)">
                 <td class="px-3.5 py-2.5 font-mono text-meta text-ink">{{ r.fecha | date: 'dd/MM/yyyy HH:mm:ss' }}</td>
-                <td class="px-3.5 py-2.5 text-ink">{{ r.usuario || 'Sin sesión' }}</td>
+                <td class="max-w-0 px-3.5 py-2.5 text-ink">
+                  <span class="block truncate" [title]="r.usuario || ''">{{ r.usuario || 'Sin sesión' }}</span>
+                  <span class="block truncate font-mono text-muted 2xl:hidden" [title]="r.ip">{{ r.ip }}</span>
+                </td>
                 <td class="px-3.5 py-2.5">
-                  <span [class]="'rounded-md border px-2 py-0.5 text-meta font-semibold ' + claseOperacion(r.operacion)">
+                  <span [class]="'inline-block rounded-md border px-2 py-0.5 text-meta font-semibold ' + claseOperacion(r.operacion)">
                     {{ etiqueta(r.operacion) }}
                   </span>
                 </td>
-                <td class="px-3.5 py-2.5 font-mono text-meta text-ink"><span class="font-semibold">{{ r.metodo }}</span> {{ r.ruta }}</td>
-                <td class="px-3.5 py-2.5 font-mono text-meta text-ink">{{ r.ip }}</td>
+                <td class="max-w-0 px-3.5 py-2.5 font-mono text-meta text-ink">
+                  <span class="line-clamp-2 break-all" [title]="r.metodo + ' ' + r.ruta"><span class="font-semibold">{{ r.metodo }}</span> {{ r.ruta }}</span>
+                </td>
+                <td class="hidden break-all px-3.5 py-2.5 font-mono text-meta text-ink 2xl:table-cell">{{ r.ip }}</td>
                 <td class="px-3.5 py-2.5 text-center">
                   <span class="rounded-md border px-2 py-0.5 text-meta font-semibold"
                     [class]="r.resultado < 400 ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-rose-200 bg-rose-50 text-rose-700'">
@@ -111,9 +116,12 @@ export function claseOperacionBitacora(codigo: string | null): string {
                   <td colspan="6" class="px-3.5 py-3">
                     <dl class="grid grid-cols-1 gap-x-6 gap-y-1.5 text-meta md:grid-cols-2">
                       <div><dt class="inline font-semibold text-muted">Registro:</dt> <dd class="inline font-mono">#{{ r.id }}</dd></div>
+                      <div><dt class="inline font-semibold text-muted">Usuario:</dt> <dd class="inline break-all">{{ r.usuario || 'Sin sesión' }}</dd></div>
+                      <div><dt class="inline font-semibold text-muted">IP:</dt> <dd class="inline break-all font-mono">{{ r.ip }}</dd></div>
                       <div><dt class="inline font-semibold text-muted">Operación del sistema:</dt> <dd class="inline font-mono">{{ r.accion || '—' }}</dd></div>
                       <div><dt class="inline font-semibold text-muted">Entidad:</dt> <dd class="inline">{{ r.entidad || '—' }}{{ r.idEntidad ? ' #' + r.idEntidad : '' }}</dd></div>
                       <div><dt class="inline font-semibold text-muted">Equipo o navegador:</dt> <dd class="inline">{{ r.agente || '—' }}</dd></div>
+                      <div class="md:col-span-2"><dt class="inline font-semibold text-muted">Petición:</dt> <dd class="inline break-all font-mono">{{ r.metodo }} {{ r.ruta }}</dd></div>
                       <div class="md:col-span-2"><dt class="inline font-semibold text-muted">Datos enviados:</dt> <dd class="inline break-all font-mono">{{ r.datos || '—' }}</dd></div>
                       <div class="md:col-span-2"><dt class="inline font-semibold text-muted">Hash:</dt> <dd class="inline break-all font-mono text-muted">{{ r.hash }}</dd></div>
                     </dl>

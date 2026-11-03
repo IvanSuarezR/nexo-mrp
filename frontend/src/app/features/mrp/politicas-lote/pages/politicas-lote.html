@@ -172,19 +172,19 @@
         [showCurrentPageReport]="true"
         currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} artículos"
         styleClass="p-datatable-sm w-full"
-        [tableStyle]="{ 'min-width': '64rem' }"
+        [tableStyle]="{ 'min-width': '60rem' }"
       >
         <ng-template #header>
           <tr class="border-b border-line bg-slate-50/80 text-[11px] font-semibold text-muted uppercase tracking-wider">
-            <th class="py-3 px-3.5 text-center w-14">ID</th>
-            <th class="py-3 px-3.5 text-left w-36">CÓDIGO</th>
-            <th class="py-3 px-3.5 text-left min-w-[200px]">ARTÍCULO</th>
-            <th class="py-3 px-3.5 text-left w-28">TIPO</th>
+            <th class="hidden 2xl:table-cell py-3 px-3.5 text-center w-14">ID</th>
+            <th class="py-3 px-3.5 text-left w-28">CÓDIGO</th>
+            <th class="py-3 px-3.5 text-left min-w-[140px] w-[30%]">ARTÍCULO</th>
+            <th class="hidden 2xl:table-cell py-3 px-3.5 text-left w-28">TIPO</th>
             <th class="py-3 px-3.5 text-left w-48">POLÍTICA DE LOTE</th>
-            <th class="py-3 px-3.5 text-left min-w-[220px]">REGLA / PARÁMETROS</th>
+            <th class="py-3 px-3.5 text-left w-48">REGLA / PARÁMETROS</th>
             <th class="py-3 px-3.5 text-right w-24">STOCK SEG.</th>
             <th class="py-3 px-3.5 text-right w-24">PTO. REORD.</th>
-            <th class="py-3 px-3.5 text-center w-28">ACCIONES</th>
+            <th class="py-3 px-3.5 text-center w-24">ACCIONES</th>
           </tr>
         </ng-template>
 
@@ -194,18 +194,21 @@
             [class.bg-blue-50/30]="row.isModified"
           >
             <!-- ID -->
-            <td class="py-3 px-3.5 text-center font-mono text-muted">
+            <td class="hidden 2xl:table-cell py-3 px-3.5 text-center font-mono text-muted">
               #{{ row.articulo.id }}
             </td>
 
-            <!-- CÓDIGO -->
-            <td class="py-3 px-3.5 font-mono font-bold text-ink">
-              {{ row.articulo.codigo }}
+            <!-- CÓDIGO (por debajo de 2xl lleva debajo el tipo, que pierde su columna) -->
+            <td class="py-3 px-3.5 font-mono font-bold text-ink whitespace-nowrap">
+              <span class="block max-w-[120px] truncate 2xl:max-w-[260px]" [title]="row.articulo.codigo">{{ row.articulo.codigo }}</span>
+              <span class="2xl:hidden block font-sans font-normal text-meta text-muted">
+                {{ formatTipoArticulo(row.articulo.tipo) }}
+              </span>
             </td>
 
             <!-- DESCRIPCIÓN -->
-            <td class="py-3 px-3.5">
-              <div class="truncate max-w-xs" [title]="row.articulo.descripcion">
+            <td class="py-3 px-3.5 max-w-0">
+              <div class="truncate" [title]="row.articulo.descripcion">
                 <span class="font-medium text-slate-800">{{ row.articulo.descripcion }}</span>
               </div>
               <span class="text-[10px] text-muted font-mono">
@@ -214,7 +217,7 @@
             </td>
 
             <!-- TIPO DE ARTÍCULO -->
-            <td class="py-3 px-3.5 whitespace-nowrap">
+            <td class="hidden 2xl:table-cell py-3 px-3.5 whitespace-nowrap">
               <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
                 {{ formatTipoArticulo(row.articulo.tipo) }}
               </span>
@@ -228,7 +231,7 @@
                 (ngModelChange)="onPoliticaChange(row, $event)"
                 optionLabel="label"
                 optionValue="value"
-                styleClass="w-full !h-8 text-xs flex items-center"
+                class="w-full"
                 size="small"
               />
             </td>
@@ -309,7 +312,8 @@
                   (click)="guardarFila(row)"
                   [disabled]="row.isSaving"
                   [pTooltip]="row.isModified ? 'Guardar cambios de política' : 'Actualizar política'"
-                  tooltipPosition="left"
+                  tooltipPosition="top"
+                  tooltipEvent="both"
                   [attr.aria-label]="'Guardar política de ' + row.articulo.codigo"
                   class="inline-flex items-center justify-center h-8 px-2.5 rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer"
                   [class.bg-brand]="row.isModified"
@@ -322,8 +326,8 @@
                   @if (row.isSaving) {
                     <i class="pi pi-spin pi-spinner text-xs"></i>
                   } @else {
-                    <i class="pi" [class.pi-check]="row.isModified" [class.pi-save]="!row.isModified" class="text-xs mr-1"></i>
-                    <span>{{ row.isModified ? 'Guardar' : 'Guardado' }}</span>
+                    <i class="pi text-xs 2xl:mr-1" [class.pi-save]="row.isModified" [class.pi-check]="!row.isModified"></i>
+                    <span class="hidden 2xl:inline">{{ row.isModified ? 'Guardar' : 'Guardado' }}</span>
                   }
                 </button>
 

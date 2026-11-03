@@ -173,7 +173,7 @@ import { SaldosInventarioService } from '../services/saldos-inventario.service';
                   <th class="py-2.5 px-3 min-w-[100px]">Ubicación</th>
                   <th class="py-2.5 px-3 min-w-[110px] text-right">Cantidad</th>
                   <th class="py-2.5 px-3 min-w-[120px] text-right">Saldo acum.</th>
-                  <th class="py-2.5 px-3 min-w-[180px]">Motivo</th>
+                  <th class="py-2.5 px-3 min-w-[180px] w-[30%]">Motivo</th>
                   <th class="py-2.5 px-3 min-w-[120px]">Usuario</th>
                 </tr>
               </thead>
@@ -235,7 +235,7 @@ import { SaldosInventarioService } from '../services/saldos-inventario.service';
                       </td>
 
                       <!-- MOTIVO -->
-                      <td class="py-2 px-3 text-xs text-slate-700 truncate max-w-xs" [title]="m.motivo">
+                      <td class="py-2 px-3 text-xs text-slate-700 truncate max-w-0" [title]="m.motivo">
                         {{ m.motivo }}
                       </td>
 

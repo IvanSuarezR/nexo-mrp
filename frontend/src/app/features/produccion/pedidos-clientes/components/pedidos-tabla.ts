@@ -14,11 +14,11 @@ import { CampoOrdenacionPedido } from '../services/pedidos.store';
   template: `
     <div class="bg-white rounded-xl border border-line shadow-xs overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-[0.8125rem] min-w-[1040px]">
+        <table class="w-full text-left border-collapse text-[0.8125rem] min-w-[860px]">
           <thead>
             <tr class="border-b border-line bg-subtle text-[0.6875rem] font-semibold text-muted uppercase tracking-wider">
               <th
-                class="py-2.5 px-3.5 min-w-[150px] cursor-pointer select-none hover:text-ink transition-colors"
+                class="py-2.5 px-3.5 min-w-[110px] cursor-pointer select-none hover:text-ink transition-colors"
                 (click)="onSort('codigoPedido')"
                 title="Ordenar por código">
                 <div class="flex items-center gap-1.5">
@@ -28,7 +28,7 @@ import { CampoOrdenacionPedido } from '../services/pedidos.store';
               </th>
 
               <th
-                class="py-2.5 px-3.5 min-w-[180px] cursor-pointer select-none hover:text-ink transition-colors"
+                class="py-2.5 px-3.5 min-w-[180px] w-[30%] cursor-pointer select-none hover:text-ink transition-colors"
                 (click)="onSort('cliente')"
                 title="Ordenar por cliente">
                 <div class="flex items-center gap-1.5">
@@ -77,18 +77,18 @@ import { CampoOrdenacionPedido } from '../services/pedidos.store';
                   class="hover:bg-slate-50/80 transition-colors cursor-pointer group focus:outline-none focus:bg-blue-50/40">
 
                   <td class="py-2.5 px-3.5 text-xs font-mono font-semibold text-brand group-hover:underline">
-                    {{ p.codigoPedido }}
+                    <span class="block max-w-[120px] truncate 2xl:max-w-[260px]" [title]="p.codigoPedido">{{ p.codigoPedido }}</span>
                   </td>
 
                   <td class="py-2.5 px-3.5 text-xs text-ink font-semibold leading-snug">
-                    {{ p.cliente }}
+                    <span class="line-clamp-2 [overflow-wrap:anywhere]" [title]="p.cliente">{{ p.cliente }}</span>
                   </td>
 
-                  <td class="py-2.5 px-3.5 text-xs text-muted font-mono">
+                  <td class="py-2.5 px-3.5 text-xs text-muted font-mono whitespace-nowrap">
                     {{ p.fechaEmision | date: 'dd/MM/yyyy' }}
                   </td>
 
-                  <td class="py-2.5 px-3.5 text-xs text-ink font-mono">
+                  <td class="py-2.5 px-3.5 text-xs text-ink font-mono whitespace-nowrap">
                     {{ p.fechaComprometida | date: 'dd/MM/yyyy' }}
                   </td>
 
@@ -98,7 +98,7 @@ import { CampoOrdenacionPedido } from '../services/pedidos.store';
 
                   <td class="py-2.5 px-3.5 text-center">
                     <span
-                      class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border"
+                      class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap"
                       [class]="estadoClase(p)">
                       {{ estadoLabel(p) }}
                     </span>

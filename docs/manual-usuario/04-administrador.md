@@ -120,7 +120,8 @@ y con qué resultado. Los registros no se pueden editar ni borrar.
 1. Filtra por **Usuario** (correo o parte de él), **Operación**, **Resultado**, fechas **Desde** y
    **Hasta**, o **IP**.
 2. Pulsa **Buscar** (**Limpiar** quita los filtros).
-3. Pulsa **Verificar integridad** para comprobar que ningún registro fue alterado. Si alguno lo fue,
+3. Pulsa un registro para ver su detalle completo: usuario, IP, petición, datos enviados y hash.
+4. Pulsa **Verificar integridad** para comprobar que ningún registro fue alterado. Si alguno lo fue,
    NexoMRP indica cuál.
 
 ## 4.7 Respaldos

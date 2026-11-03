@@ -78,7 +78,8 @@ o JSON.
 | `GET /api/auditoria/verificar` | Ídem | Verificación de integridad |
 
 Pantalla **Administración › Bitácora** (`/bitacora`): filtros, tabla paginada con detalle de cada
-registro (navegador, operación del sistema, datos enviados, hash) y botón **Verificar integridad**.
+registro (usuario, IP, petición, navegador, operación del sistema, datos enviados, hash) y botón
+**Verificar integridad**. Por debajo de 1536 px la IP va debajo del usuario; en el celular son tarjetas.
 
 ## Bitácoras de las empresas para el Super Admin (30/10/2026)
 

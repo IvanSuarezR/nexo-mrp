@@ -1,0 +1,124 @@
+# Datos de demostración y recorrido desde afuera
+
+Cómo se llena producción con datos creíbles y cómo se comprueba, con un navegador real y cada rol, que la web
+funciona. Todo es ficticio: nombres de personas, empresas y clientes; los correos usan el dominio reservado `.test`.
+Las contraseñas no están en el repositorio: salen de los secrets de GitHub.
+
+## Qué se carga
+
+Trece empresas, una por cada combinación de plan y estado que la consola del Super Admin tiene que saber mostrar:
+
+| Empresa | Ciudad | Plan | Estado | Para qué sirve |
+|---|---|---|---|---|
+| **Muebles Chiquitanos S.R.L.** | Santa Cruz | Avanzado anual | Activa | La fábrica principal: todo lo que se presenta |
+| Confecciones Andinas S.R.L. | La Paz | Intermedio anual | Activa | Plan con MRP, sin reportes por voz |
+| Lácteos del Valle S.A. | Cochabamba | Básico | Activa, **mejora por verificar** | Aprobar o rechazar un cambio de plan |
+| Metalúrgica Cruceña S.R.L. | Warnes | Avanzado anual | Activa | Otra empresa grande, para ver el aislamiento |
+| Imprenta Gráfica Sucre S.R.L. | Sucre | Básico | **Suspendida** | Qué ve una empresa bloqueada |
+| Plásticos del Sur S.R.L. | Tarija | Intermedio | **Vencida** | Vigencia terminada |
+| Cerámica Roja Beni S.R.L. | Trinidad | Básico | Activa, vence el 23/11 | Indicador "vencen en 30 días" |
+| Café de los Yungas S.R.L. | Coroico | Gratis | Prueba de 14 días | Menú y módulos del plan mínimo |
+| Chocolates Amazonía S.R.L. | Riberalta | Intermedio anual | Activa, **mejora rechazada** | Historial de la suscripción |
+| Bebidas del Chaco S.A. | Yacuiba | Avanzado | Activa | Reportes por voz en otro rubro |
+| Panificadora La Espiga S.R.L. | Cochabamba | Intermedio | **Pago por verificar** | Aprobar un alta |
+| Envases Potosí S.R.L. | Potosí | Intermedio | **Pago por verificar** (transferencia) | Aprobar un alta |
+| Calzados Illimani S.R.L. | El Alto | Básico | **Pago rechazado** | Alta rechazada con motivo |
+
+**Muebles Chiquitanos** tiene seis meses de historia (mayo a noviembre de 2026): 85 artículos de todos los tipos y
+orígenes, 41 BOM (activas, un borrador, una inactiva y juegos fantasma), 7 almacenes con ubicaciones (uno cerrado),
+17 proveedores con precios en bolivianos y alternativos (uno dado de baja), 81 pedidos en todos los estados (hay dos
+atrasados), unos 1370 movimientos de Kardex, 25 semanas de plan maestro que cruzan el fin de año, una simulación y
+una corrida oficial del MRP, 6 consultas QBE guardadas, respaldos, colores y logo propios, feriados de Bolivia en el
+calendario, alertas leídas y sin leer, y un equipo de 15 personas con correo y teléfono:
+
+| Persona | Rol | Cuenta |
+|---|---|---|
+| Rosa Justiniano | Administrador | secret `DEMO_ADMIN_*` |
+| Luis Vaca, Jhonny Mamani, Silvia Añez | Almacenero | `DEMO_ALMACENERO_*`; los otros, ver abajo |
+| Ana Suárez (modo oscuro), Roberto Céspedes | Planificador | `DEMO_PLANIFICADOR_*`; Roberto, ver abajo |
+| Carla Rojas, Paola Menacho | Comprador | `DEMO_COMPRADOR_*`; Paola, ver abajo |
+| Marco Gutiérrez, Hugo Cuéllar | Jefe de producción | `DEMO_JEFE_PRODUCCION_*`; Hugo, ver abajo |
+| Verónica Salvatierra | Asistente de ventas (rol propio) | ver abajo |
+| Fernando Terrazas | Supervisor de calidad (rol propio) | ver abajo |
+| Gabriela Ribera | Auditor interno (rol propio, solo consulta) | ver abajo |
+| Mónica Flores | Imagen y marca (rol propio) | ver abajo |
+| Daniel Chávez | Comprador, **cuenta desactivada** | no entra |
+
+Las cuentas "ver abajo" y los Admin de las demás empresas tienen el correo en `scripts/demo/datos_muebles.py` y
+`scripts/demo/datos_empresas.py` (`nombre.apellido@dominio.test`) y usan la misma clave que `DEMO_ADMIN_PASSWORD`; la
+lista completa sale de `python -m demo.cuentas` (desde `scripts/`).
+
+## Cómo se genera
+
+- `scripts/demo/historial.py` **simula la fábrica día a día** con las reglas del negocio: cada pedido completado se
+  despacha en su fecha, lo despachado se fabricó antes consumiendo su BOM y lo consumido se compró al proveedor
+  predeterminado al llegar al punto de reorden. Así el Kardex, los pedidos y los reportes cuentan la misma historia y
+  ningún saldo queda negativo (`verificar` lo comprueba antes de enviar nada).
+- Consumo anual, stock de seguridad, punto de reorden y políticas de lote se **deducen** de lo vendido y del plazo.
+- La semilla es fija y `Azar` usa solo `random()`: la misma empresa genera siempre lo mismo y se puede repetir la carga.
+- `scripts/demo/cargador.py` manda cada dato por la API **con la cuenta de quien lo haría**: los movimientos con los
+  almaceneros, los proveedores con la compradora, el plan maestro con el jefe de producción, el MRP con la planificadora.
+  Cada dato pasa las validaciones reales. Antes de crear algo pregunta si ya existe.
+- `scripts/demo/sql.py` hace lo único que la API no permite, a propósito: **fechas pasadas y estados de pedidos**. Cada
+  transacción se limita al NIT de una empresa de demostración y solo cambia fechas y estados; no toca saldos (el
+  disparador de stock actúa al insertar) ni la bitácora, que es inmutable.
+
+El orden importa y lo lleva `scripts/poblar-produccion.py`: registrar y aprobar, cargar por la API, ajustar fechas,
+planificar con las fechas reales (el MRP y la consolidación usan los pedidos ya con su estado), dejar cada empresa en su
+estado final y ajustar las fechas de las cuentas.
+
+## Cómo se corre
+
+En GitHub: **Actions › Datos de demostración › Run workflow**, sobre `main`. Toma los secrets `SUPER_ADMIN_*` y
+`DEMO_*`, y entra a la base por el Cloud SQL Auth Proxy solo para las fechas. Se puede repetir: no duplica nada. Las
+empresas que ya quedaron suspendidas o vencidas no se vuelven a cargar, porque no pueden operar.
+
+Fuera de GitHub, sin variables `PG*`, se omite el SQL y todo queda con la fecha de la carga:
+
+```bash
+python scripts/poblar-produccion.py http://localhost:8080
+```
+
+`scripts/demo-presentacion.py` carga solo la fábrica de muebles en un servidor local, con las credenciales de
+`.env.verify.local`.
+
+## Recorrido desde afuera
+
+**Actions › Recorrido de la web** (`scripts/e2e-web/recorrido.mjs`, con Playwright). Entra con 25 cuentas (Super Admin,
+cada rol de Muebles Chiquitanos, otras empresas por plan y las bloqueadas), abre cada pantalla de su menú, cada pestaña,
+cada reporte, el detalle de la corrida MRP, el pegging, el ATP, el Kardex, el asistente y las bitácoras con clave, y
+anota lo que un usuario notaría: respuestas de error de la API, errores de consola, reportes sin filas, desbordes a 375
+px, tablas cortadas a 1280 px y textos que no deberían verse (`undefined`, códigos internos). No crea ni cambia datos.
+Deja `resumen.md`, `resumen.json` y las capturas en el artefacto `recorrido-web` (14 días). El campo `solo` del flujo
+acepta una expresión regular para recorrer algunas cuentas.
+
+Para revisar las capturas de un vistazo conviene armar hojas de contacto: con cientos de imágenes, una por una no rinde.
+
+## Errores que encontró este trabajo
+
+Cargar datos reales y entrar con cada rol sacó a la luz errores que las pruebas no veían:
+
+| Error | Efecto | Corrección |
+|---|---|---|
+| La restricción de `saas_pago_auditoria` no admitía `AJUSTE_SUPER_ADMIN` | **"Ajustar suscripción" del Super Admin fallaba en PostgreSQL** con error 400. H2 no aplica la restricción | `V43` y `AjusteSuscripcionPostgresIntegrationTest` |
+| Las tablas de Reportes usaban `pTemplate`, que no se renderiza en PrimeNG 22 | **Inventario proyectado y Faltantes críticos solo mostraban el paginador** | Plantillas con `#`, como en el resto de la app |
+| El calendario guarda todos los días del año y la pantalla los trataba como excepciones | Cada día normal aparecía como "Laborable especial" y **registrar un día especial daba "ya existe"** | Solo es especial lo que se aparta de la semana normal; registrar actualiza la fila si ya está |
+| Reportes pedía `/api/mrp/corridas`, que exigía el permiso del MRP | Un rol propio con reportes y sin MRP recibía 403 | También lo permite `REPORTES_CONSULTAR` (la lista y la matriz; no las órdenes ni ejecutar) |
+| Una empresa bloqueada no podía leer sus colores (402) | Dos avisos rojos al entrar y colores por defecto | La lectura de la apariencia no pide suscripción activa |
+| Códigos internos en pantalla | `JEFE_PRODUCCION`, `PENDIENTE_VERIFICACION`, `MATERIA_PRIMA`, `LEAD_TIME_VENCIDO`, `true` | Nombres legibles |
+| El pegging decía "Pedido #64" (identificador de la base) | No se podía ubicar el pedido | Código y cliente (`pedidoOrigen`) |
+| El gráfico del tablero tenía la línea azul fija y la leyenda con el color de la empresa | Leyenda y línea no coincidían; rejilla clara en modo oscuro | Tokens del tema |
+| El Kardex se abría con el calendario del filtro desplegado | Tapaba la tabla | Sin foco automático al abrir |
+
+## Lecciones
+
+1. **Una prueba con H2 no sabe nada de las restricciones de PostgreSQL.** Lo que escribe en tablas con `CHECK` necesita
+   una prueba `*PostgresIntegrationTest`.
+2. **Una pantalla con pocos datos esconde errores.** Con 9 artículos nadie notaba una tabla que no renderiza si el
+   encabezado de arriba tenía números; un reporte sin filas tiene que ser una alarma del recorrido.
+3. **Entrar con cada rol vale más que entrar con el Admin.** El 403 de Reportes y los roles sin nombre legible solo se
+   ven con un rol propio.
+4. **Generar la historia con reglas evita los saldos negativos y las incoherencias** que aparecen al inventar filas a
+   mano; y deducir parámetros del consumo evita calibrarlos uno por uno.
+5. **Sin ráfagas de inicios de sesión:** el límite es de 30 por minuto y cada rechazo queda en la bitácora como inicio
+   fallido. La carga deja 2,3 segundos entre uno y otro.

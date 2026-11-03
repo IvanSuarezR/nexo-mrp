@@ -12,16 +12,18 @@ local el 28/10/2026 (PostgreSQL, Flyway V1–V41, app móvil en MEmu). Unos 25 m
 2. **Licencia de PrimeUI**: pega la clave Community en `frontend/src/environments/license.ts` (la misma
    del secret `PRIMEUI_LICENSE` de GitHub). Sin ella aparece abajo a la derecha la insignia roja
    "Invalid PrimeUI License".
-3. **Datos de demostración**: con la empresa *Muebles del Sur S.R.L.* registrada en plan Intermedio o
-   Avanzado y su Admin en `DEMO_ADMIN_EMAIL`/`DEMO_ADMIN_PASSWORD`, corre
+3. **Datos de demostración**: producción ya los tiene (trece empresas y seis meses de historia, ver
+   [datos-de-demostracion.md](datos-de-demostracion.md)); allí la fábrica es *Muebles Chiquitanos S.R.L.* y
+   su Admin es Rosa Justiniano. En local, con la empresa registrada en plan Intermedio o Avanzado y su
+   Admin en `DEMO_ADMIN_EMAIL`/`DEMO_ADMIN_PASSWORD`, corre
 
    ```bash
    python scripts/demo-presentacion.py
    ```
 
-   Crea (sin duplicar) almacenes, nueve artículos de una fábrica de muebles, BOM, stock, proveedores,
-   pedidos, el plan maestro, una corrida MRP y los usuarios Luis Vaca (Almacenero) y Ana Suárez
-   (Planificador), cuyas contraseñas agrega al mismo archivo sin mostrarlas.
+   Crea (sin duplicar) la fábrica de muebles completa: artículos, BOM, almacenes, proveedores, pedidos,
+   Kardex, plan maestro, corridas MRP y el equipo con un usuario por rol. Las contraseñas de las cuentas
+   que falten las agrega al mismo archivo sin mostrarlas. Sin SQL, todo queda con la fecha de hoy.
 4. **App móvil**: emulador o teléfono con el APK y `adb reverse tcp:8080 tcp:8080`.
 5. **Cuentas**: todas en `.env.verify.local` (ignorado por git; nunca escribas contraseñas en el repo
    ni en las diapositivas).

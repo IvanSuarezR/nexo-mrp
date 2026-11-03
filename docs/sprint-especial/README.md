@@ -49,8 +49,8 @@ corregida; app sin "Servidor", con inicio, ayuda y ajustes; prueba en un teléfo
 [ayuda/asistente-del-manual.md](ayuda/asistente-del-manual.md).
 
 Para presentar los siete puntos, con qué cuenta entrar y qué mostrar en cada uno:
-[guion-presentacion.md](guion-presentacion.md). Los datos de demostración los carga
-`scripts/demo-presentacion.py`.
+[guion-presentacion.md](guion-presentacion.md). Los datos de demostración y el recorrido de la web con cada
+rol: [datos-de-demostracion.md](datos-de-demostracion.md).
 
 ## Migraciones
 
@@ -58,7 +58,8 @@ Para presentar los siete puntos, con qué cuenta entrar y qué mostrar en cada u
 producción. Después: `V18`–`V34` (SaaS de `ev-H`), `V35` consultas QBE guardadas, `V36`
 personalización, `V37` bitácora de auditoría, `V38` respaldos, `V39` contacto de la empresa, `V40` avance
 de la copia cifrada de la bitácora, `V41` planes con más capacidad y beneficios y `V42` apariencia
-propia de cada usuario (`usuario.tema_preferido`) y permiso `PERSONALIZACION_EDITAR`. Las bases
+propia de cada usuario (`usuario.tema_preferido`) y permiso `PERSONALIZACION_EDITAR`, y `V43` ajuste de la
+suscripción en la auditoría de pagos. Las bases
 locales creadas con la numeración antigua de las ramas (`V11` SaaS / `V14` notificaciones) deben
 recrearse.
 

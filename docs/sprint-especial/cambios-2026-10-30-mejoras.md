@@ -2,7 +2,7 @@
 
 Registro para el equipo y para los asistentes de IA que sigan el trabajo. Responde a una lista de 11
 pedidos de mejora sobre `staging-main` (después de los [cambios del 28 al 30/10](cambios-2026-10-28-al-30.md)).
-Nada de esto está en `main` (producción).
+Todo esto ya está en `main` (producción); lo último, en [Actualización del 03/11](#actualización-del-0311-lo-que-faltaba).
 
 ## Resumen por pedido
 
@@ -318,6 +318,23 @@ corrigió lo que esas tres líneas de trabajo dejaron anotado:
 - **Correo de recuperación:** `deploy-gcp.yml` lo activa solo con los secretos `SMTP_HOST`, `SMTP_USERNAME` y
   `SMTP_PASSWORD` (opcionales `SMTP_PORT` y `PASSWORD_RECOVERY_FROM`). Sin ellos la pantalla lo dice y el enlace lo
   da el Admin.
+- **Bitácora del Admin:** `/bitacora` tenía su propia tabla, aunque la documentación decía que usaba la compartida; por
+  eso un primer arreglo en `bitacora-tabla` no la corrigió. Ahora la usa de verdad: cabe a 1280 px con la IP debajo del
+  usuario, en el celular son tarjetas y el detalle se abre con el teclado. **Buscar** y su par de Respaldos pasaron de un
+  color fijo a `bg-slate-900`, que el modo oscuro sí eleva sobre la tarjeta.
+- **Tablero BI:** calculaba sobre las primeras 100 filas aunque dijera "1991 filas" (el servidor cortaba cada consulta en
+  100). Ahora recibe hasta 5000, el mismo tope de la descarga, y solo las tablas muestran las primeras 100. Mostraba nombres
+  internos (`clasificacionAbc`, `CONTEO (leadTime)`) y categorías como `EN_PRODUCCION`; ahora van en palabras y el filtro
+  del gráfico sigue usando el valor real. El donut dibujaba todos los sectores desde el mismo punto, encimados; ahora cada
+  uno empieza donde termina el anterior. Se grafican las 30 categorías mayores, con aviso si hay más. Los botones del tipo
+  de gráfico ya no se parten a 1280 px, y al entrar directo al tablero se ve la gráfica de barras en vez de la tabla.
+- **Suscripción:** cada módulo mostraba su código interno (`DEMANDA_PEDIDOS`) debajo del nombre.
+- **Recorrido:** solo espera a la API. El script de Stripe deja una petición (`m.stripe.com/6`) que nunca avisa que terminó, así que desde
+  Suscripción cada pantalla agotaba los 20 s de espera: 29 avisos `lenta` falsos y 32 minutos en vez de unos 10. Ahora
+  anota `peticion-lenta` con la ruta si la API tarda más de 8 s y `boton-partido` si un botón no cabe en una línea a
+  1280 px. En el pegging despliega el primer pedido antes de contar filas: el aviso `sin-filas` era falso, porque los
+  datos estaban dentro de los grupos plegados. También recorre cada conjunto de datos del Tablero BI y detecta cualquier
+  código (`EN_PRODUCCION`) o nombre de campo (`leadTime`) visible, no solo una lista fija.
 
 **Cómo se probó.** Además del recorrido, dos pruebas nuevas en `scripts/e2e-web/`, solo para una base local porque
 modifican datos: `barrido.mjs` pulsa todos los botones que no guardan en cada pantalla y con cada rol (921 clics, sin

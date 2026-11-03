@@ -14,7 +14,8 @@ comentarios y respuestas deben ir en español.
 > `docs/sprint-especial/cambios-2026-10-28-al-30.md`. Las mejoras del 30/10 (consola del Super Admin
 > con ficha de empresa, ajuste de suscripción, miembros y bitácoras con clave; mejora de plan en dos
 > pasos; Configuración y modo oscuro por persona, `V42`; asistente del manual con IA en web y celular;
-> app sin "Servidor") están en `docs/sprint-especial/cambios-2026-10-30-mejoras.md`. Las trece empresas
+> app sin "Servidor") y las del 03/11 (valor del inventario, ABC por impacto, fantasmas, tablas a 1280 px, letra de 12 px,
+> Tablero BI) están en `docs/sprint-especial/cambios-2026-10-30-mejoras.md`. Las trece empresas
 > de demostración de producción y el recorrido de la web con cada rol (Actions › Recorrido de la web) están
 > en `docs/sprint-especial/datos-de-demostracion.md`. Las secciones
 > "Estado de ramas" y "Plan de implementación" de abajo son el registro histórico de la unificación

@@ -104,6 +104,7 @@ Para abrir las de las empresas:
 1. Escribe la **Clave de la bitácora** y pulsa **Abrir bitácoras**. Queda abierta 30 minutos; si
    vence, NexoMRP te la vuelve a pedir. **Cerrar** la cierra antes.
 2. En **Registros**, filtra por usuario, **Operación** o resultado y revisa quién hizo qué y cuándo.
+   Pulsa un registro para ver su detalle completo: usuario, IP, petición, datos enviados y hash.
    **Verificar integridad** comprueba que ningún registro fue alterado.
 3. **Caja negra** compara la copia cifrada de la bitácora con la base de datos: **Coinciden**,
    **Diferentes** o **Faltan en la base**. **Comparar de nuevo** repite la comparación.

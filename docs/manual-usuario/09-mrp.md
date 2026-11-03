@@ -12,7 +12,9 @@ las estructuras ([6.2](06-catalogo-y-compras.md#62-estructuras-bom)) y los movim
 ## 9.1 Políticas de lote
 
 **Motor MRP › Políticas de lote** muestra, por artículo, la política de lote, sus parámetros, el
-stock de seguridad y el punto de reorden.
+stock de seguridad y el punto de reorden. Puedes cambiarlos en la misma fila y guardarlos con su botón
+**Guardar**. En pantallas de menos de 1536 px ese botón queda solo con ícono (un disco si hay cambios
+por guardar, un visto si ya están guardados) y el tipo de artículo se ve debajo del código.
 
 1. En la fila del artículo pulsa **Configuración avanzada**.
 2. Elige la política:

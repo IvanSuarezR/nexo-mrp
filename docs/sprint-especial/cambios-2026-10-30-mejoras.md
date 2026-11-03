@@ -329,6 +329,12 @@ corrigió lo que esas tres líneas de trabajo dejaron anotado:
   uno empieza donde termina el anterior. Se grafican las 30 categorías mayores, con aviso si hay más. Los botones del tipo
   de gráfico ya no se parten a 1280 px, y al entrar directo al tablero se ve la gráfica de barras en vez de la tabla.
 - **Suscripción:** cada módulo mostraba su código interno (`DEMANDA_PEDIDOS`) debajo del nombre.
+- **Cortes pasajeros:** el recorrido más rápido dio con uno real. Unos 5 minutos después de un despliegue, Cloud Run
+  relevó la única instancia del frontend (`--max 1`) y respondió 429 durante unos 2 segundos. Ese instante le quitó a la
+  empresa su color, mostró "Se aplicaron los valores por defecto" (por un logo que no cargó) y dejó sin efecto **Nuevo
+  pedido** (por un módulo que no cargó). Ahora el logo no tira el tema, las consultas se reintentan dos veces, un módulo
+  que no carga abre la pantalla desde cero (también sirve si se despliega con una pestaña abierta) y el frontend puede
+  tener 2 instancias durante el relevo. El backend sigue con 1, porque guarda estado en memoria.
 - **Recorrido:** solo espera a la API. El script de Stripe deja una petición (`m.stripe.com/6`) que nunca avisa que terminó, así que desde
   Suscripción cada pantalla agotaba los 20 s de espera: 29 avisos `lenta` falsos y 32 minutos en vez de unos 10. Ahora
   anota `peticion-lenta` con la ruta si la API tarda más de 8 s y `boton-partido` si un botón no cabe en una línea a

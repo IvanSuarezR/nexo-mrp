@@ -17,7 +17,7 @@ import { ResumenMes } from '../../models/calendario-fabrica.model';
       <div class="grid grid-cols-3 gap-2 text-center">
         <!-- Días Laborales -->
         <div class="p-2.5 rounded-lg bg-emerald-50/60 border border-emerald-100 flex flex-col justify-between">
-          <span class="text-[11px] font-medium text-emerald-800 leading-tight">Laborales</span>
+          <span class="text-meta font-medium text-emerald-800 leading-tight">Laborales</span>
           <span class="text-xl font-bold text-emerald-700 mt-1 font-mono">
             {{ resumen().diasLaborales }}
           </span>
@@ -25,7 +25,7 @@ import { ResumenMes } from '../../models/calendario-fabrica.model';
 
         <!-- Días No Laborables -->
         <div class="p-2.5 rounded-lg bg-rose-50/60 border border-rose-100 flex flex-col justify-between">
-          <span class="text-[11px] font-medium text-rose-800 leading-tight">No laborales</span>
+          <span class="text-meta font-medium text-rose-800 leading-tight">No laborales</span>
           <span class="text-xl font-bold text-danger mt-1 font-mono">
             {{ resumen().diasNoLaborables }}
           </span>
@@ -33,7 +33,7 @@ import { ResumenMes } from '../../models/calendario-fabrica.model';
 
         <!-- Fines de semana -->
         <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex flex-col justify-between">
-          <span class="text-[11px] font-medium text-muted leading-tight">Fines de semana</span>
+          <span class="text-meta font-medium text-muted leading-tight">Fines de semana</span>
           <span class="text-xl font-bold text-muted mt-1 font-mono">
             {{ resumen().finesDeSemana }}
           </span>

@@ -78,7 +78,7 @@ type TabTipo = 'general' | 'planificacion' | 'donde-se-usa';
             <button
               type="button"
               (click)="seleccionarTab('general')"
-              [class.bg-blue-50]="tabActiva() === 'general'"
+              [class.bg-brand-soft]="tabActiva() === 'general'"
               [class.text-brand]="tabActiva() === 'general'"
               [class.border-brand]="tabActiva() === 'general'"
               [class.text-muted]="tabActiva() !== 'general'"
@@ -91,7 +91,7 @@ type TabTipo = 'general' | 'planificacion' | 'donde-se-usa';
             <button
               type="button"
               (click)="seleccionarTab('planificacion')"
-              [class.bg-blue-50]="tabActiva() === 'planificacion'"
+              [class.bg-brand-soft]="tabActiva() === 'planificacion'"
               [class.text-brand]="tabActiva() === 'planificacion'"
               [class.border-brand]="tabActiva() === 'planificacion'"
               [class.text-muted]="tabActiva() !== 'planificacion'"
@@ -105,7 +105,7 @@ type TabTipo = 'general' | 'planificacion' | 'donde-se-usa';
               <button
                 type="button"
                 (click)="seleccionarTab('donde-se-usa')"
-                [class.bg-blue-50]="tabActiva() === 'donde-se-usa'"
+                [class.bg-brand-soft]="tabActiva() === 'donde-se-usa'"
                 [class.text-brand]="tabActiva() === 'donde-se-usa'"
                 [class.border-brand]="tabActiva() === 'donde-se-usa'"
                 [class.text-muted]="tabActiva() !== 'donde-se-usa'"
@@ -131,7 +131,7 @@ type TabTipo = 'general' | 'planificacion' | 'donde-se-usa';
                       {{ art.codigo }}
                     </span>
                     <span
-                      class="px-2 py-0.5 rounded-md text-[11px] font-semibold border"
+                      class="px-2 py-0.5 rounded-md text-meta font-semibold border"
                       [ngClass]="getTipoClass(art.tipo)">
                       {{ getTipoLabel(art.tipo) }}
                     </span>
@@ -151,8 +151,8 @@ type TabTipo = 'general' | 'planificacion' | 'donde-se-usa';
                         {{ art.clasificacionAbc }}
                       </span>
                       @if (art.abcManual) {
-                        <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 flex items-center gap-0.5">
-                          <i class="pi pi-lock text-[9px]"></i>
+                        <span class="text-meta font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 flex items-center gap-0.5">
+                          <i class="pi pi-lock text-meta"></i>
                           Manual
                         </span>
                       }
@@ -161,12 +161,12 @@ type TabTipo = 'general' | 'planificacion' | 'donde-se-usa';
 
                   <!-- Estado -->
                   @if (art.activo) {
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-meta font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                       <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                       <span>Activo</span>
                     </span>
                   } @else {
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-meta font-semibold bg-slate-100 text-slate-600 border border-slate-200">
                       <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
                       <span>Inactivo</span>
                     </span>
@@ -177,42 +177,42 @@ type TabTipo = 'general' | 'planificacion' | 'donde-se-usa';
               <!-- Ficha de propiedades -->
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 <div class="p-3 bg-white rounded-xl border border-line">
-                  <span class="block text-[11px] text-muted font-medium">Origen</span>
+                  <span class="block text-meta text-muted font-medium">Origen</span>
                   <span class="block text-xs font-semibold text-ink mt-0.5">
                     {{ getOrigenLabel(art.origen) }}
                   </span>
                 </div>
 
                 <div class="p-3 bg-white rounded-xl border border-line">
-                  <span class="block text-[11px] text-muted font-medium">Unidad de medida</span>
+                  <span class="block text-meta text-muted font-medium">Unidad de medida</span>
                   <span class="block text-xs font-semibold text-ink mt-0.5">
                     {{ art.nombreUnidad }} ({{ art.simboloUnidad }})
                   </span>
                 </div>
 
                 <div class="p-3 bg-white rounded-xl border border-line">
-                  <span class="block text-[11px] text-muted font-medium">Lead time</span>
+                  <span class="block text-meta text-muted font-medium">Lead time</span>
                   <span class="block text-xs font-mono font-semibold text-ink mt-0.5">
                     {{ art.leadTime === 1 ? '1 día' : (art.leadTime + ' días') }}
                   </span>
                 </div>
 
                 <div class="p-3 bg-white rounded-xl border border-line">
-                  <span class="block text-[11px] text-muted font-medium">Consumo anual</span>
+                  <span class="block text-meta text-muted font-medium">Consumo anual</span>
                   <span class="block text-xs font-mono font-semibold text-ink mt-0.5">
                     {{ art.consumoAnual | number:'1.2-2' }} {{ art.simboloUnidad }}
                   </span>
                 </div>
 
                 <div class="p-3 bg-white rounded-xl border border-line">
-                  <span class="block text-[11px] text-muted font-medium">Low Level Code</span>
+                  <span class="block text-meta text-muted font-medium">Low Level Code</span>
                   <span class="block text-xs font-mono font-semibold text-ink mt-0.5">
                     {{ art.lowLevelCode ?? 0 }}
                   </span>
                 </div>
 
                 <div class="p-3 bg-white rounded-xl border border-line">
-                  <span class="block text-[11px] text-muted font-medium">Fecha de creación</span>
+                  <span class="block text-meta text-muted font-medium">Fecha de creación</span>
                   <span class="block text-xs font-mono font-semibold text-ink mt-0.5">
                     {{ (art.creadoEn | date:'dd/MM/yyyy') ?? '—' }}
                   </span>
@@ -225,7 +225,7 @@ type TabTipo = 'general' | 'planificacion' | 'donde-se-usa';
                   <button
                     type="button"
                     (click)="onEditar()"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-50 text-brand hover:bg-blue-100 rounded-lg text-xs font-semibold transition cursor-pointer">
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-brand-soft text-brand hover:bg-brand-soft rounded-lg text-xs font-semibold transition cursor-pointer">
                     <i class="pi pi-pencil text-xs"></i>
                     <span>Editar artículo</span>
                   </button>
@@ -259,8 +259,8 @@ type TabTipo = 'general' | 'planificacion' | 'donde-se-usa';
                 </div>
               } @else {
                 @if (sinParametros()) {
-                  <div class="p-3 bg-blue-50/70 border border-blue-200 rounded-xl text-blue-900 text-xs flex items-center gap-2">
-                    <i class="pi pi-info-circle text-blue-600"></i>
+                  <div class="p-3 bg-brand-soft border border-line rounded-xl text-ink text-xs flex items-center gap-2">
+                    <i class="pi pi-info-circle text-brand"></i>
                     <span>Este artículo aún no tiene parámetros de planificación registrados. Puedes configurarlos a continuación.</span>
                   </div>
                 }
@@ -281,7 +281,7 @@ type TabTipo = 'general' | 'planificacion' | 'donde-se-usa';
                         [maxFractionDigits]="2"
                         mode="decimal"
                         styleClass="w-full !h-9 text-xs"
-                        inputStyleClass="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white"
+                        inputStyleClass="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white"
                       />
                     </div>
 
@@ -297,7 +297,7 @@ type TabTipo = 'general' | 'planificacion' | 'donde-se-usa';
                         [maxFractionDigits]="2"
                         mode="decimal"
                         styleClass="w-full !h-9 text-xs"
-                        inputStyleClass="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white"
+                        inputStyleClass="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white"
                       />
                     </div>
 
@@ -313,7 +313,7 @@ type TabTipo = 'general' | 'planificacion' | 'donde-se-usa';
                         [maxFractionDigits]="2"
                         mode="decimal"
                         styleClass="w-full !h-9 text-xs"
-                        inputStyleClass="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white"
+                        inputStyleClass="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white"
                       />
                     </div>
 
@@ -329,7 +329,7 @@ type TabTipo = 'general' | 'planificacion' | 'donde-se-usa';
                         [maxFractionDigits]="2"
                         mode="decimal"
                         styleClass="w-full !h-9 text-xs"
-                        inputStyleClass="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white"
+                        inputStyleClass="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white"
                       />
                     </div>
 
@@ -378,7 +378,7 @@ type TabTipo = 'general' | 'planificacion' | 'donde-se-usa';
                       <button
                         type="submit"
                         [disabled]="planificacionForm.invalid || savingPlanificacion()"
-                        class="inline-flex items-center gap-1.5 px-4 py-2 bg-brand hover:bg-brand-strong disabled:opacity-50 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer">
+                        class="inline-flex items-center gap-1.5 px-4 py-2 bg-brand hover:bg-brand-strong disabled:opacity-50 text-brand-contrast rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer">
                         @if (savingPlanificacion()) {
                           <i class="pi pi-spinner animate-spin text-xs"></i>
                           <span>Guardando...</span>
@@ -430,7 +430,7 @@ type TabTipo = 'general' | 'planificacion' | 'donde-se-usa';
                   <div class="border border-line rounded-xl overflow-hidden">
                     <table class="w-full text-left border-collapse text-xs">
                       <thead>
-                        <tr class="bg-subtle text-[11px] font-semibold text-muted uppercase tracking-wider border-b border-line">
+                        <tr class="bg-subtle text-meta font-semibold text-muted uppercase tracking-wider border-b border-line">
                           <th class="py-2.5 px-3">Artículo Padre</th>
                           <th class="py-2.5 px-3">Descripción</th>
                           <th class="py-2.5 px-3 text-right">Cant. Requerida</th>
@@ -480,7 +480,7 @@ type TabTipo = 'general' | 'planificacion' | 'donde-se-usa';
                       [value]="explosionTreeNodes()"
                       styleClass="p-treetable-sm w-full">
                       <ng-template #header>
-                        <tr class="bg-subtle text-[11px] font-semibold text-muted uppercase tracking-wider border-b border-line">
+                        <tr class="bg-subtle text-meta font-semibold text-muted uppercase tracking-wider border-b border-line">
                           <th style="width: 38%;" class="text-left py-2 px-3">Componente</th>
                           <th style="width: 32%;" class="text-left py-2 px-3">Descripción</th>
                           <th style="width: 15%;" class="text-right py-2 px-3">Cantidad</th>
@@ -509,7 +509,7 @@ type TabTipo = 'general' | 'planificacion' | 'donde-se-usa';
                           <td style="width: 15%;" class="text-right py-1.5 px-3 font-mono font-semibold text-ink">
                             {{ rowData.cantidadPorUnidad | number:'1.2-2' }}
                             @if (rowData.unidadMedida) {
-                              <span class="text-[10px] text-muted ml-0.5">{{ rowData.unidadMedida }}</span>
+                              <span class="text-meta text-muted ml-0.5">{{ rowData.unidadMedida }}</span>
                             }
                           </td>
 

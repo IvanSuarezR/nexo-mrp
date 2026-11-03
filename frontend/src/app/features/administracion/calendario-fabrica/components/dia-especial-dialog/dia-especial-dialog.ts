@@ -67,12 +67,12 @@ import {
             appendTo="body"
           />
           @if (fechaCtrl.touched && fechaCtrl.errors?.['required']) {
-            <p class="mt-1 text-[11px] text-danger">
+            <p class="mt-1 text-meta text-danger">
               La fecha es obligatoria.
             </p>
           }
           @if (errorBackendFecha()) {
-            <p class="mt-1 text-[11px] text-danger">
+            <p class="mt-1 text-meta text-danger">
               {{ errorBackendFecha() }}
             </p>
           }
@@ -99,7 +99,7 @@ import {
             <label class="font-semibold text-ink">
               Motivo {{ esLaborableCtrl.value ? '(opcional)' : '*' }}
             </label>
-            <span class="text-[10px] text-muted font-mono">
+            <span class="text-meta text-muted font-mono">
               {{ (motivoCtrl.value || '').length }} / 150
             </span>
           </div>
@@ -109,16 +109,16 @@ import {
             rows="3"
             maxlength="150"
             [placeholder]="esLaborableCtrl.value ? 'Ej. Jornada de recuperación o inventario (opcional)' : 'Ej. Feriado de Navidad, mantenimiento programado...'"
-            class="w-full p-2.5 bg-white border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand transition resize-none">
+            class="w-full p-2.5 bg-white border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition resize-none">
           </textarea>
 
           @if (motivoCtrl.touched && motivoCtrl.errors?.['required']) {
-            <p class="mt-1 text-[11px] text-danger">
+            <p class="mt-1 text-meta text-danger">
               El motivo es obligatorio para días no laborables.
             </p>
           }
           @if (errorBackendMotivo()) {
-            <p class="mt-1 text-[11px] text-danger">
+            <p class="mt-1 text-meta text-danger">
               {{ errorBackendMotivo() }}
             </p>
           }
@@ -141,7 +141,7 @@ import {
             type="button"
             (click)="guardar()"
             [disabled]="form.invalid || saving()"
-            class="h-8 px-4 bg-brand hover:bg-brand-strong text-white rounded-lg text-xs font-semibold transition cursor-pointer shadow-xs inline-flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
+            class="h-8 px-4 bg-brand hover:bg-brand-strong text-brand-contrast rounded-lg text-xs font-semibold transition cursor-pointer shadow-xs inline-flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
             @if (saving()) {
               <i class="pi pi-spinner animate-spin text-xs"></i>
               <span>Guardando...</span>

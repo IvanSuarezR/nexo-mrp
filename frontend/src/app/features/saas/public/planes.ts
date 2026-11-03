@@ -65,7 +65,7 @@ import { SeccionesPublicas } from './secciones-publicas.service';
           >
             <span>Facturación Anual</span>
             <span
-              class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider"
+              class="px-2 py-0.5 rounded-full text-meta font-extrabold uppercase tracking-wider"
               [ngClass]="periodo() === 'ANUAL' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'"
             >
               Ahorra 20%
@@ -103,7 +103,7 @@ import { SeccionesPublicas } from './secciones-publicas.service';
               <!-- Etiqueta "Más Popular" -->
               @if (esMasPopular(plan)) {
                 <div class="absolute -top-3.5 left-1/2 -translate-x-1/2">
-                  <span class="bg-blue-600 text-white text-[11px] font-black px-3.5 py-1 rounded-full shadow-md uppercase tracking-wider">
+                  <span class="bg-blue-600 text-white text-meta font-black px-3.5 py-1 rounded-full shadow-md uppercase tracking-wider">
                     Más Popular
                   </span>
                 </div>
@@ -133,7 +133,7 @@ import { SeccionesPublicas } from './secciones-publicas.service';
                       <span class="text-4xl font-black text-slate-900">&#36;0</span>
                       <span class="text-xs font-bold text-slate-400">/ 14 días</span>
                     </div>
-                    <p class="text-[11px] text-emerald-600 font-semibold mt-1">Sin tarjeta de crédito</p>
+                    <p class="text-meta text-emerald-600 font-semibold mt-1">Sin tarjeta de crédito</p>
                   } @else {
                     @if (periodo() === 'MENSUAL') {
                       <div class="flex items-baseline gap-1">
@@ -142,7 +142,7 @@ import { SeccionesPublicas } from './secciones-publicas.service';
                         </span>
                         <span class="text-xs font-medium text-slate-500">/mes</span>
                       </div>
-                      <p class="text-[11px] text-slate-400 mt-1">Facturado mensualmente</p>
+                      <p class="text-meta text-slate-400 mt-1">Facturado mensualmente</p>
                     } @else {
                       <div class="flex items-baseline gap-1.5 flex-wrap">
                         <span class="text-4xl font-black text-blue-600">
@@ -153,7 +153,7 @@ import { SeccionesPublicas } from './secciones-publicas.service';
                           &#36;{{ plan.precioMensual | number:'1.0-0' }}
                         </span>
                       </div>
-                      <p class="text-[11px] text-emerald-600 font-semibold mt-1">
+                      <p class="text-meta text-emerald-600 font-semibold mt-1">
                         &#36;{{ plan.precioAnual || (plan.precioMensual * 12 * 0.8) | number:'1.2-2' }} al año (-20%)
                       </p>
                     }
@@ -175,7 +175,7 @@ import { SeccionesPublicas } from './secciones-publicas.service';
                     </p>
                     @for (novedad of r.novedades; track novedad) {
                       <div class="flex items-start gap-2.5 text-slate-600">
-                        <i class="pi pi-check text-blue-600 font-bold text-[11px] mt-0.5 shrink-0" aria-hidden="true"></i>
+                        <i class="pi pi-check text-blue-600 font-bold text-meta mt-0.5 shrink-0" aria-hidden="true"></i>
                         <span class="leading-snug">{{ novedad }}</span>
                       </div>
                     }
@@ -209,7 +209,7 @@ import { SeccionesPublicas } from './secciones-publicas.service';
             <button type="button" (click)="verComparacion.set(!verComparacion())" [attr.aria-expanded]="verComparacion()"
               class="inline-flex shrink-0 items-center gap-1.5 font-bold text-blue-600 hover:underline">
               {{ verComparacion() ? 'Ocultar la comparación' : 'Comparar planes en detalle' }}
-              <i class="pi text-[10px]" [class.pi-chevron-down]="!verComparacion()" [class.pi-chevron-up]="verComparacion()" aria-hidden="true"></i>
+              <i class="pi text-meta" [class.pi-chevron-down]="!verComparacion()" [class.pi-chevron-up]="verComparacion()" aria-hidden="true"></i>
             </button>
           </div>
           @if (verComparacion()) {

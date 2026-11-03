@@ -47,7 +47,7 @@ import { SeccionesPublicas, SeccionPublica } from './secciones-publicas.service'
               class="px-4 sm:px-6 py-2.5 rounded-full bg-[#27e3ab] hover:bg-[#20cf9b] text-slate-950 text-xs font-extrabold shadow-lg shadow-emerald-500/25 transition-all flex items-center gap-2 cursor-pointer"
             >
               <span>Comenzar gratis</span>
-              <i class="pi pi-arrow-right text-[10px]"></i>
+              <i class="pi pi-arrow-right text-meta"></i>
             </a>
             <button type="button" (click)="menuAbierto.set(!menuAbierto())" [attr.aria-expanded]="menuAbierto()"
               aria-controls="menu-publico-movil" aria-label="Abrir el menú"

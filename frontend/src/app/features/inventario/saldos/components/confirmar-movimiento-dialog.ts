@@ -60,7 +60,7 @@ export interface ConfirmarMovimientoData {
                   {{ d.nombreAlmacen }}
                 </strong>.
               </p>
-              <div class="mt-2.5 pt-2 border-t border-amber-200/60 flex items-center justify-between text-[11px]">
+              <div class="mt-2.5 pt-2 border-t border-amber-200/60 flex items-center justify-between text-meta">
                 <span class="text-amber-800">Saldo proyectado:</span>
                 <span class="font-mono font-bold text-amber-950">
                   {{ d.saldoResultante | number:'1.2-2' }} {{ d.unidad || 'un' }}

@@ -53,14 +53,14 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
         @if (corrida(); as c) {
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full pr-6">
             <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-brand shrink-0">
+              <div class="w-10 h-10 rounded-xl bg-brand-soft border border-line flex items-center justify-center text-brand shrink-0">
                 <i class="pi pi-file text-base"></i>
               </div>
               <div>
                 <div class="flex items-center gap-2">
                   <h2 class="text-base font-bold text-ink font-mono tracking-tight">{{ c.codigo }}</h2>
                   <span
-                    class="px-2 py-0.5 rounded-full text-[11px] font-semibold tracking-wide"
+                    class="px-2 py-0.5 rounded-full text-meta font-semibold tracking-wide"
                     [class.bg-blue-50]="c.tipo === 'OFICIAL'"
                     [class.text-blue-700]="c.tipo === 'OFICIAL'"
                     [class.border]="true"
@@ -72,7 +72,7 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
                     {{ c.tipo }}
                   </span>
                   <span
-                    class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-meta font-medium border"
                     [class.bg-green-100]="c.estado === 'COMPLETADA'"
                     [class.text-emerald-800]="c.estado === 'COMPLETADA'"
                     [class.border-emerald-200]="c.estado === 'COMPLETADA'"
@@ -107,17 +107,17 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="p-3 bg-slate-50 border border-line rounded-xl flex items-center justify-between">
               <div>
-                <p class="text-[11px] text-slate-500 font-medium">Artículos Procesados</p>
+                <p class="text-meta text-slate-500 font-medium">Artículos Procesados</p>
                 <p class="text-lg font-bold text-ink mt-0.5">{{ c.totalArticulosProcesados }}</p>
               </div>
-              <div class="w-8 h-8 rounded-lg bg-blue-100/50 text-brand flex items-center justify-center">
+              <div class="w-8 h-8 rounded-lg bg-brand-soft text-brand flex items-center justify-center">
                 <i class="pi pi-box text-sm"></i>
               </div>
             </div>
 
             <div class="p-3 bg-slate-50 border border-line rounded-xl flex items-center justify-between">
               <div>
-                <p class="text-[11px] text-slate-500 font-medium">Órdenes Planificadas</p>
+                <p class="text-meta text-slate-500 font-medium">Órdenes Planificadas</p>
                 <p class="text-lg font-bold text-ink mt-0.5">{{ c.totalOrdenesGeneradas }}</p>
               </div>
               <div class="w-8 h-8 rounded-lg bg-emerald-100/50 text-emerald-600 flex items-center justify-center">
@@ -127,7 +127,7 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
 
             <div class="p-3 bg-slate-50 border border-line rounded-xl flex items-center justify-between">
               <div>
-                <p class="text-[11px] text-slate-500 font-medium">Excepciones / Alertas</p>
+                <p class="text-meta text-slate-500 font-medium">Excepciones / Alertas</p>
                 <p class="text-lg font-bold text-ink mt-0.5">{{ excepciones().length }}</p>
               </div>
               <div class="w-8 h-8 rounded-lg bg-amber-100/50 text-amber-600 flex items-center justify-center">
@@ -137,8 +137,8 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
           </div>
 
           @if (c.observaciones) {
-            <div class="p-3 bg-blue-50/50 border border-blue-100 rounded-xl text-xs text-slate-700">
-              <span class="font-semibold text-blue-900">Observaciones: </span>
+            <div class="p-3 bg-brand-soft border border-line rounded-xl text-xs text-slate-700">
+              <span class="font-semibold text-ink">Observaciones: </span>
               {{ c.observaciones }}
             </div>
           }
@@ -219,14 +219,14 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
                     styleClass="!h-8 text-xs flex items-center min-w-[130px]"
                     size="small"
                   />
-                  <span class="text-[11px] text-slate-500 ml-auto">
+                  <span class="text-meta text-slate-500 ml-auto">
                     {{ ordenesFiltradas().length }} de {{ ordenes().length }} órdenes
                   </span>
                 </div>
 
                 <div class="border border-line rounded-xl overflow-hidden max-h-[340px] overflow-y-auto">
                   <table class="w-full text-xs text-left">
-                    <thead class="bg-slate-50 text-[11px] font-semibold text-slate-500 uppercase tracking-wider sticky top-0 border-b border-line">
+                    <thead class="bg-slate-50 text-meta font-semibold text-slate-500 uppercase tracking-wider sticky top-0 border-b border-line">
                       <tr>
                         <th class="py-2 px-3">Código</th>
                         <th class="py-2 px-3">Artículo</th>
@@ -245,7 +245,7 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
                           <td class="py-2 px-3 text-slate-700">{{ o.articuloDescripcion }}</td>
                           <td class="py-2 px-3">
                             <span
-                              class="px-2 py-0.5 rounded-full text-[10px] font-semibold"
+                              class="px-2 py-0.5 rounded-full text-meta font-semibold"
                               [class.bg-emerald-50]="o.tipoOrden === 'PRODUCCION'"
                               [class.text-emerald-700]="o.tipoOrden === 'PRODUCCION'"
                               [class.bg-blue-50]="o.tipoOrden === 'COMPRA'"
@@ -259,7 +259,7 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
                           <td class="py-2 px-3 text-slate-600">{{ o.fechaRequerida }}</td>
                           <td class="py-2 px-3 font-mono">W{{ o.semanaPeriodo }}</td>
                           <td class="py-2 px-3">
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700">
+                            <span class="px-2 py-0.5 rounded-full text-meta font-semibold bg-slate-100 text-slate-700">
                               {{ o.estado }}
                             </span>
                           </td>
@@ -291,14 +291,14 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
                     styleClass="!h-8 text-xs flex items-center min-w-[220px]"
                     size="small"
                   />
-                  <span class="text-[11px] text-slate-500 ml-auto">
+                  <span class="text-meta text-slate-500 ml-auto">
                     {{ matrizFiltrada().length }} períodos APICS
                   </span>
                 </div>
 
                 <div class="border border-line rounded-xl overflow-hidden max-h-[340px] overflow-y-auto">
                   <table class="w-full text-xs text-left">
-                    <thead class="bg-slate-50 text-[11px] font-semibold text-slate-500 uppercase tracking-wider sticky top-0 border-b border-line">
+                    <thead class="bg-slate-50 text-meta font-semibold text-slate-500 uppercase tracking-wider sticky top-0 border-b border-line">
                       <tr>
                         <th class="py-2 px-3">Artículo</th>
                         <th class="py-2 px-3">Período</th>
@@ -322,7 +322,7 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
                           <td class="py-2 px-3 text-right font-semibold" [class.text-red-600]="m.inventarioProyectado < 0">
                             {{ m.inventarioProyectado | number:'1.0-2' }}
                           </td>
-                          <td class="py-2 px-3 text-right text-blue-700 font-semibold">{{ m.necesidadesNetas | number:'1.0-2' }}</td>
+                          <td class="py-2 px-3 text-right text-brand font-semibold">{{ m.necesidadesNetas | number:'1.0-2' }}</td>
                           <td class="py-2 px-3 text-right text-indigo-700 font-semibold">{{ m.recepcionOrdenesPlanificadas | number:'1.0-2' }}</td>
                           <td class="py-2 px-3 text-right text-emerald-700 font-semibold">{{ m.liberacionOrdenes | number:'1.0-2' }}</td>
                         </tr>
@@ -343,7 +343,7 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
             @if (tabActiva() === 'excepciones') {
               <div class="border border-line rounded-xl overflow-hidden max-h-[360px] overflow-y-auto">
                 <table class="w-full text-xs text-left">
-                  <thead class="bg-slate-50 text-[11px] font-semibold text-slate-500 uppercase tracking-wider sticky top-0 border-b border-line">
+                  <thead class="bg-slate-50 text-meta font-semibold text-slate-500 uppercase tracking-wider sticky top-0 border-b border-line">
                     <tr>
                       <th class="py-2.5 px-3">Artículo</th>
                       <th class="py-2.5 px-3">Tipo de Excepción</th>
@@ -356,7 +356,7 @@ type TabDetalle = 'resumen' | 'ordenes' | 'matriz' | 'excepciones';
                       <tr class="hover:bg-slate-50/70">
                         <td class="py-2.5 px-3 font-mono font-semibold text-slate-800">{{ e.articuloCodigo }}</td>
                         <td class="py-2.5 px-3">
-                          <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                          <span class="px-2 py-0.5 rounded-full text-meta font-semibold bg-amber-50 text-amber-700 border border-amber-200">
                             {{ e.tipoExcepcion }}
                           </span>
                         </td>

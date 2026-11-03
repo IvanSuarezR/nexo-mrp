@@ -111,7 +111,7 @@ import {
                 <div class="flex flex-wrap gap-2">
                   <button type="button" (click)="aprobarComprobante(tenant)" [disabled]="saving()"
                     class="inline-flex h-8 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-meta font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">
-                    <i class="pi pi-check text-[11px]" aria-hidden="true"></i>Aprobar
+                    <i class="pi pi-check text-meta" aria-hidden="true"></i>Aprobar
                   </button>
                   <button type="button" (click)="abrirRechazo(tenant)" [disabled]="saving()"
                     class="inline-flex h-8 items-center rounded-lg border border-rose-300 bg-card px-3 text-meta font-semibold text-danger hover:bg-rose-50 disabled:opacity-50">

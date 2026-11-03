@@ -59,7 +59,7 @@ import { MpsService } from '../services/mps.service';
               size="small"
             />
             @if (isInvalid('idArticulo')) {
-              <p class="text-[11px] text-red-500 mt-1">Selecciona un producto terminado.</p>
+              <p class="text-meta text-red-500 mt-1">Selecciona un producto terminado.</p>
             }
           </div>
 
@@ -76,10 +76,10 @@ import { MpsService } from '../services/mps.service';
               [useGrouping]="false"
               placeholder="2026"
               styleClass="w-full !h-9 text-xs"
-              inputStyleClass="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand"
+              inputStyleClass="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
             />
             @if (isInvalid('anio')) {
-              <p class="text-[11px] text-red-500 mt-1">Año mínimo {{ anioMinimo }}.</p>
+              <p class="text-meta text-red-500 mt-1">Año mínimo {{ anioMinimo }}.</p>
             }
           </div>
 
@@ -96,16 +96,16 @@ import { MpsService } from '../services/mps.service';
               [useGrouping]="false"
               placeholder="1 - 53"
               styleClass="w-full !h-9 text-xs"
-              inputStyleClass="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand"
+              inputStyleClass="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
             />
             @if (isInvalid('semanaPeriodo')) {
-              <p class="text-[11px] text-red-500 mt-1">Semana entre 1 y 53.</p>
+              <p class="text-meta text-red-500 mt-1">Semana entre 1 y 53.</p>
             }
           </div>
         </div>
 
         <div class="rounded-xl border border-line p-3 bg-slate-50/60">
-          <p class="text-[11px] font-semibold text-muted uppercase tracking-wide mb-2">Cantidades del período</p>
+          <p class="text-meta font-semibold text-muted uppercase tracking-wide mb-2">Cantidades del período</p>
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
               <label for="mps-pronostico" class="block text-xs font-semibold text-ink mb-1">Pronóstico</label>
@@ -117,7 +117,7 @@ import { MpsService } from '../services/mps.service';
                 [maxFractionDigits]="4"
                 placeholder="0"
                 styleClass="w-full !h-9 text-xs"
-                inputStyleClass="w-full h-9 px-3 bg-white border border-line rounded-lg text-xs font-mono text-ink text-right focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand"
+                inputStyleClass="w-full h-9 px-3 bg-white border border-line rounded-lg text-xs font-mono text-ink text-right focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
               />
             </div>
             <div>
@@ -130,7 +130,7 @@ import { MpsService } from '../services/mps.service';
                 [maxFractionDigits]="4"
                 placeholder="0"
                 styleClass="w-full !h-9 text-xs"
-                inputStyleClass="w-full h-9 px-3 bg-white border border-line rounded-lg text-xs font-mono text-ink text-right focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand"
+                inputStyleClass="w-full h-9 px-3 bg-white border border-line rounded-lg text-xs font-mono text-ink text-right focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
               />
             </div>
             <div>
@@ -143,7 +143,7 @@ import { MpsService } from '../services/mps.service';
                 [maxFractionDigits]="4"
                 placeholder="0"
                 styleClass="w-full !h-9 text-xs"
-                inputStyleClass="w-full h-9 px-3 bg-white border border-line rounded-lg text-xs font-mono font-bold text-ink text-right focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand"
+                inputStyleClass="w-full h-9 px-3 bg-white border border-line rounded-lg text-xs font-mono font-bold text-ink text-right focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
               />
             </div>
             <div>
@@ -156,11 +156,11 @@ import { MpsService } from '../services/mps.service';
                 [maxFractionDigits]="4"
                 placeholder="0"
                 styleClass="w-full !h-9 text-xs"
-                inputStyleClass="w-full h-9 px-3 bg-white border border-line rounded-lg text-xs font-mono text-ink text-right focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand"
+                inputStyleClass="w-full h-9 px-3 bg-white border border-line rounded-lg text-xs font-mono text-ink text-right focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
               />
             </div>
           </div>
-          <p class="text-[10px] text-muted mt-2">
+          <p class="text-meta text-muted mt-2">
             El MRP consume la cantidad <strong>MPS final</strong> del período. La consolidación de pedidos firmes
             recalcula estas columnas.
           </p>
@@ -184,7 +184,7 @@ import { MpsService } from '../services/mps.service';
           <button
             type="submit"
             [disabled]="form.invalid || saving()"
-            class="inline-flex items-center gap-1.5 px-4 py-2 bg-brand hover:bg-brand-strong disabled:opacity-50 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer">
+            class="inline-flex items-center gap-1.5 px-4 py-2 bg-brand hover:bg-brand-strong disabled:opacity-50 text-brand-contrast rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer">
             @if (saving()) {
               <i class="pi pi-spinner animate-spin text-xs"></i>
               <span>Guardando...</span>

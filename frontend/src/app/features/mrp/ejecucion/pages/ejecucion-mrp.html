@@ -10,7 +10,7 @@
         <h1 class="text-lg sm:text-xl font-bold text-ink tracking-tight">
           Ejecución y Consola MRP
         </h1>
-        <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-muted border border-slate-200 font-mono">
+        <span class="px-2 py-0.5 text-meta font-semibold rounded-full bg-slate-100 text-muted border border-slate-200 font-mono">
           {{ totalCorridas() }} corridas
         </span>
       </div>
@@ -36,7 +36,7 @@
         <button
           type="button"
           (click)="abrirModalNuevaCorrida()"
-          class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-brand hover:bg-brand-strong active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0"
+          class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-brand hover:bg-brand-strong active:scale-98 text-brand-contrast rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0"
         >
           <i class="pi pi-play text-xs"></i>
           <span>Ejecutar MRP</span>
@@ -75,7 +75,7 @@
           [ngModel]="filtroTexto()"
           (ngModelChange)="filtroTexto.set($event)"
           placeholder="Buscar corrida por código u observaciones..."
-          class="w-full h-9 pl-8 pr-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
+          class="w-full h-9 pl-8 pr-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white transition-all"
         />
       </div>
 
@@ -139,7 +139,7 @@
         [tableStyle]="{ 'min-width': '52rem' }"
       >
         <ng-template #header>
-          <tr class="border-b border-line bg-slate-50/80 text-[11px] font-semibold text-muted uppercase tracking-wider">
+          <tr class="border-b border-line bg-slate-50/80 text-meta font-semibold text-muted uppercase tracking-wider">
             <th class="hidden 2xl:table-cell py-3 px-4 text-left w-16">ID</th>
             <th class="py-3 px-4 text-left w-48">CÓDIGO</th>
             <th class="py-3 px-4 text-left w-40">FECHA EJECUCIÓN</th>
@@ -155,8 +155,8 @@
         <ng-template #body let-row>
           <tr
             (click)="seleccionarCorrida(row)"
-            class="h-[52px] border-b border-slate-100 hover:bg-blue-50/40 transition-colors text-xs text-ink cursor-pointer"
-            [class.bg-blue-50/60]="corridaSeleccionada()?.id === row.id"
+            class="h-[52px] border-b border-slate-100 hover:bg-brand-soft transition-colors text-xs text-ink cursor-pointer"
+            [class.bg-brand-soft]="corridaSeleccionada()?.id === row.id"
             [class.border-l-4]="corridaSeleccionada()?.id === row.id"
             [class.border-l-brand]="corridaSeleccionada()?.id === row.id"
           >
@@ -178,11 +178,11 @@
             <!-- TIPO: Chip en píldora -->
             <td class="py-3 px-4 whitespace-nowrap">
               @if (row.tipo === 'OFICIAL') {
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-meta font-semibold bg-brand-soft text-brand border border-line">
                   OFICIAL
                 </span>
               } @else {
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-50 text-purple-700 border border-purple-200">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-meta font-semibold bg-purple-50 text-purple-700 border border-purple-200">
                   SIMULACIÓN
                 </span>
               }
@@ -191,17 +191,17 @@
             <!-- ESTADO -->
             <td class="py-3 px-4 whitespace-nowrap">
               @if (row.estado === 'COMPLETADA') {
-                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-green-100 text-emerald-800 border border-emerald-200">
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-meta font-medium bg-green-100 text-emerald-800 border border-emerald-200">
                   <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
                   <span>Completada</span>
                 </span>
               } @else if (row.estado === 'FALLIDA') {
-                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-red-100 text-rose-800 border border-rose-200">
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-meta font-medium bg-red-100 text-rose-800 border border-rose-200">
                   <span class="w-1.5 h-1.5 rounded-full bg-[#EF4444]"></span>
                   <span>Fallida</span>
                 </span>
               } @else {
-                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-yellow-100 text-amber-800 border border-amber-200">
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-meta font-medium bg-yellow-100 text-amber-800 border border-amber-200">
                   <span class="w-1.5 h-1.5 rounded-full bg-[#F59E0B]"></span>
                   <span>En proceso</span>
                 </span>
@@ -232,9 +232,9 @@
                   [pTooltip]="corridaSeleccionada()?.id === row.id ? 'Consola abierta abajo' : 'Explorar corrida en consola'"
                   tooltipPosition="top"
                   aria-label="Explorar corrida"
-                  class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-600 hover:text-brand hover:bg-blue-50 transition cursor-pointer"
+                  class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-600 hover:text-brand hover:bg-brand-soft transition cursor-pointer"
                   [class.text-brand]="corridaSeleccionada()?.id === row.id"
-                  [class.bg-blue-100]="corridaSeleccionada()?.id === row.id"
+                  [class.bg-brand-soft]="corridaSeleccionada()?.id === row.id"
                 >
                   <i class="pi pi-table text-xs"></i>
                 </button>
@@ -245,7 +245,7 @@
                   pTooltip="Ver pegging (árbol de origen)"
                   tooltipPosition="top"
                   aria-label="Ver pegging"
-                  class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 hover:text-brand hover:bg-blue-50 transition cursor-pointer"
+                  class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 hover:text-brand hover:bg-brand-soft transition cursor-pointer"
                 >
                   <i class="pi pi-sitemap text-xs"></i>
                 </a>
@@ -261,7 +261,7 @@
               <div class="flex flex-col items-center justify-center gap-2">
                 <i class="pi pi-inbox text-3xl text-slate-300"></i>
                 <p class="text-xs font-semibold text-slate-600">No se encontraron corridas de cálculo MRP</p>
-                <p class="text-[11px] text-muted">
+                <p class="text-meta text-muted">
                   Haz clic en "Ejecutar MRP" para iniciar una corrida determinista.
                 </p>
               </div>
@@ -281,13 +281,13 @@
       <!-- Header de la Consola -->
       <div class="p-4 sm:p-5 bg-gradient-to-r from-slate-900 to-slate-800 text-white flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-400 shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-blue-500/20 border border-line flex items-center justify-center text-brand shrink-0">
             <i class="pi pi-desktop text-lg"></i>
           </div>
           <div>
             <div class="flex items-center gap-2">
               <span class="text-xs font-mono uppercase tracking-widest text-slate-400">Consola de Resultados MRP</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-blue-500/30 text-blue-300 border border-blue-400/30">
+              <span class="px-2 py-0.5 rounded-full text-meta font-mono font-bold bg-blue-500/30 text-blue-300 border border-line">
                 {{ corridaActiva.codigo }}
               </span>
             </div>
@@ -315,7 +315,7 @@
           <a
             [routerLink]="['/mrp/pegging']"
             [queryParams]="{ corrida: corridaActiva.id }"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold shadow-xs transition cursor-pointer"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand hover:bg-brand-strong text-brand-contrast rounded-lg text-xs font-semibold shadow-xs transition cursor-pointer"
           >
             <i class="pi pi-sitemap text-xs"></i>
             <span>Ver Pegging</span>
@@ -351,8 +351,8 @@
           >
             <i class="pi pi-table text-xs"></i>
             <span>Matriz MRP por Artículo</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono"
-                  [class.bg-blue-700]="tabConsola() === 'matriz'"
+            <span class="px-1.5 py-0.2 rounded-full text-meta font-mono"
+                  [class.bg-brand]="tabConsola() === 'matriz'"
                   [class.text-white]="tabConsola() === 'matriz'"
                   [class.bg-slate-100]="tabConsola() !== 'matriz'">
               {{ matriz().length }}
@@ -373,8 +373,8 @@
           >
             <i class="pi pi-calendar text-xs"></i>
             <span>Órdenes Planificadas</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono"
-                  [class.bg-blue-700]="tabConsola() === 'ordenes'"
+            <span class="px-1.5 py-0.2 rounded-full text-meta font-mono"
+                  [class.bg-brand]="tabConsola() === 'ordenes'"
                   [class.text-white]="tabConsola() === 'ordenes'"
                   [class.bg-slate-100]="tabConsola() !== 'ordenes'">
               {{ ordenes().length }}
@@ -395,8 +395,8 @@
           >
             <i class="pi pi-exclamation-triangle text-xs"></i>
             <span>Mensajes de Excepción</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono"
-                  [class.bg-blue-700]="tabConsola() === 'excepciones'"
+            <span class="px-1.5 py-0.2 rounded-full text-meta font-mono"
+                  [class.bg-brand]="tabConsola() === 'excepciones'"
                   [class.text-white]="tabConsola() === 'excepciones'"
                   [class.bg-amber-100]="tabConsola() !== 'excepciones'"
                   [class.text-amber-800]="tabConsola() !== 'excepciones'">
@@ -438,7 +438,7 @@
                     size="small"
                   />
                 </div>
-                <div class="text-[11px] text-slate-500 font-mono">
+                <div class="text-meta text-slate-500 font-mono">
                   Mostrando {{ matrizFiltrada().length }} períodos de demanda y cobertura APICS
                 </div>
               </div>
@@ -447,14 +447,14 @@
               <div class="border border-line rounded-xl overflow-hidden shadow-2xs">
                 <div class="overflow-x-auto">
                   <table class="w-full text-xs text-left border-collapse">
-                    <thead class="bg-slate-100 text-[11px] font-semibold text-slate-600 uppercase tracking-wider border-b border-line">
+                    <thead class="bg-slate-100 text-meta font-semibold text-slate-600 uppercase tracking-wider border-b border-line">
                       <tr>
                         <th class="py-3 px-3.5 w-[24%] min-w-[150px]">Artículo</th>
                         <th class="py-3 px-3.5 w-28 text-center">Período</th>
                         <th class="py-3 px-3.5 text-right font-mono">Nec. Brutas (NB)</th>
                         <th class="py-3 px-3.5 text-right font-mono">Recep. Prog. (RP)</th>
                         <th class="py-3 px-3.5 text-right font-mono">Inv. Proyectado (IP)</th>
-                        <th class="py-3 px-3.5 text-right font-mono text-blue-700">Nec. Netas (NN)</th>
+                        <th class="py-3 px-3.5 text-right font-mono text-brand">Nec. Netas (NN)</th>
                         <th class="py-3 px-3.5 text-right font-mono text-indigo-700">Recep. Plan. (ROP)</th>
                         <th class="py-3 px-3.5 text-right font-mono text-emerald-700">Liberación (LOP)</th>
                       </tr>
@@ -465,12 +465,12 @@
                           <!-- Artículo -->
                           <td class="py-2.5 px-3.5 font-sans font-medium text-slate-800 max-w-0">
                             <span class="block truncate font-bold text-brand-strong" [title]="m.articuloCodigo">{{ m.articuloCodigo }}</span>
-                            <div class="text-[10px] text-slate-500 truncate" [title]="m.articuloDescripcion">{{ m.articuloDescripcion }}</div>
+                            <div class="text-meta text-slate-500 truncate" [title]="m.articuloDescripcion">{{ m.articuloDescripcion }}</div>
                           </td>
 
                           <!-- Período -->
                           <td class="py-2.5 px-3.5 text-center font-sans">
-                            <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-slate-200 text-slate-700 whitespace-nowrap">
+                            <span class="px-2 py-0.5 rounded-md text-meta font-mono font-semibold bg-slate-200 text-slate-700 whitespace-nowrap">
                               Sem {{ m.periodoSemana }} / {{ m.anio }}
                             </span>
                           </td>
@@ -494,7 +494,7 @@
                           </td>
 
                           <!-- Necesidades Netas -->
-                          <td class="py-2.5 px-3.5 text-right font-bold text-blue-700">
+                          <td class="py-2.5 px-3.5 text-right font-bold text-brand">
                             {{ m.necesidadesNetas | number:'1.0-2' }}
                           </td>
 
@@ -551,7 +551,7 @@
                     size="small"
                   />
                 </div>
-                <div class="text-[11px] text-slate-500 font-mono">
+                <div class="text-meta text-slate-500 font-mono">
                   {{ ordenesFiltradas().length }} de {{ ordenes().length }} órdenes sugeridas por el motor
                 </div>
               </div>
@@ -560,7 +560,7 @@
               <div class="border border-line rounded-xl overflow-hidden shadow-2xs">
                 <div class="overflow-x-auto">
                   <table class="w-full text-xs text-left border-collapse">
-                    <thead class="bg-slate-100 text-[11px] font-semibold text-slate-600 uppercase tracking-wider border-b border-line">
+                    <thead class="bg-slate-100 text-meta font-semibold text-slate-600 uppercase tracking-wider border-b border-line">
                       <tr>
                         <th class="hidden 2xl:table-cell py-3 px-3.5 w-16 text-center">ID</th>
                         <th class="py-3 px-3.5 w-32">Código</th>
@@ -585,13 +585,13 @@
                           <!-- Tipo de Orden con Badges Claros (COMPRA = Azul/Verde, PRODUCCION = Violeta) -->
                           <td class="py-2.5 px-3.5 text-center font-sans">
                             @if (o.tipoOrden === 'COMPRA') {
-                              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-teal-50 text-teal-700 border border-teal-200">
-                                <i class="pi pi-shopping-cart text-[10px]"></i>
+                              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-meta font-bold bg-teal-50 text-teal-700 border border-teal-200">
+                                <i class="pi pi-shopping-cart text-meta"></i>
                                 <span>COMPRA</span>
                               </span>
                             } @else {
-                              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
-                                <i class="pi pi-cog text-[10px]"></i>
+                              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-meta font-bold bg-purple-50 text-purple-700 border border-purple-200">
+                                <i class="pi pi-cog text-meta"></i>
                                 <span>PRODUCCIÓN</span>
                               </span>
                             }
@@ -614,14 +614,14 @@
 
                           <!-- Semana -->
                           <td class="py-2.5 px-3.5 text-center font-sans">
-                            <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                            <span class="px-2 py-0.5 rounded-md text-meta font-mono font-semibold bg-slate-100 text-slate-700 border border-slate-200">
                               Sem {{ o.semanaPeriodo }}
                             </span>
                           </td>
 
                           <!-- Estado -->
                           <td class="py-2.5 px-3.5 text-center font-sans">
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700">
+                            <span class="px-2 py-0.5 rounded-full text-meta font-semibold bg-slate-100 text-slate-700">
                               {{ o.estado }}
                             </span>
                           </td>
@@ -648,7 +648,7 @@
               <div class="border border-line rounded-xl overflow-hidden shadow-2xs">
                 <div class="overflow-x-auto">
                   <table class="w-full text-xs text-left border-collapse min-w-[860px]">
-                    <thead class="bg-slate-100 text-[11px] font-semibold text-slate-600 uppercase tracking-wider border-b border-line">
+                    <thead class="bg-slate-100 text-meta font-semibold text-slate-600 uppercase tracking-wider border-b border-line">
                       <tr>
                         <th class="py-3 px-3.5 w-36">Artículo</th>
                         <th class="py-3 px-3.5 w-44">Tipo Excepción</th>
@@ -668,15 +668,15 @@
 
                           <!-- Tipo de Excepción -->
                           <td class="py-3 px-3.5">
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                              <i class="pi pi-exclamation-circle text-[10px]"></i>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-meta font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                              <i class="pi pi-exclamation-circle text-meta"></i>
                               <span>{{ getTipoExcepcion(e.tipoExcepcion) }}</span>
                             </span>
                           </td>
 
                           <!-- Severidad -->
                           <td class="py-3 px-3.5 text-center">
-                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-100 text-red-800">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-meta font-semibold bg-red-100 text-red-800">
                               Alta
                             </span>
                           </td>
@@ -687,19 +687,19 @@
                           </td>
 
                           <!-- Recomendación -->
-                          <td class="py-3 px-3.5 text-brand-strong font-medium bg-blue-50/20">
-                            <i class="pi pi-arrow-right text-[10px] mr-1 text-brand"></i>
+                          <td class="py-3 px-3.5 text-brand-strong font-medium bg-brand-soft">
+                            <i class="pi pi-arrow-right text-meta mr-1 text-brand"></i>
                             {{ getRecomendacionExcepcion(e.tipoExcepcion) }}
                           </td>
 
                           <!-- Estado -->
                           <td class="py-3 px-3.5 text-center">
                             @if (e.resuelto) {
-                              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                              <span class="px-2 py-0.5 rounded-full text-meta font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                 Resuelto
                               </span>
                             } @else {
-                              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                              <span class="px-2 py-0.5 rounded-full text-meta font-semibold bg-amber-50 text-amber-700 border border-amber-200">
                                 Pendiente
                               </span>
                             }
@@ -711,7 +711,7 @@
                             <div class="flex flex-col items-center justify-center gap-1">
                               <i class="pi pi-check-circle text-2xl text-emerald-500"></i>
                               <p class="text-xs font-semibold text-slate-600">Sin mensajes de excepción</p>
-                              <p class="text-[11px] text-muted">El cálculo determinista no detectó adelantos, retrasos ni desfases vencidos.</p>
+                              <p class="text-meta text-muted">El cálculo determinista no detectó adelantos, retrasos ni desfases vencidos.</p>
                             </div>
                           </td>
                         </tr>

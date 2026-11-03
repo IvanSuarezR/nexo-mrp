@@ -46,7 +46,7 @@
         @if (!isCollapsed()) {
           <div class="overflow-hidden whitespace-nowrap">
             <span class="text-lg font-bold text-[var(--tenant-secondary-contrast)] tracking-tight">Nexo<span class="text-[var(--tenant-secondary-contrast)]">MRP</span></span>
-            <div class="text-[9px] font-semibold text-[color-mix(in_srgb,var(--tenant-secondary-contrast)_70%,transparent)] tracking-wider uppercase leading-none">
+            <div class="text-meta font-semibold text-[color-mix(in_srgb,var(--tenant-secondary-contrast)_70%,transparent)] tracking-wider uppercase leading-none">
               {{ 'SIDEBAR.resourcePlanning' | translate }}
             </div>
           </div>
@@ -59,7 +59,7 @@
       @for (group of menu(); track group.title) {
         <div class="space-y-3">
           @if (!isCollapsed()) {
-            <div class="px-3 pt-2 pb-0.5 text-[11px] font-semibold text-[color-mix(in_srgb,var(--tenant-secondary-contrast)_75%,transparent)] uppercase tracking-widest select-none">
+            <div class="px-3 pt-2 pb-0.5 text-meta font-semibold text-[color-mix(in_srgb,var(--tenant-secondary-contrast)_75%,transparent)] uppercase tracking-widest select-none">
               {{ ('MENU.' + group.title) | translate }}
             </div>
           } @else if (group.title !== 'General') {
@@ -135,7 +135,7 @@
               <div class="text-xs font-semibold text-[var(--tenant-secondary-contrast)] truncate group-hover:text-[var(--tenant-primary)] transition-colors">
                 {{ auth.currentUser()?.fullName ?? ('SIDEBAR.user' | translate) }}
               </div>
-              <div class="text-[10px] text-[color-mix(in_srgb,var(--tenant-secondary-contrast)_68%,transparent)] truncate font-medium">
+              <div class="text-meta text-[color-mix(in_srgb,var(--tenant-secondary-contrast)_68%,transparent)] truncate font-medium">
                 {{ rolesLegibles() || ('SIDEBAR.noRole' | translate) }}
               </div>
             </div>

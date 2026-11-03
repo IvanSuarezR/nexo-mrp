@@ -30,7 +30,7 @@ import {
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-[0.8125rem] min-w-[860px]">
           <thead>
-            <tr class="border-b border-line bg-subtle text-[0.6875rem] font-semibold text-muted uppercase tracking-wider">
+            <tr class="border-b border-line bg-subtle text-meta font-semibold text-muted uppercase tracking-wider">
               <th class="hidden 2xl:table-cell py-2.5 px-3.5 w-14 text-center">ID</th>
               
               <!-- CÓDIGO (Ordenable) -->
@@ -40,7 +40,7 @@ import {
                 title="Ordenar por código">
                 <div class="flex items-center gap-1.5">
                   <span>Código</span>
-                  <i [class]="getSortIcon('codigo')" class="text-[10px]"></i>
+                  <i [class]="getSortIcon('codigo')" class="text-meta"></i>
                 </div>
               </th>
 
@@ -51,7 +51,7 @@ import {
                 title="Ordenar por descripción">
                 <div class="flex items-center gap-1.5">
                   <span>Descripción</span>
-                  <i [class]="getSortIcon('descripcion')" class="text-[10px]"></i>
+                  <i [class]="getSortIcon('descripcion')" class="text-meta"></i>
                 </div>
               </th>
 
@@ -65,7 +65,7 @@ import {
                 title="Ordenar por lead time">
                 <div class="flex items-center gap-1.5">
                   <span>Lead Time</span>
-                  <i [class]="getSortIcon('leadTime')" class="text-[10px]"></i>
+                  <i [class]="getSortIcon('leadTime')" class="text-meta"></i>
                 </div>
               </th>
 
@@ -76,7 +76,7 @@ import {
                 title="Ordenar por consumo anual">
                 <div class="flex items-center justify-end gap-1.5">
                   <span>Consumo Anual</span>
-                  <i [class]="getSortIcon('consumoAnual')" class="text-[10px]"></i>
+                  <i [class]="getSortIcon('consumoAnual')" class="text-meta"></i>
                 </div>
               </th>
 
@@ -108,12 +108,12 @@ import {
                   (click)="verDetalle.emit(a)"
                   tabindex="0"
                   (keydown.enter)="verDetalle.emit(a)"
-                  class="hover:bg-slate-50/80 transition-colors cursor-pointer group focus:outline-none focus:bg-blue-50/40"
+                  class="hover:bg-slate-50/80 transition-colors cursor-pointer group focus:outline-none focus:bg-brand-soft"
                   [class.bg-emerald-50]="isHighlighted(a.id)"
                   [class.animate-pulse]="isHighlighted(a.id)">
 
                   <!-- ID -->
-                  <td class="hidden 2xl:table-cell py-2.5 px-3.5 text-center font-mono text-[11px] text-muted">
+                  <td class="hidden 2xl:table-cell py-2.5 px-3.5 text-center font-mono text-meta text-muted">
                     #{{ a.id }}
                   </td>
 
@@ -131,7 +131,7 @@ import {
                   <!-- TIPO (Pill suave legible) -->
                   <td class="py-2.5 px-3.5">
                     <span
-                      class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border whitespace-nowrap"
+                      class="inline-flex items-center px-2 py-0.5 rounded-md text-meta font-semibold border whitespace-nowrap"
                       [ngClass]="getTipoClass(a.tipo)">
                       {{ getTipoLabel(a.tipo) }}
                     </span>
@@ -172,8 +172,8 @@ import {
                           <span
                             pTooltip="Clase ABC fijada manualmente"
                             tooltipPosition="top"
-                            class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
-                            <i class="pi pi-lock text-[9px]"></i>
+                            class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-meta font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                            <i class="pi pi-lock text-meta"></i>
                             <span class="sr-only 2xl:not-sr-only">Manual</span>
                           </span>
                         }
@@ -186,12 +186,12 @@ import {
                   <!-- ESTADO (Pill idéntico a /users) -->
                   <td class="py-2.5 px-3.5 text-center">
                     @if (a.activo) {
-                      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-meta font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                         <span>Activo</span>
                       </span>
                     } @else {
-                      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-meta font-semibold bg-slate-100 text-slate-600 border border-slate-200">
                         <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
                         <span>Inactivo</span>
                       </span>
@@ -209,7 +209,7 @@ import {
                         pTooltip="Ver detalle del artículo"
                         tooltipPosition="top"
                         aria-label="Ver detalle del artículo"
-                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-blue-50 transition cursor-pointer">
+                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-brand-soft transition cursor-pointer">
                         <i class="pi pi-eye text-xs"></i>
                       </button>
 
@@ -221,7 +221,7 @@ import {
                           pTooltip="Editar artículo"
                           tooltipPosition="top"
                           aria-label="Editar artículo"
-                          class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-blue-50 transition cursor-pointer">
+                          class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-brand-soft transition cursor-pointer">
                           <i class="pi pi-pencil text-xs"></i>
                         </button>
                       }
@@ -263,7 +263,7 @@ import {
                         <i class="pi pi-box text-2xl"></i>
                       </div>
                       <p class="font-medium text-slate-700">No se encontraron artículos</p>
-                      <p class="text-[11px] text-muted">Intenta modificando los filtros de búsqueda o registra un nuevo artículo.</p>
+                      <p class="text-meta text-muted">Intenta modificando los filtros de búsqueda o registra un nuevo artículo.</p>
                       <div class="flex items-center gap-2 pt-2">
                         <button
                           type="button"
@@ -275,7 +275,7 @@ import {
                           <button
                             type="button"
                             (click)="crearNuevo.emit()"
-                            class="px-3 py-1.5 bg-brand hover:bg-brand-strong text-white rounded-lg text-xs font-semibold transition cursor-pointer">
+                            class="px-3 py-1.5 bg-brand hover:bg-brand-strong text-brand-contrast rounded-lg text-xs font-semibold transition cursor-pointer">
                             + Nuevo artículo
                           </button>
                         }

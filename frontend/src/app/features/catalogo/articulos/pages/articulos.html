@@ -9,7 +9,7 @@
       <div>
         <div class="flex items-center gap-2">
           <h1 class="text-lg sm:text-xl font-bold text-ink tracking-tight">Artículos</h1>
-          <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-muted border border-slate-200 font-mono">
+          <span class="px-2 py-0.5 text-meta font-semibold rounded-full bg-slate-100 text-muted border border-slate-200 font-mono">
             {{ store.totalFiltrados() }}
           </span>
         </div>
@@ -44,7 +44,7 @@
           <button
             type="button"
             (click)="abrirNuevoArticulo()"
-            class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-brand hover:bg-brand-strong active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0">
+            class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-brand hover:bg-brand-strong active:scale-98 text-brand-contrast rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0">
             <i class="pi pi-plus text-xs"></i>
             <span>Nuevo artículo</span>
           </button>
@@ -83,7 +83,7 @@
           [ngModel]="searchTerm()"
           (ngModelChange)="onSearchInput($event)"
           placeholder="Buscar por código o descripción..."
-          class="w-full h-9 pl-8 pr-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
+          class="w-full h-9 pl-8 pr-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white transition-all"
         />
       </div>
 
@@ -134,14 +134,14 @@
     <!-- Barra de filtros activos (botón Limpiar) -->
     @if (store.hayFiltrosActivos()) {
       <div class="flex items-center justify-between pt-2.5 mt-2.5 border-t border-slate-100 text-xs">
-        <span class="text-slate-500 text-[11px]">
+        <span class="text-slate-500 text-meta">
           Filtros activos aplicados sobre el catálogo maestro.
         </span>
         <button
           type="button"
           (click)="limpiarFiltros()"
-          class="inline-flex items-center gap-1 text-[11px] font-semibold text-brand hover:text-brand-strong hover:underline cursor-pointer">
-          <i class="pi pi-filter-slash text-[10px]"></i>
+          class="inline-flex items-center gap-1 text-meta font-semibold text-brand hover:text-brand-strong hover:underline cursor-pointer">
+          <i class="pi pi-filter-slash text-meta"></i>
           <span>Limpiar filtros</span>
         </button>
       </div>

@@ -56,7 +56,7 @@ import { SaldosInventarioService } from '../services/saldos-inventario.service';
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full pr-6">
           <div>
             <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-blue-50 text-blue-700 border border-blue-200">
+              <span class="px-2 py-0.5 rounded text-meta font-mono font-bold bg-brand-soft text-brand border border-line">
                 {{ itemSaldo()?.codigoArticulo || 'KARDEX' }}
               </span>
               <h2 class="text-base font-bold text-ink tracking-tight">
@@ -92,7 +92,7 @@ import { SaldosInventarioService } from '../services/saldos-inventario.service';
             
             <!-- Selector de Rango de Fechas -->
             <div class="space-y-1 sm:w-64">
-              <label class="block text-[11px] font-semibold text-ink">
+              <label class="block text-meta font-semibold text-ink">
                 Rango de fechas
               </label>
               <p-datepicker
@@ -109,7 +109,7 @@ import { SaldosInventarioService } from '../services/saldos-inventario.service';
 
             <!-- Selector de Almacén (si se desea cambiar) -->
             <div class="space-y-1 sm:w-56">
-              <label class="block text-[11px] font-semibold text-ink">
+              <label class="block text-meta font-semibold text-ink">
                 Almacén
               </label>
               <p-select
@@ -129,7 +129,7 @@ import { SaldosInventarioService } from '../services/saldos-inventario.service';
               type="button"
               (click)="consultarKardex()"
               [disabled]="cargando()"
-              class="h-8 px-3.5 bg-brand hover:bg-brand-strong text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 shrink-0"
+              class="h-8 px-3.5 bg-brand hover:bg-brand-strong text-brand-contrast rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 shrink-0"
             >
               @if (cargando()) {
                 <i class="pi pi-spinner animate-spin text-xs"></i>
@@ -166,7 +166,7 @@ import { SaldosInventarioService } from '../services/saldos-inventario.service';
         <div class="border border-line rounded-xl overflow-hidden bg-white shadow-2xs">
           <div class="overflow-x-auto max-h-[380px]">
             <table class="w-full text-left border-collapse text-[0.8125rem]">
-              <thead class="sticky top-0 z-10 bg-subtle border-b border-line text-[0.6875rem] font-semibold text-muted uppercase tracking-wider">
+              <thead class="sticky top-0 z-10 bg-subtle border-b border-line text-meta font-semibold text-muted uppercase tracking-wider">
                 <tr>
                   <th class="py-2.5 px-3 min-w-[130px]">Fecha y hora</th>
                   <th class="py-2.5 px-3 w-28 text-center">Tipo</th>
@@ -194,7 +194,7 @@ import { SaldosInventarioService } from '../services/saldos-inventario.service';
                         <p class="text-xs font-semibold text-slate-800">
                           No hay movimientos en el rango seleccionado
                         </p>
-                        <p class="text-[11px] text-slate-500">
+                        <p class="text-meta text-slate-500">
                           Prueba ampliando las fechas de búsqueda.
                         </p>
                       </div>
@@ -211,7 +211,7 @@ import { SaldosInventarioService } from '../services/saldos-inventario.service';
                       <!-- TIPO (Pill semántico) -->
                       <td class="py-2 px-3 text-center">
                         <span
-                          class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold border"
+                          class="inline-flex items-center px-2 py-0.5 rounded text-meta font-semibold border"
                           [ngClass]="getTipoBadgeClass(m.tipo)"
                         >
                           {{ getTipoLabel(m.tipo) }}
@@ -231,7 +231,7 @@ import { SaldosInventarioService } from '../services/saldos-inventario.service';
                       <!-- SALDO ACUMULADO -->
                       <td class="py-2 px-3 text-right font-mono text-xs font-bold text-slate-900">
                         {{ (m.saldoResultante ?? 0) | number:'1.2-2' }}
-                        <span class="text-[10px] font-normal text-muted ml-0.5">{{ m.unidadMedida || unidadMedida() }}</span>
+                        <span class="text-meta font-normal text-muted ml-0.5">{{ m.unidadMedida || unidadMedida() }}</span>
                       </td>
 
                       <!-- MOTIVO -->
@@ -240,7 +240,7 @@ import { SaldosInventarioService } from '../services/saldos-inventario.service';
                       </td>
 
                       <!-- USUARIO -->
-                      <td class="py-2 px-3 text-[11px] text-slate-500 font-mono truncate max-w-[130px]" [title]="m.emailUsuario || ''">
+                      <td class="py-2 px-3 text-meta text-slate-500 font-mono truncate max-w-[130px]" [title]="m.emailUsuario || ''">
                         {{ m.emailUsuario ? (m.emailUsuario.split('@')[0]) : '—' }}
                       </td>
                     </tr>
@@ -254,21 +254,21 @@ import { SaldosInventarioService } from '../services/saldos-inventario.service';
         <!-- RESUMEN DE ENTRADAS, SALIDAS Y SALDO FINAL -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 bg-slate-50 border border-line rounded-xl text-xs">
           <div class="flex items-center justify-between sm:flex-col sm:items-start p-2 bg-white rounded-lg border border-slate-200/60">
-            <span class="text-muted text-[11px]">Total Entradas / Ajustes (+)</span>
+            <span class="text-muted text-meta">Total Entradas / Ajustes (+)</span>
             <span class="font-mono font-bold text-emerald-700 text-sm">
               +{{ totalEntradas() | number:'1.2-2' }} {{ unidadMedida() }}
             </span>
           </div>
 
           <div class="flex items-center justify-between sm:flex-col sm:items-start p-2 bg-white rounded-lg border border-slate-200/60">
-            <span class="text-muted text-[11px]">Total Salidas / Ajustes (−)</span>
+            <span class="text-muted text-meta">Total Salidas / Ajustes (−)</span>
             <span class="font-mono font-bold text-red-700 text-sm">
               −{{ totalSalidas() | number:'1.2-2' }} {{ unidadMedida() }}
             </span>
           </div>
 
           <div class="flex items-center justify-between sm:flex-col sm:items-start p-2 bg-white rounded-lg border border-slate-200/60">
-            <span class="text-muted text-[11px]">Saldo de la ventana</span>
+            <span class="text-muted text-meta">Saldo de la ventana</span>
             <span class="font-mono font-bold text-ink text-sm">
               {{ saldoFinalVentana() | number:'1.2-2' }} {{ unidadMedida() }}
             </span>
@@ -289,7 +289,7 @@ import { SaldosInventarioService } from '../services/saldos-inventario.service';
             <button
               type="button"
               (click)="onAbrirNuevoMovimiento()"
-              class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-brand hover:bg-brand-strong rounded-lg shadow-xs transition-all cursor-pointer"
+              class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-brand-contrast bg-brand hover:bg-brand-strong rounded-lg shadow-xs transition-all cursor-pointer"
             >
               <i class="pi pi-plus-circle text-xs"></i>
               <span>+ Registrar movimiento</span>

@@ -78,7 +78,7 @@ import { ProveedoresService } from '../services/proveedores.service';
                   size="small"
                 />
                 @if (isInvalid('idArticulo')) {
-                  <p class="text-[11px] text-red-500 mt-1">Selecciona un artículo.</p>
+                  <p class="text-meta text-red-500 mt-1">Selecciona un artículo.</p>
                 }
               </div>
 
@@ -93,7 +93,7 @@ import { ProveedoresService } from '../services/proveedores.service';
                   mode="decimal"
                   placeholder="0.00"
                   styleClass="w-full !h-9 text-xs"
-                  inputStyleClass="w-full h-9 px-3 bg-white border border-line rounded-lg text-xs font-mono text-ink text-right focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand"
+                  inputStyleClass="w-full h-9 px-3 bg-white border border-line rounded-lg text-xs font-mono text-ink text-right focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
                 />
               </div>
 
@@ -108,10 +108,10 @@ import { ProveedoresService } from '../services/proveedores.service';
                   suffix=" d"
                   placeholder="0"
                   styleClass="w-full !h-9 text-xs"
-                  inputStyleClass="w-full h-9 px-3 bg-white border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand"
+                  inputStyleClass="w-full h-9 px-3 bg-white border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
                 />
                 @if (isInvalid('tiempoEntregaDias')) {
-                  <p class="text-[11px] text-red-500 mt-1">Requerido (≥ 0).</p>
+                  <p class="text-meta text-red-500 mt-1">Requerido (≥ 0).</p>
                 }
               </div>
 
@@ -124,7 +124,7 @@ import { ProveedoresService } from '../services/proveedores.service';
             </div>
 
             @if (asociacionError()) {
-              <div class="text-[11px] text-red-600 flex items-center gap-1.5">
+              <div class="text-meta text-red-600 flex items-center gap-1.5">
                 <i class="pi pi-exclamation-triangle"></i>
                 <span>{{ asociacionError() }}</span>
               </div>
@@ -142,7 +142,7 @@ import { ProveedoresService } from '../services/proveedores.service';
               <button
                 type="submit"
                 [disabled]="form.invalid || guardandoAsociacion()"
-                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-brand hover:bg-brand-strong disabled:opacity-50 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer">
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-brand hover:bg-brand-strong disabled:opacity-50 text-brand-contrast rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer">
                 @if (guardandoAsociacion()) {
                   <i class="pi pi-spinner animate-spin text-xs"></i>
                 } @else {
@@ -159,7 +159,7 @@ import { ProveedoresService } from '../services/proveedores.service';
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-[0.8125rem] min-w-[640px]">
               <thead>
-                <tr class="border-b border-line bg-subtle text-[0.6875rem] font-semibold text-muted uppercase tracking-wider">
+                <tr class="border-b border-line bg-subtle text-meta font-semibold text-muted uppercase tracking-wider">
                   <th class="py-2.5 px-3.5 min-w-[240px]">Artículo</th>
                   <th class="py-2.5 px-3.5 w-20 text-center">Unidad</th>
                   <th class="py-2.5 px-3.5 w-32 text-right">Precio</th>
@@ -191,8 +191,8 @@ import { ProveedoresService } from '../services/proveedores.service';
                       </td>
                       <td class="py-2.5 px-3.5 text-center">
                         @if (a.esPredeterminado) {
-                          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                            <i class="pi pi-star-fill text-[9px]"></i>
+                          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-meta font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <i class="pi pi-star-fill text-meta"></i>
                             <span>Sí</span>
                           </span>
                         } @else {
@@ -208,7 +208,7 @@ import { ProveedoresService } from '../services/proveedores.service';
                               pTooltip="Editar asociación"
                               tooltipPosition="top"
                               aria-label="Editar asociación"
-                              class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-blue-50 transition cursor-pointer">
+                              class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-brand-soft transition cursor-pointer">
                               <i class="pi pi-pencil text-xs"></i>
                             </button>
                             <button

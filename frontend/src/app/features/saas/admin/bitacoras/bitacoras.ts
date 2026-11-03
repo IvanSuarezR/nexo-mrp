@@ -68,7 +68,7 @@ interface Cadena {
                   class="flex w-full flex-col items-start px-3 py-2 text-left"
                   [class]="seleccion() === cadena.id ? 'bg-brand-soft' : 'hover:bg-subtle'">
                   <span class="flex items-center gap-1.5 text-meta font-semibold" [class]="seleccion() === cadena.id ? 'text-brand' : 'text-ink'">
-                    <i class="pi text-[11px]" [class.pi-server]="cadena.id === null" [class.pi-building]="cadena.id !== null" aria-hidden="true"></i>
+                    <i class="pi text-meta" [class.pi-server]="cadena.id === null" [class.pi-building]="cadena.id !== null" aria-hidden="true"></i>
                     {{ cadena.nombre }}
                   </span>
                   <span class="text-meta text-muted">{{ cadena.detalle }}</span>

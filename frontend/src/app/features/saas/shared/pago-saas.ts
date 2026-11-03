@@ -50,14 +50,14 @@ export interface PagoConfirmado {
             [attr.data-testid]="'metodo-' + opcion.value"
             (click)="seleccionar(opcion.value)"
             class="p-3.5 rounded-xl border-2 cursor-pointer transition-all text-left flex flex-col gap-2"
-            [class.border-blue-600]="metodo() === opcion.value"
-            [class.bg-blue-50]="metodo() === opcion.value"
+            [class.border-brand]="metodo() === opcion.value"
+            [class.bg-brand-soft]="metodo() === opcion.value"
             [class.border-slate-200]="metodo() !== opcion.value"
             [class.bg-white]="metodo() !== opcion.value"
           >
             <i [class]="'pi ' + opcion.icon + ' text-base text-blue-600'"></i>
             <span class="text-xs font-bold text-slate-800">{{ opcion.label }}</span>
-            <span class="text-[11px] text-slate-500">{{ opcion.desc }}</span>
+            <span class="text-meta text-slate-500">{{ opcion.desc }}</span>
           </button>
         }
       </div>
@@ -67,9 +67,9 @@ export interface PagoConfirmado {
           @if (simulated()) {
             <div
               data-testid="modo-simulado"
-              class="flex items-start gap-2 rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs text-blue-800"
+              class="flex items-start gap-2 rounded-lg border border-line bg-brand-soft p-3 text-xs text-ink"
             >
-              <i class="pi pi-info-circle mt-0.5 text-blue-600"></i>
+              <i class="pi pi-info-circle mt-0.5 text-brand"></i>
               <span>
                 Modo de pago simulado: el backend registrará el pago sin realizar ningún cargo real.
               </span>
@@ -126,14 +126,14 @@ export interface PagoConfirmado {
                 </div>
                 <div>
                   <dt class="inline text-muted">Monto a pagar:</dt>
-                  <dd class="inline font-bold text-blue-700">
+                  <dd class="inline font-bold text-brand">
                     {{ info.monto.toFixed(2) }} {{ info.moneda }}
                   </dd>
                 </div>
                 <div>
                   <dt class="inline text-muted">Glosa obligatoria:</dt>
                   <dd
-                    class="inline font-mono font-semibold text-blue-900 bg-blue-50 px-1 py-0.5 rounded"
+                    class="inline font-mono font-semibold text-ink bg-brand-soft px-1 py-0.5 rounded"
                   >
                     {{ info.glosa }}
                   </dd>
@@ -150,8 +150,8 @@ export interface PagoConfirmado {
               </span>
               <input type="text" [formControl]="comprobante" maxlength="40" autocomplete="off"
                 placeholder="Ej. 45872190" data-testid="numero-comprobante"
-                class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:outline-none" />
-              <span class="text-[11px] text-slate-500 block">
+                class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-brand focus:outline-none" />
+              <span class="text-meta text-slate-500 block">
                 Aparece en el comprobante de tu banco; con él se verifica el pago antes de activar el plan.
               </span>
             </label>

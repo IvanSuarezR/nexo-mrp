@@ -72,14 +72,14 @@ function hoyIso(): string {
               formControlName="codigoPedido"
               maxlength="50"
               placeholder="Se genera automáticamente"
-              class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+              class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white transition-all disabled:opacity-60 disabled:cursor-not-allowed"
               [class.border-red-400]="isInvalid('codigoPedido')"
             />
             @if (esEdicion()) {
-              <p class="text-[10px] text-muted mt-1">El código no se modifica al editar.</p>
+              <p class="text-meta text-muted mt-1">El código no se modifica al editar.</p>
             }
             @if (isInvalid('codigoPedido')) {
-              <p class="text-[11px] text-red-500 mt-1">El código admite hasta 50 caracteres.</p>
+              <p class="text-meta text-red-500 mt-1">El código admite hasta 50 caracteres.</p>
             }
           </div>
 
@@ -94,11 +94,11 @@ function hoyIso(): string {
               formControlName="cliente"
               maxlength="150"
               placeholder="Nombre o razón social del cliente"
-              class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
+              class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white transition-all"
               [class.border-red-400]="isInvalid('cliente')"
             />
             @if (isInvalid('cliente')) {
-              <p class="text-[11px] text-red-500 mt-1">El nombre del cliente es obligatorio (máx. 150).</p>
+              <p class="text-meta text-red-500 mt-1">El nombre del cliente es obligatorio (máx. 150).</p>
             }
           </div>
 
@@ -112,11 +112,11 @@ function hoyIso(): string {
               id="pedido-fecha"
               formControlName="fechaComprometida"
               [min]="fechaMinima()"
-              class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
+              class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white transition-all"
               [class.border-red-400]="isInvalid('fechaComprometida')"
             />
             @if (isInvalid('fechaComprometida')) {
-              <p class="text-[11px] text-red-500 mt-1">La fecha comprometida es obligatoria.</p>
+              <p class="text-meta text-red-500 mt-1">La fecha comprometida es obligatoria.</p>
             }
           </div>
         </div>
@@ -126,19 +126,19 @@ function hoyIso(): string {
           <div class="flex items-center justify-between px-3 py-2 bg-subtle border-b border-line">
             <div>
               <h3 class="text-xs font-bold text-ink">Líneas del pedido</h3>
-              <p class="text-[10px] text-muted">Solo se admiten productos terminados activos.</p>
+              <p class="text-meta text-muted">Solo se admiten productos terminados activos.</p>
             </div>
             <button
               type="button"
               (click)="agregarLinea()"
-              class="inline-flex items-center gap-1 h-7 px-2.5 bg-white hover:bg-slate-50 border border-line text-brand rounded-lg text-[11px] font-semibold transition cursor-pointer">
-              <i class="pi pi-plus text-[10px]"></i>
+              class="inline-flex items-center gap-1 h-7 px-2.5 bg-white hover:bg-slate-50 border border-line text-brand rounded-lg text-meta font-semibold transition cursor-pointer">
+              <i class="pi pi-plus text-meta"></i>
               <span>Agregar línea</span>
             </button>
           </div>
 
           @if (lineasValidas.length > 0) {
-            <div class="grid grid-cols-12 gap-3 px-3 pt-2.5 pb-1 text-[10px] font-semibold text-muted uppercase tracking-wide">
+            <div class="grid grid-cols-12 gap-3 px-3 pt-2.5 pb-1 text-meta font-semibold text-muted uppercase tracking-wide">
               <div class="col-span-7">Artículo (producto terminado)</div>
               <div class="col-span-3 text-right">Cantidad</div>
               <div class="col-span-2"></div>
@@ -163,7 +163,7 @@ function hoyIso(): string {
                     size="small"
                   />
                   @if (esLineaInvalida(i, 'idArticulo')) {
-                    <p class="text-[11px] text-red-500 mt-1">Selecciona un artículo.</p>
+                    <p class="text-meta text-red-500 mt-1">Selecciona un artículo.</p>
                   }
                 </div>
 
@@ -176,10 +176,10 @@ function hoyIso(): string {
                     [maxFractionDigits]="4"
                     placeholder="0"
                     styleClass="w-full !h-9 text-xs"
-                    inputStyleClass="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink text-right focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand"
+                    inputStyleClass="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink text-right focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
                   />
                   @if (esLineaInvalida(i, 'cantidad')) {
-                    <p class="text-[11px] text-red-500 mt-1">Cantidad mayor a cero.</p>
+                    <p class="text-meta text-red-500 mt-1">Cantidad mayor a cero.</p>
                   }
                 </div>
 
@@ -222,7 +222,7 @@ function hoyIso(): string {
           <button
             type="submit"
             [disabled]="form.invalid || saving()"
-            class="inline-flex items-center gap-1.5 px-4 py-2 bg-brand hover:bg-brand-strong disabled:opacity-50 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer">
+            class="inline-flex items-center gap-1.5 px-4 py-2 bg-brand hover:bg-brand-strong disabled:opacity-50 text-brand-contrast rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer">
             @if (saving()) {
               <i class="pi pi-spinner animate-spin text-xs"></i>
               <span>Guardando...</span>

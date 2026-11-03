@@ -46,7 +46,7 @@ import { formatearDiaMesCorto } from '../../utils/date-utils';
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span
-                    class="text-[10px] font-semibold px-1.5 py-0.2 rounded-full uppercase"
+                    class="text-meta font-semibold px-1.5 py-0.2 rounded-full uppercase"
                     [class.bg-rose-100]="!item.esLaborable"
                     [class.text-rose-700]="!item.esLaborable"
                     [class.bg-emerald-100]="item.esLaborable"
@@ -72,8 +72,8 @@ import { formatearDiaMesCorto } from '../../utils/date-utils';
                   pTooltip="Editar"
                   tooltipPosition="top"
                   aria-label="Editar excepción"
-                  class="w-6 h-6 inline-flex items-center justify-center rounded text-blue-600 hover:bg-blue-50 transition cursor-pointer">
-                  <i class="pi pi-pencil text-[11px]"></i>
+                  class="w-6 h-6 inline-flex items-center justify-center rounded text-brand hover:bg-brand-soft transition cursor-pointer">
+                  <i class="pi pi-pencil text-meta"></i>
                 </button>
               }
               @if (canEliminar()) {
@@ -84,7 +84,7 @@ import { formatearDiaMesCorto } from '../../utils/date-utils';
                   tooltipPosition="top"
                   aria-label="Eliminar excepción"
                   class="w-6 h-6 inline-flex items-center justify-center rounded text-rose-600 hover:bg-rose-50 transition cursor-pointer">
-                  <i class="pi pi-trash text-[11px]"></i>
+                  <i class="pi pi-trash text-meta"></i>
                 </button>
               }
             </div>
@@ -94,7 +94,7 @@ import { formatearDiaMesCorto } from '../../utils/date-utils';
           <div class="py-6 text-center text-muted space-y-1">
             <i class="pi pi-calendar text-2xl text-slate-300"></i>
             <p class="text-xs text-slate-500 font-medium">Sin días especiales próximos</p>
-            <p class="text-[11px] text-muted">No hay excepciones en los próximos 90 días.</p>
+            <p class="text-meta text-muted">No hay excepciones en los próximos 90 días.</p>
           </div>
         }
       </div>

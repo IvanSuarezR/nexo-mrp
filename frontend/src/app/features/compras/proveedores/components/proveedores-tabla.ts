@@ -15,7 +15,7 @@ import { CampoOrdenacionProveedor, ProveedorResponse } from '../models/proveedor
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-[0.8125rem] min-w-[860px]">
           <thead>
-            <tr class="border-b border-line bg-subtle text-[0.6875rem] font-semibold text-muted uppercase tracking-wider">
+            <tr class="border-b border-line bg-subtle text-meta font-semibold text-muted uppercase tracking-wider">
               <th class="hidden 2xl:table-cell py-2.5 px-3.5 w-14 text-center">ID</th>
 
               <!-- RAZÓN SOCIAL (Ordenable) -->
@@ -25,7 +25,7 @@ import { CampoOrdenacionProveedor, ProveedorResponse } from '../models/proveedor
                 title="Ordenar por razón social">
                 <div class="flex items-center gap-1.5">
                   <span>Razón social</span>
-                  <i [class]="getSortIcon('razonSocial')" class="text-[10px]"></i>
+                  <i [class]="getSortIcon('razonSocial')" class="text-meta"></i>
                 </div>
               </th>
 
@@ -40,7 +40,7 @@ import { CampoOrdenacionProveedor, ProveedorResponse } from '../models/proveedor
                 title="Ordenar por tiempo de entrega">
                 <div class="flex items-center gap-1.5">
                   <span>Entrega</span>
-                  <i [class]="getSortIcon('leadTimeDias')" class="text-[10px]"></i>
+                  <i [class]="getSortIcon('leadTimeDias')" class="text-meta"></i>
                 </div>
               </th>
 
@@ -69,9 +69,9 @@ import { CampoOrdenacionProveedor, ProveedorResponse } from '../models/proveedor
                   (click)="verDetalle.emit(p)"
                   tabindex="0"
                   (keydown.enter)="verDetalle.emit(p)"
-                  class="hover:bg-slate-50/80 transition-colors cursor-pointer group focus:outline-none focus:bg-blue-50/40">
+                  class="hover:bg-slate-50/80 transition-colors cursor-pointer group focus:outline-none focus:bg-brand-soft">
 
-                  <td class="hidden 2xl:table-cell py-2.5 px-3.5 text-center font-mono text-[11px] text-muted">
+                  <td class="hidden 2xl:table-cell py-2.5 px-3.5 text-center font-mono text-meta text-muted">
                     #{{ p.id }}
                   </td>
 
@@ -97,12 +97,12 @@ import { CampoOrdenacionProveedor, ProveedorResponse } from '../models/proveedor
 
                   <td class="py-2.5 px-3.5 text-center">
                     @if (p.activo) {
-                      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-meta font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                         <span>Activo</span>
                       </span>
                     } @else {
-                      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-meta font-semibold bg-slate-100 text-slate-600 border border-slate-200">
                         <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
                         <span>Inactivo</span>
                       </span>
@@ -117,7 +117,7 @@ import { CampoOrdenacionProveedor, ProveedorResponse } from '../models/proveedor
                         pTooltip="Ver detalle"
                         tooltipPosition="top"
                         aria-label="Ver detalle del proveedor"
-                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-blue-50 transition cursor-pointer">
+                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-brand-soft transition cursor-pointer">
                         <i class="pi pi-eye text-xs"></i>
                       </button>
 
@@ -127,7 +127,7 @@ import { CampoOrdenacionProveedor, ProveedorResponse } from '../models/proveedor
                         pTooltip="Artículos suministrados"
                         tooltipPosition="top"
                         aria-label="Artículos suministrados"
-                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-blue-50 transition cursor-pointer">
+                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-brand-soft transition cursor-pointer">
                         <i class="pi pi-box text-xs"></i>
                       </button>
 
@@ -138,7 +138,7 @@ import { CampoOrdenacionProveedor, ProveedorResponse } from '../models/proveedor
                           pTooltip="Editar proveedor"
                           tooltipPosition="top"
                           aria-label="Editar proveedor"
-                          class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-blue-50 transition cursor-pointer">
+                          class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-brand-soft transition cursor-pointer">
                           <i class="pi pi-pencil text-xs"></i>
                         </button>
                       }
@@ -177,7 +177,7 @@ import { CampoOrdenacionProveedor, ProveedorResponse } from '../models/proveedor
                         <i class="pi pi-users text-2xl"></i>
                       </div>
                       <p class="font-medium text-slate-700">No se encontraron proveedores</p>
-                      <p class="text-[11px] text-muted">Intenta modificando los filtros de búsqueda o registra un nuevo proveedor.</p>
+                      <p class="text-meta text-muted">Intenta modificando los filtros de búsqueda o registra un nuevo proveedor.</p>
                       <div class="flex items-center gap-2 pt-2">
                         <button
                           type="button"
@@ -189,7 +189,7 @@ import { CampoOrdenacionProveedor, ProveedorResponse } from '../models/proveedor
                           <button
                             type="button"
                             (click)="crearNuevo.emit()"
-                            class="px-3 py-1.5 bg-brand hover:bg-brand-strong text-white rounded-lg text-xs font-semibold transition cursor-pointer">
+                            class="px-3 py-1.5 bg-brand hover:bg-brand-strong text-brand-contrast rounded-lg text-xs font-semibold transition cursor-pointer">
                             + Nuevo proveedor
                           </button>
                         }

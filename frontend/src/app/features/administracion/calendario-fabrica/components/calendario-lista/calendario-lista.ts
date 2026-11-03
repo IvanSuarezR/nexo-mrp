@@ -25,7 +25,7 @@ import {
         styleClass="p-datatable-sm w-full text-[0.8125rem]">
         
         <ng-template #header>
-          <tr class="border-b border-line bg-subtle text-[0.6875rem] font-semibold text-muted uppercase tracking-wider">
+          <tr class="border-b border-line bg-subtle text-meta font-semibold text-muted uppercase tracking-wider">
             <th class="py-2.5 px-3.5 w-48 text-left">Fecha</th>
             <th class="py-2.5 px-3.5 w-40 text-left">Tipo</th>
             <th class="py-2.5 px-3.5 text-left">Motivo</th>
@@ -44,12 +44,12 @@ import {
             <!-- Tipo (pill) -->
             <td class="py-2.5 px-3.5 whitespace-nowrap">
               @if (item.esLaborable) {
-                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-meta font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                   <span>Laborable especial</span>
                 </span>
               } @else {
-                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-meta font-semibold bg-rose-50 text-rose-700 border border-rose-200">
                   <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
                   <span>No laborable</span>
                 </span>
@@ -73,7 +73,7 @@ import {
                     pTooltip="Editar día especial"
                     tooltipPosition="top"
                     aria-label="Editar"
-                    class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-blue-600 hover:bg-blue-50 transition cursor-pointer">
+                    class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-brand hover:bg-brand-soft transition cursor-pointer">
                     <i class="pi pi-pencil text-xs"></i>
                   </button>
                 }
@@ -100,7 +100,7 @@ import {
               <div class="flex flex-col items-center justify-center space-y-1">
                 <i class="pi pi-calendar-times text-2xl text-slate-300 mb-1"></i>
                 <p class="font-medium text-slate-700">No hay días especiales en este mes</p>
-                <p class="text-[11px] text-muted">Puedes registrar feriados o jornadas especiales desde el calendario.</p>
+                <p class="text-meta text-muted">Puedes registrar feriados o jornadas especiales desde el calendario.</p>
               </div>
             </td>
           </tr>

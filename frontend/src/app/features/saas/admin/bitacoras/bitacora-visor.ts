@@ -106,11 +106,11 @@ const FILTRO_VACIO: FiltroBitacora = { usuario: '', operacion: '', ip: '', resul
           <div class="flex flex-wrap items-center gap-2">
             @if (pase.abierta() && pase.venceEn(); as vence) {
               <span class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-meta font-semibold text-emerald-700">
-                <i class="pi pi-unlock text-[10px]" aria-hidden="true"></i>Abierta hasta las {{ vence | date: 'HH:mm' }}
+                <i class="pi pi-unlock text-meta" aria-hidden="true"></i>Abierta hasta las {{ vence | date: 'HH:mm' }}
               </span>
               <button type="button" (click)="cerrarConClave()"
                 class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-card px-3 text-meta font-semibold text-ink hover:bg-subtle">
-                <i class="pi pi-lock text-[11px]" aria-hidden="true"></i>Cerrar
+                <i class="pi pi-lock text-meta" aria-hidden="true"></i>Cerrar
               </button>
             }
             @if (pestana() === 'registros') {
@@ -184,7 +184,7 @@ const FILTRO_VACIO: FiltroBitacora = { usuario: '', operacion: '', ip: '', resul
                 class="h-9 rounded-lg border border-line bg-card px-3.5 text-meta font-semibold text-muted hover:bg-subtle">Limpiar</button>
               <button type="submit"
                 class="h-9 rounded-lg bg-slate-900 px-3.5 text-meta font-semibold text-white hover:bg-slate-800">
-                <i class="pi pi-search mr-1 text-[11px]" aria-hidden="true"></i>Buscar
+                <i class="pi pi-search mr-1 text-meta" aria-hidden="true"></i>Buscar
               </button>
             </div>
           </form>

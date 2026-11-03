@@ -73,14 +73,14 @@ import {
               (input)="onCodigoInput($event)"
               placeholder="Ej. PROD-001"
               maxlength="50"
-              class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono font-semibold text-ink placeholder-slate-400 uppercase focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all disabled:opacity-60 disabled:bg-slate-100 disabled:cursor-not-allowed"
+              class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono font-semibold text-ink placeholder-slate-400 uppercase focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white transition-all disabled:opacity-60 disabled:bg-slate-100 disabled:cursor-not-allowed"
               [class.border-red-400]="isInvalid('codigo') || codigoConflictError()"
             />
             @if (isInvalid('codigo')) {
-              <p class="text-[11px] text-red-500 mt-1">El código es obligatorio (máx. 50).</p>
+              <p class="text-meta text-red-500 mt-1">El código es obligatorio (máx. 50).</p>
             }
             @if (codigoConflictError()) {
-              <p class="text-[11px] text-red-500 mt-1 font-medium">{{ codigoConflictError() }}</p>
+              <p class="text-meta text-red-500 mt-1 font-medium">{{ codigoConflictError() }}</p>
             }
           </div>
 
@@ -94,11 +94,11 @@ import {
               formControlName="descripcion"
               placeholder="Descripción detallada del artículo"
               maxlength="255"
-              class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
+              class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white transition-all"
               [class.border-red-400]="isInvalid('descripcion')"
             />
             @if (isInvalid('descripcion')) {
-              <p class="text-[11px] text-red-500 mt-1">La descripción es obligatoria (máx. 255).</p>
+              <p class="text-meta text-red-500 mt-1">La descripción es obligatoria (máx. 255).</p>
             }
           </div>
 
@@ -122,7 +122,7 @@ import {
               size="small"
             />
             @if (isInvalid('tipo')) {
-              <p class="text-[11px] text-red-500 mt-1">Selecciona un tipo válido.</p>
+              <p class="text-meta text-red-500 mt-1">Selecciona un tipo válido.</p>
             }
           </div>
 
@@ -141,7 +141,7 @@ import {
               size="small"
             />
             @if (isInvalid('origen')) {
-              <p class="text-[11px] text-red-500 mt-1">Selecciona un origen válido.</p>
+              <p class="text-meta text-red-500 mt-1">Selecciona un origen válido.</p>
             }
           </div>
 
@@ -157,7 +157,7 @@ import {
               <button
                 type="button"
                 (click)="abrirNuevaUnidad.emit()"
-                class="text-[11px] font-semibold text-brand hover:text-brand-strong hover:underline cursor-pointer">
+                class="text-meta font-semibold text-brand hover:text-brand-strong hover:underline cursor-pointer">
                 + Nueva unidad
               </button>
             }
@@ -174,7 +174,7 @@ import {
             size="small"
           />
           @if (isInvalid('idUnidad')) {
-            <p class="text-[11px] text-red-500 mt-1">Selecciona una unidad de medida.</p>
+            <p class="text-meta text-red-500 mt-1">Selecciona una unidad de medida.</p>
           }
         </div>
 
@@ -193,10 +193,10 @@ import {
               suffix=" días"
               placeholder="0 días"
               styleClass="w-full !h-9 text-xs"
-              inputStyleClass="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white"
+              inputStyleClass="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white"
             />
             @if (isInvalid('leadTime')) {
-              <p class="text-[11px] text-red-500 mt-1">El lead time debe ser un entero mayor o igual a 0.</p>
+              <p class="text-meta text-red-500 mt-1">El lead time debe ser un entero mayor o igual a 0.</p>
             }
           </div>
 
@@ -213,10 +213,10 @@ import {
               mode="decimal"
               placeholder="0.00"
               styleClass="w-full !h-9 text-xs"
-              inputStyleClass="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink text-right focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white"
+              inputStyleClass="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink text-right focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white"
             />
             @if (isInvalid('consumoAnual')) {
-              <p class="text-[11px] text-red-500 mt-1">El consumo debe ser mayor o igual a 0.00.</p>
+              <p class="text-meta text-red-500 mt-1">El consumo debe ser mayor o igual a 0.00.</p>
             }
           </div>
 
@@ -227,7 +227,7 @@ import {
           <div class="p-3 bg-slate-50 rounded-xl border border-line flex items-center justify-between">
             <div>
               <span class="block text-xs font-semibold text-ink">Estado del artículo</span>
-              <span class="block text-[11px] text-muted">
+              <span class="block text-meta text-muted">
                 @if (form.controls.activo.value) {
                   El artículo se encuentra activo y disponible para órdenes y BOMs.
                 } @else {
@@ -269,7 +269,7 @@ import {
           <button
             type="submit"
             [disabled]="form.invalid || saving()"
-            class="inline-flex items-center gap-1.5 px-4 py-2 bg-brand hover:bg-brand-strong disabled:opacity-50 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer">
+            class="inline-flex items-center gap-1.5 px-4 py-2 bg-brand hover:bg-brand-strong disabled:opacity-50 text-brand-contrast rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer">
             @if (saving()) {
               <i class="pi pi-spinner animate-spin text-xs"></i>
               <span>Guardando...</span>

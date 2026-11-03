@@ -11,7 +11,7 @@
           <h1 class="text-lg sm:text-xl font-bold text-ink tracking-tight">
             {{ esSuperAdmin() ? 'Cuentas de plataforma' : 'Usuarios' }}
           </h1>
-          <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-muted border border-slate-200 font-mono">
+          <span class="px-2 py-0.5 text-meta font-semibold rounded-full bg-slate-100 text-muted border border-slate-200 font-mono">
             {{ usuarios().length }}
           </span>
         </div>
@@ -42,7 +42,7 @@
             [disabled]="limiteAlcanzado()"
             [pTooltip]="limiteAlcanzado() ? 'Límite de usuarios del plan alcanzado' : ''"
             tooltipPosition="bottom"
-            class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-brand hover:bg-brand-strong active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed">
+            class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-brand hover:bg-brand-strong active:scale-98 text-brand-contrast rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed">
             <i class="pi pi-plus text-xs"></i>
             <span>Nuevo usuario</span>
           </button>
@@ -77,11 +77,11 @@
           <div class="flex items-center gap-2">
             <span class="text-xs font-bold text-slate-800">Plan {{ sub.plan.nombre }}</span>
             @if (limiteAlcanzado()) {
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-50 text-rose-700 border border-rose-200">
+              <span class="px-2 py-0.5 rounded-full text-meta font-black bg-rose-50 text-rose-700 border border-rose-200">
                 CUOTA COMPLETA
               </span>
             } @else {
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="px-2 py-0.5 rounded-full text-meta font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                 CUOTA DISPONIBLE
               </span>
             }
@@ -98,7 +98,7 @@
         <div class="flex items-center gap-3">
           @if (!sub.usuarios.ilimitado && sub.usuarios.limite) {
             <div class="w-32 sm:w-44 space-y-1">
-              <div class="flex justify-between text-[11px] text-muted font-medium">
+              <div class="flex justify-between text-meta text-muted font-medium">
                 <span>Capacidad</span>
                 <span class="font-bold text-slate-700">{{ porcentajeUso() }}%</span>
               </div>
@@ -140,7 +140,7 @@
           [ngModel]="searchTerm()"
           (ngModelChange)="setSearch($event)"
           placeholder="Buscar por nombre, email, teléfono o rol..."
-          class="w-full h-9 pl-8 pr-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand focus:bg-white transition-all"
+          class="w-full h-9 pl-8 pr-3 bg-slate-50 border border-line rounded-lg text-xs text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white transition-all"
         />
       </div>
 
@@ -184,7 +184,7 @@
     <div class="overflow-x-auto">
       <table class="w-full text-left border-collapse text-[0.8125rem] min-w-[720px]">
         <thead>
-          <tr class="border-b border-line bg-subtle text-[0.6875rem] font-semibold text-muted uppercase tracking-wider">
+          <tr class="border-b border-line bg-subtle text-meta font-semibold text-muted uppercase tracking-wider">
             <th class="py-2.5 px-3.5 w-16 text-center">ID</th>
             <th class="py-2.5 px-3.5 min-w-[200px]">Usuario</th>
             <th class="py-2.5 px-3.5 min-w-[200px]">Correo electrónico</th>
@@ -221,7 +221,7 @@
                 [class.bg-blue-50/50]="selected()?.id === u.id">
                 
                 <!-- ID -->
-                <td class="py-2.5 px-3.5 text-center font-mono text-[11px] text-muted">
+                <td class="py-2.5 px-3.5 text-center font-mono text-meta text-muted">
                   #{{ u.id }}
                 </td>
 
@@ -233,7 +233,7 @@
                       {{ getAvatarInitials(u.nombre, u.apellido) }}
                     </div>
                     <div class="min-w-0">
-                      <span class="font-semibold text-ink hover:text-blue-600 transition-colors block leading-snug">
+                      <span class="font-semibold text-ink hover:text-brand transition-colors block leading-snug">
                         {{ u.nombre }} {{ u.apellido }}
                       </span>
                     </div>
@@ -247,7 +247,7 @@
 
                 <!-- Nivel de la cuenta -->
                 <td class="py-2.5 px-3.5 text-center">
-                  <span [class]="'px-2 py-0.5 rounded-md text-[11px] font-semibold border ' + nivelClass(u.nivel)">
+                  <span [class]="'px-2 py-0.5 rounded-md text-meta font-semibold border ' + nivelClass(u.nivel)">
                     {{ nivelLabel(u.nivel) }}
                   </span>
                 </td>
@@ -257,7 +257,7 @@
                   <div class="flex flex-wrap gap-1 items-center">
                     @for (r of u.roles; track r) {
                       <span
-                        [class]="'px-2 py-0.5 rounded-md text-[11px] font-semibold border ' + getRoleClass(r)">
+                        [class]="'px-2 py-0.5 rounded-md text-meta font-semibold border ' + getRoleClass(r)">
                         {{ getRoleLabel(r) }}
                       </span>
                     } @empty {
@@ -269,12 +269,12 @@
                 <!-- Estado: Pastilla con punto -->
                 <td class="py-2.5 px-3.5 text-center">
                   @if (u.activo) {
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-meta font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                       <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                       <span>Activo</span>
                     </span>
                   } @else {
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-meta font-semibold bg-slate-100 text-slate-600 border border-slate-200">
                       <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
                       <span>Inactivo</span>
                     </span>
@@ -292,7 +292,7 @@
                         (click)="abrirEditar(u)"
                         pTooltip="Editar usuario"
                         tooltipPosition="top"
-                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-blue-50 transition cursor-pointer">
+                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-brand-soft transition cursor-pointer">
                         <i class="pi pi-pencil text-xs"></i>
                       </button>
                     }
@@ -305,7 +305,7 @@
                         pTooltip="Generar enlace de recuperación"
                         tooltipPosition="top"
                         [attr.aria-label]="'Generar enlace de recuperación para ' + u.email"
-                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-blue-50 transition cursor-pointer">
+                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-brand hover:bg-brand-soft transition cursor-pointer">
                         <i class="pi pi-link text-xs"></i>
                       </button>
                     }
@@ -346,12 +346,12 @@
                   <div class="flex flex-col items-center justify-center space-y-2">
                     <i class="pi pi-users text-2xl text-slate-300"></i>
                     <p class="font-medium text-slate-700">No se encontraron usuarios</p>
-                    <p class="text-[11px] text-muted">Intenta con otros filtros o registra una cuenta nueva.</p>
+                    <p class="text-meta text-muted">Intenta con otros filtros o registra una cuenta nueva.</p>
                     @if (canCrear()) {
                       <button
                         type="button"
                         (click)="abrirCrear()"
-                        class="mt-1 px-3 py-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg text-xs font-semibold transition cursor-pointer">
+                        class="mt-1 px-3 py-1.5 bg-brand-soft text-brand hover:bg-brand-soft rounded-lg text-xs font-semibold transition cursor-pointer">
                         + Nuevo usuario
                       </button>
                     }
@@ -411,12 +411,12 @@
           </div>
           <div>
             @if (u.activo) {
-              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-meta font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                 <span>Activo</span>
               </span>
             } @else {
-              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-meta font-semibold bg-slate-100 text-slate-600 border border-slate-200">
                 <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
                 <span>Inactivo</span>
               </span>
@@ -451,7 +451,7 @@
             <span class="text-muted">Roles asignados</span>
             <div class="flex flex-wrap gap-1 justify-end">
               @for (r of u.roles; track r) {
-                <span [class]="'px-2 py-0.5 rounded-md text-[11px] font-semibold border ' + getRoleClass(r)">
+                <span [class]="'px-2 py-0.5 rounded-md text-meta font-semibold border ' + getRoleClass(r)">
                   {{ getRoleLabel(r) }}
                 </span>
               } @empty {
@@ -487,7 +487,7 @@
             <button
               type="button"
               (click)="editarDesdeDetalle(u)"
-              class="h-8 px-3.5 bg-brand hover:bg-brand-strong text-white rounded-lg text-xs font-semibold transition cursor-pointer shadow-xs inline-flex items-center gap-1.5">
+              class="h-8 px-3.5 bg-brand hover:bg-brand-strong text-brand-contrast rounded-lg text-xs font-semibold transition cursor-pointer shadow-xs inline-flex items-center gap-1.5">
               <i class="pi pi-pencil text-xs"></i>
               <span>Editar</span>
             </button>
@@ -521,7 +521,7 @@
             required
             maxlength="100"
             placeholder="Ej. Juan"
-            class="w-full h-9 border border-line rounded-lg px-3 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand transition"
+            class="w-full h-9 border border-line rounded-lg px-3 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition"
           />
         </div>
         <div>
@@ -532,7 +532,7 @@
             required
             maxlength="100"
             placeholder="Ej. Pérez"
-            class="w-full h-9 border border-line rounded-lg px-3 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand transition"
+            class="w-full h-9 border border-line rounded-lg px-3 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition"
           />
         </div>
       </div>
@@ -542,7 +542,7 @@
         <label class="block font-semibold text-ink mb-1">
           Correo electrónico *
           @if (isEditing()) {
-            <span class="text-[11px] font-normal text-muted">(editable)</span>
+            <span class="text-meta font-normal text-muted">(editable)</span>
           }
         </label>
         <input
@@ -552,7 +552,7 @@
           required
           maxlength="150"
           placeholder="usuario@dominio.com"
-          class="w-full h-9 border border-line rounded-lg px-3 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand transition"
+          class="w-full h-9 border border-line rounded-lg px-3 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition"
         />
       </div>
 
@@ -572,7 +572,7 @@
               maxlength="100"
               autocomplete="new-password"
               placeholder="••••••••"
-              class="w-full h-9 border border-line rounded-lg px-3 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand transition"
+              class="w-full h-9 border border-line rounded-lg px-3 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition"
             />
           </div>
           <div>
@@ -588,11 +588,11 @@
               maxlength="100"
               autocomplete="new-password"
               placeholder="••••••••"
-              class="w-full h-9 border border-line rounded-lg px-3 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand transition"
+              class="w-full h-9 border border-line rounded-lg px-3 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition"
             />
           </div>
         </div>
-        <p class="text-[11px] text-muted">
+        <p class="text-meta text-muted">
           @if (isEditing()) {
             Déjala vacía para conservarla. Si la cambias, usa al menos 8 caracteres y confirma el nuevo valor.
           } @else {
@@ -610,7 +610,7 @@
           name="telefono"
           maxlength="30"
           placeholder="+591 70000000"
-          class="w-full h-9 border border-line rounded-lg px-3 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-brand transition"
+          class="w-full h-9 border border-line rounded-lg px-3 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition"
         />
       </div>
 
@@ -633,16 +633,16 @@
                 type="checkbox"
                 [checked]="isRolSelected(rol.id)"
                 (change)="toggleRol(rol.id)"
-                class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 border-slate-300 cursor-pointer"
+                class="w-4 h-4 rounded text-brand focus:ring-brand border-slate-300 cursor-pointer"
               />
-              <span [class]="'px-2 py-0.5 rounded-md text-[11px] font-semibold border ' + getRoleClass(rol.nombre)">
+              <span [class]="'px-2 py-0.5 rounded-md text-meta font-semibold border ' + getRoleClass(rol.nombre)">
                 {{ getRoleLabel(rol.nombre) }}
               </span>
             </label>
           }
         </div>
         @if (formRolIds.length === 0) {
-          <p class="text-[11px] text-red-500 mt-1">Debes seleccionar al menos un rol.</p>
+          <p class="text-meta text-red-500 mt-1">Debes seleccionar al menos un rol.</p>
         }
       </div>
 
@@ -654,7 +654,7 @@
               type="checkbox"
               [(ngModel)]="formActivo"
               name="activo"
-              class="rounded border-line text-blue-600 focus:ring-blue-500"
+              class="rounded border-line text-brand focus:ring-brand"
             />
             <span>Usuario activo en el sistema</span>
           </label>
@@ -677,7 +677,7 @@
           type="submit"
           form="usuario-form"
           [disabled]="saving()"
-          class="h-8 px-4 bg-brand hover:bg-brand-strong text-white rounded-lg text-xs font-semibold transition cursor-pointer shadow-xs inline-flex items-center gap-1.5 disabled:opacity-50">
+          class="h-8 px-4 bg-brand hover:bg-brand-strong text-brand-contrast rounded-lg text-xs font-semibold transition cursor-pointer shadow-xs inline-flex items-center gap-1.5 disabled:opacity-50">
           @if (saving()) {
             <i class="pi pi-spinner animate-spin text-xs"></i>
             <span>Guardando...</span>
@@ -709,7 +709,7 @@
         <button type="button" (click)="enlace.set(null)"
           class="h-8 px-3 rounded-lg border border-line text-meta font-semibold text-muted hover:text-ink hover:bg-subtle">Cerrar</button>
         <button type="button" (click)="copiarEnlace()"
-          class="h-8 px-4 bg-brand hover:bg-brand-strong text-white rounded-lg text-meta font-semibold inline-flex items-center gap-1.5">
+          class="h-8 px-4 bg-brand hover:bg-brand-strong text-brand-contrast rounded-lg text-meta font-semibold inline-flex items-center gap-1.5">
           <i class="pi pi-copy text-meta"></i>Copiar enlace
         </button>
       </div>

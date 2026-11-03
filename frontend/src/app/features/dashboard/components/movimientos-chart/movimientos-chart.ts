@@ -139,7 +139,7 @@ interface DayPoint {
           </svg>
 
           <!-- Eje X: Etiquetas de fechas -->
-          <div class="flex justify-between px-3 text-[10px] text-muted font-medium mt-2 select-none">
+          <div class="flex justify-between px-3 text-meta text-muted font-medium mt-2 select-none">
             @for (label of chartData().xLabels; track label.dateKey) {
               <span>{{ label.label }}</span>
             }
@@ -148,7 +148,7 @@ interface DayPoint {
           <!-- Tooltip flotante si hay hover -->
           @if (activePoint(); as active) {
             <div
-              class="absolute top-2 right-4 bg-slate-900 text-white px-2.5 py-1.5 rounded-lg shadow-lg text-[11px] pointer-events-none z-10"
+              class="absolute top-2 right-4 bg-slate-900 text-white px-2.5 py-1.5 rounded-lg shadow-lg text-meta pointer-events-none z-10"
             >
               <span class="font-bold">{{ active.point.label }}:</span>
               <span class="ml-1 text-blue-300">Entradas: {{ active.point.entradas }}</span>

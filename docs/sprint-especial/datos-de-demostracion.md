@@ -114,10 +114,15 @@ Usan las mismas variables `DEMO_*` y `SUPER_ADMIN_*`, y Playwright se instala ap
 ## Estado en producción (03/11)
 
 - **Carga:** corrió sobre producción en 13 minutos (4833 llamadas), sin avisos ni movimientos rechazados. La repetición
-  agregó 0 movimientos. Saldos sin negativos en el ensayo sobre PostgreSQL con el estado de producción.
-- **Recorrido final:** 25 cuentas y 334 vistas, sin respuestas de error de la API, sin errores de consola, sin códigos
-  internos y sin desbordes a 375 px. Solo anotó tablas que se desplazaban por dentro a 1280 px; se corrigieron después
-  (ver [Tablas a 1280 px](#tablas-a-1280-px)).
+  agregó 0 movimientos. Saldos sin negativos en el ensayo sobre PostgreSQL con el estado de producción. La última
+  repetición, para recalcular la clase ABC y las corridas con el costo real, también agregó 0 movimientos y dejó
+  `MRP-2026-S45-B` con 474 órdenes (antes 495, porque los kits ya no generan orden) y 4 corridas. Imprenta y Plásticos no
+  se recargan por estar suspendida y vencida, así que conservan su clase ABC anterior.
+- **Recorrido final ([run 41728427226](https://github.com/IvanSuarezR/nexo-mrp/actions/runs/41728427226), sobre `787cec6`):**
+  25 cuentas y 339 vistas en 12 minutos, con 0 anotaciones: sin errores de la API ni de consola, sin peticiones de más de
+  8 s, sin códigos internos, sin tablas ni botones que no quepan a 1280 px y sin desbordes a 375 px. El Capital Total de
+  Muebles Chiquitanos es BOB 427.370,27, igual al cálculo independiente sobre la misma carga. En ese recorrido Cloud Run
+  relevó la instancia del frontend y no hubo ningún 429 ni 5xx.
 - **Comprobado en la nube:** respaldos en el bucket (manual y automático), bitácora íntegra y caja negra con clave
   (300 registros comparados, 0 diferencias, 2 s), exportaciones a Excel y PDF, y empresas bloqueadas con su mensaje.
 - **La consola muestra 14 empresas:** las trece de la tabla y Empresa Principal Demo, que ya existía.
@@ -125,8 +130,8 @@ Usan las mismas variables `DEMO_*` y `SUPER_ADMIN_*`, y Playwright se instala ap
   demás usan `@muebleschiquitanos.test`.
 - **Vencimientos fijos:** Lácteos y Bebidas vencen el 20/11, Cerámica el 23/11 y la prueba de Café el 11/11. Repetir la
   carga no los renueva; se renuevan desde la consola del Super Admin. Muebles Chiquitanos vence el 01/05/2027.
-- **No se probó en esta ronda:** la app móvil en un teléfono. El backend solo agregó un campo al pegging, y la app no
-  cambió.
+- **No se probó en esta ronda:** la app móvil en un teléfono. La app solo cambió el texto de su guía; el backend agregó un
+  campo al pegging y el APK actualizado es el artefacto `nexomrp-movil-apk` de CI.
 
 ## Tablas a 1280 px
 
@@ -161,7 +166,6 @@ en oscuro, y a 1024, 1536 y 1920 px en claro.
 
 **Lo que no cubre:**
 
-- **Producción:** falta repetir **Actions › Recorrido de la web** después de desplegar.
 - **Empresas bloqueadas:** en local no se recorrieron, porque el perfil `local` deja a todas en plan Avanzado y activas.
 
 ## Errores que encontró este trabajo

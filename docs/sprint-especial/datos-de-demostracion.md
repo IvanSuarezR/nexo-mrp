@@ -94,6 +94,22 @@ acepta una expresión regular para recorrer algunas cuentas.
 
 Para revisar las capturas de un vistazo conviene armar hojas de contacto: con cientos de imágenes, una por una no rinde.
 
+## Estado en producción (03/11)
+
+- **Carga:** corrió sobre producción en 13 minutos (4833 llamadas), sin avisos ni movimientos rechazados. La repetición
+  agregó 0 movimientos. Saldos sin negativos en el ensayo sobre PostgreSQL con el estado de producción.
+- **Recorrido final:** 25 cuentas y 334 vistas, sin respuestas de error de la API, sin errores de consola, sin códigos
+  internos y sin desbordes a 375 px. Solo anota tablas que se desplazan por dentro a 1280 px (ver pendientes).
+- **Comprobado en la nube:** respaldos en el bucket (manual y automático), bitácora íntegra y caja negra con clave
+  (300 registros comparados, 0 diferencias, 2 s), exportaciones a Excel y PDF, y empresas bloqueadas con su mensaje.
+- **La consola muestra 14 empresas:** las trece de la tabla y Empresa Principal Demo, que ya existía.
+- **Correos:** las cuentas que salen de los secrets conservan el correo de esos secrets (`@mueblesdelsur.test`); las
+  demás usan `@muebleschiquitanos.test`.
+- **Vencimientos fijos:** Lácteos y Bebidas vencen el 20/11, Cerámica el 23/11 y la prueba de Café el 11/11. Repetir la
+  carga no los renueva; se renuevan desde la consola del Super Admin. Muebles Chiquitanos vence el 01/05/2027.
+- **No se probó en esta ronda:** la app móvil en un teléfono. El backend solo agregó un campo al pegging, y la app no
+  cambió.
+
 ## Errores que encontró este trabajo
 
 Cargar datos reales y entrar con cada rol sacó a la luz errores que las pruebas no veían:
@@ -124,3 +140,5 @@ Cargar datos reales y entrar con cada rol sacó a la luz errores que las pruebas
    mano; y deducir parámetros del consumo evita calibrarlos uno por uno.
 5. **Sin ráfagas de inicios de sesión:** el límite es de 30 por minuto y cada rechazo queda en la bitácora como inicio
    fallido. La carga deja 2,3 segundos entre uno y otro.
+6. **Espera a que termine lo que estás midiendo.** Una captura tomada mientras decía "Descifrando" parecía un cuelgue;
+   medir el tiempo mostró que eran 2 segundos.

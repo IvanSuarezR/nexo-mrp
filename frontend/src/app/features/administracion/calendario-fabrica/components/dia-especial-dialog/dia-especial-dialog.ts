@@ -80,9 +80,9 @@ import {
 
         <!-- Campo Tipo de día: SelectButton -->
         <div>
-          <label for="dia-especial-dialog-motivoNoLaborable" class="block font-semibold text-ink mb-1">
+          <span class="block font-semibold text-ink mb-1">
             Tipo de día *
-          </label>
+          </span>
           <p-selectbutton
             formControlName="esLaborable"
             [options]="tipoOpciones"

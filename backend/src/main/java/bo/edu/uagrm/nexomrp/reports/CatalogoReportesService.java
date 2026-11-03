@@ -79,6 +79,10 @@ public class CatalogoReportesService {
     @PersistenceContext
     private EntityManager entityManager;
 
+    /** Topes para no agotar la memoria; un Kárdex de un año cabe de sobra en el Excel, y el PDF avisa si no entra todo. */
+    private static final int MAX_FILAS_EXCEL = 20000;
+    private static final int MAX_FILAS_PDF = 2000;
+
     private final QbeConsultaGuardadaRepository consultaGuardadaRepository;
     private final MrpCorridaRepository corridaRepository;
     private final ValoracionInventarioService valoracionInventario;
@@ -500,28 +504,28 @@ public class CatalogoReportesService {
                 case "CATALOGO_ABC" -> {
                     String moneda = valoracionInventario.moneda();
                     headers = List.of("Código", "Descripción", "Unidad", "Tipo", "Origen", "Clase ABC", "Costo Unit. (" + moneda + ")", "Stock Seg.", "Stock Actual", "Valor Total (" + moneda + ")");
-                    var res = obtenerArticulosAbc(filtros.get("clasificacionAbc"), filtros.get("tipo"), filtros.get("origen"), Boolean.parseBoolean(filtros.get("soloActivos")), 0, 1000);
+                    var res = obtenerArticulosAbc(filtros.get("clasificacionAbc"), filtros.get("tipo"), filtros.get("origen"), Boolean.parseBoolean(filtros.get("soloActivos")), 0, MAX_FILAS_EXCEL);
                     for (var it : res.datos()) {
                         rows.add(Arrays.asList(it.codigo(), it.descripcion(), it.unidad(), TextoLegible.de(it.tipo()), TextoLegible.de(it.origen()), it.clasificacionAbc(), it.costoUnitario(), it.stockSeguridad(), it.stockActual(), it.valorTotalEstimado()));
                     }
                 }
                 case "KARDEX_VALORIZADO", "KARDEX_MOVIMIENTOS" -> {
                     headers = List.of("Fecha", "Tipo", "Código", "Artículo", "Almacén", "Cantidad", "Motivo", "Usuario");
-                    var res = obtenerKardexMovimientos(null, null, filtros.get("tipoMovimiento"), filtros.get("fechaInicio"), filtros.get("fechaFin"), 0, 1000);
+                    var res = obtenerKardexMovimientos(null, null, filtros.get("tipoMovimiento"), filtros.get("fechaInicio"), filtros.get("fechaFin"), 0, MAX_FILAS_EXCEL);
                     for (var it : res.datos()) {
                         rows.add(List.of(it.fecha(), TextoLegible.de(it.tipoMovimiento()), it.codigoArticulo(), it.nombreArticulo(), it.nombreAlmacen(), it.cantidad(), it.motivo(), it.usuarioNombre()));
                     }
                 }
                 case "MPS_CUMPLIMIENTO" -> {
                     headers = List.of("Semana", "Año", "Código", "Artículo", "Pronóstico", "Pedidos Firmes", "MPS Final", "ATP");
-                    var res = obtenerMpsCumplimiento(anioDe(filtros), null, 0, 1000);
+                    var res = obtenerMpsCumplimiento(anioDe(filtros), null, 0, MAX_FILAS_EXCEL);
                     for (var it : res.datos()) {
                         rows.add(List.of(it.semana(), it.anio(), it.codigoArticulo(), it.nombreArticulo(), it.pronostico(), it.pedidosFirmes(), it.mpsFinal(), it.disponibleParaPrometer()));
                     }
                 }
                 case "PEDIDOS_CLIENTES" -> {
                     headers = List.of("Código Pedido", "Cliente", "Emisión", "Comprometida", "Estado", "Líneas", "Cantidad Total");
-                    var res = obtenerPedidosClientes(filtros.get("estado"), filtros.get("cliente"), 0, 1000);
+                    var res = obtenerPedidosClientes(filtros.get("estado"), filtros.get("cliente"), 0, MAX_FILAS_EXCEL);
                     for (var it : res.datos()) {
                         rows.add(List.of(it.codigoPedido(), it.cliente(), it.fechaEmision(), it.fechaComprometida(), TextoLegible.de(it.estado()), it.totalLineas(), it.cantidadTotal()));
                     }
@@ -601,33 +605,38 @@ public class CatalogoReportesService {
 
             List<String> headers = new ArrayList<>();
             List<List<Object>> rows = new ArrayList<>();
+            long totalRegistros = 0;
 
             switch (codigoReporte.toUpperCase()) {
                 case "CATALOGO_ABC" -> {
                     String moneda = valoracionInventario.moneda();
                     headers = List.of("Código", "Descripción", "Unidad", "Tipo", "Clase", "Costo (" + moneda + ")", "Stock Seg.", "Stock", "Valor Est. (" + moneda + ")");
-                    var res = obtenerArticulosAbc(filtros.get("clasificacionAbc"), filtros.get("tipo"), filtros.get("origen"), Boolean.parseBoolean(filtros.get("soloActivos")), 0, 500);
+                    var res = obtenerArticulosAbc(filtros.get("clasificacionAbc"), filtros.get("tipo"), filtros.get("origen"), Boolean.parseBoolean(filtros.get("soloActivos")), 0, MAX_FILAS_PDF);
+                    totalRegistros = res.totalRegistros();
                     for (var it : res.datos()) {
                         rows.add(Arrays.asList(it.codigo(), it.descripcion(), it.unidad(), TextoLegible.de(it.tipo()), it.clasificacionAbc(), it.costoUnitario(), it.stockSeguridad(), it.stockActual(), it.valorTotalEstimado()));
                     }
                 }
                 case "KARDEX_VALORIZADO", "KARDEX_MOVIMIENTOS" -> {
                     headers = List.of("Fecha", "Tipo", "Código", "Artículo", "Almacén", "Cantidad", "Motivo", "Usuario");
-                    var res = obtenerKardexMovimientos(null, null, filtros.get("tipoMovimiento"), filtros.get("fechaInicio"), filtros.get("fechaFin"), 0, 500);
+                    var res = obtenerKardexMovimientos(null, null, filtros.get("tipoMovimiento"), filtros.get("fechaInicio"), filtros.get("fechaFin"), 0, MAX_FILAS_PDF);
+                    totalRegistros = res.totalRegistros();
                     for (var it : res.datos()) {
                         rows.add(List.of(it.fecha(), TextoLegible.de(it.tipoMovimiento()), it.codigoArticulo(), it.nombreArticulo(), it.nombreAlmacen(), it.cantidad(), it.motivo(), it.usuarioNombre()));
                     }
                 }
                 case "MPS_CUMPLIMIENTO" -> {
                     headers = List.of("Sem.", "Año", "Código", "Artículo", "Pronóstico", "Firmes", "MPS", "ATP");
-                    var res = obtenerMpsCumplimiento(anioDe(filtros), null, 0, 500);
+                    var res = obtenerMpsCumplimiento(anioDe(filtros), null, 0, MAX_FILAS_PDF);
+                    totalRegistros = res.totalRegistros();
                     for (var it : res.datos()) {
                         rows.add(List.of(it.semana(), it.anio(), it.codigoArticulo(), it.nombreArticulo(), it.pronostico(), it.pedidosFirmes(), it.mpsFinal(), it.disponibleParaPrometer()));
                     }
                 }
                 case "PEDIDOS_CLIENTES" -> {
                     headers = List.of("Pedido", "Cliente", "Emisión", "Compromiso", "Estado", "Líneas", "Total Uds");
-                    var res = obtenerPedidosClientes(filtros.get("estado"), filtros.get("cliente"), 0, 500);
+                    var res = obtenerPedidosClientes(filtros.get("estado"), filtros.get("cliente"), 0, MAX_FILAS_PDF);
+                    totalRegistros = res.totalRegistros();
                     for (var it : res.datos()) {
                         rows.add(List.of(it.codigoPedido(), it.cliente(), it.fechaEmision(), it.fechaComprometida(), TextoLegible.de(it.estado()), it.totalLineas(), it.cantidadTotal()));
                     }
@@ -659,6 +668,10 @@ public class CatalogoReportesService {
             }
 
             document.add(table);
+            if (totalRegistros > rows.size()) {
+                document.add(new Paragraph("Se muestran " + rows.size() + " de " + totalRegistros
+                        + " registros. El archivo de Excel los trae todos.", fontData));
+            }
             document.close();
             return out.toByteArray();
         } catch (Exception e) {

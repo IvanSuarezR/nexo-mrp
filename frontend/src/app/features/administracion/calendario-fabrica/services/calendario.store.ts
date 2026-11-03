@@ -26,6 +26,7 @@ export class CalendarioStore {
     this.vistaActiva.set('mes');
     this.excepciones.set([]);
     this.proximasExcepciones.set([]);
+    this.diasLaborables.set(null);
     this.loading.set(false);
     this.error.set(null);
   }

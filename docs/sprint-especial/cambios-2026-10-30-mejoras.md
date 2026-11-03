@@ -332,4 +332,4 @@ llamada HTTP de la web con los controladores, porque ese desajuste fue la causa 
 | Librería de Python para análisis de datos (punto 4.3 de los requisitos) | No implementada; `scripts/` y `docs/sprint-especial/reportes/` |
 | Clave de la bitácora por empresa | Hoy una sola clave abre todas las bitácoras; separar claves exigiría cifrar cada cadena con una clave derivada |
 | Insignia "Invalid PrimeUI License" en local | Tapa la esquina inferior derecha (también el botón de enviar del asistente); pegar la clave en `license.ts` |
-| Advertencias del lint (159, anteriores) | Sobre todo en Reportes, artículos y BOM (`any`, etiquetas sin control asociado) |
+| Advertencias del lint (103, anteriores) | Sobre todo `any` en Reportes; las etiquetas sin control asociado ya se corrigieron |

@@ -9,11 +9,24 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.WeekFields;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+
+import com.lowagie.text.pdf.PdfReader;
+import com.lowagie.text.pdf.parser.PdfTextExtractor;
 
 import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
 
@@ -50,8 +63,11 @@ import bo.edu.uagrm.nexomrp.compras.Proveedor;
 import bo.edu.uagrm.nexomrp.compras.ProveedorRepository;
 import bo.edu.uagrm.nexomrp.inventory.Almacen;
 import bo.edu.uagrm.nexomrp.inventory.AlmacenRepository;
+import bo.edu.uagrm.nexomrp.inventory.MovimientoInventario;
+import bo.edu.uagrm.nexomrp.inventory.MovimientoInventarioRepository;
 import bo.edu.uagrm.nexomrp.inventory.Stock;
 import bo.edu.uagrm.nexomrp.inventory.StockRepository;
+import bo.edu.uagrm.nexomrp.inventory.TipoMovimiento;
 import bo.edu.uagrm.nexomrp.mrp.MensajeExcepcionMrpRepository;
 import bo.edu.uagrm.nexomrp.mrp.MrpCorridaRepository;
 import bo.edu.uagrm.nexomrp.mrp.MrpMatrizPeriodoRepository;
@@ -144,7 +160,12 @@ class ReportIntegrationTest {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private MovimientoInventarioRepository movimientoRepository;
+
     private Articulo materiaPrima;
+    private Articulo productoTerminado;
+    private Almacen almacenPrincipal;
     private String tokenReportes;
     private String tokenSinPermisos;
     private Long corridaIdGenerada;
@@ -152,6 +173,7 @@ class ReportIntegrationTest {
     @BeforeEach
     void setUp() throws Exception {
         TenantContext.setTenantId(1L);
+        movimientoRepository.deleteAll();
         articuloProveedorRepository.deleteAll();
         proveedorRepository.deleteAll();
         pedidoClienteRepository.deleteAll();
@@ -201,6 +223,7 @@ class ReportIntegrationTest {
         Almacen almacen = new Almacen("Almacen Principal");
         almacen.setActivo(true);
         almacen = almacenRepository.save(almacen);
+        almacenPrincipal = almacen;
 
         // PT: Silla
         Articulo ptSilla = new Articulo(uPza, "PT-SILLA", "Silla Ergonómica", TipoArticulo.PRODUCTO_TERMINADO,
@@ -208,6 +231,7 @@ class ReportIntegrationTest {
         ptSilla.setLowLevelCode(0);
         ptSilla.setClasificacionAbc(ClasificacionAbc.A);
         ptSilla = articuloRepository.save(ptSilla);
+        productoTerminado = ptSilla;
 
         // MP: Madera
         Articulo mpMadera = new Articulo(uPza, "MP-MADERA", "Madera Pino 2x2", TipoArticulo.MATERIA_PRIMA,
@@ -742,6 +766,161 @@ class ReportIntegrationTest {
         }
     }
 
+    /** El catálogo ofrece estos filtros: la descarga traía todos los almacenes y artículos aunque se pidiera uno. */
+    @Test
+    void testExportarKardexRespetaAlmacenYArticulo() throws Exception {
+        TenantContext.setTenantId(1L);
+        Almacen secundario = new Almacen("Almacen Secundario");
+        secundario.setActivo(true);
+        secundario = almacenRepository.save(secundario);
+        Usuario usuario = usuarioRepository.findByEmailIgnoreCase("lucia@nexomrp.com").orElseThrow();
+        // Un movimiento por cada cruce de almacén y artículo: el motivo dice cuál es cada fila.
+        movimientoRepository.saveAll(List.of(
+                new MovimientoInventario(productoTerminado, almacenPrincipal, usuario, null, TipoMovimiento.ENTRADA, BigDecimal.valueOf(5), "MOTIVOPS"),
+                new MovimientoInventario(materiaPrima, almacenPrincipal, usuario, null, TipoMovimiento.ENTRADA, BigDecimal.valueOf(7), "MOTIVOPM"),
+                new MovimientoInventario(productoTerminado, secundario, usuario, null, TipoMovimiento.SALIDA, BigDecimal.valueOf(3), "MOTIVOSS"),
+                new MovimientoInventario(materiaPrima, secundario, usuario, null, TipoMovimiento.ENTRADA, BigDecimal.valueOf(9), "MOTIVOSM")));
+
+        String principal = almacenPrincipal.getId().toString();
+        String otro = secundario.getId().toString();
+        String silla = productoTerminado.getId().toString();
+        String madera = materiaPrima.getId().toString();
+        Set<String> todos = Set.of("MOTIVOPS", "MOTIVOPM", "MOTIVOSS", "MOTIVOSM");
+        Map<Map<String, String>, Set<String>> casos = Map.of(
+                Map.of(), todos,
+                Map.of("almacenId", ""), todos,
+                Map.of("almacenId", principal), Set.of("MOTIVOPS", "MOTIVOPM"),
+                Map.of("almacenId", otro), Set.of("MOTIVOSS", "MOTIVOSM"),
+                Map.of("articuloId", silla), Set.of("MOTIVOPS", "MOTIVOSS"),
+                Map.of("almacenId", otro, "articuloId", madera), Set.of("MOTIVOSM"),
+                Map.of("almacenId", otro, "tipoMovimiento", "SALIDA"), Set.of("MOTIVOSS"),
+                Map.of("almacenId", "999999"), Set.of());
+
+        Pattern motivo = Pattern.compile("MOTIVO[PS][SM]");
+        for (String codigo : List.of("KARDEX_VALORIZADO", "KARDEX_MOVIMIENTOS")) {
+            for (var caso : casos.entrySet()) {
+                List<String> enExcel = columnaDelExcel(descargar(codigo, "xlsx", caso.getKey()), 6);
+                assertEquals(caso.getValue(), new HashSet<>(enExcel), codigo + " Excel " + caso.getKey());
+                assertEquals(caso.getValue().size(), enExcel.size(), codigo + " Excel, filas de más " + caso.getKey());
+                assertEquals(caso.getValue(), encontradosEnPdf(descargar(codigo, "pdf", caso.getKey()), motivo),
+                        codigo + " PDF " + caso.getKey());
+            }
+        }
+    }
+
+    @Test
+    void testExportarKardexConAlmacenDeOtraEmpresaNoTraeSusMovimientos() throws Exception {
+        TenantContext.setTenantId(1L);
+        Usuario usuario = usuarioRepository.findByEmailIgnoreCase("lucia@nexomrp.com").orElseThrow();
+
+        TenantContext.setTenantId(2L);
+        Articulo ajeno = articuloRepository.save(new Articulo(productoTerminado.getUnidadMedida(), "AJENO-1", "Artículo de otra empresa",
+                TipoArticulo.MATERIA_PRIMA, OrigenArticulo.COMPRADO, 1, BigDecimal.ONE));
+        Almacen almacenAjeno = new Almacen("Almacen de otra empresa");
+        almacenAjeno.setActivo(true);
+        almacenAjeno = almacenRepository.save(almacenAjeno);
+        movimientoRepository.save(new MovimientoInventario(ajeno, almacenAjeno, usuario, null,
+                TipoMovimiento.ENTRADA, BigDecimal.TEN, "MOTIVOAJENO"));
+        Map<String, String> filtros = Map.of("almacenId", almacenAjeno.getId().toString());
+
+        try {
+            assertEquals(List.of(), columnaDelExcel(descargar("KARDEX_MOVIMIENTOS", "xlsx", filtros), 6));
+            assertEquals(Set.of(), encontradosEnPdf(descargar("KARDEX_MOVIMIENTOS", "pdf", filtros), Pattern.compile("MOTIVOAJENO")));
+        } finally {
+            TenantContext.setTenantId(2L);
+            movimientoRepository.deleteAll();
+            almacenRepository.deleteAll();
+            articuloRepository.deleteAll();
+        }
+    }
+
+    /** El mismo caso del Kárdex: el catálogo ofrece el artículo, y la descarga del plan maestro traía todos. */
+    @Test
+    void testExportarMpsRespetaElArticulo() throws Exception {
+        TenantContext.setTenantId(1L);
+        WeekFields iso = WeekFields.ISO;
+        LocalDate lunes = LocalDate.now().with(iso.dayOfWeek(), 1).plusWeeks(1);
+        int semana = lunes.get(iso.weekOfWeekBasedYear());
+        int anio = lunes.get(iso.weekBasedYear());
+        Articulo mesa = articuloRepository.save(new Articulo(productoTerminado.getUnidadMedida(), "PT-MESA", "Mesa de Comedor",
+                TipoArticulo.PRODUCTO_TERMINADO, OrigenArticulo.FABRICADO, 5, BigDecimal.valueOf(300)));
+        mpsRepository.save(new PlanMaestroProduccion(1L, mesa, semana, anio, BigDecimal.valueOf(20)));
+        mpsRepository.save(new PlanMaestroProduccion(1L, mesa, semana, anio + 1, BigDecimal.valueOf(25)));
+
+        String idMesa = mesa.getId().toString();
+        String idSilla = productoTerminado.getId().toString();
+        String siguiente = String.valueOf(anio + 1);
+        Map<Map<String, String>, List<String>> casos = Map.of(
+                Map.of("anio", String.valueOf(anio)), List.of("PT-MESA", "PT-SILLA"),
+                Map.of("articuloId", idMesa), List.of("PT-MESA", "PT-MESA"),
+                Map.of("articuloId", idSilla), List.of("PT-SILLA"),
+                Map.of("articuloId", idMesa, "anio", siguiente), List.of("PT-MESA"),
+                Map.of("articuloId", idSilla, "anio", siguiente), List.of());
+
+        Pattern codigo = Pattern.compile("PT-(MESA|SILLA)");
+        for (var caso : casos.entrySet()) {
+            List<String> enExcel = columnaDelExcel(descargar("MPS_CUMPLIMIENTO", "xlsx", caso.getKey()), 2);
+            enExcel.sort(null);
+            assertEquals(caso.getValue(), enExcel, "MPS Excel " + caso.getKey());
+            assertEquals(new HashSet<>(caso.getValue()), encontradosEnPdf(descargar("MPS_CUMPLIMIENTO", "pdf", caso.getKey()), codigo),
+                    "MPS PDF " + caso.getKey());
+        }
+    }
+
+    /** La consulta en pantalla responde 400 a estos valores: la descarga no puede responder 500 ni ignorarlos. */
+    @Test
+    void testExportarConFiltroQueNoEsNumeroResponde400() throws Exception {
+        Map<String, List<String>> filtrosPorReporte = Map.of(
+                "KARDEX_MOVIMIENTOS", List.of("almacenId", "articuloId"),
+                "MPS_CUMPLIMIENTO", List.of("articuloId", "anio"));
+        for (var reporte : filtrosPorReporte.entrySet()) {
+            for (String filtro : reporte.getValue()) {
+                for (String formato : List.of("xlsx", "pdf")) {
+                    mockMvc.perform(get("/api/reportes/catalogo/exportar")
+                                    .header("Authorization", "Bearer " + tokenReportes)
+                                    .param("codigoReporte", reporte.getKey())
+                                    .param("formato", formato)
+                                    .param(filtro, "abc"))
+                            .andExpect(status().isBadRequest())
+                            .andExpect(jsonPath("$.message").value("Revisa los filtros del reporte: \"abc\" no es un número."));
+                }
+            }
+        }
+    }
+
+    private byte[] descargar(String codigoReporte, String formato, Map<String, String> filtros) throws Exception {
+        var peticion = get("/api/reportes/catalogo/exportar")
+                .header("Authorization", "Bearer " + tokenReportes)
+                .param("codigoReporte", codigoReporte)
+                .param("formato", formato);
+        filtros.forEach((nombre, valor) -> peticion.param(nombre, valor));
+        return mockMvc.perform(peticion)
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsByteArray();
+    }
+
+    private static List<String> columnaDelExcel(byte[] archivo, int columna) throws Exception {
+        try (var libro = new XSSFWorkbook(new ByteArrayInputStream(archivo))) {
+            Sheet hoja = libro.getSheetAt(0);
+            List<String> valores = new ArrayList<>();
+            for (int fila = 1; fila <= hoja.getLastRowNum(); fila++) {
+                valores.add(hoja.getRow(fila).getCell(columna).getStringCellValue());
+            }
+            return valores;
+        }
+    }
+
+    private static Set<String> encontradosEnPdf(byte[] archivo, Pattern buscado) throws Exception {
+        try (PdfReader lector = new PdfReader(archivo)) {
+            PdfTextExtractor extractor = new PdfTextExtractor(lector);
+            StringBuilder texto = new StringBuilder();
+            for (int pagina = 1; pagina <= lector.getNumberOfPages(); pagina++) {
+                texto.append(extractor.getTextFromPage(pagina)).append('\n');
+            }
+            return buscado.matcher(texto).results().map(MatchResult::group).collect(Collectors.toSet());
+        }
+    }
+
     @Test
     void testFiltroDeClaseEnCatalogoYSoloActivosAlExportar() throws Exception {
         mockMvc.perform(get("/api/reportes/catalogo/articulos-abc")
@@ -803,6 +982,7 @@ class ReportIntegrationTest {
     @org.junit.jupiter.api.AfterEach
     void tearDown() {
         TenantContext.setTenantId(1L);
+        movimientoRepository.deleteAll();
         articuloProveedorRepository.deleteAll();
         proveedorRepository.deleteAll();
         consultaGuardadaRepository.deleteAll();

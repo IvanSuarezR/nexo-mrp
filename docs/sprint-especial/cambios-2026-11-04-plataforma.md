@@ -152,3 +152,8 @@ de permisos del Sprint 2 (`V16`), no un defecto, y la ruta reparte así los paso
 - Firefox, análisis de dependencias del backend y prueba de penetración.
 - El correo de recuperación necesita SMTP (`SMTP_HOST`, `SMTP_USERNAME`, `SMTP_PASSWORD`); mientras tanto, enlaces.
 - El valor del inventario no incluye mano de obra.
+- Reportes › Kárdex, en pantalla y al descargar: **Ajuste de Inventario** no trae nada (se guarda como `AJUSTE_POSITIVO` o
+  `AJUSTE_NEGATIVO`), **Transferencia entre Almacenes** tampoco (no existe ese tipo: un traspaso es una salida y una entrada), y
+  **Fecha Hasta** deja fuera ese mismo día, porque compara la fecha como texto. Comprobado en local el 04/11.
+- Reportes no tiene selector de almacén ni de artículo en Kárdex y MPS, aunque el catálogo de la API los ofrece y la descarga ya
+  los respeta (ver `reportes/reportes-avanzados-qbe-bi.md`).

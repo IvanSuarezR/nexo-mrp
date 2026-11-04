@@ -131,7 +131,7 @@ class AsistenteAyudaIntegrationTest {
     @Test
     @DisplayName("Lo que el plan no incluye se explica con los planes que sí lo traen")
     void moduloFueraDelPlan() throws Exception {
-        preguntar(tokenAdmin, "¿Cómo ejecuto el MRP?", "web")
+        preguntar(tokenAdmin, "¿Cómo exporto un reporte a Excel?", "web")
                 .andExpect(jsonPath("$.bloqueado.motivo").value("PLAN"))
                 .andExpect(jsonPath("$.respuesta", containsString("Intermedio")))
                 .andExpect(jsonPath("$.respuesta", containsString("Mejorar plan")));

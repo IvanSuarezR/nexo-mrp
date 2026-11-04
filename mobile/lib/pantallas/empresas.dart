@@ -4,6 +4,7 @@ import '../modelos.dart';
 import '../servicios/api.dart';
 import '../servicios/sesion.dart';
 import '../widgets/comunes.dart';
+import 'empresa_detalle.dart';
 
 Future<List<Empresa>> _listarEmpresas(ApiCliente api) async {
   final datos = await api.get('/api/saas/superadmin/tenants') as List;
@@ -33,6 +34,17 @@ class _EmpresasPantallaState extends State<EmpresasPantalla> {
     }
   }
 
+  Future<void> _nuevaEmpresa() async {
+    final creada = await Navigator.of(context)
+        .push<bool>(MaterialPageRoute(builder: (_) => const NuevaEmpresaPantalla()));
+    if (creada == true) await _lista.currentState?.recargar();
+  }
+
+  Future<void> _abrir(Empresa empresa) async {
+    await Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => EmpresaDetallePantalla(empresa: empresa)));
+    await _lista.currentState?.recargar();
+  }
+
   Future<void> _aprobar(Empresa empresa) async {
     final detalle = empresa.planSolicitado == null
         ? 'Se activará la suscripción de ${empresa.razonSocial}.'
@@ -42,7 +54,12 @@ class _EmpresasPantallaState extends State<EmpresasPantalla> {
   }
 
   Future<void> _rechazar(Empresa empresa) async {
-    final motivo = await pedirTexto(context, titulo: 'Rechazar pago', etiqueta: 'Motivo del rechazo', accion: 'Rechazar');
+    final motivo = await pedirTexto(
+      context,
+      titulo: 'Rechazar pago',
+      etiqueta: 'Motivo del rechazo',
+      accion: 'Rechazar',
+    );
     if (motivo == null) return;
     await _accion(
       (api) => api.patch('/api/saas/superadmin/tenants/${empresa.id}/rechazar-pago', {'motivo': motivo}),
@@ -52,13 +69,18 @@ class _EmpresasPantallaState extends State<EmpresasPantalla> {
 
   Future<void> _cambiarEstado(Empresa empresa, String nuevoEstado) async {
     final suspender = nuevoEstado == 'SUSPENDIDA';
-    final motivo = await pedirTexto(context,
-        titulo: suspender ? 'Suspender ${empresa.razonSocial}' : 'Reactivar ${empresa.razonSocial}',
-        etiqueta: 'Motivo',
-        accion: suspender ? 'Suspender' : 'Reactivar');
+    final motivo = await pedirTexto(
+      context,
+      titulo: suspender ? 'Suspender ${empresa.razonSocial}' : 'Reactivar ${empresa.razonSocial}',
+      etiqueta: 'Motivo',
+      accion: suspender ? 'Suspender' : 'Reactivar',
+    );
     if (motivo == null) return;
     await _accion(
-      (api) => api.patch('/api/saas/superadmin/tenants/${empresa.id}/estado', {'nuevoEstado': nuevoEstado, 'motivo': motivo}),
+      (api) => api.patch('/api/saas/superadmin/tenants/${empresa.id}/estado', {
+        'nuevoEstado': nuevoEstado,
+        'motivo': motivo,
+      }),
       suspender ? 'Empresa suspendida.' : 'Empresa reactivada.',
     );
   }
@@ -70,16 +92,21 @@ class _EmpresasPantallaState extends State<EmpresasPantalla> {
   }
 
   Color _color(BuildContext context, String estado) => switch (estado) {
-        'ACTIVA' => Colors.green.shade700,
-        'PENDIENTE_VERIFICACION' => Colors.orange.shade800,
-        'SUSPENDIDA' || 'CANCELADA' || 'VENCIDA' => Theme.of(context).colorScheme.error,
-        _ => Theme.of(context).colorScheme.outline,
-      };
+    'ACTIVA' => Colors.green.shade700,
+    'PENDIENTE_VERIFICACION' => Colors.orange.shade800,
+    'SUSPENDIDA' || 'CANCELADA' || 'VENCIDA' => Theme.of(context).colorScheme.error,
+    _ => Theme.of(context).colorScheme.outline,
+  };
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Empresas')),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _nuevaEmpresa,
+        icon: const Icon(Icons.add_business_outlined),
+        label: const Text('Nueva empresa'),
+      ),
       body: Column(
         children: [
           Padding(
@@ -106,7 +133,7 @@ class _EmpresasPantallaState extends State<EmpresasPantalla> {
                 final activas = empresas.where((e) => e.estado == 'ACTIVA').length;
                 final tema = Theme.of(context);
                 return ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
                   children: [
                     Row(
                       children: [
@@ -127,59 +154,69 @@ class _EmpresasPantallaState extends State<EmpresasPantalla> {
                       Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: Card(
-                          child: Padding(
-                            padding: const EdgeInsets.all(14),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Expanded(child: Text(empresa.razonSocial, style: tema.textTheme.titleMedium)),
-                                    Insignia(etiqueta(empresa.estado), color: _color(context, empresa.estado)),
-                                    if (empresa.estado == 'ACTIVA' || empresa.estado == 'SUSPENDIDA')
-                                      PopupMenuButton<String>(
-                                        tooltip: 'Más acciones',
-                                        onSelected: (estado) => _cambiarEstado(empresa, estado),
-                                        itemBuilder: (_) => [
-                                          if (empresa.estado == 'ACTIVA')
-                                            const PopupMenuItem(value: 'SUSPENDIDA', child: Text('Suspender empresa')),
-                                          if (empresa.estado == 'SUSPENDIDA')
-                                            const PopupMenuItem(value: 'ACTIVA', child: Text('Reactivar empresa')),
-                                        ],
-                                      ),
-                                  ],
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  'NIT ${empresa.nit} · plan ${etiqueta(empresa.plan)}'
-                                  '${empresa.vencimiento == null ? '' : ' · vence ${formatoFecha(empresa.vencimiento)}'}',
-                                  style: TextStyle(color: tema.colorScheme.onSurfaceVariant),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  '${contar(empresa.usuarios, 'usuario')} · ${contar(empresa.articulos, 'artículo')}'
-                                  '${empresa.adminEmail == null ? '' : ' · ${empresa.adminEmail}'}',
-                                  style: tema.textTheme.bodySmall,
-                                ),
-                                if (empresa.pagoPorVerificar) ...[
-                                  const SizedBox(height: 10),
-                                  Text(
-                                    empresa.planSolicitado == null
-                                        ? 'Pago del alta por verificar.'
-                                        : 'Pide el plan ${etiqueta(empresa.planSolicitado!)}: pago por verificar.',
-                                    style: tema.textTheme.bodySmall?.copyWith(color: Colors.orange.shade800),
-                                  ),
-                                  const SizedBox(height: 8),
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            onTap: () => _abrir(empresa),
+                            child: Padding(
+                              padding: const EdgeInsets.all(14),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
                                   Row(
-                                    mainAxisAlignment: MainAxisAlignment.end,
                                     children: [
-                                      OutlinedButton(onPressed: () => _rechazar(empresa), child: const Text('Rechazar')),
-                                      const SizedBox(width: 8),
-                                      FilledButton(onPressed: () => _aprobar(empresa), child: const Text('Aprobar')),
+                                      Expanded(child: Text(empresa.razonSocial, style: tema.textTheme.titleMedium)),
+                                      Insignia(etiqueta(empresa.estado), color: _color(context, empresa.estado)),
+                                      if (empresa.estado == 'ACTIVA' || empresa.estado == 'SUSPENDIDA')
+                                        PopupMenuButton<String>(
+                                          tooltip: 'Más acciones',
+                                          onSelected: (estado) => _cambiarEstado(empresa, estado),
+                                          itemBuilder: (_) => [
+                                            if (empresa.estado == 'ACTIVA')
+                                              const PopupMenuItem(
+                                                value: 'SUSPENDIDA',
+                                                child: Text('Suspender empresa'),
+                                              ),
+                                            if (empresa.estado == 'SUSPENDIDA')
+                                              const PopupMenuItem(value: 'ACTIVA', child: Text('Reactivar empresa')),
+                                          ],
+                                        ),
                                     ],
                                   ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'NIT ${empresa.nit} · plan ${etiqueta(empresa.plan)}'
+                                    '${empresa.vencimiento == null ? '' : ' · vence ${formatoFecha(empresa.vencimiento)}'}',
+                                    style: TextStyle(color: tema.colorScheme.onSurfaceVariant),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    '${contar(empresa.usuarios, 'usuario')} · ${contar(empresa.articulos, 'artículo')}'
+                                    '${empresa.adminEmail == null ? '' : ' · ${empresa.adminEmail}'}',
+                                    style: tema.textTheme.bodySmall,
+                                  ),
+                                  if (empresa.pagoPorVerificar) ...[
+                                    const SizedBox(height: 10),
+                                    Text(
+                                      empresa.planSolicitado == null
+                                          ? 'Pago del alta por verificar.'
+                                          : 'Pide el plan ${etiqueta(empresa.planSolicitado!)}: pago por verificar.',
+                                      style: tema.textTheme.bodySmall?.copyWith(color: Colors.orange.shade800),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        OutlinedButton(
+                                          onPressed: () => _rechazar(empresa),
+                                          child: const Text('Rechazar'),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        FilledButton(onPressed: () => _aprobar(empresa), child: const Text('Aprobar')),
+                                      ],
+                                    ),
+                                  ],
                                 ],
-                              ],
+                              ),
                             ),
                           ),
                         ),

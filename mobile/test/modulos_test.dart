@@ -53,9 +53,9 @@ void main() {
     expect(visibles(u), isEmpty);
   });
 
-  test('el Super Admin solo ve la consola de empresas', () {
+  test('el Super Admin solo ve la consola de plataforma', () {
     final u = usuario(roles: ['SUPER_ADMIN'], nivel: 'SUPER_ADMIN', permisos: ['ARTICULOS_CONSULTAR']);
-    expect(visibles(u), ['Empresas']);
+    expect(visibles(u), ['Empresas', 'Pagos', 'Planes']);
     expect(u.nivelEtiqueta, 'Super Admin');
   });
 

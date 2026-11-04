@@ -709,13 +709,14 @@
     {
       "id": "consultas-qbe",
       "titulo": "Hacer una consulta con tus palabras (QBE)",
-      "preguntas": ["¿Cómo hago una consulta QBE?", "¿Cómo busco pedidos que vencen este mes?"],
+      "preguntas": ["¿Cómo hago una consulta QBE?", "¿Cómo busco pedidos que vencen este mes?", "¿De qué corrida son las órdenes de las consultas?"],
       "claves": ["qbe", "consulta", "consultas", "buscar", "filtros", "guardar", "palabras", "pregunta"],
       "pasos": [
         "Abre **Informes › Reportes**, pestaña **2. Consultas QBE**.",
         "Escribe lo que buscas (por ejemplo «qué pedidos hay que entregar en noviembre») y pulsa **Consultar**.",
         "Revisa **Así lo entendimos**; para afinar usa **Ajustar Filtros Manualmente**.",
-        "**Guardar consulta** la deja en **Mis consultas** para toda la empresa."
+        "**Guardar consulta** la deja en **Mis consultas** para toda la empresa.",
+        "Las órdenes y las alertas del MRP son las de la **última corrida oficial**; una simulación solo cuenta si todavía no hay ninguna oficial. Para ver otra corrida o una simulación, usa **Motor MRP › Ejecución MRP › Explorar corrida**."
       ],
       "ruta": "/reportes",
       "alcance": "empresa",

@@ -18,7 +18,7 @@ import tools.jackson.databind.json.JsonMapper;
 class QbeTraductorIaTest {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
-    private static final List<QbeEntidadMetadato> ENTIDADES = new QbeReportService(null).getMetadatos();
+    private static final List<QbeEntidadMetadato> ENTIDADES = new QbeReportService(null, null).getMetadatos();
     private static final LocalDate HOY = LocalDate.of(2026, 10, 30);
 
     private static QbeTraductorIa traductorQueResponde(String respuesta) {

@@ -73,7 +73,9 @@ el requisito de que el Super Admin no vea los datos de las empresas.
 - La instrucción lleva cómo interpretar frases habladas y los **rangos de fecha ya calculados**: el modelo se
   equivocaba de semana. Sin modelo, el intérprete local entiende las frases más comunes.
 - Consultas nuevas: productos pedidos (quién pidió qué), movimientos, proveedores y alertas de la corrida.
-- `ORDENES_MRP` traía las órdenes de **todas** las corridas repetidas: ahora solo las de la última.
+- `ORDENES_MRP` traía las órdenes de **todas** las corridas repetidas: ahora solo las de la vigente, con la misma regla que el
+  Catálogo y el tablero, y con pruebas de varias corridas. Regla y consumidores en
+  [reportes/reportes-avanzados-qbe-bi.md](reportes/reportes-avanzados-qbe-bi.md).
 - Con un `429` del proveedor (límite por minuto) se espera lo que pide y se reintenta una vez.
 - Formato de Bolivia en lo que se lee: `432.010,27` y `04/11/2026`.
 

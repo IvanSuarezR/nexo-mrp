@@ -20,7 +20,7 @@ El módulo de Reportes Avanzados cubre los requerimientos analíticos del Sprint
    - Consultas con filtros combinados (campo, operador, valor, límite y ordenamiento) sobre:
      - `ARTICULOS`: Catálogo, clasificación ABC, origen y tipos.
      - `PEDIDOS`: Pedidos de clientes, clientes, fechas comprometidas y estados.
-     - `ORDENES_MRP`: Órdenes planificadas de producción y compra generadas por el motor MRP.
+     - `ORDENES_MRP`: Órdenes planificadas de producción y compra de la corrida vigente (regla abajo).
    - **Aislamiento Multi-Tenant estricto**: Cada consulta incluye forzosamente `WHERE id_empresa = :tenantId`.
 3. **Panel Analítico de Business Intelligence (BI)**:
    - Endpoint consolidado `/api/reportes/bi/dashboard`.
@@ -185,8 +185,26 @@ cuántos segundos); mientras tanto contesta el intérprete local, sin la marca *
 hacer nada: vuelve solo.
 
 Entidades: artículos, existencias, pedidos, productos pedidos (`LINEAS_PEDIDO`), plan maestro, órdenes y
-alertas de la **última corrida oficial**: una simulación solo cuenta si no hay otra (`ORDENES_MRP`, `EXCEPCIONES_MRP`; antes repetía las de todas las corridas),
-movimientos y proveedores. `CONTIENE` no distingue mayúsculas ni tildes.
+alertas de la corrida vigente (`ORDENES_MRP`, `EXCEPCIONES_MRP`), movimientos y proveedores. `CONTIENE` no distingue
+mayúsculas ni tildes.
+
+**Qué corrida cuentan `ORDENES_MRP` y `EXCEPCIONES_MRP`.** Solo la vigente, con la regla de
+`MrpCorridaRepository.corridaVigente`: entre las corridas `COMPLETADA` de la empresa, la `OFICIAL` más reciente por
+`fecha_ejecucion`; una `SIMULACION` solo cuenta si no hay ninguna oficial, y sin corridas no hay filas. No se expone la
+corrida como columna ni como filtro: cada corrida repite casi las mismas órdenes, así que sumarlas nunca da un total con
+sentido, y otra corrida se consulta en **Explorar corrida** (`GET /api/mrp/corridas/{id}/ordenes`).
+
+`QbeReportService` resuelve la corrida con ese mismo método y la pasa como parámetro, así que no hay una segunda regla en SQL.
+La usan, y por eso coinciden, Consultas QBE (pantalla y descarga), Tablero BI (grafica el resultado de la consulta), las
+consultas guardadas (guardan los filtros, no las filas: al abrirlas ven la corrida del momento) y el asistente de reportes.
+Los indicadores del tablero y el Catálogo de Reportes sin corrida elegida resuelven la misma con `corridaVigente`, y el
+selector **Ejecución MRP** del Catálogo abre en la primera oficial por fecha.
+`ReportIntegrationTest` lo comprueba con varias corridas (`testQbe…Corrida…`).
+
+Hasta el 04/11 (PR #23) estas dos entidades juntaban todas las corridas, así que las pantallas de arriba mostraban totales
+inflados. En la demostración local, Muebles Chiquitanos, con tres corridas: 1398 órdenes en vez de 466, 300 de compra en vez de
+100 y 152.090,00 de cantidad en vez de 50.696,67. No hay nada que corregir en la base: ningún total se guarda, se calculan al
+consultar. Quien exportó o anotó una cifra antes de esa fecha debe volver a sacarla.
 
 La respuesta trae `motor` (`IA` o `LOCAL`, que la pantalla muestra como **Traducido con IA**) y
 `entendido`: si la frase no se relaciona con ninguna entidad, la pantalla dice **No entendimos la

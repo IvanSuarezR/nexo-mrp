@@ -329,10 +329,10 @@
 // el texto blanco de los botones conserve el contraste.
 :root[data-theme='dark'] {
   .text-brand, .hover\:text-brand:hover, .group:hover .group-hover\:text-brand {
-    color: color-mix(in oklab, var(--color-brand) 62%, #fff);
+    color: color-mix(in oklab, var(--color-brand) 50%, #fff); /* 62 % no llegaba a 4.5:1 con los temas oscuros, como Grafito */
   }
   .text-brand-strong, .hover\:text-brand-strong:hover, .group:hover .group-hover\:text-brand-strong {
-    color: color-mix(in oklab, var(--color-brand) 52%, #fff);
+    color: color-mix(in oklab, var(--color-brand) 42%, #fff);
   }
   .text-danger, .hover\:text-danger:hover, .group:hover .group-hover\:text-danger {
     color: oklch(70.4% 0.191 22.216);

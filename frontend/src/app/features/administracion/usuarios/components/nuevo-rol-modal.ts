@@ -66,7 +66,7 @@ interface ModulePermissionGroup {
             <p class="text-meta text-red-600 mt-1 font-medium">{{ nombreError() }}</p>
           } @else {
             <p class="text-meta text-muted mt-1">
-              El backend normalizará a mayúsculas con guiones bajos (máx. 50 caracteres).
+              Máximo 50 caracteres.
             </p>
           }
         </div>

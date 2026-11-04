@@ -31,5 +31,7 @@ export const PRIMENG_ES: Translation = {
     navigation: 'Navegación',
     selectAll: 'Seleccionar todo',
     unselectAll: 'Quitar la selección',
+    expandRow: 'Desplegar la fila',
+    collapseRow: 'Plegar la fila',
   },
 };

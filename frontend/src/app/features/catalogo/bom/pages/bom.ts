@@ -776,7 +776,7 @@ export class Bom implements OnInit {
 
   private backendMessage(err: unknown, fallback: string): string {
     const http = err as HttpErrorResponse;
-    if (http?.status === 0) return 'No se pudo conectar con el servidor backend.';
+    if (http?.status === 0) return 'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.';
     if (http?.status === 403) return 'No tienes permisos para realizar esta acción.';
     const body = http?.error as { message?: string; detail?: string; details?: string[] } | null;
     if (body?.message) {

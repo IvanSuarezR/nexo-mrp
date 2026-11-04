@@ -101,7 +101,7 @@ export class Dashboard implements OnInit {
   });
 
   readonly usuariosSubtextClass = computed(() => {
-    return this.usuariosDesactivados() > 0 ? 'text-red-500' : 'text-muted';
+    return this.usuariosDesactivados() > 0 ? 'text-danger' : 'text-muted';
   });
 
   // KPI 2: Artículos registrados y nuevos este mes

@@ -34,6 +34,16 @@ que son las que aparecen primero en **Empresas** y cuentan como "por atender"), 
 registrar** en el color de la empresa y **Tus módulos**. Cada cifra se pide solo si el rol y el plan
 la permiten.
 
+## Versión 1.2.1 (04/11/2026)
+
+La app esperaba al servidor 20 s y, si no llegaba la respuesta, decía "No hay conexión". En producción, despertar el backend
+tomó hasta 23 s y una pregunta a la IA puede tardar otro tanto: con conexión buena, entrar podía fallar la primera vez.
+
+- `ApiCliente` espera 45 s. Sin red la petición falla enseguida, así que nadie espera de más.
+- Si pasa ese tiempo dice "El servidor no respondió a tiempo", sin culpar a la conexión.
+- A los 4 s de pulsar **Iniciar sesión** avisa que el servidor está despertando.
+- El teclado ya no puede enviar el inicio de sesión dos veces mientras espera.
+
 ## Versión 1.2.0 (04/11/2026)
 
 - **Preguntar** (`pantallas/preguntar.dart`, plan Avanzado): reportes en lenguaje natural con el mismo asistente de la web;
@@ -206,6 +216,19 @@ Notas para MEmu (x86_64):
   | Admin (plan Intermedio) | Pregunta escrita "como creo un pedido" con **Abrir Nuevo pedido** y temas relacionados; "como doy acceso a un empleado" responde **Crear un usuario** (**En la web**) |
   | Admin (plan Avanzado, modo oscuro) | Respuesta legible en modo oscuro |
   | Super Admin | Solo temas de la plataforma; "¿Cómo apruebo un pago?" con **Abrir Empresas** |
+
+## Prueba contra la nube (04/11/2026)
+
+TECNO KM4 con el APK 1.2.1 de release, sin `adb reverse`. El inicio de sesión y las lecturas las hizo una persona en el teléfono,
+y el resultado se comprobó con los registros de Cloud Run y una captura.
+
+| Qué | Resultado |
+|---|---|
+| Iniciar sesión con la Admin de Muebles Chiquitanos | `200`, con el inicio cargado en unos 3 s |
+| Leer con la cámara una etiqueta de `PT-SIL-002` en la pantalla de un PC (etiqueta con QR y Code 128) | Dos lecturas, `GET /api/articulos?q=PT-SIL-002` con `200`; **Registrar movimiento** abre con la silla tapizada |
+| Inicio de sesión con un servidor simulado de 25 s de espera | Avisa a los 4 s que el servidor está despertando y a los 25 s muestra la respuesta |
+
+Sin probar: **Desde una foto** en este teléfono.
 
 ## Prueba en un teléfono real (30/10/2026)
 

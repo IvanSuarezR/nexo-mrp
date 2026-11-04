@@ -19,5 +19,6 @@
 | Los reportes del MRP salen vacíos | No hay corridas MRP completadas | Ejecuta el MRP ([9.2](09-mrp.md#92-ejecutar-el-mrp)) |
 | No puedo registrar una salida | La cantidad supera la existencia del almacén | Revisa el saldo ([7.3](07-inventario.md#73-saldos-de-inventario)) o registra primero la entrada |
 | La app dice "No hay conexión con el servidor" | Sin internet, o el APK es de otro servidor | Revisa la red. Si sigue igual, pide al administrador el APK de tu empresa: el servidor viene definido en la app ([11.2](11-app-movil.md#112-iniciar-sesión-y-el-inicio)) |
+| La app dice "El servidor está despertando" o "no respondió a tiempo" | Sin uso, el servidor se apaga y tarda hasta 30 segundos en volver | Espera. Si sale el segundo aviso, vuelve a intentarlo en unos segundos |
 | La app no lee el código | Poca luz, etiqueta dañada o sin permiso de cámara | Enciende la linterna, usa **Desde una foto** o **Escribir el código** ([11.3](11-app-movil.md#113-escanear-un-código)) |
 | La app volvió al inicio de sesión | La sesión venció o el Admin desactivó tu usuario | Inicia sesión de nuevo; si no puedes, consulta al Admin |

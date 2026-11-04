@@ -36,6 +36,20 @@ export const SIDEBAR_MENU: NavGroup[] = [
         ],
       },
       {
+        label: 'Planes',
+        tooltip: 'Precios, límites y módulos de cada plan',
+        route: '/saas-admin/planes',
+        roles: ['SUPER_ADMIN'],
+        iconPaths: ['M4 6h16M4 12h16M4 18h10'],
+      },
+      {
+        label: 'Pagos',
+        tooltip: 'Cobros y comprobantes de todas las empresas',
+        route: '/saas-admin/pagos',
+        roles: ['SUPER_ADMIN'],
+        iconPaths: ['M3 10h18M5 6h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2zm2 9h3'],
+      },
+      {
         label: 'Bitácoras',
         tooltip: 'Bitácoras de las empresas y de la plataforma',
         route: '/saas-admin/bitacoras',
@@ -52,6 +66,13 @@ export const SIDEBAR_MENU: NavGroup[] = [
         iconPaths: [
           'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z',
         ],
+      },
+      {
+        label: 'Ajustes de la plataforma',
+        tooltip: 'Cobros, registro de empresas, avisos y servicios',
+        route: '/saas-admin/ajustes',
+        roles: ['SUPER_ADMIN'],
+        iconPaths: ['M12 6V4m0 16v-2m6-6h2M4 12h2m10.2-4.2l1.4-1.4M6.4 17.6l1.4-1.4m0-8.4L6.4 6.4m11.2 11.2l-1.4-1.4M15 12a3 3 0 11-6 0 3 3 0 016 0z'],
       },
       {
         label: 'Configuración',

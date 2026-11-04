@@ -1,4 +1,4 @@
-import { DatePipe, DecimalPipe, KeyValuePipe } from '@angular/common';
+import { DatePipe, DecimalPipe, KeyValue, KeyValuePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -6,6 +6,8 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { DialogModule } from 'primeng/dialog';
 import { SelectModule } from 'primeng/select';
 import { TooltipModule } from 'primeng/tooltip';
+import { TenantThemeService } from '@core/theme/tenant-theme.service';
+import { SelectorModulos } from '../components/selector-modulos';
 import {
   ModuloRespaldo,
   ProgramacionRespaldo,
@@ -20,13 +22,14 @@ import {
  */
 @Component({
   selector: 'app-respaldos',
-  imports: [DatePipe, DecimalPipe, KeyValuePipe, FormsModule, DialogModule, SelectModule, TooltipModule],
+  imports: [DatePipe, DecimalPipe, KeyValuePipe, FormsModule, DialogModule, SelectModule, TooltipModule, SelectorModulos],
   templateUrl: './respaldos.html',
 })
 export class Respaldos implements OnInit {
   private readonly servicio = inject(RespaldosService);
   private readonly mensajes = inject(MessageService);
   private readonly confirmacion = inject(ConfirmationService);
+  private readonly tema = inject(TenantThemeService);
 
   readonly modulos = signal<ModuloRespaldo[]>([]);
   readonly respaldos = signal<Respaldo[]>([]);
@@ -44,7 +47,9 @@ export class Respaldos implements OnInit {
   // Diálogo de restauración
   readonly restaurarDe = signal<Respaldo | null>(null);
   modoRestauracion: 'COMPLETA' | 'MODULOS' = 'MODULOS';
-  modulosRestauracion = new Set<string>();
+  readonly modulosRestauracion = signal<Set<string>>(new Set());
+  /** Los módulos se muestran en el orden que devuelve el servidor, no alfabético. */
+  readonly enOrden = (_a: KeyValue<string, number>, _b: KeyValue<string, number>): number => 0;
 
   // Formulario de programación
   activo = false;
@@ -126,16 +131,16 @@ export class Respaldos implements OnInit {
   abrirRestauracion(respaldo: Respaldo): void {
     this.restaurarDe.set(respaldo);
     this.modoRestauracion = 'MODULOS';
-    this.modulosRestauracion = new Set(this.modulosDe(respaldo));
+    this.modulosRestauracion.set(new Set(this.modulosDe(respaldo)));
     this.resultado.set(null);
   }
 
   alternarModuloRestauracion(codigo: string): void {
-    if (this.modulosRestauracion.has(codigo)) {
-      this.modulosRestauracion.delete(codigo);
-    } else {
-      this.modulosRestauracion.add(codigo);
+    const nueva = new Set(this.modulosRestauracion());
+    if (!nueva.delete(codigo)) {
+      nueva.add(codigo);
     }
+    this.modulosRestauracion.set(nueva);
   }
 
   confirmarRestauracion(): void {
@@ -148,7 +153,7 @@ export class Respaldos implements OnInit {
       header: completa ? 'Restauración completa' : 'Restaurar módulos',
       message: completa
         ? 'Todos los datos de la empresa volverán al momento de este respaldo. Lo creado después se perderá. ¿Continuar?'
-        : 'Los registros de los módulos elegidos volverán a su estado del respaldo. Lo creado después se conserva. ¿Continuar?',
+        : 'Los registros de los módulos elegidos volverán a su estado del respaldo. Lo creado después se conserva, salvo en la configuración, que queda igual al respaldo. ¿Continuar?',
       acceptLabel: 'Restaurar',
       rejectLabel: 'Cancelar',
       accept: () => this.restaurar(respaldo, completa),
@@ -157,10 +162,15 @@ export class Respaldos implements OnInit {
 
   private restaurar(respaldo: Respaldo, completa: boolean): void {
     this.restaurando.set(true);
-    this.servicio.restaurar(respaldo.id, completa ? 'COMPLETA' : 'MODULOS', [...this.modulosRestauracion]).subscribe({
+    this.servicio.restaurar(respaldo.id, completa ? 'COMPLETA' : 'MODULOS', [...this.modulosRestauracion()]).subscribe({
       next: (r) => {
         this.restaurando.set(false);
         this.resultado.set(r);
+        this.restaurarDe.set(null);
+        if (r.modulos.includes('CONFIGURACION')) {
+          // La apariencia guardada se ve de inmediato, sin volver a entrar.
+          this.tema.loadAuthenticated().subscribe();
+        }
         this.mensajes.add({
           severity: 'success',
           summary: 'Restauración terminada',
@@ -207,6 +217,11 @@ export class Respaldos implements OnInit {
 
   modulosDe(respaldo: Respaldo): string[] {
     return respaldo.modulos[0] === 'TODOS' ? this.modulos().map((m) => m.codigo) : respaldo.modulos;
+  }
+
+  modulosDisponibles(respaldo: Respaldo): ModuloRespaldo[] {
+    const incluidos = new Set(this.modulosDe(respaldo));
+    return this.modulos().filter((m) => incluidos.has(m.codigo));
   }
 
   nombreModulo(codigo: string): string {

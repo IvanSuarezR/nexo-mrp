@@ -14,7 +14,7 @@ tener varios roles: en ese caso suma los permisos de todos.
 | **Administrador** | Todo lo anterior y la administración de la empresa (nivel Admin) | [4](04-administrador.md) |
 
 Además, el plan de la empresa debe incluir el módulo: por ejemplo, un Planificador de una empresa
-con plan Básico no ve el MRP aunque su rol lo permita ([2.1](02-registro-y-plan.md#21-planes)).
+con plan Básico no ve los Reportes aunque su rol lo permita ([2.1](02-registro-y-plan.md#21-planes)).
 
 ## 5.2 Roles propios de la empresa
 

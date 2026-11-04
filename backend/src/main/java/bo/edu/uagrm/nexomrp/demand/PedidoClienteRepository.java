@@ -23,6 +23,8 @@ public interface PedidoClienteRepository extends JpaRepository<PedidoCliente, Lo
 
     Optional<PedidoCliente> findByIdAndIdEmpresa(Long id, Long idEmpresa);
 
+    long countByIdEmpresaAndCodigoPedidoStartingWith(Long idEmpresa, String prefijo);
+
     /**
      * Búsqueda con filtros acotada al tenant. Ningún parámetro es nulo (el servicio sustituye los
      * filtros ausentes por "todos los estados", "%" y un rango de fechas abierto) para evitar

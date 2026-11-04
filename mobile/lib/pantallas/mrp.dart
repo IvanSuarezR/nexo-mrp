@@ -97,12 +97,43 @@ class _MrpPantallaState extends State<MrpPantalla> {
 }
 
 class _CorridaPantalla extends StatelessWidget {
-  const _CorridaPantalla({required this.corrida});
+  _CorridaPantalla({required this.corrida});
 
   final CorridaMrp corrida;
+  final lista = GlobalKey<VistaRemotaState<List<OrdenPlanificada>>>();
+
+  /// Mantener pulsada una orden para liberarla, cancelarla o reabrirla.
+  Future<void> _elegirEstado(BuildContext context, OrdenPlanificada orden, GlobalKey<VistaRemotaState<List<OrdenPlanificada>>> lista) async {
+    final opciones = {
+      if (orden.estado == 'PLANIFICADA') 'LIBERADA': 'Liberar la orden',
+      if (orden.estado == 'CANCELADA') 'PLANIFICADA': 'Reabrir la orden',
+      if (orden.estado != 'CANCELADA') 'CANCELADA': 'Cancelar la orden',
+    };
+    final estado = await showModalBottomSheet<String>(
+      context: context,
+      builder: (hoja) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(title: Text('${orden.codigoArticulo} · ${orden.descripcionArticulo}')),
+            for (final opcion in opciones.entries)
+              ListTile(title: Text(opcion.value), onTap: () => Navigator.of(hoja).pop(opcion.key)),
+          ],
+        ),
+      ),
+    );
+    if (estado == null || !context.mounted) return;
+    try {
+      await SesionAlcance.leer(context).api.patch('/api/mrp/ordenes/${orden.id}/estado', {'estado': estado});
+      await lista.currentState?.recargar();
+    } on ApiError catch (e) {
+      if (context.mounted) mostrarError(context, e);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final puedeEjecutar = SesionAlcance.de(context).usuario?.tienePermiso('MRP_EJECUTAR') ?? false;
     return DefaultTabController(
       length: 2,
       child: Scaffold(
@@ -113,6 +144,7 @@ class _CorridaPantalla extends StatelessWidget {
         body: TabBarView(
           children: [
             VistaRemota<List<OrdenPlanificada>>(
+              key: lista,
               cargar: (api) async {
                 final datos = await api.get('/api/mrp/corridas/${corrida.id}/ordenes') as List;
                 return datos.map((o) => OrdenPlanificada.desdeJson(o as Map<String, dynamic>)).toList();
@@ -127,7 +159,9 @@ class _CorridaPantalla extends StatelessWidget {
                         return ListTile(
                           title: Text('${orden.codigoArticulo} · ${orden.descripcionArticulo}'),
                           subtitle: Text('Liberar ${formatoFecha(orden.fechaLiberacion)} · '
-                              'necesaria ${formatoFecha(orden.fechaRequerida)}'),
+                              'necesaria ${formatoFecha(orden.fechaRequerida)}\n${etiqueta(orden.estado)}'),
+                          isThreeLine: true,
+                          onLongPress: puedeEjecutar ? () => _elegirEstado(context, orden, lista) : null,
                           trailing: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.end,

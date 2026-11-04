@@ -83,7 +83,7 @@ class SuperAdminEmpresaIntegrationTest {
                 .andExpect(jsonPath("$.suscripcion.plan").value("GRATIS"))
                 .andExpect(jsonPath("$.uso[0].recurso").value("USUARIOS"))
                 .andExpect(jsonPath("$.uso[0].usados").value(1))
-                .andExpect(jsonPath("$.uso[0].limite").value(5))
+                .andExpect(jsonPath("$.uso[0].limite").value(3))
                 .andExpect(jsonPath("$.modulos", hasItem("INVENTARIOS")));
         mockMvc.perform(comoSuperAdmin(get("/api/saas/superadmin/tenants/{id}", 987654L)))
                 .andExpect(status().isNotFound());

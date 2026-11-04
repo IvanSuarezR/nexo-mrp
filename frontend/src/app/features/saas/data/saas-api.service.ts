@@ -11,6 +11,17 @@ import {
   VerificacionBitacora,
 } from '@shared/models/bitacora.models';
 import {
+  AjustesPlataforma,
+  AjustesResponse,
+  CrearEmpresaRequest,
+  EditarEmpresaRequest,
+  GuardarMiembroRequest,
+  GuardarPlanRequest,
+  ModuloPlan,
+  MovimientoPago,
+  PlanAdmin,
+  PlataformaPublica,
+  RolEmpresa,
   CrearPaymentIntentRequest,
   CambiarEstadoTenantRequest,
   CuestionarioOnboardingResponse,
@@ -36,6 +47,59 @@ export type { RegistroEmpresaRequest } from './saas.models';
 export class SaasApiService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiUrl}/api/saas`;
+
+  /** Aviso de la plataforma, registro abierto y correo de soporte (público). */
+  getPlataforma(): Observable<PlataformaPublica> {
+    return this.http.get<PlataformaPublica>(`${this.base}/plataforma`);
+  }
+
+  getPlanesAdmin(): Observable<PlanAdmin[]> {
+    return this.http.get<PlanAdmin[]>(`${this.base}/superadmin/planes`);
+  }
+
+  getModulosPlan(): Observable<ModuloPlan[]> {
+    return this.http.get<ModuloPlan[]>(`${this.base}/superadmin/planes/modulos`);
+  }
+
+  crearPlan(plan: GuardarPlanRequest): Observable<PlanAdmin> {
+    return this.http.post<PlanAdmin>(`${this.base}/superadmin/planes`, plan);
+  }
+
+  actualizarPlanAdmin(id: number, plan: GuardarPlanRequest): Observable<PlanAdmin> {
+    return this.http.put<PlanAdmin>(`${this.base}/superadmin/planes/${id}`, plan);
+  }
+
+  getAjustesPlataforma(): Observable<AjustesResponse> {
+    return this.http.get<AjustesResponse>(`${this.base}/superadmin/ajustes`);
+  }
+
+  guardarAjustesPlataforma(ajustes: AjustesPlataforma): Observable<AjustesResponse> {
+    return this.http.put<AjustesResponse>(`${this.base}/superadmin/ajustes`, ajustes);
+  }
+
+  getPagosPlataforma(): Observable<MovimientoPago[]> {
+    return this.http.get<MovimientoPago[]>(`${this.base}/superadmin/pagos`);
+  }
+
+  crearEmpresa(datos: CrearEmpresaRequest): Observable<TenantDetalleDto> {
+    return this.http.post<TenantDetalleDto>(`${this.base}/superadmin/empresas`, datos);
+  }
+
+  editarEmpresa(idEmpresa: number, datos: EditarEmpresaRequest): Observable<TenantDetalleDto> {
+    return this.http.put<TenantDetalleDto>(`${this.base}/superadmin/empresas/${idEmpresa}`, datos);
+  }
+
+  getRolesEmpresa(idEmpresa: number): Observable<RolEmpresa[]> {
+    return this.http.get<RolEmpresa[]>(`${this.base}/superadmin/tenants/${idEmpresa}/roles`);
+  }
+
+  crearMiembro(idEmpresa: number, datos: GuardarMiembroRequest): Observable<MiembroEmpresaDto> {
+    return this.http.post<MiembroEmpresaDto>(`${this.base}/superadmin/tenants/${idEmpresa}/miembros`, datos);
+  }
+
+  actualizarMiembro(idEmpresa: number, idUsuario: number, datos: GuardarMiembroRequest): Observable<MiembroEmpresaDto> {
+    return this.http.put<MiembroEmpresaDto>(`${this.base}/superadmin/tenants/${idEmpresa}/miembros/${idUsuario}`, datos);
+  }
 
   /** GET /api/saas/planes (público, sin token) */
   getPlanes(): Observable<PlanSuscripcionResponse[]> {

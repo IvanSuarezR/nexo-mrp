@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import bo.edu.uagrm.nexomrp.auth.AuthDtos.LoginResponse;
 import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
+import bo.edu.uagrm.nexomrp.saas.dto.PlataformaDtos.PlataformaPublica;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.MiSuscripcionResponse;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.CrearPaymentIntentRequest;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.CambiarEstadoTenantRequest;
@@ -27,6 +28,7 @@ import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.RegistroEmpresaRequest;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.StripeConfigResponse;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.TenantResumenDto;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.UpgradePlanRequest;
+import bo.edu.uagrm.nexomrp.saas.service.AjustesPlataformaService;
 import bo.edu.uagrm.nexomrp.saas.service.SaasService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -36,9 +38,17 @@ import jakarta.validation.Valid;
 public class SaasController {
 
     private final SaasService saasService;
+    private final AjustesPlataformaService ajustes;
 
-    public SaasController(SaasService saasService) {
+    public SaasController(SaasService saasService, AjustesPlataformaService ajustes) {
         this.saasService = saasService;
+        this.ajustes = ajustes;
+    }
+
+    /** Aviso de la plataforma, si el registro está abierto y el correo de soporte: lo ve cualquiera. */
+    @GetMapping("/plataforma")
+    public PlataformaPublica plataforma() {
+        return ajustes.publica();
     }
 
     @GetMapping("/planes")

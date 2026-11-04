@@ -8,7 +8,7 @@
  * No crea ni cambia datos: abre los formularios y los cierra sin guardar.
  *
  * Las credenciales salen de las variables de entorno y nunca se imprimen (ver scripts/demo/cuentas.py):
- *   SUPER_ADMIN_EMAIL, SUPER_ADMIN_PASSWORD, DEMO_*_EMAIL, DEMO_*_PASSWORD
+ *   SUPER_ADMIN_EMAIL, SUPER_ADMIN_PASSWORD
  *   E2E_BITACORA_CLAVE   opcional: abre las bitácoras con clave del Super Admin
  *   E2E_SOLO             opcional: expresión regular con las cuentas a recorrer
  *
@@ -36,6 +36,9 @@ const TEXTOS_PROHIBIDOS = [
   /\b(MENU|NAVBAR|LOGIN|DASHBOARD|COMMON)\.[A-Za-z]/,
   /\b[A-Z]{2,}(?:_[A-Z]+)+\b/, // códigos: EN_PRODUCCION, ROLE_ADMIN
   /\b[a-z]{3,}[A-Z][a-z]+\b/, // nombres de campos: clasificacionAbc, leadTime
+  /(?<![/\w-])(backend|frontend|endpoint|payload|tenant)\b/i, // palabras de programador (la bitácora muestra rutas: /api/tenant)
+  /\b20\d{2}-\d{2}-\d{2}\b/, // fechas sin formato: en Bolivia, 04/11/2026
+  /\b\d{1,3},\d{3}\.\d{1,2}\b/, // números en formato inglés: en Bolivia, 1.505,00
 ];
 const TEXTOS_VACIO = /(no hay |sin datos|sin registros|sin resultados|todavía no|aún no)/i;
 const PETICION_LENTA_MS = 8000;
@@ -153,7 +156,8 @@ class Sesion {
         filas: [...principal.querySelectorAll('tbody tr')].filter(visible).filter((tr) => !tr.querySelector('td[colspan]')).length,
         tarjetas: [...principal.querySelectorAll('article, li')].filter(visible).length,
         graficos: [...principal.querySelectorAll('canvas, svg[role=img], .p-chart')].filter(visible).length,
-        desborde: document.documentElement.scrollWidth - window.innerWidth,
+        // <main> es el único contenedor con desplazamiento: ahí se ve el desborde, no en el documento.
+        desborde: Math.max(document.documentElement.scrollWidth - window.innerWidth, principal.scrollWidth - principal.clientWidth),
         tablaCortada: Math.max(0, ...[...principal.querySelectorAll('.p-datatable-table-container, .overflow-x-auto')]
           .filter(visible).map((el) => el.scrollWidth - el.clientWidth)),
         // Las tarjetas que son botones pueden tener dos líneas; un botón de acción, no.
@@ -278,7 +282,7 @@ class Sesion {
 }
 
 function credencial(fila) {
-  return { email: fila.email ?? process.env[fila.variableEmail], clave: process.env[fila.variableClave] };
+  return { email: fila.email, clave: fila.clave };
 }
 
 function cuenta(empresa, rol, indice = 0) {
@@ -463,6 +467,26 @@ async function extrasAdministrador(sesion) {
   await sesion.page.keyboard.press('Escape');
   sesion.volcarErrores('kardex');
 
+  // Asistente de reportes: una pregunta hablada debe dar su reporte, traducida por el modelo.
+  await sesion.page.goto(`${WEB}/reportes`, { waitUntil: 'domcontentloaded' });
+  await sesion.quieto();
+  await sesion.page.locator('main button', { hasText: /Asistente/ }).first().click({ timeout: 8000 })
+    .catch((e) => anotar(sesion.etiqueta, 'reportes-ia', 'fallo', e.message.split('\n')[0]));
+  await sesion.quieto();
+  const pregunta = sesion.page.locator('app-asistente-voz input[type=text]').first();
+  if (await pregunta.count()) {
+    await pregunta.fill('¿Qué pedidos están atrasados?');
+    await sesion.page.locator('app-asistente-voz').getByRole('button', { name: 'Preguntar' }).click({ timeout: 5000 }).catch(() => {});
+    await sesion.page.waitForTimeout(3000);
+    await sesion.quieto(25000);
+    const respuesta = (await sesion.page.locator('[data-testid="respuesta-asistente"]').innerText().catch(() => '')).trim();
+    if (!/encontré/i.test(respuesta)) anotar(sesion.etiqueta, 'reportes-ia', 'sin-reporte', respuesta.slice(0, 160));
+    else if (respuesta.startsWith('Resultado')) anotar(sesion.etiqueta, 'reportes-ia', 'sin-modelo', 'Respondió el intérprete local, no el modelo de lenguaje');
+    resultado.respuestaIa = respuesta.slice(0, 200);
+    sesion.pantallas.push(await sesion.revisar('/reportes', 'asistente-lenguaje-natural'));
+  }
+  sesion.volcarErrores('reportes-ia');
+
   // Asistente del manual: una pregunta real
   await sesion.page.goto(`${WEB}/dashboard`, { waitUntil: 'domcontentloaded' });
   await sesion.quieto();
@@ -565,10 +589,10 @@ async function main() {
       await recorridoCuenta(navegador, etiqueta, { empresa, rol }, { ...credencial(cuenta(empresa, rol)), pestanas: false, celular: ['/dashboard'] });
     }
 
-    const claveDemo = process.env.DEMO_ADMIN_PASSWORD;
+    const claveDemo = CUENTAS[0].clave;
     await recorridoBloqueada(navegador, 'imprenta-suspendida', { estado: 'SUSPENDIDA' }, credencial(cuenta('Imprenta', 'ADMINISTRADOR')).email, claveDemo);
     await recorridoBloqueada(navegador, 'plasticos-vencida', { estado: 'VENCIDA' }, credencial(cuenta('Plásticos', 'ADMINISTRADOR')).email, claveDemo);
-    await recorridoBloqueada(navegador, 'panificadora-pago-pendiente', { estado: 'PENDIENTE_VERIFICACION' }, process.env.DEMO_QR_ADMIN_EMAIL, process.env.DEMO_QR_ADMIN_PASSWORD);
+    await recorridoBloqueada(navegador, 'panificadora-pago-pendiente', { estado: 'PENDIENTE_VERIFICACION' }, 'jorge.cespedes@laespiga.test', claveDemo);
     await recorridoBloqueada(navegador, 'calzados-pago-rechazado', { estado: 'CANCELADA' }, 'wilson.limachi@calzadosillimani.test', claveDemo);
     await recorridoBloqueada(navegador, 'muebles-exempleado-inactivo', { estado: 'cuenta inactiva' }, cuenta(muebles, 'COMPRADOR', 2).email, claveDemo, false);
   } finally {

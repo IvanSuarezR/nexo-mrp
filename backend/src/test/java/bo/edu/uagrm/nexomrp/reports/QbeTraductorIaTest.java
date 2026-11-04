@@ -37,19 +37,14 @@ class QbeTraductorIaTest {
     }
 
     @Test
-    void validaLaRespuestaYDescartaLoQueNoExiste() {
+    void validaLaRespuesta() {
         QbeConsultaRequest consulta = traducir(traductorQueResponde("""
                 Aquí está:
                 ```json
                 {"entidad": "articulos", "filtros": [
                   {"campo": "clasificacionAbc", "operador": "IGUAL", "valor": "a"},
                   {"campo": "origen", "operador": "IGUAL", "valor": "fabricado"},
-                  {"campo": "leadTime", "operador": "MAYOR_QUE", "valor": 3},
-                  {"campo": "inventado", "operador": "IGUAL", "valor": "x"},
-                  {"campo": "leadTime", "operador": "CONTIENE", "valor": "3"},
-                  {"campo": "tipo", "operador": "IGUAL", "valor": "SUMINISTRO"},
-                  {"campo": "descripcion", "operador": "MAYOR_QUE", "valor": "mesa"},
-                  {"campo": "codigo", "operador": "DROP TABLE", "valor": "1"}
+                  {"campo": "leadTime", "operador": "MAYOR_QUE", "valor": 3}
                 ], "ordenCampo": "leadTime", "ordenDireccion": "desc"}
                 ```"""));
 
@@ -63,17 +58,74 @@ class QbeTraductorIaTest {
     }
 
     @Test
+    void unFiltroNoValidoInvalidaLaConsultaEnVezDeAmpliarElReporte() {
+        for (String filtro : List.of(
+                "{\"campo\": \"inventado\", \"operador\": \"IGUAL\", \"valor\": \"x\"}",
+                "{\"campo\": \"leadTime\", \"operador\": \"CONTIENE\", \"valor\": \"3\"}",
+                "{\"campo\": \"tipo\", \"operador\": \"IGUAL\", \"valor\": \"SUMINISTRO\"}",
+                "{\"campo\": \"tipo\", \"operador\": \"CONTIENE\", \"valor\": \"SUMINISTRO\"}",
+                "{\"campo\": \"descripcion\", \"operador\": \"MAYOR_QUE\", \"valor\": \"mesa\"}",
+                "{\"campo\": \"codigo\", \"operador\": \"DROP TABLE\", \"valor\": \"1\"}")) {
+            assertEquals(null, traducir(traductorQueResponde(
+                    "{\"entidad\": \"ARTICULOS\", \"filtros\": [{\"campo\": \"origen\", \"operador\": \"IGUAL\", \"valor\": \"FABRICADO\"}, "
+                            + filtro + "]}")), filtro);
+        }
+    }
+
+    @Test
+    void entiendeLosOperadoresMalEscritosYLasOpcionesParciales() {
+        QbeConsultaRequest consulta = traducir(traductorQueResponde("""
+                {"entidad": "ARTICULOS", "filtros": [
+                  {"campo": "descripcion", "operador": "CONTENIE", "valor": "pino"},
+                  {"campo": "leadTime", "operador": ">", "valor": 3},
+                  {"campo": "tipo", "operador": "CONTIENE", "valor": "materia"}
+                ]}"""));
+
+        assertEquals(List.of(
+                new QbeFiltro("descripcion", "CONTIENE", "pino", null),
+                new QbeFiltro("leadTime", "MAYOR_QUE", "3", null),
+                new QbeFiltro("tipo", "CONTIENE", "MATERIA", null)), consulta.filtros());
+    }
+
+    @Test
     void aceptaRangosDeFechasYValoresDeOpcionConEspacios() {
         QbeConsultaRequest consulta = traducir(traductorQueResponde("""
                 {"entidad": "PEDIDOS_CLIENTE", "filtros": [
                   {"campo": "fechaComprometida", "operador": "ENTRE", "valor": "2026-11-01", "valorHasta": "2026-11-30"},
-                  {"campo": "fechaEmision", "operador": "ENTRE", "valor": "2026-11-01", "valorHasta": "pronto"},
                   {"campo": "estado", "operador": "IGUAL", "valor": "en produccion"}
                 ]}"""));
 
         assertEquals(List.of(
                 new QbeFiltro("fechaComprometida", "ENTRE", "2026-11-01", "2026-11-30"),
                 new QbeFiltro("estado", "IGUAL", "EN_PRODUCCION", null)), consulta.filtros());
+    }
+
+    @Test
+    void respetaCuantasFilasPideYElTituloDelReporte() {
+        QbeTraductorIa.Interpretacion lo = traductorQueResponde("""
+                {"titulo": "Artículos que más tardan", "entidad": "ARTICULOS", "filtros": [],
+                 "ordenCampo": "leadTime", "ordenDireccion": "DESC", "limite": 5}""")
+                .interpretar("los 5 que más tardan", ENTIDADES, List.of(), HOY, false).orElseThrow();
+        assertEquals("Artículos que más tardan", lo.titulo());
+        assertEquals(5, lo.consulta().tamano());
+        assertEquals("DESC", lo.consulta().ordenDireccion());
+        assertEquals(25, traducir(traductorQueResponde("{\"entidad\": \"ARTICULOS\", \"limite\": 90000}")).tamano());
+    }
+
+    @Test
+    void unaFraseQueNoTieneQueVerConLaFabricaNoSeConvierteEnConsulta() {
+        assertEquals(QbeTraductorIa.NO_ENTENDIDO, traductorQueResponde("{\"error\": \"no entendido\"}")
+                .interpretar("capital de Francia", ENTIDADES, List.of(), HOY, true).orElseThrow().indicador());
+    }
+
+    @Test
+    void elAsistenteAceptaIndicadoresYConsultasNo() {
+        QbeTraductorIa traductor = traductorQueResponde("{\"indicador\": \"valor_inventario\"}");
+        assertEquals("VALOR_INVENTARIO", traductor.interpretar("cuánta plata hay", ENTIDADES, List.of(), HOY, true)
+                .orElseThrow().indicador());
+        assertTrue(traductor.interpretar("cuánta plata hay", ENTIDADES, List.of(), HOY, false).isEmpty());
+        assertTrue(traductorQueResponde("{\"indicador\": \"BORRAR_TODO\"}")
+                .interpretar("x", ENTIDADES, List.of(), HOY, true).isEmpty());
     }
 
     @Test
@@ -102,7 +154,9 @@ class QbeTraductorIaTest {
         String instruccion = recibida.get();
         assertTrue(instruccion.contains("INVENTARIO_STOCK"));
         assertTrue(instruccion.contains("tipo = Tipo de Artículo (opciones MATERIA_PRIMA, COMPONENTE, SUBENSAMBLE, PRODUCTO_TERMINADO)"));
-        assertTrue(instruccion.contains("Hoy es 2026-10-30."));
+        assertTrue(instruccion.contains("Hoy es 2026-10-30, viernes, semana 44 del año 2026."));
+        assertTrue(instruccion.contains("Esta semana: 2026-10-26 a 2026-11-01."));
+        assertTrue(instruccion.contains("Mes pasado: 2026-09-01 a 2026-09-30."));
         assertTrue(instruccion.contains("Almacenes: Almacén Central, Depósito Norte."));
     }
 }

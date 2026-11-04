@@ -96,6 +96,26 @@ export const routes: Routes = [
           import('./features/saas/admin/empresa-detalle/empresa-detalle').then((m) => m.EmpresaDetalle),
       },
       {
+        path: 'saas-admin/planes',
+        canActivate: [superAdminGuard],
+        data: { title: 'Planes' },
+        loadComponent: () => import('./features/saas/admin/planes-admin/planes-admin').then((m) => m.PlanesAdmin),
+      },
+      {
+        path: 'saas-admin/pagos',
+        canActivate: [superAdminGuard],
+        data: { title: 'Pagos' },
+        loadComponent: () =>
+          import('./features/saas/admin/pagos-plataforma/pagos-plataforma').then((m) => m.PagosPlataforma),
+      },
+      {
+        path: 'saas-admin/ajustes',
+        canActivate: [superAdminGuard],
+        data: { title: 'Ajustes de la plataforma' },
+        loadComponent: () =>
+          import('./features/saas/admin/ajustes-plataforma/ajustes-plataforma').then((m) => m.AjustesPlataformaPage),
+      },
+      {
         path: 'saas-admin/bitacoras',
         canActivate: [superAdminGuard],
         data: { title: 'Bitácoras' },

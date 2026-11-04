@@ -3,7 +3,7 @@
 El MRP calcula, semana por semana, qué materiales hacen falta para cumplir el plan maestro: parte de
 lo que se planea producir, lo baja por las estructuras (BOM), descuenta el inventario y sugiere
 órdenes de compra o de producción con su fecha de liberación. Está en el grupo **Motor MRP** del menú
-(planes Intermedio o Avanzado).
+(todos los planes).
 
 Antes de ejecutarlo conviene tener al día el plan maestro ([8.2](08-produccion.md#82-plan-maestro-de-producción-mps)),
 las estructuras ([6.2](06-catalogo-y-compras.md#62-estructuras-bom)) y los movimientos de inventario
@@ -40,15 +40,15 @@ por guardar, un visto si ya están guardados) y el tipo de artículo se ve debaj
 
 ## 9.3 Revisar una corrida
 
-En el historial pulsa **Explorar corrida**. Arriba están los artículos procesados, las órdenes
-planificadas y las excepciones; abajo, tres pestañas:
+En el historial pulsa **Explorar corrida** (el primer ícono de **Acciones**) o la fila. Debajo se abre la
+consola con los artículos procesados, las órdenes planificadas y las excepciones, y tres pestañas:
 
 - **Órdenes Planificadas**: cada orden sugerida con su artículo, tipo (compra o producción),
   cantidad, fecha de **Liberación** (cuándo pedirla o empezar a fabricar), fecha **Requerida** y
   semana. Filtra por tipo y estado.
-- **Matriz APICS**: por artículo y semana, las necesidades brutas, recepciones programadas,
+- **Matriz MRP por Artículo**: por artículo y semana, las necesidades brutas, recepciones programadas,
   inventario proyectado, necesidades netas y recepciones planificadas. Filtra por artículo.
-- **Excepciones**: avisos que requieren atención; por ejemplo, una orden cuya fecha de liberación ya
+- **Mensajes de Excepción**: avisos que requieren atención; por ejemplo, una orden cuya fecha de liberación ya
   pasó (hay que acelerarla). Cada excepción también llega como alerta
   ([1.7](01-primeros-pasos.md#17-notificaciones-y-alertas)).
 
@@ -59,6 +59,12 @@ de seguridad ni su tiempo de entrega. Por eso no aparece en las órdenes ni en l
 los artículos procesados. Si no tiene una estructura activa, su necesidad no llega a ningún componente y
 la corrida avisa con la excepción **Fantasma sin estructura**: activa su estructura y vuelve a ejecutar
 el MRP.
+
+**Liberar una orden**
+
+En **Órdenes Planificadas**, quien puede ejecutar el MRP tiene en cada orden **Liberar** (pasa a Liberada:
+ya se puede comprar o fabricar) y **Cancelar**; en una cancelada, **Reabrir**. Quien solo consulta ve el
+estado. El filtro de estado muestra cada grupo.
 
 ## 9.4 Pegging (rastreo)
 

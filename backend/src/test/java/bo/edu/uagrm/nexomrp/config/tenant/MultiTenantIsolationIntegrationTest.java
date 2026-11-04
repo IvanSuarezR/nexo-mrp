@@ -181,6 +181,7 @@ public class MultiTenantIsolationIntegrationTest {
     private Long idProveedorT1;
     private Long idAsociacionArticuloProveedorT1;
     private Long idCorridaT1;
+    private Long idOrdenT1;
     private Long idNotificacionUser1;
     private Long idUsuario1;
     private Long idUsuario2;
@@ -288,6 +289,7 @@ public class MultiTenantIsolationIntegrationTest {
             OrdenPlanificadaMrp ordenT1 = ordenPlanificadaRepository.save(
                     new OrdenPlanificadaMrp(corridaT1, 1L, artT1, TipoOrdenMrp.PRODUCCION,
                             new BigDecimal("10.0000"), hoy.plusWeeks(1), hoy, 1));
+            idOrdenT1 = ordenT1.getId();
 
             mrpPeggingRepository.save(new MrpPegging(ordenT1, idPedidoT1, null, new BigDecimal("10.0000")));
 
@@ -519,6 +521,20 @@ public class MultiTenantIsolationIntegrationTest {
         mockMvc.perform(delete("/api/boms/" + idBomT1)
                 .header("Authorization", bearer(tokenEmpresa2)))
                 .andExpect(status().isNotFound());
+
+        // Órdenes: liberar la de otra empresa -> 404, y su dueña sí puede
+        String liberar = "{\"estado\":\"LIBERADA\"}";
+        mockMvc.perform(patch("/api/mrp/ordenes/" + idOrdenT1 + "/estado")
+                .header("Authorization", bearer(tokenEmpresa2))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(liberar))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(patch("/api/mrp/ordenes/" + idOrdenT1 + "/estado")
+                .header("Authorization", bearer(tokenEmpresa1))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(liberar))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("LIBERADA"));
 
         // Pedidos
         mockMvc.perform(get("/api/pedidos-clientes/" + idPedidoT1)

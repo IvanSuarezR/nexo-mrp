@@ -6,10 +6,14 @@ contribuidores están en la raíz: [AGENTS.md](../AGENTS.md) y [CONTRIBUTING.md]
 Para quienes usan el sistema: el **[manual de usuario](manual-usuario/README.md)** (web y app
 móvil, por nivel y por módulo).
 
-Para retomar el trabajo (personas o asistentes de IA): [AGENTS.md](../AGENTS.md), el
-[registro de cambios del 28 al 30/10](sprint-especial/cambios-2026-10-28-al-30.md) y el de las
-[mejoras del 30/10](sprint-especial/cambios-2026-10-30-mejoras.md), con las lecciones aprendidas y
-los pendientes.
+Para presentar o explicar el proyecto: la **[ruta del Sprint 2 y el Sprint Especial](entregables/ruta-sprint-2-y-especial.md)**,
+con las cuentas de ejemplo y qué mostrar en cada módulo.
+
+Para retomar el trabajo (personas o asistentes de IA): [AGENTS.md](../AGENTS.md) y los últimos cambios:
+[04/11](sprint-especial/cambios-2026-11-04-plataforma.md) (consola, plan Gratis, IA, empresa de ejemplo),
+[03/11](sprint-especial/verificacion-requisitos-y-calidad.md) (verificación de requisitos y calidad),
+[30/10](sprint-especial/cambios-2026-10-30-mejoras.md) y [28 al 30/10](sprint-especial/cambios-2026-10-28-al-30.md).
+Para verificar un cambio: [scripts/verificacion/](../scripts/verificacion/README.md).
 
 ```text
 docs/
@@ -21,7 +25,7 @@ docs/
 ├── sprint-1/            planes y auditoría de cobertura del Sprint 1
 ├── sprint-2/            una carpeta por módulo (demanda, producción, mrp, compras, reportes)
 ├── sprint-especial/     requisitos SaaS del Sprint 2.5 y estado por HU
-└── entregables/         documentos .docx entregados al docente
+└── entregables/         ruta de presentación y documentos .docx entregados al docente
 ```
 
 ## Arquitectura
@@ -71,7 +75,7 @@ docs/
 | Sprint | Índice | Contenido |
 |---|---|---|
 | Sprint 1 | [sprint-1/](sprint-1/) | planes de backend y seguridad, auditoría de cobertura (HU-01…13) |
-| Sprint 2 | [sprint-2/README.md](sprint-2/README.md) | HU-16…25, 37, 38, 40 y 42 por módulo, bitácora de integración, verificación |
+| Sprint 2 | [sprint-2/README.md](sprint-2/README.md) | HU-16…25, 37, 38, 40 y 42 por módulo, bitácora de integración, verificación, [historia de la unificación de ramas](sprint-2/unificacion-ramas-historico.md) |
 | Sprint Especial | [sprint-especial/README.md](sprint-especial/README.md) | HU-48…54 (SaaS, niveles de usuario, auditoría, BI, personalización, respaldos, escaneo) y el [guion de presentación](sprint-especial/guion-presentacion.md) |
 
 ## Convenciones para documentos nuevos

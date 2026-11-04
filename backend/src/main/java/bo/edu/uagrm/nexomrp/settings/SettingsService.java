@@ -64,7 +64,8 @@ public class SettingsService {
     public SettingsDtos.CalendarioResponse createDiaCalendario(SettingsDtos.CreateCalendarioRequest request) {
         validarMotivoCalendario(request.esLaborable(), request.motivoNoLaborable());
         if (calendarioFabricaRepository.existsByFecha(request.fecha())) {
-            throw new ConflictException("Ya existe una entrada en el calendario para la fecha: " + request.fecha());
+            throw new ConflictException("Ya existe una entrada en el calendario para la fecha: "
+                    + request.fecha().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")));
         }
         CalendarioFabrica entity = new CalendarioFabrica(
                 request.fecha(),

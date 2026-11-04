@@ -1,5 +1,6 @@
 // Flujos guiados de los formularios que el relleno genérico no completó, y de las pantallas sin "Nuevo".
 import { chromium } from 'playwright';
+import { deMuebles } from './cuentas-ejemplo.mjs';
 
 const WEB = (process.env.E2E_WEB_URL ?? 'http://localhost:4200').replace(/\/$/, '');
 if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:|$)/.test(WEB)) {
@@ -112,8 +113,8 @@ async function flujo(nombre, pasos) {
 
 await page.goto(`${WEB}/login`, { waitUntil: 'domcontentloaded', timeout: 120000 });
 await page.locator('#login-email').waitFor({ timeout: 90000 });
-await page.fill('#login-email', process.env.DEMO_ADMIN_EMAIL);
-await page.fill('#login-password', process.env.DEMO_ADMIN_PASSWORD);
+await page.fill('#login-email', deMuebles('ADMINISTRADOR').email);
+await page.fill('#login-password', deMuebles('ADMINISTRADOR').clave);
 await page.click('button[type=submit]');
 await page.waitForFunction(() => !location.pathname.startsWith('/login'), null, { timeout: 60000 });
 await quieto(1500);
@@ -189,15 +190,18 @@ await flujo('Nuevo pedido', async () => {
 
 await flujo('Editar pedido', async () => {
   await ir('/produccion/pedidos-clientes');
+  await page.locator('main p-select').filter({ hasText: /todos los estados/i }).first().click({ timeout: 3000 });
+  await page.locator('.p-select-overlay [role=option]').filter({ hasText: /borrador/i }).first().click({ timeout: 3000 });
+  await quieto(500);
   const fila = page.locator('main tbody tr').filter({ hasText: /borrador/i }).first();
   await fila.locator('button:has(i.pi-pencil)').first().click({ timeout: 3000 });
   await quieto(500);
-  const d = dialogo();
-  const cliente = d.locator('[formcontrolname=cliente]').first();
+  const cliente = page.locator('[formcontrolname=cliente]').first();
   await cliente.fill(`${await cliente.inputValue()} `.trimEnd());
-  const lineas = d.locator('[formcontrolname=idArticulo]');
-  console.log(`    líneas: ${await lineas.count()}; guardar habilitado: ${await boton(d, /guardar/i).isEnabled().catch(() => 'no')}`);
-  await boton(d, /guardar/i).click({ timeout: 3000 });
+  const lineas = page.locator('[formcontrolname=idArticulo]');
+  const guardar = page.locator('main button:visible').filter({ hasText: /guardar/i }).first();
+  console.log(`    líneas: ${await lineas.count()}; guardar habilitado: ${await guardar.isEnabled().catch(() => 'no')}`);
+  await guardar.click({ timeout: 3000 });
 });
 
 await flujo('Nuevo periodo MPS', async () => {
@@ -239,8 +243,7 @@ await flujo('Ejecutar MRP', async () => {
 
 await flujo('Politica de lote', async () => {
   await ir('/mrp/politicas-lote');
-  const fila = page.locator('main tbody tr').first();
-  await fila.locator('button:visible').first().click({ timeout: 3000 });
+  await page.getByRole('button', { name: 'Configuración avanzada' }).first().click({ timeout: 3000 });
   await quieto(600);
   const d = dialogo();
   const guardar = (await d.count()) ? boton(d, /guardar/i) : page.locator('main tbody tr').first().locator('button').filter({ hasText: /guardar/i }).first();
@@ -286,7 +289,8 @@ await flujo('Parametros', async () => {
 
 await flujo('Personalizacion', async () => {
   await ir('/personalizacion');
-  await page.locator('main button:visible').filter({ hasText: /guardar/i }).first().click({ timeout: 3000 });
+  await page.locator('main button:visible').filter({ hasText: /Grafito/ }).first().click({ timeout: 3000 });
+  await page.locator('button:visible').filter({ hasText: /guardar cambios/i }).first().click({ timeout: 3000 });
 });
 
 await flujo('Perfil', async () => {

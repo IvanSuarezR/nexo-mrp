@@ -30,24 +30,26 @@ Antes de esta intervención, la rama `ev-H` contaba con una base funcional del S
 
 ## 2. Matriz de Módulos por Plan de Suscripción
 
-Planes vigentes desde `V41__planes_mas_beneficios.sql` (en los perfiles `local` y `test` los siembra
-`SaasDataInitializer` con los mismos valores). Cada plan incluye todo lo del anterior.
+Planes vigentes desde `V45__planes_editables_y_ajustes_plataforma.sql` (en los perfiles `local` y `test` los siembra
+`SaasDataInitializer` con los mismos valores). Cada plan incluye todo lo del anterior, y el Super Admin puede cambiarlos desde
+**Planes** ([consola-super-admin.md](consola-super-admin.md)). El plan Gratis es permanente y lo limita el volumen; lo de "prueba
+de 14 días" que aparece más abajo en esta bitácora es historia.
 
-| Módulo del Sistema | GRATIS (prueba 14 días) | BÁSICO | INTERMEDIO | AVANZADO |
+| Módulo del Sistema | GRATIS (no vence) | BÁSICO | INTERMEDIO | AVANZADO |
 |---|:---:|:---:|:---:|:---:|
 | **Catálogo de Artículos** (`CATALOGO`) | ✅ | ✅ | ✅ | ✅ |
 | **Producción Básica y Estructuras BOM** (`PRODUCCION_BASICA`) | ✅ | ✅ | ✅ | ✅ |
 | **Gestión de Inventarios y Almacenes** (`INVENTARIOS`) | ✅ | ✅ | ✅ | ✅ |
 | **Notificaciones y Alertas** (`NOTIFICACIONES`) | ✅ | ✅ | ✅ | ✅ |
 | **Respaldos** (`RESPALDOS`) | Manuales | Manuales y automáticos | Manuales y automáticos | Manuales y automáticos |
-| **Demanda y Pedidos de Clientes** (`DEMANDA_PEDIDOS`) | ❌ | ✅ | ✅ | ✅ |
+| **Demanda y Pedidos de Clientes** (`DEMANDA_PEDIDOS`) | ✅ | ✅ | ✅ | ✅ |
+| **Plan Maestro de Producción y ATP** (`MPS`) | ✅ | ✅ | ✅ | ✅ |
+| **Motor de Planificación MRP** (`MOTOR_MRP`) | ✅ | ✅ | ✅ | ✅ |
 | **Gestión de Proveedores** (`PROVEEDORES`) | ❌ | ✅ | ✅ | ✅ |
-| **Plan Maestro de Producción y ATP** (`MPS`) | ❌ | ❌ | ✅ | ✅ |
-| **Motor de Planificación MRP** (`MOTOR_MRP`) | ❌ | ❌ | ✅ | ✅ |
 | **Reportes, QBE y tablero BI** (`REPORTES`) | ❌ | ❌ | ✅ | ✅ |
 | **Reportes por Voz / Lenguaje Natural** (`REPORTES_IA`) | ❌ | ❌ | ❌ | ✅ |
-| **Usuarios** | 5 | 15 | 40 | Ilimitados |
-| **Artículos / Productos** | 300 | 2.000 | 10.000 | Ilimitados |
+| **Usuarios** | 3 | 15 | 40 | Ilimitados |
+| **Artículos / Productos** | 100 | 2.000 | 10.000 | Ilimitados |
 | **Almacenes Físicos** | 2 | 5 | 15 | 50 |
 | **Precio mensual (USD)** | 0 | 19 | 49 | 99 |
 | **Precio anual (USD, 20 % menos)** | — | 182,40 | 470,40 | 950,40 |

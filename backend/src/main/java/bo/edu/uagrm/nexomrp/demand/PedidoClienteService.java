@@ -195,15 +195,22 @@ public class PedidoClienteService {
             .orElseThrow(() -> new NotFoundException("Pedido no encontrado con ID: " + id));
     }
 
-    /** Código autogenerado cuando el cliente no lo envía: único por empresa y estable. */
+    /** Código autogenerado cuando el cliente no lo envía: PED-2026-0082, único por empresa. */
     private String generarCodigo(Long idEmpresa) {
-        return "PED-" + idEmpresa + "-" + System.currentTimeMillis();
+        String prefijo = "PED-" + LocalDate.now(ZONA_NEGOCIO).getYear() + "-";
+        long numero = pedidoRepository.countByIdEmpresaAndCodigoPedidoStartingWith(idEmpresa, prefijo);
+        String codigo;
+        do {
+            numero++;
+            codigo = prefijo + String.format("%04d", numero);
+        } while (pedidoRepository.existsByIdEmpresaAndCodigoPedidoIgnoreCase(idEmpresa, codigo));
+        return codigo;
     }
 
     private void validarFechaComprometida(LocalDate fechaComprometida, LocalDate fechaEmision) {
         if (fechaComprometida.isBefore(fechaEmision)) {
             throw new BadRequestException("La fecha comprometida no puede ser anterior a la fecha de emisión del pedido ("
-                + fechaEmision + ")");
+                + fechaEmision.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")) + ")");
         }
     }
 

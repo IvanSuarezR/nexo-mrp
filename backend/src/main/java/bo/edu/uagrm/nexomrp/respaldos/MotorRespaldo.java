@@ -92,10 +92,11 @@ class MotorRespaldo {
     /**
      * @param reemplazar {@code true}: borra los datos actuales de los módulos y los reemplaza por los del
      *                   respaldo; {@code false}: devuelve cada registro del respaldo a su estado guardado
-     *                   (recrea los borrados y revierte cambios) y conserva lo creado después.
-     * @return filas escritas por tabla.
+     *                   (recrea los borrados y revierte cambios) y conserva lo creado después, salvo en las
+     *                   tablas de estado, que quedan iguales al respaldo.
+     * @return filas escritas por módulo.
      */
-    Map<String, Integer> restaurar(Long idEmpresa, byte[] contenido, List<ModuloRespaldo> modulos, boolean reemplazar) {
+    Map<ModuloRespaldo, Integer> restaurar(Long idEmpresa, byte[] contenido, List<ModuloRespaldo> modulos, boolean reemplazar) {
         JsonNode documento = json.readTree(descomprimir(contenido));
         if (!FORMATO.equals(documento.path("formato").asString())) {
             throw new BadRequestException("El archivo no es un respaldo de NexoMRP.");
@@ -124,11 +125,16 @@ class MotorRespaldo {
                 }
             }
         }
-        Map<String, Integer> escritas = new LinkedHashMap<>();
+        Map<ModuloRespaldo, Integer> escritas = new LinkedHashMap<>();
         for (ModuloRespaldo modulo : modulos) {
+            int filas = 0;
             for (TablaRespaldo tabla : modulo.getTablas()) {
-                escritas.put(tabla.nombre(), escribir(tabla.nombre(), tablas.path(tabla.nombre()), !reemplazar));
+                if (!reemplazar && tabla.esEstado()) {
+                    jdbc.update("DELETE FROM " + tabla.nombre() + " WHERE " + tabla.filtro(null), idEmpresa);
+                }
+                filas += escribir(tabla.nombre(), tablas.path(tabla.nombre()), !reemplazar);
             }
+            escritas.put(modulo, filas);
         }
         if (conTrigger) {
             jdbc.execute("ALTER TABLE movimiento_inventario ENABLE TRIGGER " + TRIGGER_STOCK);
@@ -199,8 +205,47 @@ class MotorRespaldo {
             }
             lote.add(parametros);
         }
+        if (combinar) {
+            quitarRecreados(tabla, columnas, tiposActuales, lote);
+        }
         jdbc.batchUpdate(sql.toString(), lote);
         return lote.size();
+    }
+
+    /**
+     * Un registro borrado y vuelto a crear tiene otra llave primaria pero el mismo valor único (el mismo día
+     * del calendario, el mismo código): se quita para que el del respaldo pueda volver. Si otros datos
+     * dependen de él, la base lo impide y la restauración se cancela entera.
+     */
+    private void quitarRecreados(String tabla, List<String> columnas, Map<String, String> tipos, List<Object[]> lote) {
+        String pk = llavePrimaria(tabla);
+        int posicionPk = columnas.indexOf(pk);
+        Map<String, List<String>> unicas = new LinkedHashMap<>();
+        jdbc.query("SELECT tc.constraint_name, kcu.column_name FROM information_schema.table_constraints tc "
+                        + "JOIN information_schema.key_column_usage kcu ON tc.constraint_name = kcu.constraint_name "
+                        + "AND tc.table_schema = kcu.table_schema AND tc.table_name = kcu.table_name "
+                        + "WHERE tc.constraint_type = 'UNIQUE' AND tc.table_schema = current_schema() AND tc.table_name = ? "
+                        + "ORDER BY tc.constraint_name, kcu.ordinal_position",
+                rs -> {
+                    unicas.computeIfAbsent(rs.getString(1), n -> new ArrayList<>()).add(rs.getString(2));
+                }, tabla);
+        for (List<String> unica : unicas.values()) {
+            if (posicionPk < 0 || !columnas.containsAll(unica)) {
+                continue;
+            }
+            String condicion = unica.stream().map(c -> c + " = CAST(? AS " + tipos.get(c) + ")")
+                    .collect(Collectors.joining(" AND "));
+            List<Object[]> parametros = lote.stream().map(fila -> {
+                Object[] valores = new Object[unica.size() + 1];
+                for (int i = 0; i < unica.size(); i++) {
+                    valores[i] = fila[columnas.indexOf(unica.get(i))];
+                }
+                valores[unica.size()] = fila[posicionPk];
+                return valores;
+            }).toList();
+            jdbc.batchUpdate("DELETE FROM " + tabla + " WHERE " + condicion + " AND " + pk + " <> CAST(? AS "
+                    + tipos.get(pk) + ")", parametros);
+        }
     }
 
     private List<String> columnas(JsonNode nodo) {

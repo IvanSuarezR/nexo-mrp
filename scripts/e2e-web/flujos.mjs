@@ -1,6 +1,7 @@
 // Flujos que modifican datos, en la base temporal: abre cada "Nuevo…" y la edición de la primera fila,
 // llena el formulario como una persona y lo envía. Busca desajustes entre la web y la API.
 import { chromium } from 'playwright';
+import { deMuebles } from './cuentas-ejemplo.mjs';
 import { writeFileSync } from 'node:fs';
 
 const WEB = (process.env.E2E_WEB_URL ?? 'http://localhost:4200').replace(/\/$/, '');
@@ -173,8 +174,8 @@ async function probar(ruta, nombre, abrir, soloVacios) {
 
 await page.goto(`${WEB}/login`, { waitUntil: 'domcontentloaded', timeout: 120000 });
 await page.locator('#login-email').waitFor({ timeout: 90000 });
-await page.fill('#login-email', process.env.DEMO_ADMIN_EMAIL);
-await page.fill('#login-password', process.env.DEMO_ADMIN_PASSWORD);
+await page.fill('#login-email', deMuebles('ADMINISTRADOR').email);
+await page.fill('#login-password', deMuebles('ADMINISTRADOR').clave);
 await page.click('button[type=submit]');
 await page.waitForFunction(() => !location.pathname.startsWith('/login'), null, { timeout: 60000 });
 await quieto(1500);

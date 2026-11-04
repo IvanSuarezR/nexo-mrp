@@ -36,8 +36,20 @@ Todo ocurre en **una sola transacción**: si algo falla, los datos quedan como e
 
 | Modo | Qué hace |
 |---|---|
-| `MODULOS` | Cada registro del respaldo vuelve a su estado guardado (recrea los borrados, revierte cambios); lo creado después se conserva |
+| `MODULOS` | Cada registro del respaldo vuelve a su estado guardado (recrea los borrados, revierte cambios); lo creado después se conserva, salvo en las tablas de estado |
 | `COMPLETA` | Reemplaza todos los datos de la empresa por los del respaldo (requiere un respaldo de todos los módulos) |
+
+**Tablas de estado** (`TablaRespaldo.estado`: `parametro_sistema`, `calendario_fabrica`, `tenant_ui_config`): guardan
+cómo está configurada la empresa, no registros que se acumulan, así que por módulos también quedan iguales al respaldo.
+Sin esto, una empresa que respaldó sin haber personalizado nada (sin fila) no podía volver a la apariencia por defecto.
+Al restaurar, la pantalla vuelve a cargar el tema: antes la base cambiaba y los colores seguían iguales hasta recargar
+(04/11/2026).
+
+**Registros recreados** (`MotorRespaldo.quitarRecreados`): un registro borrado y creado de nuevo tiene otra llave primaria y
+el mismo valor único (el mismo día del calendario, el mismo código). Se quita para que vuelva el del respaldo; si otros datos
+dependen de él, la base lo impide y la restauración se cancela entera, con un mensaje que lo explica.
+
+La **apariencia personal** (`usuario.tema_preferido`, la voz del navegador) no se respalda: es de cada persona.
 
 Detalles: conserva los identificadores originales (`OVERRIDING SYSTEM VALUE`) para que las llaves
 foráneas sigan cuadrando; desactiva dentro de la transacción el disparador de saldos
@@ -48,11 +60,10 @@ empresa antes de escribir.
 
 | Plan | Manual (total o por módulo) | Automático |
 |---|---|---|
-| Gratis | — | — |
-| Básico | Sí | — |
-| Intermedio / Avanzado | Sí | Sí (`plan_suscripcion.backups_automaticos`) |
+| Gratis | Sí | — |
+| Básico, Intermedio y Avanzado | Sí | Sí (`plan_suscripcion.backups_automaticos`) |
 
-`V38` agrega el módulo `RESPALDOS` a Básico, Intermedio y Avanzado. El menú, la ruta y la API lo exigen.
+`V41` da el módulo `RESPALDOS` a todos los planes. El menú, la ruta y la API lo exigen. El Super Admin puede cambiarlo en **Planes**.
 
 ## Respaldos automáticos
 

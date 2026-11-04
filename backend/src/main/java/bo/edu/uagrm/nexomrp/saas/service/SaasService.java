@@ -57,6 +57,9 @@ import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.MovimientoSuscripcion;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.SuscripcionDetalle;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.TenantDetalleResponse;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.UsoRecurso;
+import bo.edu.uagrm.nexomrp.saas.dto.PlataformaDtos.CrearEmpresaRequest;
+import bo.edu.uagrm.nexomrp.saas.dto.PlataformaDtos.EditarEmpresaRequest;
+import bo.edu.uagrm.nexomrp.saas.dto.PlataformaDtos.MovimientoPago;
 import bo.edu.uagrm.nexomrp.saas.model.ConfiguracionUiEmpresa;
 import bo.edu.uagrm.nexomrp.saas.model.Empresa;
 import bo.edu.uagrm.nexomrp.saas.model.PagoAuditoria;
@@ -101,15 +104,7 @@ public class SaasService {
     private final ArticuloRepository articuloRepository;
     private final AlmacenRepository almacenRepository;
     private final TransactionTemplate transactionTemplate;
-
-    @Value("${saas.pagos.banco:Banco Mercantil Santa Cruz}")
-    private String bancoCorporativo;
-
-    @Value("${saas.pagos.cuenta:1000-4567890123}")
-    private String cuentaCorporativa;
-
-    @Value("${saas.pagos.titular:Nexo MRP S.R.L.}")
-    private String titularCorporativo;
+    private final AjustesPlataformaService ajustes;
 
     @Value("${stripe.currency:USD}")
     private String monedaCobro;
@@ -131,7 +126,9 @@ public class SaasService {
             JwtTokenService jwtTokenService,
             ArticuloRepository articuloRepository,
             AlmacenRepository almacenRepository,
-            PlatformTransactionManager transactionManager) {
+            PlatformTransactionManager transactionManager,
+            AjustesPlataformaService ajustes) {
+        this.ajustes = ajustes;
         this.transactionTemplate = new TransactionTemplate(transactionManager);
         this.empresaRepository = empresaRepository;
         this.planSuscripcionRepository = planSuscripcionRepository;
@@ -160,7 +157,7 @@ public class SaasService {
 
     @Transactional(readOnly = true)
     public List<PlanSuscripcionResponse> obtenerPlanesDisponibles() {
-        return planSuscripcionRepository.findAllByOrderByPrecioMensualAsc()
+        return planSuscripcionRepository.findByActivoTrueOrderByPrecioMensualAsc()
                 .stream()
                 .map(this::mapearPlanResponse)
                 .toList();
@@ -211,7 +208,7 @@ public class SaasService {
                 .stream()
                 .limit(50)
                 .map(p -> new MovimientoSuscripcion(p.getId(), p.getFechaUtc(), p.getAccion(),
-                        p.getEstadoAnterior(), p.getEstadoNuevo(), p.getEstadoPagoNuevo(), p.getMotivo(),
+                        p.getEstadoAnterior(), p.getEstadoNuevo(), p.getEstadoPagoNuevo(), motivoLegible(p.getMotivo()),
                         p.getIpOrigen()))
                 .toList();
         List<SolicitudUpgradeResponse> solicitudes = solicitudUpgradeRepository.findByIdEmpresaOrderByIdDesc(empresaId)
@@ -246,13 +243,17 @@ public class SaasService {
             throw new BadRequestException("La vigencia debe terminar hoy o después.");
         }
 
-        String planAnterior = suscripcion.getPlan() == null ? "sin plan" : suscripcion.getPlan().getNombre();
+        String planAnterior = suscripcion.getPlan() == null ? "sin plan" : suscripcion.getPlan().getNombreLegible();
         String estadoAnterior = suscripcion.getEstado();
         String estadoPagoAnterior = suscripcion.getEstadoPago();
         suscripcion.setPlan(plan);
         suscripcion.setPeriodicidad(request.periodicidad());
-        if (request.fechaFin() != null) {
+        if (plan.esGratis()) {
+            suscripcion.setFechaFin(null);
+        } else if (request.fechaFin() != null) {
             suscripcion.setFechaFin(request.fechaFin());
+        } else if (suscripcion.getFechaFin() == null) {
+            suscripcion.setFechaFin(calcularFechaFin(hoy, request.periodicidad()));
         }
         boolean vigente = suscripcion.getFechaFin() == null || !suscripcion.getFechaFin().isBefore(hoy);
         if ("VENCIDA".equalsIgnoreCase(estadoAnterior) && vigente) {
@@ -260,9 +261,11 @@ public class SaasService {
         }
         suscripcionEmpresaRepository.save(suscripcion);
 
-        String motivo = "Ajuste de la plataforma: " + planAnterior + " → " + plan.getNombre() + " ("
-                + request.periodicidad().toLowerCase(Locale.ROOT) + ", vence "
-                + (suscripcion.getFechaFin() == null ? "sin fecha" : suscripcion.getFechaFin()) + "). "
+        String motivo = "Ajuste de la plataforma: " + planAnterior + " → " + plan.getNombreLegible() + " ("
+                + request.periodicidad().toLowerCase(Locale.ROOT) + ", "
+                + (suscripcion.getFechaFin() == null ? "no vence"
+                        : "vence " + suscripcion.getFechaFin().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")))
+                + "). "
                 + request.motivo().trim();
         registrarAuditoriaPago(empresa.getId(), suscripcion.getId(), null, "AJUSTE_SUPER_ADMIN",
                 estadoAnterior, suscripcion.getEstado(), estadoPagoAnterior, suscripcion.getEstadoPago(),
@@ -290,8 +293,7 @@ public class SaasService {
 
         if ("ACTIVA".equals(nuevoEstado)) {
             LocalDate hoy = LocalDate.now();
-            boolean esGratis = suscripcion.getPlan() != null
-                    && "GRATIS".equalsIgnoreCase(suscripcion.getPlan().getNombre());
+            boolean esGratis = suscripcion.getPlan() != null && suscripcion.getPlan().esGratis();
             boolean sinVigencia = suscripcion.getFechaFin() != null
                     && suscripcion.getFechaFin().isBefore(hoy);
             if (!esGratis && ("VENCIDA".equalsIgnoreCase(estadoAnterior) || sinVigencia)) {
@@ -353,7 +355,7 @@ public class SaasService {
                 "ACTIVA",
                 estadoPagoAnterior,
                 "PAGADO",
-                "Pago aprobado por SUPER_ADMIN",
+                "Pago aprobado por el Super Admin",
                 ipOrigen);
 
         LOGGER.info("Pago SaaS aprobado para empresa {} por usuario {}.", empresa.getId(), usuarioActualId());
@@ -366,7 +368,7 @@ public class SaasService {
             String ipOrigen) {
         String estadoAnterior = suscripcion.getEstado();
         String estadoPagoAnterior = suscripcion.getEstadoPago();
-        String planNombre = solicitud.getPlanSolicitado().getNombre();
+        String planNombre = solicitud.getPlanSolicitado().getNombreLegible();
         LocalDate hoy = LocalDate.now();
 
         suscripcion.setPlan(solicitud.getPlanSolicitado());
@@ -395,7 +397,7 @@ public class SaasService {
                 "ACTIVA",
                 estadoPagoAnterior,
                 "PAGADO",
-                "Upgrade a " + planNombre + " aprobado por SUPER_ADMIN",
+                "Cambio al plan " + planNombre + " aprobado por el Super Admin",
                 ipOrigen);
 
         LOGGER.info("Solicitud de upgrade SaaS aprobada para empresa {} por usuario {}.",
@@ -543,8 +545,8 @@ public class SaasService {
     public PaymentIntentResponse crearPaymentIntent(CrearPaymentIntentRequest request) {
         PlanSuscripcion plan = planSuscripcionRepository.findById(request.planId())
                 .orElseThrow(() -> new NotFoundException("Plan de suscripción no encontrado."));
-        if (plan.getNombre() == null || "GRATIS".equalsIgnoreCase(plan.getNombre())) {
-            throw new BadRequestException("El plan GRATIS no requiere un intento de pago.");
+        if (plan.esGratis()) {
+            throw new BadRequestException("El plan gratuito no requiere un intento de pago.");
         }
 
         String periodicidad = normalizarPeriodicidad(request.periodicidad());
@@ -580,8 +582,8 @@ public class SaasService {
     public InfoPagoQrResponse obtenerInfoPagoQr(Long planId, String periodo, String nit) {
         PlanSuscripcion plan = planSuscripcionRepository.findById(planId)
                 .orElseThrow(() -> new NotFoundException("Plan de suscripción no encontrado."));
-        if (plan.getNombre() == null || "GRATIS".equalsIgnoreCase(plan.getNombre())) {
-            throw new BadRequestException("El plan GRATIS no requiere pago.");
+        if (plan.esGratis()) {
+            throw new BadRequestException("El plan gratuito no requiere pago.");
         }
         String periodicidad = normalizarPeriodicidad(periodo);
         BigDecimal monto = obtenerPrecio(plan, periodicidad);
@@ -589,10 +591,10 @@ public class SaasService {
         String nitGlosa = nit == null || nit.isBlank() ? "NIT" : nit.trim().replaceAll("[^A-Za-z0-9]", "");
         String glosa = "NEXO-" + nitGlosa + "-" + plan.getNombre().toUpperCase(Locale.ROOT);
         String payload = String.join("|",
-                "NEXOMRP", bancoCorporativo, cuentaCorporativa, titularCorporativo,
+                "NEXOMRP", ajustes.banco(), ajustes.cuenta(), ajustes.titular(),
                 monto.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString(), moneda, glosa);
         return new InfoPagoQrResponse(
-                monto, moneda, bancoCorporativo, cuentaCorporativa, titularCorporativo, glosa, payload);
+                monto, moneda, ajustes.banco(), ajustes.cuenta(), ajustes.titular(), glosa, payload);
     }
 
     private Long resolverEmpresaId(Authentication authentication) {
@@ -690,7 +692,10 @@ public class SaasService {
                 if (!resultado.exitoso()) {
                     throw new BadRequestException("Pago rechazado: " + resultado.mensaje());
                 }
-                return new PagoValidado(metodo, null, referencia, "PENDIENTE_VERIFICACION");
+                // El banco no avisa a NexoMRP. Con la aprobación automática se confía en el comprobante y el
+                // Super Admin lo revisa después en Pagos; sin ella, queda esperando su aprobación.
+                return new PagoValidado(metodo, null, referencia,
+                        ajustes.aprobarComprobantes() ? "PAGADO" : "PENDIENTE_VERIFICACION");
             }
             default -> throw new BadRequestException("El método de pago debe ser TARJETA, QR o TRANSFERENCIA.");
         }
@@ -709,9 +714,8 @@ public class SaasService {
         PlanSuscripcion nuevoPlan = planSuscripcionRepository.findById(request.nuevoPlanId())
                 .orElseThrow(() -> new NotFoundException("Plan de suscripción no encontrado."));
 
-        int nivelActual = nivelPlan(suscripcion.getPlan().getNombre());
-        int nivelNuevo = nivelPlan(nuevoPlan.getNombre());
-        if (nivelNuevo <= nivelActual) {
+        if (!nuevoPlan.isActivo()
+                || nuevoPlan.getPrecioMensual().compareTo(suscripcion.getPlan().getPrecioMensual()) <= 0) {
             throw new BadRequestException("Solo se permite cambiar a un plan superior al actual.");
         }
 
@@ -758,10 +762,97 @@ public class SaasService {
         suscripcion.setPaymentIntentId(pago.paymentIntentId());
         suscripcion.setReferenciaPago(pago.referencia());
         suscripcion.setEstadoPago(pago.estadoPago());
+        String estadoAnterior = suscripcion.getEstado();
         suscripcion.setEstado("ACTIVA");
         suscripcionEmpresaRepository.save(suscripcion);
+        registrarCobro(empresaId, suscripcion.getId(), estadoAnterior, pago, nuevoPlan, periodicidad, monto);
 
         return obtenerMiSuscripcion(empresaId);
+    }
+
+    /** El cobro que no pasa por una aprobación (tarjeta o comprobante aprobado solo) queda en Pagos. */
+    private void registrarCobro(Long empresaId, Long suscripcionId, String estadoAnterior, PagoValidado pago,
+            PlanSuscripcion plan, String periodicidad, BigDecimal monto) {
+        boolean tarjeta = "TARJETA".equals(pago.metodo());
+        String detalle = "Plan " + plan.getNombreLegible() + " · " + periodicidad.toLowerCase(Locale.ROOT) + " · "
+                + monedaCobro.toUpperCase(Locale.ROOT) + " " + monto.setScale(2, java.math.RoundingMode.HALF_UP)
+                + (tarjeta ? " · cobrado con tarjeta"
+                        : " · comprobante " + pago.referencia() + " aprobado automáticamente: confírmalo en el extracto");
+        registrarAuditoriaPago(empresaId, suscripcionId, null, tarjeta ? "PAGO_TARJETA" : "PAGO_COMPROBANTE",
+                estadoAnterior, "ACTIVA", null, "PAGADO", detalle, null);
+    }
+
+    /** La auditoría de pagos no se reescribe: los motivos viejos se leen con la fecha como hoy, 01/05/2027. */
+    private static String motivoLegible(String motivo) {
+        return motivo == null ? null : motivo.replaceAll("\\b(\\d{4})-(\\d{2})-(\\d{2})\\b", "$3/$2/$1");
+    }
+
+    /** Cobros y decisiones de pago de todas las empresas, del más reciente al más antiguo. */
+    @Transactional(readOnly = true)
+    public List<MovimientoPago> movimientosDePago() {
+        Map<Long, String> empresas = new java.util.HashMap<>();
+        empresaRepository.findAll().forEach(e -> empresas.put(e.getId(), e.getRazonSocial()));
+        return pagoAuditoriaRepository.findTop300ByOrderByIdDesc().stream()
+                .map(p -> new MovimientoPago(p.getId(), p.getFechaUtc(), p.getIdEmpresa(),
+                        empresas.getOrDefault(p.getIdEmpresa(), "Empresa " + p.getIdEmpresa()), p.getAccion(),
+                        p.getEstadoNuevo(), p.getEstadoPagoNuevo(), motivoLegible(p.getMotivo())))
+                .toList();
+    }
+
+    /**
+     * Alta de una empresa con su Admin desde la consola, sin pago (clientes atendidos en persona, cortesías).
+     * La vigencia la elige el Super Admin; sin fecha, la que corresponde a la periodicidad.
+     */
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public TenantDetalleResponse crearEmpresaDesdePlataforma(CrearEmpresaRequest datos, String ipOrigen) {
+        String nit = datos.nit().trim();
+        String correo = datos.adminEmail().trim().toLowerCase(Locale.ROOT);
+        if (empresaRepository.existsByNit(nit) || usuarioRepository.existsByEmailIgnoreCase(correo)) {
+            throw new ConflictException("El NIT o el correo ya están registrados");
+        }
+        PlanSuscripcion plan = planSuscripcionRepository.findById(datos.planId())
+                .orElseThrow(() -> new NotFoundException("El plan elegido no existe."));
+        LocalDate hoy = LocalDate.now();
+        if (datos.fechaFin() != null && datos.fechaFin().isBefore(hoy)) {
+            throw new BadRequestException("La vigencia debe terminar hoy o después.");
+        }
+        String periodicidad = datos.periodicidad() == null ? "MENSUAL" : datos.periodicidad();
+        LocalDate fin = plan.esGratis() ? null
+                : datos.fechaFin() != null ? datos.fechaFin() : calcularFechaFin(hoy, periodicidad);
+        RegistroEmpresaRequest registro = new RegistroEmpresaRequest(nit, datos.razonSocial(), null, null,
+                datos.tipoRubro(), plan.getId(), "PLATAFORMA", null, null, datos.adminNombre(), datos.adminApellido(),
+                correo, datos.adminPassword(), datos.adminTelefono(), periodicidad, null, 5, 1, 12, "POR_LOTES", null,
+                datos.correoEmpresa(), datos.telefonoEmpresa(), datos.ciudad());
+        Long[] ids = crearEmpresaYAdmin(registro, plan, hoy, fin, periodicidad, "PLATAFORMA", BigDecimal.ZERO, null);
+        return transactionTemplate.execute(status -> {
+            suscripcionEmpresaRepository.findFirstByEmpresaIdOrderByIdDesc(ids[0]).ifPresent(s -> {
+                s.setEstadoPago("PAGADO");
+                registrarAuditoriaPago(ids[0], s.getId(), null, "ALTA_PLATAFORMA", "SIN_SUSCRIPCION", "ACTIVA", null,
+                        "PAGADO", "Alta desde la consola con el plan " + plan.getNombreLegible() + ". " + datos.motivo().trim(),
+                        ipOrigen);
+            });
+            return obtenerDetalleTenant(ids[0]);
+        });
+    }
+
+    public TenantDetalleResponse editarEmpresa(Long empresaId, EditarEmpresaRequest datos) {
+        Empresa empresa = empresaRepository.findById(empresaId)
+                .filter(Empresa::isActivo)
+                .orElseThrow(() -> new NotFoundException("Empresa no encontrada."));
+        String nit = datos.nit().trim();
+        if (!nit.equals(empresa.getNit()) && empresaRepository.existsByNit(nit)) {
+            throw new ConflictException("Ya existe otra empresa con ese NIT.");
+        }
+        empresa.setRazonSocial(datos.razonSocial().trim());
+        empresa.setNit(nit);
+        if (textoOpcional(datos.tipoRubro()) != null) {
+            empresa.setTipoRubro(datos.tipoRubro().trim());
+        }
+        empresa.setCiudad(textoOpcional(datos.ciudad()));
+        empresa.setCorreoContacto(textoOpcional(datos.correoContacto()));
+        empresa.setTelefono(textoOpcional(datos.telefono()));
+        empresaRepository.save(empresa);
+        return obtenerDetalleTenant(empresaId);
     }
 
     private void validarUpgradeSinPendientes(Long empresaId, SuscripcionEmpresa suscripcion) {
@@ -803,14 +894,6 @@ public class SaasService {
      * ofrece coincide siempre con lo que el plan habilita.
      */
     public PlanSuscripcionResponse mapearPlanResponse(PlanSuscripcion plan) {
-        String nombre = plan.getNombre() != null ? plan.getNombre().toUpperCase(Locale.ROOT) : "";
-        String descripcion = switch (nombre) {
-            case "GRATIS" -> "Prueba NexoMRP 14 días sin tarjeta: catálogo, BOM e inventario para todo tu equipo.";
-            case "BASICO" -> "Para talleres y pymes que venden por pedido y controlan su inventario.";
-            case "INTERMEDIO" -> "Planificación completa: plan maestro, MRP y reportes para la mediana industria.";
-            case "AVANZADO" -> "Todo NexoMRP sin límite de usuarios ni artículos, con consultas de reportes por voz.";
-            default -> "Plan de suscripción de NexoMRP.";
-        };
         Set<String> modulos = plan.getModulos() != null ? plan.getModulos() : Set.of();
         List<String> caracteristicas = new ArrayList<>();
         caracteristicas.add(capacidad(plan.getMaxUsuarios(), "usuario", "usuarios"));
@@ -827,10 +910,19 @@ public class SaasService {
                     : "Respaldos manuales con restauración por módulo");
         }
         caracteristicas.addAll(BENEFICIOS_COMUNES);
-        if ("GRATIS".equals(nombre)) {
-            caracteristicas.add("14 días de prueba, sin tarjeta");
+        if (plan.esGratis()) {
+            caracteristicas.add("Sin tarjeta y sin vencimiento");
         }
-        return PlanSuscripcionResponse.from(plan, descripcion, caracteristicas);
+        return PlanSuscripcionResponse.from(plan, descripcionDe(plan), caracteristicas);
+    }
+
+    public String descripcionDe(PlanSuscripcion plan) {
+        return plan.getDescripcion() != null ? plan.getDescripcion() : "Plan de suscripción de NexoMRP.";
+    }
+
+    /** Qué aporta un módulo, en palabras de quien lo compra. */
+    public String beneficioDeModulo(String modulo) {
+        return "RESPALDOS".equals(modulo) ? "Respaldos con restauración por módulo" : BENEFICIO_MODULO.get(modulo);
     }
 
     /** "Hasta 2.000 artículos" o "Artículos ilimitados" si el plan no tiene tope. */
@@ -844,6 +936,9 @@ public class SaasService {
 
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public AuthDtos.LoginResponse registrarEmpresa(RegistroEmpresaRequest request) {
+        if (!ajustes.registroAbierto()) {
+            throw new ConflictException("El registro de empresas nuevas está cerrado por ahora. Escribe a soporte.");
+        }
         String nitClean = request.nit().trim();
         String emailClean = request.adminEmail().trim().toLowerCase(Locale.ROOT);
 
@@ -859,9 +954,12 @@ public class SaasService {
         PlanSuscripcion plan = planSuscripcionRepository.findById(request.planId())
                 .orElseThrow(
                         () -> new NotFoundException("Plan de suscripción no encontrado con ID: " + request.planId()));
+        if (!plan.isActivo()) {
+            throw new BadRequestException("Ese plan ya no se ofrece. Elige otro.");
+        }
 
         // 4. Determinar vigencia, periodicidad y monto según tipo de plan
-        boolean esGratis = plan.getNombre().equalsIgnoreCase("GRATIS");
+        boolean esGratis = plan.esGratis();
         LocalDate fechaInicio = LocalDate.now();
         LocalDate fechaFin;
         BigDecimal montoACobrar;
@@ -870,9 +968,9 @@ public class SaasService {
         PagoValidado pagoValidado = null;
 
         if (esGratis) {
-            fechaFin = fechaInicio.plusDays(14); // Período de prueba de 14 días
+            fechaFin = null; // El plan gratuito no vence: lo limita su volumen.
             montoACobrar = BigDecimal.ZERO;
-            metodoPago = "TRIAL_14_DIAS";
+            metodoPago = "GRATIS";
             periodicidad = "MENSUAL";
         } else {
             if (request.periodicidad() != null && !request.periodicidad().isBlank()
@@ -905,6 +1003,29 @@ public class SaasService {
                     montoACobrar);
             metodoPago = pagoValidado.metodo();
         }
+
+        Long[] ids = crearEmpresaYAdmin(request, plan, fechaInicio, fechaFin, periodicidad, metodoPago,
+                montoACobrar, pagoValidado);
+        Long adminId = ids[1];
+
+        // 11. Generar token y respuesta de autenticación
+        return transactionTemplate.execute(status -> {
+            Usuario admin = usuarioRepository.findById(adminId).orElseThrow();
+            IssuedToken token = jwtTokenService.issue(admin);
+            return new AuthDtos.LoginResponse(
+                    token.value(),
+                    "Bearer",
+                    token.expiresAt(),
+                    CurrentUserResponse.from(admin));
+        });
+    }
+
+    /** Empresa, suscripción, Admin y datos iniciales. Devuelve el id de la empresa y el del Admin. */
+    private Long[] crearEmpresaYAdmin(RegistroEmpresaRequest request, PlanSuscripcion plan, LocalDate fechaInicio,
+            LocalDate fechaFin, String periodicidad, String metodoPago, BigDecimal montoACobrar,
+            PagoValidado pagoValidado) {
+        String nitClean = request.nit().trim();
+        String emailClean = request.adminEmail().trim().toLowerCase(Locale.ROOT);
 
         // 5. Determinar código y slug de empresa
         String codigoEmpresa = (request.codigoEmpresa() != null && !request.codigoEmpresa().isBlank())
@@ -957,6 +1078,10 @@ public class SaasService {
                 suscripcion.setEstadoPago(pagoFinal.estadoPago());
             }
             suscripcionEmpresaRepository.save(suscripcion);
+            if (pagoFinal != null && "PAGADO".equals(pagoFinal.estadoPago())) {
+                registrarCobro(empresa.getId(), suscripcion.getId(), "SIN_SUSCRIPCION", pagoFinal, plan, periodicidad,
+                        montoACobrar);
+            }
 
             configuracionUiEmpresaRepository.save(new ConfiguracionUiEmpresa(empresa));
 
@@ -1003,17 +1128,7 @@ public class SaasService {
         } finally {
             TenantContext.clear();
         }
-
-        // 11. Generar token y respuesta de autenticación
-        return transactionTemplate.execute(status -> {
-            Usuario admin = usuarioRepository.findById(adminId).orElseThrow();
-            IssuedToken token = jwtTokenService.issue(admin);
-            return new AuthDtos.LoginResponse(
-                    token.value(),
-                    "Bearer",
-                    token.expiresAt(),
-                    CurrentUserResponse.from(admin));
-        });
+        return ids;
     }
 
     private void eliminarEmpresaRecienCreada(Long empresaId, Long adminId) {
@@ -1151,19 +1266,6 @@ public class SaasService {
                     : plan.getPrecioMensual().multiply(BigDecimal.valueOf(12));
         }
         return plan.getPrecioMensual();
-    }
-
-    private int nivelPlan(String nombre) {
-        if (nombre == null) {
-            return -1;
-        }
-        return switch (nombre.toUpperCase(Locale.ROOT)) {
-            case "GRATIS" -> 0;
-            case "BASICO" -> 1;
-            case "INTERMEDIO" -> 2;
-            case "AVANZADO" -> 3;
-            default -> -1;
-        };
     }
 
     @Transactional(readOnly = true)

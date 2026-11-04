@@ -4,32 +4,34 @@
 
 | | Gratis | Básico | Intermedio | Avanzado |
 |---|---|---|---|---|
-| Precio | Prueba de 14 días | USD 19 al mes o 182,40 al año | USD 49 al mes o 470,40 al año | USD 99 al mes o 950,40 al año |
-| Usuarios | 5 | 15 | 40 | Sin límite |
+| Precio | Sin costo y sin vencimiento | USD 19 al mes o 182,40 al año | USD 49 al mes o 470,40 al año | USD 99 al mes o 950,40 al año |
+| Usuarios | 3 | 15 | 40 | Sin límite |
 | Almacenes | 2 | 5 | 15 | 50 |
-| Artículos | 300 | 2.000 | 10.000 | Sin límite |
+| Artículos | 100 | 2.000 | 10.000 | Sin límite |
 | Catálogo, BOM, inventario, alertas y respaldos manuales | ✓ | ✓ | ✓ | ✓ |
-| Pedidos de clientes y proveedores | | ✓ | ✓ | ✓ |
+| Pedidos de clientes, plan maestro, ATP y MRP | ✓ | ✓ | ✓ | ✓ |
+| Proveedores | | ✓ | ✓ | ✓ |
 | Respaldos automáticos | | ✓ | ✓ | ✓ |
-| Plan maestro, ATP, MRP, reportes y tablero BI | | | ✓ | ✓ |
-| Asistente de reportes por voz | | | | ✓ |
+| Reportes, consultas y tablero BI | | | ✓ | ✓ |
+| Reportes en lenguaje natural y por voz | | | | ✓ |
 
 Todos los planes incluyen roles y permisos, bitácora de auditoría, personalización y la app móvil.
-La facturación anual cuesta 20 % menos que doce meses.
+La facturación anual cuesta 20 % menos que doce meses. El plan Gratis trae el ciclo MRP completo: lo
+limita el volumen, no la planificación. El Super Admin puede cambiar estos valores desde **Planes**.
 
 ## 2.2 Registrar tu empresa
 
-1. En la página de inicio pulsa **Comenzar gratis** para la prueba de 14 días, o abre **Planes**,
+1. En la página de inicio pulsa **Comenzar gratis** para empezar con el plan Gratis, o abre **Planes**,
    elige **Facturación Mensual** o **Facturación Anual** y pulsa **Elegir {plan}** en el plan que
    quieras. Cada tarjeta muestra sus límites y lo que agrega frente al plan anterior.
 2. En **Crea tu cuenta** escribe tu **Nombre**, **Apellidos**, **Correo de trabajo** y una
    **Contraseña** de al menos 8 caracteres. Serás el Admin de la empresa.
-3. Pulsa **Comenzar prueba gratis de 14 días →** o, si elegiste un plan, **Continuar con los datos
+3. Pulsa **Crear mi cuenta gratis →** o, si elegiste un plan, **Continuar con los datos
    de la empresa →**.
 4. En **Tu fábrica o empresa** completa **Nombre de la empresa o fábrica**, **NIT** (7 a 12 dígitos),
    **Ciudad**, **Correo de la empresa**, **Teléfono de la empresa** y **Rubro / Tipo de
    manufactura**.
-5. Pulsa **Crear mi espacio de trabajo →** (prueba gratis) o **Crear mi espacio y pagar →** (plan
+5. Pulsa **Crear mi espacio de trabajo →** (plan Gratis) o **Crear mi espacio y pagar →** (plan
    elegido).
 6. Con un plan elegido se abre **Mi suscripción** con el pago de ese plan listo (paso **2. Paga**):
    sigue desde el paso 5 de [2.4](#24-mejorar-el-plan).
@@ -63,9 +65,10 @@ La facturación anual cuesta 20 % menos que doce meses.
      transacción** de tu comprobante (al menos 6 letras o dígitos).
 6. Revisa **Tu pedido** (plan, periodo, ahorro y total) y pulsa **Pagar USD …** (tarjeta) o **Enviar
    comprobante** (QR o transferencia).
-7. Si pagaste por QR o transferencia, **Mi suscripción** muestra "Cambio al plan … pendiente de
-   verificación" con el monto, el comprobante y la fecha. Sigues con tu plan actual hasta que el
-   equipo de NexoMRP confirme el pago.
+7. Si pagaste por QR o transferencia y la plataforma aprueba los comprobantes sola, el plan cambia al
+   momento y el equipo de NexoMRP lo revisa después con su extracto. Si esa aprobación está apagada,
+   **Mi suscripción** muestra "Cambio al plan … pendiente de verificación" con el monto, el comprobante
+   y la fecha, y sigues con tu plan actual hasta que lo confirmen.
 8. Cuando el pago se confirma, los módulos nuevos aparecen al abrir **Mi suscripción** o al recargar
    la página.
 
@@ -77,10 +80,10 @@ NexoMRP.
 
 ## 2.5 Si la suscripción no está activa
 
-- **Pago pendiente de verificación**: una empresa que se registró pagando por QR o transferencia
-  espera a que el equipo de NexoMRP apruebe el pago. Mientras tanto, al abrir cualquier pantalla de
-  trabajo aparece ese aviso y NexoMRP lleva a **Mi suscripción**.
-- **Suscripción inactiva**: si el plan venció (por ejemplo, al terminar la prueba de 14 días) o la
-  empresa fue suspendida, aparece "Tu plan ha vencido o no está activo" y NexoMRP lleva a **Mi
+- **Pago pendiente de verificación**: si la aprobación automática de comprobantes está apagada, una
+  empresa que se registró pagando por QR o transferencia espera a que el equipo de NexoMRP apruebe el
+  pago. Mientras tanto, al abrir cualquier pantalla de trabajo aparece ese aviso y NexoMRP lleva a
+  **Mi suscripción**.
+- **Suscripción inactiva**: si un plan de pago venció o la empresa fue suspendida, aparece "Tu plan ha vencido o no está activo" y NexoMRP lleva a **Mi
   suscripción**. El Admin puede pagar o mejorar el plan desde ahí. Si la empresa fue suspendida,
   debe comunicarse con el equipo de NexoMRP.

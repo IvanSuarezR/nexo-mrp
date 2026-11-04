@@ -519,6 +519,42 @@ class ReportIntegrationTest {
                         .content("{\"prompt\": \"receta de cocina para el domingo\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.entendido").value(false));
+
+        // El almacén se reconoce por la palabra que lo distingue, aunque venga en plural.
+        TenantContext.setTenantId(1L);
+        Almacen terminados = new Almacen("Almacén de Producto Terminado");
+        terminados.setActivo(true);
+        almacenRepository.save(terminados);
+        mockMvc.perform(post("/api/reportes/qbe/interpretar")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"prompt\": \"stock del almacén de terminados\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.consulta.entidad").value("INVENTARIO_STOCK"))
+                .andExpect(jsonPath("$.consulta.filtros[0].valor").value("Almacén de Producto Terminado"));
+
+        // Sin el modelo, el intérprete local también entiende lo que se dice hablando.
+        record Frase(String texto, String entidad, String campo, String valor) { }
+        for (Frase frase : List.of(
+                new Frase("cuántos tornillos tenemos", "INVENTARIO_STOCK", "descripcionArticulo", "tornillo"),
+                new Frase("nos queda pino", "INVENTARIO_STOCK", "descripcionArticulo", "pino"),
+                new Frase("cuántas sillas nos pidieron", "LINEAS_PEDIDO", "descripcionArticulo", "silla"),
+                new Frase("qué ajustes de inventario se hicieron este mes", "MOVIMIENTOS_INVENTARIO", "tipo", "AJUSTE"),
+                new Frase("qué tengo que pedirle a los proveedores", "ORDENES_MRP", "tipoOrden", "COMPRA"),
+                new Frase("artículos de clase A que se compran", "ARTICULOS", "clasificacionAbc", "A"),
+                new Frase("quién me vende pino", "PROVEEDORES", "descripcionArticulo", "pino"),
+                new Frase("qué pedidos hay que entregar en noviembre", "PEDIDOS_CLIENTE", "fechaComprometida",
+                        java.time.LocalDate.now().getYear() + "-11-01"),
+                new Frase("dame el plan maestro de este mes", "PLAN_MPS", "anio", String.valueOf(java.time.LocalDate.now().get(java.time.temporal.IsoFields.WEEK_BASED_YEAR))))) {
+            mockMvc.perform(post("/api/reportes/qbe/interpretar")
+                            .header("Authorization", "Bearer " + tokenReportes)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"prompt\": \"" + frase.texto() + "\"}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.consulta.entidad").value(frase.entidad()))
+                    .andExpect(jsonPath("$.consulta.filtros[?(@.campo == '" + frase.campo() + "')].valor")
+                            .value(org.hamcrest.Matchers.hasItem(frase.valor())));
+        }
     }
 
     @Test
@@ -678,6 +714,17 @@ class ReportIntegrationTest {
                     .andExpect(status().isOk())
                     .andExpect(header().string("Content-Type", org.hamcrest.Matchers.containsString("pdf")));
         }
+    }
+
+    @Test
+    void testUnaSimulacionNoEsLaCorridaVigente() {
+        Long empresa = 1L;
+        bo.edu.uagrm.nexomrp.mrp.MrpCorrida oficial = corridaRepository.save(new bo.edu.uagrm.nexomrp.mrp.MrpCorrida(empresa, "OFICIAL-1",
+                bo.edu.uagrm.nexomrp.mrp.TipoCorrida.OFICIAL, bo.edu.uagrm.nexomrp.mrp.EstadoCorrida.COMPLETADA, null));
+        corridaRepository.save(new bo.edu.uagrm.nexomrp.mrp.MrpCorrida(empresa, "SIMULACION-1",
+                bo.edu.uagrm.nexomrp.mrp.TipoCorrida.SIMULACION, bo.edu.uagrm.nexomrp.mrp.EstadoCorrida.COMPLETADA, null));
+
+        assertEquals(oficial.getId(), corridaRepository.corridaVigente(empresa).orElseThrow().getId());
     }
 
     @Test

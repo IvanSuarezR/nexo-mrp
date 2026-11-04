@@ -1,5 +1,9 @@
 """Atajos para describir una empresa de demostración en tablas cortas (ver datos_muebles.py)."""
 
+# Clave pública de TODAS las cuentas de las empresas de ejemplo, a pedido del equipo, para presentar y probar:
+# son empresas ficticias, sin datos reales. La del Super Admin no: esa sigue en los secretos del despliegue.
+CLAVE_EJEMPLO = '12345678'
+
 # Merma habitual por tipo de material (%): la madera y la tela se recortan, los líquidos se pierden al aplicar.
 MERMAS = {'madera': 3, 'tela': 5, 'liquido': 5, 'tornillo': 2, 'espuma': 2}
 
@@ -48,7 +52,7 @@ def correo(persona_o_nombre, dominio):
     return f'{limpio}@{dominio}'
 
 
-def persona(clave, nombre, apellido, telefono, rol, dominio=None, variable=None, activo=True):
-    """Integrante del equipo. Con `variable` el correo y la clave salen de esas variables de entorno."""
+def persona(clave, nombre, apellido, telefono, rol, dominio, activo=True):
+    """Integrante del equipo: entra con su correo y la clave de ejemplo."""
     return {'clave': clave, 'nombre': nombre, 'apellido': apellido, 'telefono': telefono, 'rol': rol, 'activo': activo,
-            'variable': variable, 'email': None if variable else correo(f'{nombre} {apellido}', dominio)}
+            'email': correo(f'{nombre} {apellido}', dominio)}

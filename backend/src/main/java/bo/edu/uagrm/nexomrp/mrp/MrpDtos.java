@@ -9,6 +9,9 @@ public final class MrpDtos {
     private MrpDtos() {
     }
 
+    public record CambiarEstadoOrdenRequest(@jakarta.validation.constraints.NotNull EstadoOrdenMrp estado) {
+    }
+
     public record EjecutarMrpRequest(
             String codigo,
             String tipo,

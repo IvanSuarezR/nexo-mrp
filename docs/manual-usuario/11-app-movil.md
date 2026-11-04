@@ -91,7 +91,20 @@ para el siguiente artículo.
 - **Alertas**: activa **Solo no leídas** para ver las pendientes. Toca una alerta para marcarla como
   leída, o el ícono de arriba para marcarlas todas.
 
+**Preguntar** (plan Avanzado) responde como lo haría tu equipo: "¿Qué me falta comprar esta semana?", "¿Cuánto hay de
+barniz?", "¿Qué pedidos están atrasados?". Escribe la pregunta o díctala con el micrófono del teclado y toca
+**Preguntar**. La respuesta dice cuántos hay y muestra los primeros; para exportar, usa Reportes en la web.
+
+En **Planificación MRP**, quien puede ejecutar el MRP mantiene pulsada una orden para **Liberar la orden**,
+**Cancelar la orden** o **Reabrir la orden**.
+
 ## 11.8 Empresas (Super Admin)
+
+**Nueva empresa** crea una empresa con su Admin sin pasar por un pago. Al tocar una empresa se abren sus
+miembros: **Nuevo miembro**, **Editar** y **Desactivar cuenta** o **Activar cuenta**. **Pagos** lista los
+cobros de todas las empresas y tiene el interruptor **Aprobar QR y transferencia automáticamente**. **Planes**
+muestra el precio, los límites y las empresas de cada plan; se editan en la web.
+
 
 El Super Admin ve en el Inicio las cifras de la plataforma (**Empresas**, **Activas** y **Pagos por
 verificar**) y la opción **Empresas**: la cantidad de empresas, las activas y las **por atender**
@@ -102,7 +115,7 @@ estado, vencimiento y consumo. Las que esperan algo de ti aparecen primero.
   motivo).
 - **Más acciones** (⋮) ofrece **Suspender empresa** o **Reactivar empresa**, con su motivo.
 
-El ajuste de la suscripción, los miembros y las bitácoras de las empresas se manejan en la web
+El ajuste de la suscripción, la edición de los planes y las bitácoras se manejan en la web
 ([capítulo 3](03-super-admin.md)).
 
 ## 11.9 Ayuda: el asistente de la app

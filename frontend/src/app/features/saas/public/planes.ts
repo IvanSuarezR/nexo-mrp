@@ -18,7 +18,7 @@ import { ButtonModule } from 'primeng/button';
 import { TagModule } from 'primeng/tag';
 import { ProgressSpinner } from 'primeng/progressspinner';
 import { SaasApiService } from '../data/saas-api.service';
-import { PlanSuscripcionResponse } from '../data/saas.models';
+import { PlanSuscripcionResponse, nombrePlan } from '../data/saas.models';
 import { CompararPlanes } from '../shared/comparar-planes';
 import { INCLUIDO_EN_TODOS, ResumenPlan, resumirPlanes } from '../shared/planes-resumen';
 import { SeccionesPublicas } from './secciones-publicas.service';
@@ -40,7 +40,7 @@ import { SeccionesPublicas } from './secciones-publicas.service';
           Elige el plan ideal para tu empresa
         </h1>
         <p class="text-base sm:text-lg text-slate-600 max-w-xl mx-auto">
-          Prueba gratis 14 días sin tarjeta y elige el plan que acompañe el crecimiento de tu planta.
+          Empieza gratis, sin tarjeta y sin vencimiento, y elige el plan que acompañe el crecimiento de tu planta.
         </p>
 
         <!-- Switch Mensual / Anual -->
@@ -113,7 +113,7 @@ import { SeccionesPublicas } from './secciones-publicas.service';
                 <!-- Encabezado de Plan -->
                 <div class="flex items-center justify-between mb-3">
                   <h2 class="text-xl font-black text-slate-900 tracking-tight">
-                    {{ plan.nombre }}
+                    {{ nombre(plan.nombre) }}
                   </h2>
                   <div class="w-8 h-8 rounded-lg flex items-center justify-center text-sm"
                     [ngClass]="esMasPopular(plan) ? 'bg-blue-100 text-blue-600' : 'bg-slate-100 text-slate-600'">
@@ -128,10 +128,10 @@ import { SeccionesPublicas } from './secciones-publicas.service';
 
                 <!-- Bloque de Precio -->
                 <div class="mb-6 pt-4 border-t border-slate-100">
-                  @if (plan.nombre.toUpperCase() === 'GRATIS') {
+                  @if (esGratis(plan)) {
                     <div class="flex items-baseline gap-1">
                       <span class="text-4xl font-black text-slate-900">&#36;0</span>
-                      <span class="text-xs font-bold text-slate-400">/ 14 días</span>
+                      <span class="text-xs font-bold text-slate-400">/ siempre</span>
                     </div>
                     <p class="text-meta text-emerald-600 font-semibold mt-1">Sin tarjeta de crédito</p>
                   } @else {
@@ -190,11 +190,11 @@ import { SeccionesPublicas } from './secciones-publicas.service';
                 class="w-full py-3 px-4 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer text-center"
                 [ngClass]="{
                   'bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-500/25 hover:-translate-y-0.5': esMasPopular(plan),
-                  'bg-slate-900 hover:bg-slate-800 text-white': plan.nombre.toUpperCase() === 'GRATIS',
-                  'border border-blue-600 text-blue-600 hover:bg-blue-50': !esMasPopular(plan) && plan.nombre.toUpperCase() !== 'GRATIS'
+                  'bg-slate-900 hover:bg-slate-800 text-white': esGratis(plan),
+                  'border border-blue-600 text-blue-600 hover:bg-blue-50': !esMasPopular(plan) && !esGratis(plan)
                 }"
               >
-                {{ plan.nombre.toUpperCase() === 'GRATIS' ? 'Comenzar gratis' : 'Elegir ' + plan.nombre }}
+                {{ esGratis(plan) ? 'Comenzar gratis' : 'Elegir ' + nombre(plan.nombre) }}
               </button>
 
             </div>
@@ -233,6 +233,8 @@ export class PlanesPage implements OnInit {
   private readonly router = inject(Router);
 
   readonly planes = signal<PlanSuscripcionResponse[]>([]);
+  protected readonly nombre = nombrePlan;
+  protected readonly esGratis = (plan: PlanSuscripcionResponse): boolean => !plan.precioMensual;
   readonly loading = signal(true);
   readonly errorMsg = signal<string | null>(null);
   readonly periodo = signal<'MENSUAL' | 'ANUAL'>('MENSUAL');

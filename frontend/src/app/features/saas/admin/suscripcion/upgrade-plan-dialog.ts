@@ -238,7 +238,7 @@ export class UpgradePlanDialog {
             summary: requiereVerificacion ? 'Solicitud enviada' : 'Plan actualizado',
             detail: requiereVerificacion
               ? `Tu solicitud para el plan ${planSolicitado} quedó pendiente de verificación.`
-              : `Tu suscripción ahora corresponde al plan ${suscripcion.plan.nombre}.`,
+              : `Tu suscripción ahora corresponde al plan ${nombrePlan(suscripcion.plan.nombre)}.`,
           });
           this.procesando.set(false);
           this.onVisibleChange(false);

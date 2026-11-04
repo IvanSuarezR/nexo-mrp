@@ -210,16 +210,6 @@
         <div class="flex items-center gap-2">
           <button
             type="button"
-            (click)="q.exportarQbeCsv()"
-            [disabled]="q.qbeLoading() || q.qbeExportando() || !q.qbeResultado()"
-            class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50"
-          >
-            <i class="pi pi-download text-xs"></i>
-            <span>Exportar CSV</span>
-          </button>
-
-          <button
-            type="button"
             (click)="q.ejecutarConsultaQbe()"
             [disabled]="q.qbeLoading()"
             class="inline-flex items-center gap-1.5 h-8 px-4 bg-brand hover:bg-brand-strong text-brand-contrast rounded-lg text-xs font-semibold cursor-pointer shadow-xs"
@@ -312,16 +302,6 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <button
-          type="button"
-          (click)="q.exportarQbeCsv()"
-          [disabled]="q.qbeLoading() || q.qbeExportando() || !q.qbeResultado()"
-          class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50"
-        >
-          <i class="pi pi-download text-xs"></i>
-          <span>Exportar CSV</span>
-        </button>
-
         <button
           type="button"
           (click)="q.ejecutarConsultaQbe()"

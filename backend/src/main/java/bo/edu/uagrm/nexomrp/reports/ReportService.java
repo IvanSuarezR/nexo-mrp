@@ -3,11 +3,8 @@ package bo.edu.uagrm.nexomrp.reports;
 import java.awt.Color;
 import java.io.ByteArrayOutputStream;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
 import java.time.temporal.WeekFields;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -53,7 +50,6 @@ import bo.edu.uagrm.nexomrp.common.NotFoundException;
 import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
 import bo.edu.uagrm.nexomrp.inventory.Stock;
 import bo.edu.uagrm.nexomrp.inventory.StockRepository;
-import bo.edu.uagrm.nexomrp.mrp.EstadoCorrida;
 import bo.edu.uagrm.nexomrp.mrp.MrpCorrida;
 import bo.edu.uagrm.nexomrp.mrp.MrpCorridaRepository;
 import bo.edu.uagrm.nexomrp.mrp.MrpMatrizPeriodo;
@@ -103,7 +99,7 @@ public class ReportService {
                     .orElseThrow(() -> new NotFoundException("Corrida MRP no encontrada: " + corridaId));
         }
 
-        return corridaRepository.findFirstByEmpresaIdAndEstadoOrderByFechaEjecucionDesc(empresaId, EstadoCorrida.COMPLETADA)
+        return corridaRepository.corridaVigente(empresaId)
                 .orElseThrow(() -> new NotFoundException("No se encontró ninguna corrida MRP completada para la empresa"));
     }
 
@@ -369,7 +365,7 @@ public class ReportService {
 
             // Fila 1: Metadatos
             Row metaRow = sheet.createRow(1);
-            metaRow.createCell(0).setCellValue("Corrida: " + corrida.getCodigo() + " | Fecha: " + corrida.getFechaEjecucion());
+            metaRow.createCell(0).setCellValue("Corrida: " + corrida.getCodigo() + " | Fecha: " + TextoLegible.dato(corrida.getFechaEjecucion()));
 
             // Determinar columnas de semanas
             List<Integer> semanas = items.isEmpty() ? Collections.emptyList() :
@@ -484,7 +480,7 @@ public class ReportService {
                 c5.setCellStyle(numStyle);
 
                 row.createCell(6).setCellValue("Sem " + f.semanaPrimerQuiebre());
-                row.createCell(7).setCellValue(f.fechaEstimada() != null ? f.fechaEstimada().toString() : "-");
+                row.createCell(7).setCellValue(TextoLegible.dato(f.fechaEstimada()));
 
                 var c8 = row.createCell(8);
                 c8.setCellValue(f.cantidadFaltante().doubleValue());
@@ -525,8 +521,8 @@ public class ReportService {
             Font tdFont = FontFactory.getFont(FontFactory.HELVETICA, 7, Color.BLACK);
 
             document.add(new Paragraph("NexoMRP - Reporte de Inventario Proyectado Semanal", titleFont));
-            document.add(new Paragraph("Corrida: " + corrida.getCodigo() + " | Fecha Ejecución: " + corrida.getFechaEjecucion()
-                    + " | Generado: " + DateTimeFormatter.ISO_INSTANT.format(Instant.now()), subFont));
+            document.add(new Paragraph("Corrida: " + corrida.getCodigo() + " | Fecha de ejecución: " + TextoLegible.dato(corrida.getFechaEjecucion())
+                    + " | Generado: " + TextoLegible.dato(Instant.now()), subFont));
             document.add(new Paragraph(" "));
 
             List<Integer> semanas = items.isEmpty() ? Collections.emptyList() :
@@ -535,6 +531,11 @@ public class ReportService {
             int totalCols = 6 + semanas.size();
             PdfPTable table = new PdfPTable(totalCols);
             table.setWidthPercentage(100f);
+            // La descripción se lleva lo que sobra: con columnas iguales, "Descripción" se partía en dos líneas.
+            float[] anchos = new float[totalCols];
+            System.arraycopy(new float[]{3.2f, 6.5f, 1.1f, 1.4f, 2f, 2f}, 0, anchos, 0, 6);
+            java.util.Arrays.fill(anchos, 6, totalCols, 2f);
+            table.setWidths(anchos);
 
             // Encabezados
             String[] baseCols = {"Código", "Descripción", "U", "ABC", "Stock", "SS"};
@@ -546,7 +547,7 @@ public class ReportService {
                 table.addCell(th);
             }
             for (Integer sem : semanas) {
-                PdfPCell th = new PdfPCell(new Phrase("W" + sem, thFont));
+                PdfPCell th = new PdfPCell(new Phrase("S" + sem, thFont));
                 th.setBackgroundColor(new Color(30, 58, 138));
                 th.setHorizontalAlignment(Element.ALIGN_CENTER);
                 th.setPadding(4f);
@@ -559,8 +560,8 @@ public class ReportService {
                 table.addCell(createCell(item.descripcion(), tdFont, Element.ALIGN_LEFT, Color.WHITE));
                 table.addCell(createCell(item.unidad(), tdFont, Element.ALIGN_CENTER, Color.WHITE));
                 table.addCell(createCell(item.clasificacionAbc(), tdFont, Element.ALIGN_CENTER, Color.WHITE));
-                table.addCell(createCell(item.stockActual().setScale(2, RoundingMode.HALF_UP).toString(), tdFont, Element.ALIGN_RIGHT, Color.WHITE));
-                table.addCell(createCell(item.stockSeguridad().setScale(2, RoundingMode.HALF_UP).toString(), tdFont, Element.ALIGN_RIGHT, Color.WHITE));
+                table.addCell(createCell(TextoLegible.dato(item.stockActual()), tdFont, Element.ALIGN_RIGHT, Color.WHITE));
+                table.addCell(createCell(TextoLegible.dato(item.stockSeguridad()), tdFont, Element.ALIGN_RIGHT, Color.WHITE));
 
                 for (PeriodoInventarioItem p : item.periodos()) {
                     Color bg = Color.WHITE;
@@ -571,7 +572,7 @@ public class ReportService {
                     } else {
                         bg = new Color(220, 252, 231); // Verde
                     }
-                    table.addCell(createCell(p.inventarioProyectado().setScale(1, RoundingMode.HALF_UP).toString(), tdFont, Element.ALIGN_RIGHT, bg));
+                    table.addCell(createCell(TextoLegible.dato(p.inventarioProyectado()), tdFont, Element.ALIGN_RIGHT, bg));
                 }
             }
 
@@ -600,7 +601,7 @@ public class ReportService {
 
             document.add(new Paragraph("NexoMRP - Tablero de Faltantes Críticos y Quiebres de Stock", titleFont));
             document.add(new Paragraph("Corrida: " + corrida.getCodigo() + " | Total Faltantes: " + faltantes.size()
-                    + " | Generado: " + DateTimeFormatter.ISO_INSTANT.format(Instant.now()), subFont));
+                    + " | Generado: " + TextoLegible.dato(Instant.now()), subFont));
             document.add(new Paragraph(" "));
 
             PdfPTable table = new PdfPTable(8);
@@ -620,10 +621,10 @@ public class ReportService {
                 table.addCell(createCell(f.codigo(), tdFont, Element.ALIGN_CENTER, Color.WHITE));
                 table.addCell(createCell(f.descripcion(), tdFont, Element.ALIGN_LEFT, Color.WHITE));
                 table.addCell(createCell(f.unidad(), tdFont, Element.ALIGN_CENTER, Color.WHITE));
-                table.addCell(createCell(f.stockActual().setScale(2, RoundingMode.HALF_UP).toString(), tdFont, Element.ALIGN_RIGHT, Color.WHITE));
-                table.addCell(createCell(f.stockSeguridad().setScale(2, RoundingMode.HALF_UP).toString(), tdFont, Element.ALIGN_RIGHT, Color.WHITE));
+                table.addCell(createCell(TextoLegible.dato(f.stockActual()), tdFont, Element.ALIGN_RIGHT, Color.WHITE));
+                table.addCell(createCell(TextoLegible.dato(f.stockSeguridad()), tdFont, Element.ALIGN_RIGHT, Color.WHITE));
                 table.addCell(createCell("Sem " + f.semanaPrimerQuiebre(), tdFont, Element.ALIGN_CENTER, new Color(254, 226, 226)));
-                table.addCell(createCell(f.cantidadFaltante().setScale(2, RoundingMode.HALF_UP).toString(), tdFont, Element.ALIGN_RIGHT, new Color(254, 226, 226)));
+                table.addCell(createCell(TextoLegible.dato(f.cantidadFaltante()), tdFont, Element.ALIGN_RIGHT, new Color(254, 226, 226)));
 
                 Color accionColor = "PRODUCCION".equalsIgnoreCase(f.tipoAccionRecomendada())
                         ? new Color(219, 234, 254) : new Color(254, 243, 199);

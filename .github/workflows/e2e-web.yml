@@ -29,18 +29,6 @@ jobs:
     env:
       SUPER_ADMIN_EMAIL: ${{ secrets.SUPER_ADMIN_EMAIL }}
       SUPER_ADMIN_PASSWORD: ${{ secrets.SUPER_ADMIN_PASSWORD }}
-      DEMO_ADMIN_EMAIL: ${{ secrets.DEMO_ADMIN_EMAIL }}
-      DEMO_ADMIN_PASSWORD: ${{ secrets.DEMO_ADMIN_PASSWORD }}
-      DEMO_QR_ADMIN_EMAIL: ${{ secrets.DEMO_QR_ADMIN_EMAIL }}
-      DEMO_QR_ADMIN_PASSWORD: ${{ secrets.DEMO_QR_ADMIN_PASSWORD }}
-      DEMO_ALMACENERO_EMAIL: ${{ secrets.DEMO_ALMACENERO_EMAIL }}
-      DEMO_ALMACENERO_PASSWORD: ${{ secrets.DEMO_ALMACENERO_PASSWORD }}
-      DEMO_PLANIFICADOR_EMAIL: ${{ secrets.DEMO_PLANIFICADOR_EMAIL }}
-      DEMO_PLANIFICADOR_PASSWORD: ${{ secrets.DEMO_PLANIFICADOR_PASSWORD }}
-      DEMO_COMPRADOR_EMAIL: ${{ secrets.DEMO_COMPRADOR_EMAIL }}
-      DEMO_COMPRADOR_PASSWORD: ${{ secrets.DEMO_COMPRADOR_PASSWORD }}
-      DEMO_JEFE_PRODUCCION_EMAIL: ${{ secrets.DEMO_JEFE_PRODUCCION_EMAIL }}
-      DEMO_JEFE_PRODUCCION_PASSWORD: ${{ secrets.DEMO_JEFE_PRODUCCION_PASSWORD }}
     steps:
       - name: Descargar repositorio
         uses: actions/checkout@v5
@@ -79,6 +67,13 @@ jobs:
           cd "$RUNNER_TEMP/e2e"
           E2E_CUENTAS=cuentas.json E2E_SALIDA="$GITHUB_WORKSPACE/e2e-salida" node "$GITHUB_WORKSPACE/scripts/e2e-web/recorrido.mjs"
           cat "$GITHUB_WORKSPACE/e2e-salida/resumen.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comprobar la ruta de presentación
+        if: ${{ !cancelled() }}
+        run: |
+          cd "$RUNNER_TEMP/e2e"
+          E2E_CUENTAS=cuentas.json E2E_SALIDA="$GITHUB_WORKSPACE/e2e-salida" node "$GITHUB_WORKSPACE/scripts/e2e-web/ruta.mjs"
+          cat "$GITHUB_WORKSPACE/e2e-salida/ruta/resumen.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Guardar el resumen y las capturas
         if: always()

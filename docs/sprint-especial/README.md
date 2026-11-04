@@ -16,10 +16,12 @@ original en [requisitos-docente.txt](requisitos-docente.txt); DDL de referencia 
 | HU-53 | Respaldo y restauración de datos | Pizarro Limpias Carlos | 8 |
 | HU-54 | Escaneo óptico y hardware de planta | Pizarro Limpias Carlos | 4 |
 
-## Estado en `staging-main` (28/10/2026)
+## Estado (04/11/2026)
 
-Las siete historias están integradas en `staging-main`. `main` (producción) todavía no las tiene: el
-paso a producción es un PR `staging-main` → `main`, que despliega a Cloud Run.
+Las siete historias están en producción; cada paso es un PR `staging-main` → `main`, que despliega a Cloud Run. Falta integrar
+la librería de Python del requisito 4. **Para presentar y probar:**
+[ruta del Sprint 2 y el Sprint Especial](../entregables/ruta-sprint-2-y-especial.md). Últimos cambios:
+[cambios-2026-11-04-plataforma.md](cambios-2026-11-04-plataforma.md).
 
 | HU | Origen | Qué hay | Documento |
 |---|---|---|---|
@@ -48,9 +50,7 @@ corregida; app sin "Servidor", con inicio, ayuda y ajustes; prueba en un teléfo
 [saas/consola-super-admin.md](saas/consola-super-admin.md) y
 [ayuda/asistente-del-manual.md](ayuda/asistente-del-manual.md).
 
-Para presentar los siete puntos, con qué cuenta entrar y qué mostrar en cada uno:
-[guion-presentacion.md](guion-presentacion.md). Los datos de demostración y el recorrido de la web con cada
-rol: [datos-de-demostracion.md](datos-de-demostracion.md).
+Los datos de demostración y el recorrido de la web con cada rol: [datos-de-demostracion.md](datos-de-demostracion.md).
 
 ## Migraciones
 
@@ -59,7 +59,8 @@ producción. Después: `V18`–`V34` (SaaS de `ev-H`), `V35` consultas QBE guard
 personalización, `V37` bitácora de auditoría, `V38` respaldos, `V39` contacto de la empresa, `V40` avance
 de la copia cifrada de la bitácora, `V41` planes con más capacidad y beneficios y `V42` apariencia
 propia de cada usuario (`usuario.tema_preferido`) y permiso `PERSONALIZACION_EDITAR`, y `V43` ajuste de la
-suscripción en la auditoría de pagos. Las bases
+suscripción en la auditoría de pagos, `V44` retira los privilegios sin efecto, `V45` hace editables los planes y crea los
+ajustes de la plataforma, y `V46` pasa al formato 28/10/2026 las fechas de alertas y excepciones ya guardadas. Las bases
 locales creadas con la numeración antigua de las ramas (`V11` SaaS / `V14` notificaciones) deben
 recrearse.
 
@@ -76,13 +77,12 @@ La más reciente, requisito por requisito y con los criterios de calidad, está 
 | E2E de la API sobre PostgreSQL (Flyway V1–V39) | 89/89 con `scripts/e2e-sprint2.py` (Sprint 1 y 2, segunda empresa y aislamiento, niveles, contacto de empresa y reportes de la plataforma) |
 | App móvil | `flutter analyze` sin problemas, 28/28 pruebas (30/10); probada en MEmu con Admin, Almacenero y Super Admin (depuración y release): movimientos, alta de artículos y pedidos, cancelación, ejecución del MRP, aprobación de un pago QR y la guía **Ayuda** por rol (claro y oscuro). El 30/10, en un teléfono real (TECNO KM4, Android 15) con los tres niveles |
 | Cloud Storage | Bitácora cifrada leída y verificada con el lector en Python; respaldos y restauraciones contra el bucket real |
-| Flujo de la presentación | Los siete puntos del [guion](guion-presentacion.md) recorridos en local: registro con plan elegido y pago con tarjeta, pago por QR aprobado por el Super Admin, menús por nivel y rol propio, bitácora y su lector, reportes con faltantes y asistente por voz, respaldo y restauración de un módulo, y la app móvil con la empresa de demostración |
+| Flujo de la presentación | Los siete puntos recorridos en local (hoy, [ruta](../entregables/ruta-sprint-2-y-especial.md), con su comprobación automática): registro con plan elegido y pago con tarjeta, pago por QR aprobado por el Super Admin, menús por nivel y rol propio, bitácora y su lector, reportes con faltantes y asistente por voz, respaldo y restauración de un módulo, y la app móvil con la empresa de demostración |
 
 ## Pendiente fuera del código
 
-- **Paso a producción**: PR `staging-main` → `main` con aprobación del equipo. Requiere los secretos de
-  GitHub `STRIPE_SECRET_KEY`, `STRIPE_PUBLIC_KEY`, `SUPER_ADMIN_EMAIL` y `SUPER_ADMIN_PASSWORD`.
 - **Cloud Scheduler** para los respaldos automáticos: activo desde el 03/11/2026 (`nexomrp-respaldos`). Para otro proyecto: habilitar la
   API y crear el job (comando en la guía de respaldos).
-- Fuera del alcance de este sprint: librería de Python para análisis de datos, RLS de PostgreSQL (comentada en `V14`) y RBAC por
-  componente de interfaz (tablas `formulario_vista` / `componente_ui` sin API).
+- Librería de Python para análisis de datos: hecha en la rama `claude/wonderful-liskov-32697f` (`scripts/analitica/`), sin integrar.
+- Fuera del alcance de este sprint: RLS de PostgreSQL (comentada en `V14`) y RBAC por componente de interfaz (tablas
+  `formulario_vista` / `componente_ui` sin API).

@@ -277,10 +277,10 @@ export class PagoSaasComponent implements OnDestroy {
 
     const clave = (intent.publicKey || '').trim();
     if (!this.claveStripeValida(clave)) {
-      throw new Error('Stripe no está configurado para confirmar el pago.');
+      throw new Error('El pago con tarjeta no está disponible en este momento. Inténtalo más tarde o paga por QR o transferencia.');
     }
     if (this.claveStripe && this.claveStripe !== clave) {
-      throw new Error('La clave pública de Stripe del frontend no coincide con la del backend.');
+      throw new Error('El pago con tarjeta no está disponible en este momento. Inténtalo más tarde o paga por QR o transferencia.');
     }
     if (!this.claveStripe) {
       throw new Error('No se pudo preparar Stripe Elements. Recarga la página e inténtalo de nuevo.');

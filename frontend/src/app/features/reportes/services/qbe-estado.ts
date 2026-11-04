@@ -23,6 +23,11 @@ const SIN_ASIGNAR = '(Sin asignar)';
 const FILAS_QBE = 5000;
 const FILAS_EN_TABLA = 100;
 const CATEGORIAS_EN_GRAFICO = 30;
+/** Campos con cantidades: se suman en el tablero y no sirven para agrupar. */
+const CAMPOS_NUMERICOS = [
+  'cantidad', 'cantidadDisponible', 'cantidadReservada', 'cantidadSugerida', 'cantidadMpsFinal',
+  'cantidadPronosticada', 'cantidadPedidosFirmes', 'disponibleParaPrometer', 'leadTime', 'precioUnitario', 'tiempoEntrega',
+];
 
 /** Valor con el que se agrupa una fila en el gráfico del tablero. */
 function claveGrupoQbe(valor: unknown): string {
@@ -115,6 +120,9 @@ export class QbeEstado {
 
   readonly qbeResultado = signal<QbeResultadoResponse | null>(null);
 
+  /** Orden y cantidad que pidió la frase ("los 5 que más tardan"); se olvidan al editar a mano. */
+  private readonly qbeOrden = signal<Partial<Pick<QbeConsultaRequest, 'ordenCampo' | 'ordenDireccion' | 'tamano'>>>({});
+
   /** IA si la última pregunta la tradujo el modelo de lenguaje; null al editar a mano. */
   readonly qbeMotor = signal<'IA' | 'LOCAL' | null>(null);
 
@@ -156,16 +164,12 @@ export class QbeEstado {
 
   readonly qbeCamposCategoricos = computed(() => {
     const cols = this.qbeResultado()?.columnas ?? [];
-    return cols.filter((c) =>
-      !['id', 'idArticulo', 'idAlmacen', 'idPedido', 'cantidadDisponible', 'cantidadReservada', 'cantidadSugerida', 'cantidadMpsFinal', 'disponibleParaPrometer', 'leadTime'].includes(c)
-    );
+    return cols.filter((c) => !['id', 'idArticulo', 'idAlmacen', 'idPedido', ...CAMPOS_NUMERICOS].includes(c));
   });
 
   readonly qbeCamposNumericos = computed(() => {
     const cols = this.qbeResultado()?.columnas ?? [];
-    return cols.filter((c) =>
-      ['cantidadDisponible', 'cantidadReservada', 'cantidadSugerida', 'cantidadMpsFinal', 'disponibleParaPrometer', 'leadTime', 'cantidadPronosticada', 'cantidadPedidosFirmes', 'anio', 'semanaPeriodo'].includes(c)
-    );
+    return cols.filter((c) => [...CAMPOS_NUMERICOS, 'anio', 'semanaPeriodo'].includes(c));
   });
 
   readonly qbeDatosGrafico = computed<QbeGraficoSerieItem[]>(() => {
@@ -346,8 +350,7 @@ export class QbeEstado {
           this.qbeMotor.set(null);
           return;
         }
-        this.qbeEntidadSeleccionada.set(res.entidadDetectada);
-        this.qbeFiltros.set(res.consulta.filtros || []);
+        this.aplicarConsulta(res.consulta, res.entidadDetectada);
         this.qbeExplicacionIa.set(res.explicacion);
         this.qbeMotor.set(res.motor);
         this.ejecutarConsultaQbe();
@@ -363,12 +366,39 @@ export class QbeEstado {
     });
   }
 
+  private aplicarConsulta(consulta: QbeConsultaRequest, entidad: string): void {
+    this.qbeEntidadSeleccionada.set(entidad);
+    this.qbeFiltros.set(consulta.filtros || []);
+    this.qbeOrden.set({
+      ordenCampo: consulta.ordenCampo,
+      ordenDireccion: consulta.ordenDireccion,
+      // 25 es lo que propone el intérprete sin pedido expreso: la tabla y el tablero usan todas las filas.
+      tamano: consulta.tamano && consulta.tamano < 25 ? consulta.tamano : undefined,
+    });
+  }
+
+  /** Lleva a Consultas lo que respondió el asistente, para verlo completo y exportarlo. */
+  abrirConsulta(consulta: QbeConsultaRequest, pregunta: string): void {
+    this.aplicarConsulta(consulta, consulta.entidad);
+    this.qbePromptIa.set(pregunta);
+    this.qbeExplicacionIa.set('Consulta del asistente, con todos sus registros.');
+    this.qbeMostrarConstructorManual.set(false);
+    this.qbeMotor.set(null);
+    this.abrir('qbe');
+    if (this.qbeEntidades().length === 0) {
+      this.cargarMetadatosQbe();
+    } else {
+      this.ejecutarConsultaQbe();
+    }
+  }
+
   aplicarSugerenciaQbe(sug: string): void {
     this.interpretarPromptIa(sug);
   }
 
   limpiarFiltrosQbe(): void {
     this.qbeFiltros.set([]);
+    this.qbeOrden.set({});
     this.qbeExplicacionIa.set(null);
     this.qbeMotor.set(null);
     this.qbeNoEntendido.set(false);
@@ -401,6 +431,7 @@ export class QbeEstado {
 
   cambiarEntidadQbe(entidad: string): void {
     this.qbeEntidadSeleccionada.set(entidad);
+    this.qbeOrden.set({});
     const ent = this.qbeEntidades().find((e) => e.entidad === entidad);
     if (ent && ent.campos.length > 0) {
       this.qbeFiltros.set([
@@ -433,6 +464,7 @@ export class QbeEstado {
       filtros: this.qbeFiltros().filter((f) => f.valor && f.valor.trim() !== ''),
       pagina: 0,
       tamano: FILAS_QBE,
+      ...this.ordenSinVacios(),
     };
 
     this.reportesService.consultarQbe(request).subscribe({
@@ -462,6 +494,11 @@ export class QbeEstado {
     });
   }
 
+  private ordenSinVacios(): Partial<QbeConsultaRequest> {
+    const { ordenCampo, ordenDireccion, tamano } = this.qbeOrden();
+    return { ...(ordenCampo ? { ordenCampo, ordenDireccion } : {}), ...(tamano ? { tamano } : {}) };
+  }
+
   seleccionarTipoGraficoQbe(tipo: TipoGraficoQbe): void {
     this.qbeTipoGrafico.set(tipo);
     this.qbeFiltroSeleccionGrafico.set(null);
@@ -477,10 +514,6 @@ export class QbeEstado {
 
   limpiarFiltroCategoriaGrafico(): void {
     this.qbeFiltroSeleccionGrafico.set(null);
-  }
-
-  exportarQbeCsv(): void {
-    this.exportarQbe('csv');
   }
 
   exportarQbe(formato: FormatoExportacionQbe): void {
@@ -534,6 +567,8 @@ export class QbeEstado {
     const tipo = this.qbeEntidadActual()?.campos.find((c) => c.campo === campo)?.tipo;
     if (tipo === 'BOOLEANO') return String(valor) === 'true' ? 'Sí' : 'No';
     if (tipo === 'OPCION') return legible(valor);
+    if (tipo === 'NUMERO') return Number(valor).toLocaleString('es-BO', { maximumFractionDigits: 2 });
+    if (tipo === 'FECHA') return String(valor).slice(0, 10).split('-').reverse().join('/');
     return String(valor);
   }
 
@@ -548,7 +583,7 @@ export class QbeEstado {
       ENTRE: 'entre',
     };
     const valor = this.valorCeldaQbe(filtro.campo, filtro.valor);
-    const hasta = filtro.operador === 'ENTRE' ? ` y ${filtro.valorHasta ?? ''}` : '';
+    const hasta = filtro.operador === 'ENTRE' ? ` y ${this.valorCeldaQbe(filtro.campo, filtro.valorHasta)}` : '';
     return `${this.etiquetaCampoQbe(filtro.campo)} ${operadores[filtro.operador] ?? filtro.operador} ${valor}${hasta}`;
   }
 

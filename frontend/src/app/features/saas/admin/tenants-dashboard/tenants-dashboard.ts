@@ -15,6 +15,7 @@ import { RouterLink } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { DialogModule } from 'primeng/dialog';
 import { FocoDeDialogo } from '@shared/utils/foco-dialogo';
+import { NuevaEmpresaDialog } from './nueva-empresa-dialog';
 import { SaasApiService } from '../../data/saas-api.service';
 import {
   ConteoPlataforma,
@@ -28,7 +29,7 @@ import {
 @Component({
   selector: 'app-tenants-dashboard',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, RouterLink, DialogModule],
+  imports: [DatePipe, DecimalPipe, RouterLink, DialogModule, NuevaEmpresaDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="mx-auto max-w-7xl space-y-4">
@@ -43,6 +44,10 @@ import {
           <p class="mt-0.5 text-meta text-muted">Supervisa a tus clientes: su plan, sus pagos, sus miembros y su bitácora.</p>
         </div>
         <div class="flex flex-wrap gap-2">
+          <button type="button" (click)="nuevaEmpresa.set(true)"
+            class="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand px-3 text-meta font-semibold text-[var(--tenant-primary-contrast)] hover:bg-brand-strong">
+            <i class="pi pi-plus text-meta" aria-hidden="true"></i>Nueva empresa
+          </button>
           <button type="button" (click)="exportar('xlsx')" [disabled]="exportando() !== null"
             class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-card px-3 text-meta font-semibold text-ink hover:bg-subtle disabled:opacity-50">
             <i class="pi pi-file-excel text-meta" aria-hidden="true"></i>{{ exportando() === 'xlsx' ? 'Exportando…' : 'Exportar Excel' }}
@@ -92,9 +97,15 @@ import {
       <!-- Pagos por verificar: lo que requiere acción -->
       @if (pendientes().length) {
         <section class="rounded-xl border border-amber-300 bg-card shadow-xs" aria-labelledby="pendientes-titulo">
-          <h2 id="pendientes-titulo" class="flex items-center gap-2 border-b border-line px-4 py-3 text-sm font-bold text-ink">
-            <i class="pi pi-clock text-amber-600" aria-hidden="true"></i>Pagos por verificar
-          </h2>
+          <div class="border-b border-line px-4 py-3">
+            <h2 id="pendientes-titulo" class="flex items-center gap-2 text-sm font-bold text-ink">
+              <i class="pi pi-clock text-amber-600" aria-hidden="true"></i>Pagos por verificar
+            </h2>
+            <p class="mt-0.5 text-meta text-muted">
+              Comprobantes de QR o transferencia: el banco no avisa a NexoMRP. La tarjeta no pasa por aquí. Para que se aprueben solos, enciéndelo en
+              <a routerLink="/saas-admin/ajustes" class="font-semibold text-brand hover:underline">Ajustes</a>.
+            </p>
+          </div>
           <ul class="divide-y divide-line">
             @for (tenant of pendientes(); track tenant.idEmpresa) {
               <li class="flex flex-col gap-2 px-4 py-3 md:flex-row md:items-center md:gap-4">
@@ -226,7 +237,7 @@ import {
                   <span class="inline-block rounded-full border px-2 py-0.5 text-meta font-semibold" [class]="claseEstado(tenant.estadoSuscripcion)">
                     {{ estado(tenant.estadoSuscripcion) }}
                   </span>
-                  <p class="mt-0.5 text-meta text-muted">Vence {{ tenant.fechaVencimiento ? (tenant.fechaVencimiento | date: 'dd/MM/yyyy') : 'sin fecha' }}</p>
+                  <p class="mt-0.5 text-meta text-muted">{{ tenant.fechaVencimiento ? 'Vence ' + (tenant.fechaVencimiento | date: 'dd/MM/yyyy') : 'No vence' }}</p>
                 </div>
                 <div class="flex flex-wrap gap-2 md:justify-end">
                   <a [routerLink]="['/saas-admin/empresas', tenant.idEmpresa]"
@@ -246,6 +257,8 @@ import {
         }
       </section>
     </div>
+
+    <app-nueva-empresa-dialog [visible]="nuevaEmpresa()" (cerrado)="nuevaEmpresa.set(false)" />
 
     <!-- Rechazo de un pago -->
     <!-- Confirmación con nombre: el foco empieza en Cancelar y Rechazar avisa si falta el motivo. -->
@@ -328,6 +341,7 @@ export class TenantsDashboard implements OnInit {
   readonly error = signal<string | null>(null);
   readonly tenantSeleccionado = signal<TenantResumenDto | null>(null);
   readonly tenantRechazo = signal<TenantResumenDto | null>(null);
+  readonly nuevaEmpresa = signal(false);
   readonly estadoDestino = signal<'ACTIVA' | 'SUSPENDIDA'>('SUSPENDIDA');
   readonly motivo = signal('');
   readonly motivoRechazo = signal('');

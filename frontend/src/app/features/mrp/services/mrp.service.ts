@@ -81,6 +81,11 @@ export class MrpService {
     });
   }
 
+  /** Libera una orden planificada, la cancela o la devuelve a planificada. */
+  cambiarEstadoOrden(ordenId: number, estado: OrdenPlanificadaResponse['estado']): Observable<OrdenPlanificadaResponse> {
+    return this.http.patch<OrdenPlanificadaResponse>(`${this.baseUrl}/ordenes/${ordenId}/estado`, { estado });
+  }
+
   /**
    * Consulta las excepciones y alertas generadas en una corrida (ej. Lead Time Vencido).
    * GET /api/mrp/corridas/{id}/excepciones

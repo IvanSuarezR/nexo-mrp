@@ -67,7 +67,7 @@ public class BiReportService {
 
         // 4. Faltantes Críticos y Tasa de Riesgo (solo si existe corrida MRP previa completada)
         List<FaltanteCriticoItem> faltantes = List.of();
-        if (corridaRepository.findFirstByEmpresaIdAndEstadoOrderByFechaEjecucionDesc(tenantId, bo.edu.uagrm.nexomrp.mrp.EstadoCorrida.COMPLETADA).isPresent()) {
+        if (corridaRepository.corridaVigente(tenantId).isPresent()) {
             faltantes = reportService.obtenerFaltantesCriticos(null, null, null, 0, 10);
         }
         long cantFaltantes = faltantes.size();

@@ -125,7 +125,7 @@
           </div>
           <p class="text-sm font-bold text-brand mt-1">
             @if (!d.plan.precioMensual) {
-              Prueba gratuita <span class="text-xs text-muted font-normal">/ 14 días</span>
+              Gratis <span class="text-xs text-muted font-normal">/ no vence</span>
             } @else if (d.periodicidad === 'ANUAL') {
               USD {{ (d.plan.precioAnual ?? d.plan.precioMensual * 12) | number: '1.2-2' }}
               <span class="text-xs text-muted font-normal">/ año</span>
@@ -141,7 +141,7 @@
           <div>
             <p class="text-meta font-bold text-muted uppercase tracking-wider">Días restantes</p>
             <p class="text-2xl font-black text-emerald-600 mt-0.5">
-              {{ d.diasRestantes === null ? 'Ilimitado' : d.diasRestantes }}
+              {{ d.diasRestantes === null ? 'No vence' : d.diasRestantes }}
             </p>
           </div>
           <div class="w-10 h-10 rounded-xl bg-emerald-100/60 flex items-center justify-center text-emerald-600">

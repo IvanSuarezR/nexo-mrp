@@ -6,6 +6,8 @@ import 'pantallas/inventario.dart';
 import 'pantallas/mrp.dart';
 import 'pantallas/notificaciones.dart';
 import 'pantallas/pedidos.dart';
+import 'pantallas/plataforma.dart';
+import 'pantallas/preguntar.dart';
 import 'servicios/sesion.dart';
 
 /// Opción del menú principal. Se muestra solo si el usuario tiene los permisos que exige la API y
@@ -88,6 +90,15 @@ final modulosMoviles = <ModuloMovil>[
     pantalla: () => const MrpPantalla(),
   ),
   ModuloMovil(
+    id: 'preguntar',
+    titulo: 'Preguntar',
+    descripcion: 'Reportes como se los pedirías a tu equipo',
+    icono: Icons.forum_outlined,
+    permisos: const ['REPORTES_CONSULTAR'],
+    moduloPlan: 'REPORTES_IA',
+    pantalla: () => const PreguntarPantalla(),
+  ),
+  ModuloMovil(
     id: 'alertas',
     titulo: 'Alertas',
     descripcion: 'Stock bajo y excepciones',
@@ -103,5 +114,21 @@ final modulosMoviles = <ModuloMovil>[
     icono: Icons.apartment_outlined,
     soloSuperAdmin: true,
     pantalla: () => const EmpresasPantalla(),
+  ),
+  ModuloMovil(
+    id: 'pagos',
+    titulo: 'Pagos',
+    descripcion: 'Cobros y aprobación de comprobantes',
+    icono: Icons.payments_outlined,
+    soloSuperAdmin: true,
+    pantalla: () => const PagosPantalla(),
+  ),
+  ModuloMovil(
+    id: 'planes',
+    titulo: 'Planes',
+    descripcion: 'Precios, límites y empresas por plan',
+    icono: Icons.workspace_premium_outlined,
+    soloSuperAdmin: true,
+    pantalla: () => const PlanesPantalla(),
   ),
 ];

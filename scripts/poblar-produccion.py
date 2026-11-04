@@ -8,13 +8,11 @@ scripts/demo/.
 Va por fases: (1) registra y aprueba las empresas, (2) carga por la API todo lo que no depende de las fechas, (3) con
 psql pone las fechas y estados que la API no permite, (4) planifica con esas fechas, (5) deja a cada empresa en su
 estado final y (6) ajusta las fechas de las cuentas. Sin las variables PG* se omiten las fases de SQL y todo queda con
-la fecha de la carga. Se puede correr varias veces: lo que ya existe no se duplica. Las credenciales salen del entorno
-y nunca se imprimen:
+la fecha de la carga. Se puede correr varias veces: lo que ya existe no se duplica.
 
-  SUPER_ADMIN_EMAIL / SUPER_ADMIN_PASSWORD
-  DEMO_ADMIN_EMAIL / DEMO_ADMIN_PASSWORD               Admin de Muebles Chiquitanos; su clave la usan las cuentas nuevas
-  DEMO_QR_ADMIN_EMAIL / DEMO_QR_ADMIN_PASSWORD         Admin de la empresa con el pago por verificar
-  DEMO_ALMACENERO_*, DEMO_PLANIFICADOR_*, DEMO_COMPRADOR_*, DEMO_JEFE_PRODUCCION_* (EMAIL y PASSWORD)
+Todas las cuentas de las empresas de ejemplo entran con su correo y la clave CLAVE_EJEMPLO (demo/modelo.py), que se
+comparte con el equipo para presentar y probar. La del Super Admin sale del entorno y nunca se imprime:
+SUPER_ADMIN_EMAIL / SUPER_ADMIN_PASSWORD.
 
 Uso: python scripts/poblar-produccion.py https://nexomrp-backend-xxxx.run.app
      (en GitHub: Actions › Datos de demostración › Run workflow)
@@ -29,11 +27,11 @@ from demo.cliente import ErrorApi, Servidor
 from demo.datos_empresas import OPERATIVAS, SIN_DATOS
 from demo.datos_muebles import MUEBLES
 from demo.historial import generar
+from demo.modelo import CLAVE_EJEMPLO
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8080'
 ENV = os.environ
-CUENTAS = ('DEMO_ADMIN', 'DEMO_QR_ADMIN', 'DEMO_ALMACENERO', 'DEMO_PLANIFICADOR', 'DEMO_COMPRADOR', 'DEMO_JEFE_PRODUCCION')
-OBLIGATORIAS = ['SUPER_ADMIN_EMAIL', 'SUPER_ADMIN_PASSWORD'] + [f'{c}_{campo}' for c in CUENTAS for campo in ('EMAIL', 'PASSWORD')]
+OBLIGATORIAS = ['SUPER_ADMIN_EMAIL', 'SUPER_ADMIN_PASSWORD']
 CON_DATOS = [MUEBLES] + OPERATIVAS
 TODAS = CON_DATOS + SIN_DATOS
 RUTA_TENANTS = '/api/saas/superadmin/tenants'
@@ -47,10 +45,24 @@ def contar(texto):
 
 def admin_de(empresa):
     if empresa.get('equipo'):
-        return credenciales(next(p for p in empresa['equipo'] if p['clave'] == 'admin'), ENV)
-    if empresa.get('variable_admin'):
-        return ENV[f"{empresa['variable_admin']}_EMAIL"], ENV[f"{empresa['variable_admin']}_PASSWORD"]
-    return empresa['admin_email'], ENV['DEMO_ADMIN_PASSWORD']
+        return credenciales(next(p for p in empresa['equipo'] if p['clave'] == 'admin'))
+    return empresa['admin_email'], CLAVE_EJEMPLO
+
+
+def unificar_cuentas(super_admin, empresa, fila):
+    """Cada cuenta ya creada queda con el correo de la lista y la clave de ejemplo (la consola puede hacerlo)."""
+    registro = empresa['registro']
+    personas = empresa.get('equipo') or [{'nombre': registro['adminNombre'], 'apellido': registro['adminApellido'],
+                                          'email': admin_de(empresa)[0], 'telefono': registro.get('adminTelefono')}]
+    ruta = f"{RUTA_TENANTS}/{fila['idEmpresa']}/miembros"
+    miembros = super_admin.listar(ruta)
+    for persona in personas:
+        cuenta = next((m for m in miembros if m['email'] == persona['email']
+                       or (m['nombre'], m['apellido']) == (persona['nombre'], persona['apellido'])), None)
+        if cuenta:
+            super_admin.llamar('PUT', f"{ruta}/{cuenta['id']}", {
+                'nombre': persona['nombre'], 'apellido': persona['apellido'], 'email': persona['email'],
+                'telefono': persona.get('telefono'), 'password': CLAVE_EJEMPLO, 'passwordConfirmation': CLAVE_EJEMPLO})
 
 
 def empresas_registradas(super_admin):
@@ -124,10 +136,25 @@ def main():
     _, planes = servidor.pedir('GET', '/api/saas/planes')
     super_admin = servidor.sesion(ENV['SUPER_ADMIN_EMAIL'], ENV['SUPER_ADMIN_PASSWORD'])
 
+    # Las empresas de ejemplo con pagos por verificar necesitan que los comprobantes no se aprueben solos.
+    ruta_ajustes = '/api/saas/superadmin/ajustes'
+    ajustes = super_admin.llamar('GET', ruta_ajustes)['ajustes']
+    if ajustes['aprobarComprobantes']:
+        super_admin.llamar('PUT', ruta_ajustes, {**ajustes, 'aprobarComprobantes': False})
+    try:
+        cargar_todo(servidor, super_admin, planes, con_sql)
+    finally:
+        super_admin.llamar('PUT', ruta_ajustes, ajustes)
+    contar(f'Terminado: {servidor.llamadas} llamadas a la API.')
+
+
+def cargar_todo(servidor, super_admin, planes, con_sql):
     # 1. Empresas: cada una registrada y con su pago resuelto
     filas = empresas_registradas(super_admin)
     for empresa in TODAS:
-        if empresa['nit'] not in filas:
+        if empresa['nit'] in filas:
+            unificar_cuentas(super_admin, empresa, filas[empresa['nit']])
+        else:
             registrar(servidor, empresa, planes)
     filas = empresas_registradas(super_admin)
     for empresa in TODAS:
@@ -146,7 +173,7 @@ def main():
             contar(f"{empresa['razon']}: ya está {filas[empresa['nit']]['estadoSuscripcion']}, no se vuelve a cargar.")
             continue
         historia = generar(empresa)
-        carga = Carga(servidor, empresa, historia, ENV, contar)
+        carga = Carga(servidor, empresa, historia, contar)
         nuevos = carga.cargar_base()
         cargas.append(carga)
         contar(f"{empresa['razon']}: {len(empresa['articulos'])} artículos, {len(historia['pedidos'])} pedidos, "
@@ -161,7 +188,9 @@ def main():
     # 4. Plan maestro, MRP, reportes, apariencia y respaldos, ya con las fechas reales
     for carga in cargas:
         corridas = carga.cargar_final()
-        contar(f"{carga.e['razon']}: lista" + (f" ({'; '.join(corridas)})." if corridas else '.'))
+        liberadas = carga.liberar_ordenes()
+        contar(f"{carga.e['razon']}: lista" + (f" ({'; '.join(corridas)})." if corridas else '.')
+               + (f" {liberadas} órdenes liberadas." if liberadas else ''))
 
     # 5. Cada empresa en su estado final
     filas = empresas_registradas(super_admin)
@@ -185,7 +214,6 @@ def main():
     for aviso in sorted(set(avisos))[:40]:
         contar(f'AVISO: {aviso}')
     verificar(servidor, super_admin)
-    contar(f'Terminado: {servidor.llamadas} llamadas a la API.')
 
 
 def verificar(servidor, super_admin):
@@ -193,7 +221,7 @@ def verificar(servidor, super_admin):
     fallidas = 0
     for empresa in CON_DATOS:
         for persona in empresa['equipo']:
-            if persona['activo'] and not servidor.sesion(*credenciales(persona, ENV)).puede_entrar():
+            if persona['activo'] and not servidor.sesion(*credenciales(persona)).puede_entrar():
                 fallidas += 1
                 contar(f"No pudo iniciar sesión: {persona['nombre']} {persona['apellido']} ({empresa['razon']}).")
     filas = empresas_registradas(super_admin)

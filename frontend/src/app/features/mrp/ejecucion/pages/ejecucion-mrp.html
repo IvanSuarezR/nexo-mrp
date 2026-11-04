@@ -167,7 +167,7 @@
 
             <!-- CÓDIGO -->
             <td class="py-3 px-4 font-mono font-bold text-ink">
-              <span class="block max-w-[120px] truncate 2xl:max-w-[260px]" [title]="row.codigo">{{ row.codigo }}</span>
+              <span class="block max-w-[150px] truncate 2xl:max-w-[260px]" [title]="row.codigo">{{ row.codigo }}</span>
             </td>
 
             <!-- FECHA DE EJECUCIÓN -->
@@ -571,6 +571,9 @@
                         <th class="py-3 px-3.5 w-32 font-mono">Fecha Requerida</th>
                         <th class="py-3 px-3.5 w-24 text-center">Semana</th>
                         <th class="py-3 px-3.5 w-28 text-center">Estado</th>
+                        @if (canEjecutar()) {
+                          <th class="py-3 px-2 w-20 text-center">Acción</th>
+                        }
                       </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 font-mono">
@@ -604,12 +607,12 @@
 
                           <!-- Fecha de Liberación (Desfase con Lead Time) -->
                           <td class="py-2.5 px-3.5 font-medium text-amber-700 bg-amber-50/30">
-                            {{ o.fechaLiberacion }}
+                            {{ o.fechaLiberacion | date: 'dd/MM/yyyy' }}
                           </td>
 
                           <!-- Fecha Requerida -->
                           <td class="py-2.5 px-3.5 text-slate-600">
-                            {{ o.fechaRequerida }}
+                            {{ o.fechaRequerida | date: 'dd/MM/yyyy' }}
                           </td>
 
                           <!-- Semana -->
@@ -625,10 +628,28 @@
                               {{ o.estado | legible }}
                             </span>
                           </td>
+                          @if (canEjecutar()) {
+                            <td class="py-1.5 px-2 text-center font-sans whitespace-nowrap">
+                              @if (o.estado === 'PLANIFICADA') {
+                                <button type="button" (click)="cambiarEstadoOrden(o, 'LIBERADA')" [disabled]="ordenEnCurso() === o.id"
+                                  [attr.aria-label]="'Liberar la orden de ' + o.articuloCodigo" pTooltip="Liberar: ya se puede comprar o fabricar" tooltipPosition="left"
+                                  class="inline-flex size-[28px] items-center justify-center rounded-md border border-line bg-card text-ink hover:bg-subtle disabled:opacity-50">
+                                  <i class="pi pi-play text-meta" aria-hidden="true"></i>
+                                </button>
+                              }
+                              <button type="button" (click)="cambiarEstadoOrden(o, o.estado === 'CANCELADA' ? 'PLANIFICADA' : 'CANCELADA')" [disabled]="ordenEnCurso() === o.id"
+                                [attr.aria-label]="(o.estado === 'CANCELADA' ? 'Reabrir la orden de ' : 'Cancelar la orden de ') + o.articuloCodigo"
+                                [pTooltip]="o.estado === 'CANCELADA' ? 'Reabrir' : 'Cancelar'" tooltipPosition="left"
+                                class="ml-1 inline-flex size-[28px] items-center justify-center rounded-md border border-line bg-card hover:bg-subtle disabled:opacity-50"
+                                [class]="o.estado === 'CANCELADA' ? 'text-ink' : 'text-danger'">
+                                <i class="pi text-meta" [class]="o.estado === 'CANCELADA' ? 'pi-replay' : 'pi-times'" aria-hidden="true"></i>
+                              </button>
+                            </td>
+                          }
                         </tr>
                       } @empty {
                         <tr>
-                          <td colspan="9" class="text-center py-10 text-muted font-sans">
+                          <td [attr.colspan]="canEjecutar() ? 10 : 9" class="text-center py-10 text-muted font-sans">
                             No se generaron órdenes planificadas para los criterios seleccionados.
                           </td>
                         </tr>
@@ -738,9 +759,3 @@
   (corridaCreada)="onCorridaCreada($event)"
 />
 
-<!-- Modal Detallado Emergente Opcional -->
-<app-corrida-detalle-dialog
-  [visible]="modalDetalleVisible()"
-  (visibleChange)="modalDetalleVisible.set($event)"
-  [corrida]="corridaSeleccionada()"
-/>

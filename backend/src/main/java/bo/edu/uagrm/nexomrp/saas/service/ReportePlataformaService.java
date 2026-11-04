@@ -128,7 +128,7 @@ public class ReportePlataformaService {
     private BigDecimal ingresoMensualEstimado(List<TenantResumenDto> empresas) {
         BigDecimal total = BigDecimal.ZERO;
         for (TenantResumenDto empresa : empresas) {
-            if (!"ACTIVA".equals(empresa.estadoSuscripcion()) || "GRATIS".equalsIgnoreCase(empresa.planActual())) {
+            if (!"ACTIVA".equals(empresa.estadoSuscripcion())) {
                 continue;
             }
             SuscripcionEmpresa suscripcion = suscripcionRepository

@@ -25,7 +25,8 @@ def _registro(nit, razon, comprobante, nombre, apellido, telefono, ciudad, corre
 def _empresa(clave, plan, registro, estado_final, vigencia, colores, emblema, desde, articulos, tabla_boms, equipo, unidades=UNIDADES,
              almacenes=None, almacen_pt=None, proveedores=None, clientes=None, pedidos=0, prefijo=None, ventas=0, venta_rango=(2, 8),
              corridas=None, consultas=None, solicitud=None, razon_estado=None, respaldos=None):
-    modulos = {'GRATIS': set(), 'BASICO': {'pedidos', 'proveedores'},
+    # Todos los planes tienen el ciclo MRP; cada nivel suma proveedores y reportes (V45).
+    modulos = {'GRATIS': {'pedidos', 'mps', 'mrp'}, 'BASICO': {'pedidos', 'proveedores', 'mps', 'mrp'},
                'INTERMEDIO': {'pedidos', 'proveedores', 'mps', 'mrp', 'reportes'},
                'AVANZADO': {'pedidos', 'proveedores', 'mps', 'mrp', 'reportes'}}[plan]
     articulos = dict(articulos)
@@ -130,7 +131,7 @@ LACTEOS = _empresa(
                'mezcla': [('LV-LEC-001', 100, 400, .9), ('LV-YOG-001', 50, 200, .8), ('LV-QUE-001', 20, 80, .5)]},
               {'peso': 1, 'nombres': ['Heladería Valle Dulce', 'Panadería Doña Tula', 'Pensión Universitaria Sucre'],
                'mezcla': [('LV-LEC-001', 40, 150, .7), ('LV-MAN-001', 20, 60, .7), ('LV-QUE-001', 10, 40, .3)]}],
-    pedidos=14, prefijo='LV',
+    pedidos=14, prefijo='LV', corridas=[('OFICIAL', 'MRP-2026-S45', 'Plan de la semana 45')],
     solicitud={'plan': 'INTERMEDIO', 'periodicidad': 'MENSUAL', 'metodo': 'QR', 'comprobante': 'QRLACUP20340', 'resultado': 'PENDIENTE'})
 
 ACERO, TALLER = 'Almacén de acero', 'Patio de producto'
@@ -287,14 +288,14 @@ CERAMICA = _empresa(
                'mezcla': [('CB-LAD-001', 500, 3000, .9), ('CB-TEJ-001', 200, 1000, .5), ('CB-BAL-001', 100, 400, .3)]},
               {'peso': 1, 'nombres': ['Vivero La Palmera', 'Jardinería Beni Verde'],
                'mezcla': [('CB-MAC-001', 20, 80, .9)]}],
-    pedidos=10, prefijo='CB')
+    pedidos=10, prefijo='CB', corridas=[('OFICIAL', 'MRP-2026-S45', 'Plan de la semana 45')])
 
 GRANO, EMPAQUE = 'Almacén de grano', 'Almacén de café listo'
 CAFE = _empresa(
     'cafe', 'GRATIS',
     _registro('7089012016', 'Café de los Yungas S.R.L.', None, 'Delfín', 'Mamani', '+591 74180352', 'Coroico',
               'contacto@cafeyungas.test', '+591 2 2136104', dias=5, horizonte=4, personal='1-10'),
-    'ACTIVA', {'registro': '2026-10-28', 'inicio': '2026-10-28', 'fin': '2026-11-11'},
+    'ACTIVA', {'registro': '2026-10-28', 'inicio': '2026-10-28', 'fin': None},
     ('#92400E', '#292524', '#65A30D'), ('anillo', (146, 64, 14), (101, 163, 13)), dt.date(2026, 9, 28),
     [producto('CY-MOL-001', 'Café molido de 250 g', 1, EMPAQUE),
      producto('CY-GRA-001', 'Café en grano de 500 g', 1, EMPAQUE),
@@ -308,7 +309,12 @@ CAFE = _empresa(
      'CY-GRA-001': [('CY-VER-001', .5), ('CY-BOL-002', 1), ('CY-ETI-001', 1)],
      'CY-TOS-001': [('CY-VER-001', 1), ('CY-BOL-003', 1), ('CY-ETI-001', 1)]},
     [persona('admin', 'Delfín', 'Mamani', '+591 74180352', 'ADMINISTRADOR', 'cafeyungas.test')],
-    almacenes={GRANO: [], EMPAQUE: []}, almacen_pt=EMPAQUE, ventas=2, venta_rango=(4, 24))
+    almacenes={GRANO: [], EMPAQUE: []}, almacen_pt=EMPAQUE, ventas=2, venta_rango=(4, 24),
+    clientes=[{'peso': 2, 'nombres': ['Cafetería Las Yungueñas', 'Hostal Illampu', 'Tostaduría Sol de Coroico'],
+               'mezcla': [('CY-MOL-001', 20, 120, .9), ('CY-TOS-001', 5, 30, .5)]},
+              {'peso': 1, 'nombres': ['Minimarket Don Lucho', 'Tienda Orgánica Andina'],
+               'mezcla': [('CY-GRA-001', 10, 60, .9)]}],
+    pedidos=8, prefijo='CY', corridas=[('OFICIAL', 'MRP-2026-S45', 'Primer plan con el plan gratuito')])
 
 CACAO, TABLETAS = 'Almacén de cacao', 'Almacén de chocolates'
 CHOCOLATES = _empresa(
@@ -397,7 +403,7 @@ BEBIDAS = _empresa(
 
 # Empresas sin datos propios: su pago todavía no se aprobó o se rechazó, así que no pueden operar.
 PANIFICADORA = {'clave': 'panificadora', 'nit': '1029384756', 'razon': 'Panificadora La Espiga S.R.L.', 'plan': 'INTERMEDIO',
-                'estado_final': 'PENDIENTE_VERIFICACION', 'variable_admin': 'DEMO_QR_ADMIN',
+                'estado_final': 'PENDIENTE_VERIFICACION', 'admin_email': 'jorge.cespedes@laespiga.test',
                 'registro': _registro('1029384756', 'Panificadora La Espiga S.R.L.', 'QRLES1029384', 'Jorge', 'Céspedes', '+591 72291840',
                                       'Cochabamba', 'ventas@laespiga.test', '+591 4 4251877', turnos=2),
                 'vigencia': {'registro': '2026-10-30', 'inicio': '2026-10-30', 'fin': '2026-11-30'}}

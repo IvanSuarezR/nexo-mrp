@@ -157,14 +157,14 @@ describe('InformesComponent', () => {
     pestana.click();
     fixture.detectChanges();
 
-    expect(servicio.consultarAsistenteIa).toHaveBeenCalledWith('Resumen de estado de inventario');
+    expect(servicio.consultarAsistenteIa).toHaveBeenCalledWith('');
     const respuesta: HTMLElement = fixture.nativeElement.querySelector('[data-testid="respuesta-asistente"]');
     // El énfasis se ve en negrita, sin asteriscos, y el texto del servidor no se interpreta como HTML.
     expect(respuesta.textContent).toBe('Alerta: se detectaron 2 artículos en riesgo <b>.');
     expect(respuesta.querySelectorAll('strong').length).toBe(2);
     const encabezados = [...fixture.nativeElement.querySelector('app-asistente-voz').querySelectorAll('th')].map((th: Element) => th.textContent?.trim());
     expect(encabezados).toEqual(['Código', 'Cantidad faltante', 'Semana de quiebre']);
-    expect(fixture.nativeElement.textContent).toContain('Quiebres stock');
+    expect(fixture.nativeElement.textContent).toContain('Quiebres de stock');
   });
 
   it('el asistente no lee en voz alta hasta que se activa, y recuerda la preferencia', () => {

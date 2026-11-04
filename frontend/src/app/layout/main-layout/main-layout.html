@@ -19,6 +19,19 @@
     <!-- Header fijo arriba (~60px) -->
     <app-navbar class="shrink-0 z-20"></app-navbar>
 
+    @if (aviso(); as a) {
+      <div role="status" class="flex shrink-0 items-center justify-between gap-3 border-b px-4 py-2 text-meta sm:px-6 lg:px-8"
+        [class]="a.avisoTipo === 'ALERTA' ? 'border-amber-200 bg-amber-50 text-amber-800' : 'border-line bg-brand-soft text-ink'">
+        <span class="flex items-center gap-2">
+          <i class="pi text-meta" [class]="a.avisoTipo === 'ALERTA' ? 'pi-exclamation-triangle' : 'pi-info-circle'" aria-hidden="true"></i>
+          {{ a.avisoTexto }}
+        </span>
+        <button type="button" (click)="cerrarAviso()" aria-label="Cerrar aviso" class="inline-flex size-[32px] shrink-0 items-center justify-center rounded-md hover:bg-black/5">
+          <i class="pi pi-times text-meta" aria-hidden="true"></i>
+        </button>
+      </div>
+    }
+
     <!-- Área de contenido dinámico (única zona con scroll) -->
     <main class="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-6">
       <router-outlet></router-outlet>

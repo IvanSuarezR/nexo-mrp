@@ -86,20 +86,24 @@ public class SaasDataInitializer implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-        // Mismos planes que la migración V41: todos incluyen catálogo, BOM, inventario, alertas y respaldos;
-        // cada nivel agrega módulos. Un límite null es ilimitado.
-        java.util.Set<String> base = java.util.Set.of(
-                "CATALOGO", "PRODUCCION_BASICA", "INVENTARIOS", "NOTIFICACIONES", "RESPALDOS");
-        java.util.Set<String> operacion = union(base, "DEMANDA_PEDIDOS", "PROVEEDORES");
-        java.util.Set<String> planificacion = union(operacion, "MPS", "MOTOR_MRP", "REPORTES");
+        // Mismos planes que las migraciones V41 y V45: todos tienen el ciclo MRP completo (catálogo, BOM,
+        // inventario, pedidos, plan maestro, MRP, alertas y respaldos); cada nivel suma volumen y módulos.
+        // Un límite null es ilimitado.
+        java.util.Set<String> base = java.util.Set.of("CATALOGO", "PRODUCCION_BASICA", "INVENTARIOS",
+                "NOTIFICACIONES", "RESPALDOS", "DEMANDA_PEDIDOS", "MPS", "MOTOR_MRP");
+        java.util.Set<String> operacion = union(base, "PROVEEDORES");
+        java.util.Set<String> planificacion = union(operacion, "REPORTES");
 
-        asegurarPlan(new String[] {"GRATIS"}, 5, 300, 2, false, false,
-                "0.00", "0.00", base);
-        asegurarPlan(new String[] {"BASICO"}, 15, 2000, 5, true, false, "19.00", "182.40", operacion);
+        asegurarPlan(new String[] {"GRATIS"}, 3, 100, 2, false, false, "0.00", "0.00", base,
+                "El ciclo MRP completo para empezar: pedidos, plan maestro y cálculo de materiales. Sin tarjeta y sin vencimiento.");
+        asegurarPlan(new String[] {"BASICO"}, 15, 2000, 5, true, false, "19.00", "182.40", operacion,
+                "Para talleres y pymes: más usuarios y artículos, proveedores y respaldos automáticos.");
         asegurarPlan(new String[] {"INTERMEDIO", "PROFESIONAL"}, 40, 10000, 15, true, false,
-                "49.00", "470.40", planificacion);
+                "49.00", "470.40", planificacion,
+                "Para la mediana industria: reportes, consultas y tablero BI con exportación a Excel y PDF.");
         PlanSuscripcion avanzado = asegurarPlan(new String[] {"AVANZADO", "ENTERPRISE"}, null, null, 50, true, true,
-                "99.00", "950.40", union(planificacion, "REPORTES_IA"));
+                "99.00", "950.40", union(planificacion, "REPORTES_IA"),
+                "Todo NexoMRP sin límite de usuarios ni artículos, con reportes en lenguaje natural y por voz.");
 
         // Asegurar Empresa 1 (DEFAULT)
         Empresa empresaDefault = empresaRepository.findById(1L).orElseGet(() -> {
@@ -280,13 +284,15 @@ public class SaasDataInitializer implements ApplicationRunner {
 
     /** Crea o actualiza un plan; el primer nombre es el vigente y los demás, nombres anteriores. */
     private PlanSuscripcion asegurarPlan(String[] nombres, Integer usuarios, Integer articulos, Integer almacenes,
-            boolean backups, boolean vozIa, String mensual, String anual, java.util.Set<String> modulos) {
+            boolean backups, boolean vozIa, String mensual, String anual, java.util.Set<String> modulos,
+            String descripcion) {
         PlanSuscripcion plan = java.util.Arrays.stream(nombres)
                 .map(planSuscripcionRepository::findByNombreIgnoreCase)
                 .flatMap(Optional::stream)
                 .findFirst()
                 .orElseGet(PlanSuscripcion::new);
         plan.setNombre(nombres[0]);
+        plan.setDescripcion(descripcion);
         plan.setMaxUsuarios(usuarios);
         plan.setMaxArticulos(articulos);
         plan.setMaxAlmacenes(almacenes);

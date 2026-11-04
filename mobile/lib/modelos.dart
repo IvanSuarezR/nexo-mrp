@@ -138,7 +138,9 @@ class CorridaMrp {
 
 class OrdenPlanificada {
   OrdenPlanificada.desdeJson(Map<String, dynamic> json)
-      : codigoArticulo = (json['articuloCodigo'] ?? '').toString(),
+      : id = json['id'] as int,
+        estado = (json['estado'] ?? 'PLANIFICADA').toString(),
+        codigoArticulo = (json['articuloCodigo'] ?? '').toString(),
         descripcionArticulo = (json['articuloDescripcion'] ?? '').toString(),
         tipo = (json['tipoOrden'] ?? '').toString(),
         cantidad = _numero(json['cantidad']),
@@ -146,6 +148,10 @@ class OrdenPlanificada {
         fechaRequerida = _fecha(json['fechaRequerida']),
         semana = (json['semanaPeriodo'] as num?)?.toInt();
 
+  final int id;
+
+  /// PLANIFICADA, LIBERADA o CANCELADA.
+  final String estado;
   final String codigoArticulo;
   final String descripcionArticulo;
   final String tipo;

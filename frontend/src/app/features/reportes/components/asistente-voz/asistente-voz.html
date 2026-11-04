@@ -1,11 +1,11 @@
 <div class="space-y-4 animate-fade-in max-w-4xl mx-auto">
   <!-- Caja de Interacción con Voz y Prompt -->
   <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-    <div class="flex items-center gap-3">
+    <div class="flex flex-wrap items-center gap-3">
       <div class="w-10 h-10 rounded-xl bg-brand-soft border border-line flex items-center justify-center text-brand shrink-0">
         <i class="pi pi-microphone text-lg"></i>
       </div>
-      <div class="flex-1">
+      <div class="min-w-0 flex-1 basis-48">
         <h2 class="text-sm font-bold text-slate-900">Asistente Operativo de Fábrica por Voz</h2>
         <p class="text-xs text-slate-500">Dicta o escribe tus consultas operativas sobre MRP, stock y pedidos en lenguaje natural</p>
       </div>
@@ -27,8 +27,8 @@
       </div>
     </div>
 
-    <!-- Barra de Entrada y Micrófono -->
-    <div class="flex items-center gap-2">
+    <!-- Barra de Entrada y Micrófono: en el celular, el campo arriba a todo el ancho -->
+    <div class="flex flex-wrap items-center gap-2 sm:flex-nowrap">
       <!-- Botón de Micrófono -->
       <button
         type="button"
@@ -51,8 +51,8 @@
         type="text"
         [(ngModel)]="asistentePregunta"
         (keyup.enter)="consultarAsistente()"
-        placeholder="Ej: ¿Cuáles productos tienen quiebre de stock urgente?"
-        class="h-10 px-3.5 border border-slate-200 rounded-xl text-xs bg-slate-50/50 text-slate-800 flex-1 focus:bg-white focus:border-brand outline-none transition-all"
+        placeholder="Pregunta como le preguntarías a tu equipo: ¿cuánto hay de barniz?"
+        class="order-first h-10 w-full min-w-0 px-3.5 border border-slate-200 rounded-xl text-xs bg-slate-50/50 text-slate-800 sm:order-none sm:w-auto sm:flex-1 focus:bg-white focus:border-brand outline-none transition-all"
       />
 
       <!-- Botón Enviar -->
@@ -69,35 +69,16 @@
 
     <!-- Chips de Preguntas Frecuentes -->
     <div class="flex flex-wrap items-center gap-1.5 pt-1">
-      <span class="text-meta font-semibold text-muted mr-1">Consultas rápidas:</span>
-      <button
-        type="button"
-        (click)="consultarAsistente('¿Cuáles son los productos con quiebre de stock urgente?')"
-        class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-meta cursor-pointer"
-      >
-        Quiebres de stock
-      </button>
-      <button
-        type="button"
-        (click)="consultarAsistente('¿Cuál es el valor total del inventario?')"
-        class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-meta cursor-pointer"
-      >
-        Valorización de inventario
-      </button>
-      <button
-        type="button"
-        (click)="consultarAsistente('¿Qué pedidos de clientes están pendientes de entrega?')"
-        class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-meta cursor-pointer"
-      >
-        Pedidos de clientes
-      </button>
-      <button
-        type="button"
-        (click)="consultarAsistente('Muéstrame el plan de producción del MPS')"
-        class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-meta cursor-pointer"
-      >
-        Plan Maestro (MPS)
-      </button>
+      <span class="text-meta font-semibold text-muted mr-1">Por ejemplo:</span>
+      @for (ejemplo of ejemplos; track ejemplo) {
+        <button
+          type="button"
+          (click)="asistentePregunta.set(ejemplo); consultarAsistente(ejemplo)"
+          class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-meta cursor-pointer"
+        >
+          {{ ejemplo }}
+        </button>
+      }
     </div>
   </div>
 
@@ -105,12 +86,14 @@
   @if (asistenteRespuesta()) {
     <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
       <!-- Cabecera de Respuesta con Audio -->
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div class="flex min-w-0 flex-wrap items-center gap-2">
           <span class="px-2.5 py-0.5 rounded-full text-meta font-bold bg-brand-soft text-brand border border-line">
             {{ etiquetaIntencion(asistenteRespuesta()?.intencion) }}
           </span>
-          <span class="text-xs text-muted">Pregunta: "{{ asistenteRespuesta()?.preguntaOriginal }}"</span>
+          @if (asistenteRespuesta()?.preguntaOriginal) {
+            <span class="text-xs text-muted">Pregunta: "{{ asistenteRespuesta()?.preguntaOriginal }}"</span>
+          }
         </div>
 
         <!-- Botón Replay Audio -->
@@ -132,6 +115,16 @@
         class="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line bg-slate-50 p-4 rounded-xl border border-slate-100"
         [innerHTML]="mensajeAsistenteHtml()"
       ></div>
+
+      @if (consultaDeLaRespuesta(); as consulta) {
+        <button
+          type="button"
+          (click)="abrirEnConsultas(consulta)"
+          class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-card px-3 text-meta font-semibold text-ink hover:bg-subtle cursor-pointer"
+        >
+          <i class="pi pi-external-link text-meta" aria-hidden="true"></i>Ver y exportar en Consultas
+        </button>
+      }
 
       <!-- Datos Estructurados de Soporte -->
       @if (asistenteRespuesta()?.datos && asistenteRespuesta()!.datos.length > 0) {

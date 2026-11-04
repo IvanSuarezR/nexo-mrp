@@ -9,6 +9,7 @@ import json
 from .cliente import ErrorApi
 from .emblema import emblema_png
 from .historial import CORTE, FERIADOS
+from .modelo import CLAVE_EJEMPLO
 
 NOMBRES_FERIADOS = {(1, 1): 'Año Nuevo', (1, 22): 'Día del Estado Plurinacional', (2, 16): 'Carnaval', (2, 17): 'Carnaval',
                     (4, 3): 'Viernes Santo', (5, 1): 'Día del Trabajo', (6, 4): 'Corpus Christi', (6, 22): 'Año Nuevo Andino',
@@ -16,21 +17,18 @@ NOMBRES_FERIADOS = {(1, 1): 'Año Nuevo', (1, 22): 'Día del Estado Plurinaciona
                     (12, 25): 'Navidad'}
 TIPOS_ALERTA = ('STOCK_BAJO', 'EXCEPCION_MRP')
 DIAS_CON_ALERTAS = 21
+MAX_ORDENES_LIBERADAS = 40
 
 
-def credenciales(persona, entorno):
-    """Las cuentas nuevas de la demostración usan la clave del Admin; ninguna se escribe en el código."""
-    if persona['variable']:
-        return entorno[f"{persona['variable']}_EMAIL"], entorno[f"{persona['variable']}_PASSWORD"]
-    return persona['email'], entorno['DEMO_ADMIN_PASSWORD']
+def credenciales(persona):
+    return persona['email'], CLAVE_EJEMPLO
 
 
 class Carga:
-    def __init__(self, servidor, empresa, historia, entorno, avisar=print):
+    def __init__(self, servidor, empresa, historia, avisar=print):
         self.s = servidor
         self.e = empresa
         self.h = historia
-        self.env = entorno
         self.avisar = avisar
         self.equipo = {p['clave']: p for p in empresa['equipo']}
         self.unidades = {}
@@ -42,7 +40,7 @@ class Carga:
 
     # --- Sesiones -----------------------------------------------------------------------------------
     def sesion(self, clave):
-        return self.s.sesion(*credenciales(self.equipo[clave], self.env))
+        return self.s.sesion(*credenciales(self.equipo[clave]))
 
     @property
     def admin(self):
@@ -73,7 +71,7 @@ class Carga:
                 roles[nombre] = admin.llamar('POST', '/api/roles', {'nombre': nombre, 'permisoIds': [permisos[p] for p in lista_permisos]})['id']
         usuarios = {u['email'].lower(): u for u in admin.listar('/api/users')}
         for persona in self.e['equipo']:
-            email, clave = credenciales(persona, self.env)
+            email, clave = credenciales(persona)
             existente = usuarios.get(email.lower())
             if existente is None:
                 cuerpo = {'nombre': persona['nombre'], 'apellido': persona['apellido'], 'email': email,
@@ -294,6 +292,21 @@ class Carga:
                     self._alertas(True, ('EXCEPCION_MRP',))
             resultado.append(f"{codigo}: {corrida.get('totalOrdenesGeneradas')} órdenes")
         return resultado
+
+    def liberar_ordenes(self):
+        """Lo que ya debía empezar queda liberado: el plan se ejecutó, no solo se calculó."""
+        if 'mrp' not in self.e['modulos']:
+            return 0
+        oficiales = [c for c in self.admin.listar('/api/mrp/corridas') if c['tipo'] == 'OFICIAL']
+        if not oficiales:
+            return 0
+        ultima = max(oficiales, key=lambda c: c['id'])
+        limite = (dt.date.today() + dt.timedelta(days=7)).isoformat()
+        ordenes = self.admin.listar(f"/api/mrp/corridas/{ultima['id']}/ordenes")
+        por_liberar = [o for o in ordenes if o['estado'] == 'PLANIFICADA' and o['fechaLiberacion'] <= limite]
+        for orden in por_liberar[:MAX_ORDENES_LIBERADAS]:
+            self.llamar('mrp', 'PATCH', f"/api/mrp/ordenes/{orden['id']}/estado", {'estado': 'LIBERADA'})
+        return min(len(por_liberar), MAX_ORDENES_LIBERADAS)
 
     # --- Reportes y apariencia ------------------------------------------------------------------------
     def cargar_consultas(self):

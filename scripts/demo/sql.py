@@ -89,8 +89,8 @@ def sql_cuenta(empresa):
  WHERE u.id_usuario = o.id_usuario;"""]
     partes.append(f"UPDATE articulo SET creado_en = TIMESTAMPTZ {texto(registro + ' 15:40:00-04')} + INTERVAL '2 days' WHERE id_empresa = {id_empresa};")
     if vigencia.get('inicio'):
-        partes.append(f"""UPDATE suscripcion_empresa SET fecha_inicio = DATE {texto(vigencia['inicio'])},
-       fecha_fin = DATE {texto(vigencia['fin'])}
+        fin = f"DATE {texto(vigencia['fin'])}" if vigencia.get('fin') else 'NULL'
+        partes.append(f"""UPDATE suscripcion_empresa SET fecha_inicio = DATE {texto(vigencia['inicio'])}, fecha_fin = {fin}
  WHERE id_empresa = {id_empresa};""")
     if vigencia.get('solicitud'):
         partes.append(f"""UPDATE solicitud_upgrade SET fecha_solicitud = TIMESTAMPTZ {texto(vigencia['solicitud'] + ' 11:05:00-04')},

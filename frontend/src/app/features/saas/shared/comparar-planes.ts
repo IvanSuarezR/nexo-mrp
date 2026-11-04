@@ -28,7 +28,7 @@ import { compararPlanes, ordenarPlanes, precioPlan } from './planes-resumen';
                   @if (plan.precioMensual) {
                     USD {{ precio(plan) | number: '1.0-2' }} / {{ periodicidad() === 'ANUAL' ? 'año' : 'mes' }}
                   } @else {
-                    Prueba de 14 días
+                    Gratis, no vence
                   }
                 </span>
               </th>

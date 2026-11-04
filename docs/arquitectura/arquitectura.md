@@ -19,7 +19,7 @@ Spring Boot 4
     └── production    órdenes de producción
     │
     ▼
-PostgreSQL 18 + Flyway
+PostgreSQL + Flyway (17 en producción, 18 en local)
 ```
 
 Los paquetes de negocio deben contener su controlador, servicio, modelo, repositorio y DTO. Un módulo puede utilizar servicios públicos de otro módulo, pero no debe acceder directamente a sus tablas o repositorios.

@@ -44,3 +44,6 @@ __pycache__/
 
 # Cuentas de ejemplo para las pruebas locales (se generan con python -m demo.cuentas)
 scripts/cuentas.json
+
+# PDF generado desde docs/entregables/tecnologias-y-servicios.md
+docs/entregables/tecnologias-y-servicios.pdf

@@ -144,6 +144,33 @@ otra cosa. También se suman el tipo de artículo a las existencias ("qué produ
 También se comprobó que Ana (Planificador) **solo consulta** el plan maestro y Marco (Jefe de producción) lo edita: es una decisión
 de permisos del Sprint 2 (`V16`), no un defecto, y la ruta reparte así los pasos.
 
+## 10. Lo que encontró el despliegue
+
+`674fea3` llegó a producción con `V45` y `V46` aplicadas. La ruta pasó 50 de 50 pasos y el
+[recorrido](https://github.com/IvanSuarezR/nexo-mrp/actions/runs/41855458175) vio 25 cuentas y 364 vistas, con dos anotaciones.
+La [carga de datos](https://github.com/IvanSuarezR/nexo-mrp/actions/runs/41854588036) dejó un aviso.
+
+- **La descarga de 18 s era un reinicio del backend.** El Kárdex en PDF tardó 18,6 s en la web y 1,5 s en el backend. Parecía un
+  caso aislado, pero los registros muestran `Memory limit of 512 MiB exceeded` a las 15:17:20 y un arranque nuevo a las 15:17:38.
+  El backend vivía al 90-99 % de sus 512 MiB incluso en reposo, y ya había pasado cinco veces en dos días: esta vez con varias
+  exportaciones seguidas, tres veces con muchas peticiones de parámetros de artículos y una sin peticiones justo antes. Ahora tiene
+  1 GiB (`deploy-gcp.yml`). La revisión después de desplegar busca también `Memory limit`.
+- **Órdenes Planificadas quedaba 13 px por fuera a 1280 px** desde que se agregó la columna **Acción**, y la etiqueta **Sem 45** se
+  partía en dos líneas. Con menos relleno y la etiqueta sin salto, en local queda en 0 px, también con una letra monoespaciada como
+  la de Linux, que es la del recorrido.
+- **Etiquetas partidas en toda la web.** Ninguna prueba las veía: el recorrido las anota ahora como `etiqueta-partida`, y en local
+  encontró 33 en diez pantallas: **Calendario**, las cabeceras de **Reportes** (Corrida, Año, MPS Total, Cumplimiento…), **Faltantes
+  Críticos**, **Mensajes de Excepción**, **Bitácora**, **Pagos** y **Usuarios** ("Super Admin"). Ahora no se parten.
+- **Calendario a 1280 px.** Un día mide 85 px: "No laborable" y "Descanso" se salían de su celda y se cortaban. Hasta 1536 px cada
+  día muestra el punto de la leyenda, como en el celular, con su nombre al pasar el cursor; desde ahí, la etiqueta. El paginador
+  ya no deja el `»` solo en otra línea.
+- **Café de los Yungas: 3 salidas rechazadas por stock.** Su historia cambió (ahora tiene pedidos y plan maestro) y sus movimientos
+  anteriores siguen en producción, así que esas salidas ya no caben. Son datos de ejemplo y el stock nunca queda negativo. La carga
+  repetirá el aviso cada vez que corra.
+
+Los cinco `503` de `/actuator/health` a las 15:07 son del propio despliegue: pregunta mientras el servicio termina de arrancar, y
+después responde bien.
+
 ## Pendientes conocidos
 
 - Renovación automática con tarjeta (Stripe Subscriptions).

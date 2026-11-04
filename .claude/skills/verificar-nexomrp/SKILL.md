@@ -75,9 +75,14 @@ tocas respaldos o migraciones, porque H2 no aplica restricciones `CHECK` ni disp
 - La CSP no deja script en línea: por eso `inlineCritical: false` en `angular.json`.
 - El proveedor de IA limita por minuto: un `429` no es un error de la consulta.
 - El presupuesto del frontend salta en 1 MB de inicial: no agrandes lo que no es perezoso.
+- Una petición lenta no es un caso aislado hasta mirar los registros: busca `Memory limit` y `Started NexoMrp`. Si el backend
+  se reinició, la web tarda 18 s y el backend solo anota lo que tardó después de arrancar.
+- El recorrido corre en Linux, donde la letra monoespaciada ocupa cerca de un 10 % más que en Windows: mide las tablas justas
+  también con `Courier New`.
 
 ## Producción
 
 Antes del PR `staging-main` → `main`: skill `deploy-checklist` (migraciones y secretos). Después del despliegue: correr
-**Datos de demostración** si cambió la carga, **Recorrido de la web**, y revisar `gcloud logging read` por 5xx y 429.
+**Datos de demostración** si cambió la carga, **Recorrido de la web**, y revisar `gcloud logging read` por 5xx, 429 y
+`Memory limit`.
 Nunca escribas claves reales en un formulario ni en un archivo: solo por nombre de variable.

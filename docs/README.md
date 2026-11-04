@@ -7,7 +7,8 @@ Para quienes usan el sistema: el **[manual de usuario](manual-usuario/README.md)
 móvil, por nivel y por módulo).
 
 Para presentar o explicar el proyecto: la **[ruta del Sprint 2 y el Sprint Especial](entregables/ruta-sprint-2-y-especial.md)**,
-con las cuentas de ejemplo y qué mostrar en cada módulo.
+con las cuentas de ejemplo y qué mostrar en cada módulo. Para explicar qué usa el proyecto y por qué:
+[tecnologías, servicios y herramientas](entregables/tecnologias-y-servicios.md).
 
 Para retomar el trabajo (personas o asistentes de IA): [AGENTS.md](../AGENTS.md) y los últimos cambios:
 [04/11](sprint-especial/cambios-2026-11-04-plataforma.md) (consola, plan Gratis, IA, empresa de ejemplo),
@@ -25,7 +26,7 @@ docs/
 ├── sprint-1/            planes y auditoría de cobertura del Sprint 1
 ├── sprint-2/            una carpeta por módulo (demanda, producción, mrp, compras, reportes)
 ├── sprint-especial/     requisitos SaaS del Sprint 2.5 y estado por HU
-└── entregables/         ruta de presentación y documentos .docx entregados al docente
+└── entregables/         ruta de presentación, tecnologías usadas y documentos .docx entregados al docente
 ```
 
 ## Arquitectura

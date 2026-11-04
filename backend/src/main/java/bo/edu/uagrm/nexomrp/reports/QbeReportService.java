@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.time.temporal.IsoFields;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -32,6 +33,12 @@ public class QbeReportService {
 
     /** Tope de filas por consulta y por descarga: el tablero BI calcula sobre todas las que recibe. */
     private static final int MAX_FILAS = 5000;
+    private static final String CON_TILDE = "áéíóúüñ";
+    private static final String SIN_TILDE = "aeiouun";
+    /** La corrida vigente: la última oficial. Una simulación solo cuenta si no hay otra cosa. */
+    private static final String ULTIMA_CORRIDA = "SELECT c.id_corrida FROM mrp_corrida c "
+            + "WHERE c.id_empresa = :tenantId AND c.estado = 'COMPLETADA' "
+            + "ORDER BY CASE WHEN c.tipo = 'OFICIAL' THEN 0 ELSE 1 END, c.id_corrida DESC LIMIT 1";
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -102,15 +109,70 @@ public class QbeReportService {
                 new QbeEntidadMetadato(
                         "ORDENES_MRP",
                         "Órdenes Planificadas por Motor MRP",
-                        "Sugerencias de producción y compra generadas por la corrida MRP",
+                        "Sugerencias de producción y compra de la última corrida MRP",
                         List.of(
                                 new QbeCampoMetadato("codigoOrden", "Código de Orden", "TEXTO", List.of()),
                                 new QbeCampoMetadato("codigoArticulo", "Código Artículo", "TEXTO", List.of()),
+                                new QbeCampoMetadato("descripcionArticulo", "Descripción Artículo", "TEXTO", List.of()),
                                 new QbeCampoMetadato("tipoOrden", "Tipo de Orden", "OPCION", List.of("PRODUCCION", "COMPRA")),
                                 new QbeCampoMetadato("cantidadSugerida", "Cantidad Planificada", "NUMERO", List.of()),
                                 new QbeCampoMetadato("fechaRequerida", "Fecha Requerida", "FECHA", List.of()),
                                 new QbeCampoMetadato("fechaLiberacion", "Fecha de Liberación", "FECHA", List.of()),
                                 new QbeCampoMetadato("estadoOrden", "Estado", "OPCION", List.of("PLANIFICADA", "LIBERADA", "CANCELADA"))
+                        )
+                ),
+                new QbeEntidadMetadato(
+                        "EXCEPCIONES_MRP",
+                        "Alertas y Excepciones del MRP",
+                        "Mensajes de la última corrida MRP: lo que se atrasó o necesita una decisión",
+                        List.of(
+                                new QbeCampoMetadato("codigoArticulo", "Código Artículo", "TEXTO", List.of()),
+                                new QbeCampoMetadato("descripcionArticulo", "Descripción Artículo", "TEXTO", List.of()),
+                                new QbeCampoMetadato("tipoExcepcion", "Tipo de Alerta", "OPCION", List.of("LEAD_TIME_VENCIDO", "FANTASMA_SIN_ESTRUCTURA")),
+                                new QbeCampoMetadato("mensaje", "Mensaje", "TEXTO", List.of()),
+                                new QbeCampoMetadato("fechaGeneracion", "Fecha", "FECHA", List.of())
+                        )
+                ),
+                new QbeEntidadMetadato(
+                        "LINEAS_PEDIDO",
+                        "Productos Pedidos por los Clientes",
+                        "Cada producto de cada pedido: quién lo pidió, cuánto y para cuándo",
+                        List.of(
+                                new QbeCampoMetadato("codigoPedido", "Código Pedido", "TEXTO", List.of()),
+                                new QbeCampoMetadato("cliente", "Nombre de Cliente", "TEXTO", List.of()),
+                                new QbeCampoMetadato("codigoArticulo", "Código Artículo", "TEXTO", List.of()),
+                                new QbeCampoMetadato("descripcionArticulo", "Descripción Artículo", "TEXTO", List.of()),
+                                new QbeCampoMetadato("cantidad", "Cantidad", "NUMERO", List.of()),
+                                new QbeCampoMetadato("fechaComprometida", "Fecha Comprometida", "FECHA", List.of()),
+                                new QbeCampoMetadato("estado", "Estado del Pedido", "OPCION", List.of("BORRADOR", "CONFIRMADO", "EN_PRODUCCION", "COMPLETADO", "CANCELADO"))
+                        )
+                ),
+                new QbeEntidadMetadato(
+                        "MOVIMIENTOS_INVENTARIO",
+                        "Movimientos de Inventario",
+                        "Entradas, salidas y ajustes por artículo, almacén y fecha",
+                        List.of(
+                                new QbeCampoMetadato("fecha", "Fecha", "FECHA", List.of()),
+                                new QbeCampoMetadato("tipo", "Tipo de Movimiento", "OPCION", List.of("ENTRADA", "SALIDA", "AJUSTE_POSITIVO", "AJUSTE_NEGATIVO")),
+                                new QbeCampoMetadato("codigoArticulo", "Código Artículo", "TEXTO", List.of()),
+                                new QbeCampoMetadato("descripcionArticulo", "Descripción Artículo", "TEXTO", List.of()),
+                                new QbeCampoMetadato("nombreAlmacen", "Nombre Almacén", "TEXTO", List.of()),
+                                new QbeCampoMetadato("cantidad", "Cantidad", "NUMERO", List.of()),
+                                new QbeCampoMetadato("motivo", "Motivo", "TEXTO", List.of())
+                        )
+                ),
+                new QbeEntidadMetadato(
+                        "PROVEEDORES",
+                        "Proveedores y lo que Suministran",
+                        "Quién vende cada artículo, a qué precio y en cuánto tiempo",
+                        List.of(
+                                new QbeCampoMetadato("proveedor", "Proveedor", "TEXTO", List.of()),
+                                new QbeCampoMetadato("contacto", "Contacto", "TEXTO", List.of()),
+                                new QbeCampoMetadato("telefono", "Teléfono", "TEXTO", List.of()),
+                                new QbeCampoMetadato("codigoArticulo", "Código Artículo", "TEXTO", List.of()),
+                                new QbeCampoMetadato("descripcionArticulo", "Descripción Artículo", "TEXTO", List.of()),
+                                new QbeCampoMetadato("precioUnitario", "Precio Unitario", "NUMERO", List.of()),
+                                new QbeCampoMetadato("tiempoEntrega", "Tiempo de Entrega (Días)", "NUMERO", List.of())
                         )
                 )
         );
@@ -187,20 +249,91 @@ public class QbeReportService {
                 ));
             }
             case "ORDENES_MRP" -> {
-                columnasDefinidas = List.of("codigoOrden", "codigoArticulo", "tipoOrden", "cantidadSugerida", "fechaRequerida", "fechaLiberacion", "estadoOrden");
-                sqlSelect.append("SELECT CAST(o.id_orden_planificada AS VARCHAR(20)), a.codigo, o.tipo_orden, o.cantidad, o.fecha_requerida, o.fecha_liberacion, o.estado ");
+                columnasDefinidas = List.of("codigoOrden", "codigoArticulo", "descripcionArticulo", "tipoOrden", "cantidadSugerida", "fechaRequerida", "fechaLiberacion", "estadoOrden");
+                sqlSelect.append("SELECT CAST(o.id_orden_planificada AS VARCHAR(20)), a.codigo, a.descripcion, o.tipo_orden, o.cantidad, o.fecha_requerida, o.fecha_liberacion, o.estado ");
                 sqlCount.append("SELECT COUNT(o.id_orden_planificada) ");
+                // Cada corrida repite las órdenes: las vigentes son las de la última.
                 sqlFromWhere.append("FROM orden_planificada_mrp o ")
                         .append("JOIN articulo a ON a.id_articulo = o.id_articulo ")
-                        .append("WHERE o.id_empresa = :tenantId ");
+                        .append("WHERE o.id_empresa = :tenantId AND o.id_corrida = (").append(ULTIMA_CORRIDA).append(") ");
                 aplicarFiltros(sqlFromWhere, params, request.filtros(), Map.of(
                         "codigoOrden", "CAST(o.id_orden_planificada AS VARCHAR(20))",
                         "codigoArticulo", "a.codigo",
+                        "descripcionArticulo", "a.descripcion",
                         "tipoOrden", "o.tipo_orden",
                         "cantidadSugerida", "o.cantidad",
                         "fechaRequerida", "o.fecha_requerida",
                         "fechaLiberacion", "o.fecha_liberacion",
                         "estadoOrden", "o.estado"
+                ));
+            }
+            case "EXCEPCIONES_MRP" -> {
+                columnasDefinidas = List.of("codigoArticulo", "descripcionArticulo", "tipoExcepcion", "mensaje", "fechaGeneracion");
+                sqlSelect.append("SELECT a.codigo, a.descripcion, e.tipo_excepcion, e.descripcion AS mensaje, CAST(e.fecha_generacion AS DATE) ");
+                sqlCount.append("SELECT COUNT(e.id_mensaje) ");
+                sqlFromWhere.append("FROM mensaje_excepcion_mrp e ")
+                        .append("JOIN articulo a ON a.id_articulo = e.id_articulo ")
+                        .append("WHERE e.id_empresa = :tenantId AND e.id_corrida = (").append(ULTIMA_CORRIDA).append(") ");
+                aplicarFiltros(sqlFromWhere, params, request.filtros(), Map.of(
+                        "codigoArticulo", "a.codigo",
+                        "descripcionArticulo", "a.descripcion",
+                        "tipoExcepcion", "e.tipo_excepcion",
+                        "mensaje", "e.descripcion",
+                        "fechaGeneracion", "CAST(e.fecha_generacion AS DATE)"
+                ));
+            }
+            case "LINEAS_PEDIDO" -> {
+                columnasDefinidas = List.of("codigoPedido", "cliente", "codigoArticulo", "descripcionArticulo", "cantidad", "fechaComprometida", "estado");
+                sqlSelect.append("SELECT p.codigo_pedido, p.cliente, a.codigo, a.descripcion, d.cantidad, p.fecha_comprometida, p.estado ");
+                sqlCount.append("SELECT COUNT(d.id_pedido_detalle) ");
+                sqlFromWhere.append("FROM pedido_cliente_detalle d ")
+                        .append("JOIN pedido_cliente p ON p.id_pedido = d.id_pedido ")
+                        .append("JOIN articulo a ON a.id_articulo = d.id_articulo ")
+                        .append("WHERE p.id_empresa = :tenantId ");
+                aplicarFiltros(sqlFromWhere, params, request.filtros(), Map.of(
+                        "codigoPedido", "p.codigo_pedido",
+                        "cliente", "p.cliente",
+                        "codigoArticulo", "a.codigo",
+                        "descripcionArticulo", "a.descripcion",
+                        "cantidad", "d.cantidad",
+                        "fechaComprometida", "p.fecha_comprometida",
+                        "estado", "p.estado"
+                ));
+            }
+            case "MOVIMIENTOS_INVENTARIO" -> {
+                columnasDefinidas = List.of("fecha", "tipo", "codigoArticulo", "descripcionArticulo", "nombreAlmacen", "cantidad", "motivo");
+                sqlSelect.append("SELECT CAST(m.fecha AS DATE), m.tipo, a.codigo, a.descripcion, alm.nombre, m.cantidad, m.motivo ");
+                sqlCount.append("SELECT COUNT(m.id_movimiento) ");
+                sqlFromWhere.append("FROM movimiento_inventario m ")
+                        .append("JOIN articulo a ON a.id_articulo = m.id_articulo ")
+                        .append("JOIN almacen alm ON alm.id_almacen = m.id_almacen ")
+                        .append("WHERE m.id_empresa = :tenantId ");
+                aplicarFiltros(sqlFromWhere, params, request.filtros(), Map.of(
+                        "fecha", "CAST(m.fecha AS DATE)",
+                        "tipo", "m.tipo",
+                        "codigoArticulo", "a.codigo",
+                        "descripcionArticulo", "a.descripcion",
+                        "nombreAlmacen", "alm.nombre",
+                        "cantidad", "m.cantidad",
+                        "motivo", "m.motivo"
+                ));
+            }
+            case "PROVEEDORES" -> {
+                columnasDefinidas = List.of("proveedor", "contacto", "telefono", "codigoArticulo", "descripcionArticulo", "precioUnitario", "tiempoEntrega");
+                sqlSelect.append("SELECT pr.razon_social, pr.contacto, pr.telefono, a.codigo, a.descripcion, ap.precio_unitario, COALESCE(ap.tiempo_entrega_dias, pr.lead_time_dias) ");
+                sqlCount.append("SELECT COUNT(*) ");
+                sqlFromWhere.append("FROM proveedor pr ")
+                        .append("LEFT JOIN articulo_proveedor ap ON ap.id_proveedor = pr.id_proveedor ")
+                        .append("LEFT JOIN articulo a ON a.id_articulo = ap.id_articulo ")
+                        .append("WHERE pr.id_empresa = :tenantId AND pr.activo = true ");
+                aplicarFiltros(sqlFromWhere, params, request.filtros(), Map.of(
+                        "proveedor", "pr.razon_social",
+                        "contacto", "pr.contacto",
+                        "telefono", "pr.telefono",
+                        "codigoArticulo", "a.codigo",
+                        "descripcionArticulo", "a.descripcion",
+                        "precioUnitario", "ap.precio_unitario",
+                        "tiempoEntrega", "COALESCE(ap.tiempo_entrega_dias, pr.lead_time_dias)"
                 ));
             }
             default -> { // ARTICULOS
@@ -282,9 +415,13 @@ public class QbeReportService {
                 request.ordenDireccion(), 0, MAX_FILAS), MAX_FILAS);
         QbeEntidadMetadato entidad = metadato(resultado.entidad());
         List<String> titulos = resultado.columnas().stream().map(c -> etiquetaCampo(entidad, c)).toList();
+        // El Excel recibe el número tal cual, para poder sumarlo; el PDF y el CSV, como se lee en la pantalla.
+        boolean excel = "xlsx".equalsIgnoreCase(formato);
         List<List<String>> filas = new ArrayList<>();
         for (Map<String, Object> fila : resultado.filas()) {
-            filas.add(resultado.columnas().stream().map(c -> valorLegible(entidad, c, fila.get(c))).toList());
+            filas.add(resultado.columnas().stream()
+                    .map(c -> excel ? valorLegible(entidad, c, fila.get(c)) : datoLegible(entidad, c, fila.get(c)))
+                    .toList());
         }
         String descripcion = describirCriterios(entidad, request.filtros()) + " · "
                 + resultado.totalRegistros() + " registros";
@@ -307,6 +444,30 @@ public class QbeReportService {
                 .findFirst().orElse(campo);
     }
 
+    private static final ThreadLocal<java.text.NumberFormat> NUMERO_LEGIBLE = ThreadLocal.withInitial(() -> {
+        java.text.NumberFormat formato = java.text.NumberFormat.getNumberInstance(java.util.Locale.forLanguageTag("es-BO"));
+        formato.setMaximumFractionDigits(2);
+        return formato;
+    });
+    private static final java.time.format.DateTimeFormatter FECHA_LEGIBLE =
+            java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+    /** 2026-11-04 → 04/11/2026; lo que no es una fecha queda igual. */
+    private static String fechaLegible(String texto) {
+        try {
+            return LocalDate.parse(texto.length() > 10 ? texto.substring(0, 10) : texto).format(FECHA_LEGIBLE);
+        } catch (java.time.format.DateTimeParseException e) {
+            return texto;
+        }
+    }
+
+    /** Las cantidades con formato (1.505,5); los códigos numéricos, como la orden 2336, sin separador. */
+    private static String datoLegible(QbeEntidadMetadato entidad, String campo, Object valor) {
+        return valor instanceof java.math.BigDecimal || valor instanceof Double
+                ? NUMERO_LEGIBLE.get().format(valor)
+                : valorLegible(entidad, campo, valor);
+    }
+
     /** PRODUCTO_TERMINADO → Producto terminado; true → Sí. */
     private static String valorLegible(QbeEntidadMetadato entidad, String campo, Object valor) {
         if (valor == null) {
@@ -318,6 +479,7 @@ public class QbeReportService {
         return switch (tipo) {
             case "OPCION" -> TextoLegible.de(texto);
             case "BOOLEANO" -> Boolean.parseBoolean(texto) ? "Sí" : "No";
+            case "FECHA" -> fechaLegible(texto);
             default -> texto;
         };
     }
@@ -339,7 +501,7 @@ public class QbeReportService {
                 default -> f.operador();
             };
             String valor = valorLegible(entidad, f.campo(), f.valor())
-                    + ("ENTRE".equalsIgnoreCase(f.operador()) ? " y " + f.valorHasta() : "");
+                    + ("ENTRE".equalsIgnoreCase(f.operador()) ? " y " + valorLegible(entidad, f.campo(), f.valorHasta()) : "");
             partes.add(etiquetaCampo(entidad, f.campo()) + " " + operador + " " + valor);
         }
         return String.join("; ", partes);
@@ -363,8 +525,10 @@ public class QbeReportService {
             switch (f.operador().toUpperCase()) {
                 case "CONTIENE" -> {
                     if (f.valor() != null && !f.valor().isBlank()) {
-                        sql.append(" AND LOWER(CAST(").append(dbCol).append(" AS TEXT)) LIKE LOWER(:").append(pName).append(") ");
-                        params.put(pName, "%" + f.valor().trim() + "%");
+                        // Sin distinguir mayúsculas ni tildes: al dictar "cafe" o "Café" es lo mismo.
+                        sql.append(" AND TRANSLATE(LOWER(CAST(").append(dbCol).append(" AS TEXT)), '").append(CON_TILDE)
+                                .append("', '").append(SIN_TILDE).append("') LIKE :").append(pName).append(" ");
+                        params.put(pName, "%" + normalizar(f.valor()) + "%");
                     }
                 }
                 case "IGUAL" -> {
@@ -426,15 +590,50 @@ public class QbeReportService {
     public QbeInterpretacionResponse interpretarLenguajeNatural(QbeInterpretacionRequest request) {
         String prompt = request.prompt() != null ? request.prompt().trim() : "";
         List<String> almacenes = nombres(SQL_ALMACENES, 50);
-        Optional<QbeConsultaRequest> traducida =
-                traductor.traducir(prompt, getMetadatos(), almacenes, LocalDate.now());
+        Optional<QbeTraductorIa.Interpretacion> traducida =
+                traductor.interpretar(prompt, getMetadatos(), almacenes, LocalDate.now(), false);
+        if (traducida.isPresent() && QbeTraductorIa.NO_ENTENDIDO.equals(traducida.get().indicador())) {
+            return new QbeInterpretacionResponse(new QbeConsultaRequest("ARTICULOS", List.of(), List.of(), null, "ASC", 0, 25),
+                    "", "ARTICULOS", sugerencias(), "IA", false);
+        }
         if (traducida.isPresent()) {
-            QbeConsultaRequest consulta = traducida.get();
-            String explicacion = "Consulta sobre " + metadato(consulta.entidad()).etiqueta().toLowerCase() + "."
-                    + resumenCriterios(consulta.filtros().size());
+            QbeConsultaRequest consulta = traducida.get().consulta();
+            String titulo = traducida.get().titulo();
+            String explicacion = (titulo.isBlank()
+                    ? "Consulta sobre " + metadato(consulta.entidad()).etiqueta().toLowerCase()
+                    : titulo) + "." + resumenCriterios(consulta.filtros().size());
             return new QbeInterpretacionResponse(consulta, explicacion, consulta.entidad(), sugerencias(), "IA", true);
         }
         return interpretarLocal(prompt, almacenes);
+    }
+
+    /** Para el asistente: lo que entendió el modelo (consulta o indicador), si hay modelo. */
+    public Optional<QbeTraductorIa.Interpretacion> interpretarParaAsistente(String pregunta) {
+        return traductor.interpretar(pregunta, getMetadatos(), nombres(SQL_ALMACENES, 50), LocalDate.now(), true);
+    }
+
+    /** Para el asistente, sin modelo: la misma frase con el intérprete por palabras clave. */
+    public QbeInterpretacionResponse interpretarSinModelo(String pregunta) {
+        return interpretarLocal(pregunta, nombres(SQL_ALMACENES, 50));
+    }
+
+    /** Filas con los nombres que ve la persona, en el orden de las columnas, para responder en palabras. */
+    public List<Map<String, Object>> filasLegibles(QbeResultadoResponse resultado, int maximo) {
+        QbeEntidadMetadato entidad = metadato(resultado.entidad());
+        List<Map<String, Object>> filas = new ArrayList<>();
+        for (Map<String, Object> fila : resultado.filas().subList(0, Math.min(maximo, resultado.filas().size()))) {
+            Map<String, Object> legible = new LinkedHashMap<>();
+            for (String columna : resultado.columnas()) {
+                Object valor = fila.get(columna);
+                legible.put(etiquetaCampo(entidad, columna), datoLegible(entidad, columna, valor));
+            }
+            filas.add(legible);
+        }
+        return filas;
+    }
+
+    public String criteriosLegibles(QbeConsultaRequest consulta) {
+        return describirCriterios(metadato(consulta.entidad()), consulta.filtros());
     }
 
     /** Preguntas de ejemplo armadas con los nombres reales de la empresa. */
@@ -469,7 +668,42 @@ public class QbeReportService {
         List<String> columnas;
         StringBuilder explicacion = new StringBuilder();
 
-        if (contiene(texto, "stock", "existencia", "almacen", "saldo", "disponible")) {
+        Integer limite = limitePedido(texto);
+        String ordenCampo = null;
+        String ordenDireccion = "ASC";
+
+        if (contiene(texto, "proveedor", "quien me vende", "quien vende", "a cuanto compra")) {
+            entidad = "PROVEEDORES";
+            columnas = List.of("proveedor", "contacto", "telefono", "codigoArticulo", "descripcionArticulo", "precioUnitario", "tiempoEntrega");
+            String articulo = articuloMencionado(texto, "proveedor(?:es)? de", "quien (?:me )?vende", "a cuanto compr\\w+");
+            if (articulo != null) filtros.add(new QbeFiltro("descripcionArticulo", "CONTIENE", articulo, null));
+            explicacion.append("Consulta sobre proveedores y los artículos que suministran.");
+
+        } else if (contiene(texto, "alerta", "excepcion", "problema", "se atraso")) {
+            entidad = "EXCEPCIONES_MRP";
+            columnas = List.of("codigoArticulo", "descripcionArticulo", "tipoExcepcion", "mensaje", "fechaGeneracion");
+            explicacion.append("Consulta sobre las alertas de la última corrida MRP.");
+
+        } else if (contiene(texto, "movimiento", "entrada", "salida", "ajuste", "que entro", "que salio")) {
+            entidad = "MOVIMIENTOS_INVENTARIO";
+            columnas = List.of("fecha", "tipo", "codigoArticulo", "descripcionArticulo", "nombreAlmacen", "cantidad", "motivo");
+            if (contiene(texto, "entrada", "entro")) filtros.add(new QbeFiltro("tipo", "IGUAL", "ENTRADA", null));
+            if (contiene(texto, "salida", "salio")) filtros.add(new QbeFiltro("tipo", "IGUAL", "SALIDA", null));
+            agregarPeriodo(texto, "fecha", filtros);
+            ordenCampo = "fecha";
+            ordenDireccion = "DESC";
+            explicacion.append("Consulta sobre los movimientos de inventario.");
+
+        } else if (contiene(texto, "pidio", "pidieron", "han pedido", "nos piden")) {
+            entidad = "LINEAS_PEDIDO";
+            columnas = List.of("codigoPedido", "cliente", "codigoArticulo", "descripcionArticulo", "cantidad", "fechaComprometida", "estado");
+            String articulo = articuloMencionado(texto, "pidio", "me pidio", "pidieron", "han pedido", "nos piden", "cuant[oa]s");
+            if (articulo != null) filtros.add(new QbeFiltro("descripcionArticulo", "CONTIENE", articulo, null));
+            agregarPeriodo(texto, "fechaComprometida", filtros);
+            explicacion.append("Consulta sobre los productos que pidieron los clientes.");
+
+        } else if (contiene(texto, "stock", "existencia", "almacen", "saldo", "disponible", "cuanto hay", "nos queda", "queda de",
+                "acaban", "acabando", "acabarse", "tenemos")) {
             entidad = "INVENTARIO_STOCK";
             columnas = List.of("codigoArticulo", "descripcionArticulo", "nombreAlmacen", "cantidadDisponible", "cantidadReservada", "clasificacionAbc");
             agregarClaseAbc(texto, filtros);
@@ -477,6 +711,14 @@ public class QbeReportService {
             extraerNumero(texto, "(?:mayor a|>|mas de|superior a)\\s*(\\d+)", "cantidadDisponible", "MAYOR_QUE", filtros);
             String almacen = almacenMencionado(texto, almacenes);
             if (almacen != null) filtros.add(new QbeFiltro("nombreAlmacen", "CONTIENE", almacen, null));
+            String articulo = articuloMencionado(texto, "cuanto hay de", "stock de", "existencias? de", "nos queda de", "nos queda",
+                    "queda de", "cuant[oa]s");
+            if (articulo != null && !articulo.contains("almacen")) {
+                filtros.add(new QbeFiltro("descripcionArticulo", "CONTIENE", articulo.replaceFirst("\\s+tenemos$", ""), null));
+            }
+            if (contiene(texto, "acaban", "acabando", "acabarse", "poco stock", "stock bajo", "bajo stock")) {
+                ordenCampo = "cantidadDisponible";
+            }
             explicacion.append("Consulta sobre existencias de inventario físico y saldos por almacén.");
 
         } else if (contiene(texto, "pedido", "cliente", "comprometido", "entrega", "venta")) {
@@ -487,6 +729,15 @@ public class QbeReportService {
             if (contiene(texto, "completado")) filtros.add(new QbeFiltro("estado", "IGUAL", "COMPLETADO", null));
             if (contiene(texto, "cancelado")) filtros.add(new QbeFiltro("estado", "IGUAL", "CANCELADO", null));
             if (contiene(texto, "borrador")) filtros.add(new QbeFiltro("estado", "IGUAL", "BORRADOR", null));
+            if (contiene(texto, "atrasad", "retrasad", "vencid", "pendiente", "por entregar", "sin entregar",
+                    "no se han entregado", "no entregad")) {
+                filtros.add(new QbeFiltro("estado", "DIFERENTE", "COMPLETADO", null));
+                filtros.add(new QbeFiltro("estado", "DIFERENTE", "CANCELADO", null));
+            }
+            if (contiene(texto, "atrasad", "retrasad", "vencid")) {
+                filtros.add(new QbeFiltro("fechaComprometida", "MENOR_QUE", LocalDate.now().toString(), null));
+            }
+            agregarPeriodo(texto, "fechaComprometida", filtros);
             for (String cliente : nombres(SQL_CLIENTES, 200)) {
                 if (!cliente.isBlank() && texto.contains(normalizar(cliente))) {
                     filtros.add(new QbeFiltro("cliente", "CONTIENE", cliente, null));
@@ -502,11 +753,13 @@ public class QbeReportService {
             extraerNumero(texto, "(?:ano|anio)\\s*(\\d{4})", "anio", "IGUAL", filtros);
             explicacion.append("Consulta sobre plan maestro de producción (MPS) y cálculo ATP.");
 
-        } else if (contiene(texto, "orden", "compra", "produccion", "sugerida")) {
+        } else if (contiene(texto, "orden", "compra", "comprar", "produccion", "sugerida", "fabricar", "producir")) {
             entidad = "ORDENES_MRP";
-            columnas = List.of("codigoOrden", "codigoArticulo", "tipoOrden", "cantidadSugerida", "fechaRequerida", "estadoOrden");
-            if (contiene(texto, "compra")) filtros.add(new QbeFiltro("tipoOrden", "IGUAL", "COMPRA", null));
-            if (contiene(texto, "produccion", "fabricacion")) filtros.add(new QbeFiltro("tipoOrden", "IGUAL", "PRODUCCION", null));
+            columnas = List.of("codigoOrden", "codigoArticulo", "descripcionArticulo", "tipoOrden", "cantidadSugerida", "fechaRequerida", "estadoOrden");
+            if (contiene(texto, "compra", "comprar")) filtros.add(new QbeFiltro("tipoOrden", "IGUAL", "COMPRA", null));
+            if (contiene(texto, "produccion", "fabricacion", "fabricar", "producir")) filtros.add(new QbeFiltro("tipoOrden", "IGUAL", "PRODUCCION", null));
+            if (contiene(texto, "falta", "tengo que", "hay que")) filtros.add(new QbeFiltro("estadoOrden", "DIFERENTE", "CANCELADA", null));
+            agregarPeriodo(texto, "fechaLiberacion", filtros);
             if (contiene(texto, "planificada")) filtros.add(new QbeFiltro("estadoOrden", "IGUAL", "PLANIFICADA", null));
             if (contiene(texto, "liberada")) filtros.add(new QbeFiltro("estadoOrden", "IGUAL", "LIBERADA", null));
             explicacion.append("Consulta sobre órdenes de compra y producción sugeridas por el motor MRP.");
@@ -515,6 +768,9 @@ public class QbeReportService {
             entidad = "ARTICULOS";
             columnas = List.of("codigo", "descripcion", "tipo", "origen", "clasificacionAbc", "leadTime", "activo");
             agregarClaseAbc(texto, filtros);
+            if (filtros.isEmpty() && contiene(texto, "mas importante", "mayor valor", "estrategico", "prioritario")) {
+                filtros.add(new QbeFiltro("clasificacionAbc", "IGUAL", "A", null));
+            }
             if (contiene(texto, "fabricado", "producido")) filtros.add(new QbeFiltro("origen", "IGUAL", "FABRICADO", null));
             if (contiene(texto, "comprado")) filtros.add(new QbeFiltro("origen", "IGUAL", "COMPRADO", null));
             if (contiene(texto, "materia prima", "materias primas")) filtros.add(new QbeFiltro("tipo", "IGUAL", "MATERIA_PRIMA", null));
@@ -523,6 +779,10 @@ public class QbeReportService {
             if (contiene(texto, "componente")) filtros.add(new QbeFiltro("tipo", "IGUAL", "COMPONENTE", null));
             extraerNumero(texto, "(?:lead time|tiempo de entrega|tiempo)\\s*(?:mayor a|>|mas de|superior a)\\s*(\\d+)", "leadTime", "MAYOR_QUE", filtros);
             extraerNumero(texto, "(?:lead time|tiempo de entrega|tiempo)\\s*(?:menor a|<|menos de|inferior a)\\s*(\\d+)", "leadTime", "MENOR_QUE", filtros);
+            if (contiene(texto, "mas tarda", "tardan mas", "demoran mas", "mas demora")) {
+                ordenCampo = "leadTime";
+                ordenDireccion = "DESC";
+            }
             // Sin ninguna pista del catálogo la frase no se relacionó con nada: no se inventa una consulta.
             entendido = !filtros.isEmpty()
                     || contiene(texto, "articulo", "producto", "material", "catalogo", "insumo", "sku", "codigo", "item");
@@ -530,7 +790,8 @@ public class QbeReportService {
         }
 
         explicacion.append(resumenCriterios(filtros.size()));
-        QbeConsultaRequest consulta = new QbeConsultaRequest(entidad, filtros, columnas, columnas.get(0), "ASC", 0, 25);
+        QbeConsultaRequest consulta = new QbeConsultaRequest(entidad, filtros, columnas,
+                ordenCampo != null ? ordenCampo : columnas.get(0), ordenDireccion, 0, limite != null ? limite : 25);
         return new QbeInterpretacionResponse(consulta, explicacion.toString(), entidad, sugerencias(), "LOCAL", entendido);
     }
 
@@ -538,6 +799,59 @@ public class QbeReportService {
         return cantidad == 0
                 ? " (Se muestran todos los registros, sin criterios)."
                 : cantidad == 1 ? " (Se aplicó 1 criterio)." : String.format(" (Se aplicaron %d criterios).", cantidad);
+    }
+
+    /** "hoy", "ayer", "esta semana", "la próxima semana", "este mes", "el mes pasado". */
+    private static void agregarPeriodo(String texto, String campo, List<QbeFiltro> filtros) {
+        LocalDate hoy = LocalDate.now();
+        LocalDate lunes = hoy.with(java.time.DayOfWeek.MONDAY);
+        LocalDate desde = null;
+        LocalDate hasta = null;
+        if (contiene(texto, "esta semana")) {
+            desde = lunes;
+            hasta = lunes.plusDays(6);
+        } else if (contiene(texto, "proxima semana", "semana que viene", "siguiente semana")) {
+            desde = lunes.plusWeeks(1);
+            hasta = lunes.plusDays(13);
+        } else if (contiene(texto, "semana pasada")) {
+            desde = lunes.minusWeeks(1);
+            hasta = lunes.minusDays(1);
+        } else if (contiene(texto, "este mes")) {
+            desde = hoy.withDayOfMonth(1);
+            hasta = hoy.withDayOfMonth(hoy.lengthOfMonth());
+        } else if (contiene(texto, "mes pasado")) {
+            desde = hoy.minusMonths(1).withDayOfMonth(1);
+            hasta = hoy.withDayOfMonth(1).minusDays(1);
+        } else if (contiene(texto, "ayer")) {
+            desde = hoy.minusDays(1);
+            hasta = desde;
+        } else if (java.util.regex.Pattern.compile("\\bhoy\\b").matcher(texto).find()) {
+            desde = hoy;
+            hasta = hoy;
+        }
+        if (desde != null) {
+            filtros.add(new QbeFiltro(campo, "ENTRE", desde.toString(), hasta.toString()));
+        }
+    }
+
+    /** "los 5 artículos", "top 10": cuántas filas pide la frase. */
+    private static Integer limitePedido(String texto) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\b(?:los|las|top|primeros|primeras)\\s+(\\d{1,2})\\b")
+                .matcher(texto);
+        return m.find() ? Integer.valueOf(m.group(1)) : null;
+    }
+
+    /** La palabra que sigue a "cuánto hay de", "proveedor de"...: pino, barniz, mesa de comedor. */
+    private static String articuloMencionado(String texto, String... antes) {
+        for (String expresion : antes) {
+            java.util.regex.Matcher m = java.util.regex.Pattern
+                    .compile(expresion + "\\s+(?:el |la |los |las )?([a-z0-9 ]{3,40}?)(?:\\s+(?:en|para|del|con|por|que)\\b|[?.!,]|$)")
+                    .matcher(texto);
+            if (m.find()) {
+                return m.group(1).replaceAll("(?<=[a-z]{3})(es|s)$", "").trim();
+            }
+        }
+        return null;
     }
 
     private static void agregarClaseAbc(String texto, List<QbeFiltro> filtros) {

@@ -43,7 +43,6 @@ import com.lowagie.text.pdf.PdfPTable;
 import java.math.RoundingMode;
 import bo.edu.uagrm.nexomrp.common.NotFoundException;
 import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
-import bo.edu.uagrm.nexomrp.mrp.EstadoCorrida;
 import bo.edu.uagrm.nexomrp.mrp.MrpCorrida;
 import bo.edu.uagrm.nexomrp.mrp.MrpCorridaRepository;
 import bo.edu.uagrm.nexomrp.reports.ReportDtos.AnaliticaCarteraPedidosDto;
@@ -477,6 +476,7 @@ public class CatalogoReportesService {
     // =========================================================================
 
     public byte[] exportarReporteGeneralExcel(String codigoReporte, Map<String, String> filtros) {
+        exigirExportable(codigoReporte);
         try (XSSFWorkbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             Sheet sheet = workbook.createSheet("Reporte");
 
@@ -513,7 +513,7 @@ public class CatalogoReportesService {
                     headers = List.of("Fecha", "Tipo", "Código", "Artículo", "Almacén", "Cantidad", "Motivo", "Usuario");
                     var res = obtenerKardexMovimientos(null, null, filtros.get("tipoMovimiento"), filtros.get("fechaInicio"), filtros.get("fechaFin"), 0, MAX_FILAS_EXCEL);
                     for (var it : res.datos()) {
-                        rows.add(List.of(it.fecha(), TextoLegible.de(it.tipoMovimiento()), it.codigoArticulo(), it.nombreArticulo(), it.nombreAlmacen(), it.cantidad(), it.motivo(), it.usuarioNombre()));
+                        rows.add(List.of(TextoLegible.fecha(it.fecha()), TextoLegible.de(it.tipoMovimiento()), it.codigoArticulo(), it.nombreArticulo(), it.nombreAlmacen(), it.cantidad(), it.motivo(), it.usuarioNombre()));
                     }
                 }
                 case "MPS_CUMPLIMIENTO" -> {
@@ -527,12 +527,8 @@ public class CatalogoReportesService {
                     headers = List.of("Código Pedido", "Cliente", "Emisión", "Comprometida", "Estado", "Líneas", "Cantidad Total");
                     var res = obtenerPedidosClientes(filtros.get("estado"), filtros.get("cliente"), 0, MAX_FILAS_EXCEL);
                     for (var it : res.datos()) {
-                        rows.add(List.of(it.codigoPedido(), it.cliente(), it.fechaEmision(), it.fechaComprometida(), TextoLegible.de(it.estado()), it.totalLineas(), it.cantidadTotal()));
+                        rows.add(List.of(it.codigoPedido(), it.cliente(), TextoLegible.fecha(it.fechaEmision()), TextoLegible.fecha(it.fechaComprometida()), TextoLegible.de(it.estado()), it.totalLineas(), it.cantidadTotal()));
                     }
-                }
-                default -> {
-                    headers = List.of("Reporte", "Estado");
-                    rows.add(List.of(codigoReporte, "Reporte generado"));
                 }
             }
 
@@ -572,6 +568,14 @@ public class CatalogoReportesService {
         }
     }
 
+    /** Inventario proyectado y faltantes se descargan por su propia ruta, con la corrida elegida. */
+    private static void exigirExportable(String codigoReporte) {
+        if (!java.util.Set.of("CATALOGO_ABC", "KARDEX_VALORIZADO", "KARDEX_MOVIMIENTOS", "MPS_CUMPLIMIENTO", "PEDIDOS_CLIENTES")
+                .contains(codigoReporte.toUpperCase())) {
+            throw new bo.edu.uagrm.nexomrp.common.BadRequestException("Este reporte no se exporta desde aquí: " + codigoReporte);
+        }
+    }
+
     private static String nombreReporte(String codigoReporte) {
         return switch (codigoReporte.toUpperCase()) {
             case "CATALOGO_ABC" -> "Catálogo de Artículos Valorizado ABC";
@@ -588,6 +592,7 @@ public class CatalogoReportesService {
     }
 
     public byte[] exportarReporteGeneralPdf(String codigoReporte, Map<String, String> filtros) {
+        exigirExportable(codigoReporte);
         Document document = new Document(PageSize.A4.rotate(), 20, 20, 25, 25);
         ByteArrayOutputStream out = new ByteArrayOutputStream();
 
@@ -622,7 +627,7 @@ public class CatalogoReportesService {
                     var res = obtenerKardexMovimientos(null, null, filtros.get("tipoMovimiento"), filtros.get("fechaInicio"), filtros.get("fechaFin"), 0, MAX_FILAS_PDF);
                     totalRegistros = res.totalRegistros();
                     for (var it : res.datos()) {
-                        rows.add(List.of(it.fecha(), TextoLegible.de(it.tipoMovimiento()), it.codigoArticulo(), it.nombreArticulo(), it.nombreAlmacen(), it.cantidad(), it.motivo(), it.usuarioNombre()));
+                        rows.add(List.of(TextoLegible.fecha(it.fecha()), TextoLegible.de(it.tipoMovimiento()), it.codigoArticulo(), it.nombreArticulo(), it.nombreAlmacen(), it.cantidad(), it.motivo(), it.usuarioNombre()));
                     }
                 }
                 case "MPS_CUMPLIMIENTO" -> {
@@ -638,12 +643,8 @@ public class CatalogoReportesService {
                     var res = obtenerPedidosClientes(filtros.get("estado"), filtros.get("cliente"), 0, MAX_FILAS_PDF);
                     totalRegistros = res.totalRegistros();
                     for (var it : res.datos()) {
-                        rows.add(List.of(it.codigoPedido(), it.cliente(), it.fechaEmision(), it.fechaComprometida(), TextoLegible.de(it.estado()), it.totalLineas(), it.cantidadTotal()));
+                        rows.add(List.of(it.codigoPedido(), it.cliente(), TextoLegible.fecha(it.fechaEmision()), TextoLegible.fecha(it.fechaComprometida()), TextoLegible.de(it.estado()), it.totalLineas(), it.cantidadTotal()));
                     }
-                }
-                default -> {
-                    headers = List.of("Reporte", "Estado");
-                    rows.add(List.of(codigoReporte, "Reporte generado"));
                 }
             }
 
@@ -661,8 +662,9 @@ public class CatalogoReportesService {
 
             for (var rowData : rows) {
                 for (Object val : rowData) {
-                    PdfPCell cell = new PdfPCell(new Phrase(val != null ? val.toString() : "-", fontData));
+                    PdfPCell cell = new PdfPCell(new Phrase(TextoLegible.dato(val), fontData));
                     cell.setPadding(4);
+                    cell.setHorizontalAlignment(val instanceof Number ? Element.ALIGN_RIGHT : Element.ALIGN_LEFT);
                     table.addCell(cell);
                 }
             }
@@ -753,9 +755,7 @@ public class CatalogoReportesService {
             corrida = corridaRepository.findByIdAndEmpresaId(corridaId, tenantId)
                     .orElse(null);
         } else {
-            corrida = corridaRepository
-                    .findFirstByEmpresaIdAndEstadoOrderByFechaEjecucionDesc(tenantId, EstadoCorrida.COMPLETADA)
-                    .orElse(null);
+            corrida = corridaRepository.corridaVigente(tenantId).orElse(null);
         }
 
         if (corrida == null) {

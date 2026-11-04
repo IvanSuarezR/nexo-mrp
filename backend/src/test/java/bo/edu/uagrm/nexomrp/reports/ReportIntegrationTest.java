@@ -681,6 +681,17 @@ class ReportIntegrationTest {
     }
 
     @Test
+    void testUnaSimulacionNoEsLaCorridaVigente() {
+        Long empresa = 1L;
+        bo.edu.uagrm.nexomrp.mrp.MrpCorrida oficial = corridaRepository.save(new bo.edu.uagrm.nexomrp.mrp.MrpCorrida(empresa, "OFICIAL-1",
+                bo.edu.uagrm.nexomrp.mrp.TipoCorrida.OFICIAL, bo.edu.uagrm.nexomrp.mrp.EstadoCorrida.COMPLETADA, null));
+        corridaRepository.save(new bo.edu.uagrm.nexomrp.mrp.MrpCorrida(empresa, "SIMULACION-1",
+                bo.edu.uagrm.nexomrp.mrp.TipoCorrida.SIMULACION, bo.edu.uagrm.nexomrp.mrp.EstadoCorrida.COMPLETADA, null));
+
+        assertEquals(oficial.getId(), corridaRepository.corridaVigente(empresa).orElseThrow().getId());
+    }
+
+    @Test
     void testExportarKardexDesdeLaWebTraeSusColumnas() throws Exception {
         // La web lo llama KARDEX_MOVIMIENTOS; sin este caso salía un archivo sin datos.
         MvcResult res = mockMvc.perform(get("/api/reportes/catalogo/exportar")

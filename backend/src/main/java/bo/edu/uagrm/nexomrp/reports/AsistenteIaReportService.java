@@ -35,12 +35,15 @@ public class AsistenteIaReportService {
     private final BiReportService biReportService;
     private final ReportService reportService;
     private final ValoracionInventarioService valoracionInventario;
+    private final QbeReportService qbe;
 
     public AsistenteIaReportService(
             SuscripcionEmpresaRepository suscripcionEmpresaRepository,
             BiReportService biReportService,
             ReportService reportService,
-            ValoracionInventarioService valoracionInventario) {
+            ValoracionInventarioService valoracionInventario,
+            QbeReportService qbe) {
+        this.qbe = qbe;
         this.suscripcionEmpresaRepository = suscripcionEmpresaRepository;
         this.biReportService = biReportService;
         this.reportService = reportService;
@@ -71,8 +74,25 @@ public class AsistenteIaReportService {
             );
         }
 
-        // 2. Procesamiento de Lenguaje Natural (Intenciones)
+        // 2. Lenguaje natural: primero el modelo, si hay; responde con una consulta o con un indicador.
         String textoLimpio = normalizar(pregunta);
+        Optional<QbeTraductorIa.Interpretacion> interpretacion = qbe.interpretarParaAsistente(pregunta);
+        if (interpretacion.isPresent() && interpretacion.get().consulta() != null) {
+            return responderConConsulta(pregunta, interpretacion.get().consulta(), interpretacion.get().titulo());
+        }
+        String indicador = interpretacion.map(QbeTraductorIa.Interpretacion::indicador).orElse(null);
+        boolean noEntendida = QbeTraductorIa.NO_ENTENDIDO.equals(indicador);
+
+        // 3. Sin modelo: palabras clave de los indicadores y, si no, el intérprete local de consultas.
+        String ruta = noEntendida ? "RESUMEN" : indicador != null ? indicador : indicadorPorPalabras(textoLimpio);
+        if (ruta == null) {
+            ReportDtos.QbeInterpretacionResponse local = qbe.interpretarSinModelo(pregunta);
+            if (local.entendido()) {
+                return responderConConsulta(pregunta, local.consulta(), "");
+            }
+            ruta = "RESUMEN";
+        }
+
         String intencion;
         String mensajeTexto;
         String mensajeVoz;
@@ -80,7 +100,7 @@ public class AsistenteIaReportService {
         Map<String, Object> metadata = new HashMap<>();
         List<Map<String, Object>> datos = new ArrayList<>();
 
-        if (contieneAlguno(textoLimpio, "quiebre", "faltante", "desabastecimiento", "stockout", "urgente", "deficit", "rotura")) {
+        if ("QUIEBRES_STOCK".equals(ruta)) {
             intencion = "QUIEBRES_STOCK";
             List<FaltanteCriticoItem> faltantes = reportService.obtenerFaltantesCriticos(null, null, null, 0, 10);
             if (faltantes.isEmpty()) {
@@ -94,19 +114,21 @@ public class AsistenteIaReportService {
                         faltantes.size(),
                         top.codigo(),
                         top.descripcion(),
-                        top.cantidadFaltante().stripTrailingZeros().toPlainString(),
+                        numero(top.cantidadFaltante()),
                         top.unidad(),
                         top.semanaPrimerQuiebre(),
-                        top.fechaEstimada() != null ? top.fechaEstimada().toString() : "próxima"
+                        top.fechaEstimada() != null
+                                ? top.fechaEstimada().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                                : "próxima"
                 );
                 mensajeVoz = String.format(
                         "Atención: se han detectado %d artículos en riesgo de quiebre. El artículo más urgente es %s con un faltante de %s unidades.",
                         faltantes.size(),
                         top.codigo(),
-                        top.cantidadFaltante().stripTrailingZeros().toPlainString()
+                        numero(top.cantidadFaltante())
                 );
                 for (FaltanteCriticoItem item : faltantes) {
-                    Map<String, Object> row = new HashMap<>();
+                    Map<String, Object> row = new java.util.LinkedHashMap<>();
                     row.put("codigo", item.codigo());
                     row.put("descripcion", item.descripcion());
                     row.put("claseAbc", item.clasificacionAbc());
@@ -116,7 +138,7 @@ public class AsistenteIaReportService {
                     datos.add(row);
                 }
             }
-        } else if (contieneAlguno(textoLimpio, "valor", "cuanto vale", "costo", "dinero", "capital", "plata", "inversion", "monto")) {
+        } else if ("VALOR_INVENTARIO".equals(ruta)) {
             intencion = "VALOR_INVENTARIO";
             BiDashboardResponse bi = biReportService.obtenerDashboardBi();
             ValoracionInventarioService.Valoracion valoracion = valoracionInventario.valorarExistencias(tenantId);
@@ -126,11 +148,11 @@ public class AsistenteIaReportService {
                     .findFirst()
                     .orElse(BigDecimal.ZERO);
 
-            mensajeTexto = String.format(Locale.US,
-                    "**Valorización de Stock:** El inventario físico disponible en planta tiene un valor estimado de **%s %,.2f**, correspondiente a **%s artículos** activos monitoreados. Se calcula con el precio del proveedor para lo comprado y el costo de materiales de la BOM para lo fabricado.",
+            mensajeTexto = String.format(
+                    "**Valor del inventario:** tus existencias valen unos **%s %s**, en **%s artículos** activos. Se calcula con el precio del proveedor para lo comprado y el costo de materiales de la BOM para lo fabricado.",
                     valoracion.moneda(),
-                    valoracion.valorTotal(),
-                    totalArt
+                    numero(valoracion.valorTotal()),
+                    numero(totalArt)
             );
             if (valoracion.articulosSinCosto() == 1) {
                 mensajeTexto += " **1 artículo** con existencias no tiene costo registrado y no suma a este valor.";
@@ -147,132 +169,28 @@ public class AsistenteIaReportService {
             );
             tipoVisualizacion = "LISTA";
             bi.inventarioPorClaseAbc().forEach(s -> {
-                Map<String, Object> row = new HashMap<>();
+                Map<String, Object> row = new java.util.LinkedHashMap<>();
                 row.put("concepto", s.etiqueta());
                 row.put("cantidad", s.valor());
                 row.put("detalle", s.detalle());
                 datos.add(row);
             });
-        } else if (contieneAlguno(textoLimpio, "pedido", "cliente", "demanda", "entrega", "comprometido", "ventas")) {
-            intencion = "DEMANDA_PEDIDOS";
-            Query qPedidos = entityManager.createNativeQuery(
-                    "SELECT p.codigo_pedido, p.cliente, p.fecha_comprometida, p.estado, COALESCE(SUM(d.cantidad), 0) " +
-                    "FROM pedido_cliente p " +
-                    "LEFT JOIN pedido_cliente_detalle d ON d.id_pedido = p.id_pedido " +
-                    "WHERE p.id_empresa = :tenantId AND p.estado NOT IN ('COMPLETADO', 'CANCELADO') " +
-                    "GROUP BY p.id_pedido, p.codigo_pedido, p.cliente, p.fecha_comprometida, p.estado " +
-                    "ORDER BY p.fecha_comprometida ASC");
-            qPedidos.setParameter("tenantId", tenantId);
-            qPedidos.setMaxResults(8);
-            @SuppressWarnings("unchecked")
-            List<Object[]> rawList = qPedidos.getResultList();
-
-            if (rawList.isEmpty()) {
-                mensajeTexto = "**Cartera de Pedidos:** No tienes pedidos de clientes pendientes de entrega en este momento.";
-                mensajeVoz = "No tienes pedidos de clientes pendientes de entrega en este momento.";
-                tipoVisualizacion = "TEXTO";
-            } else {
-                mensajeTexto = String.format(
-                        "**Compromisos Comerciales:** Tienes **%d pedidos activos** en curso. La entrega más próxima está agendada para el cliente **%s**.",
-                        rawList.size(),
-                        String.valueOf(rawList.get(0)[1])
-                );
-                mensajeVoz = String.format(
-                        "Tienes %d pedidos en curso. La entrega más próxima corresponde al cliente %s.",
-                        rawList.size(),
-                        String.valueOf(rawList.get(0)[1])
-                );
-                for (Object[] r : rawList) {
-                    Map<String, Object> row = new HashMap<>();
-                    row.put("codigo", r[0]);
-                    row.put("cliente", r[1]);
-                    row.put("fechaComprometida", r[2]);
-                    row.put("estado", r[3]);
-                    row.put("cantidadTotal", r[4]);
-                    datos.add(row);
-                }
-            }
-        } else if (contieneAlguno(textoLimpio, "mps", "produccion", "fabricar", "meta", "maestro")) {
-            intencion = "PLAN_MPS";
-            Query qMps = entityManager.createNativeQuery(
-                    "SELECT a.codigo, a.descripcion, m.semana_periodo, m.cantidad_mps_final, m.disponible_para_prometer " +
-                    "FROM plan_maestro_produccion m " +
-                    "JOIN articulo a ON a.id_articulo = m.id_articulo " +
-                    "WHERE m.id_empresa = :tenantId AND m.cantidad_mps_final > 0 " +
-                    "ORDER BY m.semana_periodo ASC");
-            qMps.setParameter("tenantId", tenantId);
-            qMps.setMaxResults(8);
-            @SuppressWarnings("unchecked")
-            List<Object[]> rawList = qMps.getResultList();
-
-            if (rawList.isEmpty()) {
-                mensajeTexto = "**Plan Maestro (MPS):** No hay lotes de fabricación programados en el horizonte activo.";
-                mensajeVoz = "No hay órdenes de producción programadas en el Plan Maestro actualmente.";
-                tipoVisualizacion = "TEXTO";
-            } else {
-                mensajeTexto = String.format(
-                        "**Programa de Fabricación:** Se identificaron **%d programas semanales de producción** en el Plan Maestro de Producción (MPS).",
-                        rawList.size()
-                );
-                mensajeVoz = String.format(
-                        "El Plan Maestro tiene %d líneas de producción programadas para las próximas semanas.",
-                        rawList.size()
-                );
-                for (Object[] r : rawList) {
-                    Map<String, Object> row = new HashMap<>();
-                    row.put("producto", r[0]);
-                    row.put("descripcion", r[1]);
-                    row.put("semana", r[2]);
-                    row.put("mpsFinal", r[3]);
-                    row.put("atpDisponible", r[4]);
-                    datos.add(row);
-                }
-            }
-        } else if (contieneAlguno(textoLimpio, "clase a", "abc", "pareto", "estrategico", "prioritario")) {
-            intencion = "ARTICULOS_ABC";
-            Query qArt = entityManager.createNativeQuery(
-                    "SELECT a.codigo, a.descripcion, a.origen, a.lead_time, COALESCE(SUM(s.cantidad_disponible), 0) " +
-                    "FROM articulo a " +
-                    "LEFT JOIN stock s ON s.id_articulo = a.id_articulo AND s.id_empresa = :tenantId " +
-                    "WHERE a.id_empresa = :tenantId AND a.clasificacion_abc = 'A' AND a.activo = true " +
-                    "GROUP BY a.id_articulo, a.codigo, a.descripcion, a.origen, a.lead_time " +
-                    "ORDER BY a.codigo ASC");
-            qArt.setParameter("tenantId", tenantId);
-            qArt.setMaxResults(8);
-            @SuppressWarnings("unchecked")
-            List<Object[]> rawList = qArt.getResultList();
-
-            mensajeTexto = String.format(
-                    "**Materiales Estratégicos Clase A:** Se listan los **%d artículos de mayor valor e impacto fabril** (Principio de Pareto 80/20) registrados en tu catálogo.",
-                    rawList.size()
-            );
-            mensajeVoz = String.format(
-                    "Se encontraron %d artículos de Clase A con alta prioridad operativa.",
-                    rawList.size()
-            );
-            for (Object[] r : rawList) {
-                Map<String, Object> row = new HashMap<>();
-                row.put("codigo", r[0]);
-                row.put("descripcion", r[1]);
-                row.put("origen", r[2]);
-                row.put("leadTime", r[3]);
-                row.put("stockDisponible", r[4]);
-                datos.add(row);
-            }
         } else {
             intencion = "RESUMEN_GENERAL";
             BiDashboardResponse bi = biReportService.obtenerDashboardBi();
-            mensajeTexto = "**Asistente NexoMRP:** Hola, puedo responder consultas operativas y estratégicas sobre tu planta. Puedes preguntarme:\n" +
-                    "- *'¿Cuáles son los productos con quiebre de stock en las próximas semanas?'*\n" +
-                    "- *'¿Cuál es el valor total del inventario?'*\n" +
-                    "- *'¿Qué pedidos de clientes están pendientes de entrega?'*\n" +
-                    "- *'¿Cuáles son los artículos estratégicos de Clase A?'*\n" +
-                    "- *'Muéstrame el plan de producción del MPS'*\n\n" +
+            mensajeTexto = (noEntendida
+                    ? "**No entendí esa pregunta:** solo respondo sobre los datos de tu fábrica. Por ejemplo:\n"
+                    : "**Asistente NexoMRP:** Hola, pregúntame como le preguntarías a tu equipo. Por ejemplo:\n") +
+                    "- *'¿Qué me falta comprar esta semana?'*\n" +
+                    "- *'¿Cuánto hay de barniz?'*\n" +
+                    "- *'¿Qué pedidos están atrasados?'*\n" +
+                    "- *'¿Quién me vende pino?'*\n" +
+                    "- *'¿Cuánto vale el inventario?'*\n\n" +
                     String.format("**Resumen actual:** %s artículos activos, tasa de riesgo de quiebre en **%s%%**.",
-                            bi.kpis().get(0).valor(),
-                            bi.kpis().get(3).valor()
+                            numero(bi.kpis().get(0).valor()),
+                            numero(bi.kpis().get(3).valor())
                     );
-            mensajeVoz = "Hola, soy tu asistente de analítica. Puedes consultarme por voz sobre quiebres de inventario, valor de existencias o pedidos pendientes.";
+            mensajeVoz = "Hola, soy tu asistente. Pregúntame qué falta comprar, cuánto hay de un material, qué pedidos están atrasados o cuánto vale el inventario.";
             tipoVisualizacion = "TEXTO";
         }
 
@@ -289,6 +207,90 @@ public class AsistenteIaReportService {
                 metadata,
                 datos
         );
+    }
+
+    /** Sin modelo: las preguntas de cálculo general que se reconocen por sus palabras. */
+    private String indicadorPorPalabras(String texto) {
+        if (contieneAlguno(texto, "quiebre", "faltante", "desabastecimiento", "stockout", "urgente", "deficit", "rotura")) {
+            return "QUIEBRES_STOCK";
+        }
+        boolean inventario = contieneAlguno(texto, "inventario", "existencia", "stock", "almacen", "tengo");
+        if (contieneAlguno(texto, "cuanto vale", "valor del inventario", "valor total", "valorizacion")
+                || (inventario && contieneAlguno(texto, "capital", "dinero", "plata", "inversion"))) {
+            return "VALOR_INVENTARIO";
+        }
+        return null;
+    }
+
+    /** Cómo se nombra lo que devuelve cada consulta (uno, varios), y qué cantidad se suma al responder. */
+    private static final Map<String, String[]> SUSTANTIVOS = Map.of(
+            "ARTICULOS", new String[] {"artículo", "artículos"},
+            "INVENTARIO_STOCK", new String[] {"saldo de inventario", "saldos de inventario"},
+            "PEDIDOS_CLIENTE", new String[] {"pedido", "pedidos"},
+            "LINEAS_PEDIDO", new String[] {"línea de pedido", "líneas de pedido"},
+            "PLAN_MPS", new String[] {"línea del plan maestro", "líneas del plan maestro"},
+            "ORDENES_MRP", new String[] {"orden", "órdenes"},
+            "EXCEPCIONES_MRP", new String[] {"alerta", "alertas"},
+            "MOVIMIENTOS_INVENTARIO", new String[] {"movimiento", "movimientos"},
+            "PROVEEDORES", new String[] {"registro de proveedores", "registros de proveedores"});
+    private static final Map<String, String> CANTIDADES = Map.of(
+            "INVENTARIO_STOCK", "cantidadDisponible", "ORDENES_MRP", "cantidadSugerida", "PLAN_MPS", "cantidadMpsFinal",
+            "LINEAS_PEDIDO", "cantidad", "MOVIMIENTOS_INVENTARIO", "cantidad");
+    private static final int FILAS_EN_RESPUESTA = 25;
+
+    /** Responde una consulta en palabras: cuántos hay, cuánto suman y las primeras filas. */
+    private AsistenteIaConsultaResponse responderConConsulta(String pregunta, ReportDtos.QbeConsultaRequest consulta,
+            String titulo) {
+        int pedidas = consulta.tamano() != null ? consulta.tamano() : FILAS_EN_RESPUESTA;
+        // Se traen todas (hasta el tope de la consulta) para sumar sobre el total, no sobre lo que se muestra.
+        ReportDtos.QbeResultadoResponse resultado = qbe.ejecutarConsulta(new ReportDtos.QbeConsultaRequest(
+                consulta.entidad(), consulta.filtros(), consulta.columnas(), consulta.ordenCampo(),
+                consulta.ordenDireccion(), 0, 5000));
+        long total = resultado.totalRegistros();
+        String[] nombres = SUSTANTIVOS.getOrDefault(resultado.entidad(), new String[] {"registro", "registros"});
+        String sustantivo = total == 1 ? nombres[0] : nombres[1];
+        String nombre = titulo == null || titulo.isBlank() ? "Resultado" : titulo;
+        String criterios = qbe.criteriosLegibles(consulta);
+        String sinCriterios = "Sin criterios";
+
+        Map<String, Object> metadata = new HashMap<>();
+        metadata.put("totalResultados", total);
+        metadata.put("consulta", consulta);
+
+        if (total == 0) {
+            String texto = "**" + nombre + ":** no encontré " + nombres[1]
+                    + (sinCriterios.equals(criterios) ? "." : " con esos criterios (" + criterios + ").");
+            return new AsistenteIaConsultaResponse(true, "CONSULTA", pregunta, texto,
+                    "No encontré " + nombres[1] + " con esos criterios.", "TEXTO", metadata, List.of());
+        }
+
+        String suma = "";
+        String campoSuma = CANTIDADES.get(resultado.entidad());
+        if (campoSuma != null) {
+            BigDecimal acumulado = resultado.filas().stream()
+                    .map(f -> f.get(campoSuma))
+                    .filter(Number.class::isInstance)
+                    .map(v -> new BigDecimal(v.toString()))
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            suma = total > 1 ? ", que suman **" + numero(acumulado) + "**" : ", con **" + numero(acumulado) + "**";
+        }
+        int mostradas = Math.min(pedidas, FILAS_EN_RESPUESTA);
+        boolean parcial = total > mostradas;
+        String aviso = !parcial ? ""
+                : pedidas < FILAS_EN_RESPUESTA ? " Aquí tienes los primeros " + mostradas + "."
+                : " Te muestro los primeros " + mostradas + "; ábrelo en Consultas para ver y exportar todos.";
+        String mensaje = "**" + nombre + ":** encontré **" + numero(BigDecimal.valueOf(total)) + " " + sustantivo + "**" + suma + "."
+                + aviso + (sinCriterios.equals(criterios) ? "" : "\nCriterios: " + criterios + ".");
+        String voz = "Encontré " + numero(BigDecimal.valueOf(total)) + " " + sustantivo + suma.replace("*", "") + ".";
+        return new AsistenteIaConsultaResponse(true, "CONSULTA", pregunta, mensaje, voz, "TABLA", metadata,
+                qbe.filasLegibles(resultado, mostradas));
+    }
+
+    /** 432010.27 → 432.010,27: como se lee en Bolivia, también en voz alta. */
+    private static String numero(BigDecimal valor) {
+        java.text.NumberFormat formato = java.text.NumberFormat.getNumberInstance(Locale.forLanguageTag("es-BO"));
+        formato.setMaximumFractionDigits(2);
+        return formato.format(valor == null ? BigDecimal.ZERO : valor);
     }
 
     /** La voz dice el nombre de la moneda: "BOB" leído letra por letra no se entiende. */

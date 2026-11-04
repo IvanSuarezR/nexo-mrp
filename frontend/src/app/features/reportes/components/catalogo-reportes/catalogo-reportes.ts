@@ -358,7 +358,8 @@ export class CatalogoReportes implements OnInit {
           const corridaExiste = corridasCompletadas.some((c) => c.id === seleccionada);
 
           if (!seleccionada || !corridaExiste) {
-            this.corridaSeleccionadaId.set(corridasCompletadas[0].id);
+            // Una simulación no es lo vigente: se elige a mano.
+            this.corridaSeleccionadaId.set((corridasCompletadas.find((c) => c.tipo === 'OFICIAL') ?? corridasCompletadas[0]).id);
           }
           this.cargarReporte();
         } else {

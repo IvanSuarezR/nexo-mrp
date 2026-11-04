@@ -6,7 +6,8 @@ import { FormsModule } from '@angular/forms';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { TooltipModule } from 'primeng/tooltip';
 import { MessageService } from 'primeng/api';
-import { AsistenteIaConsultaResponse } from '../../models/reportes.models';
+import { AsistenteIaConsultaResponse, QbeConsultaRequest } from '../../models/reportes.models';
+import { QbeEstado } from '../../services/qbe-estado';
 import { ReportesService } from '../../services/reportes.service';
 
 /** Pestaña 4: el agente responde preguntas de los reportes por voz o por texto. */
@@ -21,11 +22,38 @@ import { ReportesService } from '../../services/reportes.service';
 export class AsistenteVoz implements OnInit, OnDestroy {
   private readonly reportesService = inject(ReportesService);
   private readonly messageService = inject(MessageService);
+  private readonly qbe = inject(QbeEstado);
   protected readonly vozDisponible = vozDisponible();
+
+  /** Preguntas como las diría cualquiera en la planta. */
+  protected readonly ejemplos = [
+    '¿Qué me falta comprar esta semana?',
+    '¿Qué pedidos están atrasados?',
+    '¿Cuánto vale el inventario?',
+    '¿Qué vamos a producir la próxima semana?',
+    '¿Qué se está acabando en el almacén?',
+  ];
+
+  /** La consulta detrás de la respuesta, para verla completa y exportarla en Consultas. */
+  protected readonly consultaDeLaRespuesta = computed<QbeConsultaRequest | null>(
+    () => this.asistenteRespuesta()?.metadata?.['consulta'] ?? null,
+  );
   private escucha: Escucha | null = null;
 
+  /** Al abrir saluda con el resumen de la empresa; sin pregunta no se consulta al modelo de lenguaje. */
   ngOnInit(): void {
-    this.consultarAsistente('Resumen de estado de inventario');
+    this.asistenteLoading.set(true);
+    this.reportesService.consultarAsistenteIa('').subscribe({
+      next: (res) => {
+        this.asistenteRespuesta.set(res);
+        this.asistenteLoading.set(false);
+      },
+      error: () => this.asistenteLoading.set(false),
+    });
+  }
+
+  protected abrirEnConsultas(consulta: QbeConsultaRequest): void {
+    this.qbe.abrirConsulta(consulta, this.asistenteRespuesta()?.preguntaOriginal ?? '');
   }
 
   ngOnDestroy(): void {
@@ -131,12 +159,20 @@ export class AsistenteVoz implements OnInit, OnDestroy {
 
   /** QUIEBRES_STOCK → Quiebres stock. */
   etiquetaIntencion(intencion?: string): string {
+    const conocidas: Record<string, string> = {
+      CONSULTA: 'Consulta',
+      QUIEBRES_STOCK: 'Quiebres de stock',
+      VALOR_INVENTARIO: 'Valor del inventario',
+      RESUMEN_GENERAL: 'Ayuda',
+    };
+    if (intencion && conocidas[intencion]) return conocidas[intencion];
     const texto = (intencion ?? '').replace(/_/g, ' ').toLowerCase();
     return texto.charAt(0).toUpperCase() + texto.slice(1);
   }
 
-  /** Nombre de columna legible: cantidadFaltante → Cantidad faltante. */
+  /** Nombre de columna legible: cantidadFaltante → Cantidad faltante. El de una consulta ya viene listo. */
   etiquetaCampo(campo: string): string {
+    if (/^[A-ZÁÉÍÓÚ]/.test(campo)) return campo;
     const conocidas: Record<string, string> = {
       accion: 'Acción',
       atpDisponible: 'ATP disponible',

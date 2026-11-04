@@ -272,7 +272,7 @@
             </h3>
           </div>
           <p class="text-meta text-slate-500 mt-0.5">
-            Proyección período a período del inventario neto y detección anticipada de rupturas sobre el horizonte de planificación.
+            Inventario proyectado de cada semana, contando las órdenes planificadas. Sin esas órdenes faltaría lo que indica Faltantes Críticos.
           </p>
         </div>
         @if (inventarioReporte(); as inv) {
@@ -281,7 +281,7 @@
               Corrida: {{ inv.codigoCorrida }}
             </span>
             <span class="px-2.5 py-1 font-semibold rounded-lg bg-red-50 text-red-700 border border-red-200">
-              {{ faltantesCriticos().length }} quiebres críticos detectados
+              {{ faltantesCriticos().length }} artículos con faltante si no se liberan sus órdenes
             </span>
           </div>
         }
@@ -814,7 +814,7 @@
             <td class="text-right font-mono">{{ item.stockActual | number:'1.2-2' }}</td>
             <td class="text-right font-mono text-slate-500">{{ item.stockSeguridad | number:'1.2-2' }}</td>
             <td class="text-center font-mono font-bold text-red-600">Sem {{ item.semanaPrimerQuiebre }}</td>
-            <td class="text-slate-600 font-mono text-meta">{{ item.fechaEstimada || '-' }}</td>
+            <td class="text-slate-600 font-mono text-meta">{{ (item.fechaEstimada | date: 'dd/MM/yyyy') || '-' }}</td>
             <td class="text-right font-mono font-bold text-red-600">-{{ item.cantidadFaltante | number:'1.2-2' }}</td>
             <td>
               <span
@@ -981,7 +981,7 @@
             @for (mov of reporteKardex()?.datos; track mov.idMovimiento) {
               <tr class="hover:bg-slate-50/70 transition-colors">
                 <td class="p-3 font-mono text-muted">#{{ mov.idMovimiento }}</td>
-                <td class="p-3 font-mono text-slate-600 text-meta">{{ mov.fecha }}</td>
+                <td class="p-3 font-mono text-slate-600 text-meta">{{ mov.fecha | date: 'dd/MM/yyyy' }}</td>
                 <td class="p-3 font-medium text-slate-800">{{ mov.nombreAlmacen }}</td>
                 <td class="p-3 text-center">
                   <span
@@ -1165,8 +1165,8 @@
               <tr class="hover:bg-slate-50/70 transition-colors">
                 <td class="p-3 font-mono font-semibold text-brand">{{ ped.codigoPedido }}</td>
                 <td class="p-3 font-medium text-slate-800">{{ ped.cliente }}</td>
-                <td class="p-3 font-mono text-slate-500 text-meta">{{ ped.fechaEmision }}</td>
-                <td class="p-3 font-mono text-slate-700 text-meta font-semibold">{{ ped.fechaComprometida }}</td>
+                <td class="p-3 font-mono text-slate-500 text-meta">{{ ped.fechaEmision | date: 'dd/MM/yyyy' }}</td>
+                <td class="p-3 font-mono text-slate-700 text-meta font-semibold">{{ ped.fechaComprometida | date: 'dd/MM/yyyy' }}</td>
                 <td class="p-3 text-center">
                   <span
                     class="px-2 py-0.5 rounded-full text-meta font-bold"

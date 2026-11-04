@@ -7,9 +7,12 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.format.TextStyle;
+import java.time.temporal.IsoFields;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -30,10 +33,10 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Traductor opcional de una frase a una consulta QBE con un modelo de lenguaje.
  *
- * <p>Solo traduce: el modelo devuelve el mismo objeto que arma el intérprete local (entidad,
- * filtros y orden), nunca SQL ni una respuesta redactada. Lo que devuelve se valida contra los
- * campos que declara cada entidad antes de tocar la base; si el proveedor no está configurado,
- * tarda o responde algo que no sirve, la consulta la arma el intérprete local y nadie ve un error.
+ * <p>Solo traduce: el modelo devuelve el mismo objeto que arma el intérprete local (entidad, filtros,
+ * orden y cuántas filas), o el nombre de un indicador; nunca SQL ni una respuesta redactada. Lo que
+ * devuelve se valida contra los campos que declara cada entidad antes de tocar la base; si el proveedor
+ * no está configurado, tarda o responde algo que no sirve, responde el intérprete local y nadie ve un error.
  *
  * <p>Habla el protocolo "chat completions" compatible con OpenAI, así que sirve Groq, OpenAI o
  * Azure: solo cambia la dirección configurada. Al proveedor le llegan la frase, la descripción de
@@ -50,19 +53,54 @@ public class QbeTraductorIa {
 
     private static final Logger log = LoggerFactory.getLogger(QbeTraductorIa.class);
     private static final Duration TIEMPO_MAXIMO = Duration.ofSeconds(15);
+    private static final int FILAS_POR_DEFECTO = 25;
+    private static final long ESPERA_429 = 6;
     private static final Set<String> OPERADORES =
             Set.of("IGUAL", "DIFERENTE", "CONTIENE", "MAYOR_QUE", "MENOR_QUE", "ENTRE");
 
-    private static final String INSTRUCCION = String.join(" ",
-            "Conviertes pedidos de consultas de una fábrica (sistema de planificación MRP) en un objeto JSON.",
-            "Responde ÚNICAMENTE con el JSON, sin explicaciones ni bloques de código.",
-            "Formato: {\"entidad\": \"...\", \"filtros\": [{\"campo\": \"...\", \"operador\": \"...\",",
-            "\"valor\": \"...\", \"valorHasta\": \"...\"}], \"ordenCampo\": \"...\", \"ordenDireccion\": \"ASC|DESC\"}.",
-            "Operadores: IGUAL y DIFERENTE (cualquier campo), CONTIENE (solo texto),",
-            "MAYOR_QUE, MENOR_QUE y ENTRE (números y fechas; ENTRE usa valorHasta).",
-            "Fechas en formato AAAA-MM-DD. En los campos con opciones usa exactamente una de las opciones.",
-            "Usa solo las entidades y campos de la lista. Si el pedido no corresponde a ninguna entidad,",
-            "responde {\"error\": \"no entendido\"}.");
+    /** El modelo funcionó y la frase no tiene que ver con la fábrica: no se inventa una consulta. */
+    static final String NO_ENTENDIDO = "NO_ENTENDIDO";
+
+    /** Lo que el asistente responde con un cálculo propio, no con una consulta de filas. */
+    static final Set<String> INDICADORES = Set.of("VALOR_INVENTARIO", "QUIEBRES_STOCK", "RESUMEN");
+
+    private static final String INSTRUCCION = """
+            Conviertes lo que dice una persona de una fábrica (sistema de planificación MRP) en un objeto JSON.
+            Habla como en una conversación, a veces dictando por voz, sin nombrar campos ni usar términos técnicos.
+            Responde ÚNICAMENTE con el JSON, sin explicaciones ni bloques de código.
+            Formato: {"titulo": "título corto del reporte", "entidad": "...", "filtros": [{"campo": "...",
+            "operador": "...", "valor": "...", "valorHasta": "..."}], "ordenCampo": "...",
+            "ordenDireccion": "ASC|DESC", "limite": N}. Pon limite solo si pide una cantidad exacta ("los 5 que más..."); si no, omítelo.
+            Operadores: IGUAL y DIFERENTE (cualquier campo), CONTIENE (solo texto),
+            MAYOR_QUE, MENOR_QUE y ENTRE (números y fechas; ENTRE usa valorHasta).
+            Fechas en formato AAAA-MM-DD. En los campos con opciones usa exactamente una de las opciones.
+            Usa solo las entidades y campos de la lista. Si lo que dice no corresponde a ninguna entidad,
+            responde {"error": "no entendido"}.
+
+            Cómo interpretar:
+            - "qué me falta comprar", "qué hay que pedir al proveedor": ORDENES_MRP con tipoOrden COMPRA y estadoOrden DIFERENTE CANCELADA.
+            - "qué hay que fabricar", "órdenes de producción": ORDENES_MRP con tipoOrden PRODUCCION y estadoOrden DIFERENTE CANCELADA.
+            - "qué vamos a producir la próxima semana", "el plan maestro": PLAN_MPS con anio y semanaPeriodo, y cantidadMpsFinal MAYOR_QUE 0.
+            - "cuánto hay de pino", "nos queda barniz", "stock de tornillos": INVENTARIO_STOCK con descripcionArticulo CONTIENE y la palabra en singular y sin artículo.
+            - "qué está por acabarse", "poco stock": INVENTARIO_STOCK ordenado por cantidadDisponible ASC.
+            - "pedidos atrasados", "vencidos", "no entregados a tiempo": PEDIDOS_CLIENTE con fechaComprometida MENOR_QUE hoy, estado DIFERENTE COMPLETADO y estado DIFERENTE CANCELADO.
+            - "pedidos pendientes", "por entregar": PEDIDOS_CLIENTE con estado DIFERENTE COMPLETADO y estado DIFERENTE CANCELADO.
+            - "pedidos del hotel Los Tajibos": PEDIDOS_CLIENTE con cliente CONTIENE.
+            - "quién pidió mesas", "cuántas sillas nos pidieron": LINEAS_PEDIDO con descripcionArticulo CONTIENE.
+            - "qué entró ayer", "salidas del almacén": MOVIMIENTOS_INVENTARIO con tipo y fecha. "Ajustes": tipo DIFERENTE ENTRADA y tipo DIFERENTE SALIDA.
+            - "quién me vende pino", "proveedores de barniz", "a cuánto compramos": PROVEEDORES con descripcionArticulo CONTIENE.
+            - "alertas del MRP", "problemas de la última corrida", "qué se atrasó": EXCEPCIONES_MRP.
+            - "artículos importantes" o "de mayor valor": ARTICULOS con clasificacionAbc A.
+            - "que más tardan en llegar": ordenCampo leadTime y ordenDireccion DESC.
+            - Fechas relativas (hoy, ayer, esta semana, este mes...): usa ENTRE con los rangos exactos de la lista FECHAS, sin calcular otros.
+            """;
+
+    private static final String INDICADORES_INSTRUCCION = """
+            Si pregunta por un cálculo general responde solo {"indicador": "..."}:
+            - VALOR_INVENTARIO: cuánto vale el inventario, cuánta plata o capital hay en existencias.
+            - QUIEBRES_STOCK: qué va a faltar, riesgo de quiebre, faltantes de las próximas semanas.
+            - RESUMEN: saludos, "cómo vamos", "qué me puedes decir", o qué puede hacer el asistente.
+            """;
 
     private final JsonMapper json;
     private final Proveedor proveedor;
@@ -88,20 +126,48 @@ public class QbeTraductorIa {
     }
 
     /**
-     * Consulta validada, o vacío si no hay proveedor, si falla o si no entendió la frase.
+     * Lo que entendió el modelo.
+     *
+     * @param consulta  consulta validada; {@code null} si respondió con un indicador.
+     * @param titulo    título corto en palabras de la persona; puede estar vacío.
+     * @param indicador uno de {@link #INDICADORES}; {@code null} si es una consulta.
      */
+    public record Interpretacion(QbeConsultaRequest consulta, String titulo, String indicador) {
+    }
+
+    /** Consulta validada, o vacío si no hay proveedor, si falla o si no entendió la frase. */
     public Optional<QbeConsultaRequest> traducir(
             String frase, List<QbeEntidadMetadato> entidades, List<String> almacenes, LocalDate hoy) {
+        return interpretar(frase, entidades, almacenes, hoy, false).map(Interpretacion::consulta);
+    }
+
+    /**
+     * @param conIndicadores el asistente también responde cálculos generales; en Consultas solo hay filas.
+     */
+    public Optional<Interpretacion> interpretar(String frase, List<QbeEntidadMetadato> entidades,
+            List<String> almacenes, LocalDate hoy, boolean conIndicadores) {
         if (proveedor == null || frase == null || frase.isBlank()) {
             return Optional.empty();
         }
         try {
-            String contenido = proveedor.completar(instruccion(entidades, almacenes, hoy), frase.trim());
+            String instruccion = instruccion(entidades, almacenes, hoy);
+            String contenido = proveedor.completar(
+                    conIndicadores ? instruccion + "\n" + INDICADORES_INSTRUCCION : instruccion, frase.trim());
             Map<?, ?> respuesta = extraerJson(contenido);
-            if (respuesta == null || respuesta.containsKey("error")) {
+            if (respuesta == null) {
                 return Optional.empty();
             }
-            return Optional.ofNullable(validar(respuesta, entidades));
+            if (respuesta.containsKey("error")) {
+                return Optional.of(new Interpretacion(null, "", NO_ENTENDIDO));
+            }
+            String indicador = texto(respuesta.get("indicador")).toUpperCase(Locale.ROOT);
+            if (conIndicadores && INDICADORES.contains(indicador)) {
+                return Optional.of(new Interpretacion(null, "", indicador));
+            }
+            QbeConsultaRequest consulta = validar(respuesta, entidades);
+            return consulta == null
+                    ? Optional.empty()
+                    : Optional.of(new Interpretacion(consulta, titulo(respuesta), null));
         } catch (Exception e) {
             // Un proveedor caído no puede dejar sin consulta a la planta: responde el intérprete local.
             log.warn("El proveedor de lenguaje no respondió: {}", e.getMessage());
@@ -110,13 +176,24 @@ public class QbeTraductorIa {
     }
 
     static String instruccion(List<QbeEntidadMetadato> entidades, List<String> almacenes, LocalDate hoy) {
-        StringBuilder datos = new StringBuilder(INSTRUCCION).append("\n\nENTIDADES:\n");
+        StringBuilder datos = new StringBuilder(INSTRUCCION).append("\nENTIDADES:\n");
         for (QbeEntidadMetadato entidad : entidades) {
             datos.append("- ").append(entidad.entidad()).append(" (").append(entidad.etiqueta()).append("): ");
             datos.append(entidad.campos().stream().map(QbeTraductorIa::describirCampo).collect(Collectors.joining("; ")));
             datos.append('\n');
         }
-        datos.append("\nHoy es ").append(hoy).append(".\n");
+        LocalDate lunes = hoy.with(java.time.DayOfWeek.MONDAY);
+        datos.append("\nFECHAS: Hoy es ").append(hoy).append(", ")
+                .append(hoy.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.forLanguageTag("es")))
+                .append(", semana ").append(hoy.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR))
+                .append(" del año ").append(hoy.get(IsoFields.WEEK_BASED_YEAR)).append(". Ayer: ").append(hoy.minusDays(1))
+                .append(". Esta semana: ").append(lunes).append(" a ").append(lunes.plusDays(6))
+                .append(". Próxima semana: ").append(lunes.plusWeeks(1)).append(" a ").append(lunes.plusDays(13))
+                .append(" (semana ").append(lunes.plusWeeks(1).get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)).append(")")
+                .append(". Semana pasada: ").append(lunes.minusWeeks(1)).append(" a ").append(lunes.minusDays(1))
+                .append(". Este mes: ").append(hoy.withDayOfMonth(1)).append(" a ").append(hoy.withDayOfMonth(hoy.lengthOfMonth()))
+                .append(". Mes pasado: ").append(hoy.minusMonths(1).withDayOfMonth(1)).append(" a ")
+                .append(hoy.withDayOfMonth(1).minusDays(1)).append(".\n");
         datos.append("Almacenes: ").append(almacenes.isEmpty() ? "ninguno" : String.join(", ", almacenes)).append('.');
         return datos.toString();
     }
@@ -164,7 +241,26 @@ public class QbeTraductorIa {
                 : null;
         String direccion = "DESC".equalsIgnoreCase(texto(respuesta.get("ordenDireccion"))) ? "DESC" : "ASC";
         return new QbeConsultaRequest(
-                entidad.entidad(), filtros, List.copyOf(campos.keySet()), ordenCampo, direccion, 0, 25);
+                entidad.entidad(), filtros, List.copyOf(campos.keySet()), ordenCampo, direccion, 0, limite(respuesta));
+    }
+
+    /** Cuántas filas pidió ("los 5 que más..."); sin un número válido, las de siempre. */
+    private static int limite(Map<?, ?> respuesta) {
+        try {
+            int limite = new BigDecimal(texto(respuesta.get("limite"))).intValue();
+            return limite >= 1 && limite <= 100 ? limite : FILAS_POR_DEFECTO;
+        } catch (NumberFormatException e) {
+            return FILAS_POR_DEFECTO;
+        }
+    }
+
+    private static String titulo(Map<?, ?> respuesta) {
+        String titulo = texto(respuesta.get("titulo"));
+        if (titulo.isEmpty()) {
+            return titulo;
+        }
+        titulo = Character.toUpperCase(titulo.charAt(0)) + titulo.substring(1);
+        return titulo.length() > 80 ? titulo.substring(0, 80) : titulo;
     }
 
     private static QbeFiltro validarFiltro(Map<?, ?> filtro, Map<String, QbeCampoMetadato> campos) {
@@ -249,6 +345,14 @@ public class QbeTraductorIa {
         }
     }
 
+    private static long segundos(String valor) {
+        try {
+            return (long) Math.ceil(Double.parseDouble(valor.trim()));
+        } catch (NumberFormatException e) {
+            return ESPERA_429;
+        }
+    }
+
     private static Proveedor proveedorHttp(JsonMapper json, String endpoint, String apiKey, String modelo) {
         HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
         String base = endpoint.replaceAll("/+$", "");
@@ -262,7 +366,7 @@ public class QbeTraductorIa {
             Map<String, Object> cuerpo = new LinkedHashMap<>();
             cuerpo.put("model", modelo);
             cuerpo.put("temperature", 0);
-            cuerpo.put("max_tokens", 1500);
+            cuerpo.put("max_tokens", 800);
             if (modelo.contains("gpt-oss")) {
                 // Los modelos que razonan gastan tokens pensando; para traducir alcanza con poco.
                 cuerpo.put("reasoning_effort", "low");
@@ -278,6 +382,15 @@ public class QbeTraductorIa {
                     .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(cuerpo)))
                     .build();
             HttpResponse<String> respuesta = http.send(peticion, HttpResponse.BodyHandlers.ofString());
+            if (respuesta.statusCode() == 429) {
+                // Límite por minuto del proveedor: si pide esperar poco, una persona lo tolera mejor que una
+                // respuesta peor del intérprete local.
+                long espera = respuesta.headers().firstValue("retry-after").map(QbeTraductorIa::segundos).orElse(ESPERA_429);
+                if (espera <= ESPERA_429) {
+                    Thread.sleep(Duration.ofSeconds(Math.max(1, espera)));
+                    respuesta = http.send(peticion, HttpResponse.BodyHandlers.ofString());
+                }
+            }
             if (respuesta.statusCode() / 100 != 2) {
                 throw new IllegalStateException("el proveedor respondió " + respuesta.statusCode());
             }

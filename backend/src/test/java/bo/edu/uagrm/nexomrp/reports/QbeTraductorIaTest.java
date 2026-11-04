@@ -77,6 +77,34 @@ class QbeTraductorIaTest {
     }
 
     @Test
+    void respetaCuantasFilasPideYElTituloDelReporte() {
+        QbeTraductorIa.Interpretacion lo = traductorQueResponde("""
+                {"titulo": "Artículos que más tardan", "entidad": "ARTICULOS", "filtros": [],
+                 "ordenCampo": "leadTime", "ordenDireccion": "DESC", "limite": 5}""")
+                .interpretar("los 5 que más tardan", ENTIDADES, List.of(), HOY, false).orElseThrow();
+        assertEquals("Artículos que más tardan", lo.titulo());
+        assertEquals(5, lo.consulta().tamano());
+        assertEquals("DESC", lo.consulta().ordenDireccion());
+        assertEquals(25, traducir(traductorQueResponde("{\"entidad\": \"ARTICULOS\", \"limite\": 90000}")).tamano());
+    }
+
+    @Test
+    void unaFraseQueNoTieneQueVerConLaFabricaNoSeConvierteEnConsulta() {
+        assertEquals(QbeTraductorIa.NO_ENTENDIDO, traductorQueResponde("{\"error\": \"no entendido\"}")
+                .interpretar("capital de Francia", ENTIDADES, List.of(), HOY, true).orElseThrow().indicador());
+    }
+
+    @Test
+    void elAsistenteAceptaIndicadoresYConsultasNo() {
+        QbeTraductorIa traductor = traductorQueResponde("{\"indicador\": \"valor_inventario\"}");
+        assertEquals("VALOR_INVENTARIO", traductor.interpretar("cuánta plata hay", ENTIDADES, List.of(), HOY, true)
+                .orElseThrow().indicador());
+        assertTrue(traductor.interpretar("cuánta plata hay", ENTIDADES, List.of(), HOY, false).isEmpty());
+        assertTrue(traductorQueResponde("{\"indicador\": \"BORRAR_TODO\"}")
+                .interpretar("x", ENTIDADES, List.of(), HOY, true).isEmpty());
+    }
+
+    @Test
     void siNoEntiendeOSiLaEntidadNoExisteRespondeElInterpreteLocal() {
         assertEquals(null, traducir(traductorQueResponde("{\"error\": \"no entendido\"}")));
         assertEquals(null, traducir(traductorQueResponde("{\"entidad\": \"USUARIOS\", \"filtros\": []}")));
@@ -102,7 +130,9 @@ class QbeTraductorIaTest {
         String instruccion = recibida.get();
         assertTrue(instruccion.contains("INVENTARIO_STOCK"));
         assertTrue(instruccion.contains("tipo = Tipo de Artículo (opciones MATERIA_PRIMA, COMPONENTE, SUBENSAMBLE, PRODUCTO_TERMINADO)"));
-        assertTrue(instruccion.contains("Hoy es 2026-10-30."));
+        assertTrue(instruccion.contains("Hoy es 2026-10-30, viernes, semana 44 del año 2026."));
+        assertTrue(instruccion.contains("Esta semana: 2026-10-26 a 2026-11-01."));
+        assertTrue(instruccion.contains("Mes pasado: 2026-09-01 a 2026-09-30."));
         assertTrue(instruccion.contains("Almacenes: Almacén Central, Depósito Norte."));
     }
 }

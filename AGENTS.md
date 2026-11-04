@@ -176,11 +176,16 @@ adb reverse tcp:8080 tcp:8080                 # el emulador o el teléfono usan 
 ## Flujo git
 
 - `main`: producción; cada push dispara `deploy-gcp.yml` (Google Cloud Run + Cloud SQL).
-- `staging-main`: integración del sprint; push y PR disparan `ci.yml`.
+- `staging-main`: integración del sprint; sus push y los PR hacia ella disparan el CI.
 - Ramas de trabajo: `feature/sp-XX-descripcion`, `fix/descripcion`.
 - No versionar `.env`, `license.ts` ni `backend/data/`.
 
-> `ci.yml` corre en cada push a `staging-main`, en los PR hacia `staging-main` o `main` y a mano;
-> publica el APK de la app móvil como artefacto `nexomrp-movil-apk`.
+> `ci.yml` prueba backend y web, salvo que solo cambien documentos, scripts o la app. `ci-movil.yml` prueba la app solo si
+> cambia, y en los push publica el APK como artefacto `nexomrp-movil-apk`. Ambos también corren a mano. El PR `staging-main` →
+> `main` muestra la corrida del push.
+>
+> **El cupo de Actions es limitado** ([deploy-gcp.md](docs/despliegue/deploy-gcp.md#cupo-de-github-actions)): sin método de
+> pago, al agotarlo no corre nada, tampoco el despliegue. Al sincronizar `staging-main` con `main`, pon `[skip ci]` en el mensaje
+> del merge, y no repitas un recorrido sin motivo.
 
 Flujos a mano en GitHub Actions: **Datos de demostración** (`datos-demo.yml`) y **Recorrido de la web** (`e2e-web.yml`).

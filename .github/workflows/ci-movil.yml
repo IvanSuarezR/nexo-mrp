@@ -1,0 +1,63 @@
+name: Verificar app movil
+
+# Solo cuando cambia la app o su guia: cada APK ocupa unos 37 MB del cupo de artefactos.
+on:
+  workflow_dispatch:
+  push:
+    branches: [staging-main]
+    paths: &app-movil
+      - 'mobile/**'
+      - 'backend/src/main/resources/ayuda/movil.json'
+      - '.github/workflows/ci-movil.yml'
+  pull_request:
+    branches: [staging-main]
+    paths: *app-movil
+
+permissions:
+  contents: read
+
+jobs:
+  movil:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v5
+
+      - name: Configurar Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.5'
+          cache: true
+
+      - name: Instalar dependencias de la app movil
+        working-directory: mobile
+        run: flutter pub get
+
+      - name: Analizar la app movil
+        working-directory: mobile
+        run: flutter analyze
+
+      - name: Probar la app movil
+        working-directory: mobile
+        run: flutter test
+
+      - name: Compilar APK por arquitectura
+        if: github.event_name != 'pull_request'
+        working-directory: mobile
+        run: flutter build apk --release --split-per-abi
+
+      - name: Publicar APK
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexomrp-movil-apk
+          path: mobile/build/app/outputs/flutter-apk/*-release.apk
+          retention-days: 3

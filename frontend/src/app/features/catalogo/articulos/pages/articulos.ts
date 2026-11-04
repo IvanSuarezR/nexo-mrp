@@ -298,7 +298,7 @@ export class ArticulosPage implements OnInit, OnDestroy {
       rejectButtonProps: { label: 'Cancelar', severity: 'secondary', outlined: true },
       accept: () => {
         this.articulosService.activateArticulo(art.id).subscribe({
-          next: (actualizado) => {
+          next: () => {
             this.messageService.add({
               severity: 'success',
               summary: 'Artículo reactivado',

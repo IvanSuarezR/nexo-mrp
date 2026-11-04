@@ -1,0 +1,161 @@
+<div class="space-y-4 animate-fade-in max-w-4xl mx-auto">
+  <!-- Caja de Interacción con Voz y Prompt -->
+  <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-brand-soft border border-line flex items-center justify-center text-brand shrink-0">
+        <i class="pi pi-microphone text-lg"></i>
+      </div>
+      <div class="flex-1">
+        <h2 class="text-sm font-bold text-slate-900">Asistente Operativo de Fábrica por Voz</h2>
+        <p class="text-xs text-slate-500">Dicta o escribe tus consultas operativas sobre MRP, stock y pedidos en lenguaje natural</p>
+      </div>
+      <!-- Lectura en voz alta de cada respuesta: apagada hasta que la persona la active -->
+      <div
+        data-testid="leer-en-voz-alta"
+        class="inline-flex items-center gap-2 shrink-0"
+        pTooltip="Lee en voz alta cada respuesta del asistente"
+        tooltipPosition="bottom"
+      >
+        <p-toggleswitch
+          inputId="leer-en-voz-alta"
+          [ngModel]="lecturaEnVozAlta()"
+          (ngModelChange)="cambiarLecturaEnVozAlta($event)"
+        />
+        <label for="leer-en-voz-alta" class="text-xs font-semibold text-slate-600 cursor-pointer select-none">
+          Leer en voz alta
+        </label>
+      </div>
+    </div>
+
+    <!-- Barra de Entrada y Micrófono -->
+    <div class="flex items-center gap-2">
+      <!-- Botón de Micrófono -->
+      <button
+        type="button"
+        (click)="escuchandoVoz() ? detenerEscuchaVoz() : iniciarEscuchaVoz()"
+        [class.bg-red-600]="escuchandoVoz()"
+        [class.hover:bg-red-700]="escuchandoVoz()"
+        [class.animate-pulse]="escuchandoVoz()"
+        [class.bg-brand]="!escuchandoVoz()"
+        [class.hover:bg-brand-strong]="!escuchandoVoz()"
+        aria-label="Haz clic para hablar por micrófono" pTooltip="Haz clic para hablar por micrófono"
+        tooltipPosition="bottom"
+        class="h-10 px-4 text-white rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer shadow-xs transition-all shrink-0"
+      >
+        <i class="pi" [class.pi-microphone]="!escuchandoVoz()" [class.pi-stop-circle]="escuchandoVoz()"></i>
+        <span>{{ escuchandoVoz() ? 'Escuchando...' : 'Hablar' }}</span>
+      </button>
+
+      <!-- Input de Pregunta -->
+      <input
+        type="text"
+        [(ngModel)]="asistentePregunta"
+        (keyup.enter)="consultarAsistente()"
+        placeholder="Ej: ¿Cuáles productos tienen quiebre de stock urgente?"
+        class="h-10 px-3.5 border border-slate-200 rounded-xl text-xs bg-slate-50/50 text-slate-800 flex-1 focus:bg-white focus:border-brand outline-none transition-all"
+      />
+
+      <!-- Botón Enviar -->
+      <button
+        type="button"
+        (click)="consultarAsistente()"
+        [disabled]="asistenteLoading() || !asistentePregunta().trim()"
+        class="h-10 px-4 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-all shrink-0"
+      >
+        <i class="pi pi-send text-xs" [class.animate-spin]="asistenteLoading()"></i>
+        <span>Preguntar</span>
+      </button>
+    </div>
+
+    <!-- Chips de Preguntas Frecuentes -->
+    <div class="flex flex-wrap items-center gap-1.5 pt-1">
+      <span class="text-meta font-semibold text-muted mr-1">Consultas rápidas:</span>
+      <button
+        type="button"
+        (click)="consultarAsistente('¿Cuáles son los productos con quiebre de stock urgente?')"
+        class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-meta cursor-pointer"
+      >
+        Quiebres de stock
+      </button>
+      <button
+        type="button"
+        (click)="consultarAsistente('¿Cuál es el valor total del inventario?')"
+        class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-meta cursor-pointer"
+      >
+        Valorización de inventario
+      </button>
+      <button
+        type="button"
+        (click)="consultarAsistente('¿Qué pedidos de clientes están pendientes de entrega?')"
+        class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-meta cursor-pointer"
+      >
+        Pedidos de clientes
+      </button>
+      <button
+        type="button"
+        (click)="consultarAsistente('Muéstrame el plan de producción del MPS')"
+        class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-meta cursor-pointer"
+      >
+        Plan Maestro (MPS)
+      </button>
+    </div>
+  </div>
+
+  <!-- Tarjeta de Respuesta Inteligente -->
+  @if (asistenteRespuesta()) {
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+      <!-- Cabecera de Respuesta con Audio -->
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full text-meta font-bold bg-brand-soft text-brand border border-line">
+            {{ etiquetaIntencion(asistenteRespuesta()?.intencion) }}
+          </span>
+          <span class="text-xs text-muted">Pregunta: "{{ asistenteRespuesta()?.preguntaOriginal }}"</span>
+        </div>
+
+        <!-- Botón Replay Audio -->
+        @if (asistenteRespuesta()?.mensajeVoz) {
+          <button
+            type="button"
+            (click)="reproducirAudio(asistenteRespuesta()!.mensajeVoz)"
+            class="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 rounded-lg text-xs font-semibold cursor-pointer border border-amber-200"
+          >
+            <i class="pi pi-volume-up text-xs"></i>
+            <span>Escuchar</span>
+          </button>
+        }
+      </div>
+
+      <!-- Mensaje Explicativo -->
+      <div
+        data-testid="respuesta-asistente"
+        class="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line bg-slate-50 p-4 rounded-xl border border-slate-100"
+        [innerHTML]="mensajeAsistenteHtml()"
+      ></div>
+
+      <!-- Datos Estructurados de Soporte -->
+      @if (asistenteRespuesta()?.datos && asistenteRespuesta()!.datos.length > 0) {
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-50 text-meta font-semibold text-slate-600 uppercase border-b border-slate-200">
+              <tr>
+                @for (k of getObjetoKeys(asistenteRespuesta()!.datos[0]); track k) {
+                  <th class="px-3 py-2">{{ etiquetaCampo(k) }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (fila of asistenteRespuesta()!.datos; track $index) {
+                <tr class="border-b border-slate-100 hover:bg-slate-50">
+                  @for (k of getObjetoKeys(asistenteRespuesta()!.datos[0]); track k) {
+                    <td class="px-3 py-2 text-slate-800">{{ legibleSiEsCodigo(fila[k]) }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+</div>

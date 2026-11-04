@@ -151,40 +151,6 @@ export interface QbeGraficoSerieItem {
 // Interfaces Nivel 3: BI y Tablero Analítico
 // =============================================================================
 
-export interface BiKpiItem {
-  clave: string;
-  etiqueta: string;
-  valor: number;
-  unidad: string;
-  tendencia: 'POSITIVA' | 'NEUTRA' | 'ATENCION';
-  estado: 'EXCELENTE' | 'NORMAL' | 'ALERTA';
-}
-
-export interface BiSerieDato {
-  etiqueta: string;
-  valor: number;
-  color: string;
-  detalle: string;
-}
-
-export interface BiArticuloDemandaItem {
-  articuloId: number;
-  codigo: string;
-  descripcion: string;
-  claseAbc: string;
-  cantidadDemanda: number;
-  valorEstimado: number | null;
-}
-
-export interface BiDashboardResponse {
-  kpis: BiKpiItem[];
-  inventarioPorClaseAbc: BiSerieDato[];
-  stockPorAlmacen: BiSerieDato[];
-  demandaVsMpsPorPeriodo: BiSerieDato[];
-  topFaltantesCriticos: FaltanteCriticoItem[];
-  topArticulosDemanda: BiArticuloDemandaItem[];
-}
-
 // =============================================================================
 // Interfaces Nivel 4: Asistente por Voz & IA
 // =============================================================================

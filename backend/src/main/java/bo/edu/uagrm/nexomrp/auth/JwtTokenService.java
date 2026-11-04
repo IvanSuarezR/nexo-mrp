@@ -112,7 +112,7 @@ public class JwtTokenService {
             return false;
         }
         return switch (permisoModulo) {
-            case "SEGURIDAD", "PARAMETROS_SISTEMA", "ARTICULOS" -> modulosPlan.contains("CATALOGO");
+            case "PARAMETROS_SISTEMA", "ARTICULOS" -> modulosPlan.contains("CATALOGO");
             case "ALMACENES", "INVENTARIO" -> modulosPlan.contains("INVENTARIOS");
             case "BOM" -> modulosPlan.contains("PRODUCCION_BASICA");
             case "PEDIDOS" -> modulosPlan.contains("DEMANDA_PEDIDOS");

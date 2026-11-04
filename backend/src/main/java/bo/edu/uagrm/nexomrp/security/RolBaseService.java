@@ -21,41 +21,24 @@ public class RolBaseService {
     public static final List<String> ROLES_BASE = List.of(
             ADMINISTRADOR, SUPER_ADMIN, "PLANIFICADOR", "COMPRADOR", "ALMACENERO", "JEFE_PRODUCCION");
 
+    /** Solo lo que algún endpoint exige: un privilegio que no controla nada no se ofrece. */
     public static final List<String[]> PERMISOS_CATALOGO = List.of(
-            // Seguridad / Usuarios
-            new String[]{"SEGURIDAD", "CONSULTAR"},
-            new String[]{"SEGURIDAD", "CREAR"},
-            new String[]{"SEGURIDAD", "EDITAR"},
-            new String[]{"SEGURIDAD", "DESACTIVAR"},
-            new String[]{"USUARIOS", "LEER"},
-            new String[]{"USUARIOS", "CREAR"},
-            new String[]{"USUARIOS", "EDITAR"},
-            new String[]{"USUARIOS", "ELIMINAR"},
-            new String[]{"USUARIOS", "CONSULTAR"},
-            new String[]{"USUARIOS", "DESACTIVAR"},
-
             // Parámetros del sistema
             new String[]{"PARAMETROS_SISTEMA", "CONSULTAR"},
             new String[]{"PARAMETROS_SISTEMA", "CREAR"},
             new String[]{"PARAMETROS_SISTEMA", "EDITAR"},
-            new String[]{"PARAMETROS", "LEER"},
-            new String[]{"PARAMETROS", "EDITAR"},
-            new String[]{"PARAMETROS", "CONSULTAR"},
 
             // Artículos
             new String[]{"ARTICULOS", "CONSULTAR"},
             new String[]{"ARTICULOS", "CREAR"},
             new String[]{"ARTICULOS", "EDITAR"},
             new String[]{"ARTICULOS", "DESACTIVAR"},
-            new String[]{"ARTICULOS", "LEER"},
-            new String[]{"ARTICULOS", "ELIMINAR"},
 
             // BOM (Estructuras de Producto)
             new String[]{"BOM", "CONSULTAR"},
             new String[]{"BOM", "CREAR"},
             new String[]{"BOM", "EDITAR"},
             new String[]{"BOM", "DESACTIVAR"},
-            new String[]{"BOM", "LEER"},
 
             // Almacenes
             new String[]{"ALMACENES", "CONSULTAR"},
@@ -66,10 +49,6 @@ public class RolBaseService {
             // Inventario
             new String[]{"INVENTARIO", "CONSULTAR"},
             new String[]{"INVENTARIO", "CREAR"},
-            new String[]{"INVENTARIO", "EDITAR"},
-            new String[]{"INVENTARIO", "DESACTIVAR"},
-            new String[]{"INVENTARIO", "LEER"},
-            new String[]{"INVENTARIO", "MOVIMIENTOS"},
 
             // MRP
             new String[]{"MRP", "CONSULTAR"},
@@ -78,7 +57,6 @@ public class RolBaseService {
             // Reportes
             new String[]{"REPORTES", "CONSULTAR"},
             new String[]{"REPORTES", "EXPORTAR"},
-            new String[]{"REPORTES", "LEER"},
 
             // Notificaciones
             new String[]{"NOTIFICACIONES", "CONSULTAR"},
@@ -101,10 +79,6 @@ public class RolBaseService {
             new String[]{"PROVEEDORES", "CREAR"},
             new String[]{"PROVEEDORES", "EDITAR"},
             new String[]{"PROVEEDORES", "DESACTIVAR"},
-
-            // Suscripción
-            new String[]{"SUSCRIPCION", "LEER"},
-            new String[]{"SUSCRIPCION", "CONSULTAR"},
 
             // Personalización de la empresa (colores, logo, idioma y menú)
             new String[]{"PERSONALIZACION", "EDITAR"}

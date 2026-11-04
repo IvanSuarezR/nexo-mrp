@@ -77,7 +77,7 @@ import { CampoOrdenacionAlmacenes } from '../services/almacenes.store';
                   tabindex="0"
                   (keydown.enter)="onFilaClick(a)"
                   class="hover:bg-slate-50/80 transition-colors cursor-pointer group focus:outline-none focus:bg-brand-soft"
-                  [class.opacity-65]="!a.activo"
+                  [class.opacity-90]="!a.activo"
                   [class.bg-emerald-50]="isHighlighted(a.id)"
                   [class.animate-pulse]="isHighlighted(a.id)">
 

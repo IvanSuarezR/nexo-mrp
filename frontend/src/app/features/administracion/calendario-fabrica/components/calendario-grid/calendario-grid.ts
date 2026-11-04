@@ -54,7 +54,7 @@ import { DIAS_SEMANA_COMPLETO } from '../../utils/date-utils';
               (keydown.enter)="onCeldaClick(dia)"
               (click)="onCeldaClick(dia)"
               [class.cursor-pointer]="dia.esDelMes && (dia.tieneExcepcion ? canEditar() : canCrear())"
-              [class.opacity-40]="!dia.esDelMes"
+              [class.bg-subtle]="!dia.esDelMes"
               [class.pointer-events-none]="!dia.esDelMes"
               [class.bg-slate-50]="!dia.esDelMes"
               [class.min-h-[85px]]="vista() === 'mes'"

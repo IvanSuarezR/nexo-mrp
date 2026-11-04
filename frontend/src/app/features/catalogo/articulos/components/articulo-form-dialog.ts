@@ -29,7 +29,6 @@ import {
 import { UnidadMedidaResponse } from '@shared/models/unidad-medida.model';
 import { ArticulosService } from '../services/articulos.service';
 import {
-  ORIGEN_ARTICULO_LABELS,
   TIPO_ARTICULO_LABELS,
   TIPO_ARTICULO_OPCIONES,
 } from '../utils/articulo-labels';

@@ -18,3 +18,9 @@ export class LegiblePipe implements PipeTransform {
     return texto.charAt(0).toUpperCase() + texto.slice(1);
   }
 }
+
+/** Para celdas y listas: el código en palabras, o un guion si está vacío. */
+export function legible(codigo: unknown): string {
+  if (codigo === null || codigo === undefined || codigo === '') return '-';
+  return new LegiblePipe().transform(String(codigo));
+}

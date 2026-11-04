@@ -7,6 +7,7 @@ import { AsistenteAyudaService } from '@core/ayuda/asistente-ayuda.service';
 import { Permissions } from '@core/permissions/permission.constants';
 import { rolLabel } from '@core/permissions/role.model';
 import { TenantThemeService } from '@core/theme/tenant-theme.service';
+import { VozAsistente } from '../components/voz-asistente';
 
 interface OpcionApariencia {
   valor: TemaPreferido;
@@ -22,7 +23,7 @@ interface OpcionApariencia {
 @Component({
   selector: 'app-configuracion',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, VozAsistente],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="mx-auto max-w-3xl space-y-5" aria-labelledby="configuracion-titulo">
@@ -82,6 +83,8 @@ interface OpcionApariencia {
           También puedes cambiarlo con el interruptor <span class="font-semibold text-ink">Modo oscuro</span> del menú de tu nombre.
         </p>
       </section>
+
+      <app-voz-asistente />
 
       <!-- Cuenta -->
       @if (auth.currentUser(); as usuario) {

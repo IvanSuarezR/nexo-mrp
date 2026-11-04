@@ -15,10 +15,18 @@ String formatoFechaHora(DateTime? fecha) {
   return '${formatoFecha(fecha)} ${dos(fecha.hour)}:${dos(fecha.minute)}';
 }
 
-/// Cantidad sin ceros de más: 12, 12.5, 0.125.
-String formatoCantidad(double cantidad) {
+/// Cantidad para escribirla en un campo, sin ceros de más: 12, 12.5, 0.125.
+String cantidadEditable(double cantidad) {
   if (cantidad == cantidad.roundToDouble()) return cantidad.toStringAsFixed(0);
   return cantidad.toStringAsFixed(4).replaceAll(RegExp(r'0+$'), '').replaceAll(RegExp(r'\.$'), '');
+}
+
+/// Cantidad para leerla, como en Bolivia: 24.667,05.
+String formatoCantidad(double cantidad) {
+  final partes = cantidadEditable(cantidad.abs()).split('.');
+  final miles = partes[0].replaceAllMapped(RegExp(r'\B(?=(\d{3})+$)'), (_) => '.');
+  final decimales = partes.length > 1 ? ',${partes[1]}' : '';
+  return '${cantidad < 0 ? '-' : ''}$miles$decimales';
 }
 
 /// "1 usuario", "3 usuarios"; el plural se indica cuando no basta con agregar "s".

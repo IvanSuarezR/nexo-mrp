@@ -1,9 +1,13 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { AuthService } from '@core/auth/auth.service';
 import { ReportesService } from '../services/reportes.service';
+import { AsistenteVoz } from '../components/asistente-voz/asistente-voz';
+import { CatalogoReportes } from '../components/catalogo-reportes/catalogo-reportes';
+import { QbeEstado } from '../services/qbe-estado';
 import { InformesComponent } from './informes.component';
 
 const METADATOS = [
@@ -138,6 +142,12 @@ function crear(modulos: string[]) {
   return { fixture, servicio };
 }
 
+const qbeDe = (f: ComponentFixture<InformesComponent>) => f.debugElement.injector.get(QbeEstado);
+const catalogoDe = (f: ComponentFixture<InformesComponent>): CatalogoReportes =>
+  f.debugElement.query(By.directive(CatalogoReportes)).componentInstance;
+const asistenteDe = (f: ComponentFixture<InformesComponent>): AsistenteVoz =>
+  f.debugElement.query(By.directive(AsistenteVoz)).componentInstance;
+
 describe('InformesComponent', () => {
   it('con el plan Avanzado muestra el asistente por voz y lo abre con un resumen', () => {
     const { fixture, servicio } = crear(['REPORTES', 'REPORTES_IA']);
@@ -152,7 +162,7 @@ describe('InformesComponent', () => {
     // El énfasis se ve en negrita, sin asteriscos, y el texto del servidor no se interpreta como HTML.
     expect(respuesta.textContent).toBe('Alerta: se detectaron 2 artículos en riesgo <b>.');
     expect(respuesta.querySelectorAll('strong').length).toBe(2);
-    const encabezados = [...fixture.nativeElement.querySelectorAll('th')].map((th: Element) => th.textContent?.trim());
+    const encabezados = [...fixture.nativeElement.querySelector('app-asistente-voz').querySelectorAll('th')].map((th: Element) => th.textContent?.trim());
     expect(encabezados).toEqual(['Código', 'Cantidad faltante', 'Semana de quiebre']);
     expect(fixture.nativeElement.textContent).toContain('Quiebres stock');
   });
@@ -161,19 +171,18 @@ describe('InformesComponent', () => {
     const clave = 'nexomrp.reportes.leerEnVozAlta';
     localStorage.removeItem(clave);
     const { fixture } = crear(['REPORTES', 'REPORTES_IA']);
-    const pagina = fixture.componentInstance;
-    const leer = vi.spyOn(pagina, 'reproducirAudio').mockImplementation(() => undefined);
 
-    pagina.cambiarPestana('asistente');
+    qbeDe(fixture).cambiarPestana('asistente');
     fixture.detectChanges();
-    expect(pagina.lecturaEnVozAlta()).toBe(false);
+    const leer = vi.spyOn(asistenteDe(fixture), 'reproducirAudio').mockImplementation(() => undefined);
+    expect(asistenteDe(fixture).lecturaEnVozAlta()).toBe(false);
     expect(fixture.nativeElement.querySelector('[data-testid="leer-en-voz-alta"]').textContent).toContain(
       'Leer en voz alta',
     );
     expect(leer).not.toHaveBeenCalled();
 
-    pagina.cambiarLecturaEnVozAlta(true);
-    pagina.consultarAsistente('¿Cuánto vale mi inventario?');
+    asistenteDe(fixture).cambiarLecturaEnVozAlta(true);
+    asistenteDe(fixture).consultarAsistente('¿Cuánto vale mi inventario?');
     expect(leer).toHaveBeenCalledWith('Se detectaron 2 artículos en riesgo.');
     expect(localStorage.getItem(clave)).toBe('true');
     localStorage.removeItem(clave);
@@ -188,9 +197,8 @@ describe('InformesComponent', () => {
 
   it('el catálogo valorizado muestra los montos en la moneda de la empresa y avisa lo que no tiene costo', () => {
     const { fixture } = crear(['REPORTES']);
-    const pagina = fixture.componentInstance;
-    pagina.reporteFijoSeleccionado.set('CATALOGO_ABC');
-    pagina.cargarReporteAbc();
+    catalogoDe(fixture).reporteFijoSeleccionado.set('CATALOGO_ABC');
+    catalogoDe(fixture).cargarReporteAbc();
     fixture.detectChanges();
 
     const html: HTMLElement = fixture.nativeElement;
@@ -225,16 +233,15 @@ describe('InformesComponent', () => {
       exportarInventarioProyectado: exportarInventario,
       descargarArchivo: vi.fn(),
     });
-    const pagina = fixture.componentInstance;
 
-    pagina.filtroAbcClase.set('A');
-    pagina.cargarReporteAbc();
+    catalogoDe(fixture).filtroAbcClase.set('A');
+    catalogoDe(fixture).cargarReporteAbc();
     expect(servicio.getArticulosAbc).toHaveBeenLastCalledWith(expect.objectContaining({ clasificacionAbc: 'A' }));
 
-    pagina.corridaSeleccionadaId.set(3);
-    pagina.reporteFijoSeleccionado.set('FALTANTES_CRITICOS');
-    pagina.soloFaltantesCriticos.set(false);
-    pagina.exportar('pdf');
+    catalogoDe(fixture).corridaSeleccionadaId.set(3);
+    catalogoDe(fixture).reporteFijoSeleccionado.set('FALTANTES_CRITICOS');
+    catalogoDe(fixture).soloFaltantesCriticos.set(false);
+    catalogoDe(fixture).exportar('pdf');
     expect(exportarFaltantes).toHaveBeenCalled();
     expect(exportarInventario).not.toHaveBeenCalled();
   });
@@ -244,9 +251,8 @@ describe('InformesComponent', () => {
     servicio.getAnaliticaParetoAbc.mockReturnValue(
       of({ capitalTotalInventario: 0, moneda: 'USD', articulosSinCosto: 0, totalArticulos: 0, categorias: [], topArticulos: [] }),
     );
-    const pagina = fixture.componentInstance;
-    pagina.reporteFijoSeleccionado.set('CATALOGO_ABC');
-    pagina.cargarReporteAbc();
+    catalogoDe(fixture).reporteFijoSeleccionado.set('CATALOGO_ABC');
+    catalogoDe(fixture).cargarReporteAbc();
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('[data-testid="aviso-sin-costo"]')).toBeNull();
@@ -259,14 +265,13 @@ describe('InformesComponent', () => {
       TestBed.resetTestingModule();
       const { fixture, servicio } = crear([...modulos]);
       servicio.getAnaliticaParetoAbc.mockReturnValue(of(paretoVacio));
-      const pagina = fixture.componentInstance;
-      pagina.reporteFijoSeleccionado.set('CATALOGO_ABC');
+      catalogoDe(fixture).reporteFijoSeleccionado.set('CATALOGO_ABC');
 
       // Mientras no llegan los datos no se anuncia que falta algo
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('[data-testid="top-sin-valor"]')).toBeNull();
 
-      pagina.cargarReporteAbc();
+      catalogoDe(fixture).cargarReporteAbc();
       fixture.detectChanges();
       const vacio: HTMLElement = fixture.nativeElement.querySelector('[data-testid="top-sin-valor"]');
       expect(vacio.textContent).toContain('Todavía no hay artículos con valor');
@@ -296,18 +301,17 @@ describe('InformesComponent', () => {
         entendido: true,
       }),
     );
-    const pagina = fixture.componentInstance;
-    pagina.cambiarPestana('qbe');
-    pagina.interpretarPromptIa('productos clase A');
+    qbeDe(fixture).cambiarPestana('qbe');
+    qbeDe(fixture).interpretarPromptIa('productos clase A');
     fixture.detectChanges();
 
     const html: HTMLElement = fixture.nativeElement;
     expect(html.querySelector('[data-testid="qbe-traducido-ia"]')).toBeTruthy();
     expect(html.querySelector('[data-testid="qbe-criterio"]')?.textContent?.trim()).toBe('Clase ABC es A');
     expect(html.textContent).toContain('Catálogo de Artículos y Materiales');
-    const encabezados = [...html.querySelectorAll('th')].map((th) => th.textContent?.trim());
+    const encabezados = [...html.querySelector('app-consultas-qbe')!.querySelectorAll('th')].map((th) => th.textContent?.trim());
     expect(encabezados).toEqual(['Código SKU', 'Tipo de Artículo', 'Clase ABC', 'Estado Activo']);
-    const celdas = [...html.querySelectorAll('tbody td')].map((td) => td.textContent?.trim());
+    const celdas = [...html.querySelector('app-consultas-qbe')!.querySelectorAll('tbody td')].map((td) => td.textContent?.trim());
     expect(celdas).toEqual(['PT-1', 'Producto terminado', 'A', 'Sí']);
   });
 
@@ -327,13 +331,12 @@ describe('InformesComponent', () => {
         ],
       }),
     );
-    const pagina = fixture.componentInstance;
-    pagina.cambiarPestana('bi');
-    pagina.qbeCampoAgrupacion.set('tipo');
+    qbeDe(fixture).cambiarPestana('bi');
+    qbeDe(fixture).qbeCampoAgrupacion.set('tipo');
     fixture.detectChanges();
 
-    expect(pagina.qbeTipoGrafico()).toBe('barras');
-    expect(pagina.qbeDatosGrafico().map((d) => [d.clave, d.etiqueta, d.registros])).toEqual([
+    expect(qbeDe(fixture).qbeTipoGrafico()).toBe('barras');
+    expect(qbeDe(fixture).qbeDatosGrafico().map((d) => [d.clave, d.etiqueta, d.registros])).toEqual([
       ['PRODUCTO_TERMINADO', 'Producto terminado', 2],
       ['MATERIA_PRIMA', 'Materia prima', 1],
     ]);
@@ -343,9 +346,9 @@ describe('InformesComponent', () => {
     expect(html.textContent).not.toContain('PRODUCTO_TERMINADO');
     expect(html.textContent).not.toContain('clasificacionAbc');
 
-    pagina.filtrarPorCategoriaGrafico('MATERIA_PRIMA');
+    qbeDe(fixture).filtrarPorCategoriaGrafico('MATERIA_PRIMA');
     fixture.detectChanges();
-    expect(pagina.qbeFilasFiltradasPorGrafico().map((f) => f['codigo'])).toEqual(['MP-1']);
+    expect(qbeDe(fixture).qbeFilasFiltradasPorGrafico().map((f) => f['codigo'])).toEqual(['MP-1']);
     expect(html.textContent).toContain('"Materia prima"');
   });
 
@@ -366,9 +369,8 @@ describe('InformesComponent', () => {
         ],
       }),
     );
-    const pagina = fixture.componentInstance;
-    pagina.cambiarPestana('bi');
-    pagina.seleccionarTipoGraficoQbe('donut');
+    qbeDe(fixture).cambiarPestana('bi');
+    qbeDe(fixture).seleccionarTipoGraficoQbe('donut');
     fixture.detectChanges();
 
     const sectores = [...fixture.nativeElement.querySelectorAll('svg circle[stroke-dashoffset]')] as Element[];
@@ -384,13 +386,12 @@ describe('InformesComponent', () => {
     servicio.consultarQbe.mockReturnValue(
       of({ entidad: 'ARTICULOS', totalRegistros: 40, pagina: 0, totalPaginas: 1, columnas: ['codigo', 'clasificacionAbc'], filas }),
     );
-    const pagina = fixture.componentInstance;
-    pagina.cambiarPestana('bi');
-    pagina.qbeCampoAgrupacion.set('codigo');
+    qbeDe(fixture).cambiarPestana('bi');
+    qbeDe(fixture).qbeCampoAgrupacion.set('codigo');
     fixture.detectChanges();
 
-    expect(pagina.qbeCategoriasGrafico()).toHaveLength(30);
-    expect(pagina.qbeKpiSumaMetrica()).toBe(40);
+    expect(qbeDe(fixture).qbeCategoriasGrafico()).toHaveLength(30);
+    expect(qbeDe(fixture).qbeKpiSumaMetrica()).toBe(40);
     expect(fixture.nativeElement.textContent).toContain('Se grafican las 30 categorías mayores de 40.');
   });
 
@@ -400,19 +401,18 @@ describe('InformesComponent', () => {
     servicio.consultarQbe.mockReturnValue(
       of({ entidad: 'ARTICULOS', totalRegistros: 150, pagina: 0, totalPaginas: 1, columnas: ['codigo', 'tipo', 'clasificacionAbc'], filas }),
     );
-    const pagina = fixture.componentInstance;
-    pagina.cambiarPestana('bi');
+    qbeDe(fixture).cambiarPestana('bi');
     fixture.detectChanges();
 
     expect(servicio.consultarQbe).toHaveBeenLastCalledWith(expect.objectContaining({ tamano: 5000 }));
-    expect(pagina.qbeKpiSumaMetrica()).toBe(150);
-    expect(pagina.qbeAnalisisParcial()).toBe(false);
+    expect(qbeDe(fixture).qbeKpiSumaMetrica()).toBe(150);
+    expect(qbeDe(fixture).qbeAnalisisParcial()).toBe(false);
     const html: HTMLElement = fixture.nativeElement;
     expect(html.textContent).toContain('Mostrando 100 de 150 registros');
 
-    pagina.cambiarPestana('qbe');
+    qbeDe(fixture).cambiarPestana('qbe');
     fixture.detectChanges();
-    expect(html.querySelectorAll('tbody tr')).toHaveLength(100);
+    expect(html.querySelector('app-consultas-qbe')!.querySelectorAll('tbody tr')).toHaveLength(100);
     expect(html.textContent).toContain('se muestran los primeros 100');
   });
 
@@ -428,10 +428,9 @@ describe('InformesComponent', () => {
         entendido: false,
       }),
     );
-    const pagina = fixture.componentInstance;
-    pagina.cambiarPestana('qbe');
+    qbeDe(fixture).cambiarPestana('qbe');
     const consultasAlAbrir = servicio.consultarQbe.mock.calls.length;
-    pagina.interpretarPromptIa('receta de cocina');
+    qbeDe(fixture).interpretarPromptIa('receta de cocina');
     fixture.detectChanges();
 
     expect(servicio.consultarQbe.mock.calls.length).toBe(consultasAlAbrir);
@@ -442,36 +441,35 @@ describe('InformesComponent', () => {
 
   it('QBE: guarda la consulta actual, la vuelve a aplicar y la borra tras confirmar', () => {
     const { fixture, servicio } = crear(['REPORTES']);
-    const pagina = fixture.componentInstance;
-    pagina.cambiarPestana('qbe');
+    qbeDe(fixture).cambiarPestana('qbe');
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[data-testid="qbe-guardadas"]').textContent).toContain(
       'Terminados clase A',
     );
 
     // Aplicar: entidad, criterios y pregunta guardados, y se ejecuta la consulta.
-    pagina.aplicarConsultaGuardadaQbe(GUARDADA);
-    expect(pagina.qbeFiltros()).toEqual([{ campo: 'tipo', operador: 'IGUAL', valor: 'PRODUCTO_TERMINADO' }]);
-    expect(pagina.qbePromptIa()).toBe('productos terminados');
+    qbeDe(fixture).aplicarConsultaGuardadaQbe(GUARDADA);
+    expect(qbeDe(fixture).qbeFiltros()).toEqual([{ campo: 'tipo', operador: 'IGUAL', valor: 'PRODUCTO_TERMINADO' }]);
+    expect(qbeDe(fixture).qbePromptIa()).toBe('productos terminados');
     expect(servicio.consultarQbe).toHaveBeenLastCalledWith(
-      expect.objectContaining({ entidad: 'ARTICULOS', filtros: pagina.qbeFiltros() }),
+      expect.objectContaining({ entidad: 'ARTICULOS', filtros: qbeDe(fixture).qbeFiltros() }),
     );
 
     // Guardar con un nombre.
-    pagina.abrirGuardarConsultaQbe();
-    pagina.qbeNombreGuardar.set('Mis terminados');
-    pagina.guardarConsultaQbe();
+    qbeDe(fixture).abrirGuardarConsultaQbe();
+    qbeDe(fixture).qbeNombreGuardar.set('Mis terminados');
+    qbeDe(fixture).guardarConsultaQbe();
     const pedido = servicio.guardarConsultaQbe.mock.calls[0][0];
     expect(pedido.nombre).toBe('Mis terminados');
-    expect(JSON.parse(pedido.configuracionJson).filtros).toEqual(pagina.qbeFiltros());
-    expect(pagina.qbeConsultasGuardadas().map((c) => c.nombre)).toEqual(['Mis terminados', 'Terminados clase A']);
+    expect(JSON.parse(pedido.configuracionJson).filtros).toEqual(qbeDe(fixture).qbeFiltros());
+    expect(qbeDe(fixture).qbeConsultasGuardadas().map((c) => c.nombre)).toEqual(['Mis terminados', 'Terminados clase A']);
 
     // Borrar pide confirmación en la misma fila.
-    pagina.qbeBorrandoId.set(GUARDADA.id);
+    qbeDe(fixture).qbeBorrandoId.set(GUARDADA.id);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[data-testid="qbe-guardadas"]').textContent).toContain('Borrar');
-    pagina.eliminarConsultaGuardadaQbe(GUARDADA);
+    qbeDe(fixture).eliminarConsultaGuardadaQbe(GUARDADA);
     expect(servicio.eliminarConsultaQbe).toHaveBeenCalledWith(7);
-    expect(pagina.qbeConsultasGuardadas().map((c) => c.nombre)).toEqual(['Mis terminados']);
+    expect(qbeDe(fixture).qbeConsultasGuardadas().map((c) => c.nombre)).toEqual(['Mis terminados']);
   });
 });

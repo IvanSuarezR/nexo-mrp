@@ -1,0 +1,1242 @@
+<div class="space-y-4 animate-fade-in">
+  <!-- 1. SELECTOR DEL CATÁLOGO DE REPORTES (CARDS) -->
+  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+    @for (rep of catalogoReportes; track rep.codigo) {
+      <button
+        type="button"
+        (click)="seleccionarReporteFijo(rep.codigo)"
+        [class.border-brand]="reporteFijoSeleccionado() === rep.codigo"
+        [class.bg-brand-soft]="reporteFijoSeleccionado() === rep.codigo"
+        [class.ring-1]="reporteFijoSeleccionado() === rep.codigo"
+        [class.ring-brand]="reporteFijoSeleccionado() === rep.codigo"
+        class="flex flex-col text-left p-3 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition-all cursor-pointer shadow-2xs group"
+      >
+        <div class="flex items-center justify-between mb-1.5">
+          <span
+            class="w-7 h-7 rounded-lg flex items-center justify-center text-xs"
+            [class.bg-brand-soft]="reporteFijoSeleccionado() === rep.codigo"
+            [class.text-brand]="reporteFijoSeleccionado() === rep.codigo"
+            [class.bg-slate-100]="reporteFijoSeleccionado() !== rep.codigo"
+            [class.text-slate-600]="reporteFijoSeleccionado() !== rep.codigo"
+          >
+            <i class="pi" [ngClass]="rep.icono"></i>
+          </span>
+          <span class="text-meta font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
+            {{ rep.modulo.split('/')[0].trim() }}
+          </span>
+        </div>
+        <span class="text-xs font-bold text-slate-800 line-clamp-2 group-hover:text-brand transition-colors">
+          {{ rep.titulo }}
+        </span>
+        <span class="text-meta text-slate-500 line-clamp-2 mt-0.5">
+          {{ rep.descripcion }}
+        </span>
+      </button>
+    }
+  </div>
+
+  <!-- 2. BARRA DE FILTROS Y ACCIONES CONTEXTUALES -->
+  <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-2xs space-y-3">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-2 border-b border-slate-100">
+      <div>
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm font-bold text-slate-900">{{ reporteFijoActual().titulo }}</h2>
+          <span class="px-2 py-0.5 text-meta font-semibold rounded bg-slate-100 text-slate-600 border border-slate-200">
+            {{ reporteFijoActual().modulo }}
+          </span>
+        </div>
+        <p class="text-xs text-slate-500 mt-0.5">{{ reporteFijoActual().descripcion }}</p>
+      </div>
+
+      <!-- Botones de Acción y Exportación -->
+      <div class="flex items-center gap-2 self-end lg:self-auto shrink-0">
+        <button
+          type="button"
+          (click)="ejecutarReporteFijo()"
+          [disabled]="loading()"
+          class="inline-flex items-center gap-1.5 h-8 px-3 bg-brand hover:bg-brand-strong text-brand-contrast rounded-lg text-xs font-semibold transition-all cursor-pointer disabled:opacity-50"
+        >
+          <i class="pi pi-refresh text-xs" [class.animate-spin]="loading()"></i>
+          <span>Consultar</span>
+        </button>
+
+        @if (canExportar()) {
+          <button
+            type="button"
+            (click)="exportarReporteFijo('xlsx')"
+            [disabled]="loading() || exportando()"
+            class="inline-flex items-center gap-1.5 h-8 px-3 bg-card border border-line text-ink hover:bg-subtle rounded-lg text-xs font-semibold transition-all cursor-pointer disabled:opacity-50"
+          >
+            <i class="pi pi-file-excel text-emerald-600"></i>
+            <span>Excel</span>
+          </button>
+          <button
+            type="button"
+            (click)="exportarReporteFijo('pdf')"
+            [disabled]="loading() || exportando()"
+            class="inline-flex items-center gap-1.5 h-8 px-3 bg-card border border-line text-ink hover:bg-subtle rounded-lg text-xs font-semibold transition-all cursor-pointer disabled:opacity-50"
+          >
+            <i class="pi pi-file-pdf text-rose-600"></i>
+            <span>PDF</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Filtros Dinámicos según el Reporte Seleccionado: cada filtro con su título arriba y los
+         controles alineados por abajo -->
+    <div class="flex flex-wrap items-end gap-3">
+      <!-- Filtros para INVENTARIO_PROYECTADO y FALTANTES_CRITICOS -->
+      @if (reporteFijoSeleccionado() === 'INVENTARIO_PROYECTADO' || reporteFijoSeleccionado() === 'FALTANTES_CRITICOS') {
+        <div class="w-72">
+          <label for="informes-corridaSeleccionadaId" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Ejecución MRP</label>
+          <p-select inputId="informes-corridaSeleccionadaId"
+            [options]="opcionesCorridas()"
+            [ngModel]="corridaSeleccionadaId()"
+            (onChange)="onCorridaChange($event)"
+            placeholder="Seleccionar corrida"
+            class="w-full h-[2.2rem] text-xs items-center"
+            emptyMessage="Sin corridas completadas"
+          />
+        </div>
+
+        <div class="w-52">
+          <label for="informes-filtroAbc" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Clase ABC</label>
+          <p-select inputId="informes-filtroAbc"
+            [options]="opcionesAbc"
+            [ngModel]="filtroAbc()"
+            (onChange)="onAbcChange($event)"
+            placeholder="Todas las clases"
+            class="w-full h-[2.2rem] text-xs items-center"
+          />
+        </div>
+
+        @if (reporteFijoSeleccionado() === 'INVENTARIO_PROYECTADO') {
+          <div data-testid="filtro-quiebres">
+            <span class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Quiebres críticos</span>
+            <div class="h-[2.2rem] inline-flex items-center gap-2">
+              <p-toggleswitch
+                inputId="solo-quiebres-criticos"
+                [ngModel]="soloFaltantesCriticos()"
+                (ngModelChange)="soloFaltantesCriticos.set($event)"
+              />
+              <label for="solo-quiebres-criticos" class="text-xs font-semibold text-red-600 cursor-pointer select-none">
+                Mostrar solo quiebres
+              </label>
+            </div>
+          </div>
+
+          <div class="w-56">
+            <label for="informes-filtroTexto" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Buscar SKU / Nombre</label>
+            <input id="informes-filtroTexto"
+              type="text"
+              [ngModel]="filtroTexto()"
+              (ngModelChange)="filtroTexto.set($event)"
+              placeholder="Filtrar por texto..."
+              class="w-full h-[2.2rem] px-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-brand"
+            />
+          </div>
+        }
+      }
+
+      <!-- Filtros para CATALOGO_ABC -->
+      @if (reporteFijoSeleccionado() === 'CATALOGO_ABC') {
+        <div class="w-44">
+          <label for="informes-filtroAbcClase" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Clase ABC</label>
+          <p-select inputId="informes-filtroAbcClase"
+            [options]="opcionesAbc"
+            [ngModel]="filtroAbcClase()"
+            (ngModelChange)="filtroAbcClase.set($event); ejecutarReporteFijo()"
+            placeholder="Todas las clases"
+            class="w-full h-[2.2rem] text-xs items-center"
+          />
+        </div>
+
+        <div class="w-48">
+          <label for="informes-filtroAbcTipo" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Tipo de Artículo</label>
+          <p-select inputId="informes-filtroAbcTipo"
+            [options]="opcionesTipoArticulo"
+            [ngModel]="filtroAbcTipo()"
+            (ngModelChange)="filtroAbcTipo.set($event); ejecutarReporteFijo()"
+            placeholder="Todos los tipos"
+            class="w-full h-[2.2rem] text-xs items-center"
+          />
+        </div>
+
+        <div class="w-44">
+          <label for="informes-filtroAbcOrigen" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Origen</label>
+          <p-select inputId="informes-filtroAbcOrigen"
+            [options]="opcionesOrigenArticulo"
+            [ngModel]="filtroAbcOrigen()"
+            (ngModelChange)="filtroAbcOrigen.set($event); ejecutarReporteFijo()"
+            placeholder="Todos los orígenes"
+            class="w-full h-[2.2rem] text-xs items-center"
+          />
+        </div>
+
+        <div class="flex items-center gap-2 pt-4">
+          <p-toggleswitch
+            [ngModel]="filtroAbcSoloActivos()"
+            (ngModelChange)="filtroAbcSoloActivos.set($event); ejecutarReporteFijo()"
+          />
+          <span class="text-xs font-semibold text-slate-700">Solo Artículos Activos</span>
+        </div>
+      }
+
+      <!-- Filtros para KARDEX_MOVIMIENTOS -->
+      @if (reporteFijoSeleccionado() === 'KARDEX_MOVIMIENTOS') {
+        <div class="w-56">
+          <label for="informes-filtroKardexTipoMovimiento" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Tipo de Movimiento</label>
+          <p-select inputId="informes-filtroKardexTipoMovimiento"
+            [options]="opcionesTipoMovimientoKardex"
+            [ngModel]="filtroKardexTipoMovimiento()"
+            (ngModelChange)="filtroKardexTipoMovimiento.set($event); ejecutarReporteFijo()"
+            placeholder="Todos los movimientos"
+            class="w-full h-[2.2rem] text-xs items-center"
+          />
+        </div>
+
+        <div class="w-40">
+          <label for="informes-filtroKardexFechaInicio" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Fecha Desde</label>
+          <input id="informes-filtroKardexFechaInicio"
+            type="date"
+            [ngModel]="filtroKardexFechaInicio()"
+            (ngModelChange)="filtroKardexFechaInicio.set($event); ejecutarReporteFijo()"
+            class="w-full h-[2.2rem] px-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-brand"
+          />
+        </div>
+
+        <div class="w-40">
+          <label for="informes-filtroKardexFechaFin" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Fecha Hasta</label>
+          <input id="informes-filtroKardexFechaFin"
+            type="date"
+            [ngModel]="filtroKardexFechaFin()"
+            (ngModelChange)="filtroKardexFechaFin.set($event); ejecutarReporteFijo()"
+            class="w-full h-[2.2rem] px-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-brand"
+          />
+        </div>
+      }
+
+      <!-- Filtros para MPS_CUMPLIMIENTO -->
+      @if (reporteFijoSeleccionado() === 'MPS_CUMPLIMIENTO') {
+        <div class="w-36">
+          <label for="informes-filtroMpsAnio" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Año de Planificación</label>
+          <input id="informes-filtroMpsAnio"
+            type="number"
+            [ngModel]="filtroMpsAnio()"
+            (ngModelChange)="filtroMpsAnio.set($event); ejecutarReporteFijo()"
+            placeholder="2026"
+            class="w-full h-[2.2rem] px-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-brand font-mono"
+          />
+        </div>
+      }
+
+      <!-- Filtros para PEDIDOS_CLIENTES -->
+      @if (reporteFijoSeleccionado() === 'PEDIDOS_CLIENTES') {
+        <div class="w-48">
+          <label for="informes-filtroPedidosEstado" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Estado del Pedido</label>
+          <p-select inputId="informes-filtroPedidosEstado"
+            [options]="opcionesEstadoPedido"
+            [ngModel]="filtroPedidosEstado()"
+            (ngModelChange)="filtroPedidosEstado.set($event); ejecutarReporteFijo()"
+            placeholder="Todos los estados"
+            class="w-full h-[2.2rem] text-xs items-center"
+          />
+        </div>
+
+        <div class="w-56">
+          <label for="informes-filtroPedidosCliente" class="block text-meta font-semibold text-slate-500 uppercase tracking-wider mb-1">Cliente</label>
+          <input id="informes-filtroPedidosCliente"
+            type="text"
+            [ngModel]="filtroPedidosCliente()"
+            (ngModelChange)="filtroPedidosCliente.set($event); ejecutarReporteFijo()"
+            placeholder="Buscar por cliente..."
+            class="w-full h-[2.2rem] px-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-brand"
+          />
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- 3. PANELES ANALÍTICOS PARA TOMA DE DECISIONES CON GRÁFICAS Y DIAGNÓSTICO -->
+
+  <!-- ANALÍTICA 1: INVENTARIO PROYECTADO Y EVOLUCIÓN DE QUIEBRES MRP -->
+  @if (reporteFijoSeleccionado() === 'INVENTARIO_PROYECTADO' || reporteFijoSeleccionado() === 'FALTANTES_CRITICOS') {
+    <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+            <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">
+              Evolución Temporal de Quiebres y Riesgo de Desabastecimiento MRP
+            </h3>
+          </div>
+          <p class="text-meta text-slate-500 mt-0.5">
+            Proyección período a período del inventario neto y detección anticipada de rupturas sobre el horizonte de planificación.
+          </p>
+        </div>
+        @if (inventarioReporte(); as inv) {
+          <div class="flex items-center gap-2 self-start sm:self-auto font-mono text-xs">
+            <span class="px-2.5 py-1 font-bold rounded-lg bg-brand-soft text-brand border border-line">
+              Corrida: {{ inv.codigoCorrida }}
+            </span>
+            <span class="px-2.5 py-1 font-semibold rounded-lg bg-red-50 text-red-700 border border-red-200">
+              {{ faltantesCriticos().length }} quiebres críticos detectados
+            </span>
+          </div>
+        }
+      </div>
+
+      <!-- Gráfica de Barras de Evolución por Período -->
+      @if (analiticaInventario()?.periodos?.length) {
+        <div class="pt-2">
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-12 gap-2">
+            @for (sem of analiticaInventario()!.periodos; track sem.semana) {
+              <div
+                class="p-2.5 rounded-lg border text-center transition-all flex flex-col justify-between"
+                [class.border-red-300]="sem.esQuiebre"
+                [class.bg-red-50/40]="sem.esQuiebre"
+                [class.border-amber-200]="!sem.esQuiebre && sem.esSeguridad"
+                [class.bg-amber-50/30]="!sem.esQuiebre && sem.esSeguridad"
+                [class.border-slate-200]="!sem.esQuiebre && !sem.esSeguridad"
+                [class.bg-slate-50/50]="!sem.esQuiebre && !sem.esSeguridad"
+              >
+                <div>
+                  <div class="text-meta font-bold uppercase tracking-wider text-slate-500 font-mono">
+                    Sem {{ sem.semana }}
+                  </div>
+                  <div class="mt-1 text-xs font-bold font-mono" [class.text-red-700]="sem.inventarioProyectado < 0" [class.text-slate-800]="sem.inventarioProyectado >= 0">
+                    {{ sem.inventarioProyectado | number:'1.0-0' }}
+                  </div>
+                  <div class="text-meta text-muted">Stock Proy.</div>
+                </div>
+
+                <!-- Indicadores de riesgo en la semana -->
+                <div class="mt-2 pt-1.5 border-t border-slate-200/60 flex items-center justify-center gap-1.5">
+                  @if (sem.esQuiebre) {
+                    <span class="px-1.5 py-0.5 rounded text-meta font-bold bg-red-600 text-white font-mono">
+                      QUIEBRE
+                    </span>
+                  } @else if (sem.esSeguridad) {
+                    <span class="px-1.5 py-0.5 rounded text-meta font-bold bg-amber-500 text-white font-mono">
+                      SEGURIDAD
+                    </span>
+                  } @else {
+                    <span class="text-meta font-semibold text-emerald-600">
+                      Estable
+                    </span>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+          <div class="flex items-center justify-end gap-3 mt-2 text-meta text-slate-500">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-red-600"></span> Quiebre Crítico (&lt;0)</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-500"></span> Zona de Seguridad</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-slate-200"></span> Nivel Estable</span>
+          </div>
+        </div>
+      } @else if (filasFiltradas().length) {
+        <div class="py-4 text-center text-xs text-slate-600">
+          Datos consolidados en tabla inferior. Seleccione un artículo específico para ver su curva de inventario proyectado.
+        </div>
+      } @else {
+        <div class="py-6 text-center text-xs text-slate-500">
+          Seleccione una ejecución MRP completada para visualizar la curva de evolución temporal de quiebres.
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ANALÍTICA 2: PARETO ABC Y CONCENTRACIÓN DE CAPITAL -->
+  @if (reporteFijoSeleccionado() === 'CATALOGO_ABC') {
+    <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+        <div>
+          <h3 class="text-meta font-semibold text-slate-900 uppercase tracking-wider">
+            Concentración de Capital Inmovilizado — Curva de Pareto 80/20
+          </h3>
+          <p class="text-meta text-muted mt-0.5 max-w-[75ch]">
+            Valor de las existencias de los artículos activos: precio del proveedor para lo comprado y costo de materiales de la BOM activa para lo fabricado. La clase ABC sale de lo que se consume al año (consumo anual por costo), no de lo que hay hoy en almacén.
+          </p>
+        </div>
+        @if (analiticaParetoAbc(); as pareto) {
+          <div class="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-meta font-mono font-semibold self-start sm:self-auto shrink-0 whitespace-nowrap">
+            Capital Total: {{ pareto.moneda }} {{ pareto.capitalTotalInventario | number:'1.2-2' }}
+          </div>
+        }
+      </div>
+
+      @if (analiticaParetoAbc()?.articulosSinCosto; as sinCosto) {
+        <p class="text-meta text-muted max-w-[75ch]" data-testid="aviso-sin-costo">
+          <i class="pi pi-info-circle" aria-hidden="true"></i>
+          {{ sinCosto === 1 ? '1 artículo con existencias no tiene costo y no suma' : sinCosto + ' artículos con existencias no tienen costo y no suman' }}
+          a este total. Registra su precio en Compras › Proveedores o su estructura en Productos y BOM.
+        </p>
+      }
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Distribución por Categoría ABC -->
+        <div class="lg:col-span-6 space-y-3">
+          <h4 class="text-meta font-semibold text-slate-700 uppercase tracking-wider">Distribución por Categoría</h4>
+          @for (cat of analiticaParetoAbc()?.categorias; track cat.clase) {
+            <div class="p-3 rounded-lg border border-slate-200 bg-slate-50/50 space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span
+                    class="w-5 h-5 rounded flex items-center justify-center text-meta font-semibold text-white"
+                    [class.bg-rose-600]="cat.clase === 'A'"
+                    [class.bg-amber-500]="cat.clase === 'B'"
+                    [class.bg-blue-600]="cat.clase === 'C'"
+                  >
+                    {{ cat.clase }}
+                  </span>
+                  <span class="text-meta font-semibold text-slate-800">
+                    Clase {{ cat.clase }}
+                    <span class="text-meta font-normal text-slate-500">({{ cat.totalArticulos }} artículos)</span>
+                  </span>
+                </div>
+                <span class="text-meta font-mono font-semibold text-slate-900">
+                  {{ analiticaParetoAbc()?.moneda }} {{ cat.valorTotal | number:'1.2-2' }}
+                </span>
+              </div>
+
+              <!-- Barra de concentración de valor -->
+              <div>
+                <div class="flex justify-between text-meta text-slate-500 mb-0.5">
+                  <span>Concentración de Capital</span>
+                  <span class="font-mono font-semibold">{{ cat.porcentajeCapital | number:'1.1-1' }}% del valor total</span>
+                </div>
+                <div class="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
+                  <div
+                    class="h-full rounded-full transition-all"
+                    [class.bg-rose-500]="cat.clase === 'A'"
+                    [class.bg-amber-500]="cat.clase === 'B'"
+                    [class.bg-blue-500]="cat.clase === 'C'"
+                    [style.width.%]="cat.porcentajeCapital"
+                  ></div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Top Artículos que Retienen Mayor Capital -->
+        <div class="lg:col-span-6 space-y-2.5">
+          <h4 class="text-meta font-semibold text-slate-700 uppercase tracking-wider">Top Artículos con Mayor Capital Retenido</h4>
+          <div class="border border-slate-200 rounded-lg overflow-x-auto bg-white" tabindex="0" role="region" aria-label="Artículos con mayor capital retenido">
+            <table class="w-full text-meta text-left">
+              <thead class="bg-slate-50 text-meta uppercase [&_th]:font-semibold text-slate-600 border-b border-slate-200">
+                <tr>
+                  <th class="p-2">Artículo</th>
+                  <th class="p-2 text-center">Clase</th>
+                  <th class="p-2 text-right">Existencia</th>
+                  <th class="p-2 text-right">Valor Retenido{{ sufijoMonedaAbc() }}</th>
+                  <th class="p-2 text-right">% Acumulado</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 font-mono text-meta">
+                @for (top of analiticaParetoAbc()?.topArticulos; track top.codigo) {
+                  <tr class="hover:bg-slate-50/70">
+                    <td class="p-2 font-sans font-medium text-slate-800">
+                      <span class="font-mono font-semibold text-brand">{{ top.codigo }}</span>
+                      <span class="block text-meta text-slate-500 truncate max-w-[132px]">{{ top.descripcion }}</span>
+                    </td>
+                    <td class="p-2 text-center">
+                      <span
+                        class="px-1.5 py-0.5 rounded text-meta font-semibold"
+                        [class.bg-rose-100]="top.clase === 'A'"
+                        [class.text-rose-700]="top.clase === 'A'"
+                        [class.bg-amber-100]="top.clase === 'B'"
+                        [class.text-amber-700]="top.clase === 'B'"
+                        [class.bg-blue-100]="top.clase === 'C'"
+                        [class.text-blue-700]="top.clase === 'C'"
+                      >
+                        {{ top.clase }}
+                      </span>
+                    </td>
+                    <td class="p-2 text-right text-slate-700">{{ top.existencia | number:'1.0-0' }}</td>
+                    <td class="p-2 text-right font-semibold text-emerald-700">{{ top.valorTotal | number:'1.2-2' }}</td>
+                    <td class="p-2 text-right font-semibold text-slate-900">{{ top.porcentajeAcumulado | number:'1.1-1' }}%</td>
+                  </tr>
+                } @empty {
+                  @if (analiticaParetoAbc()) {
+                    <tr>
+                      <td colspan="5" class="p-4 text-center font-sans" data-testid="top-sin-valor">
+                        <p class="font-semibold text-ink">Todavía no hay artículos con valor</p>
+                        <p class="mt-0.5 text-muted">
+                          Aquí verás qué artículos retienen más capital cuando tengan existencias y un precio de proveedor o una BOM.
+                        </p>
+                        @if (puedeRegistrarPrecios()) {
+                          <a
+                            routerLink="/compras/proveedores"
+                            class="inline-flex items-center h-8 px-3 mt-2 rounded-lg bg-brand hover:bg-brand-strong text-brand-contrast font-semibold"
+                          >
+                            Registrar precios
+                          </a>
+                        }
+                      </td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ANALÍTICA 3: FLUJO NETO DE KÁRDEX Y TENDENCIA DE ALMACÉN -->
+  @if (reporteFijoSeleccionado() === 'KARDEX_MOVIMIENTOS') {
+    <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+        <div>
+          <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">
+            Flujo Neto de Inventario y Balance de Operaciones de Almacén
+          </h3>
+          <p class="text-meta text-slate-500 mt-0.5">
+            Balance histórico de entradas y salidas de mercancía para detectar acumulación innecesaria o ritmo de consumo.
+          </p>
+        </div>
+        @if (analiticaKardexFlujo(); as flujo) {
+          <div class="flex items-center gap-2 self-start sm:self-auto">
+            <span class="px-2.5 py-1 text-xs font-mono font-bold rounded-lg" [class.bg-emerald-50]="flujo.saldoNetoFlujo >= 0" [class.text-emerald-800]="flujo.saldoNetoFlujo >= 0" [class.bg-red-50]="flujo.saldoNetoFlujo < 0" [class.text-red-800]="flujo.saldoNetoFlujo < 0">
+              Saldo Neto de Flujo: {{ flujo.saldoNetoFlujo >= 0 ? '+' : '' }}{{ flujo.saldoNetoFlujo | number:'1.0-0' }} uds
+            </span>
+          </div>
+        }
+      </div>
+
+      <!-- Histograma mensual de entradas vs salidas -->
+      @if (analiticaKardexFlujo()?.seriesFlujo?.length) {
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 pt-1">
+          @for (per of analiticaKardexFlujo()!.seriesFlujo; track per.periodo) {
+            <div class="p-3 rounded-lg border border-slate-200 bg-slate-50/50 space-y-2">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-800 font-mono">
+                <span>{{ per.periodo }}</span>
+                <span
+                  class="text-meta px-1.5 py-0.5 rounded font-bold"
+                  [class.bg-emerald-100]="per.balanceNeto >= 0"
+                  [class.text-emerald-800]="per.balanceNeto >= 0"
+                  [class.bg-rose-100]="per.balanceNeto < 0"
+                  [class.text-rose-800]="per.balanceNeto < 0"
+                >
+                  {{ per.balanceNeto >= 0 ? '+' : '' }}{{ per.balanceNeto | number:'1.0-0' }}
+                </span>
+              </div>
+
+              <div class="space-y-1 font-mono text-meta">
+                <div class="flex justify-between text-emerald-700">
+                  <span class="text-meta text-slate-500 font-sans">Entradas:</span>
+                  <span class="font-bold">+{{ per.entradas | number:'1.0-0' }}</span>
+                </div>
+                <div class="flex justify-between text-rose-600">
+                  <span class="text-meta text-slate-500 font-sans">Salidas:</span>
+                  <span class="font-bold">-{{ per.salidas | number:'1.0-0' }}</span>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="py-6 text-center text-xs text-slate-500">
+          No se registran movimientos en el rango de fechas seleccionado.
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ANALÍTICA 4: CUMPLIMIENTO MPS VS DEMANDA Y BRECHA -->
+  @if (reporteFijoSeleccionado() === 'MPS_CUMPLIMIENTO') {
+    <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+        <div>
+          <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">
+            Balance Plan Maestro de Producción (MPS) vs Demanda Comprometida
+          </h3>
+          <p class="text-meta text-slate-500 mt-0.5">
+            Comparativa entre la demanda total (pronósticos + pedidos firmes) y la producción planificada por semana.
+          </p>
+        </div>
+        @if (analiticaMps(); as mps) {
+          <div class="flex items-center gap-2 self-start sm:self-auto font-mono text-xs">
+            <span class="px-2.5 py-1 rounded-lg bg-brand-soft text-brand border border-line font-bold">
+              Año: {{ mps.anio }}
+            </span>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
+              MPS Total: {{ mps.totalMpsProgramado | number:'1.0-0' }} uds
+            </span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold">
+              Pedidos Firmes: {{ mps.totalPedidosFirmes | number:'1.0-0' }} uds
+            </span>
+          </div>
+        }
+      </div>
+
+      <!-- Comparativa semanal MPS vs Demanda -->
+      @if (analiticaMps()?.semanas?.length) {
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 pt-1">
+          @for (sem of analiticaMps()!.semanas; track sem.semana) {
+            <div
+              class="p-2.5 rounded-lg border text-center transition-all flex flex-col justify-between"
+              [class.border-red-300]="sem.sobrecarga"
+              [class.bg-red-50/30]="sem.sobrecarga"
+              [class.border-slate-200]="!sem.sobrecarga"
+              [class.bg-slate-50/50]="!sem.sobrecarga"
+            >
+              <div class="text-meta font-bold text-slate-600 font-mono uppercase tracking-wider">
+                Sem {{ sem.semana }}
+              </div>
+
+              <div class="my-1.5 space-y-0.5 text-meta font-mono">
+                <div class="text-brand font-medium">Pron: {{ sem.pronosticoTotal | number:'1.0-0' }}</div>
+                <div class="text-slate-700 font-medium">Firm: {{ sem.pedidosFirmesTotal | number:'1.0-0' }}</div>
+                <div class="text-emerald-600 font-bold">MPS: {{ sem.mpsFinalTotal | number:'1.0-0' }}</div>
+              </div>
+
+              <div class="pt-1 border-t border-slate-200">
+                <span
+                  class="text-meta font-mono font-bold px-1.5 py-0.5 rounded"
+                  [class.bg-red-600]="sem.sobrecarga"
+                  [class.text-white]="sem.sobrecarga"
+                  [class.bg-emerald-100]="!sem.sobrecarga"
+                  [class.text-emerald-800]="!sem.sobrecarga"
+                >
+                  ATP: {{ sem.atpTotal | number:'1.0-0' }}
+                </span>
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="py-6 text-center text-xs text-slate-500">
+          No hay planes maestros programados para el año seleccionado.
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ANALÍTICA 5: CARTERA DE PEDIDOS Y NIVEL DE SERVICIO -->
+  @if (reporteFijoSeleccionado() === 'PEDIDOS_CLIENTES') {
+    <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+        <div>
+          <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">
+            Salud de la Cartera Comercial y Compromisos de Entrega
+          </h3>
+          <p class="text-meta text-slate-500 mt-0.5">
+            Seguimiento de pedidos por estado operativo y monitoreo de riesgos de incumplimiento en fecha comprometida.
+          </p>
+        </div>
+        @if (analiticaCarteraPedidos(); as cartera) {
+          <div class="flex items-center gap-2 self-start sm:self-auto font-mono text-xs">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
+              Cumplimiento: {{ cartera.tasaCumplimiento | number:'1.1-1' }}%
+            </span>
+            <span class="px-2.5 py-1 rounded-lg bg-brand-soft text-brand border border-line font-bold">
+              {{ cartera.unidadesTotalesComprometidas | number:'1.0-0' }} uds comprometidas
+            </span>
+            @if (cartera.pedidosEnRiesgo > 0) {
+              <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold">
+                {{ cartera.pedidosEnRiesgo }} en riesgo
+              </span>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Distribución de Pedidos por Estado -->
+      @if (analiticaCarteraPedidos()?.distribucionPorEstado?.length) {
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pt-1">
+          @for (est of analiticaCarteraPedidos()!.distribucionPorEstado; track est.estado) {
+            <div class="p-3 rounded-lg border border-slate-200 bg-slate-50/50 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-meta font-bold text-slate-700">{{ legible(est.estado) }}</span>
+                <span class="text-xs font-mono font-bold text-slate-900">{{ est.cantidadPedidos }} ped.</span>
+              </div>
+              <div class="text-meta text-slate-500 font-mono">
+                {{ est.totalUnidades | number:'1.0-0' }} unidades totales
+              </div>
+              <div class="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
+                <div
+                  class="h-full bg-brand rounded-full"
+                  [style.width.%]="analiticaCarteraPedidos()!.totalPedidos > 0 ? (est.cantidadPedidos / analiticaCarteraPedidos()!.totalPedidos) * 100 : 0"
+                ></div>
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="py-6 text-center text-xs text-slate-500">
+          No existen pedidos registrados en la cartera.
+        </div>
+      }
+    </div>
+  }
+
+  <!-- 4. TABLAS DE DATOS DEL REPORTE -->
+
+  <!-- TABLA 1: INVENTARIO PROYECTADO MRP -->
+  @if (reporteFijoSeleccionado() === 'INVENTARIO_PROYECTADO') {
+    <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+      <p-table
+        [value]="filasFiltradas()"
+        [loading]="loading()"
+        [paginator]="true"
+        [rows]="15"
+        [rowsPerPageOptions]="[15, 30, 50]"
+        size="small"
+      >
+        <ng-template #header>
+          <tr class="bg-slate-50 text-meta font-semibold text-slate-600 uppercase border-b border-slate-200">
+            <th>Semana</th>
+            <th>Código SKU</th>
+            <th class="w-[20%] min-w-[140px]">Descripción</th>
+            <th class="text-center">ABC</th>
+            <th class="text-right">Inv. Inicial</th>
+            <th class="text-right">Demanda Bruta</th>
+            <th class="text-right">Recepciones</th>
+            <th class="text-right">Inv. Proyectado</th>
+            <th class="text-right">Stock Seg.</th>
+            <th class="text-center">Semáforo</th>
+            <th>Acción Sugerida</th>
+          </tr>
+        </ng-template>
+
+        <ng-template #body let-f>
+          <tr class="border-b border-slate-100 hover:bg-slate-50/70 text-xs">
+            <td class="font-mono font-semibold text-brand">Sem {{ f.periodoSemana }}</td>
+            <td class="font-mono font-medium text-slate-900">{{ f.codigo }}</td>
+            <td class="text-slate-700 truncate max-w-0" [title]="f.descripcion">{{ f.descripcion }}</td>
+            <td class="text-center">
+              <span
+                class="px-1.5 py-0.5 text-meta font-bold rounded"
+                [class.bg-rose-100]="f.clasificacionAbc === 'A'"
+                [class.text-rose-700]="f.clasificacionAbc === 'A'"
+                [class.bg-amber-100]="f.clasificacionAbc === 'B'"
+                [class.text-amber-700]="f.clasificacionAbc === 'B'"
+                [class.bg-blue-100]="f.clasificacionAbc === 'C'"
+                [class.text-blue-700]="f.clasificacionAbc === 'C'"
+              >
+                {{ f.clasificacionAbc || 'C' }}
+              </span>
+            </td>
+            <td class="text-right font-mono">{{ f.inventarioInicial | number:'1.2-2' }}</td>
+            <td class="text-right font-mono text-slate-500">{{ f.necesidadesBrutas | number:'1.2-2' }}</td>
+            <td class="text-right font-mono text-emerald-600">+{{ f.recepciones | number:'1.2-2' }}</td>
+            <td
+              class="text-right font-mono font-bold"
+              [class.text-red-600]="f.alerta === 'QUIEBRE'"
+              [class.text-amber-600]="f.alerta === 'SEGURIDAD'"
+              [class.text-slate-900]="f.alerta === 'NORMAL'"
+            >
+              {{ f.inventarioProyectado | number:'1.2-2' }}
+            </td>
+            <td class="text-right font-mono text-muted">{{ f.stockSeguridad | number:'1.2-2' }}</td>
+            <td class="text-center">
+              @if (f.alerta === 'QUIEBRE') {
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-meta font-bold bg-red-100 text-red-700">
+                  <span class="w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse"></span>
+                  QUIEBRE
+                </span>
+              } @else if (f.alerta === 'SEGURIDAD') {
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-meta font-bold bg-amber-100 text-amber-700">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
+                  SEGURIDAD
+                </span>
+              } @else {
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-meta font-bold bg-emerald-100 text-emerald-700">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                  NORMAL
+                </span>
+              }
+            </td>
+            <td class="text-slate-600 text-meta">{{ f.accionRecomendada }}</td>
+          </tr>
+        </ng-template>
+
+        <ng-template #emptymessage>
+          <tr>
+            <td colspan="11" class="text-center py-8 text-slate-500 text-xs">
+              {{ loading() ? 'Cargando…' : 'No hay datos proyectados para los filtros seleccionados.' }}
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  }
+
+  <!-- TABLA 2: FALTANTES CRÍTICOS Y RIESGO DE ROTURA DE STOCK -->
+  @if (reporteFijoSeleccionado() === 'FALTANTES_CRITICOS') {
+    <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+      <p-table
+        [value]="faltantesCriticos()"
+        [loading]="loading()"
+        [paginator]="true"
+        [rows]="15"
+        [rowsPerPageOptions]="[15, 30, 50]"
+        size="small"
+      >
+        <ng-template #header>
+          <tr class="bg-slate-50 text-meta font-semibold text-slate-600 uppercase border-b border-slate-200">
+            <th>Código SKU</th>
+            <th>Descripción del Artículo</th>
+            <th>Unidad</th>
+            <th class="text-center">Clase ABC</th>
+            <th class="text-right">Stock Actual</th>
+            <th class="text-right">Stock Seguridad</th>
+            <th class="text-center">1er Quiebre</th>
+            <th>Fecha Estimada</th>
+            <th class="text-right">Cantidad Faltante</th>
+            <th>Acción Recomendada</th>
+          </tr>
+        </ng-template>
+
+        <ng-template #body let-item>
+          <tr class="border-b border-slate-100 hover:bg-slate-50/70 text-xs">
+            <td class="font-mono font-medium text-slate-900">{{ item.codigo }}</td>
+            <td class="text-slate-700 font-medium">{{ item.descripcion }}</td>
+            <td class="text-slate-500 text-meta">{{ item.unidad }}</td>
+            <td class="text-center">
+              <span
+                class="px-1.5 py-0.5 text-meta font-bold rounded"
+                [class.bg-rose-100]="item.clasificacionAbc === 'A'"
+                [class.text-rose-700]="item.clasificacionAbc === 'A'"
+                [class.bg-amber-100]="item.clasificacionAbc === 'B'"
+                [class.text-amber-700]="item.clasificacionAbc === 'B'"
+                [class.bg-blue-100]="item.clasificacionAbc === 'C'"
+                [class.text-blue-700]="item.clasificacionAbc === 'C'"
+              >
+                {{ item.clasificacionAbc || 'C' }}
+              </span>
+            </td>
+            <td class="text-right font-mono">{{ item.stockActual | number:'1.2-2' }}</td>
+            <td class="text-right font-mono text-slate-500">{{ item.stockSeguridad | number:'1.2-2' }}</td>
+            <td class="text-center font-mono font-bold text-red-600">Sem {{ item.semanaPrimerQuiebre }}</td>
+            <td class="text-slate-600 font-mono text-meta">{{ item.fechaEstimada || '-' }}</td>
+            <td class="text-right font-mono font-bold text-red-600">-{{ item.cantidadFaltante | number:'1.2-2' }}</td>
+            <td>
+              <span
+                class="px-2 py-0.5 rounded text-meta font-bold"
+                [class.bg-blue-100]="item.tipoAccionRecomendada === 'PRODUCCION'"
+                [class.text-blue-700]="item.tipoAccionRecomendada === 'PRODUCCION'"
+                [class.bg-amber-100]="item.tipoAccionRecomendada === 'COMPRA'"
+                [class.text-amber-700]="item.tipoAccionRecomendada === 'COMPRA'"
+              >
+                {{ item.tipoAccionRecomendada === 'PRODUCCION' ? 'ORDEN PRODUCCIÓN' : 'ORDEN COMPRA' }}
+              </span>
+            </td>
+          </tr>
+        </ng-template>
+
+        <ng-template #emptymessage>
+          <tr>
+            <td colspan="10" class="text-center py-8 text-slate-500 text-xs">
+              {{ loading() ? 'Cargando…' : 'No se detectaron faltantes críticos para la corrida seleccionada.' }}
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  }
+
+  <!-- TABLA 3: CATALOGO DE ARTÍCULOS VALORIZADO ABC -->
+  @if (reporteFijoSeleccionado() === 'CATALOGO_ABC') {
+    <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Catálogo de artículos valorizado">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 text-meta [&_th]:font-semibold text-slate-600 uppercase border-b border-slate-200">
+              <th class="p-3">Código SKU</th>
+              <th class="p-3">Descripción</th>
+              <th class="p-3">Unidad</th>
+              <th class="p-3">Tipo</th>
+              <th class="p-3">Origen</th>
+              <th class="p-3 text-center">Clase ABC</th>
+              <th class="p-3 text-right">Costo Unit.{{ sufijoMonedaAbc() }}</th>
+              <th class="p-3 text-right">Stock Seg.</th>
+              <th class="p-3 text-right">Stock Actual</th>
+              <th class="p-3 text-right">Valor Estimado{{ sufijoMonedaAbc() }}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-meta">
+            @for (art of reporteAbc()?.datos; track art.idArticulo) {
+              <tr class="hover:bg-slate-50/70 transition-colors">
+                <td class="p-3 font-mono font-medium text-slate-900 whitespace-nowrap">{{ art.codigo }}</td>
+                <td class="p-3 font-medium text-slate-800">{{ art.descripcion }}</td>
+                <td class="p-3 text-slate-500 font-mono text-meta">{{ art.unidad }}</td>
+                <td class="p-3 text-slate-600 text-meta">{{ legible(art.tipo) }}</td>
+                <td class="p-3">
+                  <span
+                    class="px-1.5 py-0.5 rounded text-meta font-semibold"
+                    [class.bg-blue-50]="art.origen === 'FABRICADO'"
+                    [class.text-blue-700]="art.origen === 'FABRICADO'"
+                    [class.bg-slate-100]="art.origen !== 'FABRICADO'"
+                    [class.text-slate-700]="art.origen !== 'FABRICADO'"
+                  >
+                    {{ legible(art.origen) }}
+                  </span>
+                </td>
+                <td class="p-3 text-center">
+                  <span
+                    class="px-2 py-0.5 text-meta font-semibold rounded"
+                    [class.bg-rose-100]="art.clasificacionAbc === 'A'"
+                    [class.text-rose-700]="art.clasificacionAbc === 'A'"
+                    [class.bg-amber-100]="art.clasificacionAbc === 'B'"
+                    [class.text-amber-700]="art.clasificacionAbc === 'B'"
+                    [class.bg-blue-100]="art.clasificacionAbc === 'C'"
+                    [class.text-blue-700]="art.clasificacionAbc === 'C'"
+                  >
+                    {{ art.clasificacionAbc || 'C' }}
+                  </span>
+                </td>
+                <td class="p-3 text-right font-mono text-slate-600" [title]="art.costoUnitario === null ? 'Sin costo: registra su precio de proveedor o su BOM' : ''">
+                  {{ art.costoUnitario !== null ? (art.costoUnitario | number:(art.costoUnitario < 1 ? '1.2-4' : '1.2-2')) : '—' }}
+                </td>
+                <td class="p-3 text-right font-mono text-slate-500">{{ art.stockSeguridad | number:'1.2-2' }}</td>
+                <td class="p-3 text-right font-mono font-semibold text-slate-900">{{ art.stockActual | number:'1.2-2' }}</td>
+                <td class="p-3 text-right font-mono font-semibold text-emerald-600">
+                  {{ art.valorTotalEstimado !== null ? (art.valorTotalEstimado | number:'1.2-2') : '—' }}
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="10" class="text-center py-8 text-slate-500 text-meta">
+                  {{ loading() ? 'Cargando…' : 'No se encontraron artículos para los criterios de filtro especificados.' }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Paginador Común -->
+      @if (reporteAbc(); as rep) {
+        <div class="flex flex-wrap items-center justify-between gap-2 p-3 border-t border-slate-100 text-meta text-slate-500">
+          <div class="flex items-center gap-2">
+            <span>Registros por página:</span>
+            <select
+              [ngModel]="tamanoPaginaGeneral()"
+              (change)="cambiarTamanoGeneral($event)"
+              aria-label="Registros por página"
+              class="h-8 px-2 border border-slate-200 rounded text-meta text-slate-700 focus:outline-none"
+            >
+              <option [value]="10">10</option>
+              <option [value]="15">15</option>
+              <option [value]="30">30</option>
+              <option [value]="50">50</option>
+            </select>
+            <span class="text-muted">| Total: {{ rep.totalRegistros }} artículos</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span>Página {{ rep.paginaActual + 1 }} de {{ rep.totalPaginas || 1 }}</span>
+            <div class="flex items-center gap-1">
+              <button
+                type="button"
+                (click)="cambiarPaginaGeneral(-1)"
+                aria-label="Página anterior"
+                pTooltip="Página anterior"
+                [disabled]="rep.paginaActual === 0"
+                class="size-8 flex items-center justify-center rounded border border-slate-200 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+              >
+                <i class="pi pi-chevron-left text-meta"></i>
+              </button>
+              <button
+                type="button"
+                (click)="cambiarPaginaGeneral(1)"
+                aria-label="Página siguiente"
+                pTooltip="Página siguiente"
+                [disabled]="rep.paginaActual >= rep.totalPaginas - 1"
+                class="size-8 flex items-center justify-center rounded border border-slate-200 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+              >
+                <i class="pi pi-chevron-right text-meta"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- TABLA 4: KARDEX CONSOLIDADO DE MOVIMIENTOS -->
+  @if (reporteFijoSeleccionado() === 'KARDEX_MOVIMIENTOS') {
+    <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 text-meta font-semibold text-slate-600 uppercase border-b border-slate-200">
+              <th class="p-3">ID</th>
+              <th class="p-3">Fecha / Hora</th>
+              <th class="p-3">Almacén</th>
+              <th class="p-3 text-center">Tipo</th>
+              <th class="p-3">SKU</th>
+              <th class="p-3">Artículo</th>
+              <th class="p-3 text-right">Cantidad</th>
+              <th class="p-3">Motivo</th>
+              <th class="p-3">Usuario</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-xs">
+            @for (mov of reporteKardex()?.datos; track mov.idMovimiento) {
+              <tr class="hover:bg-slate-50/70 transition-colors">
+                <td class="p-3 font-mono text-muted">#{{ mov.idMovimiento }}</td>
+                <td class="p-3 font-mono text-slate-600 text-meta">{{ mov.fecha }}</td>
+                <td class="p-3 font-medium text-slate-800">{{ mov.nombreAlmacen }}</td>
+                <td class="p-3 text-center">
+                  <span
+                    class="px-2 py-0.5 rounded text-meta font-bold"
+                    [class.bg-emerald-100]="mov.tipoMovimiento === 'ENTRADA'"
+                    [class.text-emerald-700]="mov.tipoMovimiento === 'ENTRADA'"
+                    [class.bg-rose-100]="mov.tipoMovimiento === 'SALIDA'"
+                    [class.text-rose-700]="mov.tipoMovimiento === 'SALIDA'"
+                    [class.bg-amber-100]="mov.tipoMovimiento === 'AJUSTE'"
+                    [class.text-amber-700]="mov.tipoMovimiento === 'AJUSTE'"
+                    [class.bg-blue-100]="mov.tipoMovimiento === 'TRASLADO'"
+                    [class.text-blue-700]="mov.tipoMovimiento === 'TRASLADO'"
+                  >
+                    {{ legible(mov.tipoMovimiento) }}
+                  </span>
+                </td>
+                <td class="p-3 font-mono text-slate-900">{{ mov.codigoArticulo }}</td>
+                <td class="p-3 text-slate-700">{{ mov.nombreArticulo }}</td>
+                <td
+                  class="p-3 text-right font-mono font-bold"
+                  [class.text-emerald-600]="mov.tipoMovimiento === 'ENTRADA'"
+                  [class.text-rose-600]="mov.tipoMovimiento === 'SALIDA'"
+                  [class.text-slate-900]="mov.tipoMovimiento !== 'ENTRADA' && mov.tipoMovimiento !== 'SALIDA'"
+                >
+                  {{ mov.tipoMovimiento === 'ENTRADA' ? '+' : '' }}{{ mov.cantidad | number:'1.2-2' }}
+                </td>
+                <td class="p-3 text-slate-500 text-meta">{{ mov.motivo || '-' }}</td>
+                <td class="p-3 text-slate-600 text-meta">{{ mov.usuarioNombre || 'Sistema' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="9" class="text-center py-8 text-slate-500 text-xs">
+                  {{ loading() ? 'Cargando…' : 'No hay movimientos de almacén registrados para los filtros seleccionados.' }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (reporteKardex(); as rep) {
+        <div class="flex items-center justify-between p-3 border-t border-slate-100 text-xs text-slate-500">
+          <div class="flex items-center gap-2">
+            <span>Registros por página:</span>
+            <select
+              [ngModel]="tamanoPaginaGeneral()"
+              (change)="cambiarTamanoGeneral($event)"
+              class="h-7 px-2 border border-slate-200 rounded text-xs text-slate-700 focus:outline-none"
+            >
+              <option [value]="10">10</option>
+              <option [value]="15">15</option>
+              <option [value]="30">30</option>
+              <option [value]="50">50</option>
+            </select>
+            <span class="text-muted">| Total: {{ rep.totalRegistros }} movimientos</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span>Página {{ rep.paginaActual + 1 }} de {{ rep.totalPaginas || 1 }}</span>
+            <div class="flex items-center gap-1">
+              <button
+                type="button"
+                (click)="cambiarPaginaGeneral(-1)"
+                [disabled]="rep.paginaActual === 0"
+                class="w-7 h-7 flex items-center justify-center rounded border border-slate-200 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+              >
+                <i class="pi pi-chevron-left text-xs"></i>
+              </button>
+              <button
+                type="button"
+                (click)="cambiarPaginaGeneral(1)"
+                [disabled]="rep.paginaActual >= rep.totalPaginas - 1"
+                class="w-7 h-7 flex items-center justify-center rounded border border-slate-200 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+              >
+                <i class="pi pi-chevron-right text-xs"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- TABLA 5: PROGRAMA MAESTRO MPS Y CUMPLIMIENTO -->
+  @if (reporteFijoSeleccionado() === 'MPS_CUMPLIMIENTO') {
+    <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 text-meta font-semibold text-slate-600 uppercase border-b border-slate-200">
+              <th class="p-3">Año / Semana</th>
+              <th class="p-3">Código SKU</th>
+              <th class="p-3">Artículo Fabricable</th>
+              <th class="p-3 text-right">Pronóstico Venta</th>
+              <th class="p-3 text-right">Pedidos Firmes</th>
+              <th class="p-3 text-right">MPS Final</th>
+              <th class="p-3 text-right">Disponible ATP</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-xs">
+            @for (m of reporteMps()?.datos; track m.idMps) {
+              <tr class="hover:bg-slate-50/70 transition-colors">
+                <td class="p-3 font-mono font-semibold text-brand">{{ m.anio }} - Sem {{ m.semana }}</td>
+                <td class="p-3 font-mono text-slate-900">{{ m.codigoArticulo }}</td>
+                <td class="p-3 font-medium text-slate-800">{{ m.nombreArticulo }}</td>
+                <td class="p-3 text-right font-mono text-slate-500">{{ m.pronostico | number:'1.2-2' }}</td>
+                <td class="p-3 text-right font-mono text-brand font-semibold">{{ m.pedidosFirmes | number:'1.2-2' }}</td>
+                <td class="p-3 text-right font-mono font-bold text-slate-900">{{ m.mpsFinal | number:'1.2-2' }}</td>
+                <td class="p-3 text-right font-mono font-bold text-emerald-600">{{ m.disponibleParaPrometer | number:'1.2-2' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="text-center py-8 text-slate-500 text-xs">
+                  {{ loading() ? 'Cargando…' : 'No se encontraron registros de planificación MPS para el año indicado.' }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (reporteMps(); as rep) {
+        <div class="flex items-center justify-between p-3 border-t border-slate-100 text-xs text-slate-500">
+          <div class="flex items-center gap-2">
+            <span>Registros por página:</span>
+            <select
+              [ngModel]="tamanoPaginaGeneral()"
+              (change)="cambiarTamanoGeneral($event)"
+              class="h-7 px-2 border border-slate-200 rounded text-xs text-slate-700 focus:outline-none"
+            >
+              <option [value]="10">10</option>
+              <option [value]="15">15</option>
+              <option [value]="30">30</option>
+              <option [value]="50">50</option>
+            </select>
+            <span class="text-muted">| Total: {{ rep.totalRegistros }} períodos</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span>Página {{ rep.paginaActual + 1 }} de {{ rep.totalPaginas || 1 }}</span>
+            <div class="flex items-center gap-1">
+              <button
+                type="button"
+                (click)="cambiarPaginaGeneral(-1)"
+                [disabled]="rep.paginaActual === 0"
+                class="w-7 h-7 flex items-center justify-center rounded border border-slate-200 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+              >
+                <i class="pi pi-chevron-left text-xs"></i>
+              </button>
+              <button
+                type="button"
+                (click)="cambiarPaginaGeneral(1)"
+                [disabled]="rep.paginaActual >= rep.totalPaginas - 1"
+                class="w-7 h-7 flex items-center justify-center rounded border border-slate-200 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+              >
+                <i class="pi pi-chevron-right text-xs"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- TABLA 6: CARTERA DE PEDIDOS DE CLIENTES -->
+  @if (reporteFijoSeleccionado() === 'PEDIDOS_CLIENTES') {
+    <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 text-meta font-semibold text-slate-600 uppercase border-b border-slate-200">
+              <th class="p-3">Código Pedido</th>
+              <th class="p-3">Cliente / Razón Social</th>
+              <th class="p-3">Fecha Emisión</th>
+              <th class="p-3">Fecha Comprometida</th>
+              <th class="p-3 text-center">Estado</th>
+              <th class="p-3 text-right">Líneas</th>
+              <th class="p-3 text-right">Cantidad Total</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-xs">
+            @for (ped of reportePedidos()?.datos; track ped.idPedido) {
+              <tr class="hover:bg-slate-50/70 transition-colors">
+                <td class="p-3 font-mono font-semibold text-brand">{{ ped.codigoPedido }}</td>
+                <td class="p-3 font-medium text-slate-800">{{ ped.cliente }}</td>
+                <td class="p-3 font-mono text-slate-500 text-meta">{{ ped.fechaEmision }}</td>
+                <td class="p-3 font-mono text-slate-700 text-meta font-semibold">{{ ped.fechaComprometida }}</td>
+                <td class="p-3 text-center">
+                  <span
+                    class="px-2 py-0.5 rounded-full text-meta font-bold"
+                    [class.bg-slate-100]="ped.estado === 'BORRADOR'"
+                    [class.text-slate-700]="ped.estado === 'BORRADOR'"
+                    [class.bg-blue-100]="ped.estado === 'CONFIRMADO'"
+                    [class.text-blue-700]="ped.estado === 'CONFIRMADO'"
+                    [class.bg-indigo-100]="ped.estado === 'EN_PRODUCCION'"
+                    [class.text-indigo-700]="ped.estado === 'EN_PRODUCCION'"
+                    [class.bg-emerald-100]="ped.estado === 'COMPLETADO'"
+                    [class.text-emerald-700]="ped.estado === 'COMPLETADO'"
+                    [class.bg-rose-100]="ped.estado === 'CANCELADO'"
+                    [class.text-rose-700]="ped.estado === 'CANCELADO'"
+                  >
+                    {{ legible(ped.estado) }}
+                  </span>
+                </td>
+                <td class="p-3 text-right font-mono text-slate-500">{{ ped.totalLineas }}</td>
+                <td class="p-3 text-right font-mono font-bold text-slate-900">{{ ped.cantidadTotal | number:'1.2-2' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="text-center py-8 text-slate-500 text-xs">
+                  {{ loading() ? 'Cargando…' : 'No se encontraron pedidos de clientes para los filtros especificados.' }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (reportePedidos(); as rep) {
+        <div class="flex items-center justify-between p-3 border-t border-slate-100 text-xs text-slate-500">
+          <div class="flex items-center gap-2">
+            <span>Registros por página:</span>
+            <select
+              [ngModel]="tamanoPaginaGeneral()"
+              (change)="cambiarTamanoGeneral($event)"
+              class="h-7 px-2 border border-slate-200 rounded text-xs text-slate-700 focus:outline-none"
+            >
+              <option [value]="10">10</option>
+              <option [value]="15">15</option>
+              <option [value]="30">30</option>
+              <option [value]="50">50</option>
+            </select>
+            <span class="text-muted">| Total: {{ rep.totalRegistros }} pedidos</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span>Página {{ rep.paginaActual + 1 }} de {{ rep.totalPaginas || 1 }}</span>
+            <div class="flex items-center gap-1">
+              <button
+                type="button"
+                (click)="cambiarPaginaGeneral(-1)"
+                [disabled]="rep.paginaActual === 0"
+                class="w-7 h-7 flex items-center justify-center rounded border border-slate-200 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+              >
+                <i class="pi pi-chevron-left text-xs"></i>
+              </button>
+              <button
+                type="button"
+                (click)="cambiarPaginaGeneral(1)"
+                [disabled]="rep.paginaActual >= rep.totalPaginas - 1"
+                class="w-7 h-7 flex items-center justify-center rounded border border-slate-200 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+              >
+                <i class="pi pi-chevron-right text-xs"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

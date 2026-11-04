@@ -1,0 +1,428 @@
+<div class="space-y-4 animate-fade-in">
+  <!-- Barra Superior de Control de BI: Selección de Entidad y Enlace a Consulta -->
+  <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs space-y-3">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+      <div>
+        <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+          <i class="pi pi-chart-bar text-indigo-600"></i>
+          Tablero Analítico & Business Intelligence Dinámico
+        </h2>
+        <p class="text-xs text-slate-500">
+          Visualización interactiva generada a partir de las consultas QBE
+        </p>
+      </div>
+
+      <!-- Acciones de Cabecera -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          (click)="q.irAConsultaQbe()"
+          class="inline-flex items-center whitespace-nowrap gap-1.5 h-8 px-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-lg text-xs font-semibold cursor-pointer transition-colors shadow-2xs"
+        >
+          <i class="pi pi-filter text-xs"></i>
+          <span>Editar Filtros en QBE</span>
+        </button>
+
+        <button
+          type="button"
+          (click)="q.ejecutarConsultaQbe()"
+          [disabled]="q.qbeLoading()"
+          class="inline-flex items-center whitespace-nowrap gap-1.5 h-8 px-3.5 bg-brand hover:bg-brand-strong text-brand-contrast rounded-lg text-xs font-semibold cursor-pointer shadow-xs transition-colors"
+        >
+          <i class="pi pi-refresh text-xs" [class.animate-spin]="q.qbeLoading()"></i>
+          <span>Actualizar BI</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Selector Rápido de Conjunto de Datos / Entidades Fabriles -->
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-xs font-medium text-slate-500 mr-1">Conjunto de Datos:</span>
+      @for (ent of q.qbeEntidades(); track ent.entidad) {
+        <button
+          type="button"
+          (click)="q.cambiarEntidadQbe(ent.entidad)"
+          [class.bg-indigo-600]="q.qbeEntidadSeleccionada() === ent.entidad"
+          [class.text-white]="q.qbeEntidadSeleccionada() === ent.entidad"
+          [class.shadow-2xs]="q.qbeEntidadSeleccionada() === ent.entidad"
+          [class.bg-slate-50]="q.qbeEntidadSeleccionada() !== ent.entidad"
+          [class.text-slate-700]="q.qbeEntidadSeleccionada() !== ent.entidad"
+          [class.border-slate-200]="q.qbeEntidadSeleccionada() !== ent.entidad"
+          class="px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all cursor-pointer"
+        >
+          {{ ent.etiqueta }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Indicador de Carga si la consulta QBE está en proceso -->
+  @if (q.qbeLoading()) {
+    <div class="bg-white p-8 rounded-xl border border-slate-200 text-center text-slate-500 text-xs shadow-2xs">
+      <i class="pi pi-spin pi-spinner text-2xl text-indigo-600 mb-2"></i>
+      <p class="font-semibold text-slate-800">Generando métricas y gráficos interactivos...</p>
+      <p class="text-meta text-muted mt-0.5">Calculando agrupaciones analíticas sobre los registros QBE</p>
+    </div>
+  } @else if (q.qbeResultado()) {
+    <!-- Fila de 4 KPIs Analíticos Dinámicos calculados sobre la consulta -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
+        <p class="text-meta font-medium text-slate-500 uppercase tracking-wider">Registros Analizados</p>
+        <p class="text-2xl font-bold text-slate-900 mt-1 font-mono">
+          {{ q.qbeKpiTotalRegistros() }} <span class="text-xs font-normal text-muted">Filas</span>
+        </p>
+        <p class="text-meta text-muted mt-0.5">
+          {{ q.qbeAnalisisParcial() ? 'Se analizan las primeras ' + q.qbeResultado()?.filas?.length + ' filas' : 'Población total de la consulta activa' }}
+        </p>
+      </div>
+
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
+        <p class="text-meta font-medium text-slate-500 uppercase tracking-wider">Total Métrica Evaluada</p>
+        <p class="text-2xl font-bold text-indigo-600 mt-1 font-mono">
+          {{ q.qbeKpiSumaMetrica() | number:'1.0-2' }}
+          <span class="text-xs font-normal text-muted">{{ q.qbeTipoAgregacion() === 'CONTEO' ? 'Casos' : 'Uds' }}</span>
+        </p>
+        <p class="text-meta text-muted mt-0.5">Cálculo: {{ q.qbeCalculoTexto() }}</p>
+      </div>
+
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
+        <p class="text-meta font-medium text-slate-500 uppercase tracking-wider">Promedio por Grupo</p>
+        <p class="text-2xl font-bold text-emerald-600 mt-1 font-mono">
+          {{ q.qbeKpiPromedio() | number:'1.0-2' }}
+        </p>
+        <p class="text-meta text-muted mt-0.5">{{ q.qbeDatosGrafico().length }} categorías identificadas</p>
+      </div>
+
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
+        <p class="text-meta font-medium text-slate-500 uppercase tracking-wider">Categoría Predominante</p>
+        <p class="text-lg font-bold text-slate-900 mt-1 truncate" [title]="q.qbeKpiCategoriaLider()">
+          {{ q.qbeKpiCategoriaLider() }}
+        </p>
+        <p class="text-meta font-semibold text-brand mt-0.5">
+          {{ q.qbeKpiPorcentajeLider() }}% de representatividad
+        </p>
+      </div>
+    </div>
+
+    <!-- Tablero Visualizador Dinámico de Gráficas -->
+    <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden space-y-0">
+      <!-- Barra de Configuración de Gráfica: Tipo de Gráfico + Ejes + Métricas -->
+      <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold text-slate-800 uppercase tracking-wider">Tipo de Visualización:</span>
+          <div class="flex flex-wrap items-center gap-1 bg-white p-1 rounded-lg border border-slate-200 shadow-2xs">
+            <button
+              type="button"
+              (click)="q.seleccionarTipoGraficoQbe('barras')"
+              [class.bg-indigo-600]="q.qbeTipoGrafico() === 'barras'"
+              [class.text-white]="q.qbeTipoGrafico() === 'barras'"
+              [class.text-slate-600]="q.qbeTipoGrafico() !== 'barras'"
+              class="px-3 py-1 rounded text-xs font-semibold inline-flex items-center whitespace-nowrap gap-1.5 transition-colors cursor-pointer"
+            >
+              <i class="pi pi-chart-bar text-xs"></i>
+              <span>Barras</span>
+            </button>
+
+            <button
+              type="button"
+              (click)="q.seleccionarTipoGraficoQbe('donut')"
+              [class.bg-indigo-600]="q.qbeTipoGrafico() === 'donut'"
+              [class.text-white]="q.qbeTipoGrafico() === 'donut'"
+              [class.text-slate-600]="q.qbeTipoGrafico() !== 'donut'"
+              class="px-3 py-1 rounded text-xs font-semibold inline-flex items-center whitespace-nowrap gap-1.5 transition-colors cursor-pointer"
+            >
+              <i class="pi pi-chart-pie text-xs"></i>
+              <span>Circular / Donut</span>
+            </button>
+
+            <button
+              type="button"
+              (click)="q.seleccionarTipoGraficoQbe('lineas')"
+              [class.bg-indigo-600]="q.qbeTipoGrafico() === 'lineas'"
+              [class.text-white]="q.qbeTipoGrafico() === 'lineas'"
+              [class.text-slate-600]="q.qbeTipoGrafico() !== 'lineas'"
+              class="px-3 py-1 rounded text-xs font-semibold inline-flex items-center whitespace-nowrap gap-1.5 transition-colors cursor-pointer"
+            >
+              <i class="pi pi-chart-line text-xs"></i>
+              <span>Tendencia / Picos</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Parámetros de Agrupación y Métrica -->
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <!-- Selector Eje X / Categoría -->
+          <div class="flex items-center gap-1.5">
+            <label for="biEjeSelect" class="text-slate-600 font-medium">Eje / Categoría:</label>
+            <select
+              id="biEjeSelect"
+              [ngModel]="q.qbeCampoAgrupacion()"
+              (ngModelChange)="q.qbeCampoAgrupacion.set($event)"
+              class="bg-white border border-slate-200 rounded px-2.5 py-1 text-xs text-slate-800 font-medium shadow-2xs cursor-pointer"
+            >
+              @for (col of q.qbeCamposCategoricos(); track col) {
+                <option [value]="col">{{ q.etiquetaCampoQbe(col) }}</option>
+              }
+            </select>
+          </div>
+
+          <!-- Selector Tipo Cálculo -->
+          <div class="flex items-center gap-1.5">
+            <label for="biOperSelect" class="text-slate-600 font-medium">Cálculo:</label>
+            <select
+              id="biOperSelect"
+              [ngModel]="q.qbeTipoAgregacion()"
+              (ngModelChange)="q.qbeTipoAgregacion.set($event)"
+              class="bg-white border border-slate-200 rounded px-2.5 py-1 text-xs text-slate-800 font-medium shadow-2xs cursor-pointer"
+            >
+              <option value="CONTEO">Conteo (Registros)</option>
+              <option value="SUMA">Suma de Valores</option>
+              <option value="PROMEDIO">Promedio</option>
+            </select>
+          </div>
+
+          <!-- Selector Campo Numérico -->
+          @if (q.qbeTipoAgregacion() !== 'CONTEO' && q.qbeCamposNumericos().length > 0) {
+            <div class="flex items-center gap-1.5">
+              <label for="biMetrSelect" class="text-slate-600 font-medium">Campo Valor:</label>
+              <select
+                id="biMetrSelect"
+                [ngModel]="q.qbeCampoMetrica()"
+                (ngModelChange)="q.qbeCampoMetrica.set($event)"
+                class="bg-white border border-slate-200 rounded px-2.5 py-1 text-xs text-slate-800 font-medium shadow-2xs cursor-pointer"
+              >
+                @for (numCol of q.qbeCamposNumericos(); track numCol) {
+                  <option [value]="numCol">{{ q.etiquetaCampoQbe(numCol) }}</option>
+                }
+              </select>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Filtro Interactivo Activo (Drill-down) -->
+      @if (q.qbeFiltroSeleccionGrafico()) {
+        <div class="px-4 py-2 bg-indigo-50 border-b border-indigo-100 flex items-center justify-between text-xs text-indigo-900">
+          <span class="font-medium">
+            <i class="pi pi-filter mr-1"></i>
+            Filtro interactivo aplicado al gráfico: <strong>"{{ q.qbeFiltroEtiqueta() }}"</strong>
+          </span>
+          <button
+            type="button"
+            (click)="q.limpiarFiltroCategoriaGrafico()"
+            class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 underline cursor-pointer"
+          >
+            Restablecer vista general
+          </button>
+        </div>
+      }
+
+      @if (q.qbeDatosGrafico().length > q.qbeCategoriasGrafico().length) {
+        <p class="px-6 pt-4 text-meta text-muted">
+          Se grafican las {{ q.qbeCategoriasGrafico().length }} categorías mayores de {{ q.qbeDatosGrafico().length }}.
+        </p>
+      }
+
+      <!-- VISTA 1: MODO GRÁFICO DE BARRAS DINÁMICO -->
+      @if (q.qbeTipoGrafico() === 'barras') {
+        <div class="p-6 space-y-3 animate-fade-in">
+          @for (item of q.qbeCategoriasGrafico(); track item.clave) {
+            <div
+              (click)="q.filtrarPorCategoriaGrafico(item.clave)"
+              (keydown.enter)="q.filtrarPorCategoriaGrafico(item.clave)"
+              tabindex="0"
+              role="button"
+              [class.ring-2]="q.qbeFiltroSeleccionGrafico() === item.clave"
+              [class.ring-indigo-600]="q.qbeFiltroSeleccionGrafico() === item.clave"
+              class="group p-3 rounded-xl border border-slate-100 hover:border-indigo-200 bg-white hover:bg-slate-50/80 transition-all cursor-pointer shadow-2xs"
+            >
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full shrink-0 shadow-2xs" [style.backgroundColor]="item.color"></span>
+                  <span class="font-bold text-slate-800 group-hover:text-indigo-900">{{ item.etiqueta }}</span>
+                  <span class="text-meta text-muted">({{ item.registros }} registros)</span>
+                </div>
+
+                <div class="flex items-center gap-2 font-mono">
+                  <span class="text-xs font-bold text-slate-900">{{ item.valor | number:'1.0-2' }}</span>
+                  <span class="text-meta font-semibold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded">{{ item.porcentaje }}%</span>
+                </div>
+              </div>
+
+              <!-- Barra de Progreso Relativa -->
+              <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+                <div
+                  class="h-3 rounded-full transition-all duration-500 ease-out"
+                  [style.backgroundColor]="item.color"
+                  [style.width.%]="(item.valor / q.qbeValorMaximoGrafico()) * 100"
+                ></div>
+              </div>
+            </div>
+          } @empty {
+            <div class="p-8 text-center text-muted text-xs">
+              <i class="pi pi-chart-bar text-3xl mb-2 text-slate-300"></i>
+              <p>No hay datos disponibles para graficar en esta entidad con los filtros actuales.</p>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- VISTA 2: MODO GRÁFICO CIRCULAR / DONUT DINÁMICO (SVG PURO) -->
+      @if (q.qbeTipoGrafico() === 'donut') {
+        <div class="p-6 grid grid-cols-1 md:grid-cols-2 items-center gap-6 animate-fade-in">
+          <!-- Visualización Donut SVG -->
+          <div class="flex flex-col items-center justify-center">
+            <div class="relative w-56 h-56 flex items-center justify-center">
+              <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90 transform">
+                <!-- Círculo base de fondo -->
+                <circle cx="50" cy="50" r="38" fill="transparent" class="stroke-line" stroke-width="16" />
+
+                <!-- Sectores acumulativos -->
+                @for (item of q.qbeCategoriasGrafico(); track item.clave; let i = $index) {
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="38"
+                    fill="transparent"
+                    [attr.stroke]="item.color"
+                    stroke-width="16"
+                    [attr.stroke-dasharray]="(item.porcentaje * 2.3876) + ' 238.76'"
+                    [attr.stroke-dashoffset]="-(item.inicio * 2.3876)"
+                    class="transition-all duration-500 hover:opacity-80 cursor-pointer"
+                    (click)="q.filtrarPorCategoriaGrafico(item.clave)"
+                  />
+                }
+              </svg>
+
+              <!-- Centro del Donut -->
+              <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                <span class="text-meta font-medium text-muted uppercase tracking-wider">Total</span>
+                <span class="text-2xl font-bold font-mono text-slate-900">{{ q.qbeResultado()?.totalRegistros }}</span>
+                <span class="text-meta text-indigo-600 font-semibold truncate max-w-[100px]">{{ q.qbeAgrupacionEtiqueta() || 'Grupos' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Leyenda Interactiva -->
+          <div class="space-y-2">
+            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Composición Porcentual</h4>
+            <div class="space-y-1.5 max-h-60 overflow-y-auto pr-2">
+              @for (item of q.qbeCategoriasGrafico(); track item.clave) {
+                <div
+                  (click)="q.filtrarPorCategoriaGrafico(item.clave)"
+                  (keydown.enter)="q.filtrarPorCategoriaGrafico(item.clave)"
+                  tabindex="0"
+                  role="button"
+                  [class.bg-indigo-50]="q.qbeFiltroSeleccionGrafico() === item.clave"
+                  [class.border-indigo-300]="q.qbeFiltroSeleccionGrafico() === item.clave"
+                  class="flex items-center justify-between p-2 rounded-lg border border-slate-100 hover:bg-slate-50 transition-colors cursor-pointer text-xs"
+                >
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full" [style.backgroundColor]="item.color"></span>
+                    <span class="font-medium text-slate-800">{{ item.etiqueta }}</span>
+                  </div>
+                  <div class="flex items-center gap-2 font-mono">
+                    <span class="text-slate-600">{{ item.valor | number:'1.0-2' }}</span>
+                    <span class="font-bold text-slate-900">{{ item.porcentaje }}%</span>
+                  </div>
+                </div>
+              } @empty {
+                <p class="text-muted text-xs">Sin categorías para desglosar.</p>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- VISTA 3: MODO GRÁFICO DE LÍNEAS / TENDENCIA -->
+      @if (q.qbeTipoGrafico() === 'lineas') {
+        <div class="p-6 space-y-4 animate-fade-in">
+          <div class="bg-slate-50/70 p-4 rounded-xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Evolución y Picos por {{ q.qbeAgrupacionEtiqueta() || 'Categoría' }}</span>
+              <span class="text-meta text-slate-500 font-mono">Escala máxima: {{ q.qbeValorMaximoGrafico() | number:'1.0-2' }}</span>
+            </div>
+
+            <!-- Gráfico de Columnas y Tendencia estilizada -->
+            <div class="flex items-end gap-2 h-44 pt-4 px-2 overflow-x-auto">
+              @for (item of q.qbeCategoriasGrafico(); track item.clave) {
+                <div
+                  (click)="q.filtrarPorCategoriaGrafico(item.clave)"
+                  (keydown.enter)="q.filtrarPorCategoriaGrafico(item.clave)"
+                  tabindex="0"
+                  role="button"
+                  class="flex-1 min-w-[50px] flex flex-col items-center gap-1 group cursor-pointer"
+                >
+                  <span class="text-meta font-mono font-bold text-slate-600 group-hover:text-indigo-600 transition-colors">
+                    {{ item.valor | number:'1.0-0' }}
+                  </span>
+                  <div class="w-full bg-slate-200/80 rounded-t h-32 flex items-end overflow-hidden p-0.5">
+                    <div
+                      class="w-full rounded-t transition-all duration-500 ease-out group-hover:brightness-110"
+                      [style.backgroundColor]="item.color"
+                      [style.height.%]="(item.valor / q.qbeValorMaximoGrafico()) * 100"
+                    ></div>
+                  </div>
+                  <span class="text-meta text-slate-500 truncate max-w-[55px] text-center" [title]="item.etiqueta">
+                    {{ item.etiqueta }}
+                  </span>
+                </div>
+              } @empty {
+                <p class="text-muted text-xs text-center w-full py-10">Sin puntos de tendencia disponibles.</p>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Desglose de Detalle de Filas / Drill-Down -->
+      <div class="border-t border-slate-200">
+        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs text-slate-600">
+          <span class="font-bold uppercase tracking-wider text-meta">
+            Desglose Analítico de Datos
+            @if (q.qbeFiltroSeleccionGrafico()) {
+              <span class="text-indigo-600 font-normal"> — Filtrado por "{{ q.qbeFiltroEtiqueta() }}"</span>
+            }
+          </span>
+          <span class="font-mono text-meta text-slate-500">
+            Mostrando {{ q.qbeDesglose().length }} de {{ q.qbeFilasFiltradasPorGrafico().length }} registros
+          </span>
+        </div>
+
+        <div class="overflow-x-auto max-h-72">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-50 text-meta font-semibold text-slate-600 uppercase border-b border-slate-200 sticky top-0 z-10">
+              <tr>
+                @for (col of q.qbeResultado()?.columnas; track col) {
+                  <th class="px-3.5 py-2">{{ q.etiquetaCampoQbe(col) }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (fila of q.qbeDesglose(); track $index) {
+                <tr class="border-b border-slate-100 hover:bg-slate-50/70 transition-colors">
+                  @for (col of q.qbeResultado()?.columnas; track col) {
+                    <td class="px-3.5 py-2 text-slate-800">{{ q.valorCeldaQbe(col, fila[col]) }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="bg-white p-8 rounded-xl border border-slate-200 text-center text-slate-500 text-xs shadow-2xs">
+      <i class="pi pi-chart-bar text-3xl text-slate-300 mb-2"></i>
+      <p class="font-semibold text-slate-700">No hay consulta QBE activa para graficar</p>
+      <p class="text-meta text-muted mt-1">Ejecuta una consulta en QBE o haz clic en Iniciar BI con datos de demostración</p>
+      <button
+        type="button"
+        (click)="q.ejecutarConsultaQbe()"
+        class="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-xs transition-colors cursor-pointer"
+      >
+        <i class="pi pi-play text-xs"></i> Cargar Gráficos de Artículos
+      </button>
+    </div>
+  }
+</div>

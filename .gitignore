@@ -36,3 +36,7 @@ backup_h2_data_2247/
 # Python
 __pycache__/
 *.pyc
+
+# Herramientas y borradores locales
+.claude/
+.docx-*/

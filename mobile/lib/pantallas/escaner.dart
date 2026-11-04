@@ -115,7 +115,11 @@ class _EscanerPantallaState extends State<EscanerPantalla> {
             onDetect: _alDetectar,
             errorBuilder: (context, error) => _ErrorCamara(error: error),
           ),
-          const IgnorePointer(child: _Visor()),
+          ValueListenableBuilder(
+            valueListenable: _camara,
+            builder: (context, estado, _) =>
+                estado.error != null ? const SizedBox.shrink() : const IgnorePointer(child: _Visor()),
+          ),
           Positioned(
             left: 24,
             right: 24,

@@ -348,6 +348,15 @@ modifican datos: `barrido.mjs` pulsa todos los botones que no guardan en cada pa
 errores), y `flujos.mjs` y `flujos-guiados.mjs` llenan y envían los formularios (25 flujos). Se comparó además cada
 llamada HTTP de la web con los controladores, porque ese desajuste fue la causa de las descargas rotas.
 
+## Verificación del 03/11
+
+`features/reportes` ya no es un solo componente de 4000 líneas: `pages/informes.component` es la página con sus pestañas,
+cada pestaña vive en `components/` y `services/qbe-estado.ts` guarda la consulta que comparten Consultas QBE y Tablero BI.
+Cada pestaña se crea la primera vez que se abre y conserva su estado al volver.
+
+Requisito por requisito, con los criterios de calidad y los defectos que encontró:
+[verificacion-requisitos-y-calidad.md](verificacion-requisitos-y-calidad.md).
+
 ## Pendientes
 
 | Pendiente | Dónde empezar |
@@ -355,6 +364,7 @@ llamada HTTP de la web con los controladores, porque ese desajuste fue la causa 
 | Activar el correo de recuperación en producción | Necesita una cuenta SMTP: secretos `SMTP_HOST`, `SMTP_USERNAME` y `SMTP_PASSWORD` en GitHub y volver a desplegar |
 | Librería de Python para análisis de datos (punto 4.3 de los requisitos) | No implementada; `scripts/` y `docs/sprint-especial/reportes/` |
 | Clave de la bitácora por empresa | Hoy una sola clave abre todas las bitácoras; separar claves exigiría cifrar cada cadena con una clave derivada |
-| Números en formato español (427.370,27) | Hoy salen en formato inglés (427,370.27) en toda la web, porque no se fija `LOCALE_ID`; afecta unos 130 usos de `number` y varias pruebas |
+| Respaldo automático en producción | Falta el job de Cloud Scheduler (comando en `respaldos/`): sin instancias activas el reloj interno no corre |
+| Idioma de toda la web | Solo están traducidos el menú, la barra superior, el inicio de sesión y Personalización (unos 104 de 740 textos) |
 | Insignia "Invalid PrimeUI License" en local | Tapa la esquina inferior derecha (también el botón de enviar del asistente); pegar la clave en `license.ts` |
 | Advertencias del lint (103, anteriores) | Sobre todo `any` en Reportes; las etiquetas sin control asociado ya se corrigieron |

@@ -84,7 +84,7 @@ export const NexoPreset = definePreset(Aura, {
         text: {
           color: '#0F172A',
           hoverColor: '#0F172A',
-          mutedColor: '#64748B',
+          mutedColor: '#586880',
           hoverMutedColor: '#475569',
         },
         content: {
@@ -144,7 +144,7 @@ export const NexoPreset = definePreset(Aura, {
           invalidBorderColor: '#F87171',
           color: '#E6EDF7',
           disabledColor: '#6B7B95',
-          placeholderColor: '#6B7B95',
+          placeholderColor: '#8391A8',
           invalidPlaceholderColor: '#FCA5A5',
           floatLabelColor: '#94A3B8',
           floatLabelFocusColor: '{primary.color}',
@@ -160,6 +160,12 @@ export const NexoPreset = definePreset(Aura, {
     },
   },
   components: {
+    togglebutton: {
+      colorScheme: {
+        light: { root: { color: '#586880' } },
+        dark: { root: { color: '#94A3B8' } },
+      },
+    },
     button: {
       root: { borderRadius: '0.375rem' },
       colorScheme: {
@@ -231,7 +237,7 @@ export const NexoPreset = definePreset(Aura, {
       root: { borderRadius: '0.375rem' },
       colorScheme: {
         light: {
-          success: tagSeverity('#F0FDF4', '#16A34A'),
+          success: tagSeverity('#F0FDF4', '#15803D'),
           warn: tagSeverity('#FFFBEB', '#B45309'),
           danger: tagSeverity('#FEF2F2', '#DC2626'),
           info: tagSeverity('#EFF6FF', '#2563EB'),

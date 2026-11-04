@@ -115,6 +115,8 @@ también en el servidor. Cierra siempre la sesión en computadoras compartidas.
   llama **Predeterminado**), **Claro**, **Oscuro** o **Según el dispositivo** (sigue el modo de tu
   computadora o teléfono). Solo cambia tu pantalla, no la de tu equipo, y se guarda en tu cuenta: la
   web y la app móvil usan la misma elección.
+- **Voz del asistente**: la **Voz** y la **Velocidad** con que el asistente de reportes lee sus respuestas;
+  **Probar voz** la deja oír. Las voces son de cada dispositivo, así que se guarda en este navegador.
 - **Tu cuenta**: tu nombre, correo, nivel y roles.
 - **Personalización de la empresa**: si tu rol puede personalizar, el botón **Abrir personalización**
   lleva a los colores, el logotipo y el menú de la empresa ([4.5](04-administrador.md#45-personalización)).

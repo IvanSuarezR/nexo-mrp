@@ -444,7 +444,7 @@ class _DialogoCantidad extends StatefulWidget {
 }
 
 class _DialogoCantidadState extends State<_DialogoCantidad> {
-  late final _texto = TextEditingController(text: widget.inicial == null ? '' : formatoCantidad(widget.inicial!));
+  late final _texto = TextEditingController(text: widget.inicial == null ? '' : cantidadEditable(widget.inicial!));
 
   double? get _valor {
     final v = double.tryParse(_texto.text.trim().replaceAll(',', '.'));

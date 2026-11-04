@@ -6,6 +6,8 @@ import { environment } from '@env/environment';
 export interface ModuloRespaldo {
   codigo: string;
   nombre: string;
+  /** Qué guarda el módulo, en palabras de quien lo usa. */
+  descripcion?: string;
 }
 
 export interface Respaldo {
@@ -23,7 +25,7 @@ export interface Respaldo {
 export interface Restauracion {
   modo: 'COMPLETA' | 'MODULOS';
   modulos: string[];
-  filasPorTabla: Record<string, number>;
+  filasPorModulo: Record<string, number>;
   totalFilas: number;
   duracionMs: number;
 }

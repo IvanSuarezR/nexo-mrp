@@ -53,7 +53,8 @@ public class RespaldoController {
     @GetMapping("/api/respaldos/modulos")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     public List<ModuloResponse> modulos() {
-        return Arrays.stream(ModuloRespaldo.values()).map(m -> new ModuloResponse(m.name(), m.getNombre())).toList();
+        return Arrays.stream(ModuloRespaldo.values())
+                .map(m -> new ModuloResponse(m.name(), m.getNombre(), m.getDescripcion())).toList();
     }
 
     @GetMapping("/api/respaldos")

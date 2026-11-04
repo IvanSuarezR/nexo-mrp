@@ -15,7 +15,7 @@ public final class RespaldoDtos {
     private RespaldoDtos() {
     }
 
-    public record ModuloResponse(String codigo, String nombre) {
+    public record ModuloResponse(String codigo, String nombre, String descripcion) {
     }
 
     /** Sin módulos (o vacío) se respaldan todos. */
@@ -25,7 +25,7 @@ public final class RespaldoDtos {
     /**
      * @param modo {@code COMPLETA} reemplaza todos los datos por los del respaldo (requiere un respaldo
      *             de todos los módulos); {@code MODULOS} devuelve los registros de los módulos elegidos a
-     *             su estado guardado y conserva lo creado después.
+     *             su estado guardado y conserva lo creado después (la configuración queda igual al respaldo).
      */
     public record RestaurarRequest(
             @NotBlank @Pattern(regexp = "COMPLETA|MODULOS", message = "El modo debe ser COMPLETA o MODULOS")
@@ -53,7 +53,7 @@ public final class RespaldoDtos {
     public record RestauracionResponse(
             String modo,
             List<String> modulos,
-            Map<String, Integer> filasPorTabla,
+            Map<String, Integer> filasPorModulo,
             int totalFilas,
             long duracionMs) {
     }

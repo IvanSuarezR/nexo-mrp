@@ -7,6 +7,7 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.HexFormat;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -102,15 +103,17 @@ public class RespaldoService {
         if (respaldo.getChecksum() != null && !respaldo.getChecksum().equals(sha256(contenido))) {
             throw new ConflictException("El archivo del respaldo no coincide con su suma SHA-256: no se restaura.");
         }
-        Map<String, Integer> filas;
+        Map<ModuloRespaldo, Integer> filas;
         try {
             filas = motor.restaurar(idEmpresa, contenido, modulos, completa);
         } catch (org.springframework.dao.DataIntegrityViolationException e) {
-            throw new ConflictException("El respaldo depende de datos de otros módulos que ya no existen. "
-                    + "Restaure primero esos módulos o haga una restauración completa.");
+            throw new ConflictException("Estos módulos dependen de datos de otros módulos que cambiaron después del "
+                    + "respaldo. Restaura también esos módulos o haz una restauración completa. No se cambió nada.");
         }
+        Map<String, Integer> filasPorModulo = new LinkedHashMap<>();
+        filas.forEach((modulo, cantidad) -> filasPorModulo.put(modulo.getNombre(), cantidad));
         int total = filas.values().stream().mapToInt(Integer::intValue).sum();
-        return new RestauracionResponse(modo, modulos.stream().map(Enum::name).toList(), filas, total,
+        return new RestauracionResponse(modo, modulos.stream().map(Enum::name).toList(), filasPorModulo, total,
                 System.currentTimeMillis() - inicio);
     }
 
@@ -143,7 +146,7 @@ public class RespaldoService {
     public ProgramacionResponse programar(Long idEmpresa, ProgramacionRequest request, String usuario) {
         if (request.activo() && !saasService.permiteRespaldosAutomaticos(idEmpresa)) {
             throw new ConflictException("Tu plan no incluye respaldos automáticos. Puedes generar respaldos manuales "
-                    + "o cambiar a un plan Intermedio o Avanzado.");
+                    + "o cambiar a un plan de pago.");
         }
         ProgramacionRespaldo programacion = programaciones.findById(idEmpresa).orElseGet(() -> new ProgramacionRespaldo(idEmpresa));
         programacion.actualizar(request.activo(), request.frecuencia(), request.hora(), request.retener(), usuario);

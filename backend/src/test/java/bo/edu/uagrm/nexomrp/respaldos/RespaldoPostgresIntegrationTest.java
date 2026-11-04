@@ -1,6 +1,7 @@
 package bo.edu.uagrm.nexomrp.respaldos;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -129,6 +130,55 @@ class RespaldoPostgresIntegrationTest {
         mockMvc.perform(post("/api/respaldos/" + idRespaldo + "/restaurar").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"modo\":\"COMPLETA\"}"))
                 .andExpect(status().isConflict());
+    }
+
+    /**
+     * La configuración es el estado de la empresa: por módulos queda igual al respaldo, aunque la empresa no
+     * tuviera personalización guardada, y un día del calendario borrado y recreado no impide restaurar.
+     */
+    @Test
+    void laConfiguracionVuelveAComoEstabaEnElRespaldo() throws Exception {
+        String sufijo = UUID.randomUUID().toString().substring(0, 6).toUpperCase();
+        String token = adminEmpresa1(sufijo);
+        jdbc.update("DELETE FROM tenant_ui_config WHERE id_empresa = 1");
+        jdbc.update("DELETE FROM calendario_fabrica WHERE id_empresa = 1");
+        String dia = "{\"fecha\":\"2031-03-03\",\"esLaborable\":false,\"motivoNoLaborable\":\"Original\"}";
+        long diaOriginal = crearDia(token, dia);
+        String respaldo = "{\"modulos\":[\"CONFIGURACION\"]}";
+        long idRespaldo = ((Number) JsonPath.read(mockMvc.perform(post("/api/respaldos").header("Authorization", token)
+                        .contentType(MediaType.APPLICATION_JSON).content(respaldo))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString(), "$.id")).longValue();
+
+        // Personaliza por primera vez, borra el día y lo crea de nuevo (otro id, misma fecha), y agrega otro.
+        mockMvc.perform(put("/api/tenant/ui-config").header("Authorization", token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"colorPrimario\":\"#7C3AED\",\"colorSecundario\":\"#0F172A\",\"colorAcento\":\"#B45309\","
+                                + "\"modoTema\":\"OSCURO\",\"idiomaDefecto\":\"es\",\"posicionMenu\":\"SUPERIOR\","
+                                + "\"menuColapsado\":false,\"itemsMenu\":{}}"))
+                .andExpect(status().isOk());
+        mockMvc.perform(delete("/api/configuracion/calendario/" + diaOriginal).header("Authorization", token))
+                .andExpect(status().isNoContent());
+        crearDia(token, dia.replace("Original", "Recreado"));
+        crearDia(token, dia.replace("2031-03-03", "2031-03-04"));
+
+        mockMvc.perform(post("/api/respaldos/" + idRespaldo + "/restaurar").header("Authorization", token)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"modo\":\"MODULOS\",\"modulos\":[\"CONFIGURACION\"]}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.filasPorModulo['Configuración y personalización']").exists());
+
+        mockMvc.perform(get("/api/tenant/ui-config").header("Authorization", token))
+                .andExpect(jsonPath("$.colorPrimario").value("#2563EB"))
+                .andExpect(jsonPath("$.modoTema").value("CLARO"))
+                .andExpect(jsonPath("$.posicionMenu").value("LATERAL"));
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM calendario_fabrica WHERE id_empresa = 1", Integer.class)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT motivo_no_laborable FROM calendario_fabrica WHERE id_calendario = ?",
+                String.class, diaOriginal)).isEqualTo("Original");
+    }
+
+    private long crearDia(String token, String cuerpo) throws Exception {
+        return ((Number) JsonPath.read(mockMvc.perform(post("/api/configuracion/calendario").header("Authorization", token)
+                        .contentType(MediaType.APPLICATION_JSON).content(cuerpo))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString(), "$.id")).longValue();
     }
 
     private String adminEmpresa1(String sufijo) throws Exception {

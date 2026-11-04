@@ -55,7 +55,7 @@ lee los secretos con `roles/secretmanager.secretAccessor` del proyecto y escribe
 
 - Leer la bitacora: `python scripts/leer-bitacora.py --bucket grupo8-mrp-bitacora` (guia en
   [../sprint-especial/auditoria/hu50-bitacora-de-auditoria.md](../sprint-especial/auditoria/hu50-bitacora-de-auditoria.md)).
-- Respaldos automaticos con Cloud Run sin instancias activas: crear el job de Cloud Scheduler descrito en
+- Respaldos automaticos con Cloud Run sin instancias activas: en produccion ya existe `nexomrp-respaldos`; en otro proyecto, crear el job de Cloud Scheduler descrito en
   [../sprint-especial/respaldos/hu53-respaldo-y-restauracion.md](../sprint-especial/respaldos/hu53-respaldo-y-restauracion.md)
   (requiere habilitar la API `cloudscheduler.googleapis.com`).
 

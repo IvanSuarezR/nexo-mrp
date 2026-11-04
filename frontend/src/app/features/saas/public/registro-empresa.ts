@@ -6,7 +6,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { LoginResponse } from '../../../core/auth/auth.models';
 import { SaasApiService } from '../data/saas-api.service';
-import { PeriodicidadSaas, PlanSuscripcionResponse, RegistroEmpresaRequest } from '../data/saas.models';
+import { PeriodicidadSaas, PlanSuscripcionResponse, RegistroEmpresaRequest, nombrePlan } from '../data/saas.models';
 
 @Component({
   selector: 'app-registro-empresa',
@@ -25,9 +25,9 @@ import { PeriodicidadSaas, PlanSuscripcionResponse, RegistroEmpresaRequest } fro
           </header>
           @if (planElegido(); as plan) {
             <div class="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
-              <p class="font-bold">Plan elegido: {{ plan.nombre }} · USD {{ precioElegido() | number: '1.2-2' }} / {{ periodoElegido() === 'ANUAL' ? 'año' : 'mes' }}</p>
+              <p class="font-bold">Plan elegido: {{ nombreDelPlan(plan.nombre) }} · USD {{ precioElegido() | number: '1.2-2' }} / {{ periodoElegido() === 'ANUAL' ? 'año' : 'mes' }}</p>
               <p class="mt-1 text-xs text-emerald-800">
-                Primero creas tu cuenta con 14 días gratis; al terminar te llevamos a confirmar el pago con tarjeta o QR.
+                Primero creas tu cuenta gratis; al terminar te llevamos a confirmar el pago con tarjeta o QR.
               </p>
             </div>
           }
@@ -69,7 +69,7 @@ import { PeriodicidadSaas, PlanSuscripcionResponse, RegistroEmpresaRequest } fro
             }
 
             <button class="w-full rounded-xl bg-[#4ade80] px-5 py-3.5 font-bold text-slate-900 transition hover:bg-[#86efac] disabled:cursor-not-allowed disabled:opacity-50" type="submit">
-              {{ planElegido() ? 'Continuar con los datos de la empresa →' : 'Comenzar prueba gratis de 14 días →' }}
+              {{ planElegido() ? 'Continuar con los datos de la empresa →' : 'Crear mi cuenta gratis →' }}
             </button>
           </form>
           <p class="mt-4 text-center text-xs text-slate-500">
@@ -86,9 +86,9 @@ import { PeriodicidadSaas, PlanSuscripcionResponse, RegistroEmpresaRequest } fro
           </header>
           @if (planElegido(); as plan) {
             <div class="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
-              <p class="font-bold">Plan elegido: {{ plan.nombre }} · USD {{ precioElegido() | number: '1.2-2' }} / {{ periodoElegido() === 'ANUAL' ? 'año' : 'mes' }}</p>
+              <p class="font-bold">Plan elegido: {{ nombreDelPlan(plan.nombre) }} · USD {{ precioElegido() | number: '1.2-2' }} / {{ periodoElegido() === 'ANUAL' ? 'año' : 'mes' }}</p>
               <p class="mt-1 text-xs text-emerald-800">
-                Primero creas tu cuenta con 14 días gratis; al terminar te llevamos a confirmar el pago con tarjeta o QR.
+                Primero creas tu cuenta gratis; al terminar te llevamos a confirmar el pago con tarjeta o QR.
               </p>
             </div>
           }
@@ -187,13 +187,14 @@ import { PeriodicidadSaas, PlanSuscripcionResponse, RegistroEmpresaRequest } fro
   `],
 })
 export class RegistroEmpresaPage implements OnInit {
+  protected readonly nombreDelPlan = nombrePlan;
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(SaasApiService);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
-  /** Plan de pago elegido en la página de inicio (?planId=&periodo=); null para la prueba gratis. */
+  /** Plan de pago elegido en la página de inicio (?planId=&periodo=); null para el plan gratuito gratis. */
   readonly planElegido = signal<PlanSuscripcionResponse | null>(null);
   readonly periodoElegido = signal<PeriodicidadSaas>('MENSUAL');
   readonly precioElegido = computed(() => {
@@ -239,7 +240,7 @@ export class RegistroEmpresaPage implements OnInit {
     this.api.getPlanes().subscribe({
       next: (planes) => {
         const plan = planes.find((p) => p.id === planId);
-        if (plan && plan.nombre.toUpperCase() !== 'GRATIS' && plan.precioMensual > 0) {
+        if (plan && plan.precioMensual > 0) {
           this.planElegido.set(plan);
         }
       },
@@ -270,10 +271,10 @@ export class RegistroEmpresaPage implements OnInit {
     this.cargando.set(true);
     this.api.getPlanes().subscribe({
       next: (planes: PlanSuscripcionResponse[]) => {
-        const plan = this.planGratis ?? planes.find((p) => p.nombre.toUpperCase() === 'GRATIS');
+        const plan = this.planGratis ?? planes.find((p) => !p.precioMensual);
         if (!plan) {
           this.cargando.set(false);
-          this.errorMensaje.set('No se encontró el plan de prueba gratuita. Intenta nuevamente.');
+          this.errorMensaje.set('No se encontró el plan gratuito. Intenta nuevamente.');
           return;
         }
         this.planGratis = plan;
@@ -292,9 +293,9 @@ export class RegistroEmpresaPage implements OnInit {
           adminApellido: value.adminApellido.trim(),
           adminEmail: value.adminEmail.trim().toLowerCase(),
           adminPassword: value.adminPassword,
-          metodoPago: 'TRIAL_14_DIAS',
-          comprobantePago: 'NEXO_MRP_TRIAL_14_DIAS',
-          referenciaPago: 'NEXO_MRP_TRIAL_14_DIAS',
+          metodoPago: 'GRATIS',
+          comprobantePago: 'NEXO_MRP_GRATIS',
+          referenciaPago: 'NEXO_MRP_GRATIS',
           diasLaborales: 5,
           turnosTrabajo: 1,
           horizonteSemanas: 12,
@@ -305,7 +306,7 @@ export class RegistroEmpresaPage implements OnInit {
             this.cargando.set(false);
             this.auth.setSession(response);
             const elegido = this.planElegido();
-            // La cuenta nace con la prueba gratis; si eligió un plan de pago, se confirma ahora.
+            // La cuenta nace con el plan gratuito; si eligió un plan de pago, se confirma ahora.
             void (elegido
               ? this.router.navigate(['/administracion/suscripcion'], {
                   queryParams: { plan: elegido.id, periodo: this.periodoElegido() },

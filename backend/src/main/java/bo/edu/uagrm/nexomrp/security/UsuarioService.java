@@ -152,7 +152,68 @@ public class UsuarioService {
         if (isSelf && Boolean.FALSE.equals(request.activo())) {
             throw new ConflictException("No puede desactivar su propio usuario.");
         }
+        return guardarCambios(usuario, request, () -> {
+            if (request.rolIds() != null) {
+                assignRolesByIds(usuario, request.rolIds());
+            }
+        });
+    }
 
+    /** El Super Admin crea una cuenta en una empresa; cuenta contra el límite de usuarios de su plan. */
+    public UsuarioDtos.UsuarioResponse crearMiembro(Long idEmpresa, UsuarioDtos.CreateUsuarioRequest request) {
+        validatePasswordsMatch(request.password(), request.passwordConfirmation());
+        limiteService.validarAltaUsuario(idEmpresa);
+        String emailClean = request.email().trim().toLowerCase();
+        if (usuarioRepository.existsByEmailIgnoreCase(emailClean)) {
+            throw new ConflictException("Ya existe un usuario con el correo " + request.email());
+        }
+        Usuario usuario = new Usuario(request.nombre().trim(), request.apellido().trim(), emailClean,
+                passwordEncoder.encode(request.password()));
+        usuario.setEmpresaId(idEmpresa);
+        usuario.setTelefono(cleanOptional(request.telefono()));
+        asignarRolesDeEmpresa(usuario, request.rolIds(), idEmpresa);
+        return UsuarioDtos.UsuarioResponse.from(usuarioRepository.save(usuario));
+    }
+
+    /** El Super Admin corrige los datos, los roles o la contraseña de una cuenta de una empresa. */
+    public UsuarioDtos.UsuarioResponse actualizarMiembro(Long idEmpresa, Long idUsuario,
+            UsuarioDtos.UpdateUsuarioRequest request) {
+        Usuario usuario = usuarioRepository.findByIdAndEmpresaId(idUsuario, idEmpresa)
+                .orElseThrow(() -> new NotFoundException("La cuenta no pertenece a esa empresa."));
+        return guardarCambios(usuario, request, () -> {
+            if (request.rolIds() != null) {
+                asignarRolesDeEmpresa(usuario, request.rolIds(), idEmpresa);
+            }
+        });
+    }
+
+    /** Roles que se le pueden dar a una cuenta de la empresa: los de sistema y los que ella creó. */
+    @Transactional(readOnly = true)
+    public List<bo.edu.uagrm.nexomrp.saas.dto.PlataformaDtos.RolEmpresaResponse> rolesDeEmpresa(Long idEmpresa) {
+        return rolRepository.findSistemaYEmpresa(idEmpresa).stream()
+                .filter(rol -> !RolBaseService.SUPER_ADMIN.equalsIgnoreCase(rol.getNombre()))
+                .map(rol -> new bo.edu.uagrm.nexomrp.saas.dto.PlataformaDtos.RolEmpresaResponse(
+                        rol.getId(), rol.getNombre(), rol.getEmpresaId() != null))
+                .toList();
+    }
+
+    private void asignarRolesDeEmpresa(Usuario usuario, Set<Long> rolIds, Long idEmpresa) {
+        if (rolIds == null || rolIds.isEmpty()) {
+            throw new BadRequestException("Elige al menos un rol.");
+        }
+        Set<Rol> roles = new HashSet<>(rolRepository.findAllById(rolIds));
+        boolean validos = roles.size() == rolIds.size() && roles.stream().allMatch(rol ->
+                !RolBaseService.SUPER_ADMIN.equalsIgnoreCase(rol.getNombre())
+                        && (rol.getEmpresaId() == null || rol.getEmpresaId().equals(idEmpresa)));
+        if (!validos) {
+            throw new NotFoundException("Uno o más roles especificados no existen.");
+        }
+        usuario.setRoles(roles);
+    }
+
+    private UsuarioDtos.UsuarioResponse guardarCambios(Usuario usuario, UsuarioDtos.UpdateUsuarioRequest request,
+            Runnable asignarRoles) {
+        Long id = usuario.getId();
         boolean eraAdminActivo = usuario.isActivo() && esAdmin(usuario.getRoles());
         String emailClean = request.email().trim().toLowerCase();
 
@@ -182,9 +243,7 @@ public class UsuarioService {
             usuario.setActivo(request.activo());
         }
 
-        if (request.rolIds() != null) {
-            assignRolesByIds(usuario, request.rolIds());
-        }
+        asignarRoles.run();
 
         boolean esAdminActivo = usuario.isActivo() && esAdmin(usuario.getRoles());
         if (eraAdminActivo && !esAdminActivo

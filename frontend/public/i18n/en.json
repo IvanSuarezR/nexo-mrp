@@ -29,7 +29,7 @@
     "Órdenes Producción": "Production orders",
     "Registrar Consumo": "Record consumption",
     "Bitácora": "Audit log",
-    "Consola SaaS (Superadmin)": "Companies and subscriptions",
+    "Consola SaaS (Superadmin)": "Companies",
     "Ejecución MRP": "MRP runs",
     "Informes": "Reports",
     "Pegging": "Pegging",
@@ -38,6 +38,9 @@
     "Respaldos": "Backups",
     "Suscripción": "Subscription",
     "Bitácoras": "Audit logs",
+    "Planes": "Plans",
+    "Pagos": "Payments",
+    "Ajustes de la plataforma": "Platform settings",
     "Usuarios de plataforma": "Platform users",
     "Configuración": "Preferences"
   },
@@ -132,7 +135,7 @@
   "SIDEBAR": {
     "closeMenu": "Close sidebar",
     "logoAlt": "Nexo MRP logo",
-    "resourcePlanning": "Resource planning",
+    "resourcePlanning": "MRP planning",
     "profile": "View my profile",
     "user": "User",
     "noRole": "No role",

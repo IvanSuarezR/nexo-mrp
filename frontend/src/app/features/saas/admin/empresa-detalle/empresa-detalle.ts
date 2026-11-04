@@ -23,16 +23,19 @@ import { FocoDeDialogo } from '@shared/utils/foco-dialogo';
 import { SaasApiService } from '../../data/saas-api.service';
 import {
   EnlaceRecuperacionDto,
+  EditarEmpresaRequest,
   MiembroEmpresaDto,
   NOMBRE_MODULO,
+  RUBROS_EMPRESA,
   PeriodicidadSaas,
-  PlanSuscripcionResponse,
+  PlanAdmin,
   TenantDetalleDto,
   UsoRecursoDto,
   estadoSuscripcion,
   nombrePlan,
 } from '../../data/saas.models';
 import { BitacoraVisor } from '../bitacoras/bitacora-visor';
+import { MiembroDialog } from './miembro-dialog';
 
 type Pestana = 'resumen' | 'miembros' | 'suscripcion' | 'bitacora';
 
@@ -52,12 +55,12 @@ interface AccionConMotivo {
 @Component({
   selector: 'app-empresa-detalle',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, DialogModule, SelectModule, BitacoraVisor],
+  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, DialogModule, SelectModule, BitacoraVisor, MiembroDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="mx-auto max-w-6xl space-y-4">
       <a routerLink="/saas-admin/tenants" class="inline-flex items-center gap-1.5 text-meta font-semibold text-brand hover:underline">
-        <i class="pi pi-arrow-left text-meta" aria-hidden="true"></i>Empresas y suscripciones
+        <i class="pi pi-arrow-left text-meta" aria-hidden="true"></i>Empresas
       </a>
 
       @if (error(); as mensaje) {
@@ -88,6 +91,10 @@ interface AccionConMotivo {
             </div>
           </div>
           <div class="flex flex-wrap gap-2">
+            <button type="button" (click)="abrirEdicion()"
+              class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-card px-3.5 text-meta font-semibold text-ink hover:bg-subtle">
+              <i class="pi pi-pencil text-meta" aria-hidden="true"></i>Editar datos
+            </button>
             @if (d.resumen.estadoSuscripcion === 'PENDIENTE_VERIFICACION' || d.resumen.solicitudUpgradePendiente) {
               <button type="button" (click)="aprobar()" [disabled]="guardando()"
                 class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 text-meta font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">
@@ -171,10 +178,16 @@ interface AccionConMotivo {
 
           @case ('miembros') {
             <section class="overflow-hidden rounded-xl border border-line bg-card shadow-xs" aria-label="Miembros de la empresa">
-              <p class="border-b border-line px-4 py-3 text-meta text-muted">
-                Cuentas de la empresa con sus roles. Desde aquí puedes cortar el acceso de una cuenta o generar un enlace para
-                que recupere su contraseña.
-              </p>
+              <div class="flex flex-col gap-2 border-b border-line px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                <p class="text-meta text-muted">
+                  Cuentas de la empresa con sus roles. Puedes crearlas y corregirlas, cortar el acceso de una cuenta o generar un enlace para
+                  que recupere su contraseña.
+                </p>
+                <button type="button" (click)="abrirMiembro(null)"
+                  class="inline-flex h-8 shrink-0 items-center gap-1.5 self-start rounded-lg bg-brand px-3 text-meta font-semibold text-[var(--tenant-primary-contrast)] hover:bg-brand-strong">
+                  <i class="pi pi-plus text-meta" aria-hidden="true"></i>Nuevo miembro
+                </button>
+              </div>
               <ul class="divide-y divide-line">
                 @for (m of miembros(); track m.id) {
                   <li class="flex flex-col gap-2 px-4 py-3 md:flex-row md:items-center md:gap-4">
@@ -193,6 +206,10 @@ interface AccionConMotivo {
                       {{ m.activo ? 'Activa' : 'Desactivada' }}
                     </span>
                     <div class="flex flex-wrap gap-2">
+                      <button type="button" (click)="abrirMiembro(m)" [attr.aria-label]="'Editar a ' + m.nombre + ' ' + m.apellido"
+                        class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 text-meta font-semibold text-ink hover:bg-subtle">
+                        <i class="pi pi-pencil text-meta" aria-hidden="true"></i>Editar
+                      </button>
                       <!-- El enlace solo sirve a cuentas activas: a una desactivada primero se la activa. -->
                       @if (m.activo) {
                         <button type="button" (click)="generarEnlace(m)" [disabled]="guardando()"
@@ -234,7 +251,7 @@ interface AccionConMotivo {
                     <div><dt class="text-muted">Periodicidad</dt><dd class="font-semibold text-ink">{{ s.periodicidad === 'ANUAL' ? 'Anual' : 'Mensual' }}</dd></div>
                     <div><dt class="text-muted">Estado</dt><dd class="font-semibold text-ink">{{ estado(s.estado) }}</dd></div>
                     <div><dt class="text-muted">Desde</dt><dd class="font-semibold text-ink">{{ s.fechaInicio ? (s.fechaInicio | date: 'dd/MM/yyyy') : '—' }}</dd></div>
-                    <div><dt class="text-muted">Vence</dt><dd class="font-semibold text-ink">{{ s.fechaFin ? (s.fechaFin | date: 'dd/MM/yyyy') : 'Sin fecha' }}</dd></div>
+                    <div><dt class="text-muted">Vence</dt><dd class="font-semibold text-ink">{{ s.fechaFin ? (s.fechaFin | date: 'dd/MM/yyyy') : 'No vence' }}</dd></div>
                     <div><dt class="text-muted">Pago</dt><dd class="font-semibold text-ink">{{ s.metodoPago || '—' }} · {{ s.estadoPago || '—' }}</dd></div>
                     <div class="col-span-2 sm:col-span-3"><dt class="text-muted">Último comprobante</dt><dd class="break-all font-mono text-ink">{{ s.referenciaPago || '—' }}</dd></div>
                   </dl>
@@ -284,6 +301,49 @@ interface AccionConMotivo {
         </div>
       }
     </div>
+
+    <app-miembro-dialog [idEmpresa]="id()" [visible]="miembroAbierto()" [miembro]="miembroEditado()"
+      (cerrado)="miembroAbierto.set(false)" (guardado)="miembroGuardado()" />
+
+    <!-- Datos de la empresa -->
+    <p-dialog [visible]="!!edicion()" (visibleChange)="!$event && edicion.set(null)" (onHide)="foco.devolver()" [modal]="true" [draggable]="false"
+      [style]="{ width: '34rem', maxWidth: '95vw' }" header="Editar datos de la empresa">
+      @if (edicion(); as e) {
+        <div class="grid gap-3 sm:grid-cols-2">
+          <label class="flex flex-col gap-1 text-meta font-semibold text-ink sm:col-span-2">Razón social
+            <input type="text" maxlength="150" [(ngModel)]="e.razonSocial" class="h-9 rounded-lg border bg-card px-3 text-sm text-ink outline-none focus:border-brand"
+              [class]="edicionIntentada() && !e.razonSocial.trim() ? 'border-danger' : 'border-line'" />
+            @if (edicionIntentada() && !e.razonSocial.trim()) { <span class="font-normal text-danger">Escribe la razón social.</span> }
+          </label>
+          <label class="flex flex-col gap-1 text-meta font-semibold text-ink">NIT
+            <input type="text" maxlength="50" [(ngModel)]="e.nit" class="h-9 rounded-lg border bg-card px-3 text-sm text-ink outline-none focus:border-brand"
+              [class]="edicionIntentada() && !e.nit.trim() ? 'border-danger' : 'border-line'" />
+            @if (edicionIntentada() && !e.nit.trim()) { <span class="font-normal text-danger">Escribe el NIT.</span> }
+          </label>
+          <div class="flex flex-col gap-1 text-meta font-semibold text-ink">
+            <label for="edicion-rubro">Rubro</label>
+            <p-select inputId="edicion-rubro" [options]="rubros" optionLabel="label" optionValue="value" [(ngModel)]="e.tipoRubro" [editable]="false" class="w-full" appendTo="body" />
+          </div>
+          <label class="flex flex-col gap-1 text-meta font-semibold text-ink">Ciudad
+            <input type="text" maxlength="100" [(ngModel)]="e.ciudad" class="h-9 rounded-lg border border-line bg-card px-3 text-sm text-ink outline-none focus:border-brand" />
+          </label>
+          <label class="flex flex-col gap-1 text-meta font-semibold text-ink">Teléfono
+            <input type="tel" maxlength="30" [(ngModel)]="e.telefono" class="h-9 rounded-lg border border-line bg-card px-3 text-sm text-ink outline-none focus:border-brand" />
+          </label>
+          <label class="flex flex-col gap-1 text-meta font-semibold text-ink sm:col-span-2">Correo de la empresa
+            <input type="email" maxlength="150" [(ngModel)]="e.correoContacto" class="h-9 rounded-lg border border-line bg-card px-3 text-sm text-ink outline-none focus:border-brand" />
+          </label>
+        </div>
+      }
+      <ng-template #footer>
+        <button type="button" (click)="edicion.set(null)" [disabled]="guardando()"
+          class="h-9 rounded-lg border border-line bg-card px-3.5 text-meta font-semibold text-ink hover:bg-subtle">Cancelar</button>
+        <button type="button" (click)="guardarEdicion()" [disabled]="guardando()"
+          class="h-9 rounded-lg bg-brand px-3.5 text-meta font-semibold text-[var(--tenant-primary-contrast)] hover:bg-brand-strong disabled:opacity-50">
+          {{ guardando() ? 'Guardando…' : 'Guardar datos' }}
+        </button>
+      </ng-template>
+    </p-dialog>
 
     <!-- Motivo de una acción -->
     <!-- Confirmación con nombre: el foco empieza en Cancelar y Confirmar avisa si falta el motivo. -->
@@ -415,8 +475,13 @@ export class EmpresaDetalle implements OnInit {
   /** Cancelar recibe el foco al abrir una confirmación (Enter no confirma por accidente). */
   protected readonly botonCancelarMotivo = viewChild<ElementRef<HTMLButtonElement>>('cancelarMotivo');
   protected readonly enlace = signal<EnlaceRecuperacionDto | null>(null);
+  protected readonly miembroAbierto = signal(false);
+  protected readonly miembroEditado = signal<MiembroEmpresaDto | null>(null);
+  protected readonly edicion = signal<EditarEmpresaRequest | null>(null);
+  protected readonly edicionIntentada = signal(false);
+  protected readonly rubros = RUBROS_EMPRESA;
 
-  private readonly planesDisponibles = signal<PlanSuscripcionResponse[]>([]);
+  private readonly planesDisponibles = signal<PlanAdmin[]>([]);
   protected readonly planes = computed(() =>
     this.planesDisponibles().map((p) => ({ id: p.id, etiqueta: `${nombrePlan(p.nombre)} · USD ${p.precioMensual}/mes` })),
   );
@@ -462,7 +527,7 @@ export class EmpresaDetalle implements OnInit {
   ngOnInit(): void {
     this.cargar();
     this.api
-      .getPlanes()
+      .getPlanesAdmin()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({ next: (planes) => this.planesDisponibles.set(planes), error: () => undefined });
   }
@@ -491,6 +556,53 @@ export class EmpresaDetalle implements OnInit {
           this.cargandoMiembros.set(false);
         },
         error: () => this.cargandoMiembros.set(false),
+      });
+  }
+
+  protected abrirMiembro(miembro: MiembroEmpresaDto | null): void {
+    this.miembroEditado.set(miembro);
+    this.miembroAbierto.set(true);
+  }
+
+  protected miembroGuardado(): void {
+    this.miembroAbierto.set(false);
+    this.cargar();
+  }
+
+  protected abrirEdicion(): void {
+    const d = this.detalle();
+    if (!d) return;
+    this.foco.recordar();
+    this.edicionIntentada.set(false);
+    this.edicion.set({
+      razonSocial: d.resumen.razonSocial,
+      nit: d.resumen.nit ?? '',
+      tipoRubro: d.rubro ?? 'MANUFACTURA_GENERAL',
+      ciudad: d.resumen.ciudad ?? '',
+      correoContacto: d.resumen.correoContacto ?? '',
+      telefono: d.resumen.telefono ?? '',
+    });
+  }
+
+  protected guardarEdicion(): void {
+    const e = this.edicion();
+    this.edicionIntentada.set(true);
+    if (!e || !e.razonSocial.trim() || !e.nit.trim()) return;
+    this.guardando.set(true);
+    this.api
+      .editarEmpresa(this.id(), e)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (detalle) => {
+          this.guardando.set(false);
+          this.edicion.set(null);
+          this.detalle.set(detalle);
+          this.messages.add({ severity: 'success', summary: 'Datos guardados', detail: detalle.resumen.razonSocial });
+        },
+        error: (err: HttpErrorResponse) => {
+          this.guardando.set(false);
+          this.messages.add({ severity: 'error', summary: 'No se pudieron guardar', detail: err.error?.message ?? 'Inténtalo de nuevo.' });
+        },
       });
   }
 

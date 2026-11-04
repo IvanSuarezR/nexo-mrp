@@ -27,6 +27,13 @@ public class PlanSuscripcion {
     @Column(name = "nombre", nullable = false, unique = true, length = 50)
     private String nombre;
 
+    @Column(name = "descripcion", length = 300)
+    private String descripcion;
+
+    /** {@code false}: retirado del catálogo; las empresas que ya lo tienen lo conservan. */
+    @Column(name = "activo", nullable = false)
+    private boolean activo = true;
+
     @Column(name = "max_usuarios")
     private Integer maxUsuarios;
 
@@ -87,6 +94,36 @@ public class PlanSuscripcion {
 
     public void setNombre(String nombre) {
         this.nombre = nombre;
+    }
+
+    public String getDescripcion() {
+        return descripcion;
+    }
+
+    public void setDescripcion(String descripcion) {
+        this.descripcion = descripcion;
+    }
+
+    public boolean isActivo() {
+        return activo;
+    }
+
+    public void setActivo(boolean activo) {
+        this.activo = activo;
+    }
+
+    /** Como lo lee una persona: BASICO → Básico, CORPORATIVO_PLUS → Corporativo plus. */
+    public String getNombreLegible() {
+        String limpio = nombre == null ? "" : nombre.trim().replace('_', ' ').toLowerCase(java.util.Locale.ROOT);
+        if ("basico".equals(limpio)) {
+            return "Básico";
+        }
+        return limpio.isEmpty() ? limpio : Character.toUpperCase(limpio.charAt(0)) + limpio.substring(1);
+    }
+
+    /** Un plan sin precio: no pide pago y no vence. */
+    public boolean esGratis() {
+        return precioMensual == null || precioMensual.signum() == 0;
     }
 
     public Integer getMaxUsuarios() {

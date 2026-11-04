@@ -260,6 +260,138 @@ export interface EnlaceRecuperacionDto {
   venceEn: string;
 }
 
+/** Plan en la consola del Super Admin: incluye los retirados y cuántas empresas lo usan. */
+export interface PlanAdmin {
+  id: number;
+  nombre: string;
+  descripcion: string;
+  maxUsuarios: number | null;
+  maxAlmacenes: number | null;
+  maxArticulos: number | null;
+  precioMensual: number;
+  precioAnual: number;
+  backupsAutomaticos: boolean;
+  activo: boolean;
+  modulos: string[];
+  empresas: number;
+}
+
+export interface GuardarPlanRequest {
+  nombre: string | null;
+  descripcion: string;
+  maxUsuarios: number | null;
+  maxAlmacenes: number | null;
+  maxArticulos: number | null;
+  precioMensual: number;
+  precioAnual: number;
+  backupsAutomaticos: boolean;
+  activo: boolean;
+  modulos: string[];
+}
+
+export interface ModuloPlan {
+  codigo: string;
+  nombre: string;
+  descripcion: string;
+}
+
+export interface AjustesPlataforma {
+  banco: string;
+  cuenta: string;
+  titular: string;
+  aprobarComprobantes: boolean;
+  registroAbierto: boolean;
+  avisoTexto: string;
+  avisoTipo: 'INFO' | 'ALERTA';
+  correoSoporte: string;
+}
+
+export interface ServicioPlataforma {
+  nombre: string;
+  activo: boolean;
+  detalle: string;
+  comoCambiarlo: string;
+}
+
+export interface AjustesResponse {
+  ajustes: AjustesPlataforma;
+  monedaCobro: string;
+  servicios: ServicioPlataforma[];
+}
+
+/** Lo que cualquiera ve de los ajustes de la plataforma. */
+export interface PlataformaPublica {
+  avisoTexto: string;
+  avisoTipo: 'INFO' | 'ALERTA';
+  registroAbierto: boolean;
+  correoSoporte: string;
+}
+
+export interface MovimientoPago {
+  id: number;
+  fecha: string;
+  idEmpresa: number;
+  empresa: string;
+  accion: string;
+  estadoNuevo: string;
+  estadoPagoNuevo: string | null;
+  detalle: string | null;
+}
+
+export interface CrearEmpresaRequest {
+  razonSocial: string;
+  nit: string;
+  tipoRubro: string;
+  ciudad: string;
+  correoEmpresa: string;
+  telefonoEmpresa: string;
+  planId: number | null;
+  periodicidad: PeriodicidadSaas;
+  fechaFin: string | null;
+  adminNombre: string;
+  adminApellido: string;
+  adminEmail: string;
+  adminPassword: string;
+  adminTelefono: string;
+  motivo: string;
+}
+
+export interface EditarEmpresaRequest {
+  razonSocial: string;
+  nit: string;
+  tipoRubro: string;
+  ciudad: string;
+  correoContacto: string;
+  telefono: string;
+}
+
+export interface RolEmpresa {
+  id: number;
+  nombre: string;
+  propio: boolean;
+}
+
+export interface GuardarMiembroRequest {
+  nombre: string;
+  apellido: string;
+  email: string;
+  telefono: string | null;
+  password: string | null;
+  passwordConfirmation: string | null;
+  rolIds: number[];
+}
+
+/** Rubros que se eligen al registrar una empresa. */
+export const RUBROS_EMPRESA = [
+  { value: 'MANUFACTURA_GENERAL', label: 'Manufactura general' },
+  { value: 'ALIMENTOS_BEBIDAS', label: 'Alimentos y bebidas' },
+  { value: 'MADERA_MUEBLES', label: 'Madera y muebles' },
+  { value: 'TEXTIL_CONFECCION', label: 'Textil y confección' },
+  { value: 'METALMECANICA', label: 'Metalmecánica' },
+  { value: 'QUIMICA_COSMETICA', label: 'Química y cosmética' },
+  { value: 'ELECTRONICA_ENSAMBLAGE', label: 'Electrónica y ensamblaje' },
+];
+
 /** Nombre legible de los módulos del plan. */
 export const NOMBRE_MODULO: Record<string, string> = {
   CATALOGO: 'Catálogo de artículos',
@@ -272,7 +404,7 @@ export const NOMBRE_MODULO: Record<string, string> = {
   MPS: 'Plan maestro (MPS y ATP)',
   MOTOR_MRP: 'Cálculo MRP',
   REPORTES: 'Reportes, QBE y tablero BI',
-  REPORTES_IA: 'Reportes por voz',
+  REPORTES_IA: 'Reportes en lenguaje natural y por voz',
 };
 
 /** Nombre legible de un plan: BASICO → Básico. */
@@ -285,7 +417,7 @@ export function nombrePlan(codigo: string | null | undefined): string {
     AVANZADO: 'Avanzado',
   };
   if (!limpio) return 'Sin plan';
-  return conocidos[limpio] ?? limpio.charAt(0) + limpio.slice(1).toLowerCase();
+  return conocidos[limpio] ?? limpio.charAt(0) + limpio.slice(1).toLowerCase().replaceAll('_', ' ');
 }
 
 /** Estado de la suscripción en palabras. */

@@ -150,11 +150,13 @@ class SaasIntegrationTest {
     void obtenerPlanes_beneficiosSegunLimitesYModulos() throws Exception {
         mockMvc.perform(get("/api/saas/planes"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[?(@.nombre == 'GRATIS')].maxUsuarios").value(5))
-                .andExpect(jsonPath("$[?(@.nombre == 'GRATIS')].caracteristicas[*]", hasItem("Hasta 5 usuarios")))
-                .andExpect(jsonPath("$[?(@.nombre == 'GRATIS')].caracteristicas[*]", hasItem("14 días de prueba, sin tarjeta")))
+                .andExpect(jsonPath("$[?(@.nombre == 'GRATIS')].maxUsuarios").value(3))
+                .andExpect(jsonPath("$[?(@.nombre == 'GRATIS')].caracteristicas[*]", hasItem("Hasta 3 usuarios")))
+                .andExpect(jsonPath("$[?(@.nombre == 'GRATIS')].caracteristicas[*]", hasItem("Sin tarjeta y sin vencimiento")))
                 .andExpect(jsonPath("$[?(@.nombre == 'GRATIS')].caracteristicas[*]",
-                        not(hasItem("Cálculo MRP con políticas de lote, excepciones y pegging"))))
+                        hasItem("Cálculo MRP con políticas de lote, excepciones y pegging")))
+                .andExpect(jsonPath("$[?(@.nombre == 'GRATIS')].caracteristicas[*]",
+                        not(hasItem("Proveedores y artículos que suministran"))))
                 .andExpect(jsonPath("$[?(@.nombre == 'BASICO')].caracteristicas[*]", hasItem("Hasta 2.000 artículos")))
                 .andExpect(jsonPath("$[?(@.nombre == 'BASICO')].caracteristicas[*]",
                         hasItem("Respaldos manuales y automáticos, con restauración por módulo")))
@@ -519,7 +521,7 @@ class SaasIntegrationTest {
                 .findFirstByEmpresaIdOrderByIdDesc(empresa.getId())
                 .orElseThrow();
         assertThat(suscripcion.getEstado()).isEqualTo("SUSPENDIDA");
-        assertThat(suscripcion.getFechaFin()).isEqualTo(LocalDate.now().plusDays(14));
+        assertThat(suscripcion.getFechaFin()).isNull();
 
         mockMvc.perform(get("/api/almacenes")
                 .header("Authorization", "Bearer " + token))
@@ -646,9 +648,9 @@ class SaasIntegrationTest {
         SuscripcionEmpresa susc = suscripcionEmpresaRepository.findTopByEmpresaIdOrderByFechaFinDesc(empresa.getId()).orElseThrow();
         assertThat(susc.getPlan().getNombre()).isEqualTo("GRATIS");
         assertThat(susc.getEstado()).isEqualTo("ACTIVA");
-        assertThat(susc.getFechaFin()).isEqualTo(LocalDate.now().plusDays(14));
+        assertThat(susc.getFechaFin()).isNull();
         assertThat(susc.getMontoPagado()).isEqualByComparingTo(BigDecimal.ZERO);
-        assertThat(susc.getMetodoPago()).isEqualTo("TRIAL_14_DIAS");
+        assertThat(susc.getMetodoPago()).isEqualTo("GRATIS");
         assertThat(susc.getReferenciaPago()).isNull();
 
         // Debe poder operar endpoints protegidos sin bloqueo de permisos ni de suscripción
@@ -671,8 +673,8 @@ class SaasIntegrationTest {
         mockMvc.perform(get("/api/saas/mi-suscripcion")
                 .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.diasRestantes").value(14))
-                .andExpect(jsonPath("$.fechaFin").value(LocalDate.now().plusDays(14).toString()));
+                .andExpect(jsonPath("$.diasRestantes").doesNotExist())
+                .andExpect(jsonPath("$.fechaFin").doesNotExist());
     }
 
     @ParameterizedTest
@@ -747,11 +749,11 @@ class SaasIntegrationTest {
         assertThat(suscripcion.getPaymentIntentId()).isEqualTo(paymentIntentId);
 
         // El token del registro trae los módulos del plan anterior; al renovarlo llegan los nuevos.
-        assertThat(modulosDelToken(token)).doesNotContain("DEMANDA_PEDIDOS");
+        assertThat(modulosDelToken(token)).doesNotContain("PROVEEDORES");
         MvcResult renovado = mockMvc.perform(post("/api/auth/refresh")
                 .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.user.modulos", hasItem("DEMANDA_PEDIDOS")))
+                .andExpect(jsonPath("$.user.modulos", hasItem("PROVEEDORES")))
                 .andReturn();
         String nuevoToken = JsonPath.read(renovado.getResponse().getContentAsString(), "$.accessToken");
         assertThat(modulosDelToken(nuevoToken)).contains("DEMANDA_PEDIDOS", "PROVEEDORES");
@@ -809,8 +811,8 @@ class SaasIntegrationTest {
         assertThat(despues.getPlan().getNombre()).isEqualTo("GRATIS");
         assertThat(despues.getEstado()).isEqualTo("ACTIVA");
         assertThat(despues.getFechaInicio()).isEqualTo(fechaInicioOriginal);
-        assertThat(despues.getFechaFin()).isEqualTo(LocalDate.now().plusDays(14));
-        assertThat(despues.getMetodoPago()).isEqualTo("TRIAL_14_DIAS");
+        assertThat(despues.getFechaFin()).isNull();
+        assertThat(despues.getMetodoPago()).isEqualTo("GRATIS");
         assertThat(despues.getReferenciaPago()).isNull();
         assertThat(despues.getEstadoPago()).isNull();
         assertThat(despues.getMontoPagado()).isEqualByComparingTo(BigDecimal.ZERO);
@@ -955,8 +957,8 @@ class SaasIntegrationTest {
         assertThat(despues.getPlan().getNombre()).isEqualTo("GRATIS");
         assertThat(despues.getEstado()).isEqualTo("ACTIVA");
         assertThat(despues.getFechaInicio()).isEqualTo(fechaInicioOriginal);
-        assertThat(despues.getFechaFin()).isEqualTo(LocalDate.now().plusDays(14));
-        assertThat(despues.getMetodoPago()).isEqualTo("TRIAL_14_DIAS");
+        assertThat(despues.getFechaFin()).isNull();
+        assertThat(despues.getMetodoPago()).isEqualTo("GRATIS");
         assertThat(despues.getReferenciaPago()).isNull();
         assertThat(despues.getEstadoPago()).isNull();
         assertThat(despues.getMontoPagado()).isEqualByComparingTo(BigDecimal.ZERO);
@@ -1116,9 +1118,9 @@ class SaasIntegrationTest {
         Empresa empresa = empresaRepository.findByNit(nit).orElseThrow();
         SuscripcionEmpresa susc = suscripcionEmpresaRepository
                 .findTopByEmpresaIdOrderByFechaFinDesc(empresa.getId()).orElseThrow();
-        assertThat(susc.getFechaFin()).isEqualTo(LocalDate.now().plusDays(14));
+        assertThat(susc.getFechaFin()).isNull();
         assertThat(susc.getMontoPagado()).isEqualByComparingTo(BigDecimal.ZERO);
-        assertThat(susc.getMetodoPago()).isEqualTo("TRIAL_14_DIAS");
+        assertThat(susc.getMetodoPago()).isEqualTo("GRATIS");
         assertThat(susc.getReferenciaPago()).isNull();
     }
 
@@ -1549,7 +1551,7 @@ class SaasIntegrationTest {
             Empresa empresa = empresaRepository.findByNit(nit).orElseThrow();
             SuscripcionEmpresa susc = suscripcionEmpresaRepository
                     .findTopByEmpresaIdOrderByFechaFinDesc(empresa.getId()).orElseThrow();
-            assertThat(susc.getMetodoPago()).isEqualTo("TRIAL_14_DIAS");
+            assertThat(susc.getMetodoPago()).isEqualTo("GRATIS");
             assertThat(susc.getReferenciaPago()).isNull();
         }
     }

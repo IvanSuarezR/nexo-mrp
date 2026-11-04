@@ -52,7 +52,7 @@ class PlanModuleGatingIntegrationTest {
     private ParametroSistemaRepository parametroSistemaRepository;
 
     @Test
-    @DisplayName("Plan GRATIS (prueba): catálogo, BOM, inventario, alertas y respaldos; MRP y MPS bloqueados con 403")
+    @DisplayName("Plan GRATIS: el ciclo MRP completo; proveedores y reportes bloqueados con 403")
     void planGratis_bloqueaAccesoAMrpCon403() throws Exception {
         long seq = SEQ.incrementAndGet();
         PlanSuscripcion gratis = planSuscripcionRepository.findByNombreIgnoreCase("GRATIS").orElseThrow();
@@ -109,25 +109,33 @@ class PlanModuleGatingIntegrationTest {
                 .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk());
 
-        // 4. Verificar GATING: /api/mrp y /api/mps bloqueados con 403 Forbidden
+        // 4. El plan maestro y el MRP están incluidos: lo que limita Gratis es el volumen.
         mockMvc.perform(get("/api/mrp/corridas")
                 .header("Authorization", "Bearer " + token))
-                .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.codigo").value("MODULO_NO_CONTRATADO"))
-                .andExpect(jsonPath("$.moduloRequerido").value("MOTOR_MRP"));
+                .andExpect(status().isOk());
 
         mockMvc.perform(get("/api/mps")
                 .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/pedidos-clientes")
+                .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+
+        // Verificar GATING: proveedores y reportes bloqueados con 403 Forbidden
+        mockMvc.perform(get("/api/proveedores")
+                .header("Authorization", "Bearer " + token))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.codigo").value("MODULO_NO_CONTRATADO"))
-                .andExpect(jsonPath("$.moduloRequerido").value("MPS"));
+                .andExpect(jsonPath("$.moduloRequerido").value("PROVEEDORES"));
 
         // 5. Verificar endpoints de consulta de módulos y onboarding del tenant
         mockMvc.perform(get("/api/saas/mis-modulos")
                 .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", org.hamcrest.Matchers.containsInAnyOrder(
-                        "CATALOGO", "PRODUCCION_BASICA", "INVENTARIOS", "NOTIFICACIONES", "RESPALDOS")));
+                        "CATALOGO", "PRODUCCION_BASICA", "INVENTARIOS", "NOTIFICACIONES", "RESPALDOS",
+                        "DEMANDA_PEDIDOS", "MPS", "MOTOR_MRP")));
 
         mockMvc.perform(get("/api/saas/mi-onboarding")
                 .header("Authorization", "Bearer " + token))

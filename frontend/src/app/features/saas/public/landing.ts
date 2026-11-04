@@ -12,7 +12,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SaasApiService } from '../data/saas-api.service';
-import { PlanSuscripcionResponse } from '../data/saas.models';
+import { PlanSuscripcionResponse, nombrePlan } from '../data/saas.models';
 import { ResumenPlan, resumirPlanes } from '../shared/planes-resumen';
 import { PublicFooter } from './public-footer';
 import { HeroMockupComponent } from './components/hero-mockup.component';
@@ -45,7 +45,7 @@ import {
             <div class="lg:col-span-5 space-y-6 text-center lg:text-left">
               <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold backdrop-blur-md">
                 <span class="w-2 h-2 rounded-full bg-[#27e3ab] animate-pulse"></span>
-                <span>Sistema MRP en la nube • Multitenant</span>
+                <span>Sistema MRP en la nube • Multiempresa</span>
               </div>
 
               <h1 class="text-4xl sm:text-5xl lg:text-[44px] xl:text-5xl font-black text-white tracking-tight leading-[1.12]">
@@ -81,7 +81,7 @@ import {
                 <!-- MICRO BADGES DE CONFIANZA NEXOMRP -->
                 <div class="flex items-center justify-center lg:justify-start gap-4 pt-3 text-meta text-slate-400">
                   <span class="flex items-center gap-1">
-                    <i class="pi pi-check text-[#27e3ab] text-meta"></i> 14 días gratis
+                    <i class="pi pi-check text-[#27e3ab] text-meta"></i> Gratis, sin vencimiento
                   </span>
                   <span class="flex items-center gap-1">
                     <i class="pi pi-check text-[#27e3ab] text-meta"></i> Sin tarjeta de crédito
@@ -99,7 +99,7 @@ import {
                     <i class="pi pi-building text-sm"></i>
                   </div>
                   <div>
-                    <span class="font-bold text-white block text-xs">Multitenant</span>
+                    <span class="font-bold text-white block text-xs">Multiempresa</span>
                     <span class="text-meta text-slate-400">Varias empresas</span>
                   </div>
                 </div>
@@ -208,7 +208,7 @@ import {
 
             <div class="lg:col-span-6 space-y-4">
               <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full uppercase tracking-wider">
-                Multitenant
+                Multiempresa
               </span>
               <h2 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
                 Cada empresa, su propio espacio de trabajo
@@ -228,7 +228,7 @@ import {
                 </li>
                 <li class="flex items-center gap-2.5">
                   <i class="pi pi-check-circle text-emerald-500 font-bold"></i>
-                  <span>Gestión de usuarios y roles por tenant</span>
+                  <span>Gestión de usuarios y roles por empresa</span>
                 </li>
                 <li class="flex items-center gap-2.5">
                   <i class="pi pi-check-circle text-emerald-500 font-bold"></i>
@@ -340,7 +340,7 @@ import {
                 <div>
                   <div class="flex items-start justify-between">
                     <div>
-                      <h3 class="text-base font-black text-slate-900 tracking-wide uppercase">{{ p.nombre }}</h3>
+                      <h3 class="text-base font-black text-slate-900 tracking-wide uppercase">{{ nombre(p.nombre) }}</h3>
                       <p class="text-meta text-slate-500 mt-2 min-h-[34px] leading-relaxed">
                         {{ p.descripcion }}
                       </p>
@@ -353,10 +353,10 @@ import {
                   <div class="mt-6 mb-4">
                     <div class="flex items-baseline gap-1">
                       <span class="text-3xl font-black text-slate-900">\${{ obtenerPrecio(p) | number:'1.0-2' }}</span>
-                      <span class="text-xs text-slate-400 font-medium">/ {{ esGratis(p) ? '14 días' : (periodo() === 'ANUAL' ? 'año' : 'mes') }}</span>
+                      <span class="text-xs text-slate-400 font-medium">/ {{ esGratis(p) ? 'siempre' : (periodo() === 'ANUAL' ? 'año' : 'mes') }}</span>
                     </div>
                     @if (esGratis(p)) {
-                      <p class="text-xs text-emerald-600 font-bold mt-1">Prueba completa, sin tarjeta de crédito</p>
+                      <p class="text-xs text-emerald-600 font-bold mt-1">Plan maestro y MRP incluidos, sin tarjeta</p>
                     } @else if (periodo() === 'ANUAL') {
                       <p class="text-xs text-emerald-600 font-bold mt-1">
                         Equivale a \${{ obtenerPrecio(p) / 12 | number:'1.2-2' }}/mes · ahorras \${{ p.precioMensual * 12 - obtenerPrecio(p) | number:'1.0-2' }}
@@ -405,7 +405,7 @@ import {
                       (click)="seleccionarPlan(p)"
                       class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition-all cursor-pointer shadow-lg shadow-emerald-500/25"
                     >
-                      Elegir {{ p.nombre }}
+                      Elegir {{ nombre(p.nombre) }}
                     </button>
                   } @else {
                     <button
@@ -413,7 +413,7 @@ import {
                       (click)="seleccionarPlan(p)"
                       class="w-full py-3 rounded-xl bg-white border border-slate-300 hover:border-emerald-500 hover:text-emerald-600 text-slate-700 font-bold text-xs transition-all cursor-pointer"
                     >
-                      Elegir {{ p.nombre }}
+                      Elegir {{ nombre(p.nombre) }}
                     </button>
                   }
                 </div>
@@ -452,6 +452,7 @@ import {
   `,
 })
 export class LandingPage implements OnInit, AfterViewInit, OnDestroy {
+  protected readonly nombre = nombrePlan;
   private readonly api = inject(SaasApiService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);

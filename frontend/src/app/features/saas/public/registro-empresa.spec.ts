@@ -99,7 +99,7 @@ describe('RegistroEmpresaPage NIT', () => {
     const { fixture, navigate } = crear(api, { planId: '2', periodo: 'ANUAL' });
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.textContent).toContain('Plan elegido: INTERMEDIO · USD 470.40 / año');
+    expect(fixture.nativeElement.textContent).toContain('Plan elegido: Intermedio · USD 470.40 / año');
     completarCampos(fixture.componentInstance, '1234567890');
     fixture.componentInstance.enviarRegistro();
 

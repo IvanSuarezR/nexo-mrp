@@ -14,4 +14,6 @@ public interface PlanSuscripcionRepository extends JpaRepository<PlanSuscripcion
     Optional<PlanSuscripcion> findByNombreIgnoreCase(String nombre);
 
     List<PlanSuscripcion> findAllByOrderByPrecioMensualAsc();
+
+    List<PlanSuscripcion> findByActivoTrueOrderByPrecioMensualAsc();
 }

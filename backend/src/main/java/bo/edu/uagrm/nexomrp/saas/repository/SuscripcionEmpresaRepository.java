@@ -29,6 +29,8 @@ public interface SuscripcionEmpresaRepository extends JpaRepository<SuscripcionE
         return list.isEmpty() ? Optional.empty() : Optional.of(list.get(0));
     }
 
+    long countByPlanId(Long idPlan);
+
     Optional<SuscripcionEmpresa> findFirstByEmpresaIdOrderByIdDesc(Long empresaId);
 
     boolean existsByPaymentIntentId(String paymentIntentId);

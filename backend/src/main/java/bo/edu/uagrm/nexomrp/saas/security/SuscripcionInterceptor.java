@@ -59,8 +59,7 @@ public class SuscripcionInterceptor implements HandlerInterceptor {
         }
 
         SuscripcionEmpresa suscripcion = opt.get();
-        boolean esGratis = suscripcion.getPlan() != null
-                && "GRATIS".equalsIgnoreCase(suscripcion.getPlan().getNombre());
+        boolean esGratis = suscripcion.getPlan() != null && suscripcion.getPlan().esGratis();
         boolean estadoActivo = "ACTIVA".equalsIgnoreCase(suscripcion.getEstado());
 
         boolean activa;
@@ -85,6 +84,7 @@ public class SuscripcionInterceptor implements HandlerInterceptor {
     private boolean isExemptUri(String uri) {
         return uri.startsWith("/api/auth/")
                 || uri.startsWith("/api/saas/")
+                || uri.startsWith("/api/public/")
                 // Con la suscripción vencida también hay que poder preguntar cómo renovarla.
                 || uri.startsWith("/api/ayuda")
                 || uri.startsWith("/actuator/")

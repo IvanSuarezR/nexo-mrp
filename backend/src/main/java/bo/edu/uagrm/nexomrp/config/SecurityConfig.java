@@ -63,6 +63,7 @@ public class SecurityConfig {
                                 "/api/auth/confirmar-recuperacion",
                                 "/api/auth/recuperacion",
                                 "/api/saas/planes",
+                                "/api/saas/plataforma",
                                 "/api/saas/registro",
                                 "/api/saas/pagos/config",
                                 "/api/saas/pagos/crear-intent",

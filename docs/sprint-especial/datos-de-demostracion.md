@@ -143,7 +143,15 @@ el recorrido. La ruta de presentación tiene las suyas: `e2e-web/ruta.mjs` solo 
   repetición, para recalcular la clase ABC y las corridas con el costo real, también agregó 0 movimientos y dejó
   `MRP-2026-S45-B` con 474 órdenes (antes 495, porque los kits ya no generan orden) y 4 corridas. Imprenta y Plásticos no
   se recargan por estar suspendida y vencida, así que conservan su clase ABC anterior.
-- **Recorrido final ([run 41762368550](https://github.com/IvanSuarezR/nexo-mrp/actions/runs/41762368550), sobre `fdc7db6`):**
+- **Carga del 04/11 ([run 41854588036](https://github.com/IvanSuarezR/nexo-mrp/actions/runs/41854588036), sobre `674fea3`):**
+  aplica la clave de ejemplo y libera órdenes. Agregó 0 movimientos, salvo en Café de los Yungas: 20 nuevos y 3 salidas rechazadas
+  por stock (`CY-BOL-002`, `CY-GRA-001`, `CY-MOL-001`), porque su historia cambió y sus movimientos anteriores siguen ahí. El
+  aviso se repetirá en cada carga y no deja saldos negativos.
+- **Recorrido del 04/11 ([run 41855458175](https://github.com/IvanSuarezR/nexo-mrp/actions/runs/41855458175), sobre `674fea3`):**
+  25 cuentas y 364 vistas, y 50 de 50 pasos de la ruta. Dos anotaciones, ya corregidas: una tabla cortada 13 px y una descarga
+  lenta por un reinicio del backend
+  ([detalle](cambios-2026-11-04-plataforma.md#10-lo-que-encontró-el-despliegue)).
+- **Recorrido del 03/11 ([run 41762368550](https://github.com/IvanSuarezR/nexo-mrp/actions/runs/41762368550), sobre `fdc7db6`):**
   25 cuentas y 339 vistas en 12 minutos, con 0 anotaciones y sin bloqueos de la CSP: sin errores de la API ni de consola, sin peticiones de más de
   8 s, sin códigos internos, sin tablas ni botones que no quepan a 1280 px y sin desbordes a 375 px. El Capital Total de
   Muebles Chiquitanos es BOB 427.370,27, igual al cálculo independiente sobre la misma carga. En el recorrido anterior

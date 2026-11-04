@@ -472,6 +472,9 @@ barra de desplazamiento − 2 de borde). A 1280 px la tabla no se desplaza por d
 - Texto que cede: `max-w-0 truncate` en la celda, `[title]` con el texto completo y `w-[30%] min-w-[150px]` en el encabezado.
   `truncate max-w-xs` no sirve: sin espacio para cortar, estira la columna hasta 280 px.
 - Códigos sin partir y con tope: `<span class="block max-w-[120px] truncate 2xl:max-w-[260px]" [title]="…">`.
+- Etiquetas cortas (`Sem 45`, estados): `whitespace-nowrap`. Partidas en dos líneas se ven rotas y el recorrido las anota como
+  `etiqueta-partida`.
+- `font-mono` no mide igual en todos los sistemas: en Linux ocupa cerca de un 10 % más que en Windows, así que deja margen.
 - Prueba con datos largos y con la barra de desplazamiento visible: Playwright la oculta y en Windows resta 15 px.
   Detalle y medidas en `docs/sprint-especial/datos-de-demostracion.md`.
 

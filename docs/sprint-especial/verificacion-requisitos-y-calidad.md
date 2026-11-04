@@ -2,9 +2,10 @@
 
 Cada punto de [requisitos-docente.txt](requisitos-docente.txt) y cada característica de calidad de la norma ISO/IEC 25010,
 con lo que se probó de verdad y lo que falta. Las pruebas que escriben datos corrieron en local (PostgreSQL con Flyway y la
-carga de demostración); en producción solo corre el recorrido, que no cambia nada. Producción quedó en `fdc7db6`: `V44`
-aplicada, CSP sin bloqueos y [recorrido](https://github.com/IvanSuarezR/nexo-mrp/actions/runs/41762368550) de 25 cuentas y
-339 vistas sin anotaciones.
+carga de demostración); en producción solo corre el recorrido, que no cambia nada. Sobre `674fea3` en producción: `V46`
+aplicada, 50 de 50 pasos de la ruta y [recorrido](https://github.com/IvanSuarezR/nexo-mrp/actions/runs/41855458175) de 25 cuentas
+y 364 vistas. Sus dos anotaciones se corrigieron después
+([detalle](cambios-2026-11-04-plataforma.md#10-lo-que-encontró-el-despliegue)).
 
 ## Requisitos del Sprint Especial
 
@@ -27,10 +28,10 @@ oscuro, guía, sin conexión y cámara. **No se leyó un código real**: la cám
 | Característica | Evidencia | Falta |
 |---|---|---|
 | **Adecuación funcional** | 43 comprobaciones de los requisitos por API; recorrido de 25 cuentas; 50 pasos de la ruta de presentación con cada cuenta y su cadena en vivo; 35 frases habladas contra la IA | Lo de la tabla anterior |
-| **Eficiencia de desempeño** | Pantallas en 2 a 3 s en producción, sin peticiones de más de 8 s. Rutas por demanda. Ahora con gzip (`main` de 343 a 75 kB en producción, inicial de 983 a 209 kB) y caché de un año en archivos con hash | El presupuesto de 500 kB del inicial sigue excedido sin comprimir |
+| **Eficiencia de desempeño** | Pantallas en 2 a 3 s en producción. Una sola petición de más de 8 s en el recorrido del 04/11, por un reinicio del backend. Rutas por demanda. Ahora con gzip (`main` de 343 a 75 kB en producción, inicial de 983 a 209 kB) y caché de un año en archivos con hash | El presupuesto de 500 kB del inicial sigue excedido sin comprimir |
 | **Compatibilidad** | Chrome, WebKit y Android 15. La web, la app y la API conviven sobre la misma API | Firefox no se pudo abrir en esta máquina |
 | **Usabilidad** | axe (WCAG 2.1 AA): 0 incumplimientos en 29 pantallas, en claro y oscuro, y también con el tema de color más oscuro. Letra mínima de 12 px, 44 px en táctil, 375 y 1280 px sin desbordes | Lector de pantalla real, sin probar |
-| **Fiabilidad** | Reintento de consultas ante cortes de Cloud Run, módulo que no carga se recupera solo, logo que falla no tira el tema, respaldos y restauración | |
+| **Fiabilidad** | Reintento de consultas ante cortes de Cloud Run, módulo que no carga se recupera solo, logo que falla no tira el tema, respaldos y restauración. Backend con 1 GiB: con 512 MiB Cloud Run lo reiniciaba bajo carga | Sin prueba de carga con muchas personas a la vez |
 | **Seguridad** | JWT con revocación, BCrypt, RBAC en el servidor, multi-tenant, bitácora inmutable, límite de intentos, `npm audit` sin vulnerabilidades. Ahora CSP, HSTS y demás cabeceras en la web | Análisis de dependencias del backend y prueba de penetración, sin hacer |
 | **Mantenibilidad** | 312 pruebas de backend, 286 de frontend y 30 de la app. Dominios separados con reglas de fronteras. Lint sin errores | Archivos grandes: `SaasService` (1312), `catalogo-reportes.html` (1242), `bom` y `articulo-detalle-dialog` (unas 800). Quedan 82 avisos de lint, sobre todo `any` |
 | **Portabilidad** | Docker, perfiles `local`, `test` y `postgres`, Cloud Run sin ataduras en el código salvo el almacenamiento, que también funciona con archivos locales; APK por arquitectura | |

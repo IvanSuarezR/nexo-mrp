@@ -53,10 +53,10 @@ const MOVIMIENTOS: Record<string, string> = {
         </div>
         <ul class="divide-y divide-line">
           @for (m of filtrados(); track m.id) {
-            <li class="grid gap-1 px-4 py-3 md:grid-cols-[9rem_minmax(0,1.3fr)_12rem_minmax(0,2.2fr)] md:items-center md:gap-4">
+            <li class="grid gap-1 px-4 py-3 md:grid-cols-[9rem_minmax(0,1.3fr)_13rem_minmax(0,2.2fr)] md:items-center md:gap-4">
               <p class="text-meta text-muted">{{ m.fecha | date: 'dd/MM/yyyy HH:mm' }}</p>
               <a [routerLink]="['/saas-admin/empresas', m.idEmpresa]" class="truncate text-sm font-semibold text-ink hover:text-brand">{{ m.empresa }}</a>
-              <p><span class="inline-block rounded-full border px-2 py-0.5 text-meta font-semibold" [class]="clase(m.accion)">{{ movimiento(m.accion) }}</span></p>
+              <p><span class="inline-block whitespace-nowrap rounded-full border px-2 py-0.5 text-meta font-semibold" [class]="clase(m.accion)">{{ movimiento(m.accion) }}</span></p>
               <p class="text-meta text-muted">{{ detalle(m) }}</p>
             </li>
           } @empty {

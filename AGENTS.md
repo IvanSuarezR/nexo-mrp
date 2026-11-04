@@ -35,6 +35,7 @@ comentarios y respuestas deben ir en español.
 |---|---|
 | Qué ve el usuario, con los textos reales | `docs/manual-usuario/` (un capítulo por nivel y módulo) |
 | Presentar o explicar el proyecto, con cuentas | `docs/entregables/ruta-sprint-2-y-especial.md` |
+| Librerías, servicios y herramientas: dónde, para qué y por qué | `docs/entregables/tecnologias-y-servicios.md` |
 | Índice técnico | `docs/README.md` |
 | Sprint 2 por módulo | `docs/sprint-2/README.md` |
 | Sprint Especial por HU | `docs/sprint-especial/README.md` |

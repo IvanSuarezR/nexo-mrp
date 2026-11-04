@@ -352,6 +352,10 @@ color (`text-blue-800/90`): el modo oscuro solo adapta la clase sin opacidad.
   aclaran. Lo oscuro a propósito (`bg-slate-800/900`) conserva su paleta y se eleva sobre la tarjeta.
   `text-brand`, `text-brand-strong` y `text-danger` también se aclaran como texto; `bg-brand` y
   `bg-danger` conservan su tono para que el texto blanco de los botones mantenga el contraste.
+- Los tonos que se usan como texto (`slate-500`, `emerald-600`, `amber-600`, `red-500/600`) están oscurecidos en `@theme`
+  para llegar al contraste 4.5:1; axe debe dar 0 incumplimientos en claro y oscuro.
+- `frontend/nginx.conf` envía una CSP sin `unsafe-inline` en scripts: nada de `<script>` ni `onclick` en línea, y un dominio
+  externo nuevo hay que agregarlo allí. Por eso `inlineCritical` está apagado en `angular.json`.
 - Un elemento que deba verse igual en ambos modos (por ejemplo, el fondo blanco de un logo) lleva la
   clase `tema-fijo-claro`.
 

@@ -113,6 +113,29 @@
       "sugerido": true
     },
     {
+      "id": "voz-asistente",
+      "titulo": "Cambiar la voz del asistente",
+      "preguntas": [
+        "¿Cómo cambio la voz del asistente?",
+        "El asistente lee muy rápido"
+      ],
+      "claves": [
+        "voz",
+        "velocidad",
+        "lee",
+        "rapido",
+        "lento",
+        "escuchar"
+      ],
+      "pasos": [
+        "Abre tu nombre › **Configuración** y baja a **Voz del asistente**.",
+        "Elige la **Voz** y la **Velocidad**, y pulsa **Probar voz** para oírla.",
+        "Se guarda en este dispositivo y la usa el asistente de **Reportes** al leer sus respuestas."
+      ],
+      "ruta": "/configuracion",
+      "alcance": "todos"
+    },
+    {
       "id": "configuracion",
       "titulo": "Tu configuración",
       "preguntas": [

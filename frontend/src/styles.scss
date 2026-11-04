@@ -21,11 +21,17 @@
   --color-subtle: #f8fafc;
   --color-sidebar: var(--tenant-secondary, #0f172a);
   --color-ink: #0f172a;
-  --color-muted: #64748b;
+  --color-muted: #586880;
+  /* Tonos de Tailwind oscurecidos para llegar al contraste 4.5:1 sobre fondos claros. */
+  --color-slate-500: #586880;
+  --color-emerald-600: #047857;
+  --color-amber-600: #b45309;
+  --color-red-500: #dc2626;
+  --color-red-600: #b91c1c;
   --color-line: #e2e8f0;
   --color-success: #16a34a;
   --color-warning: #f59e0b;
-  --color-danger: #dc2626;
+  --color-danger: #b91c1c;
   --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06);
   --color-accent: var(--tenant-accent, #f59e0b);
   --color-accent-contrast: var(--tenant-accent-contrast, #000000);

@@ -206,9 +206,9 @@ class _TableroState extends State<_Tablero> {
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             sliver: SliverGrid(
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
                 maxCrossAxisExtent: 240,
-                mainAxisExtent: 112,
+                mainAxisExtent: MediaQuery.textScalerOf(context).scale(112),
                 mainAxisSpacing: 12,
                 crossAxisSpacing: 12,
               ),
@@ -286,9 +286,10 @@ class _TableroState extends State<_Tablero> {
             SliverPadding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               sliver: SliverGrid(
-                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
                   maxCrossAxisExtent: 220,
-                  mainAxisExtent: 132,
+                  // Con la descripción en dos líneas la tarjeta mide 144.
+                  mainAxisExtent: MediaQuery.textScalerOf(context).scale(144),
                   mainAxisSpacing: 12,
                   crossAxisSpacing: 12,
                 ),

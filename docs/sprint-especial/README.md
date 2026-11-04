@@ -65,6 +65,9 @@ recrearse.
 
 ## Verificación (28/10/2026, `staging-main`; actualizada el 30/10)
 
+La más reciente, requisito por requisito y con los criterios de calidad, está en
+[verificacion-requisitos-y-calidad.md](verificacion-requisitos-y-calidad.md).
+
 | Qué | Resultado |
 |---|---|
 | Backend `./mvnw -B -ntp verify` | 30/10 (tras las mejoras): 270 pruebas, 0 fallos (las 3 de PostgreSQL se omiten sin `NEXOMRP_TEST_POSTGRES_*`; el 28/10 pasaron con esa base) |

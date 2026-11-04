@@ -246,6 +246,7 @@
                     [min]="1"
                     [max]="52"
                     [(ngModel)]="row.periodosPoq"
+                    [attr.aria-label]="'Períodos de ' + row.codigo"
                     (ngModelChange)="onCampoChange(row)"
                     class="w-16 h-8 px-2 text-right bg-white border border-purple-200 rounded-lg text-xs font-mono font-bold text-purple-900 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500"
                   />
@@ -259,6 +260,7 @@
                       type="number"
                       [min]="0.01"
                       [(ngModel)]="row.loteMinimo"
+                      [attr.aria-label]="'Lote mínimo de ' + row.codigo"
                       (ngModelChange)="onCampoChange(row)"
                       class="w-16 h-8 px-1.5 text-right bg-white border border-emerald-200 rounded-lg text-xs font-mono font-bold text-emerald-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
                     />
@@ -269,6 +271,7 @@
                       type="number"
                       [min]="0.01"
                       [(ngModel)]="row.loteMultiplo"
+                      [attr.aria-label]="'Múltiplo de lote de ' + row.codigo"
                       (ngModelChange)="onCampoChange(row)"
                       class="w-16 h-8 px-1.5 text-right bg-white border border-emerald-200 rounded-lg text-xs font-mono font-bold text-emerald-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
                     />
@@ -288,6 +291,7 @@
                 type="number"
                 [min]="0"
                 [(ngModel)]="row.stockSeguridad"
+                [attr.aria-label]="'Stock de seguridad de ' + row.codigo"
                 (ngModelChange)="onCampoChange(row)"
                 class="w-20 h-8 px-2 text-right bg-white border border-slate-200 rounded-lg text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
               />
@@ -299,6 +303,7 @@
                 type="number"
                 [min]="0"
                 [(ngModel)]="row.puntoReorden"
+                [attr.aria-label]="'Punto de reorden de ' + row.codigo"
                 (ngModelChange)="onCampoChange(row)"
                 class="w-20 h-8 px-2 text-right bg-white border border-slate-200 rounded-lg text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
               />

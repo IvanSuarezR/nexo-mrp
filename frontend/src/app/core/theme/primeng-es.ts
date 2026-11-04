@@ -1,0 +1,35 @@
+import { Translation } from 'primeng/api';
+
+/** Textos propios de PrimeNG en español: calendarios, listas vacías y etiquetas de accesibilidad. */
+export const PRIMENG_ES: Translation = {
+  firstDayOfWeek: 1,
+  dayNames: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'],
+  dayNamesShort: ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'],
+  dayNamesMin: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
+  monthNames: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
+  monthNamesShort: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'],
+  today: 'Hoy',
+  clear: 'Limpiar',
+  weekHeader: 'Sem',
+  emptyMessage: 'Sin resultados',
+  emptyFilterMessage: 'Sin resultados',
+  searchMessage: '{0} resultados disponibles',
+  selectionMessage: '{0} elementos seleccionados',
+  emptySelectionMessage: 'Sin selección',
+  emptySearchMessage: 'Sin resultados',
+  aria: {
+    close: 'Cerrar',
+    firstPageLabel: 'Primera página',
+    lastPageLabel: 'Última página',
+    nextPageLabel: 'Página siguiente',
+    prevPageLabel: 'Página anterior',
+    pageLabel: 'Página {page}',
+    rowsPerPageLabel: 'Filas por página',
+    jumpToPageDropdownLabel: 'Ir a la página',
+    previous: 'Anterior',
+    next: 'Siguiente',
+    navigation: 'Navegación',
+    selectAll: 'Seleccionar todo',
+    unselectAll: 'Quitar la selección',
+  },
+};

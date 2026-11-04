@@ -301,7 +301,7 @@ Se estructuran bajo una convención estricta de prefijos por módulo funcional y
   - `BOM_`: Operaciones sobre listas de materiales y estructuras de producto.
   - `INVENTARIO_`: Operaciones sobre saldos, existencias y movimientos.
   - `PARAMETROS_SISTEMA_`: Operaciones sobre configuración general y calendario de fábrica.
-  - `SEGURIDAD_`: Operaciones de administración de usuarios y roles.
+  - Usuarios y roles no dependen de un permiso: son del Admin (`hasRole`).
 - **Sufijos de Acción:** `_CONSULTAR`, `_CREAR`, `_EDITAR`, `_DESACTIVAR`.
 
 > **Regla de Sincronización Backend-Frontend:** Un permiso nuevo **debe existir primero en el backend** (declarado en Spring Security y sembrado en la base de datos vía migraciones Flyway). Posteriormente se incorpora al objeto `Permissions` en `permission.constants.ts` para su uso en rutas y componentes.

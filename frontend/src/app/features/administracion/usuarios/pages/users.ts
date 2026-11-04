@@ -10,7 +10,6 @@ import { SelectModule } from 'primeng/select';
 import { SkeletonModule } from 'primeng/skeleton';
 import { TooltipModule } from 'primeng/tooltip';
 import { AuthService } from '@core/auth/auth.service';
-import { Permissions } from '@core/permissions/permission.constants';
 import {
   CreateUsuarioRequest,
   UpdateUsuarioRequest,
@@ -52,17 +51,6 @@ export class Users implements OnInit {
 
   /** El Super Admin administra aquí las cuentas de plataforma; el Admin, los usuarios de su empresa. */
   readonly esSuperAdmin = this.auth.esSuperAdmin;
-
-  // Permisos granulares (ADMINISTRADOR siempre tiene permiso garantizado en hasPermission)
-  readonly canCrear = computed(
-    () => this.esSuperAdmin() || this.auth.hasPermission(Permissions.SEGURIDAD_CREAR),
-  );
-  readonly canEditar = computed(
-    () => this.esSuperAdmin() || this.auth.hasPermission(Permissions.SEGURIDAD_EDITAR),
-  );
-  readonly canDesactivar = computed(
-    () => this.esSuperAdmin() || this.auth.hasPermission(Permissions.SEGURIDAD_DESACTIVAR),
-  );
 
   // Estado reactivo con señales
   readonly usuarios = signal<UsuarioResponse[]>([]);
@@ -266,7 +254,6 @@ export class Users implements OnInit {
 
   // Modal de creación / edición
   abrirCrear(): void {
-    if (!this.canCrear()) return;
     if (this.limiteAlcanzado()) {
       this.messageService.add({
         severity: 'warn',
@@ -290,7 +277,6 @@ export class Users implements OnInit {
   }
 
   abrirEditar(user: UsuarioResponse): void {
-    if (!this.canEditar()) return;
     this.isEditing.set(true);
     this.editingId.set(user.id);
     this.formNombre = user.nombre;

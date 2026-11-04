@@ -14,7 +14,7 @@ import { FormsModule } from '@angular/forms';
 import { PermisoResponse, UpsertRolRequest } from '../models/rol.model';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
-import { accionLabel, permisoConEfecto } from '../utils/rol-labels';
+import { accionLabel } from '../utils/rol-labels';
 
 interface ModulePermissionGroup {
   moduleKey: string;
@@ -183,7 +183,7 @@ export class NuevoRolModal {
   readonly groupedPermissions = computed<ModulePermissionGroup[]>(() => {
     const list = this.catalog();
     const map = new Map<string, PermisoResponse[]>();
-    for (const p of list.filter(permisoConEfecto)) {
+    for (const p of list) {
       const arr = map.get(p.modulo) ?? [];
       arr.push(p);
       map.set(p.modulo, arr);

@@ -18,6 +18,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
 import { Permissions } from '@core/permissions/permission.constants';
+import { hablar } from '@core/voz/preferencia-voz';
 import { LegiblePipe } from '@shared/pipes/legible.pipe';
 import { MrpCorridaResponse, MrpMatrizFilaResponse } from '../../mrp/models/mrp.models';
 import {
@@ -1548,13 +1549,8 @@ export class InformesComponent implements OnInit, OnDestroy {
   }
 
   reproducirAudio(texto: string): void {
-    if (!('speechSynthesis' in window)) return;
     try {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(texto);
-      utterance.lang = 'es-ES';
-      utterance.rate = 1.0;
-      window.speechSynthesis.speak(utterance);
+      hablar(texto);
     } catch {
       // Ignorar si el navegador bloquea la síntesis automática
     }

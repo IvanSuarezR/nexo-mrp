@@ -251,11 +251,11 @@ CLIENTES = [
 ]
 
 EQUIPO = [
-    persona('admin', 'Rosa', 'Justiniano', '+591 71634521', 'ADMINISTRADOR', variable='DEMO_ADMIN'),
-    persona('luis', 'Luis', 'Vaca', '+591 72140215', 'ALMACENERO', variable='DEMO_ALMACENERO'),
-    persona('ana', 'Ana', 'Suárez', '+591 76553018', 'PLANIFICADOR', variable='DEMO_PLANIFICADOR'),
-    persona('carla', 'Carla', 'Rojas', '+591 70981442', 'COMPRADOR', variable='DEMO_COMPRADOR'),
-    persona('marco', 'Marco', 'Gutiérrez', '+591 75026731', 'JEFE_PRODUCCION', variable='DEMO_JEFE_PRODUCCION'),
+    persona('admin', 'Rosa', 'Justiniano', '+591 71634521', 'ADMINISTRADOR', DOMINIO),
+    persona('luis', 'Luis', 'Vaca', '+591 72140215', 'ALMACENERO', DOMINIO),
+    persona('ana', 'Ana', 'Suárez', '+591 76553018', 'PLANIFICADOR', DOMINIO),
+    persona('carla', 'Carla', 'Rojas', '+591 70981442', 'COMPRADOR', DOMINIO),
+    persona('marco', 'Marco', 'Gutiérrez', '+591 75026731', 'JEFE_PRODUCCION', DOMINIO),
     persona('jhonny', 'Jhonny', 'Mamani', '+591 73310928', 'ALMACENERO', DOMINIO),
     persona('silvia', 'Silvia', 'Añez', '+591 76204417', 'ALMACENERO', DOMINIO),
     persona('roberto', 'Roberto', 'Céspedes', '+591 72885103', 'PLANIFICADOR', DOMINIO),

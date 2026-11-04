@@ -2,6 +2,7 @@
 // Anota respuestas de error, excepciones de la página, consola y botones sin nombre.
 import { chromium } from 'playwright';
 import { writeFileSync } from 'node:fs';
+import { deMuebles } from './cuentas-ejemplo.mjs';
 
 const WEB = (process.env.E2E_WEB_URL ?? 'http://localhost:4200').replace(/\/$/, '');
 if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:|$)/.test(WEB)) {
@@ -15,11 +16,8 @@ const SOLO = process.argv[2];
 const PELIGROSO = /eliminar|borrar|quitar|desactiv|activar|anular|cancelar|cerrar sesi|salir|restaur|rechaz|aprob|suspend|confirm|guardar|ejecutar|registrar|crear|pagar|restablec|revocar|enviar|consolidar|marcar|generar|respaldar|nuevo|nueva|agregar|añadir|calcular|mejorar|renovar|ajustar|subir|descartar|cambiar a modo|simular|actualizar plan|contratar|recalcular|verificar|sí,|aceptar/i;
 
 const cuentas = [
-  ['admin', process.env.DEMO_ADMIN_EMAIL, process.env.DEMO_ADMIN_PASSWORD],
-  ['planificador', process.env.DEMO_PLANIFICADOR_EMAIL, process.env.DEMO_PLANIFICADOR_PASSWORD],
-  ['almacenero', process.env.DEMO_ALMACENERO_EMAIL, process.env.DEMO_ALMACENERO_PASSWORD],
-  ['comprador', process.env.DEMO_COMPRADOR_EMAIL, process.env.DEMO_COMPRADOR_PASSWORD],
-  ['jefe', process.env.DEMO_JEFE_PRODUCCION_EMAIL, process.env.DEMO_JEFE_PRODUCCION_PASSWORD],
+  ...Object.entries({ admin: 'ADMINISTRADOR', planificador: 'PLANIFICADOR', almacenero: 'ALMACENERO', comprador: 'COMPRADOR', jefe: 'JEFE_PRODUCCION' })
+    .map(([etiqueta, rol]) => [etiqueta, deMuebles(rol).email, deMuebles(rol).clave]),
   ['superadmin', process.env.SUPER_ADMIN_EMAIL, process.env.SUPER_ADMIN_PASSWORD],
 ].filter(([e]) => !SOLO || SOLO.split(',').includes(e));
 

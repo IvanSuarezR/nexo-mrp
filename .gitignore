@@ -38,5 +38,9 @@ __pycache__/
 *.pyc
 
 # Herramientas y borradores locales
-.claude/
+.claude/*
+!.claude/skills/
 .docx-*/
+
+# Cuentas de ejemplo para las pruebas locales (se generan con python -m demo.cuentas)
+scripts/cuentas.json

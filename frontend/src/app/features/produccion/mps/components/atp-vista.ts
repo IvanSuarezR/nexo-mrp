@@ -114,11 +114,11 @@ interface OpcionFiltro {
               type="button"
               (click)="consultar()"
               [disabled]="loading()"
-              pTooltip="Consultar ATP"
-              tooltipPosition="bottom"
-              aria-label="Consultar ATP"
               class="w-full h-9 inline-flex items-center justify-center gap-1.5 bg-brand hover:bg-brand-strong disabled:opacity-50 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer">
-              <i class="pi text-xs" [class.pi-search]="!loading()" [class.pi-spinner]="loading()" [class.animate-spin]="loading()"></i>
+              @if (loading()) {
+                <i class="pi pi-spinner animate-spin text-xs" aria-hidden="true"></i>
+              }
+              Consultar
             </button>
           </div>
         </div>

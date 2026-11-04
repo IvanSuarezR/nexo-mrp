@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -34,6 +35,14 @@ public class MrpController {
     @PreAuthorize("hasAuthority('PERMISO_MRP_EJECUTAR')")
     public ResponseEntity<MrpCorridaResponse> ejecutar(@Valid @RequestBody(required = false) EjecutarMrpRequest request) {
         return ResponseEntity.ok(mrpService.ejecutarMrp(request));
+    }
+
+    /** Libera una orden planificada para ejecutarla, la cancela o la devuelve a planificada. */
+    @PatchMapping("/ordenes/{id}/estado")
+    @PreAuthorize("hasAuthority('PERMISO_MRP_EJECUTAR')")
+    public MrpDtos.OrdenPlanificadaResponse cambiarEstadoOrden(@PathVariable Long id,
+            @Valid @RequestBody MrpDtos.CambiarEstadoOrdenRequest request) {
+        return mrpService.cambiarEstadoOrden(id, request.estado());
     }
 
     @GetMapping("/corridas")

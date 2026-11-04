@@ -166,14 +166,6 @@ describe('EjecucionMrpPage Component', () => {
     expect(component.modalNuevaVisible()).toBe(true);
   });
 
-  it('debe abrir el modal de detalle con la corrida seleccionada', () => {
-    const seleccionada = mockCorridas[0];
-    component.verDetalleCorrida(seleccionada);
-
-    expect(component.corridaSeleccionada()).toEqual(seleccionada);
-    expect(component.modalDetalleVisible()).toBe(true);
-  });
-
   it('debe manejar error al cargar corridas', () => {
     mockMrpService.getCorridas.mockReturnValue(
       throwError(() => ({ error: { message: 'Error de servidor' } }))

@@ -15,6 +15,7 @@ import { TableModule } from 'primeng/table';
 import { SelectModule } from 'primeng/select';
 import { TooltipModule } from 'primeng/tooltip';
 import { ToastModule } from 'primeng/toast';
+import { MessageService } from 'primeng/api';
 import { AuthService } from '@core/auth/auth.service';
 import { Permissions } from '@core/permissions/permission.constants';
 import { MrpService } from '../../services/mrp.service';
@@ -25,7 +26,6 @@ import {
   OrdenPlanificadaResponse,
 } from '../../models/mrp.models';
 import { NuevaCorridaDialog } from '../components/nueva-corrida-dialog';
-import { CorridaDetalleDialog } from '../components/corrida-detalle-dialog';
 import { LegiblePipe } from '@shared/pipes/legible.pipe';
 
 interface OpcionSelect {
@@ -49,7 +49,6 @@ type TabConsola = 'matriz' | 'ordenes' | 'excepciones';
     TooltipModule,
     ToastModule,
     NuevaCorridaDialog,
-    CorridaDetalleDialog,
   ],
   templateUrl: './ejecucion-mrp.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -57,6 +56,7 @@ type TabConsola = 'matriz' | 'ordenes' | 'excepciones';
 export class EjecucionMrpPage implements OnInit {
   private readonly mrpService = inject(MrpService);
   private readonly auth = inject(AuthService);
+  private readonly mensajes = inject(MessageService);
 
   readonly canEjecutar = computed(() => {
     return (
@@ -77,7 +77,6 @@ export class EjecucionMrpPage implements OnInit {
 
   // Modales
   readonly modalNuevaVisible = signal(false);
-  readonly modalDetalleVisible = signal(false);
 
   // Consola integrada de la corrida seleccionada
   readonly corridaSeleccionada = signal<MrpCorridaResponse | null>(null);
@@ -87,6 +86,7 @@ export class EjecucionMrpPage implements OnInit {
   // Datos de la corrida en la consola
   readonly matriz = signal<MrpMatrizFilaResponse[]>([]);
   readonly ordenes = signal<OrdenPlanificadaResponse[]>([]);
+  readonly ordenEnCurso = signal<number | null>(null);
   readonly excepciones = signal<MensajeExcepcionResponse[]>([]);
 
   // Filtros internos de la consola
@@ -270,16 +270,19 @@ export class EjecucionMrpPage implements OnInit {
     });
   }
 
-  verDetalleModal(corrida: MrpCorridaResponse, event?: Event): void {
-    if (event) {
-      event.stopPropagation();
-    }
-    this.corridaSeleccionada.set(corrida);
-    this.modalDetalleVisible.set(true);
-  }
-
-  verDetalleCorrida(corrida: MrpCorridaResponse, event?: Event): void {
-    this.verDetalleModal(corrida, event);
+  /** Liberar una orden es de quien ejecuta el MRP: ya se puede comprar o fabricar. */
+  cambiarEstadoOrden(orden: OrdenPlanificadaResponse, estado: OrdenPlanificadaResponse['estado']): void {
+    this.ordenEnCurso.set(orden.id);
+    this.mrpService.cambiarEstadoOrden(orden.id, estado).subscribe({
+      next: (actualizada) => {
+        this.ordenEnCurso.set(null);
+        this.ordenes.update((lista) => lista.map((o) => (o.id === actualizada.id ? actualizada : o)));
+      },
+      error: () => {
+        this.ordenEnCurso.set(null);
+        this.mensajes.add({ severity: 'error', summary: 'No se pudo cambiar la orden', detail: 'Inténtalo de nuevo.' });
+      },
+    });
   }
 
   limpiarFiltros(): void {

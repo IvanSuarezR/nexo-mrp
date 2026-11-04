@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -713,6 +714,25 @@ class MrpIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isUnauthorized());
+
+        // Liberar una orden es de quien ejecuta el MRP
+        String liberar = "{\"estado\":\"LIBERADA\"}";
+        mockMvc.perform(patch("/api/mrp/ordenes/1/estado")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(liberar))
+                .andExpect(status().isUnauthorized());
+        for (String token : List.of(tokenSinPermiso, tokenSoloReportes)) {
+            mockMvc.perform(patch("/api/mrp/ordenes/1/estado")
+                            .header("Authorization", "Bearer " + token)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(liberar))
+                    .andExpect(status().isForbidden());
+        }
+        mockMvc.perform(patch("/api/mrp/ordenes/1/estado")
+                        .header("Authorization", "Bearer " + tokenPlanificador)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
 
         // Petición con usuario sin permiso PERMISO_MRP_EJECUTAR -> 403 Forbidden
         mockMvc.perform(post("/api/mrp/ejecutar")

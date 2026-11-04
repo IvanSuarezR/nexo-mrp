@@ -51,6 +51,8 @@ import bo.edu.uagrm.nexomrp.settings.ParametroSistemaRepository;
 @Transactional(readOnly = true)
 public class MrpService {
 
+    private static final DateTimeFormatter FECHA_MENSAJE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
     private final MrpCorridaRepository corridaRepository;
     private final MrpMatrizPeriodoRepository matrizRepository;
     private final OrdenPlanificadaMrpRepository ordenRepository;
@@ -170,6 +172,15 @@ public class MrpService {
                 .stream().map(OrdenPlanificadaResponse::from).toList();
     }
 
+    /** El Hibernate multi-tenant ya limita la orden a la empresa de la sesión: la de otra da 404. */
+    @Transactional
+    public OrdenPlanificadaResponse cambiarEstadoOrden(Long ordenId, EstadoOrdenMrp estado) {
+        OrdenPlanificadaMrp orden = ordenRepository.findById(ordenId)
+                .orElseThrow(() -> new NotFoundException("Orden planificada no encontrada: " + ordenId));
+        orden.setEstado(estado);
+        return OrdenPlanificadaResponse.from(ordenRepository.save(orden));
+    }
+
     public List<MensajeExcepcionResponse> obtenerExcepciones(Long corridaId) {
         Long empresaId = resolveTenantId();
         corridaRepository.findByIdAndEmpresaId(corridaId, empresaId)
@@ -198,7 +209,7 @@ public class MrpService {
 
         String codigo = (request != null && request.codigo() != null && !request.codigo().isBlank())
                 ? request.codigo().trim()
-                : "MRP-" + DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(ZoneOffset.UTC).format(Instant.now());
+                : "MRP-" + DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(java.time.ZoneId.of("America/La_Paz")).format(Instant.now());
 
         TipoCorrida tipo = (request != null && "SIMULACION".equalsIgnoreCase(request.tipo()))
                 ? TipoCorrida.SIMULACION
@@ -400,8 +411,8 @@ public class MrpService {
                                 articulo,
                                 "LEAD_TIME_VENCIDO",
                                 "El requerimiento para el artículo " + articulo.getCodigo()
-                                        + " en la semana " + p.semana() + " requiere liberación el " + fechaLiberacion
-                                        + ", fecha vencida respecto a hoy (" + hoy + ")."
+                                        + " en la semana " + p.semana() + " requiere liberación el " + FECHA_MENSAJE.format(fechaLiberacion)
+                                        + ", fecha vencida respecto a hoy (" + FECHA_MENSAJE.format(hoy) + ")."
                         ));
                     }
 

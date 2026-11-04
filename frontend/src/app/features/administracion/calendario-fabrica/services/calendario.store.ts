@@ -362,7 +362,7 @@ export class CalendarioStore {
         this.excepciones.set(data ?? []);
         this.loading.set(false);
       },
-      error: (err) => {
+      error: () => {
         this.error.set('No se pudo cargar el calendario de fábrica.');
         this.loading.set(false);
       },

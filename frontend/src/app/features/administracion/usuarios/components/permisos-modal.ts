@@ -309,7 +309,8 @@ export class PermisosModal {
   togglePermission(id: number, checked: boolean): void {
     if (this.isReadOnly()) return;
     const set = new Set(this.selectedIds());
-    checked ? set.add(id) : set.delete(id);
+    if (checked) set.add(id);
+    else set.delete(id);
     this.selectedIds.set([...set]);
   }
 

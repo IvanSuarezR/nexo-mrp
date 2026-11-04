@@ -30,7 +30,7 @@ oscuro, guía, sin conexión y cámara. **No se leyó un código real**: la cám
 | **Usabilidad** | axe (WCAG 2.1 AA): 0 incumplimientos en 23 pantallas, en claro y oscuro. Letra mínima de 12 px, 44 px en táctil, 375 y 1280 px sin desbordes | Lector de pantalla real, sin probar |
 | **Fiabilidad** | Reintento de consultas ante cortes de Cloud Run, módulo que no carga se recupera solo, logo que falla no tira el tema, respaldos y restauración | Respaldo automático en producción (requisito 6) |
 | **Seguridad** | JWT con revocación, BCrypt, RBAC en el servidor, multi-tenant, bitácora inmutable, límite de intentos, `npm audit` sin vulnerabilidades. Ahora CSP, HSTS y demás cabeceras en la web | Análisis de dependencias del backend y prueba de penetración, sin hacer |
-| **Mantenibilidad** | 302 pruebas de backend, 285 de frontend y 30 de la app. Dominios separados con reglas de fronteras. Lint sin errores | `informes.component` (2400 y 1600 líneas) concentra cuatro pantallas; quedan 103 avisos de lint, sobre todo `any` |
+| **Mantenibilidad** | 302 pruebas de backend, 285 de frontend y 30 de la app. Dominios separados con reglas de fronteras. Lint sin errores | Archivos grandes: `SaasService` (1210), `catalogo-reportes.html` (1242), `bom` y `articulo-detalle-dialog` (unas 800). Quedan 76 avisos de lint, sobre todo `any` |
 | **Portabilidad** | Docker, perfiles `local`, `test` y `postgres`, Cloud Run sin ataduras en el código salvo el almacenamiento, que también funciona con archivos locales; APK por arquitectura | |
 
 ## Defectos que encontró esta verificación
@@ -44,6 +44,7 @@ oscuro, guía, sin conexión y cámara. **No se leyó un código real**: la cám
 | Web | Etiquetas de PrimeNG en inglés ("First Page") y números `1,505.00` | `primeng-es.ts` y `LOCALE_ID` `es-BO`: `1.505,00` |
 | App | Las tarjetas de módulos se desbordaban 11 px con la descripción en dos líneas; solo se ve en un teléfono real | Altura medida y proporcional a la letra del teléfono |
 | App | El aviso de permiso de cámara chocaba con el visor; `24667.05` | Sin visor si hay error; `24.667,05` |
+| Reportes | Un solo componente de 4000 líneas con cuatro pantallas y código muerto; dictado duplicado; barras de los gráficos sin teclado | Página, cuatro pestañas (`components/`) y `QbeEstado`; `core/voz/dictado.ts`; barras con teclado |
 
 ## Cómo repetirlo
 

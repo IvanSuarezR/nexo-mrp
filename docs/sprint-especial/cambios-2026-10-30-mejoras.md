@@ -350,6 +350,10 @@ llamada HTTP de la web con los controladores, porque ese desajuste fue la causa 
 
 ## Verificación del 03/11
 
+`features/reportes` ya no es un solo componente de 4000 líneas: `pages/informes.component` es la página con sus pestañas,
+cada pestaña vive en `components/` y `services/qbe-estado.ts` guarda la consulta que comparten Consultas QBE y Tablero BI.
+Cada pestaña se crea la primera vez que se abre y conserva su estado al volver.
+
 Requisito por requisito, con los criterios de calidad y los defectos que encontró:
 [verificacion-requisitos-y-calidad.md](verificacion-requisitos-y-calidad.md).
 

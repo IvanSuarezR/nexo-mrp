@@ -231,7 +231,8 @@ export class NuevoRolModal {
 
   togglePermission(id: number, checked: boolean): void {
     const set = new Set(this.selectedPermissionIds());
-    checked ? set.add(id) : set.delete(id);
+    if (checked) set.add(id);
+    else set.delete(id);
     this.selectedPermissionIds.set([...set]);
   }
 

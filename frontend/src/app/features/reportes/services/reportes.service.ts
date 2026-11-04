@@ -213,12 +213,6 @@ export class ReportesService {
   // Métodos Nivel 3: Tablero Analítico y Business Intelligence (BI)
   // =========================================================================
 
-  getDashboardBi(): Observable<import('../models/reportes.models').BiDashboardResponse> {
-    return this.http.get<import('../models/reportes.models').BiDashboardResponse>(
-      `${this.baseUrl}/bi/dashboard`
-    );
-  }
-
   // =========================================================================
   // Métodos Nivel 4: Asistente de Reportes por Voz & IA
   // =========================================================================

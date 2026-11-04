@@ -631,7 +631,6 @@ export class ArticuloDetalleDialog {
     });
 
     effect(() => {
-      const art = this.articulo();
       if (!this.canEditar()) {
         this.planificacionForm.disable();
       } else {
@@ -721,7 +720,7 @@ export class ArticuloDetalleDialog {
     };
 
     this.articulosService.updateParametrosPlanificacion(art.id, req).subscribe({
-      next: (resp) => {
+      next: () => {
         this.savingPlanificacion.set(false);
         this.sinParametros.set(false);
         this.messageService.add({

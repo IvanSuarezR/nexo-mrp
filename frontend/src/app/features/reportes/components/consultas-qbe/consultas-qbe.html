@@ -1,0 +1,464 @@
+<div class="space-y-4 animate-fade-in">
+  <!-- Consulta Dinámica QBE en Lenguaje Natural -->
+  <div class="bg-slate-900 rounded-2xl p-5 text-white shadow-xs border border-slate-800">
+    <div class="space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-meta font-bold bg-slate-800 text-brand border border-slate-700">
+            <i class="pi pi-search text-meta"></i>
+            Query By Example
+          </span>
+          <h2 class="text-sm sm:text-base font-bold text-white tracking-tight">Consultas Dinámicas en Lenguaje Natural</h2>
+        </div>
+        <span class="text-meta text-slate-400 hidden sm:inline">Traduce expresiones cotidianas a consultas estructuradas y visualizaciones</span>
+      </div>
+
+      <!-- Barra de Búsqueda / Prompt QBE -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+        <div class="relative flex-1">
+          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <i class="pi pi-search text-sm"></i>
+          </div>
+          <input
+            type="text"
+            [(ngModel)]="q.qbePromptIa"
+            (keyup.enter)="q.interpretarPromptIa()"
+            placeholder="Escribe tu consulta, ej: Artículos fabricados clase A con lead time mayor a 3 días..."
+            class="w-full pl-10 pr-24 py-2.5 bg-slate-800 hover:bg-slate-800/80 focus:bg-slate-800 border border-slate-700 focus:border-brand rounded-xl text-xs sm:text-sm text-white placeholder-slate-400 outline-none transition-all shadow-inner"
+          />
+          @if (vozDisponible) {
+            <button
+              type="button"
+              (click)="q.dictarPromptQbe()"
+              [attr.aria-label]="q.qbeDictandoPrompt() ? 'Escuchando dictado...' : 'Dictar por voz'" [pTooltip]="q.qbeDictandoPrompt() ? 'Escuchando dictado...' : 'Dictar por voz'"
+              tooltipPosition="top"
+              class="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg flex items-center justify-center transition-all cursor-pointer"
+              [class.bg-red-500]="q.qbeDictandoPrompt()"
+              [class.text-white]="q.qbeDictandoPrompt()"
+              [class.animate-pulse]="q.qbeDictandoPrompt()"
+              [class.bg-slate-700]="!q.qbeDictandoPrompt()"
+              [class.hover:bg-slate-600]="!q.qbeDictandoPrompt()"
+              [class.text-slate-200]="!q.qbeDictandoPrompt()"
+            >
+              <i class="pi pi-microphone text-xs"></i>
+            </button>
+          }
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            (click)="q.interpretarPromptIa()"
+            [disabled]="q.qbeInterpretandoIa() || !q.qbePromptIa().trim()"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-brand hover:bg-brand-strong text-brand-contrast rounded-xl text-xs font-semibold cursor-pointer disabled:opacity-50 transition-all shadow-xs"
+          >
+            <i class="pi pi-search text-xs" [class.animate-spin]="q.qbeInterpretandoIa()"></i>
+            <span>{{ q.qbeInterpretandoIa() ? 'Interpretando...' : 'Consultar' }}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sugerencias Rápidas en Chips -->
+      <div class="flex flex-wrap items-center gap-1.5 pt-1">
+        <span class="text-meta font-semibold text-slate-400 mr-1">Ejemplos:</span>
+        @for (sug of q.qbeSugerenciasIa(); track sug) {
+          <button
+            type="button"
+            (click)="q.aplicarSugerenciaQbe(sug)"
+            class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-meta text-slate-300 hover:text-white transition-all cursor-pointer inline-flex items-center gap-1"
+          >
+            <span>{{ sug }}</span>
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Consultas guardadas de la empresa -->
+  @if (q.qbeConsultasGuardadas().length > 0) {
+    <div data-testid="qbe-guardadas" class="flex flex-wrap items-center gap-1.5">
+      <span class="text-meta font-semibold text-muted mr-1">Mis consultas:</span>
+      @for (c of q.qbeConsultasGuardadas(); track c.id) {
+        <span class="inline-flex items-center rounded-lg border border-line bg-card text-meta text-ink">
+          <button
+            type="button"
+            (click)="q.aplicarConsultaGuardadaQbe(c)"
+            [attr.aria-label]="c.descripcion || undefined" [pTooltip]="c.descripcion || undefined"
+            tooltipPosition="top"
+            class="px-2.5 py-1 cursor-pointer hover:text-brand"
+          >
+            <i class="pi pi-bookmark text-meta mr-1"></i>{{ c.nombre }}
+          </button>
+          @if (q.qbeBorrandoId() === c.id) {
+            <button type="button" (click)="q.eliminarConsultaGuardadaQbe(c)" class="px-2 py-1 font-semibold text-red-600 cursor-pointer">
+              Borrar
+            </button>
+            <button type="button" (click)="q.qbeBorrandoId.set(null)" class="px-2 py-1 text-muted cursor-pointer">
+              Cancelar
+            </button>
+          } @else {
+            <button
+              type="button"
+              (click)="q.qbeBorrandoId.set(c.id)"
+              [attr.aria-label]="'Borrar la consulta ' + c.nombre"
+              class="px-2 py-1 text-muted hover:text-red-600 cursor-pointer"
+            >
+              <i class="pi pi-trash text-meta"></i>
+            </button>
+          }
+        </span>
+      }
+    </div>
+  }
+
+  <!-- La pregunta no se relacionó con ninguna entidad -->
+  @if (q.qbeNoEntendido()) {
+    <div data-testid="qbe-no-entendido" class="rounded-xl border border-amber-200 bg-amber-50 p-3.5 space-y-2">
+      <p class="text-xs font-bold text-amber-900">
+        <i class="pi pi-question-circle mr-1"></i>No entendimos la pregunta
+      </p>
+      <p class="text-meta text-amber-800">
+        Nombra qué quieres ver (artículos, stock, pedidos, plan maestro u órdenes del MRP) y un criterio. Prueba con uno de estos ejemplos:
+      </p>
+      <div class="flex flex-wrap gap-1.5">
+        @for (sug of q.qbeSugerenciasIa(); track sug) {
+          <button
+            type="button"
+            (click)="q.aplicarSugerenciaQbe(sug)"
+            class="px-2.5 py-1 rounded-lg bg-white border border-amber-200 text-meta text-amber-900 hover:bg-amber-100 cursor-pointer"
+          >
+            {{ sug }}
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Explicación y Criterios Inferidos -->
+  @if (q.qbeExplicacionIa()) {
+    <div class="bg-brand-soft border border-line rounded-xl p-3.5 shadow-2xs space-y-2">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex items-start gap-2.5">
+          <div class="w-7 h-7 rounded-lg bg-brand text-brand-contrast flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+            <i class="pi pi-filter text-xs"></i>
+          </div>
+          <div>
+            <p class="text-xs font-bold text-slate-900">{{ q.qbeExplicacionIa() }}</p>
+            <p class="text-meta text-brand flex flex-wrap items-center gap-1.5">
+              <span>Entidad analizada: <strong>{{ q.qbeEntidadActual()?.etiqueta ?? q.qbeEntidadSeleccionada() }}</strong></span>
+              @if (q.qbeMotor() === 'IA') {
+                <span data-testid="qbe-traducido-ia" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 border border-violet-200 font-semibold">
+                  <i class="pi pi-sparkles text-meta"></i>Traducido con IA
+                </span>
+              }
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 self-end sm:self-center">
+          <button
+            type="button"
+            (click)="q.toggleConstructorManual()"
+            class="text-xs font-semibold text-indigo-700 hover:text-indigo-900 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-indigo-200 cursor-pointer shadow-2xs"
+          >
+            <i class="pi" [class.pi-sliders-h]="!q.qbeMostrarConstructorManual()" [class.pi-chevron-up]="q.qbeMostrarConstructorManual()"></i>
+            <span>{{ q.qbeMostrarConstructorManual() ? 'Ocultar Constructor' : 'Ajustar Filtros Manualmente' }}</span>
+          </button>
+
+          <button
+            type="button"
+            (click)="q.limpiarFiltrosQbe()"
+            class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2 py-1 cursor-pointer"
+          >
+            Limpiar
+          </button>
+        </div>
+      </div>
+
+      <!-- Chips de Filtros Activos Inferidos -->
+      @if (q.qbeFiltros().length > 0) {
+        <div class="flex flex-wrap items-center gap-1.5 pt-1">
+          <span class="text-meta font-bold text-indigo-600 uppercase tracking-wider">Así lo entendimos:</span>
+          @for (f of q.qbeFiltros(); track $index; let idx = $index) {
+            <span data-testid="qbe-criterio" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-meta bg-white border border-indigo-200 text-indigo-900 shadow-2xs">
+              <span>{{ q.describirFiltroQbe(f) }}</span>
+              <button
+                type="button"
+                (click)="q.eliminarFiltroQbe(idx); q.ejecutarConsultaQbe()"
+                class="text-muted hover:text-red-500 cursor-pointer ml-0.5"
+                aria-label="Quitar filtro"
+              >
+                <i class="pi pi-times text-meta"></i>
+              </button>
+            </span>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Constructor Manual de Consultas QBE (Desplegable) -->
+  @if (q.qbeMostrarConstructorManual() || (!q.qbeExplicacionIa() && q.qbeFiltros().length > 0)) {
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Ajuste Manual de Criterios QBE</h3>
+          <p class="text-xs text-slate-500">Selecciona o cambia la entidad fabril y compone condiciones relacionales</p>
+        </div>
+
+        <!-- Botones de Acción -->
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            (click)="q.exportarQbeCsv()"
+            [disabled]="q.qbeLoading() || q.qbeExportando() || !q.qbeResultado()"
+            class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50"
+          >
+            <i class="pi pi-download text-xs"></i>
+            <span>Exportar CSV</span>
+          </button>
+
+          <button
+            type="button"
+            (click)="q.ejecutarConsultaQbe()"
+            [disabled]="q.qbeLoading()"
+            class="inline-flex items-center gap-1.5 h-8 px-4 bg-brand hover:bg-brand-strong text-brand-contrast rounded-lg text-xs font-semibold cursor-pointer shadow-xs"
+          >
+            <i class="pi pi-search text-xs" [class.animate-spin]="q.qbeLoading()"></i>
+            <span>Consultar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Selector de Entidades Fabriles -->
+      <div class="flex flex-wrap gap-2">
+        @for (ent of q.qbeEntidades(); track ent.entidad) {
+          <button
+            type="button"
+            (click)="q.cambiarEntidadQbe(ent.entidad)"
+            [class.bg-brand-soft]="q.qbeEntidadSeleccionada() === ent.entidad"
+            [class.border-line]="q.qbeEntidadSeleccionada() === ent.entidad"
+            [class.text-brand]="q.qbeEntidadSeleccionada() === ent.entidad"
+            class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-all cursor-pointer"
+          >
+            {{ ent.etiqueta }}
+          </button>
+        }
+      </div>
+
+      <!-- Lista de Criterios Manuales -->
+      <div class="space-y-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-meta font-bold text-slate-600 uppercase tracking-wider">Criterios de Filtrado</span>
+          <button
+            type="button"
+            (click)="q.agregarFiltroQbe()"
+            class="text-xs font-semibold text-brand hover:text-brand inline-flex items-center gap-1 cursor-pointer"
+          >
+            <i class="pi pi-plus text-meta"></i>
+            Añadir Criterio
+          </button>
+        </div>
+
+        @for (f of q.qbeFiltros(); track $index; let i = $index) {
+          <div class="flex flex-wrap items-center gap-2 bg-white p-2 rounded-md border border-slate-200">
+            <select
+              [(ngModel)]="f.campo"
+              class="text-xs border border-slate-200 rounded px-2 py-1 bg-white font-medium text-slate-800"
+            >
+              @for (c of q.qbeEntidadActual()?.campos; track c.campo) {
+                <option [value]="c.campo">{{ c.etiqueta }}</option>
+              }
+            </select>
+
+            <select
+              [(ngModel)]="f.operador"
+              class="text-xs border border-slate-200 rounded px-2 py-1 bg-white font-medium text-slate-800"
+            >
+              <option value="CONTIENE">Contiene</option>
+              <option value="IGUAL">Igual a</option>
+              <option value="DIFERENTE">Diferente de</option>
+              <option value="MAYOR_QUE">Mayor que</option>
+              <option value="MENOR_QUE">Menor que</option>
+            </select>
+
+            <input
+              type="text"
+              [(ngModel)]="f.valor"
+              placeholder="Valor a buscar..."
+              class="text-xs border border-slate-200 rounded px-2 py-1 bg-white text-slate-800 flex-1 min-w-[140px]"
+            />
+
+            <button
+              type="button"
+              (click)="q.eliminarFiltroQbe(i)"
+              class="text-muted hover:text-red-600 p-1 cursor-pointer"
+              aria-label="Eliminar filtro"
+            >
+              <i class="pi pi-trash text-xs"></i>
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Barra de Acciones Global de la Consulta QBE (cuando el constructor está oculto) -->
+  @if (!q.qbeMostrarConstructorManual() && q.qbeExplicacionIa()) {
+    <div class="flex items-center justify-between bg-white px-4 py-2.5 rounded-xl border border-slate-200 shadow-2xs">
+      <div class="flex items-center gap-2 text-xs text-slate-600">
+        <span class="font-medium">Entidad consultada:</span>
+        <span class="font-semibold text-slate-900 bg-slate-100 px-2 py-0.5 rounded">{{ q.qbeEntidadActual()?.etiqueta ?? q.qbeEntidadSeleccionada() }}</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          (click)="q.exportarQbeCsv()"
+          [disabled]="q.qbeLoading() || q.qbeExportando() || !q.qbeResultado()"
+          class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50"
+        >
+          <i class="pi pi-download text-xs"></i>
+          <span>Exportar CSV</span>
+        </button>
+
+        <button
+          type="button"
+          (click)="q.ejecutarConsultaQbe()"
+          [disabled]="q.qbeLoading()"
+          class="inline-flex items-center gap-1.5 h-8 px-4 bg-brand hover:bg-brand-strong text-brand-contrast rounded-lg text-xs font-semibold cursor-pointer shadow-xs"
+        >
+          <i class="pi pi-search text-xs" [class.animate-spin]="q.qbeLoading()"></i>
+          <span>Refrescar</span>
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- Indicador visual de carga QBE -->
+  @if (q.qbeLoading()) {
+    <div class="bg-white p-8 rounded-xl border border-slate-200 text-center text-slate-500 text-xs shadow-2xs">
+      <i class="pi pi-spin pi-spinner text-2xl text-brand mb-2"></i>
+      <p class="font-semibold text-slate-800">Consultando registros fabriles...</p>
+      <p class="text-meta text-muted mt-0.5">Analizando criterios del inquilino y estructurando datos</p>
+    </div>
+  } @else if (q.qbeResultado()) {
+    <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden space-y-0">
+      <!-- Cabecera de la Tabla de Resultados QBE -->
+      <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <i class="pi pi-table text-brand text-sm"></i>
+          <span class="text-xs text-slate-700">
+            Resultado de la Consulta: <strong class="text-slate-900">{{ q.qbeResultado()?.totalRegistros }} registros encontrados</strong>
+            @if (q.qbeHayFilasOcultas()) {
+              <span class="text-muted"> · se muestran los primeros 100; la descarga trae hasta 5000</span>
+            }
+          </span>
+        </div>
+
+        <!-- Acciones de Resultados: guardar, descargar y llevar al tablero BI -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            data-testid="qbe-guardar"
+            (click)="q.abrirGuardarConsultaQbe()"
+            class="inline-flex items-center gap-1.5 h-8 px-3 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-semibold cursor-pointer shadow-2xs"
+          >
+            <i class="pi pi-bookmark text-xs"></i>
+            <span>Guardar consulta</span>
+          </button>
+
+          <div class="inline-flex items-center rounded-lg border border-slate-200 bg-white shadow-2xs overflow-hidden" role="group" aria-label="Descargar el resultado">
+            <span class="px-2.5 text-meta text-slate-500"><i class="pi pi-download text-meta mr-1"></i>Descargar</span>
+            @for (f of q.formatosExportacionQbe; track f.formato) {
+              <button
+                type="button"
+                (click)="q.exportarQbe(f.formato)"
+                [disabled]="q.qbeExportando()"
+                class="h-8 px-2.5 border-l border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer disabled:opacity-50"
+              >
+                {{ f.etiqueta }}
+              </button>
+            }
+          </div>
+
+          <button
+            type="button"
+            (click)="q.irATableroBi('barras')"
+            class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-brand hover:bg-brand-strong text-brand-contrast rounded-lg text-xs font-semibold cursor-pointer shadow-xs transition-colors"
+          >
+            <i class="pi pi-chart-bar text-xs"></i>
+            <span>Visualizar en Tablero BI</span>
+            <i class="pi pi-arrow-right text-meta"></i>
+          </button>
+        </div>
+      </div>
+
+      @if (q.qbeMostrarGuardar()) {
+        <form
+          data-testid="qbe-form-guardar"
+          (ngSubmit)="q.guardarConsultaQbe()"
+          class="px-4 py-3 border-b border-slate-200 flex flex-col sm:flex-row sm:items-end gap-2"
+        >
+          <label class="flex-1 text-xs font-semibold text-slate-700">
+            Nombre de la consulta
+            <input
+              type="text"
+              name="nombreConsulta"
+              maxlength="120"
+              [ngModel]="q.qbeNombreGuardar()"
+              (ngModelChange)="q.qbeNombreGuardar.set($event)"
+              placeholder="Ej.: Materiales comprados clase A"
+              class="mt-1 w-full h-9 px-3 border border-slate-200 rounded-lg text-xs font-normal bg-white text-slate-800 outline-none focus:border-brand"
+            />
+          </label>
+          <div class="flex gap-2">
+            <button
+              type="submit"
+              [disabled]="q.qbeGuardando() || !q.qbeNombreGuardar().trim()"
+              class="h-9 px-4 bg-brand hover:bg-brand-strong text-brand-contrast rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50"
+            >
+              {{ q.qbeGuardando() ? 'Guardando…' : 'Guardar' }}
+            </button>
+            <button
+              type="button"
+              (click)="q.qbeMostrarGuardar.set(false)"
+              class="h-9 px-3 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
+            >
+              Cancelar
+            </button>
+          </div>
+        </form>
+      }
+
+      <!-- Tabla de Datos Relacionales Pura -->
+      <div class="overflow-x-auto max-h-[500px]">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-slate-50 text-meta font-semibold text-slate-600 uppercase border-b border-slate-200 sticky top-0 z-10">
+            <tr>
+              @for (col of q.qbeResultado()?.columnas; track col) {
+                <th class="px-3.5 py-2.5">{{ q.etiquetaCampoQbe(col) }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (fila of q.qbeFilasTabla(); track $index) {
+              <tr class="border-b border-slate-100 hover:bg-slate-50/70 transition-colors">
+                @for (col of q.qbeResultado()?.columnas; track col) {
+                  <td class="px-3.5 py-2 text-slate-800">{{ q.valorCeldaQbe(col, fila[col]) }}</td>
+                }
+              </tr>
+            } @empty {
+              <tr>
+                <td [attr.colspan]="q.qbeResultado()?.columnas?.length || 1" class="text-center py-8 text-slate-500 text-xs">
+                  <i class="pi pi-inbox text-2xl text-slate-300 block mb-1"></i>
+                  No se encontraron registros que coincidan con los criterios de búsqueda.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>

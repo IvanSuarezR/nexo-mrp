@@ -9,9 +9,15 @@ La base PostgreSQL se crea una sola vez si no existe. En ejecuciones posteriores
 - Proyecto: `grupo8-mrp`
 - Region: `us-central1`
 - Cloud SQL: PostgreSQL 17, `db-f1-micro`, 10 GB, una zona, sin alta disponibilidad
-- Cloud Run backend: minimo segun `CLOUD_RUN_MIN_INSTANCES` (0 o 1), maximo 1 instancia, 512 MiB, facturacion por solicitud
-- Cloud Run frontend: minimo segun `CLOUD_RUN_MIN_INSTANCES` (0 o 1), maximo 1 instancia, 256 MiB, facturacion por solicitud
+- Cloud Run backend: minimo segun `CLOUD_RUN_MIN_INSTANCES` (0 o 1), maximo 1 instancia, 1 GiB, facturacion por solicitud
+- Cloud Run frontend: minimo segun `CLOUD_RUN_MIN_INSTANCES` (0 o 1), maximo 2 instancias, 256 MiB, facturacion por solicitud
 - Artifact Registry: `nexomrp`
+
+El backend usa 1 GiB desde el 04/11/2026. Con 512 MiB vivia al 90-99 % incluso en reposo y Cloud Run lo reinicio cinco veces en dos dias, con exportaciones o durante la carga de datos de demostracion; cada reinicio deja unos 18 s de espera. Despues de desplegar, revisa que no vuelva a pasar:
+
+```bash
+gcloud logging read 'resource.type="cloud_run_revision" AND textPayload:"Memory limit"' --project grupo8-mrp --limit 10
+```
 
 ## Secretos de GitHub Actions
 
@@ -61,7 +67,7 @@ lee los secretos con `roles/secretmanager.secretAccessor` del proyecto y escribe
 
 ## Costos aproximados
 
-Durante las presentaciones del 12 y 13 de octubre de 2026, la variable de GitHub Actions `CLOUD_RUN_MIN_INSTANCES` vale `1` y Cloud Run mantiene una instancia de cada servicio lista. Ambos usan facturacion por solicitud: las instancias inactivas se cobran a la tarifa reducida de reposo. Con 1 vCPU y 512 MiB para el backend, la tarifa de reposo es aproximadamente **0,32 USD por dia antes de la capa gratuita**; con 1 vCPU y 256 MiB para el frontend es aproximadamente **0,27 USD por dia antes de la capa gratuita**. El cargo real depende de los creditos gratuitos disponibles y del trafico. Cloud Build y Artifact Registry tienen cuotas gratuitas pequenas, pero pueden cobrar si se exceden.
+Durante las presentaciones del 12 y 13 de octubre de 2026, la variable de GitHub Actions `CLOUD_RUN_MIN_INSTANCES` vale `1` y Cloud Run mantiene una instancia de cada servicio lista. Ambos usan facturacion por solicitud: las instancias inactivas se cobran a la tarifa reducida de reposo. Con 1 vCPU y 1 GiB para el backend, la tarifa de reposo es aproximadamente **0,43 USD por dia antes de la capa gratuita**; con 1 vCPU y 256 MiB para el frontend es aproximadamente **0,27 USD por dia antes de la capa gratuita**. El cargo real depende de los creditos gratuitos disponibles y del trafico. Cloud Build y Artifact Registry tienen cuotas gratuitas pequenas, pero pueden cobrar si se exceden.
 
 Cloud SQL no tiene una capa gratuita permanente. En `us-central1`, el computo de `db-f1-micro` cuesta aproximadamente **7,67 USD por 730 horas** y 10 GiB de SSD aproximadamente **3,40 USD por 730 horas**; las copias de seguridad y otros cargos son adicionales. La instancia actual tiene copias diarias activadas y conserva siete.
 

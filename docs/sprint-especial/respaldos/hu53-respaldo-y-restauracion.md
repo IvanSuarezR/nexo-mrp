@@ -57,13 +57,14 @@ empresa antes de escribir.
 ## Respaldos automáticos
 
 El Admin elige frecuencia (diaria o cada lunes), hora (zona `America/La_Paz`) y cuántos conservar; los
-más antiguos se eliminan solos. Un reloj interno revisa cada 15 minutos; como en Cloud Run sin
-instancias activas el reloj no corre, también se puede disparar con **Cloud Scheduler**:
+más antiguos se eliminan solos. Un reloj interno revisa cada 15 minutos, pero en Cloud Run sin
+instancias activas no corre. Por eso en producción lo dispara cada hora **Cloud Scheduler**, con el job
+`nexomrp-respaldos` (activo desde el 03/11/2026). Para crearlo en otro proyecto:
 
 ```bash
 TOKEN="$(gcloud secrets versions access latest --secret=nexomrp-respaldos-token)"
 gcloud scheduler jobs create http nexomrp-respaldos \
-  --location=us-central1 --schedule="*/30 * * * *" --time-zone="America/La_Paz" \
+  --location=us-central1 --schedule="0 * * * *" --time-zone="America/La_Paz" \
   --uri="https://nexomrp-backend-fetez4wexa-uc.a.run.app/api/plataforma/respaldos/programados" \
   --http-method=POST --headers="X-Programador-Token=${TOKEN}"
 ```

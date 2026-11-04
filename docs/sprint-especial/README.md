@@ -82,7 +82,7 @@ La más reciente, requisito por requisito y con los criterios de calidad, está 
 
 - **Paso a producción**: PR `staging-main` → `main` con aprobación del equipo. Requiere los secretos de
   GitHub `STRIPE_SECRET_KEY`, `STRIPE_PUBLIC_KEY`, `SUPER_ADMIN_EMAIL` y `SUPER_ADMIN_PASSWORD`.
-- **Cloud Scheduler** para los respaldos automáticos con Cloud Run sin instancias activas: habilitar la
+- **Cloud Scheduler** para los respaldos automáticos: activo desde el 03/11/2026 (`nexomrp-respaldos`). Para otro proyecto: habilitar la
   API y crear el job (comando en la guía de respaldos).
 - Fuera del alcance de este sprint: librería de Python para análisis de datos, RLS de PostgreSQL (comentada en `V14`) y RBAC por
   componente de interfaz (tablas `formulario_vista` / `componente_ui` sin API).

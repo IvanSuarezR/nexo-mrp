@@ -118,11 +118,11 @@ Usan las mismas variables `DEMO_*` y `SUPER_ADMIN_*`, y Playwright se instala ap
   repetición, para recalcular la clase ABC y las corridas con el costo real, también agregó 0 movimientos y dejó
   `MRP-2026-S45-B` con 474 órdenes (antes 495, porque los kits ya no generan orden) y 4 corridas. Imprenta y Plásticos no
   se recargan por estar suspendida y vencida, así que conservan su clase ABC anterior.
-- **Recorrido final ([run 41728427226](https://github.com/IvanSuarezR/nexo-mrp/actions/runs/41728427226), sobre `787cec6`):**
-  25 cuentas y 339 vistas en 12 minutos, con 0 anotaciones: sin errores de la API ni de consola, sin peticiones de más de
+- **Recorrido final ([run 41762368550](https://github.com/IvanSuarezR/nexo-mrp/actions/runs/41762368550), sobre `fdc7db6`):**
+  25 cuentas y 339 vistas en 12 minutos, con 0 anotaciones y sin bloqueos de la CSP: sin errores de la API ni de consola, sin peticiones de más de
   8 s, sin códigos internos, sin tablas ni botones que no quepan a 1280 px y sin desbordes a 375 px. El Capital Total de
-  Muebles Chiquitanos es BOB 427.370,27, igual al cálculo independiente sobre la misma carga. En ese recorrido Cloud Run
-  relevó la instancia del frontend y no hubo ningún 429 ni 5xx.
+  Muebles Chiquitanos es BOB 427.370,27, igual al cálculo independiente sobre la misma carga. En el recorrido anterior
+  (`787cec6`) Cloud Run relevó la instancia del frontend y no hubo ningún 429 ni 5xx.
 - **Comprobado en la nube:** respaldos en el bucket (manual y automático), bitácora íntegra y caja negra con clave
   (300 registros comparados, 0 diferencias, 2 s), exportaciones a Excel y PDF, y empresas bloqueadas con su mensaje.
 - **La consola muestra 14 empresas:** las trece de la tabla y Empresa Principal Demo, que ya existía.

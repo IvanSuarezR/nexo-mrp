@@ -72,6 +72,7 @@ public class QbeReportService {
                         List.of(
                                 new QbeCampoMetadato("codigoArticulo", "Código Artículo", "TEXTO", List.of()),
                                 new QbeCampoMetadato("descripcionArticulo", "Descripción Artículo", "TEXTO", List.of()),
+                                new QbeCampoMetadato("tipoArticulo", "Tipo de Artículo", "OPCION", List.of("MATERIA_PRIMA", "COMPONENTE", "SUBENSAMBLE", "PRODUCTO_TERMINADO")),
                                 new QbeCampoMetadato("codigoAlmacen", "Código Almacén", "TEXTO", List.of()),
                                 new QbeCampoMetadato("nombreAlmacen", "Nombre Almacén", "TEXTO", List.of()),
                                 new QbeCampoMetadato("cantidadDisponible", "Cantidad Disponible", "NUMERO", List.of()),
@@ -199,8 +200,8 @@ public class QbeReportService {
 
         switch (entidad) {
             case "INVENTARIO_STOCK" -> {
-                columnasDefinidas = List.of("codigoArticulo", "descripcionArticulo", "codigoAlmacen", "nombreAlmacen", "cantidadDisponible", "cantidadReservada", "clasificacionAbc");
-                sqlSelect.append("SELECT a.codigo, a.descripcion, CAST(alm.id_almacen AS VARCHAR(20)), alm.nombre, s.cantidad_disponible, s.cantidad_reservada, a.clasificacion_abc ");
+                columnasDefinidas = List.of("codigoArticulo", "descripcionArticulo", "tipoArticulo", "codigoAlmacen", "nombreAlmacen", "cantidadDisponible", "cantidadReservada", "clasificacionAbc");
+                sqlSelect.append("SELECT a.codigo, a.descripcion, a.tipo, CAST(alm.id_almacen AS VARCHAR(20)), alm.nombre, s.cantidad_disponible, s.cantidad_reservada, a.clasificacion_abc ");
                 sqlCount.append("SELECT COUNT(s.id_stock) ");
                 sqlFromWhere.append("FROM stock s ")
                         .append("JOIN articulo a ON a.id_articulo = s.id_articulo ")
@@ -209,6 +210,7 @@ public class QbeReportService {
                 aplicarFiltros(sqlFromWhere, params, request.filtros(), Map.of(
                         "codigoArticulo", "a.codigo",
                         "descripcionArticulo", "a.descripcion",
+                        "tipoArticulo", "a.tipo",
                         "codigoAlmacen", "CAST(alm.id_almacen AS VARCHAR(20))",
                         "nombreAlmacen", "alm.nombre",
                         "cantidadDisponible", "s.cantidad_disponible",
@@ -707,6 +709,8 @@ public class QbeReportService {
             entidad = "INVENTARIO_STOCK";
             columnas = List.of("codigoArticulo", "descripcionArticulo", "nombreAlmacen", "cantidadDisponible", "cantidadReservada", "clasificacionAbc");
             agregarClaseAbc(texto, filtros);
+            if (contiene(texto, "producto terminado", "productos terminados")) filtros.add(new QbeFiltro("tipoArticulo", "IGUAL", "PRODUCTO_TERMINADO", null));
+            if (contiene(texto, "materia prima", "materias primas")) filtros.add(new QbeFiltro("tipoArticulo", "IGUAL", "MATERIA_PRIMA", null));
             extraerNumero(texto, "(?:menor a|<|menos de|inferior a)\\s*(\\d+)", "cantidadDisponible", "MENOR_QUE", filtros);
             extraerNumero(texto, "(?:mayor a|>|mas de|superior a)\\s*(\\d+)", "cantidadDisponible", "MAYOR_QUE", filtros);
             String almacen = almacenMencionado(texto, almacenes);
@@ -753,7 +757,8 @@ public class QbeReportService {
             extraerNumero(texto, "(?:ano|anio)\\s*(\\d{4})", "anio", "IGUAL", filtros);
             explicacion.append("Consulta sobre plan maestro de producción (MPS) y cálculo ATP.");
 
-        } else if (contiene(texto, "orden", "compra", "comprar", "produccion", "sugerida", "fabricar", "producir")) {
+        } else if (contiene(texto, "orden", "compra", "comprar", "produccion", "sugerida", "fabricar", "producir")
+                && !contiene(texto, "articulo", "material", "insumo")) {
             entidad = "ORDENES_MRP";
             columnas = List.of("codigoOrden", "codigoArticulo", "descripcionArticulo", "tipoOrden", "cantidadSugerida", "fechaRequerida", "estadoOrden");
             if (contiene(texto, "compra", "comprar")) filtros.add(new QbeFiltro("tipoOrden", "IGUAL", "COMPRA", null));
@@ -762,6 +767,7 @@ public class QbeReportService {
             agregarPeriodo(texto, "fechaLiberacion", filtros);
             if (contiene(texto, "planificada")) filtros.add(new QbeFiltro("estadoOrden", "IGUAL", "PLANIFICADA", null));
             if (contiene(texto, "liberada")) filtros.add(new QbeFiltro("estadoOrden", "IGUAL", "LIBERADA", null));
+            extraerNumero(texto, "(?:mayor a|>|mas de|superior a)\\s*(\\d+)", "cantidadSugerida", "MAYOR_QUE", filtros);
             explicacion.append("Consulta sobre órdenes de compra y producción sugeridas por el motor MRP.");
 
         } else {
@@ -771,8 +777,8 @@ public class QbeReportService {
             if (filtros.isEmpty() && contiene(texto, "mas importante", "mayor valor", "estrategico", "prioritario")) {
                 filtros.add(new QbeFiltro("clasificacionAbc", "IGUAL", "A", null));
             }
-            if (contiene(texto, "fabricado", "producido")) filtros.add(new QbeFiltro("origen", "IGUAL", "FABRICADO", null));
-            if (contiene(texto, "comprado")) filtros.add(new QbeFiltro("origen", "IGUAL", "COMPRADO", null));
+            if (contiene(texto, "fabricado", "producido", "se fabrica")) filtros.add(new QbeFiltro("origen", "IGUAL", "FABRICADO", null));
+            if (contiene(texto, "comprado", "se compra")) filtros.add(new QbeFiltro("origen", "IGUAL", "COMPRADO", null));
             if (contiene(texto, "materia prima", "materias primas")) filtros.add(new QbeFiltro("tipo", "IGUAL", "MATERIA_PRIMA", null));
             if (contiene(texto, "producto terminado", "productos terminados")) filtros.add(new QbeFiltro("tipo", "IGUAL", "PRODUCTO_TERMINADO", null));
             if (contiene(texto, "subensamble")) filtros.add(new QbeFiltro("tipo", "IGUAL", "SUBENSAMBLE", null));

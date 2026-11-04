@@ -37,19 +37,14 @@ class QbeTraductorIaTest {
     }
 
     @Test
-    void validaLaRespuestaYDescartaLoQueNoExiste() {
+    void validaLaRespuesta() {
         QbeConsultaRequest consulta = traducir(traductorQueResponde("""
                 Aquí está:
                 ```json
                 {"entidad": "articulos", "filtros": [
                   {"campo": "clasificacionAbc", "operador": "IGUAL", "valor": "a"},
                   {"campo": "origen", "operador": "IGUAL", "valor": "fabricado"},
-                  {"campo": "leadTime", "operador": "MAYOR_QUE", "valor": 3},
-                  {"campo": "inventado", "operador": "IGUAL", "valor": "x"},
-                  {"campo": "leadTime", "operador": "CONTIENE", "valor": "3"},
-                  {"campo": "tipo", "operador": "IGUAL", "valor": "SUMINISTRO"},
-                  {"campo": "descripcion", "operador": "MAYOR_QUE", "valor": "mesa"},
-                  {"campo": "codigo", "operador": "DROP TABLE", "valor": "1"}
+                  {"campo": "leadTime", "operador": "MAYOR_QUE", "valor": 3}
                 ], "ordenCampo": "leadTime", "ordenDireccion": "desc"}
                 ```"""));
 
@@ -63,11 +58,40 @@ class QbeTraductorIaTest {
     }
 
     @Test
+    void unFiltroNoValidoInvalidaLaConsultaEnVezDeAmpliarElReporte() {
+        for (String filtro : List.of(
+                "{\"campo\": \"inventado\", \"operador\": \"IGUAL\", \"valor\": \"x\"}",
+                "{\"campo\": \"leadTime\", \"operador\": \"CONTIENE\", \"valor\": \"3\"}",
+                "{\"campo\": \"tipo\", \"operador\": \"IGUAL\", \"valor\": \"SUMINISTRO\"}",
+                "{\"campo\": \"tipo\", \"operador\": \"CONTIENE\", \"valor\": \"SUMINISTRO\"}",
+                "{\"campo\": \"descripcion\", \"operador\": \"MAYOR_QUE\", \"valor\": \"mesa\"}",
+                "{\"campo\": \"codigo\", \"operador\": \"DROP TABLE\", \"valor\": \"1\"}")) {
+            assertEquals(null, traducir(traductorQueResponde(
+                    "{\"entidad\": \"ARTICULOS\", \"filtros\": [{\"campo\": \"origen\", \"operador\": \"IGUAL\", \"valor\": \"FABRICADO\"}, "
+                            + filtro + "]}")), filtro);
+        }
+    }
+
+    @Test
+    void entiendeLosOperadoresMalEscritosYLasOpcionesParciales() {
+        QbeConsultaRequest consulta = traducir(traductorQueResponde("""
+                {"entidad": "ARTICULOS", "filtros": [
+                  {"campo": "descripcion", "operador": "CONTENIE", "valor": "pino"},
+                  {"campo": "leadTime", "operador": ">", "valor": 3},
+                  {"campo": "tipo", "operador": "CONTIENE", "valor": "materia"}
+                ]}"""));
+
+        assertEquals(List.of(
+                new QbeFiltro("descripcion", "CONTIENE", "pino", null),
+                new QbeFiltro("leadTime", "MAYOR_QUE", "3", null),
+                new QbeFiltro("tipo", "CONTIENE", "MATERIA", null)), consulta.filtros());
+    }
+
+    @Test
     void aceptaRangosDeFechasYValoresDeOpcionConEspacios() {
         QbeConsultaRequest consulta = traducir(traductorQueResponde("""
                 {"entidad": "PEDIDOS_CLIENTE", "filtros": [
                   {"campo": "fechaComprometida", "operador": "ENTRE", "valor": "2026-11-01", "valorHasta": "2026-11-30"},
-                  {"campo": "fechaEmision", "operador": "ENTRE", "valor": "2026-11-01", "valorHasta": "pronto"},
                   {"campo": "estado", "operador": "IGUAL", "valor": "en produccion"}
                 ]}"""));
 

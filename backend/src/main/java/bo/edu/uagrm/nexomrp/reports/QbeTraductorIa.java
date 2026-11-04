@@ -85,6 +85,7 @@ public class QbeTraductorIa {
             - "qué vamos a producir la próxima semana", "el plan maestro": PLAN_MPS con anio y semanaPeriodo, y cantidadMpsFinal MAYOR_QUE 0.
             - "cuánto hay de pino", "nos queda barniz", "stock de tornillos": INVENTARIO_STOCK con descripcionArticulo CONTIENE y la palabra en singular y sin artículo.
             - "qué está por acabarse", "poco stock": INVENTARIO_STOCK ordenado por cantidadDisponible ASC.
+            - "qué productos terminados tengo", "materias primas en stock": INVENTARIO_STOCK con tipoArticulo.
             - "stock del almacén de terminados", "qué hay en el depósito": INVENTARIO_STOCK con nombreAlmacen IGUAL al nombre exacto de la lista Almacenes.
             - "pedidos atrasados", "vencidos", "no entregados a tiempo": PEDIDOS_CLIENTE con fechaComprometida MENOR_QUE hoy, estado DIFERENTE COMPLETADO y estado DIFERENTE CANCELADO.
             - "pedidos pendientes", "por entregar": PEDIDOS_CLIENTE con estado DIFERENTE COMPLETADO y estado DIFERENTE CANCELADO.
@@ -195,6 +196,8 @@ public class QbeTraductorIa {
                 .append(" (semana ").append(lunes.plusWeeks(1).get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)).append(")")
                 .append(". Semana pasada: ").append(lunes.minusWeeks(1)).append(" a ").append(lunes.minusDays(1))
                 .append(". Este mes: ").append(hoy.withDayOfMonth(1)).append(" a ").append(hoy.withDayOfMonth(hoy.lengthOfMonth()))
+                .append(" (semanas ").append(hoy.withDayOfMonth(1).get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)).append(" a ")
+                .append(hoy.withDayOfMonth(hoy.lengthOfMonth()).get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)).append(")")
                 .append(". Mes pasado: ").append(hoy.minusMonths(1).withDayOfMonth(1)).append(" a ")
                 .append(hoy.withDayOfMonth(1).minusDays(1)).append(".\n");
         datos.append("Almacenes: ").append(almacenes.isEmpty() ? "ninguno" : String.join(", ", almacenes)).append('.');
@@ -213,8 +216,9 @@ public class QbeTraductorIa {
     }
 
     /**
-     * Acepta solo entidades, campos, operadores y valores que existen; los filtros que no cumplen se
-     * descartan. Sin una entidad válida no hay consulta.
+     * Acepta solo entidades, campos, operadores y valores que existen. Un filtro que no cumple invalida la
+     * consulta y responde el intérprete local: sin ese criterio saldría un reporte más amplio con un título
+     * que promete otra cosa ("Stock de pino", con todo el stock).
      */
     static QbeConsultaRequest validar(Map<?, ?> respuesta, List<QbeEntidadMetadato> entidades) {
         String nombre = texto(respuesta.get("entidad")).toUpperCase();
@@ -236,7 +240,8 @@ public class QbeTraductorIa {
                     if (valido != null) {
                         filtros.add(valido);
                     } else {
-                        log.info("Filtro descartado de la traducción: {}", filtro);
+                        log.info("Filtro no válido en la traducción: {}", filtro);
+                        return null;
                     }
                 }
             }
@@ -268,9 +273,22 @@ public class QbeTraductorIa {
         return titulo.length() > 80 ? titulo.substring(0, 80) : titulo;
     }
 
+    /** El modelo a veces escribe mal el operador o usa su equivalente: "CONTENIE", ">". */
+    private static String operador(String texto) {
+        String operador = texto.toUpperCase(Locale.ROOT).replace(' ', '_');
+        return switch (operador) {
+            case "CONTENIE", "CONTAINS", "LIKE", "INCLUYE" -> "CONTIENE";
+            case "=", "==", "IGUAL_A", "ES", "EQUALS" -> "IGUAL";
+            case "!=", "<>", "DISTINTO", "NO_ES", "NO_IGUAL" -> "DIFERENTE";
+            case ">", "MAYOR", "MAYOR_A" -> "MAYOR_QUE";
+            case "<", "MENOR", "MENOR_A" -> "MENOR_QUE";
+            default -> operador;
+        };
+    }
+
     private static QbeFiltro validarFiltro(Map<?, ?> filtro, Map<String, QbeCampoMetadato> campos) {
         QbeCampoMetadato campo = campos.get(texto(filtro.get("campo")));
-        String operador = texto(filtro.get("operador")).toUpperCase();
+        String operador = operador(texto(filtro.get("operador")));
         String valor = texto(filtro.get("valor"));
         String hasta = texto(filtro.get("valorHasta"));
         if (campo == null || !OPERADORES.contains(operador) || valor.isBlank()) {
@@ -290,8 +308,12 @@ public class QbeTraductorIa {
                 }
             }
             case "OPCION" -> {
-                valor = valor.toUpperCase().replace(' ', '_');
-                if (!igualdad || !campo.opciones().contains(valor)) {
+                String opcion = valor.toUpperCase().replace(' ', '_');
+                valor = opcion;
+                // "tipo contiene AJUSTE" abarca los ajustes positivos y los negativos.
+                boolean valida = igualdad ? campo.opciones().contains(opcion)
+                        : operador.equals("CONTIENE") && campo.opciones().stream().anyMatch(o -> o.contains(opcion));
+                if (!valida) {
                     return null;
                 }
             }

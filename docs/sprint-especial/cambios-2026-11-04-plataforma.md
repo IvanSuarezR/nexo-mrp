@@ -136,6 +136,11 @@ La última batería de frases encontró que **"stock del almacén de terminados"
 lo contrario: el modelo dejaba el almacén solo en el título. La instrucción ahora exige que todo lo nombrado quede como filtro, y el
 intérprete local reconoce el almacén por la palabra que lo distingue, aunque venga en plural.
 
+El registro de filtros descartados mostró otra causa: **"nos queda pino" llegaba con el operador `CONTENIE`**, mal escrito por el modelo;
+el filtro se tiraba en silencio y salía todo el stock con el título "Stock de pino". Ahora se aceptan esos errores de escritura, y **un
+filtro que no se entiende invalida la traducción** y responde el intérprete local: nunca un reporte más amplio con un título que promete
+otra cosa. También se suman el tipo de artículo a las existencias ("qué productos terminados tengo") y las semanas de "este mes".
+
 También se comprobó que Ana (Planificador) **solo consulta** el plan maestro y Marco (Jefe de producción) lo edita: es una decisión
 de permisos del Sprint 2 (`V16`), no un defecto, y la ruta reparte así los pasos.
 

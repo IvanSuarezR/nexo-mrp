@@ -25,7 +25,7 @@ docs/
 ├── sprint-1/            planes y auditoría de cobertura del Sprint 1
 ├── sprint-2/            una carpeta por módulo (demanda, producción, mrp, compras, reportes)
 ├── sprint-especial/     requisitos SaaS del Sprint 2.5 y estado por HU
-└── entregables/         documentos .docx entregados al docente
+└── entregables/         ruta de presentación y documentos .docx entregados al docente
 ```
 
 ## Arquitectura

@@ -10,7 +10,7 @@ import urllib.request
 API = os.environ.get('API', 'http://localhost:8080')
 EMAIL = os.environ.get('NL_EMAIL', 'rosa.justiniano@muebleschiquitanos.test')
 CLAVE = os.environ.get('NL_CLAVE', '12345678')
-ESPERA = 9  # El proveedor de IA limita las peticiones por minuto.
+ESPERA = 15  # El proveedor de IA limita los tokens por minuto; con menos, algunas las responde el intérprete local.
 
 FRASES = [
     '¿qué me falta comprar esta semana?',

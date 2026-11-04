@@ -25,7 +25,7 @@ mkdir -p /tmp/e2e && cd /tmp/e2e && npm init -y && npm i playwright && npx playw
 | `sesion.mjs` | Ayuda de los anteriores: abre una sesión, fija tema y tamaño y anota errores | |
 
 `frases_ia.py` usa el Admin de Muebles Chiquitanos; con otra cuenta, `NL_EMAIL` y `NL_CLAVE`. El proveedor de IA limita las
-peticiones por minuto: por eso espera 9 s entre frases. Una respuesta sin título ("Resultado") la dio el intérprete local, no
+peticiones por minuto: por eso espera 15 s entre frases. Una respuesta sin título ("Resultado") la dio el intérprete local, no
 el modelo: revisa la clave o el límite.
 
 Otras pruebas en `scripts/e2e-web/`: `recorrido.mjs` (cada rol y pantalla, sin cambiar datos; también en **Actions › Recorrido

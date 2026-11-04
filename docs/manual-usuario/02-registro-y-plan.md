@@ -59,7 +59,8 @@ limita el volumen, no la planificación. El Super Admin puede cambiar estos valo
 4. Pulsa **Elegir {plan}** en el plan que quieras. Pasas a **2. Paga**; **Cambiar** vuelve a la lista.
 5. En **¿Cómo quieres pagar?** elige:
    - **Tarjeta de Crédito / Débito**: completa los **Datos de la tarjeta**. El plan cambia en cuanto se
-     confirma el pago.
+     confirma el pago. El botón verde del campo, si aparece, es **Link**, la billetera de Stripe: guarda tu
+     tarjeta para otros comercios y no hace falta para pagar.
    - **Transferencia Bancaria / QR**: escanea el QR con la app de tu banco, o transfiere a la cuenta
      indicada (banco, titular, número de cuenta, monto y glosa). Escribe el **Número de
      transacción** de tu comprobante (al menos 6 letras o dígitos).

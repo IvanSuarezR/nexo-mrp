@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -22,22 +23,28 @@ class _LoginPantallaState extends State<LoginPantalla> {
   final _clave = TextEditingController();
   bool _verClave = false;
   bool _enviando = false;
+  bool _demora = false;
+  Timer? _aviso;
   String? _error;
 
   @override
   void dispose() {
+    _aviso?.cancel();
     _email.dispose();
     _clave.dispose();
     super.dispose();
   }
 
   Future<void> _ingresar() async {
-    if (!_formulario.currentState!.validate()) return;
+    // El teclado también envía el formulario: que no salga dos veces mientras espera.
+    if (_enviando || !_formulario.currentState!.validate()) return;
     final sesion = SesionAlcance.leer(context);
     setState(() {
       _enviando = true;
       _error = null;
     });
+    // Sin uso, la nube apaga el servidor: que no parezca que la app se quedó colgada mientras despierta.
+    _aviso = Timer(const Duration(seconds: 4), () => setState(() => _demora = true));
     try {
       await sesion.iniciar(_email.text, _clave.text);
     } on ApiError catch (e) {
@@ -45,7 +52,13 @@ class _LoginPantallaState extends State<LoginPantalla> {
     } catch (_) {
       if (mounted) setState(() => _error = 'No pudimos iniciar sesión. Inténtalo de nuevo en unos segundos.');
     } finally {
-      if (mounted) setState(() => _enviando = false);
+      _aviso?.cancel();
+      if (mounted) {
+        setState(() {
+          _enviando = false;
+          _demora = false;
+        });
+      }
     }
   }
 
@@ -244,6 +257,14 @@ class _LoginPantallaState extends State<LoginPantalla> {
                                           )
                                         : const Text('Iniciar sesión'),
                                   ),
+                                  if (_demora) ...[
+                                    const SizedBox(height: 10),
+                                    Text(
+                                      'El servidor está despertando. Puede tardar hasta 30 segundos.',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(color: esquema.onSurfaceVariant),
+                                    ),
+                                  ],
                                   const SizedBox(height: 20),
                                   Text(
                                     '© ${DateTime.now().year} NexoMRP',

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -18,10 +19,18 @@ class ApiError implements Exception {
 
 /// Cliente HTTP del backend de NexoMRP. Agrega el token y traduce los errores.
 class ApiCliente {
-  ApiCliente({required this.baseUrl, this.token, http.Client? cliente}) : _http = cliente ?? http.Client();
+  ApiCliente({required this.baseUrl, this.token, http.Client? cliente, this.espera = esperaServidor})
+      : _http = cliente ?? http.Client();
+
+  /// Sin uso, la nube apaga el backend: despertarlo toma hasta 25 s, y una pregunta al asistente
+  /// con IA puede tardar otro tanto. Sin red, la petición falla enseguida y no llega a esperar.
+  static const esperaServidor = Duration(seconds: 45);
+  static const _sinConexion = 'No hay conexión con el servidor. Revisa tu conexión a internet.';
+  static const _sinRespuesta = 'El servidor no respondió a tiempo. Inténtalo de nuevo en unos segundos.';
 
   final String baseUrl;
   String? token;
+  final Duration espera;
   final http.Client _http;
 
   Map<String, String> get _cabeceras => {
@@ -47,9 +56,11 @@ class ApiCliente {
     try {
       respuesta = await _http
           .get(_uri(ruta), headers: {if (token != null) 'Authorization': 'Bearer $token'})
-          .timeout(const Duration(seconds: 20));
+          .timeout(espera);
+    } on TimeoutException {
+      throw ApiError(_sinRespuesta);
     } catch (_) {
-      throw ApiError('No hay conexión con el servidor. Revisa tu conexión a internet.');
+      throw ApiError(_sinConexion);
     }
     if (respuesta.statusCode >= 200 && respuesta.statusCode < 300) return respuesta.bodyBytes;
     throw ApiError(_mensaje(respuesta.statusCode, utf8.decode(respuesta.bodyBytes, allowMalformed: true)),
@@ -63,9 +74,11 @@ class ApiCliente {
   Future<dynamic> _enviar(Future<http.Response> Function() peticion) async {
     final http.Response respuesta;
     try {
-      respuesta = await peticion().timeout(const Duration(seconds: 20));
+      respuesta = await peticion().timeout(espera);
+    } on TimeoutException {
+      throw ApiError(_sinRespuesta);
     } catch (_) {
-      throw ApiError('No hay conexión con el servidor. Revisa tu conexión a internet.');
+      throw ApiError(_sinConexion);
     }
     final texto = utf8.decode(respuesta.bodyBytes);
     if (respuesta.statusCode >= 200 && respuesta.statusCode < 300) {

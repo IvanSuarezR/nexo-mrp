@@ -77,6 +77,8 @@ tocas respaldos o migraciones, porque H2 no aplica restricciones `CHECK` ni disp
 - El presupuesto del frontend salta en 1 MB de inicial: no agrandes lo que no es perezoso.
 - Una petición lenta no es un caso aislado hasta mirar los registros: busca `Memory limit` y `Started NexoMrp`. Si el backend
   se reinició, la web tarda 18 s y el backend solo anota lo que tardó después de arrancar.
+- La app también habla con la nube: si el backend está dormido, la primera respuesta tarda hasta 23 s. Prueba las esperas
+  largas con un servidor simulado y `adb reverse`, no solo con el backend local, que siempre está despierto.
 - El recorrido corre en Linux, donde la letra monoespaciada ocupa cerca de un 10 % más que en Windows: mide las tablas justas
   también con `Courier New`.
 

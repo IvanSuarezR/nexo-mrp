@@ -14,6 +14,7 @@ que conviene confirmarla con el equipo antes de presentarla.
 |---|---|---|---|
 | [Groq](https://groq.com), modelo `openai/gpt-oss-120b` | Reportes en lenguaje natural y asistente del manual<br>`reports/QbeTraductorIa`, `ayuda/RedactorAyudaIa` | Convertir frases en consultas y redactar respuestas | Cuenta gratuita y formato compatible con OpenAI: cambiar de proveedor es cambiar tres variables*. Nunca genera SQL; si falla o llega a su límite, responde el intérprete local |
 | [Stripe](https://stripe.com), en modo de pruebas | Suscripciones<br>`saas/service/StripePaymentService`, `pago-saas.ts` | Cobrar con tarjeta | La tarjeta no pasa por nuestro servidor y se pueden mostrar cobros sin dinero real* |
+| [Link](https://www.link.com), de Stripe | Pantalla de pago<br>lo dibuja el formulario de tarjeta de Stripe | Guardar y autocompletar los datos de pago de quien paga | No lo elegimos ni lo programamos: Stripe lo activa solo, sin costo aparte. Se oculta con `disableLink` |
 | [Cloud Run](https://cloud.google.com/run) | Producción<br>`nexomrp-backend`, `nexomrp-frontend` | Ejecutar la API y la web | Se paga por solicitud y puede bajar a cero instancias |
 | [Cloud SQL](https://cloud.google.com/sql), PostgreSQL 17 | Producción<br>`nexomrp-db` (`db-f1-micro`, 10 GB) | Base de datos | Copias diarias durante siete días; el disco de Cloud Run se borra |
 | [Cloud Storage](https://cloud.google.com/storage) | Bitácora y respaldos<br>`grupo8-mrp-bitacora`, `grupo8-mrp-respaldos` | Guardar la copia cifrada y los respaldos por empresa | Deben sobrevivir a un daño de la base o a un reinicio* |
@@ -76,7 +77,7 @@ que conviene confirmarla con el equipo antes de presentarla.
 | Qué | En qué | Para qué | Por qué |
 |---|---|---|---|
 | [Vitest](https://vitest.dev) y jsdom | Web<br>`frontend/src/**/*.spec.ts` | 286 pruebas | Es lo que usa el compilador de Angular para las pruebas* |
-| `flutter_test` y `flutter_lints` | App<br>`mobile/test/` | 30 pruebas y análisis | Herramientas estándar de Flutter* |
+| `flutter_test` y `flutter_lints` | App<br>`mobile/test/` | 35 pruebas y análisis | Herramientas estándar de Flutter* |
 | [ESLint](https://eslint.org), `angular-eslint` e `import-x` | Web<br>`frontend/eslint.config.js` | Revisar el código y las fronteras entre módulos | Impide que una pantalla importe lo que no le toca |
 | [Prettier](https://prettier.io) | Web<br>`frontend/` | Dar un formato único | Evita diferencias de estilo entre integrantes* |
 | [Playwright](https://playwright.dev) 1.56.1 | Recorrido de la web<br>`scripts/e2e-web/`, `scripts/verificacion/` | Recorrerla con cada cuenta, como una persona | Los fallos del proyecto casi nunca los ven las pruebas unitarias |

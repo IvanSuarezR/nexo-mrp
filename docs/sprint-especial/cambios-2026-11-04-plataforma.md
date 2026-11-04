@@ -171,11 +171,17 @@ La [carga de datos](https://github.com/IvanSuarezR/nexo-mrp/actions/runs/4185458
 Los cinco `503` de `/actuator/health` a las 15:07 son del propio despliegue: pregunta mientras el servicio termina de arrancar, y
 después responde bien.
 
+**Con esos arreglos en producción (`7a7ecaf`):** la ruta pasó 50 de 50 pasos y el
+[recorrido](https://github.com/IvanSuarezR/nexo-mrp/actions/runs/41871147985) vio 25 cuentas y 364 vistas, sin anotaciones. El
+backend no pasó de unos 560 MiB de su nuevo límite de 1 GiB ni se reinició.
+
+**La app 1.2.1** corrige lo que solo se veía contra la nube: esperaba al servidor 20 s y este tarda hasta 23 s en despertar
+([detalle](movil/hu54-app-movil-y-escaneo.md#versión-121-04112026)).
+
 ## Pendientes conocidos
 
 - Renovación automática con tarjeta (Stripe Subscriptions).
 - Idioma: unos 104 de 740 textos.
-- Lectura de un código real con la cámara, en el teléfono.
 - Firefox, análisis de dependencias del backend y prueba de penetración.
 - El correo de recuperación necesita SMTP (`SMTP_HOST`, `SMTP_USERNAME`, `SMTP_PASSWORD`); mientras tanto, enlaces.
 - El valor del inventario no incluye mano de obra.

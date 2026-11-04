@@ -425,13 +425,12 @@ En el orden del enunciado del docente. Cada estación dice con qué cuenta entra
 | Simulación de escenarios (HU-24) y pronóstico con IA (HU-34 a 36) | Sin implementar. La corrida de tipo Simulación calcula sin ser la oficial, pero no compara escenarios. |
 | Permisos por componente y RLS de PostgreSQL | Fuera de alcance. Los permisos llegan a módulo y acción; el aislamiento lo hacen `@TenantId` y el token. |
 | Renovación automática con tarjeta | No hay cobro recurrente: al vencer, la empresa renueva desde Mi suscripción. |
-| Lectura con la cámara | La cámara abre en un teléfono real, pero no se probó leyendo una etiqueta física. Ensáyalo antes de presentar. |
 
 ## Si algo no sale
 
 | Qué pasa | Qué hacer |
 |---|---|
-| La primera carga tarda | Espera unos 20 segundos: el servidor estaba dormido. |
+| La primera carga tarda | Espera unos 20 segundos: el servidor estaba dormido. En la app, el aviso «El servidor está despertando» dice lo mismo. |
 | No aparece Reportes | Depende del plan y del rol. Delfín (Gratis) y Carla (Comprador) no lo tienen: usa a Rosa. |
 | No aparece el Asistente por voz | Solo con el plan Avanzado: Rosa lo tiene, Elena no. |
 | **Hablar** no hace nada | Usa Chrome o Edge y permite el micrófono. |

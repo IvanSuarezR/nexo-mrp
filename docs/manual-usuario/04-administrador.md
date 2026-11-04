@@ -149,6 +149,11 @@ acciones son **Descargar**, **Restaurar** y **Eliminar**.
      respaldo de todo.
 3. Pulsa **Restaurar**.
 
+Por módulos, **Configuración y personalización** (parámetros, calendario, colores, logo y menú de la empresa
+y consultas guardadas) queda igual a como estaba en el respaldo, y los colores, el logo y el menú se aplican
+al momento, sin volver a entrar. No incluye la apariencia personal de cada usuario (modo oscuro, voz): esa es
+de cada persona, se elige en **Configuración** y se mantiene. Cada módulo dice qué guarda al elegirlo.
+
 **Respaldos automáticos** (plan Básico o superior)
 
 1. Activa **Respaldar automáticamente**.

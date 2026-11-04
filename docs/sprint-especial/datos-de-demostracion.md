@@ -2,7 +2,9 @@
 
 Cómo se llena producción con datos creíbles y cómo se comprueba, con un navegador real y cada rol, que la web
 funciona. Todo es ficticio: nombres de personas, empresas y clientes; los correos usan el dominio reservado `.test`.
-Las contraseñas no están en el repositorio: salen de los secrets de GitHub.
+
+**Todas las cuentas de las empresas de ejemplo entran con la clave `12345678`**, a pedido del equipo, para presentar y
+probar (`CLAVE_EJEMPLO` en `scripts/demo/modelo.py`). **La del Super Admin no**: sigue en los secretos del despliegue.
 
 ## Qué se carga
 
@@ -17,7 +19,7 @@ Trece empresas, una por cada combinación de plan y estado que la consola del Su
 | Imprenta Gráfica Sucre S.R.L. | Sucre | Básico | **Suspendida** | Qué ve una empresa bloqueada |
 | Plásticos del Sur S.R.L. | Tarija | Intermedio | **Vencida** | Vigencia terminada |
 | Cerámica Roja Beni S.R.L. | Trinidad | Básico | Activa, vence el 23/11 | Indicador "vencen en 30 días" |
-| Café de los Yungas S.R.L. | Coroico | Gratis | Prueba de 14 días | Menú y módulos del plan mínimo |
+| Café de los Yungas S.R.L. | Coroico | Gratis | Activa, no vence | El ciclo MRP completo en el plan gratuito |
 | Chocolates Amazonía S.R.L. | Riberalta | Intermedio anual | Activa, **mejora rechazada** | Historial de la suscripción |
 | Bebidas del Chaco S.A. | Yacuiba | Avanzado | Activa | Reportes por voz en otro rubro |
 | Panificadora La Espiga S.R.L. | Cochabamba | Intermedio | **Pago por verificar** | Aprobar un alta |
@@ -31,22 +33,42 @@ atrasados), unos 1370 movimientos de Kardex, 25 semanas de plan maestro que cruz
 una corrida oficial del MRP, 6 consultas QBE guardadas, respaldos, colores y logo propios, feriados de Bolivia en el
 calendario, alertas leídas y sin leer, y un equipo de 15 personas con correo y teléfono:
 
-| Persona | Rol | Cuenta |
+| Persona | Rol | Correo (clave `12345678`) |
 |---|---|---|
-| Rosa Justiniano | Administrador | secret `DEMO_ADMIN_*` |
-| Luis Vaca, Jhonny Mamani, Silvia Añez | Almacenero | `DEMO_ALMACENERO_*`; los otros, ver abajo |
-| Ana Suárez (modo oscuro), Roberto Céspedes | Planificador | `DEMO_PLANIFICADOR_*`; Roberto, ver abajo |
-| Carla Rojas, Paola Menacho | Comprador | `DEMO_COMPRADOR_*`; Paola, ver abajo |
-| Marco Gutiérrez, Hugo Cuéllar | Jefe de producción | `DEMO_JEFE_PRODUCCION_*`; Hugo, ver abajo |
-| Verónica Salvatierra | Asistente de ventas (rol propio) | ver abajo |
-| Fernando Terrazas | Supervisor de calidad (rol propio) | ver abajo |
-| Gabriela Ribera | Auditor interno (rol propio, solo consulta) | ver abajo |
-| Mónica Flores | Imagen y marca (rol propio) | ver abajo |
-| Daniel Chávez | Comprador, **cuenta desactivada** | no entra |
+| Rosa Justiniano | Administrador | `rosa.justiniano@muebleschiquitanos.test` |
+| Luis Vaca | Almacenero | `luis.vaca@muebleschiquitanos.test` |
+| Jhonny Mamani | Almacenero | `jhonny.mamani@muebleschiquitanos.test` |
+| Silvia Añez | Almacenero | `silvia.anez@muebleschiquitanos.test` |
+| Ana Suárez (usa modo oscuro) | Planificador | `ana.suarez@muebleschiquitanos.test` |
+| Roberto Céspedes | Planificador | `roberto.cespedes@muebleschiquitanos.test` |
+| Carla Rojas | Comprador | `carla.rojas@muebleschiquitanos.test` |
+| Paola Menacho | Comprador | `paola.menacho@muebleschiquitanos.test` |
+| Marco Gutiérrez | Jefe de producción | `marco.gutierrez@muebleschiquitanos.test` |
+| Hugo Cuéllar | Jefe de producción | `hugo.cuellar@muebleschiquitanos.test` |
+| Verónica Salvatierra | Asistente de ventas (rol propio) | `veronica.salvatierra@muebleschiquitanos.test` |
+| Fernando Terrazas | Supervisor de calidad (rol propio) | `fernando.terrazas@muebleschiquitanos.test` |
+| Gabriela Ribera | Auditor interno (rol propio, solo consulta) | `gabriela.ribera@muebleschiquitanos.test` |
+| Mónica Flores | Imagen y marca (rol propio) | `monica.flores@muebleschiquitanos.test` |
+| Daniel Chávez | Comprador, **cuenta desactivada** | `daniel.chavez@muebleschiquitanos.test` (no entra, a propósito) |
 
-Las cuentas "ver abajo" y los Admin de las demás empresas tienen el correo en `scripts/demo/datos_muebles.py` y
-`scripts/demo/datos_empresas.py` (`nombre.apellido@dominio.test`) y usan la misma clave que `DEMO_ADMIN_PASSWORD`; la
-lista completa sale de `python -m demo.cuentas` (desde `scripts/`).
+Admin de las demás empresas (clave `12345678`):
+
+| Empresa | Correo |
+|---|---|
+| Confecciones Andinas (Intermedio) | `elena.quispe@confeccionesandinas.test` |
+| Lácteos del Valle (Básico, mejora por verificar) | `ruben.rocha@lacteosdelvalle.test` |
+| Metalúrgica Cruceña (Avanzado) | `alvaro.pedraza@metalurgicacrucena.test` |
+| Imprenta Gráfica Sucre (suspendida) | `teresa.calvo@graficasucre.test` |
+| Plásticos del Sur (vencida) | `marcos.baldiviezo@plasticosdelsur.test` |
+| Cerámica Roja Beni (Básico, por vencer) | `yolanda.noe@ceramicaroja.test` |
+| Café de los Yungas (Gratis) | `delfin.mamani@cafeyungas.test` |
+| Chocolates Amazonía (Intermedio, mejora rechazada) | `nadia.roca@chocolatesamazonia.test` |
+| Bebidas del Chaco (Avanzado) | `gustavo.aramayo@bebidasdelchaco.test` |
+| Panificadora La Espiga (pago por verificar) | `jorge.cespedes@laespiga.test` |
+| Envases Potosí (pago por verificar) | `marcela.ayaviri@envasespotosi.test` |
+| Calzados Illimani (pago rechazado) | `wilson.limachi@calzadosillimani.test` |
+
+Las demás cuentas de cada empresa salen de `python -m demo.cuentas` (desde `scripts/`).
 
 ## Cómo se genera
 
@@ -69,18 +91,17 @@ estado final y ajustar las fechas de las cuentas.
 
 ## Cómo se corre
 
-En GitHub: **Actions › Datos de demostración › Run workflow**, sobre `main`. Toma los secrets `SUPER_ADMIN_*` y
-`DEMO_*`, y entra a la base por el Cloud SQL Auth Proxy solo para las fechas. Se puede repetir: no duplica nada. Las
-empresas que ya quedaron suspendidas o vencidas no se vuelven a cargar, porque no pueden operar.
+En GitHub: **Actions › Datos de demostración › Run workflow**, sobre `main`. Toma los secrets `SUPER_ADMIN_*` y entra a
+la base por el Cloud SQL Auth Proxy solo para las fechas. Se puede repetir: no duplica nada, deja cada cuenta con su
+correo y la clave de ejemplo (`unificar_cuentas`) y libera las órdenes que ya debían empezar. Apaga la aprobación
+automática de comprobantes mientras carga (las empresas de ejemplo necesitan pagos por verificar) y la devuelve como
+estaba. Las empresas que ya quedaron suspendidas o vencidas no se vuelven a cargar, porque no pueden operar.
 
 Fuera de GitHub, sin variables `PG*`, se omite el SQL y todo queda con la fecha de la carga:
 
 ```bash
 python scripts/poblar-produccion.py http://localhost:8080
 ```
-
-`scripts/demo-presentacion.py` carga solo la fábrica de muebles en un servidor local, con las credenciales de
-`.env.verify.local`.
 
 ## Recorrido desde afuera
 
@@ -106,10 +127,14 @@ niegan a correr fuera de `localhost`, porque cambian datos:
 - `flujos-guiados.mjs`: los formularios con detalle o varios pasos (rol, pedido, estructura, MPS, MRP, respaldo, QBE…).
 
 ```bash
-E2E_WEB_URL=http://localhost:4200 E2E_SALIDA=salida node scripts/e2e-web/barrido.mjs
+cd scripts && python -m demo.cuentas > cuentas.json
+E2E_WEB_URL=http://localhost:4200 E2E_CUENTAS=cuentas.json E2E_SALIDA=salida node e2e-web/barrido.mjs
 ```
 
-Usan las mismas variables `DEMO_*` y `SUPER_ADMIN_*`, y Playwright se instala aparte como en el recorrido.
+Usan `SUPER_ADMIN_*` y las cuentas de ejemplo (`cuentas.json` queda fuera de git), y Playwright se instala aparte como en
+el recorrido. La ruta de presentación tiene las suyas: `e2e-web/ruta.mjs` solo mira y corre también en producción, y
+`verificacion/ruta_en_vivo.mjs` hace las acciones en vivo, solo en local. Otras pruebas en
+[scripts/verificacion/](../../scripts/verificacion/README.md): requisitos por API, consola del Super Admin y frases de la IA.
 
 ## Estado en producción (03/11)
 

@@ -21,8 +21,8 @@ criterio que la web). El Super Admin solo ve la consola de empresas.
 | Alertas | `NOTIFICACIONES_CONSULTAR` | `NOTIFICACIONES` |
 | Empresas | Solo Super Admin | — |
 
-Ejemplos: el `ALMACENERO` ve Movimientos, Existencias y Artículos; una empresa en plan Gratis no ve
-Pedidos ni MRP aunque el rol tenga el permiso. El servidor vuelve a validar todo en cada petición: el
+Ejemplos: el `ALMACENERO` ve Movimientos, Existencias y Artículos; una empresa sin el plan Avanzado no ve
+Preguntar aunque el rol tenga el permiso. El servidor vuelve a validar todo en cada petición: el
 menú solo evita mostrar lo que igual sería rechazado.
 
 Desde el 30/10/2026 la app tiene una barra inferior con **Inicio**, **Ayuda** y **Ajustes**
@@ -33,6 +33,16 @@ pedidos activos, órdenes del último MRP; para el Super Admin: empresas, activa
 que son las que aparecen primero en **Empresas** y cuentan como "por atender"), el botón **Escanear y
 registrar** en el color de la empresa y **Tus módulos**. Cada cifra se pide solo si el rol y el plan
 la permiten.
+
+## Versión 1.2.0 (04/11/2026)
+
+- **Preguntar** (`pantallas/preguntar.dart`, plan Avanzado): reportes en lenguaje natural con el mismo asistente de la web;
+  se dicta con el micrófono del teclado, sin pedir otro permiso.
+- **Planificación MRP**: mantener pulsada una orden para liberarla, cancelarla o reabrirla (`MRP_EJECUTAR`).
+- **Super Admin** (`empresa_detalle.dart`, `plataforma.dart`): **Nueva empresa**, miembros de cada empresa (crear, editar,
+  activar y desactivar), **Pagos** con el interruptor de aprobación automática, y **Planes** para ver precios, límites y
+  empresas. Editar planes, ajustar suscripciones y las bitácoras siguen en la web.
+- Con el plan Gratis ya aparecen Pedidos y Planificación MRP: el menú sale de los módulos que da la API.
 
 ## Qué se puede registrar desde el teléfono
 

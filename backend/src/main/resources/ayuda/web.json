@@ -3,19 +3,8 @@
     {
       "id": "iniciar-sesion",
       "titulo": "Iniciar sesión",
-      "preguntas": [
-        "¿Cómo inicio sesión?",
-        "¿Dónde entro al sistema?"
-      ],
-      "claves": [
-        "iniciar",
-        "sesion",
-        "entrar",
-        "ingresar",
-        "login",
-        "acceder",
-        "acceso"
-      ],
+      "preguntas": ["¿Cómo inicio sesión?", "¿Dónde entro al sistema?"],
+      "claves": ["iniciar", "sesion", "entrar", "ingresar", "login", "acceder", "acceso"],
       "pasos": [
         "Abre la dirección de NexoMRP y pulsa **Iniciar sesión** (arriba a la derecha de la página de inicio).",
         "Escribe tu **Correo electrónico** y tu **Contraseña**.",
@@ -28,24 +17,8 @@
     {
       "id": "recuperar-contrasena",
       "titulo": "Recuperar la contraseña olvidada",
-      "preguntas": [
-        "Olvidé mi contraseña",
-        "¿Cómo recupero mi contraseña?",
-        "No me llega el correo de recuperación"
-      ],
-      "claves": [
-        "olvide",
-        "olvidaste",
-        "recuperar",
-        "recupero",
-        "restablecer",
-        "contrasena",
-        "clave",
-        "password",
-        "bloqueada",
-        "correo",
-        "enlace"
-      ],
+      "preguntas": ["Olvidé mi contraseña", "¿Cómo recupero mi contraseña?", "No me llega el correo de recuperación"],
+      "claves": ["olvide", "olvidaste", "recuperar", "recupero", "restablecer", "contrasena", "clave", "password", "bloqueada", "correo", "enlace"],
       "pasos": [
         "En la pantalla de inicio de sesión pulsa **¿Olvidaste tu contraseña?**.",
         "Escribe tu **Correo electrónico** y pulsa **Enviar instrucciones**.",
@@ -59,21 +32,8 @@
     {
       "id": "cambiar-contrasena",
       "titulo": "Cambiar tu contraseña o tus datos",
-      "preguntas": [
-        "¿Cómo cambio mi contraseña?",
-        "¿Cómo cambio mi nombre o teléfono?"
-      ],
-      "claves": [
-        "cambiar",
-        "cambio",
-        "contrasena",
-        "clave",
-        "password",
-        "perfil",
-        "nombre",
-        "telefono",
-        "datos"
-      ],
+      "preguntas": ["¿Cómo cambio mi contraseña?", "¿Cómo cambio mi nombre o teléfono?"],
+      "claves": ["cambiar", "cambio", "contrasena", "clave", "password", "perfil", "nombre", "telefono", "datos"],
       "pasos": [
         "Pulsa tu nombre (arriba a la derecha) › **Mi Perfil**.",
         "Pulsa **Editar perfil**.",
@@ -87,22 +47,8 @@
     {
       "id": "modo-oscuro",
       "titulo": "Activar el modo oscuro",
-      "preguntas": [
-        "¿Cómo activo el modo oscuro?",
-        "¿Cómo cambio a modo claro?",
-        "La pantalla está muy brillante"
-      ],
-      "claves": [
-        "oscuro",
-        "claro",
-        "modo",
-        "noche",
-        "tema",
-        "apariencia",
-        "brillo",
-        "brillante",
-        "colores"
-      ],
+      "preguntas": ["¿Cómo activo el modo oscuro?", "¿Cómo cambio a modo claro?", "La pantalla está muy brillante"],
+      "claves": ["oscuro", "claro", "modo", "noche", "tema", "apariencia", "brillo", "brillante", "colores"],
       "pasos": [
         "Pulsa el ícono de luna (o de sol) de la barra superior; en el celular, tu nombre › **Modo oscuro**.",
         "Para elegir con más detalle, abre tu nombre › **Configuración** y en **Apariencia** elige **Como la empresa**, **Claro**, **Oscuro** o **Según el dispositivo**.",
@@ -115,18 +61,8 @@
     {
       "id": "voz-asistente",
       "titulo": "Cambiar la voz del asistente",
-      "preguntas": [
-        "¿Cómo cambio la voz del asistente?",
-        "El asistente lee muy rápido"
-      ],
-      "claves": [
-        "voz",
-        "velocidad",
-        "lee",
-        "rapido",
-        "lento",
-        "escuchar"
-      ],
+      "preguntas": ["¿Cómo cambio la voz del asistente?", "El asistente lee muy rápido"],
+      "claves": ["voz", "velocidad", "lee", "rapido", "lento", "escuchar"],
       "pasos": [
         "Abre tu nombre › **Configuración** y baja a **Voz del asistente**.",
         "Elige la **Voz** y la **Velocidad**, y pulsa **Probar voz** para oírla.",
@@ -138,17 +74,8 @@
     {
       "id": "configuracion",
       "titulo": "Tu configuración",
-      "preguntas": [
-        "¿Dónde está la configuración?",
-        "¿Qué puedo configurar?"
-      ],
-      "claves": [
-        "configuracion",
-        "configurar",
-        "ajustes",
-        "preferencias",
-        "opciones"
-      ],
+      "preguntas": ["¿Dónde está la configuración?", "¿Qué puedo configurar?"],
+      "claves": ["configuracion", "configurar", "ajustes", "preferencias", "opciones"],
       "pasos": [
         "Pulsa tu nombre (arriba a la derecha) › **Configuración**.",
         "En **Apariencia** eliges claro, oscuro, según el dispositivo o como la empresa.",
@@ -161,18 +88,8 @@
     {
       "id": "asistente",
       "titulo": "Usar el asistente de ayuda",
-      "preguntas": [
-        "¿Cómo uso el asistente?",
-        "¿Qué puedo preguntarte?"
-      ],
-      "claves": [
-        "asistente",
-        "ayuda",
-        "preguntar",
-        "manual",
-        "guia",
-        "chat"
-      ],
+      "preguntas": ["¿Cómo uso el asistente?", "¿Qué puedo preguntarte?"],
+      "claves": ["asistente", "ayuda", "preguntar", "manual", "guia", "chat"],
       "pasos": [
         "Pulsa **Ayuda** en la barra superior (en el celular, el ícono **?**).",
         "Escribe tu pregunta, por ejemplo «¿cómo registro una entrada?», o pulsa una de las sugeridas.",
@@ -184,20 +101,8 @@
     {
       "id": "notificaciones",
       "titulo": "Revisar notificaciones y alertas",
-      "preguntas": [
-        "¿Dónde veo las alertas?",
-        "¿Cómo marco las notificaciones como leídas?"
-      ],
-      "claves": [
-        "notificacion",
-        "notificaciones",
-        "alerta",
-        "alertas",
-        "campana",
-        "aviso",
-        "leida",
-        "leidas"
-      ],
+      "preguntas": ["¿Dónde veo las alertas?", "¿Cómo marco las notificaciones como leídas?"],
+      "claves": ["notificacion", "notificaciones", "alerta", "alertas", "campana", "aviso", "leida", "leidas"],
       "pasos": [
         "Pulsa la campana de la barra superior para ver las alertas sin leer, o abre **General › Notificaciones**.",
         "Filtra por **Tipo**, **Severidad**, fechas **Desde** y **Hasta**, o marca **Mostrar solo no leídas**, y pulsa **Aplicar**.",
@@ -206,26 +111,14 @@
       ],
       "ruta": "/notificaciones",
       "alcance": "empresa",
-      "permisos": [
-        "NOTIFICACIONES_CONSULTAR"
-      ],
+      "permisos": ["NOTIFICACIONES_CONSULTAR"],
       "modulo": "NOTIFICACIONES"
     },
     {
       "id": "tablero",
       "titulo": "Entender el tablero",
-      "preguntas": [
-        "¿Qué muestra el tablero?",
-        "¿Cómo actualizo el tablero?"
-      ],
-      "claves": [
-        "tablero",
-        "dashboard",
-        "inicio",
-        "resumen",
-        "indicadores",
-        "kpi"
-      ],
+      "preguntas": ["¿Qué muestra el tablero?", "¿Cómo actualizo el tablero?"],
+      "claves": ["tablero", "dashboard", "inicio", "resumen", "indicadores", "kpi"],
       "pasos": [
         "Abre **General › Tablero**.",
         "Las tarjetas dependen de tus permisos: artículos, artículos bajo su punto de reorden, movimientos del mes y actividad reciente.",
@@ -239,22 +132,8 @@
     {
       "id": "no-veo-opcion",
       "titulo": "Me falta una opción del menú",
-      "preguntas": [
-        "No veo una opción del menú",
-        "¿Por qué no me aparece un módulo?"
-      ],
-      "claves": [
-        "falta",
-        "aparece",
-        "veo",
-        "opcion",
-        "menu",
-        "permiso",
-        "permisos",
-        "rol",
-        "acceso",
-        "denegado"
-      ],
+      "preguntas": ["No veo una opción del menú", "¿Por qué no me aparece un módulo?"],
+      "claves": ["falta", "aparece", "veo", "opcion", "menu", "permiso", "permisos", "rol", "acceso", "denegado"],
       "pasos": [
         "Revisa en **Mi Perfil** qué roles tienes asignados.",
         "Pide al Admin de tu empresa el permiso que necesitas: puede agregarte un rol o crear uno propio.",
@@ -266,16 +145,8 @@
     {
       "id": "cerrar-sesion",
       "titulo": "Cerrar sesión",
-      "preguntas": [
-        "¿Cómo cierro sesión?",
-        "¿Cómo salgo del sistema?"
-      ],
-      "claves": [
-        "cerrar",
-        "salir",
-        "logout",
-        "sesion"
-      ],
+      "preguntas": ["¿Cómo cierro sesión?", "¿Cómo salgo del sistema?"],
+      "claves": ["cerrar", "salir", "logout", "sesion"],
       "pasos": [
         "Pulsa tu nombre (arriba a la derecha) › **Cerrar sesión**, o el ícono de salida al pie del menú.",
         "La sesión queda anulada también en el servidor. Ciérrala siempre en computadoras compartidas."
@@ -285,25 +156,8 @@
     {
       "id": "crear-usuario",
       "titulo": "Crear un usuario",
-      "preguntas": [
-        "¿Cómo creo un usuario?",
-        "¿Cómo agrego a alguien de mi equipo?",
-        "¿Cómo doy acceso a un empleado?",
-        "¿Cómo doy acceso a alguien?"
-      ],
-      "claves": [
-        "usuario",
-        "usuarios",
-        "crear",
-        "agregar",
-        "nuevo",
-        "empleado",
-        "persona",
-        "equipo",
-        "cuenta",
-        "miembro",
-        "miembros"
-      ],
+      "preguntas": ["¿Cómo creo un usuario?", "¿Cómo agrego a alguien de mi equipo?", "¿Cómo doy acceso a un empleado?", "¿Cómo doy acceso a alguien?"],
+      "claves": ["usuario", "usuarios", "crear", "agregar", "nuevo", "empleado", "persona", "equipo", "cuenta", "miembro", "miembros"],
       "pasos": [
         "Abre **Administración › Usuarios** y pulsa **Nuevo usuario**.",
         "Completa **Nombre**, **Apellido**, **Correo electrónico**, **Contraseña** y **Confirmar contraseña** (mínimo 8 caracteres).",
@@ -317,20 +171,8 @@
     {
       "id": "desactivar-usuario",
       "titulo": "Desactivar o activar un usuario",
-      "preguntas": [
-        "¿Cómo desactivo a un usuario?",
-        "¿Cómo le quito el acceso a alguien?"
-      ],
-      "claves": [
-        "desactivar",
-        "activar",
-        "quitar",
-        "bloquear",
-        "acceso",
-        "usuario",
-        "baja",
-        "despedir"
-      ],
+      "preguntas": ["¿Cómo desactivo a un usuario?", "¿Cómo le quito el acceso a alguien?"],
+      "claves": ["desactivar", "activar", "quitar", "bloquear", "acceso", "usuario", "baja", "despedir"],
       "pasos": [
         "Abre **Administración › Usuarios** y busca a la persona.",
         "En su fila pulsa **Desactivar usuario**: deja de poder usar NexoMRP de inmediato, también en el celular.",
@@ -343,20 +185,8 @@
     {
       "id": "enlace-recuperacion",
       "titulo": "Darle a alguien un enlace para recuperar su contraseña",
-      "preguntas": [
-        "Un usuario olvidó su contraseña",
-        "¿Cómo genero un enlace de recuperación?"
-      ],
-      "claves": [
-        "enlace",
-        "recuperacion",
-        "recuperar",
-        "olvido",
-        "restablecer",
-        "contrasena",
-        "usuario",
-        "link"
-      ],
+      "preguntas": ["Un usuario olvidó su contraseña", "¿Cómo genero un enlace de recuperación?"],
+      "claves": ["enlace", "recuperacion", "recuperar", "olvido", "restablecer", "contrasena", "usuario", "link"],
       "pasos": [
         "Abre **Administración › Usuarios** y busca a la persona.",
         "En su fila pulsa **Generar enlace de recuperación**.",
@@ -369,22 +199,8 @@
     {
       "id": "crear-rol",
       "titulo": "Crear un rol propio con permisos",
-      "preguntas": [
-        "¿Cómo creo un rol?",
-        "¿Cómo doy permisos a un usuario?",
-        "¿Cómo le cambio el rol a alguien?"
-      ],
-      "claves": [
-        "rol",
-        "roles",
-        "permiso",
-        "permisos",
-        "privilegios",
-        "crear",
-        "asignar",
-        "acceso",
-        "cambiar"
-      ],
+      "preguntas": ["¿Cómo creo un rol?", "¿Cómo doy permisos a un usuario?", "¿Cómo le cambio el rol a alguien?"],
+      "claves": ["rol", "roles", "permiso", "permisos", "privilegios", "crear", "asignar", "acceso", "cambiar"],
       "pasos": [
         "Abre **Administración › Roles y permisos** y pulsa **Nuevo rol**.",
         "Escribe el **Nombre del rol** y, si quieres, una **Descripción**.",
@@ -397,17 +213,8 @@
     {
       "id": "eliminar-rol",
       "titulo": "Eliminar un rol propio",
-      "preguntas": [
-        "¿Cómo elimino un rol?",
-        "¿Cómo borro un rol que ya no uso?"
-      ],
-      "claves": [
-        "eliminar",
-        "elimino",
-        "borrar",
-        "borro",
-        "rol"
-      ],
+      "preguntas": ["¿Cómo elimino un rol?", "¿Cómo borro un rol que ya no uso?"],
+      "claves": ["eliminar", "elimino", "borrar", "borro", "rol"],
       "pasos": [
         "Abre **Administración › Roles y permisos** y pulsa la papelera en la fila del rol.",
         "Confirma con **Eliminar rol**. Solo se puede con los roles propios que nadie tiene.",
@@ -419,19 +226,8 @@
     {
       "id": "parametros",
       "titulo": "Cambiar los parámetros del sistema",
-      "preguntas": [
-        "¿Cómo cambio el horizonte de planificación?",
-        "¿Dónde cambio la moneda?"
-      ],
-      "claves": [
-        "parametros",
-        "horizonte",
-        "moneda",
-        "unidad",
-        "tiempo",
-        "semanas",
-        "sistema"
-      ],
+      "preguntas": ["¿Cómo cambio el horizonte de planificación?", "¿Dónde cambio la moneda?"],
+      "claves": ["parametros", "horizonte", "moneda", "unidad", "tiempo", "semanas", "sistema"],
       "pasos": [
         "Abre **Administración › Parámetros**.",
         "Ajusta el **Horizonte de planificación** (semanas que calcula el MRP), la **Unidad de tiempo por defecto** y la **Moneda**.",
@@ -443,20 +239,8 @@
     {
       "id": "calendario",
       "titulo": "Registrar un feriado o día especial en el calendario",
-      "preguntas": [
-        "¿Cómo registro un feriado?",
-        "¿Cómo marco un día no laborable?"
-      ],
-      "claves": [
-        "calendario",
-        "feriado",
-        "laborable",
-        "festivo",
-        "dia",
-        "vacaciones",
-        "mantenimiento",
-        "sabado"
-      ],
+      "preguntas": ["¿Cómo registro un feriado?", "¿Cómo marco un día no laborable?"],
+      "claves": ["calendario", "feriado", "laborable", "festivo", "dia", "vacaciones", "mantenimiento", "sabado"],
       "pasos": [
         "Abre **Administración › Calendario** (vistas **Mes**, **Semana** y **Lista**).",
         "Pulsa **Registrar día especial**.",
@@ -465,30 +249,13 @@
       ],
       "ruta": "/calendario-fabrica",
       "alcance": "empresa",
-      "permisos": [
-        "PARAMETROS_SISTEMA_CONSULTAR"
-      ]
+      "permisos": ["PARAMETROS_SISTEMA_CONSULTAR"]
     },
     {
       "id": "personalizar",
       "titulo": "Personalizar colores, logo e idioma de la empresa",
-      "preguntas": [
-        "¿Cómo cambio los colores?",
-        "¿Cómo subo el logo de mi empresa?",
-        "¿Cómo cambio el idioma?"
-      ],
-      "claves": [
-        "personalizar",
-        "personalizacion",
-        "colores",
-        "color",
-        "logo",
-        "logotipo",
-        "idioma",
-        "ingles",
-        "marca",
-        "tema"
-      ],
+      "preguntas": ["¿Cómo cambio los colores?", "¿Cómo subo el logo de mi empresa?", "¿Cómo cambio el idioma?"],
+      "claves": ["personalizar", "personalizacion", "colores", "color", "logo", "logotipo", "idioma", "ingles", "marca", "tema"],
       "pasos": [
         "Abre **Administración › Personalización** (o tu nombre › **Configuración** › **Abrir personalización**).",
         "Elige un **Tema de color** o **Ajustar colores**; la **Vista previa** muestra el resultado al momento.",
@@ -497,27 +264,13 @@
       ],
       "ruta": "/personalizacion",
       "alcance": "empresa",
-      "permisos": [
-        "PERSONALIZACION_EDITAR"
-      ]
+      "permisos": ["PERSONALIZACION_EDITAR"]
     },
     {
       "id": "ordenar-menu",
       "titulo": "Ordenar u ocultar las opciones del menú",
-      "preguntas": [
-        "¿Cómo cambio el orden del menú?",
-        "¿Cómo oculto opciones del menú?"
-      ],
-      "claves": [
-        "ordenar",
-        "orden",
-        "menu",
-        "arrastrar",
-        "ocultar",
-        "mover",
-        "opciones",
-        "elementos"
-      ],
+      "preguntas": ["¿Cómo cambio el orden del menú?", "¿Cómo oculto opciones del menú?"],
+      "claves": ["ordenar", "orden", "menu", "arrastrar", "ocultar", "mover", "opciones", "elementos"],
       "pasos": [
         "Abre **Administración › Personalización** y baja a **Elementos del menú**.",
         "Arrastra cada opción por su asa (los seis puntos) para cambiar su lugar dentro del grupo, o usa las flechas.",
@@ -526,29 +279,13 @@
       ],
       "ruta": "/personalizacion",
       "alcance": "empresa",
-      "permisos": [
-        "PERSONALIZACION_EDITAR"
-      ]
+      "permisos": ["PERSONALIZACION_EDITAR"]
     },
     {
       "id": "bitacora-empresa",
       "titulo": "Revisar la bitácora de auditoría",
-      "preguntas": [
-        "¿Dónde veo quién hizo cada cambio?",
-        "¿Cómo verifico la integridad de la bitácora?",
-        "¿Cómo veo la bitácora de mi empresa?"
-      ],
-      "claves": [
-        "bitacora",
-        "auditoria",
-        "registro",
-        "historial",
-        "cambios",
-        "integridad",
-        "verificar",
-        "quien",
-        "logs"
-      ],
+      "preguntas": ["¿Dónde veo quién hizo cada cambio?", "¿Cómo verifico la integridad de la bitácora?", "¿Cómo veo la bitácora de mi empresa?"],
+      "claves": ["bitacora", "auditoria", "registro", "historial", "cambios", "integridad", "verificar", "quien", "logs"],
       "pasos": [
         "Abre **Administración › Bitácora**.",
         "Filtra por **Usuario**, **Operación**, **Resultado**, fechas **Desde** y **Hasta** o **IP**, y pulsa **Buscar**.",
@@ -561,18 +298,8 @@
     {
       "id": "respaldo-manual",
       "titulo": "Hacer un respaldo de los datos",
-      "preguntas": [
-        "¿Cómo hago un respaldo?",
-        "¿Cómo descargo una copia de mis datos?"
-      ],
-      "claves": [
-        "respaldo",
-        "respaldar",
-        "backup",
-        "copia",
-        "seguridad",
-        "descargar"
-      ],
+      "preguntas": ["¿Cómo hago un respaldo?", "¿Cómo descargo una copia de mis datos?"],
+      "claves": ["respaldo", "respaldar", "backup", "copia", "seguridad", "descargar"],
       "pasos": [
         "Abre **Administración › Respaldos**.",
         "En **Nuevo respaldo** marca los módulos que quieres guardar (sin marcar ninguno se respalda todo).",
@@ -586,23 +313,13 @@
     {
       "id": "restaurar-respaldo",
       "titulo": "Restaurar un respaldo",
-      "preguntas": [
-        "¿Cómo restauro un respaldo?",
-        "Borré datos por error, ¿cómo los recupero?"
-      ],
-      "claves": [
-        "restaurar",
-        "restauracion",
-        "recuperar",
-        "respaldo",
-        "backup",
-        "borre",
-        "volver"
-      ],
+      "preguntas": ["¿Cómo restauro un respaldo?", "Borré datos por error, ¿cómo los recupero?"],
+      "claves": ["restaurar", "restauracion", "recuperar", "respaldo", "backup", "borre", "volver"],
       "pasos": [
         "Abre **Administración › Respaldos** y pulsa **Restaurar** en el respaldo.",
-        "Elige **Por módulos** (lo creado después se conserva) o **Completa** (todo vuelve al momento del respaldo; requiere un respaldo de todo).",
-        "Pulsa **Restaurar**. Solo cambian los datos de tu empresa."
+        "Elige **Por módulos** (lo creado después se conserva, salvo la configuración, que queda igual al respaldo) o **Completa** (todo vuelve al momento del respaldo; requiere un respaldo de todo).",
+        "Pulsa **Restaurar**. Solo cambian los datos de tu empresa, y los colores, el logo y el menú se aplican al momento.",
+        "**Configuración y personalización** no incluye la apariencia personal de cada usuario: el modo oscuro y la voz son de cada persona."
       ],
       "ruta": "/respaldos",
       "alcance": "admin",
@@ -611,17 +328,8 @@
     {
       "id": "respaldos-automaticos",
       "titulo": "Programar respaldos automáticos",
-      "preguntas": [
-        "¿Cómo programo respaldos automáticos?"
-      ],
-      "claves": [
-        "automatico",
-        "automaticos",
-        "programar",
-        "frecuencia",
-        "respaldo",
-        "diario"
-      ],
+      "preguntas": ["¿Cómo programo respaldos automáticos?"],
+      "claves": ["automatico", "automaticos", "programar", "frecuencia", "respaldo", "diario"],
       "pasos": [
         "Abre **Administración › Respaldos** (plan Básico o superior).",
         "Activa **Respaldar automáticamente**.",
@@ -634,21 +342,8 @@
     {
       "id": "ver-suscripcion",
       "titulo": "Ver mi plan y su consumo",
-      "preguntas": [
-        "¿Qué plan tengo?",
-        "¿Cuándo vence mi suscripción?",
-        "¿Cuántos usuarios me quedan?"
-      ],
-      "claves": [
-        "plan",
-        "suscripcion",
-        "vence",
-        "vencimiento",
-        "consumo",
-        "limite",
-        "limites",
-        "quedan"
-      ],
+      "preguntas": ["¿Qué plan tengo?", "¿Cuándo vence mi suscripción?", "¿Cuántos usuarios me quedan?"],
+      "claves": ["plan", "suscripcion", "vence", "vencimiento", "consumo", "limite", "limites", "quedan"],
       "pasos": [
         "Abre **Administración › Suscripción**.",
         "Verás el plan actual, su estado y vencimiento, el **Consumo de recursos** (usuarios, almacenes y artículos frente al límite) y los módulos del plan.",
@@ -660,32 +355,13 @@
     {
       "id": "mejorar-plan",
       "titulo": "Mejorar el plan de la empresa",
-      "preguntas": [
-        "¿Cómo mejoro mi plan?",
-        "¿Cómo cambio el plan de mi empresa?",
-        "¿Cómo compro un plan?",
-        "¿Cómo pago con QR?"
-      ],
-      "claves": [
-        "mejorar",
-        "plan",
-        "upgrade",
-        "comprar",
-        "pagar",
-        "pago",
-        "qr",
-        "tarjeta",
-        "transferencia",
-        "intermedio",
-        "avanzado",
-        "basico",
-        "cambiar"
-      ],
+      "preguntas": ["¿Cómo mejoro mi plan?", "¿Cómo cambio el plan de mi empresa?", "¿Cómo compro un plan?", "¿Cómo pago con QR?"],
+      "claves": ["mejorar", "plan", "upgrade", "comprar", "pagar", "pago", "qr", "tarjeta", "transferencia", "intermedio", "avanzado", "basico", "cambiar"],
       "pasos": [
         "Abre **Administración › Suscripción** y pulsa **Mejorar plan**.",
         "En **1. Elige tu plan** elige **Mensual** o **Anual** y pulsa **Elegir** en el plan que quieras (**Comparar planes** muestra todo en detalle).",
         "En **2. Paga** revisa el resumen y elige **Tarjeta** (el plan cambia al momento) o **QR / Transferencia** (escribe el **Número de transacción** de tu comprobante).",
-        "Pulsa el botón de pago. Con QR, el plan cambia cuando el equipo de NexoMRP verifica el pago."
+        "Pulsa el botón de pago. Con QR, el plan cambia al momento si la plataforma aprueba los comprobantes sola; si no, cuando el equipo de NexoMRP verifica el pago."
       ],
       "ruta": "/administracion/suscripcion",
       "alcance": "admin",
@@ -694,23 +370,11 @@
     {
       "id": "pago-pendiente",
       "titulo": "Mi pago está pendiente o la suscripción no está activa",
-      "preguntas": [
-        "Mi pago está pendiente de verificación",
-        "Dice que mi suscripción está inactiva"
-      ],
-      "claves": [
-        "pendiente",
-        "verificacion",
-        "inactiva",
-        "vencida",
-        "suspendida",
-        "pago",
-        "aprobado",
-        "renovar"
-      ],
+      "preguntas": ["Mi pago está pendiente de verificación", "Dice que mi suscripción está inactiva"],
+      "claves": ["pendiente", "verificacion", "inactiva", "vencida", "suspendida", "pago", "aprobado", "renovar"],
       "pasos": [
         "Abre **Administración › Suscripción**: muestra la solicitud pendiente con su monto, comprobante y fecha.",
-        "Mientras el equipo de NexoMRP no confirma un pago por QR, sigues con tu plan actual.",
+        "Mientras un pago por QR no se confirma, sigues con tu plan actual. Si la plataforma aprueba los comprobantes sola, el plan cambia al momento.",
         "Si el plan venció, págalo o mejóralo desde ahí; si la empresa fue suspendida, comunícate con el equipo de NexoMRP."
       ],
       "ruta": "/administracion/suscripcion",
@@ -719,23 +383,8 @@
     {
       "id": "registrar-articulo",
       "titulo": "Registrar un artículo",
-      "preguntas": [
-        "¿Cómo registro un artículo?",
-        "¿Cómo creo un producto o materia prima?"
-      ],
-      "claves": [
-        "articulo",
-        "articulos",
-        "producto",
-        "material",
-        "materia",
-        "prima",
-        "insumo",
-        "registrar",
-        "crear",
-        "nuevo",
-        "codigo"
-      ],
+      "preguntas": ["¿Cómo registro un artículo?", "¿Cómo creo un producto o materia prima?"],
+      "claves": ["articulo", "articulos", "producto", "material", "materia", "prima", "insumo", "registrar", "crear", "nuevo", "codigo"],
       "pasos": [
         "Abre **Productos y BOM › Artículos** y pulsa **Nuevo artículo**.",
         "Completa **Código** (único), **Descripción**, **Tipo de artículo**, **Origen** (comprado o fabricado), **Unidad de medida**, **Lead time** y **Consumo anual proyectado**.",
@@ -743,26 +392,15 @@
       ],
       "ruta": "/articulos",
       "alcance": "empresa",
-      "permisos": [
-        "ARTICULOS_CREAR"
-      ],
+      "permisos": ["ARTICULOS_CREAR"],
       "modulo": "CATALOGO",
       "sugerido": true
     },
     {
       "id": "clasificacion-abc",
       "titulo": "Calcular la clasificación ABC",
-      "preguntas": [
-        "¿Cómo calculo la clasificación ABC?",
-        "¿Cómo cambio la clase ABC de un artículo?"
-      ],
-      "claves": [
-        "abc",
-        "clasificacion",
-        "clase",
-        "pareto",
-        "consumo"
-      ],
+      "preguntas": ["¿Cómo calculo la clasificación ABC?", "¿Cómo cambio la clase ABC de un artículo?"],
+      "claves": ["abc", "clasificacion", "clase", "pareto", "consumo"],
       "pasos": [
         "Abre **Productos y BOM › Artículos** y pulsa **Calcular ABC** › **Calcular**.",
         "Clasifica por consumo anual por costo: A concentra el 80 % de ese valor, B el 15 % y C el 5 %. Un artículo sin costo queda en clase C; sin ningún precio registrado se usa el consumo en unidades.",
@@ -770,28 +408,14 @@
       ],
       "ruta": "/articulos",
       "alcance": "empresa",
-      "permisos": [
-        "ARTICULOS_EDITAR"
-      ],
+      "permisos": ["ARTICULOS_EDITAR"],
       "modulo": "CATALOGO"
     },
     {
       "id": "crear-bom",
       "titulo": "Crear una estructura de producto (BOM)",
-      "preguntas": [
-        "¿Cómo creo una BOM?",
-        "¿Cómo registro los componentes de un producto?"
-      ],
-      "claves": [
-        "bom",
-        "estructura",
-        "estructuras",
-        "componentes",
-        "receta",
-        "lista",
-        "materiales",
-        "merma"
-      ],
+      "preguntas": ["¿Cómo creo una BOM?", "¿Cómo registro los componentes de un producto?"],
+      "claves": ["bom", "estructura", "estructuras", "componentes", "receta", "lista", "materiales", "merma"],
       "pasos": [
         "Abre **Productos y BOM › Estructuras (BOM)** y pulsa **Nueva estructura**.",
         "Elige el **Artículo padre**, la **Fecha de vigencia** y el **Estado**.",
@@ -800,26 +424,14 @@
       ],
       "ruta": "/bom",
       "alcance": "empresa",
-      "permisos": [
-        "BOM_CREAR"
-      ],
+      "permisos": ["BOM_CREAR"],
       "modulo": "CATALOGO"
     },
     {
       "id": "explosion-bom",
       "titulo": "Ver la explosión o implosión de una estructura",
-      "preguntas": [
-        "¿Cómo veo la explosión de materiales?",
-        "¿Dónde se usa un componente?"
-      ],
-      "claves": [
-        "explosion",
-        "implosion",
-        "usa",
-        "utiliza",
-        "niveles",
-        "componentes"
-      ],
+      "preguntas": ["¿Cómo veo la explosión de materiales?", "¿Dónde se usa un componente?"],
+      "claves": ["explosion", "implosion", "usa", "utiliza", "niveles", "componentes"],
       "pasos": [
         "Abre **Productos y BOM › Estructuras (BOM)**.",
         "**Explosión** muestra todos los componentes, nivel por nivel, con las cantidades necesarias.",
@@ -827,25 +439,14 @@
       ],
       "ruta": "/bom",
       "alcance": "empresa",
-      "permisos": [
-        "BOM_CONSULTAR"
-      ],
+      "permisos": ["BOM_CONSULTAR"],
       "modulo": "CATALOGO"
     },
     {
       "id": "registrar-proveedor",
       "titulo": "Registrar un proveedor",
-      "preguntas": [
-        "¿Cómo registro un proveedor?"
-      ],
-      "claves": [
-        "proveedor",
-        "proveedores",
-        "registrar",
-        "nuevo",
-        "compras",
-        "contacto"
-      ],
+      "preguntas": ["¿Cómo registro un proveedor?"],
+      "claves": ["proveedor", "proveedores", "registrar", "nuevo", "compras", "contacto"],
       "pasos": [
         "Abre **Compras › Proveedores** y pulsa **Nuevo proveedor**.",
         "Completa la **Razón social** y, si quieres, **Contacto**, **Teléfono**, **Email** y **Tiempo de entrega**.",
@@ -853,25 +454,14 @@
       ],
       "ruta": "/compras/proveedores",
       "alcance": "empresa",
-      "permisos": [
-        "PROVEEDORES_CREAR"
-      ],
+      "permisos": ["PROVEEDORES_CREAR"],
       "modulo": "PROVEEDORES"
     },
     {
       "id": "articulos-proveedor",
       "titulo": "Asociar artículos a un proveedor",
-      "preguntas": [
-        "¿Cómo indico qué artículos me vende un proveedor?"
-      ],
-      "claves": [
-        "suministra",
-        "suministrados",
-        "precio",
-        "proveedor",
-        "asociar",
-        "predeterminado"
-      ],
+      "preguntas": ["¿Cómo indico qué artículos me vende un proveedor?"],
+      "claves": ["suministra", "suministrados", "precio", "proveedor", "asociar", "predeterminado"],
       "pasos": [
         "En **Compras › Proveedores**, en la fila del proveedor, pulsa **Artículos suministrados**.",
         "Elige el artículo, su **Precio unitario** y la **Entrega** en días; marca **Predeterminado** si es el proveedor principal.",
@@ -879,58 +469,28 @@
       ],
       "ruta": "/compras/proveedores",
       "alcance": "empresa",
-      "permisos": [
-        "PROVEEDORES_EDITAR"
-      ],
+      "permisos": ["PROVEEDORES_EDITAR"],
       "modulo": "PROVEEDORES"
     },
     {
       "id": "crear-almacen",
       "titulo": "Crear un almacén y sus ubicaciones",
-      "preguntas": [
-        "¿Cómo creo un almacén?",
-        "¿Cómo agrego ubicaciones a un almacén?"
-      ],
-      "claves": [
-        "almacen",
-        "almacenes",
-        "deposito",
-        "ubicacion",
-        "ubicaciones",
-        "estante",
-        "pasillo"
-      ],
+      "preguntas": ["¿Cómo creo un almacén?", "¿Cómo agrego ubicaciones a un almacén?"],
+      "claves": ["almacen", "almacenes", "deposito", "ubicacion", "ubicaciones", "estante", "pasillo"],
       "pasos": [
         "Abre **Inventarios › Almacenes** y pulsa **Nuevo almacén**; escribe el **Nombre del almacén** y pulsa **Guardar**.",
         "Para pasillos o estantes, en la fila del almacén pulsa **Ubicaciones**, escribe el nombre y pulsa **Agregar**."
       ],
       "ruta": "/inventario/almacenes",
       "alcance": "empresa",
-      "permisos": [
-        "ALMACENES_CREAR"
-      ],
+      "permisos": ["ALMACENES_CREAR"],
       "modulo": "INVENTARIOS"
     },
     {
       "id": "registrar-movimiento",
       "titulo": "Registrar una entrada, salida o ajuste de inventario",
-      "preguntas": [
-        "¿Cómo registro una entrada?",
-        "¿Cómo registro una salida de material?",
-        "¿Cómo hago un ajuste de inventario?"
-      ],
-      "claves": [
-        "entrada",
-        "salida",
-        "ajuste",
-        "movimiento",
-        "movimientos",
-        "ingreso",
-        "recepcion",
-        "despacho",
-        "consumo",
-        "registrar"
-      ],
+      "preguntas": ["¿Cómo registro una entrada?", "¿Cómo registro una salida de material?", "¿Cómo hago un ajuste de inventario?"],
+      "claves": ["entrada", "salida", "ajuste", "movimiento", "movimientos", "ingreso", "recepcion", "despacho", "consumo", "registrar"],
       "pasos": [
         "Abre **Inventarios › Saldos de inventario** y pulsa **Registrar nuevo movimiento** (o **Registrar movimiento** en una fila).",
         "Elige el **Tipo de movimiento**: **Entrada**, **Salida**, **Ajuste (+)** o **Ajuste (−)**.",
@@ -939,29 +499,15 @@
       ],
       "ruta": "/inventario/saldos",
       "alcance": "empresa",
-      "permisos": [
-        "INVENTARIO_CREAR"
-      ],
+      "permisos": ["INVENTARIO_CREAR"],
       "modulo": "INVENTARIOS",
       "sugerido": true
     },
     {
       "id": "saldos",
       "titulo": "Consultar existencias por almacén",
-      "preguntas": [
-        "¿Cuánto stock hay?",
-        "¿Dónde veo las existencias?"
-      ],
-      "claves": [
-        "stock",
-        "existencia",
-        "existencias",
-        "saldo",
-        "saldos",
-        "disponible",
-        "reservada",
-        "cuanto"
-      ],
+      "preguntas": ["¿Cuánto stock hay?", "¿Dónde veo las existencias?"],
+      "claves": ["stock", "existencia", "existencias", "saldo", "saldos", "disponible", "reservada", "cuanto"],
       "pasos": [
         "Abre **Inventarios › Saldos de inventario**.",
         "Verás por artículo y almacén la **cantidad disponible** y la **cantidad reservada**.",
@@ -969,24 +515,14 @@
       ],
       "ruta": "/inventario/saldos",
       "alcance": "empresa",
-      "permisos": [
-        "INVENTARIO_CONSULTAR"
-      ],
+      "permisos": ["INVENTARIO_CONSULTAR"],
       "modulo": "INVENTARIOS"
     },
     {
       "id": "kardex",
       "titulo": "Ver el kárdex de un artículo",
-      "preguntas": [
-        "¿Cómo veo el kárdex?",
-        "¿Dónde veo el historial de un artículo?"
-      ],
-      "claves": [
-        "kardex",
-        "historial",
-        "trazabilidad",
-        "csv"
-      ],
+      "preguntas": ["¿Cómo veo el kárdex?", "¿Dónde veo el historial de un artículo?"],
+      "claves": ["kardex", "historial", "trazabilidad", "csv"],
       "pasos": [
         "En **Inventarios › Saldos de inventario**, en la fila del artículo, pulsa **Ver Kardex**.",
         "Elige el almacén y el rango de fechas y pulsa **Aplicar**.",
@@ -994,29 +530,14 @@
       ],
       "ruta": "/inventario/saldos",
       "alcance": "empresa",
-      "permisos": [
-        "INVENTARIO_CONSULTAR"
-      ],
+      "permisos": ["INVENTARIO_CONSULTAR"],
       "modulo": "INVENTARIOS"
     },
     {
       "id": "registrar-pedido",
       "titulo": "Registrar un pedido de cliente",
-      "preguntas": [
-        "¿Cómo registro un pedido?",
-        "¿Cómo cargo el pedido de un cliente?"
-      ],
-      "claves": [
-        "pedido",
-        "pedidos",
-        "cliente",
-        "clientes",
-        "venta",
-        "orden",
-        "registrar",
-        "comprometida",
-        "entrega"
-      ],
+      "preguntas": ["¿Cómo registro un pedido?", "¿Cómo cargo el pedido de un cliente?"],
+      "claves": ["pedido", "pedidos", "cliente", "clientes", "venta", "orden", "registrar", "comprometida", "entrega"],
       "pasos": [
         "Abre **Producción › Pedidos Clientes** y pulsa **Nuevo pedido**.",
         "En **Datos Generales del Pedido** escribe el **Cliente** y la **Fecha Comprometida de Entrega**.",
@@ -1025,23 +546,14 @@
       ],
       "ruta": "/produccion/pedidos-clientes",
       "alcance": "empresa",
-      "permisos": [
-        "PEDIDOS_CREAR"
-      ],
+      "permisos": ["PEDIDOS_CREAR"],
       "modulo": "DEMANDA_PEDIDOS"
     },
     {
       "id": "cancelar-pedido",
       "titulo": "Cancelar un pedido",
-      "preguntas": [
-        "¿Cómo cancelo un pedido?"
-      ],
-      "claves": [
-        "cancelar",
-        "anular",
-        "pedido",
-        "cancelado"
-      ],
+      "preguntas": ["¿Cómo cancelo un pedido?"],
+      "claves": ["cancelar", "anular", "pedido", "cancelado"],
       "pasos": [
         "Abre **Producción › Pedidos Clientes**.",
         "En la fila del pedido (en borrador o confirmado) pulsa **Cancelar pedido** y confirma.",
@@ -1049,27 +561,14 @@
       ],
       "ruta": "/produccion/pedidos-clientes",
       "alcance": "empresa",
-      "permisos": [
-        "PEDIDOS_CANCELAR"
-      ],
+      "permisos": ["PEDIDOS_CANCELAR"],
       "modulo": "DEMANDA_PEDIDOS"
     },
     {
       "id": "consolidar-mps",
       "titulo": "Llevar los pedidos confirmados al plan maestro",
-      "preguntas": [
-        "¿Cómo consolido los pedidos en el MPS?",
-        "¿Cómo armo el plan maestro?"
-      ],
-      "claves": [
-        "mps",
-        "plan",
-        "maestro",
-        "consolidar",
-        "firmes",
-        "demanda",
-        "semana"
-      ],
+      "preguntas": ["¿Cómo consolido los pedidos en el MPS?", "¿Cómo armo el plan maestro?"],
+      "claves": ["mps", "plan", "maestro", "consolidar", "firmes", "demanda", "semana"],
       "pasos": [
         "Abre **Producción › Demanda y MPS**, pestaña **Grilla MPS**.",
         "Pulsa **Consolidar pedidos firmes**; si quieres, limita el rango con **Desde (comprometido)** y **Hasta (comprometido)**.",
@@ -1078,55 +577,29 @@
       ],
       "ruta": "/produccion/mps",
       "alcance": "empresa",
-      "permisos": [
-        "MPS_EDITAR"
-      ],
+      "permisos": ["MPS_EDITAR"],
       "modulo": "MPS"
     },
     {
       "id": "consultar-atp",
       "titulo": "Consultar cuánto puedo prometer (ATP)",
-      "preguntas": [
-        "¿Cuánto puedo prometer a un cliente?",
-        "¿Cómo consulto el ATP?"
-      ],
-      "claves": [
-        "atp",
-        "prometer",
-        "promesa",
-        "disponible",
-        "sobreventa"
-      ],
+      "preguntas": ["¿Cuánto puedo prometer a un cliente?", "¿Cómo consulto el ATP?"],
+      "claves": ["atp", "prometer", "promesa", "disponible", "sobreventa"],
       "pasos": [
         "Abre **Producción › ATP (Promesa)**.",
         "Elige el **Producto terminado** y, si quieres, el **Año** y el rango de semanas.",
-        "Pulsa **Consultar ATP**. Un ATP negativo indica sobreventa: conviene subir el MPS o negociar la fecha."
+        "Pulsa **Consultar**. Un ATP negativo indica sobreventa: conviene subir el MPS o negociar la fecha."
       ],
       "ruta": "/produccion/mps/atp",
       "alcance": "empresa",
-      "permisos": [
-        "MPS_CONSULTAR"
-      ],
+      "permisos": ["MPS_CONSULTAR"],
       "modulo": "MPS"
     },
     {
       "id": "politicas-lote",
       "titulo": "Configurar la política de lote de un artículo",
-      "preguntas": [
-        "¿Cómo cambio la política de lote?",
-        "¿Dónde pongo el stock de seguridad?"
-      ],
-      "claves": [
-        "politica",
-        "lote",
-        "lotes",
-        "seguridad",
-        "reorden",
-        "poq",
-        "fija",
-        "minimo",
-        "multiplo"
-      ],
+      "preguntas": ["¿Cómo cambio la política de lote?", "¿Dónde pongo el stock de seguridad?"],
+      "claves": ["politica", "lote", "lotes", "seguridad", "reorden", "poq", "fija", "minimo", "multiplo"],
       "pasos": [
         "Abre **Motor MRP › Políticas de lote** y en la fila del artículo pulsa **Configuración avanzada**.",
         "Elige **Lote a Lote**, **Cantidad Fija (Mínimo y Múltiplo)** o **POQ** (cuántas semanas juntar).",
@@ -1135,30 +608,14 @@
       ],
       "ruta": "/mrp/politicas-lote",
       "alcance": "empresa",
-      "permisos": [
-        "MRP_CONSULTAR",
-        "ARTICULOS_EDITAR"
-      ],
+      "permisos": ["MRP_CONSULTAR", "ARTICULOS_EDITAR"],
       "modulo": "MOTOR_MRP"
     },
     {
       "id": "ejecutar-mrp",
       "titulo": "Ejecutar el MRP",
-      "preguntas": [
-        "¿Cómo ejecuto el MRP?",
-        "¿Cómo calculo los materiales que necesito?"
-      ],
-      "claves": [
-        "mrp",
-        "ejecutar",
-        "corrida",
-        "calcular",
-        "calculo",
-        "planificar",
-        "necesidades",
-        "simulacion",
-        "oficial"
-      ],
+      "preguntas": ["¿Cómo ejecuto el MRP?", "¿Cómo calculo los materiales que necesito?"],
+      "claves": ["mrp", "ejecutar", "corrida", "calcular", "calculo", "planificar", "necesidades", "simulacion", "oficial"],
       "pasos": [
         "Abre **Motor MRP › Ejecución MRP** y pulsa **Ejecutar MRP**.",
         "Elige **OFICIAL** (el que se usa para comprar y producir) o **SIMULACIÓN** (una prueba).",
@@ -1167,60 +624,33 @@
       ],
       "ruta": "/mrp/ejecucion",
       "alcance": "empresa",
-      "permisos": [
-        "MRP_EJECUTAR"
-      ],
+      "permisos": ["MRP_EJECUTAR"],
       "modulo": "MOTOR_MRP",
       "sugerido": true
     },
     {
       "id": "revisar-corrida",
       "titulo": "Revisar órdenes y excepciones de una corrida MRP",
-      "preguntas": [
-        "¿Dónde veo las órdenes planificadas?",
-        "¿Qué significan las excepciones del MRP?",
-        "¿Por qué un artículo fantasma no aparece en el MRP?"
-      ],
-      "claves": [
-        "ordenes",
-        "planificadas",
-        "excepciones",
-        "matriz",
-        "apics",
-        "liberacion",
-        "requerida",
-        "explorar",
-        "fantasma"
-      ],
+      "preguntas": ["¿Dónde veo las órdenes planificadas?", "¿Qué significan las excepciones del MRP?", "¿Por qué un artículo fantasma no aparece en el MRP?"],
+      "claves": ["ordenes", "planificadas", "excepciones", "matriz", "apics", "liberacion", "requerida", "explorar", "fantasma", "liberar", "cancelar"],
       "pasos": [
         "En **Motor MRP › Ejecución MRP**, en el historial, pulsa **Explorar corrida**.",
         "**Órdenes Planificadas**: cada orden con su tipo, cantidad y fechas de **Liberación** y **Requerida**.",
-        "**Matriz APICS**: necesidades brutas, inventario proyectado y recepciones por semana.",
-        "**Excepciones**: avisos que requieren atención, como una orden que debió liberarse antes.",
-        "Un artículo **Fantasma** no aparece en las órdenes ni en la matriz: su necesidad pasa en la misma semana a sus componentes. Si no tiene una estructura activa, la corrida avisa con la excepción **Fantasma sin estructura**."
+        "**Matriz MRP por Artículo**: necesidades brutas, inventario proyectado y recepciones por semana.",
+        "**Mensajes de Excepción**: avisos que requieren atención, como una orden que debió liberarse antes.",
+        "Un artículo **Fantasma** no aparece en las órdenes ni en la matriz: su necesidad pasa en la misma semana a sus componentes. Si no tiene una estructura activa, la corrida avisa con la excepción **Fantasma sin estructura**.",
+        "Si puedes ejecutar el MRP, cada orden tiene **Liberar** y **Cancelar** (y **Reabrir** en una cancelada)."
       ],
       "ruta": "/mrp/ejecucion",
       "alcance": "empresa",
-      "permisos": [
-        "MRP_CONSULTAR"
-      ],
+      "permisos": ["MRP_CONSULTAR"],
       "modulo": "MOTOR_MRP"
     },
     {
       "id": "pegging",
       "titulo": "Rastrear por qué el MRP pide un material (pegging)",
-      "preguntas": [
-        "¿Por qué el MRP pide este material?",
-        "¿Cómo uso el pegging?"
-      ],
-      "claves": [
-        "pegging",
-        "rastreo",
-        "rastrear",
-        "origen",
-        "porque",
-        "cadena"
-      ],
+      "preguntas": ["¿Por qué el MRP pide este material?", "¿Cómo uso el pegging?"],
+      "claves": ["pegging", "rastreo", "rastrear", "origen", "porque", "cadena"],
       "pasos": [
         "Abre **Motor MRP › Pegging**.",
         "Elige la **Corrida MRP** y, si quieres, un **Artículo**.",
@@ -1228,29 +658,14 @@
       ],
       "ruta": "/mrp/pegging",
       "alcance": "empresa",
-      "permisos": [
-        "MRP_CONSULTAR"
-      ],
+      "permisos": ["MRP_CONSULTAR"],
       "modulo": "MOTOR_MRP"
     },
     {
       "id": "reportes",
       "titulo": "Consultar un reporte",
-      "preguntas": [
-        "¿Cómo veo los reportes?",
-        "¿Dónde veo los faltantes críticos?"
-      ],
-      "claves": [
-        "reporte",
-        "reportes",
-        "informe",
-        "informes",
-        "faltantes",
-        "quiebres",
-        "proyectado",
-        "valorizado",
-        "cartera"
-      ],
+      "preguntas": ["¿Cómo veo los reportes?", "¿Dónde veo los faltantes críticos?"],
+      "claves": ["reporte", "reportes", "informe", "informes", "faltantes", "quiebres", "proyectado", "valorizado", "cartera"],
       "pasos": [
         "Abre **Informes › Reportes**, pestaña **1. Catálogo de Reportes**.",
         "Elige el reporte (por ejemplo **Faltantes Críticos & Quiebres** o **Inventario Proyectado MRP**).",
@@ -1258,26 +673,14 @@
       ],
       "ruta": "/reportes",
       "alcance": "empresa",
-      "permisos": [
-        "REPORTES_CONSULTAR"
-      ],
+      "permisos": ["REPORTES_CONSULTAR"],
       "modulo": "REPORTES"
     },
     {
       "id": "valor-inventario",
       "titulo": "De dónde sale el valor del inventario",
-      "preguntas": [
-        "¿Cómo se calcula el valor del inventario?",
-        "¿De dónde sale el capital total?",
-        "¿Por qué un artículo no tiene costo?"
-      ],
-      "claves": [
-        "capital",
-        "valor",
-        "valoracion",
-        "valorizacion",
-        "costo"
-      ],
+      "preguntas": ["¿Cómo se calcula el valor del inventario?", "¿De dónde sale el capital total?", "¿Por qué un artículo no tiene costo?"],
+      "claves": ["capital", "valor", "valoracion", "valorizacion", "costo"],
       "pasos": [
         "Abre **Informes › Reportes** y elige **Catálogo de Artículos Valorizado ABC**.",
         "Lo comprado vale el precio de su proveedor predeterminado (sin uno, el promedio de sus proveedores). Lo fabricado vale el costo de materiales de su BOM activa, con su merma; no incluye mano de obra.",
@@ -1286,53 +689,28 @@
       ],
       "ruta": "/reportes",
       "alcance": "empresa",
-      "permisos": [
-        "REPORTES_CONSULTAR"
-      ],
+      "permisos": ["REPORTES_CONSULTAR"],
       "modulo": "REPORTES"
     },
     {
       "id": "exportar-reporte",
       "titulo": "Exportar un reporte a Excel o PDF",
-      "preguntas": [
-        "¿Cómo exporto un reporte a Excel?",
-        "¿Cómo descargo un reporte en PDF?"
-      ],
-      "claves": [
-        "exportar",
-        "excel",
-        "pdf",
-        "descargar",
-        "csv"
-      ],
+      "preguntas": ["¿Cómo exporto un reporte a Excel?", "¿Cómo descargo un reporte en PDF?"],
+      "claves": ["exportar", "excel", "pdf", "descargar", "csv"],
       "pasos": [
         "En **Informes › Reportes** consulta el reporte.",
         "Pulsa **Excel** o **PDF**. En las consultas QBE usa **Descargar › Excel**, **CSV** o **PDF**."
       ],
       "ruta": "/reportes",
       "alcance": "empresa",
-      "permisos": [
-        "REPORTES_EXPORTAR"
-      ],
+      "permisos": ["REPORTES_EXPORTAR"],
       "modulo": "REPORTES"
     },
     {
       "id": "consultas-qbe",
       "titulo": "Hacer una consulta con tus palabras (QBE)",
-      "preguntas": [
-        "¿Cómo hago una consulta QBE?",
-        "¿Cómo busco pedidos que vencen este mes?"
-      ],
-      "claves": [
-        "qbe",
-        "consulta",
-        "consultas",
-        "buscar",
-        "filtros",
-        "guardar",
-        "palabras",
-        "pregunta"
-      ],
+      "preguntas": ["¿Cómo hago una consulta QBE?", "¿Cómo busco pedidos que vencen este mes?"],
+      "claves": ["qbe", "consulta", "consultas", "buscar", "filtros", "guardar", "palabras", "pregunta"],
       "pasos": [
         "Abre **Informes › Reportes**, pestaña **2. Consultas QBE**.",
         "Escribe lo que buscas (por ejemplo «qué pedidos hay que entregar en noviembre») y pulsa **Consultar**.",
@@ -1341,28 +719,15 @@
       ],
       "ruta": "/reportes",
       "alcance": "empresa",
-      "permisos": [
-        "REPORTES_CONSULTAR"
-      ],
+      "permisos": ["REPORTES_CONSULTAR"],
       "modulo": "REPORTES",
       "sugerido": true
     },
     {
       "id": "tablero-bi",
       "titulo": "Graficar una consulta en el tablero BI",
-      "preguntas": [
-        "¿Cómo uso el tablero BI?",
-        "¿Cómo grafico una consulta?"
-      ],
-      "claves": [
-        "bi",
-        "grafico",
-        "graficar",
-        "barras",
-        "circular",
-        "tendencia",
-        "analitica"
-      ],
+      "preguntas": ["¿Cómo uso el tablero BI?", "¿Cómo grafico una consulta?"],
+      "claves": ["bi", "grafico", "graficar", "barras", "circular", "tendencia", "analitica"],
       "pasos": [
         "Haz una consulta en **2. Consultas QBE** y pulsa **Visualizar en Tablero BI**.",
         "En **3. Tablero BI** elige el **Tipo de Visualización** (barras, circular o tendencia).",
@@ -1370,55 +735,30 @@
       ],
       "ruta": "/reportes",
       "alcance": "empresa",
-      "permisos": [
-        "REPORTES_CONSULTAR"
-      ],
+      "permisos": ["REPORTES_CONSULTAR"],
       "modulo": "REPORTES"
     },
     {
       "id": "asistente-voz",
-      "titulo": "Preguntar a los reportes por voz",
-      "preguntas": [
-        "¿Cómo uso el asistente por voz?",
-        "¿Puedo preguntar por voz cuánto vale mi inventario?"
-      ],
-      "claves": [
-        "voz",
-        "hablar",
-        "microfono",
-        "dictar",
-        "escuchar",
-        "leer"
-      ],
+      "titulo": "Preguntar a los reportes con tus palabras o por voz",
+      "preguntas": ["¿Cómo uso el asistente por voz?", "¿Puedo preguntar por voz cuánto vale mi inventario?", "¿Cómo saco un reporte hablando?", "¿Qué me falta comprar?"],
+      "claves": ["voz", "hablar", "microfono", "dictar", "escuchar", "leer", "lenguaje", "natural", "ia", "preguntar", "reporte"],
       "pasos": [
         "Abre **Informes › Reportes**, pestaña **4. Asistente por voz** (plan Avanzado).",
-        "Pulsa **Hablar** y haz tu pregunta (Chrome o Edge), o escríbela y pulsa **Preguntar**.",
+        "Pulsa **Hablar** (Chrome o Edge) o escribe y pulsa **Preguntar**, como le preguntarías a tu equipo: «¿Qué me falta comprar esta semana?», «¿Qué pedidos están atrasados?», «¿Cuánto hay de barniz?».",
+        "La respuesta dice cuántos hay y cuánto suman, con su tabla. **Ver y exportar en Consultas** la abre completa para graficarla o descargarla.",
         "**Escuchar** lee la respuesta; activa **Leer en voz alta** para que lea cada respuesta."
       ],
       "ruta": "/reportes",
       "alcance": "empresa",
-      "permisos": [
-        "REPORTES_CONSULTAR"
-      ],
+      "permisos": ["REPORTES_CONSULTAR"],
       "modulo": "REPORTES_IA"
     },
     {
       "id": "app-movil",
       "titulo": "Usar NexoMRP en el celular",
-      "preguntas": [
-        "¿Hay app para el celular?",
-        "¿Cómo instalo la app móvil?"
-      ],
-      "claves": [
-        "celular",
-        "movil",
-        "telefono",
-        "app",
-        "android",
-        "apk",
-        "escanear",
-        "escaner"
-      ],
+      "preguntas": ["¿Hay app para el celular?", "¿Cómo instalo la app móvil?"],
+      "claves": ["celular", "movil", "telefono", "app", "android", "apk", "escanear", "escaner"],
       "pasos": [
         "Instala el APK de NexoMRP que te entregue el Admin y ábrelo.",
         "Entra con el mismo **Correo** y **Contraseña** de la web.",
@@ -1430,49 +770,107 @@
     {
       "id": "sa-empresas",
       "titulo": "Supervisar las empresas y sus suscripciones",
-      "preguntas": [
-        "¿Dónde veo todas las empresas?",
-        "¿Cuántas empresas tienen plan activo?"
-      ],
-      "claves": [
-        "empresas",
-        "clientes",
-        "tenants",
-        "suscripciones",
-        "consola",
-        "metricas",
-        "ingreso",
-        "plataforma"
-      ],
+      "preguntas": ["¿Dónde veo todas las empresas?", "¿Cuántas empresas tienen plan activo?"],
+      "claves": ["empresas", "clientes", "tenants", "suscripciones", "consola", "metricas", "ingreso", "plataforma"],
       "pasos": [
-        "Abre **Plataforma › Empresas y suscripciones**.",
+        "Abre **Plataforma › Empresas**.",
         "Arriba están las métricas globales; abajo la tabla **Empresas** con su plan, estado y recursos usados.",
         "Busca por empresa, NIT o ciudad, o filtra por **Plan** y **Estado**. **Exportar Excel** y **Exportar PDF** descargan el reporte.",
-        "Pulsa **Ver empresa** para abrir su ficha completa."
+        "Pulsa **Ver empresa** para abrir su ficha completa.",
+        "**Nueva empresa** da de alta una empresa con su Admin, sin pasar por un pago."
       ],
       "ruta": "/saas-admin/tenants",
       "alcance": "plataforma",
       "sugerido": true
     },
     {
+      "id": "sa-crear-empresa",
+      "titulo": "Crear una empresa con su Admin",
+      "preguntas": ["¿Cómo creo una empresa?", "¿Cómo doy de alta a un cliente sin que pague?"],
+      "claves": ["crear", "nueva", "empresa", "cliente", "alta", "registrar", "cortesia"],
+      "pasos": [
+        "En **Plataforma › Empresas** pulsa **Nueva empresa**.",
+        "Completa la empresa, elige el **Plan** y la **Periodicidad** y, si quieres, **Vence el**.",
+        "Completa el **Administrador de la empresa** con su **Contraseña inicial**, escribe el **Motivo** y pulsa **Crear empresa**."
+      ],
+      "ruta": "/saas-admin/tenants",
+      "alcance": "plataforma"
+    },
+    {
+      "id": "sa-miembros",
+      "titulo": "Crear o editar los usuarios de una empresa",
+      "preguntas": ["¿Cómo creo un usuario en una empresa cliente?", "¿Cómo cambio el rol de alguien de una empresa?", "¿Cómo corrijo el correo del Admin de una empresa?"],
+      "claves": ["miembro", "miembros", "usuario", "usuarios", "crear", "editar", "rol", "roles", "empresa", "cliente"],
+      "pasos": [
+        "Abre la empresa con **Ver empresa** y entra a **Miembros**.",
+        "Pulsa **Nuevo miembro** o **Editar** en una cuenta.",
+        "Completa los datos y la contraseña (al editar, vacía no se cambia), marca sus **Roles** y pulsa **Crear miembro** o **Guardar cambios**."
+      ],
+      "ruta": "/saas-admin/tenants",
+      "alcance": "plataforma"
+    },
+    {
+      "id": "sa-editar-empresa",
+      "titulo": "Corregir los datos de una empresa",
+      "preguntas": ["¿Cómo cambio el NIT de una empresa?", "¿Cómo corrijo el nombre de una empresa cliente?"],
+      "claves": ["editar", "datos", "empresa", "nit", "razon", "social", "ciudad", "telefono", "corregir"],
+      "pasos": [
+        "Abre la empresa con **Ver empresa** y pulsa **Editar datos**.",
+        "Corrige lo que haga falta y pulsa **Guardar datos**."
+      ],
+      "ruta": "/saas-admin/tenants",
+      "alcance": "plataforma"
+    },
+    {
+      "id": "sa-planes",
+      "titulo": "Cambiar los planes y sus módulos",
+      "preguntas": ["¿Cómo habilito un módulo en un plan?", "¿Cómo cambio el precio de un plan?", "¿Cómo creo un plan nuevo?"],
+      "claves": ["plan", "planes", "modulo", "modulos", "habilitar", "precio", "limite", "limites", "crear", "retirar"],
+      "pasos": [
+        "Abre **Plataforma › Planes** y pulsa **Editar** en el plan, o **Nuevo plan**.",
+        "Cambia la **Descripción**, los precios y los **Límites** (vacío: ilimitado), y marca los **Módulos**.",
+        "**Visible en el catálogo** apagado retira el plan sin quitárselo a quien ya lo tiene. Pulsa **Guardar plan**.",
+        "Vale de inmediato; los menús de las empresas se actualizan al volver a entrar."
+      ],
+      "ruta": "/saas-admin/planes",
+      "alcance": "plataforma",
+      "sugerido": true
+    },
+    {
+      "id": "sa-pagos",
+      "titulo": "Ver los pagos de todas las empresas",
+      "preguntas": ["¿Dónde veo los pagos?", "¿Qué comprobantes tengo que revisar?"],
+      "claves": ["pagos", "cobros", "comprobante", "extracto", "movimientos", "historial"],
+      "pasos": [
+        "Abre **Plataforma › Pagos**.",
+        "Busca por empresa o comprobante. **Solo comprobantes por revisar en el extracto** deja los que se aprobaron solos.",
+        "Si un comprobante no aparece en tu extracto, suspende la empresa desde su ficha."
+      ],
+      "ruta": "/saas-admin/pagos",
+      "alcance": "plataforma"
+    },
+    {
+      "id": "sa-ajustes",
+      "titulo": "Ajustes de la plataforma: cobros, registro y avisos",
+      "preguntas": ["¿Cómo cambio la cuenta del banco para los pagos?", "¿Cómo cierro el registro de empresas?", "¿Cómo aviso algo a todas las empresas?", "¿Cómo apruebo los QR automáticamente?"],
+      "claves": ["ajustes", "configurar", "banco", "cuenta", "titular", "registro", "cerrar", "aviso", "avisar", "mantenimiento", "soporte", "automatico", "servicios"],
+      "pasos": [
+        "Abre **Plataforma › Ajustes de la plataforma**.",
+        "**Cobros**: **Aprobar QR y transferencia automáticamente**, **Banco**, **Número de cuenta** y **Titular de la cuenta**.",
+        "**Registro y soporte**: abre o cierra el registro público y escribe el **Correo de soporte**.",
+        "**Aviso para todas las empresas**: el texto que todos ven arriba. Pulsa **Guardar ajustes**.",
+        "**Servicios conectados** muestra lo que vive en los secretos del despliegue: se ve, no se cambia."
+      ],
+      "ruta": "/saas-admin/ajustes",
+      "alcance": "plataforma"
+    },
+    {
       "id": "sa-ver-empresa",
       "titulo": "Ver la ficha de una empresa y sus miembros",
-      "preguntas": [
-        "¿Cómo veo los usuarios de una empresa?",
-        "¿Quién es el administrador de una empresa?"
-      ],
-      "claves": [
-        "ficha",
-        "detalle",
-        "miembros",
-        "integrantes",
-        "administrador",
-        "admin",
-        "usuarios",
-        "empresa"
-      ],
+      "preguntas": ["¿Cómo veo los usuarios de una empresa?", "¿Quién es el administrador de una empresa?"],
+      "claves": ["ficha", "detalle", "miembros", "integrantes", "administrador", "admin", "usuarios", "empresa"],
       "pasos": [
-        "En **Plataforma › Empresas y suscripciones** pulsa **Ver empresa** en su fila.",
+        "En **Plataforma › Empresas** pulsa **Ver empresa** en su fila.",
         "**Resumen**: datos de contacto, plan, vencimiento y consumo frente a los límites.",
         "**Miembros**: cada cuenta con sus roles y su estado; desde ahí puedes **Desactivar cuenta** o **Generar enlace de recuperación**.",
         "**Suscripción** y **Bitácora** completan la ficha."
@@ -1484,24 +882,12 @@
     {
       "id": "sa-aprobar-pago",
       "titulo": "Aprobar o rechazar un pago por QR",
-      "preguntas": [
-        "¿Cómo apruebo un pago?",
-        "¿Cómo rechazo un comprobante?"
-      ],
-      "claves": [
-        "aprobar",
-        "rechazar",
-        "pago",
-        "comprobante",
-        "transaccion",
-        "qr",
-        "upgrade",
-        "verificar"
-      ],
+      "preguntas": ["¿Cómo apruebo un pago?", "¿Cómo rechazo un comprobante?", "¿Los pagos son automáticos?", "¿Por qué hay que verificar un pago?"],
+      "claves": ["aprobar", "rechazar", "pago", "comprobante", "transaccion", "qr", "upgrade", "verificar", "automatico", "automaticos", "tarjeta", "transferencia"],
       "pasos": [
-        "En **Plataforma › Empresas y suscripciones** busca la fila con el pago por verificar.",
-        "Comprueba en el extracto que el número de transacción y el monto coinciden.",
-        "Pulsa **Aprobar comprobante** o **Aprobar upgrade** y confirma con **Aprobar**.",
+        "La tarjeta no pasa por aquí: Stripe confirma el cobro y el plan se activa solo. Con QR o transferencia el banco no avisa a NexoMRP: si **Aprobar QR y transferencia automáticamente** está encendido en **Ajustes de la plataforma**, el plan se activa al momento y lo revisas después en **Pagos**.",
+        "Si está apagado, en **Plataforma › Empresas** busca la fila en **Pagos por verificar**.",
+        "Comprueba en el extracto que el número de transacción y el monto coinciden y pulsa **Aprobar**.",
         "Si no coinciden, pulsa **Rechazar**, escribe el **Motivo del rechazo** y confirma."
       ],
       "ruta": "/saas-admin/tenants",
@@ -1510,21 +896,8 @@
     {
       "id": "sa-ajustar-suscripcion",
       "titulo": "Cambiar el plan o la vigencia de una empresa",
-      "preguntas": [
-        "¿Cómo cambio el plan de una empresa cliente?",
-        "¿Cómo extiendo la vigencia de una suscripción?"
-      ],
-      "claves": [
-        "ajustar",
-        "cambiar",
-        "plan",
-        "vigencia",
-        "extender",
-        "cortesia",
-        "vencimiento",
-        "periodicidad",
-        "bajar"
-      ],
+      "preguntas": ["¿Cómo cambio el plan de una empresa cliente?", "¿Cómo extiendo la vigencia de una suscripción?"],
+      "claves": ["ajustar", "cambiar", "plan", "vigencia", "extender", "cortesia", "vencimiento", "periodicidad", "bajar"],
       "pasos": [
         "Abre la empresa con **Ver empresa** y ve a la pestaña **Suscripción**.",
         "Pulsa **Ajustar suscripción**.",
@@ -1537,18 +910,8 @@
     {
       "id": "sa-suspender",
       "titulo": "Suspender o reactivar una empresa",
-      "preguntas": [
-        "¿Cómo suspendo una empresa?",
-        "¿Cómo reactivo una empresa?"
-      ],
-      "claves": [
-        "suspender",
-        "suspension",
-        "reactivar",
-        "bloquear",
-        "empresa",
-        "cancelar"
-      ],
+      "preguntas": ["¿Cómo suspendo una empresa?", "¿Cómo reactivo una empresa?"],
+      "claves": ["suspender", "suspension", "reactivar", "bloquear", "empresa", "cancelar"],
       "pasos": [
         "En la fila de la empresa (o en su pestaña **Suscripción**) pulsa **Suspender** o **Reactivar**.",
         "Escribe el **Motivo** y pulsa **Confirmar**.",
@@ -1560,21 +923,8 @@
     {
       "id": "sa-cuenta-miembro",
       "titulo": "Desactivar una cuenta de una empresa o darle acceso de nuevo",
-      "preguntas": [
-        "¿Cómo desactivo al admin de una empresa?",
-        "El admin de una empresa olvidó su contraseña"
-      ],
-      "claves": [
-        "desactivar",
-        "activar",
-        "cuenta",
-        "admin",
-        "olvido",
-        "contrasena",
-        "enlace",
-        "recuperacion",
-        "miembro"
-      ],
+      "preguntas": ["¿Cómo desactivo al admin de una empresa?", "El admin de una empresa olvidó su contraseña"],
+      "claves": ["desactivar", "activar", "cuenta", "admin", "olvido", "contrasena", "enlace", "recuperacion", "miembro"],
       "pasos": [
         "Abre la empresa con **Ver empresa** › **Miembros**.",
         "**Desactivar cuenta** (con su motivo) corta el acceso de inmediato; **Activar cuenta** lo devuelve.",
@@ -1586,25 +936,8 @@
     {
       "id": "sa-bitacoras",
       "titulo": "Ver la bitácora de una empresa con la clave",
-      "preguntas": [
-        "¿Cómo veo la bitácora de una empresa cliente?",
-        "¿Dónde pongo la clave de la bitácora?",
-        "¿Quién hizo un cambio en una empresa?"
-      ],
-      "claves": [
-        "bitacora",
-        "bitacoras",
-        "clave",
-        "llave",
-        "abrir",
-        "desbloquear",
-        "auditoria",
-        "empresa",
-        "logs",
-        "quien",
-        "cambios",
-        "historial"
-      ],
+      "preguntas": ["¿Cómo veo la bitácora de una empresa cliente?", "¿Dónde pongo la clave de la bitácora?", "¿Quién hizo un cambio en una empresa?"],
+      "claves": ["bitacora", "bitacoras", "clave", "llave", "abrir", "desbloquear", "auditoria", "empresa", "logs", "quien", "cambios", "historial"],
       "pasos": [
         "Abre **Plataforma › Bitácoras** (o la pestaña **Bitácora** de una empresa).",
         "Pulsa **Abrir con la clave**, escribe la **Clave de la bitácora** (la misma de BITACORA_CLAVE) y pulsa **Abrir bitácoras**. Vale 30 minutos.",
@@ -1617,21 +950,8 @@
     {
       "id": "sa-caja-negra",
       "titulo": "Comparar la bitácora con su copia cifrada (caja negra)",
-      "preguntas": [
-        "¿Qué es la caja negra?",
-        "¿Cómo sé si alguien alteró la bitácora en la base de datos?"
-      ],
-      "claves": [
-        "caja",
-        "negra",
-        "cifrada",
-        "cifrado",
-        "archivos",
-        "copia",
-        "alterado",
-        "borrado",
-        "comparar"
-      ],
+      "preguntas": ["¿Qué es la caja negra?", "¿Cómo sé si alguien alteró la bitácora en la base de datos?"],
+      "claves": ["caja", "negra", "cifrada", "cifrado", "archivos", "copia", "alterado", "borrado", "comparar"],
       "pasos": [
         "En **Plataforma › Bitácoras**, con la bitácora abierta con su clave, elige la empresa (o la plataforma).",
         "Abre la pestaña **Caja negra**: NexoMRP descifra los archivos de la copia y compara cada registro con la base.",
@@ -1643,17 +963,8 @@
     {
       "id": "sa-bitacora-plataforma",
       "titulo": "Revisar la bitácora de la plataforma",
-      "preguntas": [
-        "¿Dónde veo lo que hicieron los Super Admin?"
-      ],
-      "claves": [
-        "bitacora",
-        "plataforma",
-        "super",
-        "operaciones",
-        "aprobaciones",
-        "auditoria"
-      ],
+      "preguntas": ["¿Dónde veo lo que hicieron los Super Admin?"],
+      "claves": ["bitacora", "plataforma", "super", "operaciones", "aprobaciones", "auditoria"],
       "pasos": [
         "Abre **Plataforma › Bitácoras** y elige **Plataforma (Super Admin)**.",
         "Ahí están las aprobaciones y rechazos de pagos, suspensiones, ajustes de suscripción y cuentas de plataforma.",
@@ -1665,22 +976,8 @@
     {
       "id": "sa-cuentas-plataforma",
       "titulo": "Dar acceso a otra persona del equipo de NexoMRP",
-      "preguntas": [
-        "¿Cómo creo otro Super Admin?",
-        "¿Cómo agrego un usuario a la plataforma?"
-      ],
-      "claves": [
-        "super",
-        "admin",
-        "cuenta",
-        "plataforma",
-        "equipo",
-        "crear",
-        "usuario",
-        "agregar",
-        "nuevo",
-        "usuarios"
-      ],
+      "preguntas": ["¿Cómo creo otro Super Admin?", "¿Cómo agrego un usuario a la plataforma?"],
+      "claves": ["super", "admin", "cuenta", "plataforma", "equipo", "crear", "usuario", "agregar", "nuevo", "usuarios"],
       "pasos": [
         "Abre **Plataforma › Usuarios de plataforma** y pulsa **Nuevo usuario**.",
         "Completa **Nombre**, **Apellido**, **Correo electrónico** y la contraseña.",
@@ -1688,6 +985,31 @@
       ],
       "ruta": "/users",
       "alcance": "plataforma"
+    },
+    {
+      "id": "donde-bitacoras",
+      "titulo": "Dónde están las bitácoras",
+      "preguntas": ["¿Cómo accedo a las bitácoras?", "¿Dónde veo quién hizo qué?"],
+      "claves": ["bitacora", "bitacoras", "auditoria", "acceder", "donde", "registro", "quien"],
+      "pasos": [
+        "El Admin de una empresa: **Administración › Bitácora**.",
+        "El Super Admin: **Plataforma › Bitácoras**, o la pestaña **Bitácora** en la ficha de una empresa. La de la plataforma se ve sin clave; las de las empresas y la **Caja negra** piden la **Clave de la bitácora**."
+      ],
+      "ruta": "/bitacora",
+      "alcance": "todos"
+    },
+    {
+      "id": "plan-gratis",
+      "titulo": "Qué incluye el plan Gratis",
+      "preguntas": ["¿El plan gratis tiene MRP?", "¿Qué trae el plan gratuito?", "¿El plan gratis vence?"],
+      "claves": ["gratis", "gratuito", "plan", "incluye", "vence", "mrp", "maestro", "limite"],
+      "pasos": [
+        "Trae el ciclo MRP completo: catálogo, BOM, inventario, pedidos, plan maestro, ATP, cálculo MRP, alertas y respaldos manuales.",
+        "Lo limita el volumen: 3 usuarios, 2 almacenes y 100 artículos. No pide tarjeta y no vence.",
+        "Los planes de pago suman volumen, proveedores, respaldos automáticos, reportes y reportes en lenguaje natural."
+      ],
+      "ruta": "/administracion/suscripcion",
+      "alcance": "admin"
     }
   ]
 }

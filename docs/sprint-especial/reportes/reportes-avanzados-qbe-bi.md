@@ -166,12 +166,21 @@ npm test -- --run src/app/routes.spec.ts
 1. **Modelo de lenguaje** (`QbeTraductorIa`), si hay `ASISTENTE_IA_ENDPOINT` y `ASISTENTE_IA_API_KEY`.
    Habla "chat completions" compatible con OpenAI (Groq, OpenAI o Azure; `ASISTENTE_IA_MODELO`,
    por defecto `openai/gpt-oss-120b`). La instrucción describe las entidades y sus campos (de
-   `/qbe/metadatos`), la fecha de hoy y los nombres de los almacenes; el modelo responde solo un
-   JSON, **nunca SQL**. Cada filtro se valida contra los campos de la entidad: el operador debe
+   `/qbe/metadatos`), cómo interpretar frases habladas ("qué me falta comprar", "pedidos atrasados"),
+   los rangos de fecha ya calculados (esta semana, la próxima, este mes, el pasado: el modelo se
+   equivocaba al calcularlos) y los nombres de los almacenes; el modelo responde solo un JSON, **nunca
+   SQL**, con título y, si pide una cantidad exacta, `limite`. Cada filtro se valida contra los campos de la entidad: el operador debe
    corresponder al tipo, las opciones deben existir, los números y fechas deben poder leerse. Lo que no
    cumple se descarta; sin una entidad válida no hay consulta.
-2. **Intérprete local** por palabras clave, si no hay clave, si el proveedor tarda más de 15 s, falla
-   o responde `{"error": ...}`. Reconoce los almacenes y clientes reales de la empresa.
+2. **Intérprete local** por palabras clave, si no hay clave, si el proveedor tarda más de 15 s o falla.
+   Reconoce los almacenes y clientes reales de la empresa, "esta semana", "ayer", "atrasados",
+   "cuánto hay de X", "quién me vende X" y "los 5...". Un `429` del proveedor (límite por minuto) se
+   reintenta una vez si pide esperar hasta 6 s. Si el modelo responde `{"error": ...}`, la frase no tiene
+   que ver con la fábrica y no se inventa una consulta.
+
+Entidades: artículos, existencias, pedidos, productos pedidos (`LINEAS_PEDIDO`), plan maestro, órdenes y
+alertas de la **última corrida oficial**: una simulación solo cuenta si no hay otra (`ORDENES_MRP`, `EXCEPCIONES_MRP`; antes repetía las de todas las corridas),
+movimientos y proveedores. `CONTIENE` no distingue mayúsculas ni tildes.
 
 La respuesta trae `motor` (`IA` o `LOCAL`, que la pantalla muestra como **Traducido con IA**) y
 `entendido`: si la frase no se relaciona con ninguna entidad, la pantalla dice **No entendimos la
@@ -198,9 +207,19 @@ almacenes. Pruebas: `QbeTraductorIaTest` (validación, respaldo y proveedor caí
 - La pestaña **4. Asistente por voz** solo aparece si el plan incluye `REPORTES_IA` (Avanzado):
   `asistenteVozDisponible = auth.hasModule('REPORTES_IA')` en `informes.component.ts`. El backend
   (`AsistenteIaReportService`) vuelve a comprobar el plan.
-- El asistente interpreta la pregunta por palabras clave (sin modelo de lenguaje). El texto del
-  servidor se escapa antes de mostrar negritas (`mensajeAsistenteHtml`), y la intención y las
-  columnas se muestran con nombres legibles.
+- El asistente usa el mismo modelo: la frase se convierte en una consulta y **responde con el reporte**
+  (`responderConConsulta`): cuántos hay, cuánto suman, con qué criterios y una tabla con los nombres legibles;
+  `metadata.consulta` permite **Ver y exportar en Consultas**. Si pregunta por un cálculo general, el modelo
+  responde un indicador (`VALOR_INVENTARIO`, `QUIEBRES_STOCK`, `RESUMEN`). Sin pregunta (al abrir) no se llama al
+  modelo. Sin modelo, palabras clave y el intérprete local. El texto del servidor se escapa antes de mostrar
+  negritas (`mensajeAsistenteHtml`).
+- Batería de 35 frases: `scripts/verificacion/frases_ia.py` (04/11: las 35 con el modelo, sin errores): "¿qué me falta
+  comprar esta semana?", "qué tengo que pedirle a los proveedores", "cuánto hay de barniz", "nos queda pino", "qué se está
+  acabando", "qué pedidos están atrasados", "muéstrame los pedidos del mes pasado", "quién me pidió mesas", "qué vamos a
+  producir la próxima semana", "los 5 artículos que más tardan en llegar", "los materiales más importantes", "quién me
+  vende pino", "a cuánto compramos el barniz", "qué entró ayer", "qué alertas dejó el MRP", "cuánto vale mi inventario",
+  "cuánta plata tengo metida en existencias", "qué me va a faltar", "cómo vamos" y "cuál es la capital de Francia"
+  (responde que no entendió).
 - **Leer en voz alta** (interruptor arriba a la derecha) viene **apagado**; la preferencia se guarda
   en `localStorage` (`nexomrp.reportes.leerEnVozAlta`) de cada navegador. Encendido, cada
   respuesta se lee con `speechSynthesis`; al apagarlo o al salir de la página se cancela.

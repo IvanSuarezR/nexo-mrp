@@ -26,7 +26,7 @@ Este manual es para quienes usan el sistema todos los días. La documentación t
 | Capítulo | Contenido |
 |---|---|
 | [1. Primeros pasos](01-primeros-pasos.md) | Iniciar sesión, recuperar la contraseña, la pantalla principal, tu perfil, notificaciones, niveles de usuario, Configuración y modo oscuro, y el asistente de ayuda |
-| [2. Registro de la empresa y plan](02-registro-y-plan.md) | Planes, registro con prueba gratis o con un plan elegido, Mi suscripción y mejora del plan en dos pasos (elegir y pagar con tarjeta o QR) |
+| [2. Registro de la empresa y plan](02-registro-y-plan.md) | Planes, registro con el plan Gratis o con un plan elegido, Mi suscripción y mejora del plan en dos pasos (elegir y pagar con tarjeta o QR) |
 | [3. Super Admin](03-super-admin.md) | Consola y ficha de cada empresa, pagos, ajuste de la suscripción, miembros, suspensión, bitácoras (con la clave) y cuentas de plataforma |
 | [4. Administrador de la empresa](04-administrador.md) | Usuarios (con el enlace de recuperación), roles y permisos, parámetros, calendario, personalización con el menú que se arrastra, bitácora y respaldos |
 | [5. Usuarios y roles de trabajo](05-usuario.md) | Qué puede hacer cada rol y cómo pedir más permisos |

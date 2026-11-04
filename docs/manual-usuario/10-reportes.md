@@ -49,7 +49,8 @@ artículo de clase B o C con muchas existencias puede retener mucho capital, y e
 ## 10.2 Consultas QBE
 
 QBE (consulta por ejemplo) arma una consulta a partir de lo que quieres ver, dicho con tus palabras.
-Sirve para artículos, existencias por almacén, pedidos de clientes, plan maestro y órdenes del MRP.
+Sirve para artículos, existencias por almacén, pedidos y los productos que pidió cada cliente, plan
+maestro, órdenes y alertas de la última corrida MRP, movimientos de inventario y proveedores.
 
 1. Abre **2. Consultas QBE**.
 2. Escribe lo que buscas y pulsa **Consultar**, por ejemplo "qué pedidos hay que entregar en
@@ -57,7 +58,7 @@ Sirve para artículos, existencias por almacén, pedidos de clientes, plan maest
    pulsar uno de los **Ejemplos** (usan los nombres reales de tu empresa) o el micrófono **Dictar por
    voz** (en Chrome o Edge) y decirlo.
 3. Revisa **Así lo entendimos**: la entidad consultada y cada criterio en palabras ("Fecha
-   Comprometida entre 2026-11-01 y 2026-11-30"). Con la marca **Traducido con IA**, la frase la
+   Comprometida entre 01/11/2026 y 30/11/2026"). Con la marca **Traducido con IA**, la frase la
    interpretó un modelo de lenguaje; sin ella, el intérprete por palabras clave de NexoMRP. Quita un
    criterio con su ✕.
 4. Si la pregunta no se relaciona con nada que NexoMRP consulte, aparece **No entendimos la
@@ -84,14 +85,24 @@ circular o tendencia). Se grafican las 30 categorías mayores; los totales cuent
 
 ## 10.4 Asistente por voz (plan Avanzado)
 
-1. Abre **4. Asistente por voz**. Al entrar muestra un resumen del estado del inventario.
+Pregunta como le preguntarías a tu equipo: el asistente entiende lenguaje natural, con un modelo de IA
+que solo traduce tu frase a una consulta sobre los datos de tu empresa.
+
+1. Abre **4. Asistente por voz**. Al entrar muestra un resumen de la empresa y ejemplos.
 2. Pulsa **Hablar** y haz tu pregunta en voz alta (Chrome o Edge), o escríbela y pulsa
-   **Preguntar**. También puedes usar las **Consultas rápidas**: quiebres de stock, valorización de
-   inventario, pedidos de clientes y plan maestro.
-3. La respuesta llega en texto y, cuando corresponde, con una tabla. **Escuchar** la lee en voz alta.
+   **Preguntar**. También puedes pulsar uno de los ejemplos.
+3. La respuesta llega en texto (cuántos hay, cuánto suman y con qué criterios) y con una tabla. **Ver y
+   exportar en Consultas** lleva esa misma consulta a **2. Consultas QBE**, para verla completa, graficarla
+   o descargarla. **Escuchar** lee la respuesta en voz alta.
 4. Para que el asistente lea cada respuesta sin tener que pulsar **Escuchar**, activa **Leer en voz
    alta** (arriba a la derecha). Viene apagado; tu navegador recuerda lo que elijas y al apagarlo se
    calla lo que estaba leyendo.
 
-Ejemplos: "¿Qué artículos tienen quiebre de stock?", "¿Cuánto vale mi inventario?", "¿Qué pedidos
-están pendientes de entrega?".
+Ejemplos que entiende: "¿Qué me falta comprar esta semana?", "¿Cuánto hay de barniz?", "¿Qué pedidos
+están atrasados?", "¿Quién me pidió mesas?", "¿Quién me vende pino?", "¿Qué vamos a producir la próxima
+semana?", "Los 5 artículos que más tardan en llegar", "¿Qué entró ayer al almacén?", "¿Qué alertas dejó el
+MRP?", "¿Cuánto vale mi inventario?" y "¿Qué me va a faltar en las próximas semanas?". Si la pregunta no
+tiene que ver con tu fábrica, te lo dice en vez de inventar un resultado.
+
+Si el modelo de IA no está disponible, responde el intérprete por palabras clave de NexoMRP, con las
+preguntas más comunes.

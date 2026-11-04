@@ -181,3 +181,12 @@ Se ejecutó la suite completa de pruebas del backend con Maven:
 [INFO] Tests run: 46, Failures: 0, Errors: 0, Skipped: 0
 [INFO] BUILD SUCCESS
 ```
+
+## Formato de los archivos y corrida por defecto (04/11/2026)
+
+Los Excel y PDF se leen como la pantalla: `04/11/2026` y `1.505,00` (`TextoLegible`). En Excel las cantidades siguen siendo números, para
+poder sumarlas. Inventario proyectado y faltantes se descargan por su propia ruta, con la corrida elegida; `GET /api/reportes/catalogo/exportar`
+responde 400 con esos códigos, donde antes daba un archivo sin datos. `scripts/verificacion/exportes.py` lee cada descarga por dentro.
+
+Sin corrida elegida, los reportes usan la **última oficial** (`MrpCorridaRepository.corridaVigente`): una simulación más nueva no cambia lo
+que se reporta, salvo que sea la única que hay.

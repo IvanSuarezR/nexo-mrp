@@ -44,7 +44,7 @@ Al integrar sobre `ev-H` se detectó que **`V14__sprint2_5_saas.sql` ya crea `pe
   `Cliente` ni CRUD de clientes. El contacto no se persiste (no está en el esquema de V14).
 - **Código de pedido:** `codigo_pedido` es obligatorio y único por empresa
   (`uq_pedido_empresa_codigo`). Se puede enviar en la petición; si se omite, el servicio lo genera
-  (`PED-<empresa>-<marca de tiempo>`).
+  (`PED-<año>-<número>`, por ejemplo `PED-2026-0082`).
 - **Estados (5):** `BORRADOR`, `CONFIRMADO`, `EN_PRODUCCION`, `COMPLETADO`, `CANCELADO`.
   Un pedido nuevo nace `CONFIRMADO`.
 - **La cancelación es lógica** con `DELETE /api/pedidos-clientes/{id}` → estado `CANCELADO`.

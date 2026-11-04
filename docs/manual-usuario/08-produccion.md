@@ -2,7 +2,7 @@
 
 ## 8.1 Pedidos de clientes
 
-**Producción › Pedidos Clientes** (planes Básico o superior) lista los pedidos con su código,
+**Producción › Pedidos Clientes** (todos los planes) lista los pedidos con su código,
 cliente, fecha de emisión, fecha comprometida de entrega, líneas y estado. Filtra por cliente o por
 rango de fecha comprometida; **Limpiar filtros** los quita.
 
@@ -32,7 +32,7 @@ o confirmado).
 ## 8.2 Plan maestro de producción (MPS)
 
 El plan maestro dice cuánto de cada producto terminado se va a producir cada semana. Es la entrada
-del MRP. Está en **Producción › Demanda y MPS** (planes Intermedio o Avanzado), pestaña **Grilla
+del MRP. Está en **Producción › Demanda y MPS** (todos los planes), pestaña **Grilla
 MPS**: cada fila es un producto en una semana, con su pronóstico, los pedidos firmes, el MPS final y
 el ATP.
 
@@ -57,7 +57,7 @@ El ATP responde "¿cuánto puedo prometer a un cliente nuevo y para cuándo?".
 
 1. Abre **Producción › ATP (Promesa)** o la pestaña **ATP (Promesa)** del plan maestro.
 2. Elige el **Producto terminado** y, si quieres, el **Año** y el rango de semanas.
-3. Pulsa **Consultar ATP**.
+3. Pulsa **Consultar**.
 
 Verás el stock inicial, lo que entra por el plan maestro, los pedidos firmes y el ATP de cada semana.
 Un ATP negativo significa que los pedidos firmes superan lo planificado (sobreventa): conviene subir

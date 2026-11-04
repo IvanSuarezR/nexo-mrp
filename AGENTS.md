@@ -393,9 +393,11 @@ Backend y UI terminados (UI en los commits `8e0e522`…`606f96b`); lo pendiente 
   en `docs/manual-usuario/`; la guía **Ayuda** de la app (`mobile/assets/guia.json` +
   `mobile/lib/guia.dart`) responde con esos pasos según rol y plan: si cambia una pantalla, actualiza
   el capítulo del manual y el tema de la guía. Fuera de alcance: RBAC por componente de interfaz
-  (tablas `formulario_vista`/`componente_ui` sin API), librería de Python para análisis y la RLS de PostgreSQL (**comentada** en `V14` y
+  (tablas `formulario_vista`/`componente_ui` sin API) y la RLS de PostgreSQL (**comentada** en `V14` y
   `docs/base-de-datos/db2.5.txt`, PASO 9). Guion de presentación en
   `docs/sprint-especial/guion-presentacion.md`.
+  La librería de Python para análisis de datos está en `scripts/analitica/` (pandas sobre las exportaciones de
+  reportes, con la empresa de la cuenta que inicia sesión); capítulo en `docs/sprint-especial/reportes/libreria-python-analitica.md`.
 
 ## Correcciones aplicadas en la integración (Fase 1)
 

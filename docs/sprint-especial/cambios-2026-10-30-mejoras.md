@@ -353,7 +353,6 @@ llamada HTTP de la web con los controladores, porque ese desajuste fue la causa 
 | Pendiente | Dónde empezar |
 |---|---|
 | Activar el correo de recuperación en producción | Necesita una cuenta SMTP: secretos `SMTP_HOST`, `SMTP_USERNAME` y `SMTP_PASSWORD` en GitHub y volver a desplegar |
-| Librería de Python para análisis de datos (punto 4.3 de los requisitos) | No implementada; `scripts/` y `docs/sprint-especial/reportes/` |
 | Clave de la bitácora por empresa | Hoy una sola clave abre todas las bitácoras; separar claves exigiría cifrar cada cadena con una clave derivada |
 | Números en formato español (427.370,27) | Hoy salen en formato inglés (427,370.27) en toda la web, porque no se fija `LOCALE_ID`; afecta unos 130 usos de `number` y varias pruebas |
 | Insignia "Invalid PrimeUI License" en local | Tapa la esquina inferior derecha (también el botón de enviar del asistente); pegar la clave en `license.ts` |

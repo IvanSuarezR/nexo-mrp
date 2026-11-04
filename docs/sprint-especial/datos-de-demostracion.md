@@ -147,9 +147,10 @@ el recorrido. La ruta de presentación tiene las suyas: `e2e-web/ruta.mjs` solo 
   aplica la clave de ejemplo y libera órdenes. Agregó 0 movimientos, salvo en Café de los Yungas: 20 nuevos y 3 salidas rechazadas
   por stock (`CY-BOL-002`, `CY-GRA-001`, `CY-MOL-001`), porque su historia cambió y sus movimientos anteriores siguen ahí. El
   aviso se repetirá en cada carga y no deja saldos negativos.
-- **Recorrido del 04/11 ([run 41855458175](https://github.com/IvanSuarezR/nexo-mrp/actions/runs/41855458175), sobre `674fea3`):**
-  25 cuentas y 364 vistas, y 50 de 50 pasos de la ruta. Dos anotaciones, ya corregidas: una tabla cortada 13 px y una descarga
-  lenta por un reinicio del backend
+- **Recorrido final del 04/11 ([run 41871147985](https://github.com/IvanSuarezR/nexo-mrp/actions/runs/41871147985), sobre `7a7ecaf`):**
+  25 cuentas y 364 vistas en 12 minutos, 50 de 50 pasos de la ruta y 0 anotaciones, ahora también sin etiquetas partidas. Sin
+  reinicios del backend ni 429; los únicos 5xx son los `503` de salud del propio despliegue. Corrige las dos anotaciones del
+  [recorrido anterior](https://github.com/IvanSuarezR/nexo-mrp/actions/runs/41855458175), sobre `674fea3`
   ([detalle](cambios-2026-11-04-plataforma.md#10-lo-que-encontró-el-despliegue)).
 - **Recorrido del 03/11 ([run 41762368550](https://github.com/IvanSuarezR/nexo-mrp/actions/runs/41762368550), sobre `fdc7db6`):**
   25 cuentas y 339 vistas en 12 minutos, con 0 anotaciones y sin bloqueos de la CSP: sin errores de la API ni de consola, sin peticiones de más de

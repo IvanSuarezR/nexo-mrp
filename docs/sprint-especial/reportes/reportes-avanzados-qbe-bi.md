@@ -93,9 +93,9 @@ Verificar que existan las consultas por empresa en:
 
 | Archivo | Tipo | Descripción |
 | :--- | :---: | :--- |
-| `frontend/src/app/features/reportes/pages/informes.component.*` | Página: encabezado y pestañas |
-| `frontend/src/app/features/reportes/components/` | Una carpeta por pestaña: `catalogo-reportes`, `consultas-qbe`, `tablero-bi`, `asistente-voz` |
-| `frontend/src/app/features/reportes/services/qbe-estado.ts` | Pestaña abierta y consulta activa, compartida por QBE y el tablero |
+| `frontend/src/app/features/reportes/pages/informes.component.*` | **Página** | Encabezado y pestañas |
+| `frontend/src/app/features/reportes/components/` | **Componentes** | Una carpeta por pestaña: `catalogo-reportes`, `consultas-qbe`, `tablero-bi`, `asistente-voz` |
+| `frontend/src/app/features/reportes/services/qbe-estado.ts` | **Servicio** | Pestaña abierta y consulta activa, compartida por QBE y el tablero |
 | `frontend/src/app/features/reportes/services/reportes.service.ts` | **Servicio** | Cliente HTTP que consume los endpoints `/api/reportes/*`. |
 | `frontend/src/app/features/reportes/models/reportes.models.ts` | **Tipos** | Interfaces TypeScript para respuestas de QBE, BI e Inventario. |
 

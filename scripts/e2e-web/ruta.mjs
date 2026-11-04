@@ -161,7 +161,9 @@ await conSesion('Rosa, Admin', cuenta(MUEBLES, 'ADMINISTRADOR'), async (s) => {
   await s.page.locator('main input[placeholder^="Escribe tu consulta"]').fill('qué pedidos hay que entregar en noviembre');
   await s.pulsar('Consultar');
   await s.page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
-  await s.comprobar('Consulta en palabras', [/Así lo entendimos/i, /Fecha Comprometida entre/i, /Descargar/i, /Traducido con IA/i]);
+  await s.comprobar('Consulta en palabras', [/Así lo entendimos/i, /Fecha Comprometida entre/i, /Descargar/i]);
+  // Con el proveedor en su límite responde el intérprete local: la consulta sale igual, sin la marca.
+  console.log('   la tradujo:', /Traducido con IA/i.test(await s.page.locator('main').innerText()) ? 'el modelo' : 'el intérprete local');
   await s.page.locator('main input[placeholder^="Escribe tu consulta"]').fill('receta de cocina');
   await s.pulsar('Consultar');
   await s.comprobar('Una frase sin sentido no inventa', [/No entendimos la pregunta/i]);

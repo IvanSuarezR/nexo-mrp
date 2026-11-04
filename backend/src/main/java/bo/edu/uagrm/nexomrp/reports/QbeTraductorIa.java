@@ -419,7 +419,8 @@ public class QbeTraductorIa {
                 }
             }
             if (respuesta.statusCode() / 100 != 2) {
-                throw new IllegalStateException("el proveedor respondió " + respuesta.statusCode());
+                throw new IllegalStateException("el proveedor respondió " + respuesta.statusCode()
+                        + respuesta.headers().firstValue("retry-after").map(s -> ", reintentar en " + s + " s").orElse(""));
             }
             Map<?, ?> datos = json.readValue(respuesta.body(), Map.class);
             if (datos.get("choices") instanceof List<?> opciones && !opciones.isEmpty()

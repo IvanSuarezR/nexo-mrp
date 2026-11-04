@@ -174,9 +174,15 @@ npm test -- --run src/app/routes.spec.ts
    cumple se descarta; sin una entidad válida no hay consulta.
 2. **Intérprete local** por palabras clave, si no hay clave, si el proveedor tarda más de 15 s o falla.
    Reconoce los almacenes y clientes reales de la empresa, "esta semana", "ayer", "atrasados",
-   "cuánto hay de X", "quién me vende X" y "los 5...". Un `429` del proveedor (límite por minuto) se
-   reintenta una vez si pide esperar hasta 6 s. Si el modelo responde `{"error": ...}`, la frase no tiene
-   que ver con la fábrica y no se inventa una consulta.
+   "cuánto hay de X", "quién me vende X" y "los 5...". Un `429` del proveedor se reintenta una vez si pide
+   esperar hasta 6 s. Si el modelo responde `{"error": ...}`, la frase no tiene que ver con la fábrica y no se
+   inventa una consulta. Si un filtro de la traducción no es válido, tampoco se usa: responde el intérprete
+   local, porque sin ese criterio saldría un reporte más amplio con un título que promete otra cosa.
+
+**Límite del proveedor.** La cuenta gratuita de Groq limita los tokens por minuto y por día, y cada frase gasta
+unos 2.000. Con 35 frases seguidas responde `429` y pide esperar varios minutos (el registro del backend dice
+cuántos segundos); mientras tanto contesta el intérprete local, sin la marca **Traducido con IA**. No hace falta
+hacer nada: vuelve solo.
 
 Entidades: artículos, existencias, pedidos, productos pedidos (`LINEAS_PEDIDO`), plan maestro, órdenes y
 alertas de la **última corrida oficial**: una simulación solo cuenta si no hay otra (`ORDENES_MRP`, `EXCEPCIONES_MRP`; antes repetía las de todas las corridas),

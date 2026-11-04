@@ -211,7 +211,8 @@ public class AsistenteIaReportService {
 
     /** Sin modelo: las preguntas de cálculo general que se reconocen por sus palabras. */
     private String indicadorPorPalabras(String texto) {
-        if (contieneAlguno(texto, "quiebre", "faltante", "desabastecimiento", "stockout", "urgente", "deficit", "rotura")) {
+        if (contieneAlguno(texto, "quiebre", "faltante", "desabastecimiento", "stockout", "urgente", "deficit", "rotura",
+                "va a faltar", "van a faltar")) {
             return "QUIEBRES_STOCK";
         }
         boolean inventario = contieneAlguno(texto, "inventario", "existencia", "stock", "almacen", "tengo");

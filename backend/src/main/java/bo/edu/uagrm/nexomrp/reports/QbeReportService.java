@@ -674,7 +674,8 @@ public class QbeReportService {
         String ordenCampo = null;
         String ordenDireccion = "ASC";
 
-        if (contiene(texto, "proveedor", "quien me vende", "quien vende", "a cuanto compra")) {
+        boolean pedirACompras = contiene(texto, "pedirle", "hay que pedir", "tengo que pedir", "que pedir");
+        if (contiene(texto, "proveedor", "quien me vende", "quien vende", "a cuanto compra") && !pedirACompras) {
             entidad = "PROVEEDORES";
             columnas = List.of("proveedor", "contacto", "telefono", "codigoArticulo", "descripcionArticulo", "precioUnitario", "tiempoEntrega");
             String articulo = articuloMencionado(texto, "proveedor(?:es)? de", "quien (?:me )?vende", "a cuanto compr\\w+");
@@ -691,6 +692,7 @@ public class QbeReportService {
             columnas = List.of("fecha", "tipo", "codigoArticulo", "descripcionArticulo", "nombreAlmacen", "cantidad", "motivo");
             if (contiene(texto, "entrada", "entro")) filtros.add(new QbeFiltro("tipo", "IGUAL", "ENTRADA", null));
             if (contiene(texto, "salida", "salio")) filtros.add(new QbeFiltro("tipo", "IGUAL", "SALIDA", null));
+            if (contiene(texto, "ajuste")) filtros.add(new QbeFiltro("tipo", "CONTIENE", "AJUSTE", null));
             agregarPeriodo(texto, "fecha", filtros);
             ordenCampo = "fecha";
             ordenDireccion = "DESC";
@@ -718,7 +720,7 @@ public class QbeReportService {
             String articulo = articuloMencionado(texto, "cuanto hay de", "stock de", "existencias? de", "nos queda de", "nos queda",
                     "queda de", "cuant[oa]s");
             if (articulo != null && !articulo.contains("almacen")) {
-                filtros.add(new QbeFiltro("descripcionArticulo", "CONTIENE", articulo.replaceFirst("\\s+tenemos$", ""), null));
+                filtros.add(new QbeFiltro("descripcionArticulo", "CONTIENE", articulo, null));
             }
             if (contiene(texto, "acaban", "acabando", "acabarse", "poco stock", "stock bajo", "bajo stock")) {
                 ordenCampo = "cantidadDisponible";
@@ -750,18 +752,19 @@ public class QbeReportService {
             }
             explicacion.append("Consulta sobre demanda comercial y cartera de pedidos de clientes.");
 
-        } else if (contiene(texto, "mps", "plan maestro", "pronostico", "atp")) {
+        } else if (contiene(texto, "mps", "plan maestro", "pronostico", "atp", "vamos a producir", "plan de produccion")) {
             entidad = "PLAN_MPS";
             columnas = List.of("codigoArticulo", "descripcionArticulo", "anio", "semanaPeriodo", "cantidadMpsFinal", "disponibleParaPrometer");
             extraerNumero(texto, "semana\\s*(\\d+)", "semanaPeriodo", "IGUAL", filtros);
             extraerNumero(texto, "(?:ano|anio)\\s*(\\d{4})", "anio", "IGUAL", filtros);
+            agregarSemanas(texto, filtros);
             explicacion.append("Consulta sobre plan maestro de producción (MPS) y cálculo ATP.");
 
-        } else if (contiene(texto, "orden", "compra", "comprar", "produccion", "sugerida", "fabricar", "producir")
-                && !contiene(texto, "articulo", "material", "insumo")) {
+        } else if (pedirACompras || (contiene(texto, "orden", "compra", "comprar", "produccion", "sugerida", "fabricar", "producir")
+                && !contiene(texto, "articulo", "material", "insumo"))) {
             entidad = "ORDENES_MRP";
             columnas = List.of("codigoOrden", "codigoArticulo", "descripcionArticulo", "tipoOrden", "cantidadSugerida", "fechaRequerida", "estadoOrden");
-            if (contiene(texto, "compra", "comprar")) filtros.add(new QbeFiltro("tipoOrden", "IGUAL", "COMPRA", null));
+            if (pedirACompras || contiene(texto, "compra", "comprar")) filtros.add(new QbeFiltro("tipoOrden", "IGUAL", "COMPRA", null));
             if (contiene(texto, "produccion", "fabricacion", "fabricar", "producir")) filtros.add(new QbeFiltro("tipoOrden", "IGUAL", "PRODUCCION", null));
             if (contiene(texto, "falta", "tengo que", "hay que")) filtros.add(new QbeFiltro("estadoOrden", "DIFERENTE", "CANCELADA", null));
             agregarPeriodo(texto, "fechaLiberacion", filtros);
@@ -807,6 +810,21 @@ public class QbeReportService {
                 : cantidad == 1 ? " (Se aplicó 1 criterio)." : String.format(" (Se aplicaron %d criterios).", cantidad);
     }
 
+    /** El plan maestro va por semanas: "esta semana", "la próxima semana", "este mes". */
+    private static void agregarSemanas(String texto, List<QbeFiltro> filtros) {
+        LocalDate hoy = LocalDate.now();
+        LocalDate desde = contiene(texto, "proxima semana", "semana que viene", "siguiente semana") ? hoy.plusWeeks(1)
+                : contiene(texto, "esta semana") ? hoy
+                : contiene(texto, "este mes") ? hoy.withDayOfMonth(1) : null;
+        if (desde == null) {
+            return;
+        }
+        LocalDate hasta = contiene(texto, "este mes") ? hoy.withDayOfMonth(hoy.lengthOfMonth()) : desde;
+        filtros.add(new QbeFiltro("anio", "IGUAL", String.valueOf(desde.get(IsoFields.WEEK_BASED_YEAR)), null));
+        filtros.add(new QbeFiltro("semanaPeriodo", "ENTRE", String.valueOf(desde.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)),
+                String.valueOf(hasta.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR))));
+    }
+
     /** "hoy", "ayer", "esta semana", "la próxima semana", "este mes", "el mes pasado". */
     private static void agregarPeriodo(String texto, String campo, List<QbeFiltro> filtros) {
         LocalDate hoy = LocalDate.now();
@@ -834,6 +852,15 @@ public class QbeReportService {
         } else if (java.util.regex.Pattern.compile("\\bhoy\\b").matcher(texto).find()) {
             desde = hoy;
             hasta = hoy;
+        } else {
+            List<String> meses = List.of("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
+                    "septiembre", "octubre", "noviembre", "diciembre");
+            for (int i = 0; i < meses.size(); i++) {
+                if (java.util.regex.Pattern.compile("\\b" + meses.get(i) + "\\b").matcher(texto).find()) {
+                    desde = LocalDate.of(hoy.getYear(), i + 1, 1);
+                    hasta = desde.withDayOfMonth(desde.lengthOfMonth());
+                }
+            }
         }
         if (desde != null) {
             filtros.add(new QbeFiltro(campo, "ENTRE", desde.toString(), hasta.toString()));
@@ -851,7 +878,7 @@ public class QbeReportService {
     private static String articuloMencionado(String texto, String... antes) {
         for (String expresion : antes) {
             java.util.regex.Matcher m = java.util.regex.Pattern
-                    .compile(expresion + "\\s+(?:el |la |los |las )?([a-z0-9 ]{3,40}?)(?:\\s+(?:en|para|del|con|por|que)\\b|[?.!,]|$)")
+                    .compile(expresion + "\\s+(?:el |la |los |las )?([a-z0-9 ]{3,40}?)(?:\\s+(?:en|para|del|con|por|que|tenemos|tengo|hay|nos|me|quedan|queda)\\b|[?.!,]|$)")
                     .matcher(texto);
             if (m.find()) {
                 return m.group(1).replaceAll("(?<=[a-z]{3})(es|s)$", "").trim();

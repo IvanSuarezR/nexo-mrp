@@ -330,7 +330,7 @@ En el orden del enunciado del docente. Cada estación dice con qué cuenta entra
 
 **Debe verse**
 
-- **Así lo entendimos** con cada criterio y la marca **Traducido con IA**. La frase sin sentido responde **No entendimos la pregunta**.
+- **Así lo entendimos** con cada criterio y, si respondió el modelo, la marca **Traducido con IA**. La frase sin sentido responde **No entendimos la pregunta**.
 - El asistente responde con texto, tabla y **Ver y exportar en Consultas**. **Escuchar** lo lee en voz alta.
 - Elena (Intermedio) no tiene la pestaña 4. Delfín (Gratis) no tiene Reportes.
 
@@ -436,7 +436,7 @@ En el orden del enunciado del docente. Cada estación dice con qué cuenta entra
 | No aparece el Asistente por voz | Solo con el plan Avanzado: Rosa lo tiene, Elena no. |
 | **Hablar** no hace nada | Usa Chrome o Edge y permite el micrófono. |
 | Una empresa dice que está suspendida o vencida | Es a propósito en Imprenta Gráfica Sucre y Plásticos del Sur. |
-| El asistente responde sin **Traducido con IA** | El modelo no respondió y contestó el intérprete local. Espera un minuto: el proveedor limita las peticiones por minuto. |
+| El asistente responde sin **Traducido con IA** | El proveedor de IA llegó a su límite de la cuenta gratuita y contestó el intérprete local, que también entiende las frases de esta ruta. Vuelve solo en unos minutos. |
 | La app no tiene conexión | La versión publicada apunta a la nube: revisa los datos del teléfono. La guía de Ayuda sigue funcionando. |
 
 ## Cómo se comprueba esta ruta

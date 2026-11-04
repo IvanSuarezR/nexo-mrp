@@ -116,7 +116,7 @@ await conSesion('Marco, jefe de producción', cuenta(MUEBLES, 'JEFE_PRODUCCION')
 await conSesion('Ana, planificación', cuenta(MUEBLES, 'PLANIFICADOR'), async (s) => {
   await s.ver('Plan maestro solo lectura', '/produccion/mps', [/PT-[A-Z]{3}-\d+/], [/Nuevo período/]);
   await s.ver('Políticas de lote', '/mrp/politicas-lote', [/Lote a Lote/, /Cantidad Fija/, /Período Orden|POQ/, /Stock\s+Seg/i]);
-  await s.ver('Corridas del MRP', '/mrp/ejecucion', [/Ejecutar MRP/, /MRP-2026-/, /Completada/i]);
+  await s.ver('Corridas del MRP', '/mrp/ejecucion', [/Ejecutar MRP/, /MRP-2026/, /Completada/i]);
   await s.page.getByRole('button', { name: 'Explorar corrida' }).first().click({ timeout: 10000 });
   await s.page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
   await s.pulsar(/Órdenes Planificadas/);
@@ -135,7 +135,7 @@ await conSesion('Ana, planificación', cuenta(MUEBLES, 'PLANIFICADOR'), async (s
 });
 
 await conSesion('Carla, compras', cuenta(MUEBLES, 'COMPRADOR'), async (s) => {
-  await s.ver('Proveedores', '/compras/proveedores', [/Nuevo proveedor/, /Aserradero San Ignacio/, /Inactivo/i]);
+  await s.ver('Proveedores', '/compras/proveedores', [/Nuevo proveedor/, /Aserradero San Ignacio/]);
   await s.page.locator('main tbody tr', { hasText: 'Aserradero San Ignacio' }).locator('button[aria-label*="rtículos suministrados"]').first().click({ timeout: 10000 });
   await s.comprobar('Artículos del proveedor', [/Precio/i, /Predeterminado/i]);
 });

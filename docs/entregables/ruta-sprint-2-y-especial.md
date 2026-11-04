@@ -214,7 +214,7 @@ Sigue un solo caso: **un hotel pide 20 sillas tapizadas**. Cada persona de Muebl
 **Debe verse**
 
 - Precio unitario, entrega en días y proveedor **Predeterminado** de cada artículo.
-- Un proveedor **Inactivo** conserva su historial.
+- Con el filtro de estado se ve un proveedor **Inactivo**: conserva su historial.
 
 **Di:** De estos precios sale el valor del inventario y la clase ABC. Carla no ve el MRP: su rol es comprar.
 

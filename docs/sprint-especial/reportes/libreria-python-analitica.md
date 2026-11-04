@@ -52,5 +52,6 @@ probó con Python 3.14 y pandas 3.1.
 - La rotación se mide en unidades, por artículo. Los saldos se reconstruyen con el Kárdex, así que dependen de que esté
   completo. Las fechas del Kárdex están en UTC, y un movimiento de la noche puede contar en el día siguiente.
 - Las unidades de `ordenes_por_semana` suman artículos distintos: sirven como volumen, no como cantidad física.
-- La exportación del Kárdex ignora los filtros de almacén y de artículo del servidor (`exportarReporteGeneralExcel`), por
-  eso la librería solo filtra por fechas. Para lo demás, filtra el DataFrame.
+- `reportes.kardex` solo filtra por fechas. Para filtrar por almacén o artículo, usa el DataFrame: la exportación del
+  servidor ignoraba esos filtros hasta el [PR #24](https://github.com/IvanSuarezR/nexo-mrp/pull/24), sin integrar aún
+  al 04/11/2026.

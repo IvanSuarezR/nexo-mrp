@@ -276,8 +276,8 @@
           </p>
         </div>
         @if (inventarioReporte(); as inv) {
-          <div class="flex items-center gap-2 self-start sm:self-auto font-mono text-xs">
-            <span class="px-2.5 py-1 font-bold rounded-lg bg-brand-soft text-brand border border-line">
+          <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto font-mono text-xs">
+            <span class="whitespace-nowrap px-2.5 py-1 font-bold rounded-lg bg-brand-soft text-brand border border-line">
               Corrida: {{ inv.codigoCorrida }}
             </span>
             <span class="px-2.5 py-1 font-semibold rounded-lg bg-red-50 text-red-700 border border-red-200">
@@ -500,8 +500,8 @@
           </p>
         </div>
         @if (analiticaKardexFlujo(); as flujo) {
-          <div class="flex items-center gap-2 self-start sm:self-auto">
-            <span class="px-2.5 py-1 text-xs font-mono font-bold rounded-lg" [class.bg-emerald-50]="flujo.saldoNetoFlujo >= 0" [class.text-emerald-800]="flujo.saldoNetoFlujo >= 0" [class.bg-red-50]="flujo.saldoNetoFlujo < 0" [class.text-red-800]="flujo.saldoNetoFlujo < 0">
+          <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <span class="whitespace-nowrap px-2.5 py-1 text-xs font-mono font-bold rounded-lg" [class.bg-emerald-50]="flujo.saldoNetoFlujo >= 0" [class.text-emerald-800]="flujo.saldoNetoFlujo >= 0" [class.bg-red-50]="flujo.saldoNetoFlujo < 0" [class.text-red-800]="flujo.saldoNetoFlujo < 0">
               Saldo Neto de Flujo: {{ flujo.saldoNetoFlujo >= 0 ? '+' : '' }}{{ flujo.saldoNetoFlujo | number:'1.0-0' }} uds
             </span>
           </div>
@@ -560,14 +560,14 @@
           </p>
         </div>
         @if (analiticaMps(); as mps) {
-          <div class="flex items-center gap-2 self-start sm:self-auto font-mono text-xs">
-            <span class="px-2.5 py-1 rounded-lg bg-brand-soft text-brand border border-line font-bold">
+          <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto xl:shrink-0 font-mono text-xs">
+            <span class="whitespace-nowrap px-2.5 py-1 rounded-lg bg-brand-soft text-brand border border-line font-bold">
               Año: {{ mps.anio }}
             </span>
-            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
+            <span class="whitespace-nowrap px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
               MPS Total: {{ mps.totalMpsProgramado | number:'1.0-0' }} uds
             </span>
-            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold">
+            <span class="whitespace-nowrap px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold">
               Pedidos Firmes: {{ mps.totalPedidosFirmes | number:'1.0-0' }} uds
             </span>
           </div>
@@ -630,15 +630,15 @@
           </p>
         </div>
         @if (analiticaCarteraPedidos(); as cartera) {
-          <div class="flex items-center gap-2 self-start sm:self-auto font-mono text-xs">
-            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
+          <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto xl:shrink-0 font-mono text-xs">
+            <span class="whitespace-nowrap px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
               Cumplimiento: {{ cartera.tasaCumplimiento | number:'1.1-1' }}%
             </span>
-            <span class="px-2.5 py-1 rounded-lg bg-brand-soft text-brand border border-line font-bold">
+            <span class="whitespace-nowrap px-2.5 py-1 rounded-lg bg-brand-soft text-brand border border-line font-bold">
               {{ cartera.unidadesTotalesComprometidas | number:'1.0-0' }} uds comprometidas
             </span>
             @if (cartera.pedidosEnRiesgo > 0) {
-              <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold">
+              <span class="whitespace-nowrap px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold">
                 {{ cartera.pedidosEnRiesgo }} en riesgo
               </span>
             }
@@ -818,7 +818,7 @@
             <td class="text-right font-mono font-bold text-red-600">-{{ item.cantidadFaltante | number:'1.2-2' }}</td>
             <td>
               <span
-                class="px-2 py-0.5 rounded text-meta font-bold"
+                class="whitespace-nowrap px-2 py-0.5 rounded text-meta font-bold"
                 [class.bg-blue-100]="item.tipoAccionRecomendada === 'PRODUCCION'"
                 [class.text-blue-700]="item.tipoAccionRecomendada === 'PRODUCCION'"
                 [class.bg-amber-100]="item.tipoAccionRecomendada === 'COMPRA'"

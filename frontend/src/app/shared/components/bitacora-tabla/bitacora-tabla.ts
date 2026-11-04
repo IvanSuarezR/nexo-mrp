@@ -96,7 +96,7 @@ export function claseOperacionBitacora(codigo: string | null): string {
                   <span class="block truncate font-mono text-muted 2xl:hidden" [title]="r.ip">{{ r.ip }}</span>
                 </td>
                 <td class="px-3.5 py-2.5">
-                  <span [class]="'inline-block rounded-md border px-2 py-0.5 text-meta font-semibold ' + claseOperacion(r.operacion)">
+                  <span [class]="'inline-block whitespace-nowrap rounded-md border px-2 py-0.5 text-meta font-semibold ' + claseOperacion(r.operacion)">
                     {{ etiqueta(r.operacion) }}
                   </span>
                 </td>

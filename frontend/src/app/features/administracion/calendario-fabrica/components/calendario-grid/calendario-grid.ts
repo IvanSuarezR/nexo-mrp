@@ -68,7 +68,7 @@ import { DIAS_SEMANA_COMPLETO } from '../../utils/date-utils';
               
               <!-- Parte Superior: Número de día y Chip de Estado -->
               <div>
-                <div class="flex items-center justify-between gap-1">
+                <div class="flex flex-wrap items-center justify-between gap-1">
                   <!-- Número de día (Círculo azul si es hoy) -->
                   <span
                     class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold select-none shrink-0"
@@ -79,30 +79,30 @@ import { DIAS_SEMANA_COMPLETO } from '../../utils/date-utils';
                     {{ dia.numeroDia }}
                   </span>
 
-                  <!-- Chips de Estado en Desktop / Puntos en Móvil -->
+                  <!-- Chips de Estado si caben (desde 2xl); si no, el punto de la leyenda -->
                   @if (dia.esDelMes) {
                     <!-- Caso 1: Fin de semana descanso (sin excepción) -->
                     @if (dia.esFinDeSemana && !dia.tieneExcepcion) {
-                      <span class="hidden sm:inline-block text-meta font-semibold px-1.5 py-0.5 rounded bg-slate-200 text-muted">
+                      <span class="hidden 2xl:inline-block whitespace-nowrap text-meta font-semibold px-1.5 py-0.5 rounded bg-slate-200 text-muted">
                         Descanso
                       </span>
-                      <span class="sm:hidden w-2 h-2 rounded-full bg-slate-400"></span>
+                      <span role="img" aria-label="Descanso" title="Descanso" class="2xl:hidden w-2 h-2 rounded-full bg-slate-400"></span>
                     }
 
                     <!-- Caso 2: Excepción NO laborable -->
                     @if (dia.tieneExcepcion && !dia.esLaborable) {
-                      <span class="hidden sm:inline-block text-meta font-semibold px-1.5 py-0.5 rounded bg-rose-100 text-danger">
+                      <span class="hidden 2xl:inline-block whitespace-nowrap text-meta font-semibold px-1.5 py-0.5 rounded bg-rose-100 text-danger">
                         No laborable
                       </span>
-                      <span class="sm:hidden w-2 h-2 rounded-full bg-danger"></span>
+                      <span role="img" aria-label="No laborable" title="No laborable" class="2xl:hidden w-2 h-2 rounded-full bg-danger"></span>
                     }
 
                     <!-- Caso 3: Excepción Laborable especial -->
                     @if (dia.tieneExcepcion && dia.esLaborable) {
-                      <span class="hidden sm:inline-block text-meta font-semibold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">
+                      <span class="hidden 2xl:inline-block whitespace-nowrap text-meta font-semibold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">
                         Laborable esp.
                       </span>
-                      <span class="sm:hidden w-2 h-2 rounded-full bg-emerald-500 ring-1 ring-emerald-300"></span>
+                      <span role="img" aria-label="Laborable especial" title="Laborable especial" class="2xl:hidden w-2 h-2 rounded-full bg-emerald-500 ring-1 ring-emerald-300"></span>
                     }
                   }
                 </div>

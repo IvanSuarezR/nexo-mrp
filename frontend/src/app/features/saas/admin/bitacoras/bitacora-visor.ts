@@ -240,12 +240,12 @@ const FILTRO_VACIO: FiltroBitacora = { usuario: '', operacion: '', ip: '', resul
               <ul class="divide-y divide-line">
                 @for (r of c.registros; track r.id + '-' + r.hash) {
                   <li class="flex flex-col gap-1 px-3.5 py-2.5 sm:flex-row sm:items-center sm:gap-3">
-                    <span class="w-fit rounded-md border px-2 py-0.5 text-meta font-semibold" [class]="claseEstado(r.estado)">
+                    <span class="w-fit shrink-0 whitespace-nowrap rounded-md border px-2 py-0.5 text-meta font-semibold" [class]="claseEstado(r.estado)">
                       {{ etiquetaEstado(r.estado) }}
                     </span>
                     <span class="font-mono text-meta text-muted sm:w-36">{{ r.fecha | date: 'dd/MM/yyyy HH:mm:ss' }}</span>
                     <span class="min-w-0 flex-1 truncate text-meta text-ink">{{ r.usuario || 'Sin sesión' }}</span>
-                    <span [class]="'w-fit rounded-md border px-2 py-0.5 text-meta font-semibold ' + claseOperacion(r.operacion)">
+                    <span [class]="'w-fit shrink-0 whitespace-nowrap rounded-md border px-2 py-0.5 text-meta font-semibold ' + claseOperacion(r.operacion)">
                       {{ etiquetaOperacion(r.operacion ?? '') }}
                     </span>
                     <span class="truncate font-mono text-meta text-muted sm:max-w-[16rem]">#{{ r.id }} {{ r.metodo }} {{ r.ruta }}</span>

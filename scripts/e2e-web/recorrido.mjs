@@ -164,6 +164,14 @@ class Sesion {
         botonesPartidos: [...principal.querySelectorAll('button')].filter(visible)
           .filter((boton) => boton.getBoundingClientRect().height <= 48 && partido(boton))
           .map((boton) => boton.innerText.replace(/\s+/g, ' ').trim().slice(0, 40)),
+        // Una etiqueta corta partida en dos líneas se ve rota, aunque la tabla quepa.
+        etiquetasPartidas: [...new Set([...principal.querySelectorAll('span')].filter(visible)
+          .filter((el) => {
+            const estilo = getComputedStyle(el);
+            return estilo.backgroundColor !== 'rgba(0, 0, 0, 0)' && parseFloat(estilo.borderTopLeftRadius) > 0
+              && el.innerText.trim().length <= 30 && partido(el);
+          })
+          .map((el) => el.innerText.replace(/\s+/g, ' ').trim()))],
         largo: texto.length,
         texto: texto.slice(0, 20000),
       };
@@ -192,6 +200,9 @@ class Sesion {
     }
     if (resumen.botonesPartidos.length && ancho >= ESCRITORIO.width) {
       anotar(this.etiqueta, `${pantalla} (${sufijo})`, 'boton-partido', resumen.botonesPartidos.join(' · '));
+    }
+    if (resumen.etiquetasPartidas.length && ancho >= ESCRITORIO.width) {
+      anotar(this.etiqueta, `${pantalla} (${sufijo})`, 'etiqueta-partida', resumen.etiquetasPartidas.slice(0, 5).join(' · '));
     }
     if (capturar) {
       numeroCaptura += 1;

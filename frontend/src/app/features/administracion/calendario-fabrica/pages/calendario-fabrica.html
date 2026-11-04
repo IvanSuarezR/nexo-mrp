@@ -49,10 +49,10 @@
       <div class="bg-white rounded-xl border border-line p-4 shadow-xs space-y-4">
         
         <!-- BARRA DE HERRAMIENTAS DEL CALENDARIO -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line pb-3.5">
           
           <!-- Controles de Navegación Temporal: « ‹ Hoy › » -->
-          <div class="flex items-center gap-1.5 flex-wrap">
+          <div class="flex items-center gap-1.5">
             <!-- Año anterior « -->
             <button
               type="button"
@@ -110,7 +110,7 @@
 
           <!-- TÍTULO CENTRADO: "Mes Año" (Ej: "Octubre 2026") -->
           <div class="text-center">
-            <h2 class="text-base sm:text-lg font-bold text-ink tracking-tight">
+            <h2 class="whitespace-nowrap text-base sm:text-lg font-bold text-ink tracking-tight">
               {{ store.nombreMesAnio() }}
             </h2>
           </div>

@@ -562,15 +562,15 @@
                   <table class="w-full text-xs text-left border-collapse">
                     <thead class="bg-slate-100 text-meta font-semibold text-slate-600 uppercase tracking-wider border-b border-line">
                       <tr>
-                        <th class="hidden 2xl:table-cell py-3 px-3.5 w-16 text-center">ID</th>
-                        <th class="py-3 px-3.5 w-32">Código</th>
-                        <th class="py-3 px-3.5 min-w-[150px]">Artículo</th>
-                        <th class="py-3 px-3.5 w-36 text-center">Tipo de Orden</th>
-                        <th class="py-3 px-3.5 text-right font-mono w-28">Cantidad</th>
-                        <th class="py-3 px-3.5 w-32 font-mono">Fecha Liberación</th>
-                        <th class="py-3 px-3.5 w-32 font-mono">Fecha Requerida</th>
-                        <th class="py-3 px-3.5 w-24 text-center">Semana</th>
-                        <th class="py-3 px-3.5 w-28 text-center">Estado</th>
+                        <th class="hidden 2xl:table-cell py-3 px-2.5 w-16 text-center">ID</th>
+                        <th class="py-3 px-2.5 w-32">Código</th>
+                        <th class="py-3 px-2.5 min-w-[150px]">Artículo</th>
+                        <th class="py-3 px-2.5 w-36 text-center">Tipo de Orden</th>
+                        <th class="py-3 px-2.5 text-right font-mono w-28">Cantidad</th>
+                        <th class="py-3 px-2.5 w-32 font-mono">Fecha Liberación</th>
+                        <th class="py-3 px-2.5 w-32 font-mono">Fecha Requerida</th>
+                        <th class="py-3 px-2.5 w-24 text-center">Semana</th>
+                        <th class="py-3 px-2.5 w-28 text-center">Estado</th>
                         @if (canEjecutar()) {
                           <th class="py-3 px-2 w-20 text-center">Acción</th>
                         }
@@ -579,14 +579,14 @@
                     <tbody class="divide-y divide-slate-100 font-mono">
                       @for (o of ordenesFiltradas(); track o.id) {
                         <tr class="hover:bg-slate-50/80 transition-colors">
-                          <td class="hidden 2xl:table-cell py-2.5 px-3.5 text-center text-muted">#{{ o.id }}</td>
-                          <td class="py-2.5 px-3.5 font-bold text-slate-800">
+                          <td class="hidden 2xl:table-cell py-2.5 px-2.5 text-center text-muted">#{{ o.id }}</td>
+                          <td class="py-2.5 px-2.5 font-bold text-slate-800">
                             <span class="block max-w-[120px] truncate 2xl:max-w-[260px]" [title]="o.articuloCodigo">{{ o.articuloCodigo }}</span>
                           </td>
-                          <td class="py-2.5 px-3.5 font-sans text-slate-700">{{ o.articuloDescripcion }}</td>
+                          <td class="py-2.5 px-2.5 font-sans text-slate-700">{{ o.articuloDescripcion }}</td>
 
                           <!-- Tipo de Orden con Badges Claros (COMPRA = Azul/Verde, PRODUCCION = Violeta) -->
-                          <td class="py-2.5 px-3.5 text-center font-sans">
+                          <td class="py-2.5 px-2.5 text-center font-sans">
                             @if (o.tipoOrden === 'COMPRA') {
                               <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-meta font-bold bg-teal-50 text-teal-700 border border-teal-200">
                                 <i class="pi pi-shopping-cart text-meta"></i>
@@ -601,29 +601,29 @@
                           </td>
 
                           <!-- Cantidad -->
-                          <td class="py-2.5 px-3.5 text-right font-bold text-brand-strong">
+                          <td class="py-2.5 px-2.5 text-right font-bold text-brand-strong">
                             {{ o.cantidad | number:'1.0-2' }}
                           </td>
 
                           <!-- Fecha de Liberación (Desfase con Lead Time) -->
-                          <td class="py-2.5 px-3.5 font-medium text-amber-700 bg-amber-50/30">
+                          <td class="py-2.5 px-2.5 font-medium text-amber-700 bg-amber-50/30">
                             {{ o.fechaLiberacion | date: 'dd/MM/yyyy' }}
                           </td>
 
                           <!-- Fecha Requerida -->
-                          <td class="py-2.5 px-3.5 text-slate-600">
+                          <td class="py-2.5 px-2.5 text-slate-600">
                             {{ o.fechaRequerida | date: 'dd/MM/yyyy' }}
                           </td>
 
                           <!-- Semana -->
-                          <td class="py-2.5 px-3.5 text-center font-sans">
-                            <span class="px-2 py-0.5 rounded-md text-meta font-mono font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                          <td class="py-2.5 px-2.5 text-center font-sans">
+                            <span class="px-2 py-0.5 rounded-md text-meta font-mono font-semibold bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap">
                               Sem {{ o.semanaPeriodo }}
                             </span>
                           </td>
 
                           <!-- Estado -->
-                          <td class="py-2.5 px-3.5 text-center font-sans">
+                          <td class="py-2.5 px-2.5 text-center font-sans">
                             <span class="px-2 py-0.5 rounded-full text-meta font-semibold bg-slate-100 text-slate-700">
                               {{ o.estado | legible }}
                             </span>
@@ -689,7 +689,7 @@
 
                           <!-- Tipo de Excepción -->
                           <td class="py-3 px-3.5">
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-meta font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                            <span class="inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-0.5 rounded-full text-meta font-bold bg-rose-50 text-rose-700 border border-rose-200">
                               <i class="pi pi-exclamation-circle text-meta"></i>
                               <span>{{ getTipoExcepcion(e.tipoExcepcion) }}</span>
                             </span>

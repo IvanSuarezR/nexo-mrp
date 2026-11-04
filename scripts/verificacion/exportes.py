@@ -21,7 +21,7 @@ MALOS = [
     ('fecha ISO', re.compile(r'\b20\d{2}-\d{2}-\d{2}\b')),
     ('instante', re.compile(r'\d{2}:\d{2}:\d{2}(\.\d+)?Z')),
     ('número inglés', re.compile(r'\b\d{1,3}(,\d{3})+\.\d{1,2}\b')),
-    ('decimal con punto', re.compile(r'(?<![\d.,/])\d+\.\d{1,4}(?![\d.,/])')),
+    ('decimal con punto', re.compile(r'(?<![\d.,/])\d+\.(\d{1,2}|\d{4})(?![\d.,/])')),  # 2.000 es dos mil
     ('código', re.compile(r'\b[A-Z]{3,}_[A-Z_]{3,}\b')),
     ('null', re.compile(r'\b(null|undefined|NaN)\b')),
 ]

@@ -132,6 +132,10 @@ La revisión del código sumó tres más: **una simulación pasaba por la corrid
 oficial, `corridaVigente`); **se podía poner precio al último plan gratuito**, y el registro público dejaba de funcionar; y **un plan
 retirado se podía contratar** llamando a la API. Lo gratis se decide por el precio en toda la web, no por el nombre.
 
+La última batería de frases encontró que **"stock del almacén de terminados" a veces devolvía todo el stock** con un título que decía
+lo contrario: el modelo dejaba el almacén solo en el título. La instrucción ahora exige que todo lo nombrado quede como filtro, y el
+intérprete local reconoce el almacén por la palabra que lo distingue, aunque venga en plural.
+
 También se comprobó que Ana (Planificador) **solo consulta** el plan maestro y Marco (Jefe de producción) lo edita: es una decisión
 de permisos del Sprint 2 (`V16`), no un defecto, y la ruta reparte así los pasos.
 

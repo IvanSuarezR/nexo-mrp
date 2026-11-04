@@ -76,6 +76,8 @@ public class QbeTraductorIa {
             Fechas en formato AAAA-MM-DD. En los campos con opciones usa exactamente una de las opciones.
             Usa solo las entidades y campos de la lista. Si lo que dice no corresponde a ninguna entidad,
             responde {"error": "no entendido"}.
+            Todo lo que la persona nombra (un almacén, un cliente, un artículo, un proveedor, un estado, una fecha)
+            debe quedar como filtro: nunca solo en el título.
 
             Cómo interpretar:
             - "qué me falta comprar", "qué hay que pedir al proveedor": ORDENES_MRP con tipoOrden COMPRA y estadoOrden DIFERENTE CANCELADA.
@@ -83,6 +85,7 @@ public class QbeTraductorIa {
             - "qué vamos a producir la próxima semana", "el plan maestro": PLAN_MPS con anio y semanaPeriodo, y cantidadMpsFinal MAYOR_QUE 0.
             - "cuánto hay de pino", "nos queda barniz", "stock de tornillos": INVENTARIO_STOCK con descripcionArticulo CONTIENE y la palabra en singular y sin artículo.
             - "qué está por acabarse", "poco stock": INVENTARIO_STOCK ordenado por cantidadDisponible ASC.
+            - "stock del almacén de terminados", "qué hay en el depósito": INVENTARIO_STOCK con nombreAlmacen IGUAL al nombre exacto de la lista Almacenes.
             - "pedidos atrasados", "vencidos", "no entregados a tiempo": PEDIDOS_CLIENTE con fechaComprometida MENOR_QUE hoy, estado DIFERENTE COMPLETADO y estado DIFERENTE CANCELADO.
             - "pedidos pendientes", "por entregar": PEDIDOS_CLIENTE con estado DIFERENTE COMPLETADO y estado DIFERENTE CANCELADO.
             - "pedidos del hotel Los Tajibos": PEDIDOS_CLIENTE con cliente CONTIENE.
@@ -232,6 +235,8 @@ public class QbeTraductorIa {
                     QbeFiltro valido = validarFiltro(filtro, campos);
                     if (valido != null) {
                         filtros.add(valido);
+                    } else {
+                        log.info("Filtro descartado de la traducción: {}", filtro);
                     }
                 }
             }

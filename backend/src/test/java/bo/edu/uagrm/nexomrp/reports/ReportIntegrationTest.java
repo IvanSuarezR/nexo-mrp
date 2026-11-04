@@ -519,6 +519,19 @@ class ReportIntegrationTest {
                         .content("{\"prompt\": \"receta de cocina para el domingo\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.entendido").value(false));
+
+        // El almacén se reconoce por la palabra que lo distingue, aunque venga en plural.
+        TenantContext.setTenantId(1L);
+        Almacen terminados = new Almacen("Almacén de Producto Terminado");
+        terminados.setActivo(true);
+        almacenRepository.save(terminados);
+        mockMvc.perform(post("/api/reportes/qbe/interpretar")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"prompt\": \"stock del almacén de terminados\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.consulta.entidad").value("INVENTARIO_STOCK"))
+                .andExpect(jsonPath("$.consulta.filtros[0].valor").value("Almacén de Producto Terminado"));
     }
 
     @Test

@@ -872,10 +872,15 @@ public class QbeReportService {
                 return almacen;
             }
         }
-        java.util.regex.Matcher m = java.util.regex.Pattern
-                .compile("almacen(?:es)?\\s+(?!con\\b|de\\b|del\\b|que\\b|por\\b|y\\b|en\\b)([a-z0-9]{3,})")
+        // "almacén de terminados" nombra al de Producto Terminado: basta la palabra que lo distingue, en singular.
+        java.util.regex.Matcher dicho = java.util.regex.Pattern
+                .compile("(?:almacen|deposito|bodega)(?:es)?\\s+(?:de\\s+la\\s+|de\\s+|del\\s+)?(?!con\\b|que\\b|por\\b|y\\b|en\\b)([a-z0-9]{3,})")
                 .matcher(texto);
-        return m.find() ? m.group(1) : null;
+        if (!dicho.find()) {
+            return null;
+        }
+        String palabra = dicho.group(1).replaceFirst("(?<=[a-z]{4})s$", "");
+        return almacenes.stream().filter(a -> normalizar(a).contains(palabra)).findFirst().orElse(palabra);
     }
 
     private static String normalizar(String texto) {

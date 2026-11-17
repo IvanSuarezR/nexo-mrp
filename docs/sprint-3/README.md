@@ -128,6 +128,11 @@ Semana 3  HU-45 y HU-46 app · HU-29 evaluación · HU-33 mermas · HU-35 y HU-3
 - **Antes de pedir revisión:** `./mvnw verify`, `npm test`, `npm run build` y, si tocas la app, `flutter test`. Mira la pantalla
   en claro y oscuro, a 375 y 1280 px.
 
+## Jira
+
+[jira-sprint-3.csv](jira-sprint-3.csv) trae las 20 historias y sus 39 subtareas para el importador CSV de Jira. Se genera con
+`python docs/sprint-3/jira_csv.py`; si cambia el reparto, cámbialo en ese script y vuelve a generarlo.
+
 ## Pendientes heredados para revisar
 
 | Qué | Para quién | Por qué |

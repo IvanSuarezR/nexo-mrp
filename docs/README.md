@@ -26,6 +26,7 @@ docs/
 ├── sprint-1/            planes y auditoría de cobertura del Sprint 1
 ├── sprint-2/            una carpeta por módulo (demanda, producción, mrp, compras, reportes)
 ├── sprint-especial/     requisitos SaaS del Sprint 2.5 y estado por HU
+├── sprint-3/            cierre del alcance: HU que faltan, reparto por integrante y tareas
 └── entregables/         ruta de presentación, tecnologías usadas y documentos .docx entregados al docente
 ```
 

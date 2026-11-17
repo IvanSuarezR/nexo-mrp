@@ -39,6 +39,7 @@ comentarios y respuestas deben ir en español.
 | Índice técnico | `docs/README.md` |
 | Sprint 2 por módulo | `docs/sprint-2/README.md` |
 | Sprint Especial por HU | `docs/sprint-especial/README.md` |
+| Sprint 3: HU que faltan, quién hace cada una, tareas y migraciones reservadas | `docs/sprint-3/README.md` |
 | Consola del Super Admin, planes, pagos, ajustes | `docs/sprint-especial/saas/consola-super-admin.md` |
 | Reportes, QBE, IA y BI | `docs/sprint-especial/reportes/reportes-avanzados-qbe-bi.md` |
 | Respaldos | `docs/sprint-especial/respaldos/hu53-respaldo-y-restauracion.md` |

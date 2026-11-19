@@ -16,7 +16,7 @@ export const routes: Routes = [
   {
     path: 'recuperar-password',
     loadComponent: () =>
-      import('./features/auth/pages/recuperar-password').then((m) => m.RecuperarPasswordPage),
+      import('./core/auth/recuperar-password').then((m) => m.RecuperarPasswordPage),
   },
   // Rutas públicas SaaS (sin guard de autenticación)
   {

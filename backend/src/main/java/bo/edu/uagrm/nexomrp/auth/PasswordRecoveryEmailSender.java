@@ -2,5 +2,7 @@ package bo.edu.uagrm.nexomrp.auth;
 
 public interface PasswordRecoveryEmailSender {
 
-    void enviar(String correoDestino, String token);
+    void enviarCodigo(String correoDestino, String codigo);
+
+    void enviarAvisoCambioPassword(String correoDestino);
 }

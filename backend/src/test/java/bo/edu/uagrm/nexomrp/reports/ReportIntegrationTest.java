@@ -3,6 +3,7 @@ package bo.edu.uagrm.nexomrp.reports;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -55,6 +56,12 @@ import bo.edu.uagrm.nexomrp.mrp.MrpService;
 import bo.edu.uagrm.nexomrp.mrp.OrdenPlanificadaMrpRepository;
 import bo.edu.uagrm.nexomrp.mrp.PlanMaestroProduccion;
 import bo.edu.uagrm.nexomrp.mrp.PlanMaestroProduccionRepository;
+import bo.edu.uagrm.nexomrp.saas.model.Empresa;
+import bo.edu.uagrm.nexomrp.saas.model.PlanSuscripcion;
+import bo.edu.uagrm.nexomrp.saas.model.SuscripcionEmpresa;
+import bo.edu.uagrm.nexomrp.saas.repository.EmpresaRepository;
+import bo.edu.uagrm.nexomrp.saas.repository.PlanSuscripcionRepository;
+import bo.edu.uagrm.nexomrp.saas.repository.SuscripcionEmpresaRepository;
 import bo.edu.uagrm.nexomrp.security.Permiso;
 import bo.edu.uagrm.nexomrp.security.PermisoRepository;
 import bo.edu.uagrm.nexomrp.security.Rol;
@@ -64,7 +71,7 @@ import bo.edu.uagrm.nexomrp.security.UsuarioRepository;
 import bo.edu.uagrm.nexomrp.settings.UnidadMedida;
 import bo.edu.uagrm.nexomrp.settings.UnidadMedidaRepository;
 
-@SpringBootTest
+@SpringBootTest(properties = "app.password-recovery.mail-enabled=false")
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 class ReportIntegrationTest {
@@ -127,6 +134,15 @@ class ReportIntegrationTest {
     private QbeConsultaGuardadaRepository consultaGuardadaRepository;
 
     @Autowired
+    private PlanSuscripcionRepository planSuscripcionRepository;
+
+    @Autowired
+    private EmpresaRepository empresaRepository;
+
+    @Autowired
+    private SuscripcionEmpresaRepository suscripcionEmpresaRepository;
+
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
     private String tokenReportes;
@@ -136,6 +152,7 @@ class ReportIntegrationTest {
     @BeforeEach
     void setUp() throws Exception {
         TenantContext.setTenantId(1L);
+        consultaGuardadaRepository.deleteAll();
         pedidoClienteRepository.deleteAll();
         ordenRepository.deleteAll();
         matrizRepository.deleteAll();
@@ -451,6 +468,56 @@ class ReportIntegrationTest {
     }
 
     @Test
+    void testAsistenteIa_planIntermedio_debeBloquearCon403ModuloNoContratado() throws Exception {
+        // 1. Obtener plan INTERMEDIO (que tiene REPORTES pero NO REPORTES_IA) y registrar empresa
+        PlanSuscripcion planIntermedio = planSuscripcionRepository.findByNombreIgnoreCase("INTERMEDIO")
+                .orElseThrow();
+        Empresa empresaIntermedio = empresaRepository.save(new Empresa(
+                "EMP-INT-TEST", "Empresa Test Intermedio", "emp-int-test", "MANUFACTURA",
+                "NIT-INT-TEST-99"));
+
+        suscripcionEmpresaRepository.save(new SuscripcionEmpresa(
+                empresaIntermedio, planIntermedio, LocalDate.now(), LocalDate.now().plusMonths(1),
+                "ACTIVA", "SISTEMA", BigDecimal.ZERO));
+
+        // 2. Crear usuario con permiso de consulta de reportes en la empresa con plan INTERMEDIO
+        TenantContext.setTenantId(empresaIntermedio.getId());
+        Rol rolAnalista = rolRepository.findByNombre("ANALISTA_REPORTES").orElseThrow();
+        Usuario userIntermedio = new Usuario("Carlos", "Intermedio", "carlos.intermedio@test.com",
+                passwordEncoder.encode("Pass123!"));
+        userIntermedio.setRoles(Set.of(rolAnalista));
+        usuarioRepository.save(userIntermedio);
+
+        String tokenIntermedio = obtenerToken("carlos.intermedio@test.com", "Pass123!");
+
+        // 3. /api/reportes/asistente-ia/consultar debe ser bloqueado con 403 Forbidden indicando REPORTES_IA
+        String consultaBody = "{\"pregunta\":\"¿Cuáles son los productos con quiebre de stock urgente?\"}";
+        mockMvc.perform(post("/api/reportes/asistente-ia/consultar")
+                        .header("Authorization", "Bearer " + tokenIntermedio)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(consultaBody))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("MODULO_NO_CONTRATADO"))
+                .andExpect(jsonPath("$.moduloRequerido").value("REPORTES_IA"));
+
+        // 4. Los demás endpoints de reportes (ej. catálogo) deben continuar funcionando con 200 OK (requieren REPORTES)
+        mockMvc.perform(get("/api/reportes/catalogo")
+                        .header("Authorization", "Bearer " + tokenIntermedio))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void testAsistenteIa_sinPermisoRbac_debeRetornar403() throws Exception {
+        // Usuario sin PERMISO_REPORTES_CONSULTAR debe recibir 403 Forbidden por Spring Security
+        String consultaBody = "{\"pregunta\":\"¿Faltantes urgentes?\"}";
+        mockMvc.perform(post("/api/reportes/asistente-ia/consultar")
+                        .header("Authorization", "Bearer " + tokenSinPermisos)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(consultaBody))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void testQbeInterpretacionLenguajeNatural() throws Exception {
         String promptBody = """
                 {
@@ -495,6 +562,23 @@ class ReportIntegrationTest {
                 .andExpect(jsonPath("$.codigoReporte").value("CATALOGO_ABC"))
                 .andExpect(jsonPath("$.datos").isArray())
                 .andExpect(jsonPath("$.totalRegistros").value(2));
+    }
+
+    @Test
+    void testExportacionReporteGeneralCatalogoPdf() throws Exception {
+        MvcResult res = mockMvc
+                .perform(get("/api/reportes/catalogo/exportar?codigoReporte=CATALOGO_ABC&formato=pdf")
+                        .header("Authorization", "Bearer " + tokenReportes))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", MediaType.APPLICATION_PDF_VALUE))
+                .andReturn();
+
+        byte[] bytes = res.getResponse().getContentAsByteArray();
+        assertTrue(bytes.length > 500);
+        assertEquals('%', (char) bytes[0]);
+        assertEquals('P', (char) bytes[1]);
+        assertEquals('D', (char) bytes[2]);
+        assertEquals('F', (char) bytes[3]);
     }
 
     @Test
@@ -547,6 +631,13 @@ class ReportIntegrationTest {
         usuarioRepository.deleteAll();
         rolRepository.deleteAll();
         permisoRepository.deleteAll();
+
+        // Limpiar empresa y suscripción de prueba si fueron creadas
+        empresaRepository.findByCodigoEmpresa("EMP-INT-TEST").ifPresent(emp -> {
+            suscripcionEmpresaRepository.deleteAll(
+                    suscripcionEmpresaRepository.findByEmpresaIdOrderByFechaFinDesc(emp.getId()));
+            empresaRepository.delete(emp);
+        });
     }
     @AfterEach
     void limpiarTenantContextTest() {

@@ -73,6 +73,10 @@ public class PlanModuleInterceptor implements HandlerInterceptor {
     }
 
     private String determineRequiredModule(String uri) {
+        if (uri.equals("/api/reportes/asistente-ia")
+                || uri.startsWith("/api/reportes/asistente-ia/")) {
+            return "REPORTES_IA";
+        }
         if (uri.startsWith("/api/mrp")) {
             return "MOTOR_MRP";
         }
@@ -97,24 +101,24 @@ public class PlanModuleInterceptor implements HandlerInterceptor {
         return null;
     }
 
-    private void enviarErrorModulo(HttpServletResponse response, String planNombre, String requiredModule) throws IOException {
+    private void enviarErrorModulo(HttpServletResponse response, String planNombre, String requiredModule)
+            throws IOException {
         response.setStatus(403);
         response.setContentType("application/problem+json;charset=UTF-8");
         String detalle = String.format(
                 "El plan actual de su empresa (%s) no incluye el módulo '%s'. Actualice su suscripción para acceder a esta funcionalidad.",
                 planNombre != null ? planNombre : "Actual",
-                requiredModule
-        );
+                requiredModule);
 
         response.getWriter().write("""
-            {
-              "type": "about:blank",
-              "title": "Módulo no contratado",
-              "status": 403,
-              "detail": "%s",
-              "codigo": "MODULO_NO_CONTRATADO",
-              "moduloRequerido": "%s"
-            }
-            """.formatted(detalle, requiredModule));
+                {
+                  "type": "about:blank",
+                  "title": "Módulo no contratado",
+                  "status": 403,
+                  "detail": "%s",
+                  "codigo": "MODULO_NO_CONTRATADO",
+                  "moduloRequerido": "%s"
+                }
+                """.formatted(detalle, requiredModule));
     }
 }

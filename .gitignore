@@ -33,3 +33,4 @@ sprin1.sql.txt
 frontend/src/environments/license.ts
 backup_h2_data_2247/
 backend/data-backup/
+backups/

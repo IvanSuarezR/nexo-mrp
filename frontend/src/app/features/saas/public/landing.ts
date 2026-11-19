@@ -26,7 +26,7 @@ import {
   imports: [DecimalPipe, FormsModule, RouterLink, PublicFooter, HeroMockupComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="w-full bg-white text-slate-900 font-sans selection:bg-emerald-400 selection:text-slate-950">
+    <div class="w-full bg-white text-slate-900 font-sans selection:bg-blue-400 selection:text-slate-950">
       
       <!-- HERO COMPLETO CON CAPTURA DE EMAIL NEXOMRP -->
       <section class="relative min-h-[calc(100vh-5rem)] flex items-center py-8 lg:py-0 overflow-hidden bg-[#07111e] text-white">
@@ -41,13 +41,13 @@ import {
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             
             <div class="lg:col-span-5 space-y-6 text-center lg:text-left">
-              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold backdrop-blur-md">
-                <span class="w-2 h-2 rounded-full bg-[#27e3ab] animate-pulse"></span>
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-cyan-300 text-xs font-semibold backdrop-blur-md">
+                <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
                 <span>Sistema MRP en la nube • Multitenant</span>
               </div>
 
               <h1 class="text-4xl sm:text-5xl lg:text-[44px] xl:text-5xl font-black text-white tracking-tight leading-[1.12]">
-                Planifica, controla y haz crecer tu <span class="text-[#27e3ab]">producción.</span>
+                Planifica, controla y haz crecer tu <span class="bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">producción.</span>
               </h1>
 
               <p class="text-sm sm:text-base text-slate-300 max-w-xl mx-auto lg:mx-0 leading-relaxed font-normal">
@@ -69,7 +69,7 @@ import {
                   </div>
                   <button
                     type="submit"
-                    class="w-full sm:w-auto shrink-0 px-6 py-3.5 rounded-full bg-[#27e3ab] hover:bg-[#20cf9b] text-slate-950 font-black text-xs shadow-xl shadow-emerald-500/30 transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                    class="w-full sm:w-auto shrink-0 px-6 py-3.5 rounded-full bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white font-semibold text-xs shadow-xl shadow-emerald-500/30 transition-all cursor-pointer flex items-center justify-center gap-1.5"
                   >
                     <span>Comenzar gratis</span>
                     <i class="pi pi-arrow-right text-[10px]"></i>
@@ -79,13 +79,13 @@ import {
                 <!-- MICRO BADGES DE CONFIANZA NEXOMRP -->
                 <div class="flex items-center justify-center lg:justify-start gap-4 pt-3 text-[11px] text-slate-400">
                   <span class="flex items-center gap-1">
-                    <i class="pi pi-check text-[#27e3ab] text-[10px]"></i> 14 días gratis
+                    <i class="pi pi-check text-cyan-400 text-[10px]"></i> 14 días gratis
                   </span>
                   <span class="flex items-center gap-1">
-                    <i class="pi pi-check text-[#27e3ab] text-[10px]"></i> Sin tarjeta de crédito
+                    <i class="pi pi-check text-cyan-400 text-[10px]"></i> Sin tarjeta de crédito
                   </span>
                   <span class="flex items-center gap-1">
-                    <i class="pi pi-check text-[#27e3ab] text-[10px]"></i> Configuración en 1 min
+                    <i class="pi pi-check text-cyan-400 text-[10px]"></i> Configuración en 1 min
                   </span>
                 </div>
               </div>
@@ -93,7 +93,7 @@ import {
               <!-- Tres bullets de pie del Hero -->
               <div class="grid grid-cols-3 gap-3 pt-6 border-t border-slate-800/90 text-left text-xs text-slate-400">
                 <div class="flex items-center gap-2.5">
-                  <div class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[#27e3ab] flex items-center justify-center shrink-0">
+                  <div class="w-8 h-8 rounded-lg bg-blue-600/10 border border-emerald-500/20 text-cyan-400 flex items-center justify-center shrink-0">
                     <i class="pi pi-building text-sm"></i>
                   </div>
                   <div>
@@ -103,7 +103,7 @@ import {
                 </div>
 
                 <div class="flex items-center gap-2.5">
-                  <div class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[#27e3ab] flex items-center justify-center shrink-0">
+                  <div class="w-8 h-8 rounded-lg bg-blue-600/10 border border-emerald-500/20 text-cyan-400 flex items-center justify-center shrink-0">
                     <i class="pi pi-shield text-sm"></i>
                   </div>
                   <div>
@@ -113,7 +113,7 @@ import {
                 </div>
 
                 <div class="flex items-center gap-2.5">
-                  <div class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[#27e3ab] flex items-center justify-center shrink-0">
+                  <div class="w-8 h-8 rounded-lg bg-blue-600/10 border border-emerald-500/20 text-cyan-400 flex items-center justify-center shrink-0">
                     <i class="pi pi-cloud text-sm"></i>
                   </div>
                   <div>
@@ -137,7 +137,7 @@ import {
       <section class="py-24 bg-white text-slate-900 scroll-mt-20" id="caracteristicas">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="max-w-3xl mb-14">
-            <span class="text-xs font-bold text-emerald-600 uppercase tracking-widest block mb-1">Módulos integrados</span>
+            <span class="text-xs font-bold text-blue-600 uppercase tracking-widest block mb-1">Módulos integrados</span>
             <h2 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">Todo lo que necesitas en un solo lugar</h2>
             <p class="text-slate-500 text-sm mt-2">Módulos sencillos y potentes para coordinar tus compras, stock e inventario con la demanda real de fabricación.</p>
           </div>
@@ -146,7 +146,7 @@ import {
             @for (f of features; track f.title) {
               <div class="rounded-2xl border border-slate-200/90 p-6 hover:shadow-xl hover:border-emerald-300 transition-all flex flex-col justify-between bg-white group">
                 <div>
-                  <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-5 group-hover:bg-[#27e3ab] group-hover:text-slate-950 transition-all">
+                  <div class="w-12 h-12 rounded-xl bg-emerald-50 text-blue-600 flex items-center justify-center mb-5 group-hover:bg-[#27e3ab] group-hover:text-slate-950 transition-all">
                     <i [class]="'pi ' + f.icon + ' text-xl'"></i>
                   </div>
                   <h3 class="text-base font-bold text-slate-900 mb-2">{{ f.title }}</h3>
@@ -172,7 +172,7 @@ import {
                 <div class="flex items-center gap-2">
                   <span class="w-20 text-[9px] text-slate-400 font-medium">Mesa Oficina</span>
                   <div class="flex-1 bg-slate-100 h-3 rounded overflow-hidden">
-                    <div class="w-2/3 bg-emerald-500 h-full"></div>
+                    <div class="w-2/3 bg-blue-600 h-full"></div>
                   </div>
                 </div>
                 <div class="flex items-center gap-2">
@@ -194,7 +194,7 @@ import {
                   <span class="block font-bold text-[10px] mt-1 text-slate-700">Empresa A</span>
                 </div>
                 <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center shadow-xs">
-                  <i class="pi pi-building text-emerald-600 text-lg"></i>
+                  <i class="pi pi-building text-blue-600 text-lg"></i>
                   <span class="block font-bold text-[10px] mt-1 text-emerald-950">Empresa B</span>
                 </div>
                 <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
@@ -253,7 +253,7 @@ import {
                 @for (b of benefits; track b.title) {
                   <div class="space-y-1">
                     <div class="flex items-center gap-2">
-                      <i [class]="'pi ' + b.icon + ' text-emerald-600 font-bold text-sm'"></i>
+                      <i [class]="'pi ' + b.icon + ' text-blue-600 font-bold text-sm'"></i>
                       <h4 class="font-bold text-xs text-slate-900">{{ b.title }}</h4>
                     </div>
                     <p class="text-[11px] text-slate-500 pl-5">{{ b.description }}</p>
@@ -270,7 +270,7 @@ import {
                   class="w-full h-80 object-cover"
                 />
               </div>
-              <span class="absolute -bottom-4 right-6 bg-[#07111e] text-[#27e3ab] border border-emerald-500/30 text-[11px] font-bold px-4 py-1.5 rounded-full shadow-lg">
+              <span class="absolute -bottom-4 right-6 bg-[#07111e] text-cyan-400 border border-emerald-500/30 text-[11px] font-bold px-4 py-1.5 rounded-full shadow-lg">
                 Tu empresa, siempre conectada
               </span>
             </div>
@@ -284,7 +284,7 @@ import {
           
           <div class="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6">
             <div>
-              <span class="text-xs font-bold text-emerald-600 uppercase tracking-widest block mb-1">Precios transparentes</span>
+              <span class="text-xs font-bold text-blue-600 uppercase tracking-widest block mb-1">Precios transparentes</span>
               <h2 class="text-3xl font-black text-slate-900 tracking-tight">Planes que escalan con tu manufactura</h2>
               <p class="text-xs text-slate-500 mt-1">Sin compromisos forzados. Elige el plan que mejor se adapte a tu planta.</p>
             </div>
@@ -312,7 +312,7 @@ import {
                 class="px-5 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
               >
                 <span>Anual</span>
-                <span class="bg-emerald-100 text-emerald-800 text-[9px] px-1.5 py-0.5 rounded-full font-black border border-emerald-200">-20%</span>
+                <span class="bg-blue-100 text-blue-800 text-[9px] px-1.5 py-0.5 rounded-full font-black border border-emerald-200">-20%</span>
               </button>
             </div>
           </div>
@@ -330,7 +330,7 @@ import {
                 [class.shadow-sm]="!esPopular(p.nombre)"
               >
                 @if (esPopular(p.nombre)) {
-                  <span class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-emerald-500 text-slate-950 text-[10px] font-black px-4 py-1 rounded-full uppercase tracking-wider shadow-md">
+                  <span class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-blue-600 text-slate-950 text-[10px] font-black px-4 py-1 rounded-full uppercase tracking-wider shadow-md">
                     MÁS POPULAR
                   </span>
                 }
@@ -343,7 +343,7 @@ import {
                         {{ p.descripcion }}
                       </p>
                     </div>
-                    <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 ml-2">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-50 text-blue-600 flex items-center justify-center shrink-0 ml-2">
                       <i [class]="'pi ' + obtenerIcono(p.nombre) + ' text-xs'"></i>
                     </div>
                   </div>
@@ -354,9 +354,9 @@ import {
                       <span class="text-xs text-slate-400 font-medium">/ {{ esGratis(p) ? '14 días' : (periodo() === 'ANUAL' ? 'año' : 'mes') }}</span>
                     </div>
                     @if (esGratis(p)) {
-                      <p class="text-xs text-emerald-600 font-bold mt-1">Prueba completa, sin tarjeta de crédito</p>
+                      <p class="text-xs text-blue-600 font-bold mt-1">Prueba completa, sin tarjeta de crédito</p>
                     } @else if (periodo() === 'ANUAL') {
-                      <p class="text-xs text-emerald-600 font-bold mt-1">
+                      <p class="text-xs text-blue-600 font-bold mt-1">
                         Equivale a \${{ obtenerPrecio(p) / 12 | number:'1.2-2' }}/mes · ahorras \${{ p.precioMensual * 12 - obtenerPrecio(p) | number:'1.0-2' }}
                       </p>
                     } @else {
@@ -369,7 +369,7 @@ import {
                     <ul class="space-y-2 text-xs text-slate-600">
                       @for (beneficio of p.caracteristicas ?? []; track beneficio) {
                         <li class="flex items-start gap-2">
-                          <span class="text-emerald-500 font-black text-xs leading-none">✓</span>
+                          <span class="text-blue-500 font-black text-xs leading-none">✓</span>
                           <span>{{ beneficio }}</span>
                         </li>
                       }
@@ -390,7 +390,7 @@ import {
                     <button
                       type="button"
                       (click)="seleccionarPlan(p)"
-                      class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition-all cursor-pointer shadow-lg shadow-emerald-500/25"
+                      class="w-full py-3 rounded-xl bg-blue-600 hover:bg-emerald-400 text-slate-950 font-black text-xs transition-all cursor-pointer shadow-lg shadow-blue-500/25"
                     >
                       Elegir {{ p.nombre }}
                     </button>
@@ -398,7 +398,7 @@ import {
                     <button
                       type="button"
                       (click)="seleccionarPlan(p)"
-                      class="w-full py-3 rounded-xl bg-white border border-slate-300 hover:border-emerald-500 hover:text-emerald-600 text-slate-700 font-bold text-xs transition-all cursor-pointer"
+                      class="w-full py-3 rounded-xl bg-white border border-slate-300 hover:border-blue-500 hover:text-blue-600 text-slate-700 font-bold text-xs transition-all cursor-pointer"
                     >
                       Elegir {{ p.nombre }}
                     </button>
@@ -421,7 +421,7 @@ import {
           </p>
           <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
             <a routerLink="/registro-empresa"
-              class="px-7 py-3 rounded-full bg-[#27e3ab] hover:bg-[#20cf9b] text-slate-950 text-sm font-extrabold transition-colors">
+              class="px-7 py-3 rounded-full bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white text-sm font-semibold shadow-lg shadow-blue-500/25 transition-colors">
               Crear mi empresa gratis
             </a>
             <a routerLink="/login"

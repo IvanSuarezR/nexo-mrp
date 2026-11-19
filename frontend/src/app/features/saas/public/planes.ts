@@ -63,7 +63,7 @@ import { SeccionesPublicas } from './secciones-publicas.service';
             <span>Facturación Anual</span>
             <span
               class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider"
-              [ngClass]="periodo() === 'ANUAL' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'"
+              [ngClass]="periodo() === 'ANUAL' ? 'bg-white/20 text-white' : 'bg-blue-100 text-blue-800'"
             >
               Ahorra 20%
             </span>
@@ -130,7 +130,7 @@ import { SeccionesPublicas } from './secciones-publicas.service';
                       <span class="text-4xl font-black text-slate-900">&#36;0</span>
                       <span class="text-xs font-bold text-slate-400">/ 14 días</span>
                     </div>
-                    <p class="text-[11px] text-emerald-600 font-semibold mt-1">Sin tarjeta de crédito</p>
+                    <p class="text-[11px] text-blue-600 font-semibold mt-1">Sin tarjeta de crédito</p>
                   } @else {
                     @if (periodo() === 'MENSUAL') {
                       <div class="flex items-baseline gap-1">
@@ -150,7 +150,7 @@ import { SeccionesPublicas } from './secciones-publicas.service';
                           &#36;{{ plan.precioMensual | number:'1.0-0' }}
                         </span>
                       </div>
-                      <p class="text-[11px] text-emerald-600 font-semibold mt-1">
+                      <p class="text-[11px] text-blue-600 font-semibold mt-1">
                         &#36;{{ plan.precioAnual || (plan.precioMensual * 12 * 0.8) | number:'1.2-2' }} al año (-20%)
                       </p>
                     }

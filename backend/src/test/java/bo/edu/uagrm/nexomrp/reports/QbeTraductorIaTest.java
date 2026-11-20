@@ -58,6 +58,36 @@ class QbeTraductorIaTest {
     }
 
     @Test
+    void elTextoQueContieneVaEnSingularParaEncontrarElArticulo() {
+        QbeConsultaRequest consulta = traducir(traductorQueResponde(
+                "{\"entidad\": \"LINEAS_PEDIDO\", \"filtros\": [{\"campo\": \"descripcionArticulo\", \"operador\": \"CONTIENE\", \"valor\": \"mesas\"}]}"));
+        assertEquals("mesa", consulta.filtros().get(0).valor());
+        assertEquals("tornillo de madera", QbeTraductorIa.singular("tornillos de madera"));
+        assertEquals("barniz", QbeTraductorIa.singular("barniz"));
+        assertEquals("pino", QbeTraductorIa.singular("pino"));
+    }
+
+    @Test
+    void aceptaAgrupacionesValidasYDescartaLasMalArmadasSinPerderLaConsulta() {
+        String base = "{\"entidad\": \"INVENTARIO_STOCK\", \"filtros\": [], ";
+        QbeConsultaRequest suma = traducir(traductorQueResponde(base
+                + "\"agruparPor\": \"nombreAlmacen\", \"agregacion\": \"sum\", \"metrica\": \"cantidadDisponible\"}"));
+        assertEquals(new ReportDtos.QbeAgrupacion("nombreAlmacen", "SUMA", "cantidadDisponible"), suma.agrupacion());
+
+        // Sumar un texto no tiene sentido: queda el conteo por almacén.
+        QbeConsultaRequest conteo = traducir(traductorQueResponde(base
+                + "\"agruparPor\": \"nombreAlmacen\", \"agregacion\": \"SUMA\", \"metrica\": \"descripcionArticulo\"}"));
+        assertEquals(new ReportDtos.QbeAgrupacion("nombreAlmacen", "CONTEO", null), conteo.agrupacion());
+
+        // Agrupar por una cantidad o por un campo que no existe se ignora, pero la consulta sigue.
+        for (String campo : List.of("cantidadDisponible", "inventado")) {
+            QbeConsultaRequest sinAgrupar = traducir(traductorQueResponde(base + "\"agruparPor\": \"" + campo + "\"}"));
+            assertEquals("INVENTARIO_STOCK", sinAgrupar.entidad());
+            assertEquals(null, sinAgrupar.agrupacion(), campo);
+        }
+    }
+
+    @Test
     void unFiltroNoValidoInvalidaLaConsultaEnVezDeAmpliarElReporte() {
         for (String filtro : List.of(
                 "{\"campo\": \"inventado\", \"operador\": \"IGUAL\", \"valor\": \"x\"}",
@@ -110,6 +140,9 @@ class QbeTraductorIaTest {
         assertEquals(5, lo.consulta().tamano());
         assertEquals("DESC", lo.consulta().ordenDireccion());
         assertEquals(25, traducir(traductorQueResponde("{\"entidad\": \"ARTICULOS\", \"limite\": 90000}")).tamano());
+        assertEquals("Entradas del 19/11/2026", traductorQueResponde(
+                "{\"titulo\": \"entradas del 2026-11-19\", \"entidad\": \"MOVIMIENTOS_INVENTARIO\", \"filtros\": []}")
+                .interpretar("qué entró ayer", ENTIDADES, List.of(), HOY, false).orElseThrow().titulo());
     }
 
     @Test

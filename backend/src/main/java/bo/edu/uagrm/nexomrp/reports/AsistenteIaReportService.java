@@ -224,19 +224,22 @@ public class AsistenteIaReportService {
     }
 
     /** Cómo se nombra lo que devuelve cada consulta (uno, varios), y qué cantidad se suma al responder. */
-    private static final Map<String, String[]> SUSTANTIVOS = Map.of(
-            "ARTICULOS", new String[] {"artículo", "artículos"},
-            "INVENTARIO_STOCK", new String[] {"saldo de inventario", "saldos de inventario"},
-            "PEDIDOS_CLIENTE", new String[] {"pedido", "pedidos"},
-            "LINEAS_PEDIDO", new String[] {"línea de pedido", "líneas de pedido"},
-            "PLAN_MPS", new String[] {"línea del plan maestro", "líneas del plan maestro"},
-            "ORDENES_MRP", new String[] {"orden", "órdenes"},
-            "EXCEPCIONES_MRP", new String[] {"alerta", "alertas"},
-            "MOVIMIENTOS_INVENTARIO", new String[] {"movimiento", "movimientos"},
-            "PROVEEDORES", new String[] {"registro de proveedores", "registros de proveedores"});
-    private static final Map<String, String> CANTIDADES = Map.of(
-            "INVENTARIO_STOCK", "cantidadDisponible", "ORDENES_MRP", "cantidadSugerida", "PLAN_MPS", "cantidadMpsFinal",
-            "LINEAS_PEDIDO", "cantidad", "MOVIMIENTOS_INVENTARIO", "cantidad");
+    private static final Map<String, String[]> SUSTANTIVOS = Map.ofEntries(
+            Map.entry("ARTICULOS", new String[] {"artículo", "artículos"}),
+            Map.entry("INVENTARIO_STOCK", new String[] {"saldo de inventario", "saldos de inventario"}),
+            Map.entry("PEDIDOS_CLIENTE", new String[] {"pedido", "pedidos"}),
+            Map.entry("LINEAS_PEDIDO", new String[] {"línea de pedido", "líneas de pedido"}),
+            Map.entry("PLAN_MPS", new String[] {"línea del plan maestro", "líneas del plan maestro"}),
+            Map.entry("ORDENES_MRP", new String[] {"orden sugerida", "órdenes sugeridas"}),
+            Map.entry("EXCEPCIONES_MRP", new String[] {"alerta", "alertas"}),
+            Map.entry("MOVIMIENTOS_INVENTARIO", new String[] {"movimiento", "movimientos"}),
+            Map.entry("PROVEEDORES", new String[] {"registro de proveedores", "registros de proveedores"}),
+            Map.entry("ORDENES_COMPRA", new String[] {"orden de compra", "órdenes de compra"}),
+            Map.entry("LINEAS_COMPRA", new String[] {"artículo comprado", "artículos comprados"}),
+            Map.entry("ORDENES_PRODUCCION", new String[] {"orden de producción", "órdenes de producción"}),
+            Map.entry("LOTES", new String[] {"lote", "lotes"}),
+            Map.entry("LISTA_MATERIALES", new String[] {"componente", "componentes"}));
+    private static final Map<String, String> CANTIDADES = QbeReportService.METRICAS;
     private static final int FILAS_EN_RESPUESTA = 25;
 
     /** Responde una consulta en palabras: cuántos hay, cuánto suman y las primeras filas. */
@@ -264,6 +267,9 @@ public class AsistenteIaReportService {
             return new AsistenteIaConsultaResponse(true, "CONSULTA", pregunta, texto,
                     "No encontré " + nombres[1] + " con esos criterios.", "TEXTO", metadata, List.of());
         }
+        if (consulta.agrupacion() != null) {
+            return responderAgrupado(pregunta, consulta, resultado, nombre, nombres, criterios, metadata);
+        }
 
         String suma = "";
         String campoSuma = CANTIDADES.get(resultado.entidad());
@@ -278,13 +284,56 @@ public class AsistenteIaReportService {
         int mostradas = Math.min(pedidas, FILAS_EN_RESPUESTA);
         boolean parcial = total > mostradas;
         String aviso = !parcial ? ""
-                : pedidas < FILAS_EN_RESPUESTA ? " Aquí tienes los primeros " + mostradas + "."
+                : pedidas < FILAS_EN_RESPUESTA
+                        ? (mostradas == 1 ? " Aquí tienes el primero." : " Aquí tienes los primeros " + mostradas + ".")
                 : " Te muestro los primeros " + mostradas + "; ábrelo en Consultas para ver y exportar todos.";
         String mensaje = "**" + nombre + ":** encontré **" + numero(BigDecimal.valueOf(total)) + " " + sustantivo + "**" + suma + "."
                 + aviso + (sinCriterios.equals(criterios) ? "" : "\nCriterios: " + criterios + ".");
         String voz = "Encontré " + numero(BigDecimal.valueOf(total)) + " " + sustantivo + suma.replace("*", "") + ".";
         return new AsistenteIaConsultaResponse(true, "CONSULTA", pregunta, mensaje, voz, "TABLA", metadata,
                 qbe.filasLegibles(resultado, mostradas));
+    }
+
+    /** "Stock por almacén": cada grupo con su total, de mayor a menor, en palabras y en una tabla corta. */
+    private AsistenteIaConsultaResponse responderAgrupado(String pregunta, ReportDtos.QbeConsultaRequest consulta,
+            ReportDtos.QbeResultadoResponse resultado, String nombre, String[] nombres, String criterios,
+            Map<String, Object> metadata) {
+        ReportDtos.QbeAgrupacion agrupacion = consulta.agrupacion();
+        List<QbeReportService.Grupo> grupos = qbe.agrupar(resultado, agrupacion);
+        String porCampo = qbe.etiquetaDe(resultado.entidad(), agrupacion.campo());
+        String columnaValor = switch (agrupacion.tipo()) {
+            case "SUMA" -> "Total de " + qbe.etiquetaDe(resultado.entidad(), agrupacion.metrica()).toLowerCase();
+            case "PROMEDIO" -> "Promedio de " + qbe.etiquetaDe(resultado.entidad(), agrupacion.metrica()).toLowerCase();
+            default -> null;
+        };
+        long total = resultado.totalRegistros();
+        String primeros = grupos.stream().limit(3)
+                .map(g -> "**" + g.etiqueta() + "** (" + numero(g.valor()) + ")")
+                .collect(java.util.stream.Collectors.joining(", "));
+        String mensaje = "**" + nombre + ":** " + numero(BigDecimal.valueOf(total)) + " " + (total == 1 ? nombres[0] : nombres[1])
+                + " en **" + grupos.size() + (grupos.size() == 1 ? " grupo" : " grupos") + "** por " + porCampo.toLowerCase()
+                + (columnaValor != null ? " (" + columnaValor.toLowerCase() + ")" : "") + ". "
+                + (grupos.size() == 1 ? "Es " : "Los mayores: ") + primeros + "."
+                + (sinCriterios(criterios) ? "" : "\nCriterios: " + criterios + ".");
+        QbeReportService.Grupo mayor = grupos.get(0);
+        String voz = "Encontré " + grupos.size() + (grupos.size() == 1 ? " grupo" : " grupos") + " por "
+                + porCampo.toLowerCase() + ". El mayor es " + mayor.etiqueta() + " con " + numero(mayor.valor()) + ".";
+        List<Map<String, Object>> filas = new ArrayList<>();
+        for (QbeReportService.Grupo g : grupos.subList(0, Math.min(FILAS_EN_RESPUESTA, grupos.size()))) {
+            Map<String, Object> fila = new java.util.LinkedHashMap<>();
+            fila.put(porCampo, g.etiqueta());
+            fila.put("Registros", g.registros());
+            if (columnaValor != null) {
+                fila.put(columnaValor, numero(g.valor()));
+            }
+            filas.add(fila);
+        }
+        metadata.put("grupos", grupos.size());
+        return new AsistenteIaConsultaResponse(true, "CONSULTA", pregunta, mensaje, voz, "TABLA", metadata, filas);
+    }
+
+    private static boolean sinCriterios(String criterios) {
+        return "Sin criterios".equals(criterios);
     }
 
     /** 432010.27 → 432.010,27: como se lee en Bolivia, también en voz alta. */

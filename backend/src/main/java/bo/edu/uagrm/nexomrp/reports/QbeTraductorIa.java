@@ -70,7 +70,11 @@ public class QbeTraductorIa {
             Responde ÚNICAMENTE con el JSON, sin explicaciones ni bloques de código.
             Formato: {"titulo": "título corto del reporte", "entidad": "...", "filtros": [{"campo": "...",
             "operador": "...", "valor": "...", "valorHasta": "..."}], "ordenCampo": "...",
-            "ordenDireccion": "ASC|DESC", "limite": N}. Pon limite solo si pide una cantidad exacta ("los 5 que más..."); si no, omítelo.
+            "ordenDireccion": "ASC|DESC", "limite": N, "agruparPor": "...", "agregacion": "CONTEO|SUMA|PROMEDIO",
+            "metrica": "..."}. Pon limite solo si pide una cantidad exacta ("los 5 que más..."); si no, omítelo.
+            Pon agruparPor solo si pide totales o conteos "por" algo ("stock por almacén", "cuántos pedidos por cliente",
+            "compras por proveedor"): agruparPor es un campo de texto u opción; con SUMA o PROMEDIO, metrica es un campo
+            numérico; para contar, agregacion CONTEO y sin metrica. Si no pide agrupar, omite esas tres claves.
             Operadores: IGUAL y DIFERENTE (cualquier campo), CONTIENE (solo texto),
             MAYOR_QUE, MENOR_QUE y ENTRE (números y fechas; ENTRE usa valorHasta).
             Fechas en formato AAAA-MM-DD. En los campos con opciones usa exactamente una de las opciones.
@@ -80,8 +84,15 @@ public class QbeTraductorIa {
             debe quedar como filtro: nunca solo en el título.
 
             Cómo interpretar:
-            - "qué me falta comprar", "qué hay que pedir al proveedor": ORDENES_MRP con tipoOrden COMPRA y estadoOrden DIFERENTE CANCELADA.
-            - "qué hay que fabricar", "órdenes de producción": ORDENES_MRP con tipoOrden PRODUCCION y estadoOrden DIFERENTE CANCELADA.
+            - "qué me falta comprar", "qué hay que pedir al proveedor", "sugerencias de compra": ORDENES_MRP con tipoOrden COMPRA y estadoOrden DIFERENTE CANCELADA.
+            - "qué hay que fabricar", "qué sugiere producir el MRP": ORDENES_MRP con tipoOrden PRODUCCION y estadoOrden DIFERENTE CANCELADA.
+            - "órdenes de compra", "compras por aprobar", "compras atrasadas", "cuánto gastamos en compras este mes": ORDENES_COMPRA
+              (estado POR_APROBAR, APROBADA, PARCIAL...; atrasada true; total para montos; proveedor CONTIENE).
+            - "qué falta recibir", "qué está por llegar de barniz", "cuánto pino compramos", "compras de más de 100 unidades":
+              LINEAS_COMPRA (porRecibir true para lo pendiente; cantidad para unidades). El total en dinero es de ORDENES_COMPRA.
+            - "órdenes de producción", "qué se está fabricando", "producción atrasada": ORDENES_PRODUCCION (estado EN_PROCESO, atrasada true...).
+            - "lotes por vencer", "qué vence este mes", "lotes de barniz": LOTES con fechaVencimiento; "por vencer" sin fecha: los próximos 30 días.
+            - "qué lleva la silla", "de qué está hecho el ropero": LISTA_MATERIALES con producto CONTIENE; "en qué productos se usa el barniz": componente CONTIENE.
             - "qué vamos a producir la próxima semana", "el plan maestro": PLAN_MPS con anio y semanaPeriodo, y cantidadMpsFinal MAYOR_QUE 0.
             - "cuánto hay de pino", "nos queda barniz", "stock de tornillos": INVENTARIO_STOCK con descripcionArticulo CONTIENE y la palabra en singular y sin artículo.
             - "qué está por acabarse", "poco stock": INVENTARIO_STOCK ordenado por cantidadDisponible ASC.
@@ -91,12 +102,17 @@ public class QbeTraductorIa {
             - "pedidos pendientes", "por entregar": PEDIDOS_CLIENTE con estado DIFERENTE COMPLETADO y estado DIFERENTE CANCELADO.
             - "pedidos del hotel Los Tajibos": PEDIDOS_CLIENTE con cliente CONTIENE.
             - "quién pidió mesas", "cuántas sillas nos pidieron": LINEAS_PEDIDO con descripcionArticulo CONTIENE.
-            - "qué entró ayer", "salidas del almacén": MOVIMIENTOS_INVENTARIO con tipo y fecha. "Ajustes": tipo DIFERENTE ENTRADA y tipo DIFERENTE SALIDA.
+            - "qué entró ayer", "entradas desde el lunes", "qué llegó al almacén": MOVIMIENTOS_INVENTARIO con tipo ENTRADA y la fecha;
+              "qué salió", "salidas del almacén": tipo SALIDA. "Ajustes": tipo DIFERENTE ENTRADA y tipo DIFERENTE SALIDA.
             - "quién me vende pino", "proveedores de barniz", "a cuánto compramos": PROVEEDORES con descripcionArticulo CONTIENE.
             - "alertas del MRP", "problemas de la última corrida", "qué se atrasó": EXCEPCIONES_MRP.
             - "artículos importantes" o "de mayor valor": ARTICULOS con clasificacionAbc A.
             - "que más tardan en llegar": ordenCampo leadTime y ordenDireccion DESC.
-            - Fechas relativas (hoy, ayer, esta semana, este mes...): usa ENTRE con los rangos exactos de la lista FECHAS, sin calcular otros.
+            - "stock por almacén": INVENTARIO_STOCK con agruparPor nombreAlmacen, agregacion SUMA, metrica cantidadDisponible.
+            - "cuántos pedidos tiene cada cliente": PEDIDOS_CLIENTE con agruparPor cliente y agregacion CONTEO.
+            - Fechas relativas (hoy, ayer, mañana, esta semana, este mes, este año, los últimos 30 días...): usa ENTRE con los rangos
+              exactos de la lista FECHAS. Fechas dichas ("del 1 al 15 de noviembre", "desde el 3 de octubre"): AAAA-MM-DD del año actual
+              si no dice otro; "desde" es MAYOR_QUE el día anterior y "antes del" es MENOR_QUE.
             """;
 
     private static final String INDICADORES_INSTRUCCION = """
@@ -199,7 +215,16 @@ public class QbeTraductorIa {
                 .append(" (semanas ").append(hoy.withDayOfMonth(1).get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)).append(" a ")
                 .append(hoy.withDayOfMonth(hoy.lengthOfMonth()).get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)).append(")")
                 .append(". Mes pasado: ").append(hoy.minusMonths(1).withDayOfMonth(1)).append(" a ")
-                .append(hoy.withDayOfMonth(1).minusDays(1)).append(".\n");
+                .append(hoy.withDayOfMonth(1).minusDays(1))
+                .append(". Mañana: ").append(hoy.plusDays(1))
+                .append(". Próximo mes: ").append(hoy.plusMonths(1).withDayOfMonth(1)).append(" a ")
+                .append(hoy.plusMonths(1).withDayOfMonth(hoy.plusMonths(1).lengthOfMonth()))
+                .append(". Este año: ").append(hoy.withDayOfYear(1)).append(" a ").append(hoy.withDayOfYear(hoy.lengthOfYear()))
+                .append(". Año pasado: ").append(hoy.minusYears(1).withDayOfYear(1)).append(" a ")
+                .append(hoy.withDayOfYear(1).minusDays(1))
+                .append(". Últimos 7 días: ").append(hoy.minusDays(7)).append(" a ").append(hoy)
+                .append(". Últimos 30 días: ").append(hoy.minusDays(30)).append(" a ").append(hoy)
+                .append(". Próximos 30 días: ").append(hoy).append(" a ").append(hoy.plusDays(30)).append(".\n");
         datos.append("Almacenes: ").append(almacenes.isEmpty() ? "ninguno" : String.join(", ", almacenes)).append('.');
         return datos.toString();
     }
@@ -250,8 +275,30 @@ public class QbeTraductorIa {
                 ? texto(respuesta.get("ordenCampo"))
                 : null;
         String direccion = "DESC".equalsIgnoreCase(texto(respuesta.get("ordenDireccion"))) ? "DESC" : "ASC";
-        return new QbeConsultaRequest(
-                entidad.entidad(), filtros, List.copyOf(campos.keySet()), ordenCampo, direccion, 0, limite(respuesta));
+        return new QbeConsultaRequest(entidad.entidad(), filtros, List.copyOf(campos.keySet()), ordenCampo, direccion, 0,
+                limite(respuesta), agrupacion(respuesta, campos));
+    }
+
+    /**
+     * La agrupación que pidió, si es válida: un campo de texto u opción, y para sumar o promediar un campo numérico.
+     * Una agrupación mal armada se descarta y quedan las filas: no invalida la consulta.
+     */
+    private static ReportDtos.QbeAgrupacion agrupacion(Map<?, ?> respuesta, Map<String, QbeCampoMetadato> campos) {
+        QbeCampoMetadato campo = campos.get(texto(respuesta.get("agruparPor")));
+        if (campo == null || "FECHA".equals(campo.tipo())
+                || ("NUMERO".equals(campo.tipo()) && !Set.of("anio", "semanaPeriodo", "version").contains(campo.campo()))) {
+            return null;
+        }
+        String tipo = switch (texto(respuesta.get("agregacion")).toUpperCase(Locale.ROOT)) {
+            case "SUMA", "SUM", "SUMAR", "TOTAL" -> "SUMA";
+            case "PROMEDIO", "AVG", "PROMEDIAR", "MEDIA" -> "PROMEDIO";
+            default -> "CONTEO";
+        };
+        QbeCampoMetadato metrica = campos.get(texto(respuesta.get("metrica")));
+        if (tipo.equals("CONTEO") || metrica == null || !"NUMERO".equals(metrica.tipo())) {
+            return new ReportDtos.QbeAgrupacion(campo.campo(), "CONTEO", null);
+        }
+        return new ReportDtos.QbeAgrupacion(campo.campo(), tipo, metrica.campo());
     }
 
     /** Cuántas filas pidió ("los 5 que más..."); sin un número válido, las de siempre. */
@@ -270,6 +317,8 @@ public class QbeTraductorIa {
             return titulo;
         }
         titulo = Character.toUpperCase(titulo.charAt(0)) + titulo.substring(1);
+        // El modelo a veces pone la fecha como 2026-11-19: en pantalla se lee 19/11/2026.
+        titulo = titulo.replaceAll("\\b(\\d{4})-(\\d{2})-(\\d{2})\\b", "$3/$2/$1");
         return titulo.length() > 80 ? titulo.substring(0, 80) : titulo;
     }
 
@@ -329,7 +378,25 @@ public class QbeTraductorIa {
                 }
             }
         }
+        if (operador.equals("CONTIENE") && "TEXTO".equals(campo.tipo())) {
+            valor = singular(valor);
+        }
         return new QbeFiltro(campo.campo(), operador, valor, entre ? hasta : null);
+    }
+
+    /**
+     * "mesas" → "mesa", "tornillos" → "tornillo": el catálogo nombra el artículo en singular. Como el filtro es CONTIENE,
+     * la forma corta también encuentra el plural ("Muebl" está en "Muebles").
+     */
+    static String singular(String texto) {
+        StringBuilder salida = new StringBuilder();
+        for (String palabra : texto.trim().split("\\s+")) {
+            if (salida.length() > 0) {
+                salida.append(' ');
+            }
+            salida.append(palabra.length() >= 5 ? palabra.replaceAll("(?<=\\p{L}{3})(es|s)$", "") : palabra);
+        }
+        return salida.toString();
     }
 
     /** El modelo a veces envuelve el JSON en texto o en un bloque de código. */

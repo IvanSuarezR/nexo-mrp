@@ -591,6 +591,118 @@ class ReportIntegrationTest {
     }
 
     @Test
+    void testQbeEntidadesDeComprasProduccionLotesYListaDeMaterialesConsultanLaBase() throws Exception {
+        // Cada entidad nueva arma un SQL válido, también con los campos calculados (atrasada, porRecibir).
+        for (String consulta : List.of(
+                "{\"entidad\": \"ORDENES_COMPRA\", \"filtros\": [{\"campo\": \"atrasada\", \"operador\": \"IGUAL\", \"valor\": \"true\"}, {\"campo\": \"total\", \"operador\": \"MAYOR_QUE\", \"valor\": \"10\"}]}",
+                "{\"entidad\": \"LINEAS_COMPRA\", \"filtros\": [{\"campo\": \"porRecibir\", \"operador\": \"IGUAL\", \"valor\": \"true\"}, {\"campo\": \"pendiente\", \"operador\": \"MAYOR_QUE\", \"valor\": \"0\"}]}",
+                "{\"entidad\": \"ORDENES_PRODUCCION\", \"filtros\": [{\"campo\": \"atrasada\", \"operador\": \"IGUAL\", \"valor\": \"false\"}], \"ordenCampo\": \"fechaEntrega\"}",
+                "{\"entidad\": \"LOTES\", \"filtros\": [{\"campo\": \"fechaVencimiento\", \"operador\": \"ENTRE\", \"valor\": \"2026-01-01\", \"valorHasta\": \"2026-12-31\"}]}")) {
+            mockMvc.perform(post("/api/reportes/qbe/consultar")
+                            .header("Authorization", "Bearer " + tokenReportes)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(consulta))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.totalRegistros").value(0));
+        }
+        mockMvc.perform(post("/api/reportes/qbe/consultar")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"entidad\": \"LISTA_MATERIALES\", \"filtros\": [{\"campo\": \"producto\", \"operador\": \"CONTIENE\", \"valor\": \"silla\"}]}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalRegistros").value(1))
+                .andExpect(jsonPath("$.filas[0].componente").value("Madera Pino 2x2"));
+    }
+
+    @Test
+    void testQbeEntiendeComprasProduccionLotesFechasYAgrupaciones() throws Exception {
+        java.time.LocalDate hoy = java.time.LocalDate.now();
+        record Frase(String texto, String entidad, String campo, String valor) { }
+        for (Frase frase : List.of(
+                new Frase("qué lleva la silla", "LISTA_MATERIALES", "producto", "silla"),
+                new Frase("en qué productos se usa el pino", "LISTA_MATERIALES", "componente", "pino"),
+                new Frase("órdenes de compra por aprobar", "ORDENES_COMPRA", "estado", "POR_APROBAR"),
+                new Frase("qué compras están atrasadas", "ORDENES_COMPRA", "atrasada", "true"),
+                new Frase("órdenes de compra de más de mil", "ORDENES_COMPRA", "total", "1000"),
+                new Frase("qué falta recibir de madera", "LINEAS_COMPRA", "porRecibir", "true"),
+                new Frase("qué falta recibir de madera", "LINEAS_COMPRA", "descripcionArticulo", "madera"),
+                new Frase("órdenes de producción en proceso", "ORDENES_PRODUCCION", "estado", "EN_PROCESO"),
+                new Frase("lotes por vencer", "LOTES", "fechaVencimiento", hoy.toString()),
+                new Frase("movimientos de los últimos treinta días", "MOVIMIENTOS_INVENTARIO", "fecha", hoy.minusDays(30).toString()),
+                new Frase("pedidos del 1 al 15 de noviembre", "PEDIDOS_CLIENTE", "fechaComprometida", hoy.getYear() + "-11-01"),
+                new Frase("salidas desde el 3 de octubre", "MOVIMIENTOS_INVENTARIO", "fecha", hoy.getYear() + "-10-02"),
+                new Frase("qué hay sin stock en el almacén principal", "INVENTARIO_STOCK", "nombreAlmacen", "Almacen Principal"),
+                new Frase("qué materiales están agotados", "INVENTARIO_STOCK", "cantidadDisponible", "0"),
+                new Frase("a cuánto compramos el barniz", "PROVEEDORES", "descripcionArticulo", "barniz"),
+                new Frase("quién es el proveedor más barato de tornillos", "PROVEEDORES", "descripcionArticulo", "tornillo"),
+                new Frase("qué producción está atrasada", "ORDENES_PRODUCCION", "atrasada", "true"),
+                new Frase("órdenes de compra de más de cien unidades", "LINEAS_COMPRA", "cantidad", "100"))) {
+            mockMvc.perform(post("/api/reportes/qbe/interpretar")
+                            .header("Authorization", "Bearer " + tokenReportes)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"prompt\": \"" + frase.texto() + "\"}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.entendido").value(true))
+                    .andExpect(jsonPath("$.consulta.entidad").value(frase.entidad()))
+                    .andExpect(jsonPath("$.consulta.filtros[?(@.campo == '" + frase.campo() + "')].valor")
+                            .value(org.hamcrest.Matchers.hasItem(frase.valor())));
+        }
+
+        // "Por almacén" suma la cantidad; "cuántos ... por cliente" cuenta.
+        mockMvc.perform(post("/api/reportes/qbe/interpretar")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"prompt\": \"stock por almacén\"}"))
+                .andExpect(jsonPath("$.consulta.entidad").value("INVENTARIO_STOCK"))
+                .andExpect(jsonPath("$.consulta.agrupacion.campo").value("nombreAlmacen"))
+                .andExpect(jsonPath("$.consulta.agrupacion.tipo").value("SUMA"))
+                .andExpect(jsonPath("$.consulta.agrupacion.metrica").value("cantidadDisponible"))
+                .andExpect(jsonPath("$.explicacion").value(org.hamcrest.Matchers.containsString("Agrupado por nombre almacén")));
+        mockMvc.perform(post("/api/reportes/qbe/interpretar")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"prompt\": \"total de salidas por almacén este mes\"}"))
+                .andExpect(jsonPath("$.consulta.entidad").value("MOVIMIENTOS_INVENTARIO"))
+                .andExpect(jsonPath("$.consulta.filtros[?(@.campo == 'nombreAlmacen')]").isEmpty())
+                .andExpect(jsonPath("$.consulta.agrupacion.metrica").value("cantidad"));
+        mockMvc.perform(post("/api/reportes/qbe/interpretar")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"prompt\": \"compras por proveedor\"}"))
+                .andExpect(jsonPath("$.consulta.entidad").value("ORDENES_COMPRA"))
+                .andExpect(jsonPath("$.consulta.agrupacion.campo").value("proveedor"))
+                .andExpect(jsonPath("$.consulta.agrupacion.metrica").value("total"));
+        mockMvc.perform(post("/api/reportes/qbe/interpretar")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"prompt\": \"cuántos pedidos hay por cliente\"}"))
+                .andExpect(jsonPath("$.consulta.entidad").value("PEDIDOS_CLIENTE"))
+                .andExpect(jsonPath("$.consulta.agrupacion.campo").value("cliente"))
+                .andExpect(jsonPath("$.consulta.agrupacion.tipo").value("CONTEO"));
+
+        // Una "receta" que no es de ningún producto de la empresa no se convierte en consulta.
+        mockMvc.perform(post("/api/reportes/qbe/interpretar")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"prompt\": \"receta de cocina para el domingo\"}"))
+                .andExpect(jsonPath("$.entendido").value(false));
+    }
+
+    @Test
+    void testAsistenteRespondeLasAgrupacionesEnPalabras() throws Exception {
+        mockMvc.perform(post("/api/reportes/asistente-ia/consultar")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"pregunta\": \"stock por almacén\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.intencion").value("CONSULTA"))
+                .andExpect(jsonPath("$.mensajeTexto").value(org.hamcrest.Matchers.containsString("1 grupo")))
+                .andExpect(jsonPath("$.mensajeTexto").value(org.hamcrest.Matchers.containsString("Almacen Principal")))
+                .andExpect(jsonPath("$.datos[0]['Nombre Almacén']").value("Almacen Principal"))
+                .andExpect(jsonPath("$.datos[0]['Registros']").value(2));
+    }
+
+    @Test
     void testQbeSugerenciasYExportacionEnExcelYPdf() throws Exception {
         mockMvc.perform(get("/api/reportes/qbe/sugerencias")
                         .header("Authorization", "Bearer " + tokenReportes))

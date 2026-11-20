@@ -93,8 +93,21 @@ public final class ReportDtos {
             String ordenCampo,
             String ordenDireccion,
             Integer pagina,
-            Integer tamano
+            Integer tamano,
+            /** "Stock por almacén", "pedidos por cliente": cómo resumir las filas; null si se piden las filas. */
+            QbeAgrupacion agrupacion
     ) {
+        public QbeConsultaRequest(String entidad, List<QbeFiltro> filtros, List<String> columnas, String ordenCampo,
+                String ordenDireccion, Integer pagina, Integer tamano) {
+            this(entidad, filtros, columnas, ordenCampo, ordenDireccion, pagina, tamano, null);
+        }
+    }
+
+    /**
+     * Resumen de una consulta por un campo: {@code CONTEO} de filas, o {@code SUMA} o {@code PROMEDIO} de
+     * {@code metrica} (un campo numérico). La web lo dibuja como gráfico; el asistente lo dice en palabras.
+     */
+    public record QbeAgrupacion(String campo, String tipo, String metrica) {
     }
 
     public record QbeResultadoResponse(

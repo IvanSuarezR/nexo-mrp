@@ -82,10 +82,10 @@ const METODO: Record<PronosticoArticulo['metodo'], string> = {
         <p class="text-xs text-muted mt-0.5">Pronostica la demanda, recomienda parámetros de planificación y detecta lo que se sale de lo normal.</p>
       </div>
 
-      <div class="flex gap-1 border-b border-line overflow-x-auto" role="tablist">
+      <div class="flex gap-1 border-b border-line overflow-x-auto overflow-y-hidden [scrollbar-width:none]" role="tablist">
         @for (p of pestanas(); track p.clave) {
           <button type="button" role="tab" [attr.aria-selected]="pestana() === p.clave" (click)="abrir(p.clave)"
-            class="px-3 py-2 text-xs font-semibold border-b-2 -mb-px cursor-pointer whitespace-nowrap"
+            class="shrink-0 px-3 py-2 text-xs font-semibold border-b-2 -mb-px cursor-pointer whitespace-nowrap"
             [class]="pestana() === p.clave ? 'border-brand text-brand' : 'border-transparent text-muted hover:text-ink'">{{ p.etiqueta }}</button>
         }
       </div>

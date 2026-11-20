@@ -1,6 +1,6 @@
 # Despliegue automatico en Google Cloud
 
-El workflow `.github/workflows/deploy-gcp.yml` se ejecuta al hacer push a `main`. Ejecuta las pruebas del backend y la compilacion del frontend, publica ambas imagenes en Artifact Registry y despliega dos servicios Cloud Run. Al final comprueba el backend, el frontend y el proxy del frontend hacia el backend; si alguna comprobacion falla, el despliegue queda marcado como fallido.
+El workflow `.github/workflows/deploy-gcp.yml` se ejecuta al hacer push a `main`. Ejecuta las pruebas del backend y la compilacion del frontend, publica las imagenes en Artifact Registry y despliega tres servicios Cloud Run: backend, frontend y, desde el Sprint 3, el servicio de IA. Al final comprueba el backend, el frontend y el proxy del frontend hacia el backend; si alguna comprobacion falla, el despliegue queda marcado como fallido.
 
 La base PostgreSQL se crea una sola vez si no existe. En ejecuciones posteriores se reutiliza la instancia y se aplican las migraciones Flyway pendientes.
 
@@ -11,6 +11,8 @@ La base PostgreSQL se crea una sola vez si no existe. En ejecuciones posteriores
 - Cloud SQL: PostgreSQL 17, `db-f1-micro`, 10 GB, una zona, sin alta disponibilidad
 - Cloud Run backend: minimo segun `CLOUD_RUN_MIN_INSTANCES` (0 o 1), maximo 1 instancia, 1 GiB, facturacion por solicitud
 - Cloud Run frontend: minimo segun `CLOUD_RUN_MIN_INSTANCES` (0 o 1), maximo 2 instancias, 256 MiB, facturacion por solicitud
+- Cloud Run `nexomrp-ia` (Sprint 3, `servicio-ia/`): 0 a 1 instancia, 512 MiB. Solo recibe series de numeros agregadas, sin
+  datos de personas. Si su despliegue falla, el paso sigue y el backend calcula lo mismo en Java (`ANALITICA_URL` vacia)
 - Artifact Registry: `nexomrp`
 
 El backend usa 1 GiB desde el 04/11/2026. Con 512 MiB vivia al 90-99 % incluso en reposo y Cloud Run lo reinicio cinco veces en dos dias, con exportaciones o durante la carga de datos de demostracion; cada reinicio deja unos 18 s de espera. Despues de desplegar, revisa que no vuelva a pasar:
@@ -64,6 +66,33 @@ lee los secretos con `roles/secretmanager.secretAccessor` del proyecto y escribe
 - Respaldos automaticos con Cloud Run sin instancias activas: en produccion ya existe `nexomrp-respaldos`; en otro proyecto, crear el job de Cloud Scheduler descrito en
   [../sprint-especial/respaldos/hu53-respaldo-y-restauracion.md](../sprint-especial/respaldos/hu53-respaldo-y-restauracion.md)
   (requiere habilitar la API `cloudscheduler.googleapis.com`).
+
+## Servicio de IA y avisos push (Sprint 3)
+
+El workflow pone dos variables nuevas en el backend:
+
+- `ANALITICA_URL`: la URL de `nexomrp-ia`, que acaba de desplegar. `GET /salud` responde `{"estado":"ok"}`.
+- `FCM_PROYECTO`: el proyecto de Firebase, leido de `mobile/android/app/google-services.json` (`grupo8-mrp-895d3`). Es un
+  proyecto distinto de `grupo8-mrp`.
+
+El backend envia los avisos push con el token de su cuenta de servicio (`354900214948-compute@developer.gserviceaccount.com`),
+y esa cuenta necesita permiso de envio **en el proyecto de Firebase**. Sin el, cada envio responde 403 y los avisos quedan solo
+en la web y en la app; todo lo demas funciona igual. Se da una sola vez, desde una terminal autenticada como propietario:
+
+```powershell
+gcloud projects add-iam-policy-binding grupo8-mrp-895d3 --member="serviceAccount:354900214948-compute@developer.gserviceaccount.com" --role="roles/firebasecloudmessaging.admin" --condition=None
+```
+
+La API `fcm.googleapis.com` ya esta activa en los dos proyectos. Para ver si un envio fallo:
+`gcloud logging read 'resource.type="cloud_run_revision" AND textPayload:"Firebase"' --project grupo8-mrp --limit 10`
+(al arrancar dice "Avisos push con Firebase Cloud Messaging en el proyecto…"; un envio fallido, "Firebase respondió 403…").
+
+## Si "Probar backend" falla en el despliegue y no en el CI
+
+Las pruebas comparten una base H2 en memoria aunque usen contextos de Spring distintos, y el orden de las clases depende del
+sistema de archivos de cada maquina. Una clase que deja filas puede romper la limpieza de otra solo en algunas maquinas: el
+20/11/2026 el CI del PR paso y el despliegue se detuvo (PR #30). Para reproducirlo en local, cambia el orden con
+`-Dsurefire.runOrder=reversealphabetical`. Cada clase debe borrar al terminar lo que crea, sobre todo lo que apunta a usuarios.
 
 ## Cupo de GitHub Actions
 

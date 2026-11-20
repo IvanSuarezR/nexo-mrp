@@ -161,7 +161,9 @@ en parte**.
 
 1. Toca la orden y elige el **Almacén que recibe**.
 2. Toca **Escanear** y apunta a la etiqueta de cada artículo que llegó (o **Escribir** su código). Si el
-   código no es de la orden, o ya se recibió completo, el teléfono vibra y te lo dice.
+   código no es de la orden, o ya se recibió completo, el teléfono vibra y te lo dice. Una orden que sale del
+   MRP puede traer el mismo artículo en varias líneas, una por semana: cada fila dice **Para el** qué fecha, y
+   al escanear se abre primero la que se necesita antes y que todavía no anotaste.
 3. En la hoja del artículo corrige la **Cantidad recibida** (viene con lo pendiente). Si se controla por
    lote, escribe el **Lote** y, si tiene, la **Fecha de vencimiento**. Toca **Anotar**: la fila queda con ✓
    y lo que recibes. Tocar una fila la corrige.
@@ -169,6 +171,9 @@ en parte**.
    anotan uno por uno).
 5. Escribe **Observaciones** si hace falta y toca **Registrar recepción**. La mercadería entra al almacén y
    la app te dice si la orden quedó completa o sigue abierta.
+
+Si vuelves atrás con artículos anotados sin registrar, la app pregunta **Descartar lo anotado**: **Volver**
+te deja seguir donde estabas.
 
 ## 11.12 Avisos en el teléfono
 

@@ -66,7 +66,7 @@ final modulosMoviles = <ModuloMovil>[
   ModuloMovil(
     id: 'recepciones',
     titulo: 'Recibir compras',
-    descripcion: 'Lo que llega de los proveedores, escaneando',
+    descripcion: 'Escanea lo que llega del proveedor',
     icono: Icons.local_shipping_outlined,
     permisos: const ['COMPRAS_RECIBIR'],
     moduloPlan: 'PROVEEDORES',

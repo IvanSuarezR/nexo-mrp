@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslateService, provideTranslateService } from '@ngx-translate/core';
 import { providePrimeNG } from 'primeng/config';
 import diccionarioReal from '../../../../public/i18n/textos.en.json';
-import { TraduccionPantalla, patronDemasiadoGeneral } from './traduccion-pantalla';
+import { DiccionarioPantalla, TraduccionPantalla, patronDemasiadoGeneral } from './traduccion-pantalla';
 
 const DICCIONARIO = {
   textos: {
@@ -52,6 +52,13 @@ describe('TraduccionPantalla', () => {
     }
     // Casi todos los patrones se usan; los demasiado generales se ignoran para no tocar datos.
     expect(patrones.filter(([es]) => patronDemasiadoGeneral(es)).length).toBeLessThan(patrones.length / 4);
+  });
+
+  it('el resumen de una consulta agrupada se lee en inglés con el diccionario real', () => {
+    servicio.cargarDiccionario(diccionarioReal as DiccionarioPantalla);
+    expect(servicio.traducir('Resumen por almacén')).toBe('Summary by warehouse');
+    expect(servicio.traducir('suma de cantidad disponible')).toBe('sum of available quantity');
+    expect(servicio.traducir('conteo de registros')).toBe('record count');
   });
 
   it('traduce textos exactos y patrones con datos, y no inventa lo que no conoce', () => {

@@ -416,8 +416,8 @@
         <div class="px-4 py-3 border-b border-line bg-card" data-testid="qbe-resumen">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <p class="text-xs font-bold text-ink">
-              Resumen por {{ q.qbeAgrupacionEtiqueta().toLowerCase() }}
-              <span class="font-normal text-muted">· {{ q.qbeCalculoTexto() }}</span>
+              Resumen por {{ q.qbeAgrupacionNombre() }}
+              <span class="font-normal text-muted">· <span>{{ q.qbeCalculoTexto() }}</span></span>
             </p>
             <button type="button" (click)="q.irATableroBi('barras')"
               class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold text-brand hover:bg-subtle cursor-pointer">

@@ -21,6 +21,17 @@ class TextoLegibleTest {
     }
 
     @Test
+    void losCamposSeNombranComoEnUnaFrase() {
+        assertEquals("almacén", QbeReportService.nombreNatural("Nombre Almacén"));
+        assertEquals("cliente", QbeReportService.nombreNatural("Nombre de Cliente"));
+        assertEquals("artículo", QbeReportService.nombreNatural("Descripción Artículo"));
+        assertEquals("descripción", QbeReportService.nombreNatural("Descripción"));
+        assertEquals("cantidad disponible", QbeReportService.nombreNatural("Cantidad Disponible"));
+        assertEquals("clase ABC", QbeReportService.nombreNatural("Clase ABC"));
+        assertEquals("programa MPS final", QbeReportService.nombreNatural("Programa MPS Final"));
+    }
+
+    @Test
     void lasFechasQueLlegaronComoTextoTambien() {
         assertEquals("04/11/2026", TextoLegible.fecha("2026-11-04"));
         assertEquals("03/11/2026 20:54", TextoLegible.fecha("2026-11-04T00:54:24.721107Z"));

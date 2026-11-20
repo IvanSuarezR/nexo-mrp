@@ -638,6 +638,28 @@ public class QbeReportService {
         return metadatos.stream().filter(m -> m.entidad().equals(entidad)).findFirst().orElse(metadatos.get(0));
     }
 
+    /**
+     * El campo como se diría en una frase: "Nombre Almacén" → "almacén", "Descripción Artículo" → "artículo",
+     * "Clase ABC" → "clase ABC". Las siglas quedan en mayúsculas.
+     */
+    public static String nombreNatural(String etiqueta) {
+        String texto = etiqueta.strip();
+        for (String prefijo : List.of("Nombre de ", "Nombre del ", "Nombre ", "Descripción de ", "Descripción del ",
+                "Descripción ")) {
+            if (texto.length() > prefijo.length() && texto.regionMatches(true, 0, prefijo, 0, prefijo.length())) {
+                texto = texto.substring(prefijo.length());
+                break;
+            }
+        }
+        List<String> palabras = new ArrayList<>();
+        for (String palabra : texto.split(" ")) {
+            boolean sigla = palabra.length() > 1 && palabra.equals(palabra.toUpperCase(java.util.Locale.ROOT))
+                    && !palabra.equals(palabra.toLowerCase(java.util.Locale.ROOT));
+            palabras.add(sigla ? palabra : palabra.toLowerCase(java.util.Locale.ROOT));
+        }
+        return String.join(" ", palabras);
+    }
+
     private static String etiquetaCampo(QbeEntidadMetadato entidad, String campo) {
         return entidad.campos().stream().filter(c -> c.campo().equals(campo)).map(QbeCampoMetadato::etiqueta)
                 .findFirst().orElse(campo);
@@ -1257,10 +1279,10 @@ public class QbeReportService {
     }
 
     static String describirAgrupacion(QbeEntidadMetadato entidad, ReportDtos.QbeAgrupacion agrupacion) {
-        String porCampo = "Agrupado por " + etiquetaCampo(entidad, agrupacion.campo()).toLowerCase();
+        String porCampo = "Agrupado por " + nombreNatural(etiquetaCampo(entidad, agrupacion.campo()));
         return switch (agrupacion.tipo()) {
-            case "SUMA" -> porCampo + ", con la suma de " + etiquetaCampo(entidad, agrupacion.metrica()).toLowerCase();
-            case "PROMEDIO" -> porCampo + ", con el promedio de " + etiquetaCampo(entidad, agrupacion.metrica()).toLowerCase();
+            case "SUMA" -> porCampo + ", con la suma de " + nombreNatural(etiquetaCampo(entidad, agrupacion.metrica()));
+            case "PROMEDIO" -> porCampo + ", con el promedio de " + nombreNatural(etiquetaCampo(entidad, agrupacion.metrica()));
             default -> porCampo + ", contando los registros";
         };
     }

@@ -61,13 +61,17 @@ public class FcmEnviadorPush implements EnviadorPush {
             return Resultado.ERROR;
         }
         try {
-            HttpResponse<String> respuesta = http.send(HttpRequest.newBuilder(URI.create(
+            HttpRequest.Builder peticion = HttpRequest.newBuilder(URI.create(
                             "https://fcm.googleapis.com/v1/projects/" + proyecto + "/messages:send"))
                     .header("Authorization", "Bearer " + token())
                     .header("Content-Type", "application/json; charset=UTF-8")
                     .timeout(Duration.ofSeconds(15))
-                    .POST(HttpRequest.BodyPublishers.ofString(cuerpo(tokenDispositivo, mensaje)))
-                    .build(), HttpResponse.BodyHandlers.ofString());
+                    .POST(HttpRequest.BodyPublishers.ofString(cuerpo(tokenDispositivo, mensaje)));
+            if (tokenFijo != null) {
+                // Con el token de una persona (gcloud), Google cobra la cuota al proyecto que se indica aquí.
+                peticion.header("x-goog-user-project", proyecto);
+            }
+            HttpResponse<String> respuesta = http.send(peticion.build(), HttpResponse.BodyHandlers.ofString());
             int estado = respuesta.statusCode();
             if (estado / 100 == 2) {
                 return Resultado.ENVIADO;

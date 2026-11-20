@@ -36,6 +36,9 @@ import bo.edu.uagrm.nexomrp.catalog.OrigenArticulo;
 import bo.edu.uagrm.nexomrp.catalog.ParametroPlanificacionRepository;
 import bo.edu.uagrm.nexomrp.catalog.TipoArticulo;
 import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
+import bo.edu.uagrm.nexomrp.demand.PedidoClienteRepository;
+import bo.edu.uagrm.nexomrp.inventory.MovimientoInventarioRepository;
+import bo.edu.uagrm.nexomrp.inventory.StockRepository;
 import bo.edu.uagrm.nexomrp.notification.NotificacionRepository;
 import bo.edu.uagrm.nexomrp.security.Usuario;
 import bo.edu.uagrm.nexomrp.security.UsuarioRepository;
@@ -65,6 +68,9 @@ class ComparacionCorridasIntegrationTest {
     @Autowired MrpPeggingRepository peggingRepository;
     @Autowired NotificacionRepository notificacionRepository;
     @Autowired UsuarioRepository usuarioRepository;
+    @Autowired PedidoClienteRepository pedidoRepository;
+    @Autowired MovimientoInventarioRepository movimientoRepository;
+    @Autowired StockRepository stockRepository;
 
     private Articulo silla;
 
@@ -102,6 +108,10 @@ class ComparacionCorridasIntegrationTest {
         excepcionRepository.deleteAll();
         corridaRepository.deleteAll();
         mpsRepository.deleteAll();
+        // Otras clases del mismo contexto (MrpIntegrationTest) dejan pedidos, movimientos y saldos: apuntan a los artículos.
+        pedidoRepository.deleteAll();
+        movimientoRepository.deleteAll();
+        stockRepository.deleteAll();
         detalleRepository.deleteAll();
         bomRepository.deleteAll();
         parametroRepository.deleteAll();

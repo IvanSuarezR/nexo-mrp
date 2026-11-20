@@ -109,4 +109,16 @@ public final class BomDtos {
         EstadoBom estadoBom
     ) {
     }
+
+    /** Lista de materiales con la que se fabrica un artículo en una fecha (órdenes de producción). */
+    public record EstructuraVigente(Long bomId, LocalDate vigenteDesde, List<ComponenteVigente> componentes) {
+    }
+
+    /**
+     * @param cantidadPorUnidad cantidad del componente por cada unidad del padre, sin merma.
+     * @param mermaPorcentaje   merma teórica en porcentaje (5 = 5 %).
+     */
+    public record ComponenteVigente(Long articuloId, String codigo, String descripcion, String unidad,
+            java.math.BigDecimal cantidadPorUnidad, java.math.BigDecimal mermaPorcentaje) {
+    }
 }

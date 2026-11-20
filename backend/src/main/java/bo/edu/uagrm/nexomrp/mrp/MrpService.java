@@ -171,6 +171,41 @@ public class MrpService {
                 .stream().map(OrdenPlanificadaResponse::from).toList();
     }
 
+    /**
+     * Sprint 3: órdenes de la última corrida OFICIAL completada, para convertirlas en órdenes de compra o de
+     * producción. Una simulación nunca se convierte en una orden real.
+     */
+    @Transactional(readOnly = true)
+    public List<OrdenPlanificadaResponse> ordenesOficialesVigentes(TipoOrdenMrp tipo) {
+        Long empresaId = resolveTenantId();
+        return corridaRepository.findFirstByEmpresaIdAndEstadoAndTipoOrderByFechaEjecucionDesc(
+                        empresaId, EstadoCorrida.COMPLETADA, TipoCorrida.OFICIAL)
+                .map(corrida -> ordenRepository.findByCorridaIdAndFilters(corrida.getId(), empresaId, tipo, null)
+                        .stream()
+                        .filter(o -> o.getEstado() != EstadoOrdenMrp.CANCELADA)
+                        .map(OrdenPlanificadaResponse::from)
+                        .toList())
+                .orElse(List.of());
+    }
+
+    /** Las órdenes pedidas, de esta empresa; las que no existen se omiten. */
+    @Transactional(readOnly = true)
+    public List<OrdenPlanificadaResponse> ordenesPorIds(java.util.Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return ordenRepository.findAllById(ids).stream().map(OrdenPlanificadaResponse::from).toList();
+    }
+
+    /** Las órdenes convertidas en órdenes reales quedan liberadas (ya se ejecutan). */
+    @Transactional
+    public void marcarLiberadas(java.util.Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return;
+        }
+        ordenRepository.findAllById(ids).forEach(o -> o.setEstado(EstadoOrdenMrp.LIBERADA));
+    }
+
     /** El Hibernate multi-tenant ya limita la orden a la empresa de la sesión: la de otra da 404. */
     @Transactional
     public OrdenPlanificadaResponse cambiarEstadoOrden(Long ordenId, EstadoOrdenMrp estado) {

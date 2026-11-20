@@ -113,7 +113,9 @@ public final class InventoryDtos {
         BigDecimal cantidad,
         Instant fecha,
         String motivo,
-        BigDecimal saldoResultante
+        BigDecimal saldoResultante,
+        OrigenMovimiento origen,
+        String referencia
     ) {
         public static MovimientoResponse from(MovimientoInventario m, BigDecimal saldo) {
             return new MovimientoResponse(
@@ -133,7 +135,9 @@ public final class InventoryDtos {
                 m.getCantidad(),
                 m.getFecha(),
                 m.getMotivo(),
-                saldo
+                saldo,
+                m.getOrigen(),
+                m.getReferencia()
             );
         }
     }

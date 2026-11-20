@@ -204,11 +204,53 @@ public class InventoryService {
 
     // --- Movimientos e Invariante de Stock (Sp-41, Sp-42, Sp-48) ---
     public InventoryDtos.MovimientoResponse registrarMovimiento(InventoryDtos.CreateMovimientoRequest request, String userEmail) {
-        Articulo articulo = articuloRepository.findWithUnidadById(request.idArticulo())
-                .orElseThrow(() -> new NotFoundException("Artículo no encontrado con ID: " + request.idArticulo()));
+        return registrar(request.idArticulo(), request.idAlmacen(), request.idUbicacion(), request.tipo(),
+                request.cantidad(), request.motivo(), userEmail, OrigenMovimiento.MANUAL, null);
+    }
 
-        Almacen almacen = almacenRepository.findById(request.idAlmacen())
-                .orElseThrow(() -> new NotFoundException("Almacén no encontrado con ID: " + request.idAlmacen()));
+    /**
+     * Movimiento originado por otro dominio (Sprint 3): recepción de compras, producción o inventario físico. Sigue
+     * las mismas reglas que uno manual (stock nunca negativo, artículo y almacén activos) y deja en el Kárdex el
+     * origen y el código del documento. Corre dentro de la transacción de quien lo llama: si algo falla, no queda
+     * nada a medias.
+     */
+    public InventoryDtos.MovimientoResponse registrarMovimientoInterno(MovimientoInterno movimiento) {
+        return registrar(movimiento.articuloId(), movimiento.almacenId(), null, movimiento.tipo(),
+                movimiento.cantidad(), movimiento.motivo(), movimiento.emailUsuario(), movimiento.origen(),
+                movimiento.referencia());
+    }
+
+    /** Lo que otro dominio necesita para mover stock con su documento de origen. */
+    public record MovimientoInterno(Long articuloId, Long almacenId, TipoMovimiento tipo, BigDecimal cantidad,
+            String motivo, String emailUsuario, OrigenMovimiento origen, String referencia) {
+    }
+
+    /** Disponible de un artículo en un almacén (cero si nunca tuvo stock). Lo usa la liberación de producción. */
+    @Transactional(readOnly = true)
+    public BigDecimal disponibleEnAlmacen(Long articuloId, Long almacenId) {
+        BigDecimal disponible = stockRepository.obtenerDisponible(articuloId, almacenId);
+        return disponible != null ? disponible : BigDecimal.ZERO;
+    }
+
+    /** El almacén, si existe y está activo. Para validar el almacén que eligen otros dominios. */
+    @Transactional(readOnly = true)
+    public InventoryDtos.AlmacenResponse almacenActivo(Long almacenId) {
+        Almacen almacen = almacenRepository.findById(almacenId)
+                .orElseThrow(() -> new NotFoundException("Almacén no encontrado con ID: " + almacenId));
+        if (!almacen.isActivo()) {
+            throw new ConflictException("El almacén " + almacen.getNombre() + " está desactivado.");
+        }
+        return InventoryDtos.AlmacenResponse.from(almacen);
+    }
+
+    private InventoryDtos.MovimientoResponse registrar(Long idArticulo, Long idAlmacen, Long idUbicacion,
+            TipoMovimiento tipo, BigDecimal cantidad, String motivo, String userEmail,
+            OrigenMovimiento origen, String referencia) {
+        Articulo articulo = articuloRepository.findWithUnidadById(idArticulo)
+                .orElseThrow(() -> new NotFoundException("Artículo no encontrado con ID: " + idArticulo));
+
+        Almacen almacen = almacenRepository.findById(idAlmacen)
+                .orElseThrow(() -> new NotFoundException("Almacén no encontrado con ID: " + idAlmacen));
 
         Usuario usuario = usuarioRepository.findByEmailIgnoreCase(userEmail)
                 .orElseThrow(() -> new NotFoundException("Usuario no encontrado con correo: " + userEmail));
@@ -224,38 +266,25 @@ public class InventoryService {
         }
 
         Ubicacion ubicacion = null;
-        if (request.idUbicacion() != null) {
-            ubicacion = ubicacionRepository.findById(request.idUbicacion())
-                    .orElseThrow(() -> new NotFoundException("Ubicación no encontrada con ID: " + request.idUbicacion()));
+        if (idUbicacion != null) {
+            ubicacion = ubicacionRepository.findById(idUbicacion)
+                    .orElseThrow(() -> new NotFoundException("Ubicación no encontrada con ID: " + idUbicacion));
             if (!ubicacion.getAlmacen().getId().equals(almacen.getId())) {
                 throw new ConflictException("La ubicación no corresponde al almacén indicado.");
             }
         }
-
-        BigDecimal cantidad = request.cantidad();
-        TipoMovimiento tipo = request.tipo();
 
         if (isTriggerManaged()) {
             // PostgreSQL: el trigger (V5) es la única fuente del stock; el servicio solo valida
             if (tipo == TipoMovimiento.SALIDA || tipo == TipoMovimiento.AJUSTE_NEGATIVO) {
                 BigDecimal disponible = stockRepository.obtenerDisponible(articulo.getId(), almacen.getId());
                 if (disponible == null || disponible.compareTo(cantidad) < 0) {
-                    throw new ConflictException("Stock insuficiente para movimiento " + tipo +
-                            " (artículo " + articulo.getCodigo() + ", almacén " + almacen.getNombre() +
-                            "). Disponible actual: " + (disponible == null ? BigDecimal.ZERO : disponible));
+                    throw stockInsuficiente(tipo, articulo, almacen, disponible == null ? BigDecimal.ZERO : disponible);
                 }
             }
 
-            MovimientoInventario mov = new MovimientoInventario(
-                    articulo,
-                    almacen,
-                    usuario,
-                    ubicacion,
-                    tipo,
-                    cantidad,
-                    request.motivo().trim()
-            );
-
+            MovimientoInventario mov = nuevoMovimiento(articulo, almacen, usuario, ubicacion, tipo, cantidad, motivo,
+                    origen, referencia);
             MovimientoInventario savedMov = movimientoInventarioRepository.saveAndFlush(mov);
             BigDecimal saldo = stockRepository.obtenerDisponible(articulo.getId(), almacen.getId());
             notificacionService.evaluarStockBajo(savedMov.getId(), articulo);
@@ -276,27 +305,34 @@ public class InventoryService {
                             : bo.edu.uagrm.nexomrp.config.tenant.TenantContext.requireTenantId());
             int actualizados = stockRepository.descontarStockDisponible(empresaId, articulo.getId(), almacen.getId(), cantidad);
             if (actualizados == 0) {
-                throw new ConflictException("Stock insuficiente para movimiento " + tipo +
-                        " (artículo " + articulo.getCodigo() + ", almacén " + almacen.getNombre() +
-                        "). Disponible actual: " + stock.getCantidadDisponible());
+                throw stockInsuficiente(tipo, articulo, almacen, stock.getCantidadDisponible());
             }
             stock.setCantidadDisponible(stock.getCantidadDisponible().subtract(cantidad));
             stock = stockRepository.save(stock);
         }
 
-        MovimientoInventario mov = new MovimientoInventario(
-                articulo,
-                almacen,
-                usuario,
-                ubicacion,
-                tipo,
-                cantidad,
-                request.motivo().trim()
-        );
-
+        MovimientoInventario mov = nuevoMovimiento(articulo, almacen, usuario, ubicacion, tipo, cantidad, motivo,
+                origen, referencia);
         MovimientoInventario savedMov = movimientoInventarioRepository.save(mov);
         notificacionService.evaluarStockBajo(savedMov.getId(), articulo);
         return InventoryDtos.MovimientoResponse.from(savedMov, stock.getCantidadDisponible());
+    }
+
+    private static MovimientoInventario nuevoMovimiento(Articulo articulo, Almacen almacen, Usuario usuario,
+            Ubicacion ubicacion, TipoMovimiento tipo, BigDecimal cantidad, String motivo,
+            OrigenMovimiento origen, String referencia) {
+        MovimientoInventario mov = new MovimientoInventario(articulo, almacen, usuario, ubicacion, tipo, cantidad,
+                motivo.trim());
+        mov.setOrigen(origen == null ? OrigenMovimiento.MANUAL : origen);
+        mov.setReferencia(referencia);
+        return mov;
+    }
+
+    private static ConflictException stockInsuficiente(TipoMovimiento tipo, Articulo articulo, Almacen almacen,
+            BigDecimal disponible) {
+        return new ConflictException("Stock insuficiente para movimiento " + tipo + " (artículo " + articulo.getCodigo()
+                + ", almacén " + almacen.getNombre() + "). Disponible actual: "
+                + disponible.stripTrailingZeros().toPlainString());
     }
 
     // --- Kardex ---

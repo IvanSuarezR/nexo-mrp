@@ -80,6 +80,12 @@ public class RolBaseService {
             new String[]{"PROVEEDORES", "EDITAR"},
             new String[]{"PROVEEDORES", "DESACTIVAR"},
 
+            // Órdenes de producción (Sprint 3, HU-30 a HU-33)
+            new String[]{"PRODUCCION", "CONSULTAR"},
+            new String[]{"PRODUCCION", "CREAR"},
+            new String[]{"PRODUCCION", "LIBERAR"},
+            new String[]{"PRODUCCION", "CERRAR"},
+
             // Personalización de la empresa (colores, logo, idioma y menú)
             new String[]{"PERSONALIZACION", "EDITAR"}
     );

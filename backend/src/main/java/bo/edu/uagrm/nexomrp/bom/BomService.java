@@ -50,6 +50,35 @@ public class BomService {
         }).toList();
     }
 
+    /**
+     * Estructura con la que se fabrica un artículo en una fecha: la que usan la liberación y el cierre de órdenes de
+     * producción (Sprint 3). Vacío si el artículo no tiene una lista de materiales activa.
+     */
+    @Transactional(readOnly = true)
+    public java.util.Optional<BomDtos.EstructuraVigente> estructuraVigente(Long articuloId, LocalDate fecha) {
+        return bomRepository.findByArticuloIdAndEstado(articuloId, EstadoBom.ACTIVO).map(bom -> {
+            List<BomDtos.ComponenteVigente> componentes = bomDetalleRepository.findWithComponenteByBomId(bom.getId())
+                    .stream()
+                    .map(d -> new BomDtos.ComponenteVigente(d.getComponente().getId(), d.getComponente().getCodigo(),
+                            d.getComponente().getDescripcion(),
+                            d.getComponente().getUnidadMedida() != null
+                                    ? d.getComponente().getUnidadMedida().getSimbolo() : null,
+                            d.getCantidad(), d.getMerma()))
+                    .toList();
+            return new BomDtos.EstructuraVigente(bom.getId(), bom.getFecha(), componentes);
+        });
+    }
+
+    /** Artículos que hoy tienen una lista de materiales activa (se pueden fabricar). */
+    @Transactional(readOnly = true)
+    public Set<Long> articulosConEstructuraActiva() {
+        Set<Long> ids = new HashSet<>();
+        bomRepository.findAllWithArticulo().stream()
+                .filter(b -> b.getEstado() == EstadoBom.ACTIVO)
+                .forEach(b -> ids.add(b.getArticulo().getId()));
+        return ids;
+    }
+
     @Transactional(readOnly = true)
     public BomDtos.BomResponse getBom(Long id) {
         Bom bom = bomRepository.findWithDetallesById(id)

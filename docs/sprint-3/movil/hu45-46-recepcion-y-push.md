@@ -82,7 +82,10 @@ Pedido del Scrum Master: el permiso debe aparecer como en cualquier app, y los a
 - `V65__avisos_para_todos_los_roles.sql` da `NOTIFICACIONES_CONSULTAR` y `_EDITAR` al Almacenero, el Comprador y el Jefe de
   producción. Es `V65` y no `V62` (el número reservado de HU-46) porque en producción ya estaba aplicada `V63`.
 
-Probado en el teléfono contra el backend local, con la app instalada de cero: Luis (Almacenero) quedó registrado al entrar, sin
+En producción (20/11, 14:44, app 1.3.2 publicada): Luis inició sesión, el servidor registró el teléfono solo y el aviso de prueba
+llegó por Firebase con la app abierta y cerrada, enviado con la cuenta de servicio de Cloud Run.
+
+Probado antes en el teléfono contra el backend local, con la app instalada de cero: Luis (Almacenero) quedó registrado al entrar, sin
 tocar nada; no recibió el resumen de una corrida MRP (no ve el MRP) y sí **Stock bajo: MP-ESP-002**; Mónica (rol propio sin
 alertas) ve la sección con la explicación y recibe el aviso de prueba.
 

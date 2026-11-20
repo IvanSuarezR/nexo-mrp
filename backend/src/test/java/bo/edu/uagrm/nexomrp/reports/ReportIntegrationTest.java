@@ -172,6 +172,9 @@ class ReportIntegrationTest {
     @Autowired
     private MovimientoInventarioRepository movimientoRepository;
 
+    @Autowired
+    private bo.edu.uagrm.nexomrp.auth.PasswordRecoveryTokenRepository recoveryTokenRepository;
+
     private Articulo materiaPrima;
     private Articulo productoTerminado;
     private Almacen almacenPrincipal;
@@ -198,6 +201,9 @@ class ReportIntegrationTest {
         almacenRepository.deleteAll();
         articuloRepository.deleteAll();
         unidadMedidaRepository.deleteAll();
+        // Otra clase con su propio contexto puede dejar enlaces de recuperación en la misma base en memoria: apuntan a
+        // usuarios y, si quedan, no se pueden borrar. El orden de las clases cambia de una máquina a otra.
+        recoveryTokenRepository.deleteAll();
         usuarioRepository.deleteAll();
         rolRepository.deleteAll();
         permisoRepository.deleteAll();

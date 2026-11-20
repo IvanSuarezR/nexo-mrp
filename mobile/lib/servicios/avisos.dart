@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import 'api.dart';
 
@@ -43,14 +42,9 @@ class Avisos {
 
   static final instancia = Avisos._();
 
-  static const canal = AndroidNotificationChannel(
-    'nexomrp_alertas',
-    'Alertas de NexoMRP',
-    description: 'Quiebres de stock, excepciones del MRP y compras por aprobar',
-    importance: Importance.high,
-  );
+  /// Canal de Android de los avisos; lo crea MainActivity.kt y AndroidManifest.xml lo nombra por defecto.
+  static const canal = 'nexomrp_alertas';
 
-  final _locales = FlutterLocalNotificationsPlugin();
   bool _iniciado = false;
   bool _firebaseListo = false;
   String? _token;
@@ -58,6 +52,9 @@ class Avisos {
 
   /// Qué hacer al tocar un aviso (la app abre la pantalla de notificaciones).
   void Function(String ruta)? alAbrir;
+
+  /// Con la app abierta Android no muestra el aviso: la app lo muestra como un mensaje con "Ver".
+  void Function(String titulo, String cuerpo, String ruta)? alLlegarConLaAppAbierta;
 
   /// Ruta del aviso que abrió la app desde cerrada, para abrirla cuando haya sesión.
   String? rutaPendiente;
@@ -76,18 +73,7 @@ class Avisos {
       return;
     }
     FirebaseMessaging.onBackgroundMessage(_alRecibirEnSegundoPlano);
-    try {
-      await _locales.initialize(
-        settings: const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')),
-        onDidReceiveNotificationResponse: (respuesta) => _abrir(respuesta.payload),
-      );
-      await _locales
-          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
-          ?.createNotificationChannel(canal);
-    } catch (e) {
-      debugPrint('Sin notificaciones locales: $e');
-    }
-    // Con la app abierta Android no muestra el aviso: se muestra aquí, igual que con la app cerrada.
+    // Con la app abierta Android no muestra el aviso: lo muestra la app.
     FirebaseMessaging.onMessage.listen(_mostrar);
     FirebaseMessaging.onMessageOpenedApp.listen((m) => _abrir(m.data['ruta'] as String?));
     final inicial = await FirebaseMessaging.instance.getInitialMessage();
@@ -103,24 +89,13 @@ class Avisos {
     }
   }
 
-  Future<void> _mostrar(RemoteMessage mensaje) async {
+  void _mostrar(RemoteMessage mensaje) {
     final aviso = mensaje.notification;
     if (aviso == null) return;
-    await _locales.show(
-      id: mensaje.messageId?.hashCode ?? DateTime.now().millisecondsSinceEpoch ~/ 1000,
-      title: aviso.title,
-      body: aviso.body,
-      notificationDetails: NotificationDetails(
-        android: AndroidNotificationDetails(
-          canal.id,
-          canal.name,
-          channelDescription: canal.description,
-          importance: Importance.high,
-          priority: Priority.high,
-          styleInformation: BigTextStyleInformation(aviso.body ?? ''),
-        ),
-      ),
-      payload: (mensaje.data['ruta'] as String?) ?? '/notificaciones',
+    alLlegarConLaAppAbierta?.call(
+      aviso.title ?? 'NexoMRP',
+      aviso.body ?? '',
+      (mensaje.data['ruta'] as String?) ?? '/notificaciones',
     );
   }
 

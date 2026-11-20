@@ -27,12 +27,14 @@ class NexoMrpApp extends StatefulWidget {
 
 class _NexoMrpAppState extends State<NexoMrpApp> {
   final _navegador = GlobalKey<NavigatorState>();
+  final _mensajes = GlobalKey<ScaffoldMessengerState>();
 
   @override
   void initState() {
     super.initState();
     widget.sesion.addListener(_alCambiarSesion);
     Avisos.instancia.alAbrir = _abrirAviso;
+    Avisos.instancia.alLlegarConLaAppAbierta = _mostrarAviso;
     // Un aviso que abrió la app desde cerrada se atiende cuando ya hay pantalla.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final pendiente = Avisos.instancia.rutaPendiente;
@@ -44,12 +46,33 @@ class _NexoMrpAppState extends State<NexoMrpApp> {
   void dispose() {
     widget.sesion.removeListener(_alCambiarSesion);
     Avisos.instancia.alAbrir = null;
+    Avisos.instancia.alLlegarConLaAppAbierta = null;
     super.dispose();
   }
 
   /// Al cerrar la sesión (o si el servidor la rechaza) se cierran las pantallas abiertas.
   void _alCambiarSesion() {
     if (!widget.sesion.iniciada) _navegador.currentState?.popUntil((ruta) => ruta.isFirst);
+  }
+
+  /// Un aviso que llega con la app abierta se muestra abajo, con "Ver" para abrir las notificaciones.
+  void _mostrarAviso(String titulo, String cuerpo, String ruta) {
+    if (!widget.sesion.iniciada) return;
+    _mensajes.currentState?.showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 8),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(titulo, style: const TextStyle(fontWeight: FontWeight.w700)),
+            if (cuerpo.isNotEmpty) Text(cuerpo, maxLines: 3, overflow: TextOverflow.ellipsis),
+          ],
+        ),
+        action: SnackBarAction(label: 'Ver', onPressed: () => _abrirAviso(ruta)),
+      ),
+    );
   }
 
   /// Tocar un aviso abre las notificaciones de la cuenta, donde está el detalle y el enlace a la pantalla.
@@ -71,6 +94,7 @@ class _NexoMrpAppState extends State<NexoMrpApp> {
         builder: (context, _) => MaterialApp(
           title: 'NexoMRP',
           navigatorKey: _navegador,
+          scaffoldMessengerKey: _mensajes,
           debugShowCheckedModeBanner: false,
           theme: temaDe(sesion.apariencia, Brightness.light),
           darkTheme: temaDe(sesion.apariencia, Brightness.dark),

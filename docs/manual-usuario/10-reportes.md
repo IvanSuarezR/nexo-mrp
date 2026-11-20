@@ -50,7 +50,13 @@ artículo de clase B o C con muchas existencias puede retener mucho capital, y e
 
 QBE (consulta por ejemplo) arma una consulta a partir de lo que quieres ver, dicho con tus palabras.
 Sirve para artículos, existencias por almacén, pedidos y los productos que pidió cada cliente, plan
-maestro, órdenes y alertas de la última corrida MRP, movimientos de inventario y proveedores.
+maestro, órdenes y alertas del MRP, movimientos de inventario y proveedores.
+
+Las órdenes y las alertas son siempre las de la **última corrida oficial completada**, la que el
+Catálogo de Reportes abre de entrada. Una simulación solo cuenta mientras la empresa no tenga ninguna
+corrida oficial. El **Tablero BI** grafica ese mismo resultado y una consulta guardada toma la corrida
+del momento en que la abres. Para ver las órdenes de una corrida anterior o de una simulación, ábrela en
+**Motor MRP › Ejecución MRP › Explorar corrida**.
 
 1. Abre **2. Consultas QBE**.
 2. Escribe lo que buscas y pulsa **Consultar**, por ejemplo "qué pedidos hay que entregar en

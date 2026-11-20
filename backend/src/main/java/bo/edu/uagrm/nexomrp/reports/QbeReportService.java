@@ -16,6 +16,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
+import bo.edu.uagrm.nexomrp.mrp.MrpCorrida;
+import bo.edu.uagrm.nexomrp.mrp.MrpCorridaRepository;
 import bo.edu.uagrm.nexomrp.reports.ReportDtos.QbeCampoMetadato;
 import bo.edu.uagrm.nexomrp.reports.ReportDtos.QbeConsultaRequest;
 import bo.edu.uagrm.nexomrp.reports.ReportDtos.QbeEntidadMetadato;
@@ -35,18 +37,23 @@ public class QbeReportService {
     private static final int MAX_FILAS = 5000;
     private static final String CON_TILDE = "áéíóúüñ";
     private static final String SIN_TILDE = "aeiouun";
-    /** La corrida vigente: la última oficial. Una simulación solo cuenta si no hay otra cosa. */
-    private static final String ULTIMA_CORRIDA = "SELECT c.id_corrida FROM mrp_corrida c "
-            + "WHERE c.id_empresa = :tenantId AND c.estado = 'COMPLETADA' "
-            + "ORDER BY CASE WHEN c.tipo = 'OFICIAL' THEN 0 ELSE 1 END, c.id_corrida DESC LIMIT 1";
+    /** Ninguna corrida tiene este id: sin corrida vigente, las órdenes y las alertas no devuelven filas. */
+    private static final long SIN_CORRIDA = -1L;
 
     @PersistenceContext
     private EntityManager entityManager;
 
     private final QbeTraductorIa traductor;
+    private final MrpCorridaRepository corridaRepository;
 
-    public QbeReportService(QbeTraductorIa traductor) {
+    public QbeReportService(QbeTraductorIa traductor, MrpCorridaRepository corridaRepository) {
         this.traductor = traductor;
+        this.corridaRepository = corridaRepository;
+    }
+
+    /** Cada corrida repite las órdenes y las alertas: se cuentan las de la vigente, igual que en el Catálogo y el tablero. */
+    private Long corridaVigente(Long tenantId) {
+        return corridaRepository.corridaVigente(tenantId).map(MrpCorrida::getId).orElse(SIN_CORRIDA);
     }
 
     public List<QbeEntidadMetadato> getMetadatos() {
@@ -110,7 +117,7 @@ public class QbeReportService {
                 new QbeEntidadMetadato(
                         "ORDENES_MRP",
                         "Órdenes Planificadas por Motor MRP",
-                        "Sugerencias de producción y compra de la última corrida MRP",
+                        "Sugerencias de producción y compra de la corrida vigente del MRP",
                         List.of(
                                 new QbeCampoMetadato("codigoOrden", "Código de Orden", "TEXTO", List.of()),
                                 new QbeCampoMetadato("codigoArticulo", "Código Artículo", "TEXTO", List.of()),
@@ -125,7 +132,7 @@ public class QbeReportService {
                 new QbeEntidadMetadato(
                         "EXCEPCIONES_MRP",
                         "Alertas y Excepciones del MRP",
-                        "Mensajes de la última corrida MRP: lo que se atrasó o necesita una decisión",
+                        "Mensajes de la corrida vigente del MRP: lo que se atrasó o necesita una decisión",
                         List.of(
                                 new QbeCampoMetadato("codigoArticulo", "Código Artículo", "TEXTO", List.of()),
                                 new QbeCampoMetadato("descripcionArticulo", "Descripción Artículo", "TEXTO", List.of()),
@@ -254,10 +261,10 @@ public class QbeReportService {
                 columnasDefinidas = List.of("codigoOrden", "codigoArticulo", "descripcionArticulo", "tipoOrden", "cantidadSugerida", "fechaRequerida", "fechaLiberacion", "estadoOrden");
                 sqlSelect.append("SELECT CAST(o.id_orden_planificada AS VARCHAR(20)), a.codigo, a.descripcion, o.tipo_orden, o.cantidad, o.fecha_requerida, o.fecha_liberacion, o.estado ");
                 sqlCount.append("SELECT COUNT(o.id_orden_planificada) ");
-                // Cada corrida repite las órdenes: las vigentes son las de la última.
+                params.put("corridaId", corridaVigente(tenantId));
                 sqlFromWhere.append("FROM orden_planificada_mrp o ")
                         .append("JOIN articulo a ON a.id_articulo = o.id_articulo ")
-                        .append("WHERE o.id_empresa = :tenantId AND o.id_corrida = (").append(ULTIMA_CORRIDA).append(") ");
+                        .append("WHERE o.id_empresa = :tenantId AND o.id_corrida = :corridaId ");
                 aplicarFiltros(sqlFromWhere, params, request.filtros(), Map.of(
                         "codigoOrden", "CAST(o.id_orden_planificada AS VARCHAR(20))",
                         "codigoArticulo", "a.codigo",
@@ -273,9 +280,10 @@ public class QbeReportService {
                 columnasDefinidas = List.of("codigoArticulo", "descripcionArticulo", "tipoExcepcion", "mensaje", "fechaGeneracion");
                 sqlSelect.append("SELECT a.codigo, a.descripcion, e.tipo_excepcion, e.descripcion AS mensaje, CAST(e.fecha_generacion AS DATE) ");
                 sqlCount.append("SELECT COUNT(e.id_mensaje) ");
+                params.put("corridaId", corridaVigente(tenantId));
                 sqlFromWhere.append("FROM mensaje_excepcion_mrp e ")
                         .append("JOIN articulo a ON a.id_articulo = e.id_articulo ")
-                        .append("WHERE e.id_empresa = :tenantId AND e.id_corrida = (").append(ULTIMA_CORRIDA).append(") ");
+                        .append("WHERE e.id_empresa = :tenantId AND e.id_corrida = :corridaId ");
                 aplicarFiltros(sqlFromWhere, params, request.filtros(), Map.of(
                         "codigoArticulo", "a.codigo",
                         "descripcionArticulo", "a.descripcion",
@@ -685,7 +693,7 @@ public class QbeReportService {
         } else if (contiene(texto, "alerta", "excepcion", "problema", "se atraso")) {
             entidad = "EXCEPCIONES_MRP";
             columnas = List.of("codigoArticulo", "descripcionArticulo", "tipoExcepcion", "mensaje", "fechaGeneracion");
-            explicacion.append("Consulta sobre las alertas de la última corrida MRP.");
+            explicacion.append("Consulta sobre las alertas de la corrida vigente del MRP.");
 
         } else if (contiene(texto, "movimiento", "entrada", "salida", "ajuste", "que entro", "que salio")) {
             entidad = "MOVIMIENTOS_INVENTARIO";
@@ -771,7 +779,7 @@ public class QbeReportService {
             if (contiene(texto, "planificada")) filtros.add(new QbeFiltro("estadoOrden", "IGUAL", "PLANIFICADA", null));
             if (contiene(texto, "liberada")) filtros.add(new QbeFiltro("estadoOrden", "IGUAL", "LIBERADA", null));
             extraerNumero(texto, "(?:mayor a|>|mas de|superior a)\\s*(\\d+)", "cantidadSugerida", "MAYOR_QUE", filtros);
-            explicacion.append("Consulta sobre órdenes de compra y producción sugeridas por el motor MRP.");
+            explicacion.append("Consulta sobre órdenes de compra y producción de la corrida vigente del MRP.");
 
         } else {
             entidad = "ARTICULOS";

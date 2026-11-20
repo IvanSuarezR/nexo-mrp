@@ -11,7 +11,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.time.temporal.WeekFields;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -68,13 +71,19 @@ import bo.edu.uagrm.nexomrp.inventory.MovimientoInventarioRepository;
 import bo.edu.uagrm.nexomrp.inventory.Stock;
 import bo.edu.uagrm.nexomrp.inventory.StockRepository;
 import bo.edu.uagrm.nexomrp.inventory.TipoMovimiento;
+import bo.edu.uagrm.nexomrp.mrp.EstadoCorrida;
+import bo.edu.uagrm.nexomrp.mrp.MensajeExcepcionMrp;
 import bo.edu.uagrm.nexomrp.mrp.MensajeExcepcionMrpRepository;
+import bo.edu.uagrm.nexomrp.mrp.MrpCorrida;
 import bo.edu.uagrm.nexomrp.mrp.MrpCorridaRepository;
 import bo.edu.uagrm.nexomrp.mrp.MrpMatrizPeriodoRepository;
 import bo.edu.uagrm.nexomrp.mrp.MrpService;
+import bo.edu.uagrm.nexomrp.mrp.OrdenPlanificadaMrp;
 import bo.edu.uagrm.nexomrp.mrp.OrdenPlanificadaMrpRepository;
 import bo.edu.uagrm.nexomrp.mrp.PlanMaestroProduccion;
 import bo.edu.uagrm.nexomrp.mrp.PlanMaestroProduccionRepository;
+import bo.edu.uagrm.nexomrp.mrp.TipoCorrida;
+import bo.edu.uagrm.nexomrp.mrp.TipoOrdenMrp;
 import bo.edu.uagrm.nexomrp.security.Permiso;
 import bo.edu.uagrm.nexomrp.security.PermisoRepository;
 import bo.edu.uagrm.nexomrp.security.Rol;
@@ -749,6 +758,121 @@ class ReportIntegrationTest {
                 bo.edu.uagrm.nexomrp.mrp.TipoCorrida.SIMULACION, bo.edu.uagrm.nexomrp.mrp.EstadoCorrida.COMPLETADA, null));
 
         assertEquals(oficial.getId(), corridaRepository.corridaVigente(empresa).orElseThrow().getId());
+    }
+
+    /** Una corrida con sus órdenes y una alerta, con una cantidad propia para saber de cuál sale cada fila. */
+    private MrpCorrida corridaCon(String codigo, TipoCorrida tipo, EstadoCorrida estado, int ordenes, String cantidad) {
+        TenantContext.setTenantId(1L);
+        MrpCorrida corrida = corridaRepository.save(new MrpCorrida(1L, codigo, tipo, estado, null));
+        Articulo articulo = articuloRepository.findAll().get(0);
+        LocalDate hoy = LocalDate.now();
+        for (int i = 0; i < ordenes; i++) {
+            ordenRepository.save(new OrdenPlanificadaMrp(corrida, 1L, articulo, TipoOrdenMrp.COMPRA,
+                    new BigDecimal(cantidad), hoy.plusWeeks(1), hoy, 1));
+        }
+        excepcionRepository.save(new MensajeExcepcionMrp(1L, corrida, articulo, "LEAD_TIME_VENCIDO", "Alerta de " + codigo));
+        return corrida;
+    }
+
+    private String consultarQbe(String entidad, String filtros) throws Exception {
+        return mockMvc.perform(post("/api/reportes/qbe/consultar")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{ \"entidad\": \"" + entidad + "\", \"filtros\": " + filtros + ", \"pagina\": 0, \"tamano\": 5000 }"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+    }
+
+    private int totalQbe(String entidad) throws Exception {
+        return JsonPath.read(consultarQbe(entidad, "[]"), "$.totalRegistros");
+    }
+
+    private long ordenesDe(Long corrida) {
+        TenantContext.setTenantId(1L);
+        return ordenRepository.countByCorridaIdAndEmpresaId(corrida, 1L);
+    }
+
+    @Test
+    void testQbeOrdenesYAlertasSoloDeLaCorridaVigente() throws Exception {
+        long ordenesOficial = ordenesDe(corridaIdGenerada);
+        assertTrue(ordenesOficial > 0, "La corrida de la preparación debe generar órdenes");
+        int alertasOficial = totalQbe("EXCEPCIONES_MRP");
+
+        // Una simulación o una corrida fallida posteriores no cambian lo vigente.
+        corridaCon("SIMULACION-2", TipoCorrida.SIMULACION, EstadoCorrida.COMPLETADA, 3, "7");
+        corridaCon("FALLIDA-2", TipoCorrida.OFICIAL, EstadoCorrida.FALLIDA, 4, "8");
+        assertEquals(ordenesOficial, totalQbe("ORDENES_MRP"));
+        assertEquals(alertasOficial, totalQbe("EXCEPCIONES_MRP"));
+
+        // Una oficial nueva reemplaza a la anterior: el total y cada fila son solo suyos, también al filtrar.
+        corridaCon("OFICIAL-2", TipoCorrida.OFICIAL, EstadoCorrida.COMPLETADA, 5, "9");
+        String ordenes = consultarQbe("ORDENES_MRP", "[]");
+        assertEquals(Integer.valueOf(5), JsonPath.read(ordenes, "$.totalRegistros"));
+        List<Number> cantidades = JsonPath.read(ordenes, "$.filas[*].cantidadSugerida");
+        assertEquals(5, cantidades.size());
+        cantidades.forEach(c -> assertEquals(0, new BigDecimal(c.toString()).compareTo(new BigDecimal("9"))));
+
+        String compras = "[{ \"campo\": \"tipoOrden\", \"operador\": \"IGUAL\", \"valor\": \"COMPRA\" }]";
+        String produccion = compras.replace("COMPRA", "PRODUCCION");
+        assertEquals(Integer.valueOf(5), JsonPath.read(consultarQbe("ORDENES_MRP", compras), "$.totalRegistros"));
+        assertEquals(Integer.valueOf(0), JsonPath.read(consultarQbe("ORDENES_MRP", produccion), "$.totalRegistros"));
+
+        String alertas = consultarQbe("EXCEPCIONES_MRP", "[]");
+        assertEquals(Integer.valueOf(1), JsonPath.read(alertas, "$.totalRegistros"));
+        assertEquals("Alerta de OFICIAL-2", JsonPath.read(alertas, "$.filas[0].mensaje"));
+
+        // La descarga trae las mismas filas que la pantalla: los títulos y cinco órdenes.
+        String csv = mockMvc.perform(post("/api/reportes/qbe/exportar").param("formato", "csv")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{ \"entidad\": \"ORDENES_MRP\", \"filtros\": [] }"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertEquals(6, csv.strip().split("\\R").length);
+    }
+
+    @Test
+    void testQbeUsaLaMismaCorridaQueLosDemasReportes() throws Exception {
+        // El Catálogo y el tablero eligen por fecha de ejecución; las consultas no pueden contar de otra corrida.
+        TenantContext.setTenantId(1L);
+        MrpCorrida masReciente = corridaRepository.findById(corridaIdGenerada).orElseThrow();
+        masReciente.setFechaEjecucion(Instant.now().plus(1, ChronoUnit.DAYS));
+        corridaRepository.save(masReciente);
+        corridaCon("OFICIAL-ANTERIOR", TipoCorrida.OFICIAL, EstadoCorrida.COMPLETADA, 5, "9");
+
+        TenantContext.setTenantId(1L);
+        assertEquals(corridaIdGenerada, corridaRepository.corridaVigente(1L).orElseThrow().getId());
+        assertTrue(ordenesDe(corridaIdGenerada) != 5, "Las dos corridas deben tener cantidades distintas");
+        assertEquals(ordenesDe(corridaIdGenerada), totalQbe("ORDENES_MRP"));
+    }
+
+    @Test
+    void testQbeSinOficialCuentaLaSimulacionYSinCorridasNoHayOrdenes() throws Exception {
+        TenantContext.setTenantId(1L);
+        ordenRepository.deleteAll();
+        matrizRepository.deleteAll();
+        excepcionRepository.deleteAll();
+        corridaRepository.deleteAll();
+        assertEquals(0, totalQbe("ORDENES_MRP"));
+        assertEquals(0, totalQbe("EXCEPCIONES_MRP"));
+
+        corridaCon("SIMULACION-UNICA", TipoCorrida.SIMULACION, EstadoCorrida.COMPLETADA, 3, "7");
+        assertEquals(3, totalQbe("ORDENES_MRP"));
+        assertEquals(1, totalQbe("EXCEPCIONES_MRP"));
+    }
+
+    @Test
+    void testQbeLaCorridaDeOtraEmpresaNoCambiaLaVigente() throws Exception {
+        long ordenesOficial = ordenesDe(corridaIdGenerada);
+        TenantContext.setTenantId(2L);
+        corridaRepository.save(new MrpCorrida(2L, "OTRA-EMPRESA", TipoCorrida.OFICIAL, EstadoCorrida.COMPLETADA, null));
+        try {
+            assertEquals(ordenesOficial, totalQbe("ORDENES_MRP"));
+        } finally {
+            TenantContext.setTenantId(2L);
+            corridaRepository.deleteAll();
+            TenantContext.setTenantId(1L);
+        }
     }
 
     @Test

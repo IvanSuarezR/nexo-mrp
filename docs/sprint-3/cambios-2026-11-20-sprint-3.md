@@ -72,10 +72,9 @@ inglés), la [ruta de presentación](../entregables/ruta-sprint-2-y-especial.md)
 
 ## Pendiente
 
-- **Avisos push desde la nube:** el permiso de Firebase de la cuenta de Cloud Run ya está dado (20/11). Falta mandar el aviso
-  de prueba desde producción: hay que iniciar sesión en la app con una cuenta que vea alertas (el asistente no escribe claves
-  en producción). Contra el backend local, los avisos llegaron al teléfono (ver
-  [hu45-46](movil/hu45-46-recepcion-y-push.md#app-131-20112026-tras-probar-contra-la-nube)).
+- ~~Avisos push desde la nube~~ **Probados el 20/11 a las 14:44:** con la app 1.3.2 y Luis (Almacenero), producción registró el
+  teléfono al iniciar sesión y el aviso de prueba llegó por Firebase con la app abierta (aviso con **Ver**) y cerrada (bandeja de
+  Android, canal `nexomrp_alertas`, con la "N" en la barra de estado).
 - **App 1.3.1 y 1.3.2:** líneas por semana con su fecha, confirmación antes de descartar lo anotado, ícono de los avisos y
   avisos para todas las cuentas: se encienden al iniciar sesión y están en los Ajustes de todos (`V65`).
 - Mensajes armados por el servidor (errores de validación, respuestas del asistente) siguen en español con la web en inglés.

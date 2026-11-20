@@ -362,7 +362,6 @@ Requisito por requisito, con los criterios de calidad y los defectos que encontr
 | Pendiente | Dónde empezar |
 |---|---|
 | Activar el correo de recuperación en producción | Necesita una cuenta SMTP: secretos `SMTP_HOST`, `SMTP_USERNAME` y `SMTP_PASSWORD` en GitHub y volver a desplegar |
-| Librería de Python para análisis de datos (punto 4.3 de los requisitos) | No implementada; `scripts/` y `docs/sprint-especial/reportes/` |
 | Clave de la bitácora por empresa | Hoy una sola clave abre todas las bitácoras; separar claves exigiría cifrar cada cadena con una clave derivada |
 | Idioma de toda la web | Solo están traducidos el menú, la barra superior, el inicio de sesión y Personalización (unos 104 de 740 textos) |
 | Insignia "Invalid PrimeUI License" en local | Tapa la esquina inferior derecha (también el botón de enviar del asistente); pegar la clave en `license.ts` |

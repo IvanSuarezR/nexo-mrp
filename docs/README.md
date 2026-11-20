@@ -67,6 +67,8 @@ docs/
   asistente de ayuda con IA en la web y el celular, cómo decide qué responder según nivel, permisos y
   plan, y cómo mantener sus temas.
 - [sprint-especial/verificacion-requisitos-y-calidad.md](sprint-especial/verificacion-requisitos-y-calidad.md): cada requisito y cada característica de calidad, con lo probado y lo que falta.
+- [sprint-especial/reportes/libreria-python-analitica.md](sprint-especial/reportes/libreria-python-analitica.md): librería de Python para
+  analizar los reportes con pandas (`scripts/analitica/`).
 - [sprint-especial/datos-de-demostracion.md](sprint-especial/datos-de-demostracion.md): las trece empresas de
   producción, cómo se genera su historia y el recorrido de la web con cada rol.
 - [sprint-especial/saas/consola-super-admin.md](sprint-especial/saas/consola-super-admin.md): ficha de

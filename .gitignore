@@ -47,3 +47,6 @@ scripts/cuentas.json
 
 # PDF generado desde docs/entregables/tecnologias-y-servicios.md
 docs/entregables/tecnologias-y-servicios.pdf
+
+# Ruta de presentación con las claves para el equipo (PDF y HTML generados): no se versiona.
+docs/entregables/ruta-de-presentacion-nexomrp.*

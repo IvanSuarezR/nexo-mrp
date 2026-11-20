@@ -15,6 +15,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import bo.edu.uagrm.nexomrp.auditoria.AuditoriaDtos.PaseResponse;
@@ -28,6 +29,10 @@ import bo.edu.uagrm.nexomrp.common.ConflictException;
  * recibe un pase firmado que vale 30 minutos: así la clave se escribe una vez y no viaja en cada
  * consulta. El pase solo sirve para el mismo usuario. Tras 5 claves incorrectas en 15 minutos se
  * rechazan los intentos de ese usuario hasta que pase la ventana.
+ *
+ * <p>Con {@code BITACORA_CLAVE_ACCESO} hay además una clave de acceso fácil de escribir (para presentar el proyecto):
+ * abre las bitácoras igual que la de cifrado, que no cambia, así que los archivos ya guardados se siguen leyendo. Solo
+ * sirve dentro de la cuenta del Super Admin.
  */
 @Component
 public class PaseBitacora {
@@ -37,10 +42,15 @@ public class PaseBitacora {
     private static final int MAXIMO_INTENTOS = 5;
 
     private final byte[] clave;
+    private final byte[] accesoHash;
     private final byte[] llaveFirma;
     private final Map<String, Deque<Instant>> fallidos = new ConcurrentHashMap<>();
 
-    public PaseBitacora(AuditoriaProperties propiedades) {
+    public PaseBitacora(AuditoriaProperties propiedades,
+            @Value("${app.auditoria.clave-acceso:}") String claveAcceso) {
+        this.accesoHash = claveAcceso == null || claveAcceso.isBlank()
+                ? null
+                : sha256(claveAcceso.trim().getBytes(StandardCharsets.UTF_8));
         String configurada = propiedades.clave();
         if (configurada == null || configurada.isBlank()) {
             this.clave = null;
@@ -66,7 +76,7 @@ public class PaseBitacora {
         if (intentosRecientes(quien) >= MAXIMO_INTENTOS) {
             throw new ConflictException("Demasiados intentos con una clave incorrecta. Espera 15 minutos.");
         }
-        if (!MessageDigest.isEqual(clave, decodificar(claveIngresada))) {
+        if (!MessageDigest.isEqual(clave, decodificar(claveIngresada)) && !esClaveDeAcceso(claveIngresada)) {
             fallidos.computeIfAbsent(quien, k -> new ArrayDeque<>()).addLast(Instant.now());
             throw new BadRequestException("La clave no corresponde a la bitácora.");
         }
@@ -121,6 +131,11 @@ public class PaseBitacora {
             }
             return intentos.size();
         }
+    }
+
+    private boolean esClaveDeAcceso(String texto) {
+        return accesoHash != null && texto != null
+                && MessageDigest.isEqual(accesoHash, sha256(texto.trim().getBytes(StandardCharsets.UTF_8)));
     }
 
     private static byte[] decodificar(String texto) {

@@ -77,6 +77,8 @@ app:
   # HU-50: copia cifrada (AES-256-GCM) de la bitácora; sin clave solo queda en la base de datos.
   auditoria:
     clave: ${BITACORA_CLAVE:}
+    # Clave fácil de escribir para abrir las bitácoras desde la consola (presentaciones); la de cifrado no cambia.
+    clave-acceso: ${BITACORA_CLAVE_ACCESO:}
     bucket: ${BITACORA_BUCKET:nexomrp-bitacora}
     intervalo-volcado: ${BITACORA_INTERVALO_VOLCADO:PT30S}
     prefijo: ${BITACORA_PREFIJO:}

@@ -147,8 +147,8 @@ permiso** o **No incluido en tu plan**, y la respuesta dice a quién pedirla.
 - **Apariencia**: **Como la empresa** (el modo que eligió tu empresa; para el Super Admin,
   **Predeterminado**), **Claro**, **Oscuro** o **Según el teléfono**. Solo cambia tu pantalla y se
   guarda en tu cuenta, así que la web usa la misma elección.
-- **Avisos en este teléfono**: **Recibir avisos** y **Enviar un aviso de prueba**
-  ([11.12](#1112-avisos-en-el-teléfono)). Aparece si tu rol ve las notificaciones.
+- **Avisos en este teléfono**, en todas las cuentas: **Recibir avisos**, que se enciende al entrar, y **Enviar un
+  aviso de prueba** ([11.12](#1112-avisos-en-el-teléfono)).
 - **Cambiar mi contraseña**: se cambia en la web, en tu nombre › **Mi Perfil** › **Editar perfil**;
   la app usará la nueva.
 - **Cerrar sesión**: toca y confirma con **Salir**. La sesión se anula también en el servidor.
@@ -177,14 +177,18 @@ te deja seguir donde estabas.
 
 ## 11.12 Avisos en el teléfono
 
-Con los avisos encendidos, el teléfono te avisa aunque la app esté cerrada: los quiebres de stock, un
-resumen de cada corrida oficial del MRP (cuántas excepciones dejó), las compras por aprobar (si apruebas
-compras), los lotes por vencer y las anomalías que encuentra la inteligencia artificial. El detalle queda
-en **Alertas**.
+Los avisos se encienden solos al iniciar sesión, con cualquier cuenta, como en cualquier app. En Android 13 o
+más, la primera vez el teléfono pregunta si NexoMRP puede mostrar notificaciones: toca **Permitir**. En
+Android 12 o menos no pregunta: ya están permitidas.
 
-1. Toca **Ajustes** y busca **Avisos en este teléfono**.
-2. Enciende **Recibir avisos** y, cuando Android lo pregunte, toca **Permitir**.
-3. Toca **Enviar un aviso de prueba**: llega en unos segundos.
+El teléfono te avisa aunque la app esté cerrada, y te llega lo de tu rol: los quiebres de stock y los lotes
+por vencer si ves el inventario (el almacén, compras, producción); un resumen de cada corrida oficial del MRP
+(cuántas excepciones dejó) si ves el MRP; las compras por aprobar si las apruebas; y las anomalías que
+encuentra la inteligencia artificial. El detalle queda en **Alertas**.
+
+En **Ajustes › Avisos en este teléfono** puedes apagarlos o tocar **Enviar un aviso de prueba**, que llega en
+unos segundos. Si tu rol no tiene el permiso de ver alertas, ahí mismo te lo dice: el administrador puede
+dártelo en **Roles y permisos**.
 
 Si la app está abierta, el aviso aparece abajo con **Ver**, que abre las alertas. Si no llega, revisa que
 el teléfono no esté en **No molestar** y que la app tenga permiso de notificaciones. Al cerrar sesión, el

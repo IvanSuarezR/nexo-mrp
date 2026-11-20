@@ -72,10 +72,10 @@ inglés), la [ruta de presentación](../entregables/ruta-sprint-2-y-especial.md)
 
 ## Pendiente
 
-- **Permiso de Firebase:** dar a la cuenta de servicio de Cloud Run el rol *Firebase Cloud Messaging Admin* en
-  `grupo8-mrp-895d3` (un comando, en [deploy-gcp.md](../despliegue/deploy-gcp.md#servicio-de-ia-y-avisos-push-sprint-3)). El
-  asistente no puede cambiar permisos de Google Cloud: lo hace el propietario. Hasta entonces los avisos quedan en la web y la app.
-- **App 1.3.0 contra la nube:** instalada en el teléfono del equipo; falta que alguien inicie sesión en ella para registrar el
-  teléfono y probar el aviso de prueba en producción (el asistente no escribe claves en producción).
+- **Avisos push desde la nube:** el permiso de Firebase de la cuenta de Cloud Run ya está dado (20/11). Falta mandar el aviso
+  de prueba desde producción: hay que iniciar sesión en la app con una cuenta que vea alertas (el asistente no escribe claves
+  en producción). Contra el backend local, los avisos llegaron al teléfono (ver
+  [hu45-46](movil/hu45-46-recepcion-y-push.md#app-131-20112026-tras-probar-contra-la-nube)).
+- **App 1.3.1:** líneas por semana con su fecha, confirmación antes de descartar lo anotado e ícono de los avisos.
 - Mensajes armados por el servidor (errores de validación, respuestas del asistente) siguen en español con la web en inglés.
 - Jira: mover las tarjetas SCRUM-140 a SCRUM-174 (el conector no tiene permiso desde aquí).

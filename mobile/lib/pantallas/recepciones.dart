@@ -137,7 +137,7 @@ class _RecibirOrdenPantallaState extends State<RecibirOrdenPantalla> {
   Future<void> _escanear({required bool conCamara}) async {
     final codigo = conCamara ? await escanearCodigo(context) : await pedirCodigoManual(context);
     if (codigo == null || !mounted) return;
-    final linea = widget.orden.lineaDe(codigo);
+    final linea = widget.orden.lineaDe(codigo, anotadas: _recibidos.keys.toSet());
     if (linea == null) {
       HapticFeedback.heavyImpact();
       final yaRecibido = widget.orden.lineas.any((l) => l.codigo.toUpperCase() == codigo.trim().toUpperCase());
@@ -159,7 +159,11 @@ class _RecibirOrdenPantallaState extends State<RecibirOrdenPantalla> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => _HojaRecepcion(linea: linea, actual: _recibidos[linea.id]),
+      builder: (_) => _HojaRecepcion(
+        linea: linea,
+        actual: _recibidos[linea.id],
+        paraElDia: widget.orden.repetido(linea) ? linea.fechaRequerida : null,
+      ),
     );
     if (resultado == null || !mounted) return;
     setState(() {
@@ -243,6 +247,27 @@ class _RecibirOrdenPantallaState extends State<RecibirOrdenPantalla> {
     final orden = widget.orden;
     final almacenes = _almacenes;
     final pendientes = orden.pendientes;
+    // Volver con artículos anotados sin registrar los perdería: se pregunta antes.
+    return PopScope(
+      canPop: _recibidos.isEmpty || _guardando,
+      onPopInvokedWithResult: (salio, _) async {
+        if (salio) return;
+        final descartar = await confirmar(
+          context,
+          titulo: 'Descartar lo anotado',
+          mensaje: 'Anotaste ${contar(_recibidos.length, 'artículo')} y todavía no registraste la recepción. '
+              'Si sales, se pierde lo anotado.',
+          accion: 'Descartar',
+          destructiva: true,
+        );
+        if (descartar && mounted) Navigator.of(this.context).pop();
+      },
+      child: _pantalla(context, tema, orden, almacenes, pendientes),
+    );
+  }
+
+  Widget _pantalla(BuildContext context, ThemeData tema, OrdenCompra orden,
+      List<({int id, String nombre})>? almacenes, List<LineaOrdenCompra> pendientes) {
     return Scaffold(
       appBar: AppBar(title: Text(orden.codigo)),
       body: ListView(
@@ -335,6 +360,10 @@ class _RecibirOrdenPantallaState extends State<RecibirOrdenPantalla> {
     final tema = Theme.of(context);
     final recibido = _recibidos[linea.id];
     final detalle = StringBuffer('${linea.codigo} · pendiente ${formatoCantidad(linea.pendiente)} ${linea.unidad}');
+    // El MRP pide el mismo artículo en varias semanas: sin la fecha, las líneas se verían iguales.
+    if (widget.orden.repetido(linea) && linea.fechaRequerida != null) {
+      detalle.write('\nPara el ${formatoFecha(linea.fechaRequerida)}');
+    }
     if (recibido != null) {
       detalle.write('\nRecibes ${formatoCantidad(recibido.cantidad)} ${linea.unidad}');
       if (recibido.lote.isNotEmpty) detalle.write(' · lote ${recibido.lote.toUpperCase()}');
@@ -343,7 +372,7 @@ class _RecibirOrdenPantallaState extends State<RecibirOrdenPantalla> {
       detalle.write('\nSe controla por lote');
     }
     return ListTile(
-      isThreeLine: recibido != null || linea.controlaLote,
+      isThreeLine: detalle.toString().contains('\n'),
       leading: Icon(
         recibido != null ? Icons.check_circle : Icons.radio_button_unchecked,
         color: recibido != null ? Colors.green.shade700 : tema.colorScheme.outline,
@@ -358,10 +387,13 @@ class _RecibirOrdenPantallaState extends State<RecibirOrdenPantalla> {
 
 /// Cantidad recibida de un artículo, con lote y vencimiento si se controla por lote.
 class _HojaRecepcion extends StatefulWidget {
-  const _HojaRecepcion({required this.linea, this.actual});
+  const _HojaRecepcion({required this.linea, this.actual, this.paraElDia});
 
   final LineaOrdenCompra linea;
   final _Recibido? actual;
+
+  /// Solo cuando el artículo va en varias líneas de la orden: para cuál de ellas es esta recepción.
+  final DateTime? paraElDia;
 
   @override
   State<_HojaRecepcion> createState() => _HojaRecepcionState();
@@ -421,7 +453,8 @@ class _HojaRecepcionState extends State<_HojaRecepcion> {
           children: [
             Text(linea.descripcion, style: tema.textTheme.titleMedium),
             Text('${linea.codigo} · pedido ${formatoCantidad(linea.cantidad)} ${linea.unidad} · ya recibido '
-                '${formatoCantidad(linea.recibida)} ${linea.unidad}'),
+                '${formatoCantidad(linea.recibida)} ${linea.unidad}'
+                '${widget.paraElDia != null ? '\nLínea para el ${formatoFecha(widget.paraElDia)}' : ''}'),
             const SizedBox(height: 16),
             TextFormField(
               controller: _cantidad,

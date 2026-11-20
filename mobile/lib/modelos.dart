@@ -239,6 +239,7 @@ class LineaOrdenCompra {
         cantidad = _numero(json['cantidad']),
         recibida = _numero(json['cantidadRecibida']),
         pendiente = _numero(json['cantidadPendiente']),
+        fechaRequerida = _fecha(json['fechaRequerida']),
         controlaLote = json['controlaLote'] == true;
 
   final int id;
@@ -249,6 +250,9 @@ class LineaOrdenCompra {
   final double cantidad;
   final double recibida;
   final double pendiente;
+
+  /// Para cuándo lo necesita el MRP: una orden que sale del MRP lleva una línea por semana del mismo artículo.
+  final DateTime? fechaRequerida;
   final bool controlaLote;
 }
 
@@ -275,12 +279,16 @@ class OrdenCompra {
 
   List<LineaOrdenCompra> get pendientes => lineas.where((l) => l.pendiente > 0).toList();
 
-  /// La línea del artículo escaneado, por código (sin distinguir mayúsculas ni espacios).
-  LineaOrdenCompra? lineaDe(String codigo) {
+  /// La línea del artículo escaneado, por código (sin distinguir mayúsculas ni espacios). Si el artículo va en
+  /// varias líneas (una por semana), la que se necesita antes y que todavía no se anotó ([anotadas]).
+  LineaOrdenCompra? lineaDe(String codigo, {Set<int> anotadas = const {}}) {
     final buscado = codigo.trim().toUpperCase();
-    for (final linea in pendientes) {
-      if (linea.codigo.toUpperCase() == buscado) return linea;
-    }
-    return null;
+    final candidatas = pendientes.where((l) => l.codigo.toUpperCase() == buscado).toList()
+      ..sort((a, b) => (a.fechaRequerida ?? DateTime(9999)).compareTo(b.fechaRequerida ?? DateTime(9999)));
+    if (candidatas.isEmpty) return null;
+    return candidatas.firstWhere((l) => !anotadas.contains(l.id), orElse: () => candidatas.first);
   }
+
+  /// El artículo va en más de una línea: hay que mostrar para qué fecha es cada una.
+  bool repetido(LineaOrdenCompra linea) => lineas.where((l) => l.codigo == linea.codigo).length > 1;
 }

@@ -49,4 +49,32 @@ void main() {
     expect(orden.lineaDe('MP-BARNIZ'), isNull, reason: 'ya se recibió completa');
     expect(orden.lineaDe('PT-SILLA'), isNull);
   });
+
+  test('un artículo pedido en varias semanas: se escanea primero la línea que se necesita antes', () {
+    Map<String, dynamic> linea(int id, String fecha) => {
+          'id': id,
+          'articuloId': 30,
+          'articuloCodigo': 'CP-PAT-003',
+          'articuloDescripcion': 'Pata metálica para escritorio',
+          'unidad': 'und',
+          'cantidad': 100,
+          'cantidadRecibida': 0,
+          'cantidadPendiente': 100,
+          'fechaRequerida': fecha,
+        };
+    final semanas = OrdenCompra.desdeJson({
+      'id': 2,
+      'codigo': 'OC-2026-0002',
+      'proveedor': 'Metálicas Cotoca S.R.L.',
+      'estado': 'APROBADA',
+      'lineas': [linea(21, '2026-12-07'), linea(20, '2026-11-23'), linea(22, '2026-11-30')],
+    });
+
+    expect(semanas.repetido(semanas.lineas.first), isTrue);
+    expect(orden.repetido(orden.lineas.first), isFalse);
+    expect(semanas.lineas.first.fechaRequerida, DateTime(2026, 12, 7));
+    expect(semanas.lineaDe('cp-pat-003')?.id, 20, reason: 'la del 23/11 se necesita antes');
+    expect(semanas.lineaDe('CP-PAT-003', anotadas: {20})?.id, 22, reason: 'la siguiente sin anotar');
+    expect(semanas.lineaDe('CP-PAT-003', anotadas: {20, 21, 22})?.id, 20, reason: 'todas anotadas: se corrige la primera');
+  });
 }

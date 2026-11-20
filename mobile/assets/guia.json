@@ -170,9 +170,9 @@
       "pasos": [
         "En el inicio toca **Recibir compras**: están las órdenes aprobadas que esperan mercadería, con las atrasadas marcadas.",
         "Toca la orden y elige el **Almacén que recibe**.",
-        "Toca **Escanear** y apunta a la etiqueta de cada artículo (o **Escribir** su código). Si no es de la orden, el teléfono vibra y te avisa.",
+        "Toca **Escanear** y apunta a la etiqueta de cada artículo (o **Escribir** su código). Si no es de la orden, el teléfono vibra y te avisa. Si el artículo va en varias líneas, una por semana, cada una dice **Para el** qué fecha y se abre primero la que se necesita antes.",
         "Corrige la **Cantidad recibida** si llegó menos. En los artículos con lote escribe el **Lote** y, si tiene, la **Fecha de vencimiento**; toca **Anotar**.",
-        "Si llegó todo, **Recibir todo** anota lo pendiente de los artículos sin lote. Toca **Registrar recepción**: entra al inventario y la orden queda recibida completa o en parte."
+        "Si llegó todo, **Recibir todo** anota lo pendiente de los artículos sin lote. Toca **Registrar recepción**: entra al inventario y la orden queda recibida completa o en parte. Si vuelves atrás sin registrar, la app te pregunta antes de descartar lo anotado."
       ],
       "pantalla": "recepciones",
       "permisos": ["COMPRAS_RECIBIR"],

@@ -49,6 +49,23 @@ protege el envío es la cuenta de servicio del backend, que nunca sale de Google
 | El total de **Stock disponible** desbordaba la tarjeta | Se redondea a dos decimales y se achica si no cabe. |
 | "Critica" sin tilde y "0.2 unidades" en el aviso de stock | Severidad con tilde en la web y la app; cifras bolivianas y la unidad del artículo ("0,15 rll"). |
 
+## App 1.3.1 (20/11/2026, tras probar contra la nube)
+
+| Qué se veía | Arreglo |
+|---|---|
+| Una orden que sale del MRP lleva el mismo artículo en varias líneas, una por semana, y la app las mostraba idénticas ("CP-PAT-003 · pendiente 100 und" tres veces) | Cada fila dice **Para el** dd/mm/aaaa y la hoja, **Línea para el**; al escanear se abre la que se necesita antes y no está anotada |
+| Volver atrás con artículos anotados los perdía sin preguntar | **Descartar lo anotado**, con **Volver** para seguir |
+| Los avisos en la barra de estado eran un cuadrado blanco | Ícono propio en silueta (la "N" de NexoMRP, `ic_notificacion`) y el azul de la marca (`default_notification_color`) |
+| "Lo que llega de los proveedores, escane…" cortado en el inicio | "Escanea lo que llega del proveedor" |
+
+Probado en el teléfono con la app de depuración contra el backend local (con `PUSH_TOKEN_ACCESO` de gcloud):
+aviso de prueba con la app abierta (aviso abajo con **Ver**) y cerrada (bandeja de Android, canal `nexomrp_alertas`, con
+la "N"); resumen de la corrida MRP-20261120-131057 (34 excepciones, un solo aviso); **Compra por aprobar: OC-2026-0005**
+en el teléfono de Rosa al enviarla Carla; al cerrar sesión se borra el registro del teléfono; recepción de dos líneas
+del mismo artículo, una por semana. En producción, la app 1.3.0 inicia sesión, lista y abre las órdenes y anota (sin
+registrar); el envío push desde la nube queda listo con el permiso de Firebase dado el 20/11, pero no se probó en el
+teléfono porque requiere iniciar sesión allí.
+
 ## Datos y API
 
 Tabla `dispositivo_push` (token, plataforma, usuario, empresa). `/api/notificaciones/dispositivos`: `POST` registra, `POST /quitar`

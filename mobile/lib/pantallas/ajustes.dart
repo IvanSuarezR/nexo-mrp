@@ -113,10 +113,9 @@ class AjustesPantalla extends StatelessWidget {
               ),
             ),
           ),
-          if (sesion.puedeRecibirAvisos) ...[
-            const SizedBox(height: 20),
-            const _AvisosTelefono(),
-          ],
+          // En los Ajustes de todas las cuentas: qué avisos llegan lo decide el rol de cada una.
+          const SizedBox(height: 20),
+          const _AvisosTelefono(),
           const SizedBox(height: 20),
           Text('Cuenta', style: tema.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: 10),
@@ -212,11 +211,21 @@ class _AvisosTelefonoState extends State<_AvisosTelefono> {
         Text('Avisos en este teléfono', style: tema.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
         const SizedBox(height: 4),
         Text(
-          'Quiebres de stock, el resumen de cada corrida MRP y las compras por aprobar, aunque la app esté cerrada.',
+          'Quiebres de stock, el resumen de cada corrida MRP y las compras por aprobar, según tu rol, aunque la app '
+          'esté cerrada.',
           style: TextStyle(color: esquema.onSurfaceVariant, fontSize: 13),
         ),
         const SizedBox(height: 10),
-        Card(
+        if (!sesion.planConAvisos)
+          const Card(
+            child: ListTile(
+              leading: Icon(Icons.notifications_off_outlined),
+              title: Text('El plan de tu empresa no incluye avisos'),
+              subtitle: Text('El administrador puede cambiar de plan en Mi suscripción, desde la web.'),
+            ),
+          )
+        else
+          Card(
           clipBehavior: Clip.antiAlias,
           child: Column(
             children: [
@@ -248,6 +257,15 @@ class _AvisosTelefonoState extends State<_AvisosTelefono> {
             ],
           ),
         ),
+        if (sesion.planConAvisos && !sesion.puedeRecibirAvisos)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+            child: Text(
+              'Con tu rol todavía no te llegan avisos de la empresa. El administrador puede darte el permiso de ver '
+              'alertas.',
+              style: TextStyle(color: esquema.onSurfaceVariant, fontSize: 13),
+            ),
+          ),
       ],
     );
   }

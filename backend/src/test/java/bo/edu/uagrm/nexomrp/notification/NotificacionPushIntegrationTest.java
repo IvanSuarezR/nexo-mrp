@@ -110,9 +110,11 @@ class NotificacionPushIntegrationTest {
         permisoRepository.deleteAll();
 
         Permiso consultar = permisoRepository.save(new Permiso("NOTIFICACIONES", "CONSULTAR"));
+        Permiso inventario = permisoRepository.save(new Permiso("INVENTARIO", "CONSULTAR"));
+        Permiso mrp = permisoRepository.save(new Permiso("MRP", "CONSULTAR"));
         // Un rol propio de la empresa, con otro nombre: antes no recibía avisos aunque tuviera el permiso.
         Rol supervisor = new Rol("SUPERVISOR_DE_PLANTA");
-        supervisor.setPermisos(Set.of(consultar));
+        supervisor.setPermisos(Set.of(consultar, inventario, mrp));
         supervisor = rolRepository.save(supervisor);
         // Y un rol con el nombre de siempre pero sin el permiso: no debe recibirlos.
         Rol planificadorSinPermiso = rolRepository.save(new Rol("PLANIFICADOR"));
@@ -233,19 +235,49 @@ class NotificacionPushIntegrationTest {
     }
 
     @Test
-    void sinPermisoNoSeRegistraYSinFirebaseNoSeEnviaNada() throws Exception {
-        mockMvc.perform(post("/api/notificaciones/dispositivos").with(user("ana@nexo.test"))
+    void cualquierCuentaRegistraSuTelefonoPeroSoloLeLlegaLoQueSusPermisosDejan() throws Exception {
+        // Como en cualquier app: Luis, sin el permiso de ver alertas, también registra su teléfono.
+        mockMvc.perform(post("/api/notificaciones/dispositivos").with(user("luis@nexo.test"))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"token\":\"" + TOKEN_ANA + "\"}"))
-                .andExpect(status().isForbidden());
-        TenantContext.setTenantId(1L);
+                        .content("{\"token\":\"" + TOKEN_LUIS + "\",\"plataforma\":\"ANDROID\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.dispositivos").value(1));
+        registrar("ana@nexo.test", TOKEN_ANA);
 
+        service.evaluarStockBajo(701L, articulo);
+
+        verify(enviador, timeout(3000)).enviar(eq(TOKEN_ANA), any());
+        verify(enviador, after(800).never()).enviar(eq(TOKEN_LUIS), any());
+    }
+
+    @Test
+    void elAlmacenRecibeElStockPeroNoElResumenDelMrp() throws Exception {
+        TenantContext.setTenantId(1L);
+        Permiso consultar = permisoRepository.findByModuloAndAccion("NOTIFICACIONES", "CONSULTAR").orElseThrow();
+        Permiso inventario = permisoRepository.findByModuloAndAccion("INVENTARIO", "CONSULTAR").orElseThrow();
+        Rol almacenero = new Rol("ALMACENERO");
+        almacenero.setPermisos(Set.of(consultar, inventario));
+        almacenero = rolRepository.save(almacenero);
+        Usuario jhonny = new Usuario("Jhonny", "Almacén", "jhonny@nexo.test", "hash");
+        jhonny.setRoles(Set.of(almacenero));
+        usuarioRepository.save(jhonny);
+        registrar("jhonny@nexo.test", TOKEN_LUIS);
+
+        service.notificarCorridaMrp(88L, "MRP-2026-S48", 3, 0);
+        verify(enviador, after(800).never()).enviar(eq(TOKEN_LUIS), any());
+
+        service.evaluarStockBajo(702L, articulo);
+        verify(enviador, timeout(3000)).enviar(eq(TOKEN_LUIS), any());
+    }
+
+    @Test
+    void sinFirebaseNoSeEnviaNada() {
+        TenantContext.setTenantId(1L);
         when(enviador.activo()).thenReturn(false);
         pushService.registrar(ana.getId(), TOKEN_ANA, "ANDROID");
-        service.evaluarStockBajo(701L, articulo);
+        service.evaluarStockBajo(703L, articulo);
 
         verify(enviador, after(800).never()).enviar(any(), any());
         assertThat(notificacionRepository.count()).isEqualTo(1);
-        verify(enviador, times(0)).enviar(eq(TOKEN_LUIS), any());
     }
 }

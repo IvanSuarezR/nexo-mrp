@@ -476,7 +476,7 @@ versión de la BOM que rige esa semana.
 clave**; en **Consultas QBE**, *stock por almacén* y *qué compras están atrasadas*.
 
 **Debe verse:** la diferencia de órdenes y costo entre la simulación y la oficial; el pronóstico con su banda y qué lo calculó
-(servicio de Python o cálculo local); el semáforo de cada indicador; el **Resumen por** nombre almacén.
+(servicio de Python o cálculo local); el semáforo de cada indicador; el **Resumen por almacén** con la suma de cantidad disponible.
 
 **Di:** La IA corre en un servicio de Python aparte; si no responde, el servidor calcula lo mismo. El modelo de lenguaje solo
 traduce la pregunta a una consulta validada.

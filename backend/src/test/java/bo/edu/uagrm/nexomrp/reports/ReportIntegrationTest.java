@@ -663,7 +663,7 @@ class ReportIntegrationTest {
                 .andExpect(jsonPath("$.consulta.agrupacion.campo").value("nombreAlmacen"))
                 .andExpect(jsonPath("$.consulta.agrupacion.tipo").value("SUMA"))
                 .andExpect(jsonPath("$.consulta.agrupacion.metrica").value("cantidadDisponible"))
-                .andExpect(jsonPath("$.explicacion").value(org.hamcrest.Matchers.containsString("Agrupado por nombre almacén")));
+                .andExpect(jsonPath("$.explicacion").value(org.hamcrest.Matchers.containsString("Agrupado por almacén, con la suma de cantidad disponible")));
         mockMvc.perform(post("/api/reportes/qbe/interpretar")
                         .header("Authorization", "Bearer " + tokenReportes)
                         .contentType(MediaType.APPLICATION_JSON)

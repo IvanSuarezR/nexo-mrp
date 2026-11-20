@@ -350,7 +350,14 @@ public class ProduccionService {
         return ordenes.buscar(id).orElseThrow(() -> new NotFoundException("Orden de producción no encontrada: " + id));
     }
 
+    /** HU-09: la versión con la que se creó la orden; si ya no existe, la que rige en su fecha de inicio. */
     private EstructuraVigente estructura(OrdenProduccion orden) {
+        if (orden.getBomId() != null) {
+            var guardada = bomService.estructuraDeVersion(orden.getBomId());
+            if (guardada.isPresent()) {
+                return guardada.get();
+            }
+        }
         return bomService.estructuraVigente(orden.getArticulo().getId(), orden.getFechaInicio())
                 .orElseThrow(() -> new ConflictException(orden.getArticulo().getCodigo()
                         + " no tiene una lista de materiales activa: actívala en Estructuras (BOM)."));

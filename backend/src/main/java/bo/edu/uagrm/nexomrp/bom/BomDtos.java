@@ -44,7 +44,11 @@ public final class BomDtos {
         String descripcionArticulo,
         LocalDate fecha,
         EstadoBom estado,
-        List<BomDetalleResponse> componentes
+        List<BomDetalleResponse> componentes,
+        Integer version,
+        LocalDate vigenteDesde,
+        LocalDate vigenteHasta,
+        String notaVersion
     ) {
         public static BomResponse from(Bom b) {
             List<BomDetalleResponse> det = b.getComponentes() != null
@@ -57,7 +61,11 @@ public final class BomDtos {
                 b.getArticulo() != null ? b.getArticulo().getDescripcion() : null,
                 b.getFecha(),
                 b.getEstado(),
-                det
+                det,
+                b.getVersion(),
+                b.getVigenteDesde(),
+                b.getVigenteHasta(),
+                b.getNotaVersion()
             );
         }
     }
@@ -120,5 +128,13 @@ public final class BomDtos {
      */
     public record ComponenteVigente(Long articuloId, String codigo, String descripcion, String unidad,
             java.math.BigDecimal cantidadPorUnidad, java.math.BigDecimal mermaPorcentaje) {
+    }
+
+    /** HU-09: nueva versión a partir de otra (copia sus componentes como borrador). */
+    public record NuevaVersionRequest(@jakarta.validation.constraints.Size(max = 300) String nota) {
+    }
+
+    /** HU-09: activar una versión desde una fecha; si es futura, queda programada. */
+    public record ActivarVersionRequest(LocalDate vigenteDesde) {
     }
 }

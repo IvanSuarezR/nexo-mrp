@@ -59,6 +59,22 @@ public class BomController {
         bomService.disableBom(id);
     }
 
+    /** HU-09: nueva versión a partir de esta (borrador con sus componentes). */
+    @PostMapping("/boms/{id}/versiones")
+    @PreAuthorize("hasAuthority('PERMISO_BOM_CREAR')")
+    public BomDtos.BomResponse nuevaVersion(@PathVariable Long id,
+            @Valid @RequestBody(required = false) BomDtos.NuevaVersionRequest request) {
+        return bomService.nuevaVersion(id, request != null ? request.nota() : null);
+    }
+
+    /** HU-09: activar desde una fecha (hoy por defecto); si es futura, queda programada. */
+    @PostMapping("/boms/{id}/activar")
+    @PreAuthorize("hasAuthority('PERMISO_BOM_EDITAR')")
+    public BomDtos.BomResponse activar(@PathVariable Long id,
+            @RequestBody(required = false) BomDtos.ActivarVersionRequest request) {
+        return bomService.activarVersion(id, request != null ? request.vigenteDesde() : null);
+    }
+
     @GetMapping("/articulos/{id}/explosion")
     @PreAuthorize("hasAuthority('PERMISO_BOM_CONSULTAR')")
     public BomDtos.ExplosionNodoResponse getExplosion(@PathVariable Long id) {

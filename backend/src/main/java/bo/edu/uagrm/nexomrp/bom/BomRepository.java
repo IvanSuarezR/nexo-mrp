@@ -23,5 +23,15 @@ public interface BomRepository extends JpaRepository<Bom, Long> {
 
     boolean existsByArticuloIdAndEstado(Long articuloId, EstadoBom estado);
 
+    /** HU-09: versiones que rigen hoy o desde una fecha futura (activa y programada). */
+    @Query("SELECT b FROM Bom b JOIN FETCH b.articulo a WHERE a.id = :articuloId AND b.estado IN ('ACTIVO', 'PROGRAMADA') ORDER BY b.vigenteDesde")
+    List<Bom> vigentesYProgramadas(@Param("articuloId") Long articuloId);
+
+    @Query("SELECT b FROM Bom b JOIN FETCH b.articulo WHERE b.estado = 'PROGRAMADA' AND b.vigenteDesde <= :hoy")
+    List<Bom> programadasQueYaRigen(@Param("hoy") java.time.LocalDate hoy);
+
+    @Query("SELECT COALESCE(MAX(b.version), 0) FROM Bom b WHERE b.articulo.id = :articuloId")
+    int ultimaVersion(@Param("articuloId") Long articuloId);
+
     boolean existsByArticuloIdAndEstadoAndIdNot(Long articuloId, EstadoBom estado, Long id);
 }

@@ -209,6 +209,8 @@ class MrpIntegrationTest {
         excepcionRepository.deleteAll();
         corridaRepository.deleteAll();
         pedidoClienteRepository.deleteAll();
+        // El plan maestro también: si queda, otras clases no pueden borrar sus artículos.
+        mpsRepository.deleteAll();
     }
 
     private String obtenerToken(String email, String password) throws Exception {

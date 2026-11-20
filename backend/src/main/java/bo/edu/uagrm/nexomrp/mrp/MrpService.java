@@ -66,6 +66,7 @@ public class MrpService {
     private final ParametroSistemaRepository parametroSistemaRepository;
     private final PedidoClienteService pedidoClienteService;
     private final NotificacionService notificacionService;
+    private final bo.edu.uagrm.nexomrp.bom.BomService bomService;
 
     public MrpService(
             MrpCorridaRepository corridaRepository,
@@ -81,7 +82,8 @@ public class MrpService {
             BomDetalleRepository bomDetalleRepository,
             ParametroSistemaRepository parametroSistemaRepository,
             PedidoClienteService pedidoClienteService,
-            NotificacionService notificacionService) {
+            NotificacionService notificacionService,
+            bo.edu.uagrm.nexomrp.bom.BomService bomService) {
         this.corridaRepository = corridaRepository;
         this.matrizRepository = matrizRepository;
         this.ordenRepository = ordenRepository;
@@ -96,6 +98,7 @@ public class MrpService {
         this.parametroSistemaRepository = parametroSistemaRepository;
         this.pedidoClienteService = pedidoClienteService;
         this.notificacionService = notificacionService;
+        this.bomService = bomService;
     }
 
     private Long resolveTenantId() {
@@ -240,6 +243,8 @@ public class MrpService {
     @Transactional
     public MrpCorridaResponse ejecutarMrp(EjecutarMrpRequest request) {
         Long empresaId = resolveTenantId();
+        // HU-09: una versión programada cuya fecha ya llegó pasa a ser la activa antes de calcular.
+        bomService.promoverProgramadas();
 
         String codigo = (request != null && request.codigo() != null && !request.codigo().isBlank())
                 ? request.codigo().trim()
@@ -483,9 +488,13 @@ public class MrpService {
 
             // Paso 8: Explosión hacia abajo si el artículo tiene BOM activo
             // Las liberaciones LOP del artículo generan Necesidades Brutas en sus componentes
-            Bom bomActivo = bomRepository.findByArticuloIdAndEstado(artId, EstadoBom.ACTIVO).orElse(null);
-            if (bomActivo != null) {
-                explotarHaciaComponentes(bomActivo, lop, necesidadesBrutasExplosion);
+            // HU-09 (Sp3-25): cada semana explota con la versión de la BOM que rige ese lunes; una versión programada
+            // entra desde su fecha y las semanas anteriores siguen con la activa.
+            List<Bom> versiones = bomService.versionesQueRigen(artId);
+            if (versiones.size() == 1) {
+                explotarHaciaComponentes(versiones.getFirst(), lop, necesidadesBrutasExplosion);
+            } else if (versiones.size() > 1) {
+                explotarPorVersiones(versiones, lop, lunesBase, necesidadesBrutasExplosion);
             }
         }
 
@@ -525,6 +534,32 @@ public class MrpService {
                 .filter(articulo -> articulo.getOrigen() != OrigenArticulo.FANTASMA)
                 .count();
         return MrpCorridaResponse.from(corrida, articulosPlanificados, ordenesAGuardar.size());
+    }
+
+    /** Reparte las liberaciones de cada semana entre las versiones de la BOM según cuál rige ese lunes. */
+    private void explotarPorVersiones(List<Bom> versiones, BigDecimal[] demanda, LocalDate lunesBase,
+            Map<Long, BigDecimal[]> necesidadesBrutasExplosion) {
+        Map<Long, BigDecimal[]> porVersion = new HashMap<>();
+        Bom activa = versiones.stream().filter(b -> b.getEstado() == EstadoBom.ACTIVO).findFirst()
+                .orElse(versiones.getFirst());
+        for (int t = 0; t < demanda.length; t++) {
+            LocalDate lunes = lunesBase.plusWeeks(t);
+            Bom rige = versiones.stream().filter(b -> b.rigeEl(lunes))
+                    .max(java.util.Comparator.comparing(b -> b.getVigenteDesde() != null ? b.getVigenteDesde() : b.getFecha()))
+                    .orElse(activa);
+            BigDecimal[] parte = porVersion.computeIfAbsent(rige.getId(), k -> {
+                BigDecimal[] ceros = new BigDecimal[demanda.length];
+                java.util.Arrays.fill(ceros, BigDecimal.ZERO);
+                return ceros;
+            });
+            parte[t] = demanda[t];
+        }
+        for (Bom version : versiones) {
+            BigDecimal[] parte = porVersion.get(version.getId());
+            if (parte != null) {
+                explotarHaciaComponentes(version, parte, necesidadesBrutasExplosion);
+            }
+        }
     }
 
     /** Suma la demanda por período de un artículo a las necesidades brutas de los componentes de su BOM. */

@@ -56,7 +56,37 @@ public class BomService {
      */
     @Transactional(readOnly = true)
     public java.util.Optional<BomDtos.EstructuraVigente> estructuraVigente(Long articuloId, LocalDate fecha) {
-        return bomRepository.findByArticuloIdAndEstado(articuloId, EstadoBom.ACTIVO).map(bom -> {
+        return versionVigente(articuloId, fecha).map(this::estructura);
+    }
+
+    /** La estructura de una versión concreta (la que se guardó en la orden de producción). */
+    @Transactional(readOnly = true)
+    public java.util.Optional<BomDtos.EstructuraVigente> estructuraDeVersion(Long bomId) {
+        return bomRepository.findById(bomId).map(this::estructura);
+    }
+
+    /**
+     * HU-09: la versión que rige en una fecha: la programada si ya empezó su vigencia; si no, la activa. Sin fecha, hoy.
+     */
+    @Transactional(readOnly = true)
+    public java.util.Optional<Bom> versionVigente(Long articuloId, LocalDate fecha) {
+        LocalDate dia = fecha != null ? fecha : LocalDate.now();
+        List<Bom> versiones = bomRepository.vigentesYProgramadas(articuloId);
+        java.util.Optional<Bom> rige = versiones.stream()
+                .filter(b -> b.rigeEl(dia))
+                .max(java.util.Comparator.comparing(b -> b.getVigenteDesde() != null ? b.getVigenteDesde() : b.getFecha()));
+        // Una fecha anterior a la primera versión registrada (órdenes planificadas que ya debían empezar) usa la activa.
+        return rige.or(() -> versiones.stream().filter(b -> b.getEstado() == EstadoBom.ACTIVO).findFirst());
+    }
+
+    /** Las versiones activa y programada de un artículo, para que el MRP explote cada semana con la suya. */
+    @Transactional(readOnly = true)
+    public List<Bom> versionesQueRigen(Long articuloId) {
+        return bomRepository.vigentesYProgramadas(articuloId);
+    }
+
+    private BomDtos.EstructuraVigente estructura(Bom bom) {
+        {
             List<BomDtos.ComponenteVigente> componentes = bomDetalleRepository.findWithComponenteByBomId(bom.getId())
                     .stream()
                     .map(d -> new BomDtos.ComponenteVigente(d.getComponente().getId(), d.getComponente().getCodigo(),
@@ -65,8 +95,96 @@ public class BomService {
                                     ? d.getComponente().getUnidadMedida().getSimbolo() : null,
                             d.getCantidad(), d.getMerma()))
                     .toList();
-            return new BomDtos.EstructuraVigente(bom.getId(), bom.getFecha(), componentes);
-        });
+            return new BomDtos.EstructuraVigente(bom.getId(), bom.getVigenteDesde() != null ? bom.getVigenteDesde()
+                    : bom.getFecha(), componentes);
+        }
+    }
+
+    // --- HU-09: versiones ---
+
+    /** Copia una versión como borrador con el número siguiente, para cambiarla sin tocar la vigente. */
+    public BomDtos.BomResponse nuevaVersion(Long id, String nota) {
+        Bom base = bomRepository.findWithDetallesById(id)
+                .orElseThrow(() -> new NotFoundException("BOM no encontrado con ID: " + id));
+        validarArticuloPadre(base.getArticulo());
+        Bom nueva = new Bom(base.getArticulo());
+        nueva.setFecha(LocalDate.now());
+        nueva.setEstado(EstadoBom.BORRADOR);
+        nueva.setVersion(bomRepository.ultimaVersion(base.getArticulo().getId()) + 1);
+        nueva.setNotaVersion(nota == null || nota.isBlank() ? "Copia de la versión " + base.getVersion() : nota.trim());
+        for (BomDetalle d : base.getComponentes()) {
+            nueva.addComponente(new BomDetalle(nueva, d.getComponente(), d.getCantidad(), d.getMerma()));
+        }
+        return BomDtos.BomResponse.from(bomRepository.save(nueva));
+    }
+
+    /**
+     * Activa una versión desde una fecha. Desde hoy o antes: pasa a ser la activa y la anterior queda inactiva hasta el
+     * día previo. Desde una fecha futura: queda programada (reemplaza a otra programada) y la activa sigue rigiendo
+     * hasta ese día.
+     */
+    public BomDtos.BomResponse activarVersion(Long id, LocalDate desde) {
+        Bom bom = bomRepository.findWithDetallesById(id)
+                .orElseThrow(() -> new NotFoundException("BOM no encontrado con ID: " + id));
+        validarArticuloPadre(bom.getArticulo());
+        if (bom.getComponentes().isEmpty()) {
+            throw new ConflictException("La versión " + bom.getVersion() + " no tiene componentes.");
+        }
+        LocalDate hoy = LocalDate.now();
+        LocalDate inicio = desde != null ? desde : hoy;
+        Long articuloId = bom.getArticulo().getId();
+        List<Bom> otras = bomRepository.vigentesYProgramadas(articuloId).stream()
+                .filter(b -> !b.getId().equals(id)).toList();
+        if (!inicio.isAfter(hoy)) {
+            for (Bom b : otras) {
+                if (b.getEstado() == EstadoBom.ACTIVO) {
+                    b.setEstado(EstadoBom.INACTIVO);
+                    b.setVigenteHasta(inicio.minusDays(1));
+                } else {
+                    b.setEstado(EstadoBom.BORRADOR);
+                    b.setVigenteDesde(null);
+                }
+                bomRepository.save(b);
+            }
+            bom.setEstado(EstadoBom.ACTIVO);
+        } else {
+            otras.stream().filter(b -> b.getEstado() == EstadoBom.PROGRAMADA).forEach(b -> {
+                b.setEstado(EstadoBom.BORRADOR);
+                b.setVigenteDesde(null);
+                bomRepository.save(b);
+            });
+            otras.stream().filter(b -> b.getEstado() == EstadoBom.ACTIVO).forEach(b -> {
+                b.setVigenteHasta(inicio.minusDays(1));
+                bomRepository.save(b);
+            });
+            bom.setEstado(EstadoBom.PROGRAMADA);
+        }
+        bom.setVigenteDesde(inicio);
+        bom.setVigenteHasta(null);
+        Bom guardada = bomRepository.save(bom);
+        recalcularLowLevelCodes();
+        return BomDtos.BomResponse.from(guardada);
+    }
+
+    /** Una versión programada cuya fecha ya llegó pasa a ser la activa (lo hace el MRP antes de calcular). */
+    public int promoverProgramadas() {
+        LocalDate hoy = LocalDate.now();
+        int promovidas = 0;
+        for (Bom programada : bomRepository.programadasQueYaRigen(hoy)) {
+            bomRepository.vigentesYProgramadas(programada.getArticulo().getId()).stream()
+                    .filter(b -> b.getEstado() == EstadoBom.ACTIVO && !b.getId().equals(programada.getId()))
+                    .forEach(b -> {
+                        b.setEstado(EstadoBom.INACTIVO);
+                        if (b.getVigenteHasta() == null) {
+                            b.setVigenteHasta(programada.getVigenteDesde().minusDays(1));
+                        }
+                        bomRepository.save(b);
+                    });
+            programada.setEstado(EstadoBom.ACTIVO);
+            bomRepository.save(programada);
+            promovidas++;
+        }
+        return promovidas;
     }
 
     /** Artículos que hoy tienen una lista de materiales activa (se pueden fabricar). */
@@ -102,6 +220,10 @@ public class BomService {
         Bom bom = new Bom(articulo);
         bom.setFecha(request.fecha() != null ? request.fecha() : LocalDate.now());
         bom.setEstado(estado);
+        bom.setVersion(bomRepository.ultimaVersion(articulo.getId()) + 1);
+        if (estado == EstadoBom.ACTIVO) {
+            bom.setVigenteDesde(bom.getFecha());
+        }
 
         for (BomDtos.BomDetalleRequest det : request.componentes()) {
             Articulo comp = cargarComponenteActivo(det.idComponente());
@@ -134,6 +256,13 @@ public class BomService {
 
         if (request.fecha() != null) {
             bom.setFecha(request.fecha());
+        }
+        if (estado == EstadoBom.ACTIVO && bom.getEstado() != EstadoBom.ACTIVO) {
+            bom.setVigenteDesde(LocalDate.now());
+            bom.setVigenteHasta(null);
+        }
+        if (estado == EstadoBom.INACTIVO && bom.getEstado() == EstadoBom.ACTIVO && bom.getVigenteHasta() == null) {
+            bom.setVigenteHasta(LocalDate.now());
         }
         bom.setEstado(estado);
 
@@ -308,8 +437,9 @@ public class BomService {
         }
 
         // Obtener todos los BOMs activos y sus dependencias
+        // Las programadas (HU-09) cuentan: el MRP las explota desde su fecha y sus componentes deben tener nivel.
         List<Bom> bomsActivos = bomRepository.findAll().stream()
-                .filter(b -> b.getEstado() == EstadoBom.ACTIVO)
+                .filter(b -> b.getEstado() == EstadoBom.ACTIVO || b.getEstado() == EstadoBom.PROGRAMADA)
                 .toList();
 
         Map<Long, List<Long>> grafo = new HashMap<>();

@@ -53,18 +53,21 @@ public class ReportController {
     private final BiReportService biReportService;
     private final AsistenteIaReportService asistenteIaReportService;
     private final CatalogoReportesService catalogoReportesService;
+    private final KpiService kpiService;
 
     public ReportController(
             ReportService reportService,
             QbeReportService qbeReportService,
             BiReportService biReportService,
             AsistenteIaReportService asistenteIaReportService,
-            CatalogoReportesService catalogoReportesService) {
+            CatalogoReportesService catalogoReportesService,
+            KpiService kpiService) {
         this.reportService = reportService;
         this.qbeReportService = qbeReportService;
         this.biReportService = biReportService;
         this.asistenteIaReportService = asistenteIaReportService;
         this.catalogoReportesService = catalogoReportesService;
+        this.kpiService = kpiService;
     }
 
     @GetMapping("/inventario-proyectado")
@@ -211,6 +214,13 @@ public class ReportController {
     @PreAuthorize("hasAuthority('PERMISO_REPORTES_CONSULTAR')")
     public ResponseEntity<BiDashboardResponse> obtenerDashboardBi() {
         return ResponseEntity.ok(biReportService.obtenerDashboardBi());
+    }
+
+    /** HU-39: rotación, nivel de servicio, cumplimiento de proveedores y producción a tiempo (últimos 90 días). */
+    @GetMapping("/kpis")
+    @PreAuthorize("hasAuthority('PERMISO_REPORTES_CONSULTAR')")
+    public KpiService.KpisResponse kpis() {
+        return kpiService.calcular();
     }
 
     // =========================================================================

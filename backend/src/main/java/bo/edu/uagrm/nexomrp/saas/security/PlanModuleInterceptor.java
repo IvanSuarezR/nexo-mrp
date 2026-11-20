@@ -94,6 +94,10 @@ public class PlanModuleInterceptor implements HandlerInterceptor {
         if (uri.startsWith("/api/respaldos")) {
             return "RESPALDOS";
         }
+        // Sprint 3: órdenes de compra, recepción y evaluación van con los proveedores (Básico en adelante).
+        if (uri.startsWith("/api/compras")) {
+            return "PROVEEDORES";
+        }
         // Sprint 3: órdenes de producción con la producción básica (todos los planes).
         if (uri.startsWith("/api/produccion")) {
             return "PRODUCCION_BASICA";

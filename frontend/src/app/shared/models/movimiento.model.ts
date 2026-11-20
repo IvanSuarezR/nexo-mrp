@@ -34,7 +34,21 @@ export interface Movimiento {
   saldoResultante?: number;
   /** Propiedad auxiliar de UI extraída del texto de motivo (no devuelta directamente por la API) */
   documentoReferencia?: string;
+  /** Sprint 3: quién originó el movimiento y el código del documento (OP-…, OC-…, TI-…). */
+  origen?: 'MANUAL' | 'RECEPCION_COMPRA' | 'PRODUCCION' | 'INVENTARIO_FISICO';
+  referencia?: string | null;
+  /** HU-14: lote y vencimiento. */
+  lote?: string | null;
+  fechaVencimiento?: string | null;
 }
+
+/** Cómo se lee el origen de un movimiento en el Kárdex. */
+export const ORIGEN_MOVIMIENTO_LABEL: Record<string, string> = {
+  MANUAL: 'Manual',
+  RECEPCION_COMPRA: 'Recepción de compra',
+  PRODUCCION: 'Producción',
+  INVENTARIO_FISICO: 'Inventario físico',
+};
 
 export interface CreateMovimientoRequest {
   idArticulo: number;
@@ -43,6 +57,9 @@ export interface CreateMovimientoRequest {
   tipo: TipoMovimiento;
   cantidad: number;
   motivo: string;
+  /** HU-14: obligatorio en las entradas de artículos con lote; en una salida, vacío toma el que vence primero. */
+  lote?: string | null;
+  fechaVencimiento?: string | null;
 }
 
 export type CreateMovimientoDto = CreateMovimientoRequest;

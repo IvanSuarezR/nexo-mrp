@@ -18,6 +18,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { Almacen } from '@shared/models/almacen.model';
 import {
   Movimiento,
+  ORIGEN_MOVIMIENTO_LABEL,
   TipoMovimiento,
 } from '@shared/models/movimiento.model';
 import { MovimientosService } from '../services/movimientos.service';
@@ -235,8 +236,14 @@ import { SaldosInventarioService } from '../services/saldos-inventario.service';
                       </td>
 
                       <!-- MOTIVO -->
-                      <td class="py-2 px-3 text-xs text-slate-700 truncate max-w-0" [title]="m.motivo">
-                        {{ m.motivo }}
+                      <td class="py-2 px-3 text-xs text-slate-700 max-w-0" [title]="m.motivo">
+                        <span class="block truncate">{{ m.motivo }}</span>
+                        @if ((m.origen && m.origen !== 'MANUAL') || m.lote) {
+                          <span class="block truncate text-meta text-muted">
+                            @if (m.origen && m.origen !== 'MANUAL') { {{ origenLabel(m.origen) }} {{ m.referencia }} }
+                            @if (m.lote) { · Lote {{ m.lote }} }
+                          </span>
+                        }
                       </td>
 
                       <!-- USUARIO -->
@@ -522,5 +529,9 @@ export class KardexDialog {
 
   onVisibleChange(val: boolean): void {
     this.visibleChange.emit(val);
+  }
+
+  origenLabel(origen: string): string {
+    return ORIGEN_MOVIMIENTO_LABEL[origen] ?? origen;
   }
 }

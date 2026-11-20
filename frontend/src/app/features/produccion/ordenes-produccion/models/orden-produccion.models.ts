@@ -138,23 +138,10 @@ export const ESTADO_OP: Record<EstadoOrdenProduccion, { label: string; clase: st
   ANULADA: { label: 'Anulada', clase: 'bg-red-50 text-red-700 border-red-200' },
 };
 
-/** Fecha de hoy en Bolivia como yyyy-MM-dd, para los campos de fecha. */
-export function hoyIso(): string {
-  const ahora = new Date();
-  const local = new Date(ahora.getTime() - ahora.getTimezoneOffset() * 60000);
-  return local.toISOString().slice(0, 10);
-}
-
 /** El almacén de producto terminado si existe (por su nombre); si no, el primero. */
 export function almacenDeTerminados(almacenes: { id: number; nombre: string }[]): number | null {
   const terminados = almacenes.find((a) => /termin/i.test(a.nombre));
   return terminados?.id ?? almacenes[0]?.id ?? null;
 }
 
-/** Mensaje de error de la API para mostrarlo tal cual. */
-export function mensajeError(err: unknown, porDefecto: string): string {
-  const e = err as { error?: { message?: string; detail?: string; details?: string[] } };
-  const detalles = e?.error?.details?.filter(Boolean) ?? [];
-  if (detalles.length) return detalles.join(' ');
-  return e?.error?.message ?? e?.error?.detail ?? porDefecto;
-}
+export { hoyIso, mensajeError } from '@shared/utils/api';

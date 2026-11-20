@@ -66,6 +66,13 @@ public class MovimientoInventario extends TenantEntity {
     @Column(name = "referencia", length = 60)
     private String referencia;
 
+    /** HU-14: lote del movimiento (artículos que controlan lote) y su vencimiento. */
+    @Column(name = "lote", length = 60)
+    private String lote;
+
+    @Column(name = "fecha_vencimiento")
+    private java.time.LocalDate fechaVencimiento;
+
     public MovimientoInventario() {
     }
 
@@ -169,6 +176,22 @@ public class MovimientoInventario extends TenantEntity {
 
     public String getReferencia() {
         return referencia;
+    }
+
+    public String getLote() {
+        return lote;
+    }
+
+    public void setLote(String lote) {
+        this.lote = lote;
+    }
+
+    public java.time.LocalDate getFechaVencimiento() {
+        return fechaVencimiento;
+    }
+
+    public void setFechaVencimiento(java.time.LocalDate fechaVencimiento) {
+        this.fechaVencimiento = fechaVencimiento;
     }
 
     public void setReferencia(String referencia) {

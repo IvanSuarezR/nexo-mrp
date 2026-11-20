@@ -28,6 +28,9 @@ app:
   # RespaldoIntegrationTest llama a ejecutarPendientes() directamente.
   respaldos:
     cron: "-"
+  # Sin reloj de vencimientos de lotes: LotesIntegrationTest llama a revisar() directamente.
+  lotes:
+    cron: "-"
 
 stripe:
   mock-enabled: true

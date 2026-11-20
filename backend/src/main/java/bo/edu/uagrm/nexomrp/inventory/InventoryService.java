@@ -34,6 +34,7 @@ public class InventoryService {
     private final DataSource dataSource;
     private final NotificacionService notificacionService;
     private final bo.edu.uagrm.nexomrp.saas.service.LimiteService limiteService;
+    private final LoteStockRepository loteStockRepository;
     private Boolean triggerManaged;
 
     public InventoryService(
@@ -45,7 +46,8 @@ public class InventoryService {
             UsuarioRepository usuarioRepository,
             DataSource dataSource,
             NotificacionService notificacionService,
-            bo.edu.uagrm.nexomrp.saas.service.LimiteService limiteService) {
+            bo.edu.uagrm.nexomrp.saas.service.LimiteService limiteService,
+            LoteStockRepository loteStockRepository) {
         this.almacenRepository = almacenRepository;
         this.ubicacionRepository = ubicacionRepository;
         this.stockRepository = stockRepository;
@@ -55,6 +57,7 @@ public class InventoryService {
         this.dataSource = dataSource;
         this.notificacionService = notificacionService;
         this.limiteService = limiteService;
+        this.loteStockRepository = loteStockRepository;
     }
 
     private boolean isTriggerManaged() {
@@ -205,7 +208,8 @@ public class InventoryService {
     // --- Movimientos e Invariante de Stock (Sp-41, Sp-42, Sp-48) ---
     public InventoryDtos.MovimientoResponse registrarMovimiento(InventoryDtos.CreateMovimientoRequest request, String userEmail) {
         return registrar(request.idArticulo(), request.idAlmacen(), request.idUbicacion(), request.tipo(),
-                request.cantidad(), request.motivo(), userEmail, OrigenMovimiento.MANUAL, null);
+                request.cantidad(), request.motivo(), userEmail, OrigenMovimiento.MANUAL, null, request.lote(),
+                request.fechaVencimiento());
     }
 
     /**
@@ -217,12 +221,118 @@ public class InventoryService {
     public InventoryDtos.MovimientoResponse registrarMovimientoInterno(MovimientoInterno movimiento) {
         return registrar(movimiento.articuloId(), movimiento.almacenId(), null, movimiento.tipo(),
                 movimiento.cantidad(), movimiento.motivo(), movimiento.emailUsuario(), movimiento.origen(),
-                movimiento.referencia());
+                movimiento.referencia(), movimiento.lote(), movimiento.fechaVencimiento());
     }
 
-    /** Lo que otro dominio necesita para mover stock con su documento de origen. */
+    /**
+     * Lo que otro dominio necesita para mover stock con su documento de origen. Sin lote, una entrada de un artículo
+     * con lotes usa la referencia del documento como lote, y una salida toma el lote que vence primero (HU-14).
+     */
     public record MovimientoInterno(Long articuloId, Long almacenId, TipoMovimiento tipo, BigDecimal cantidad,
-            String motivo, String emailUsuario, OrigenMovimiento origen, String referencia) {
+            String motivo, String emailUsuario, OrigenMovimiento origen, String referencia, String lote,
+            java.time.LocalDate fechaVencimiento) {
+
+        public MovimientoInterno(Long articuloId, Long almacenId, TipoMovimiento tipo, BigDecimal cantidad,
+                String motivo, String emailUsuario, OrigenMovimiento origen, String referencia) {
+            this(articuloId, almacenId, tipo, cantidad, motivo, emailUsuario, origen, referencia, null, null);
+        }
+    }
+
+    // --- HU-14: lotes ---
+
+    @Transactional(readOnly = true)
+    public List<InventoryDtos.LoteResponse> listarLotes(Long articuloId, Long almacenId) {
+        java.time.LocalDate hoy = java.time.LocalDate.now(ZONA_NEGOCIO);
+        return loteStockRepository.conSaldo(articuloId, almacenId).stream()
+                .filter(l -> l.getAlmacen().isActivo())
+                .map(l -> InventoryDtos.LoteResponse.from(l, hoy))
+                .toList();
+    }
+
+    /** Lotes con existencias que vencen dentro de {@code dias} (o ya vencieron). */
+    @Transactional(readOnly = true)
+    public List<InventoryDtos.LoteResponse> lotesPorVencer(int dias) {
+        java.time.LocalDate hoy = java.time.LocalDate.now(ZONA_NEGOCIO);
+        return loteStockRepository.porVencer(hoy.plusDays(Math.max(0, dias))).stream()
+                .filter(l -> l.getAlmacen().isActivo())
+                .map(l -> InventoryDtos.LoteResponse.from(l, hoy))
+                .toList();
+    }
+
+    private static final java.time.ZoneId ZONA_NEGOCIO = java.time.ZoneId.of("America/La_Paz");
+
+    /**
+     * Aplica las reglas de lotes y registra el o los movimientos. Una salida sin lote de un artículo con lotes se reparte
+     * entre sus lotes, primero el que vence antes; lo que no cubren los lotes (stock anterior a activarlos) sale sin
+     * lote. Devuelve el último movimiento.
+     */
+    private InventoryDtos.MovimientoResponse registrar(Long idArticulo, Long idAlmacen, Long idUbicacion,
+            TipoMovimiento tipo, BigDecimal cantidad, String motivo, String userEmail,
+            OrigenMovimiento origen, String referencia, String lote, java.time.LocalDate vencimiento) {
+        Articulo articulo = articuloRepository.findWithUnidadById(idArticulo)
+                .orElseThrow(() -> new NotFoundException("Artículo no encontrado con ID: " + idArticulo));
+        String loteLimpio = lote == null || lote.isBlank() ? null : lote.trim().toUpperCase();
+        if (!articulo.isControlaLote()) {
+            return registrarUno(articulo, idAlmacen, idUbicacion, tipo, cantidad, motivo, userEmail, origen, referencia,
+                    loteLimpio, vencimiento);
+        }
+        boolean entra = tipo == TipoMovimiento.ENTRADA || tipo == TipoMovimiento.AJUSTE_POSITIVO;
+        if (entra) {
+            if (loteLimpio == null) {
+                if (origen == OrigenMovimiento.MANUAL || referencia == null) {
+                    throw new BadRequestException("Indica el lote de " + articulo.getCodigo()
+                            + ": este artículo se controla por lote.");
+                }
+                loteLimpio = referencia;
+            }
+            return registrarUno(articulo, idAlmacen, idUbicacion, tipo, cantidad, motivo, userEmail, origen, referencia,
+                    loteLimpio, vencimiento);
+        }
+        if (loteLimpio != null) {
+            LoteStock elegido = loteStockRepository.buscar(articulo.getId(), idAlmacen, loteLimpio)
+                    .orElseThrow(() -> new NotFoundException("No hay un lote " + lote.trim() + " de "
+                            + articulo.getCodigo() + " en ese almacén."));
+            if (elegido.getCantidad().compareTo(cantidad) < 0) {
+                throw new ConflictException("El lote " + elegido.getLote() + " de " + articulo.getCodigo() + " tiene "
+                        + elegido.getCantidad().stripTrailingZeros().toPlainString() + "; no alcanza para "
+                        + cantidad.stripTrailingZeros().toPlainString() + ".");
+            }
+            return registrarUno(articulo, idAlmacen, idUbicacion, tipo, cantidad, motivo, userEmail, origen, referencia,
+                    elegido.getLote(), elegido.getFechaVencimiento());
+        }
+        BigDecimal falta = cantidad;
+        InventoryDtos.MovimientoResponse ultimo = null;
+        for (LoteStock l : loteStockRepository.conSaldoFefo(articulo.getId(), idAlmacen)) {
+            if (falta.signum() <= 0) {
+                break;
+            }
+            BigDecimal tomar = falta.min(l.getCantidad());
+            ultimo = registrarUno(articulo, idAlmacen, idUbicacion, tipo, tomar, motivo, userEmail, origen, referencia,
+                    l.getLote(), l.getFechaVencimiento());
+            falta = falta.subtract(tomar);
+        }
+        if (falta.signum() > 0) {
+            ultimo = registrarUno(articulo, idAlmacen, idUbicacion, tipo, falta, motivo, userEmail, origen, referencia,
+                    null, null);
+        }
+        return ultimo;
+    }
+
+    /** Lleva el saldo del lote junto con el del almacén (en PostgreSQL y en H2). */
+    private void moverLote(Articulo articulo, Almacen almacen, TipoMovimiento tipo, BigDecimal cantidad, String lote,
+            java.time.LocalDate vencimiento) {
+        if (!articulo.isControlaLote() || lote == null) {
+            return;
+        }
+        LoteStock saldo = loteStockRepository.buscar(articulo.getId(), almacen.getId(), lote)
+                .orElseGet(() -> new LoteStock(articulo, almacen, lote, vencimiento));
+        if (saldo.getFechaVencimiento() == null && vencimiento != null) {
+            saldo.setFechaVencimiento(vencimiento);
+        }
+        boolean entra = tipo == TipoMovimiento.ENTRADA || tipo == TipoMovimiento.AJUSTE_POSITIVO;
+        BigDecimal nuevo = entra ? saldo.getCantidad().add(cantidad) : saldo.getCantidad().subtract(cantidad);
+        saldo.setCantidad(nuevo.max(BigDecimal.ZERO));
+        loteStockRepository.save(saldo);
     }
 
     /** Disponible de un artículo en un almacén (cero si nunca tuvo stock). Lo usa la liberación de producción. */
@@ -243,12 +353,9 @@ public class InventoryService {
         return InventoryDtos.AlmacenResponse.from(almacen);
     }
 
-    private InventoryDtos.MovimientoResponse registrar(Long idArticulo, Long idAlmacen, Long idUbicacion,
+    private InventoryDtos.MovimientoResponse registrarUno(Articulo articulo, Long idAlmacen, Long idUbicacion,
             TipoMovimiento tipo, BigDecimal cantidad, String motivo, String userEmail,
-            OrigenMovimiento origen, String referencia) {
-        Articulo articulo = articuloRepository.findWithUnidadById(idArticulo)
-                .orElseThrow(() -> new NotFoundException("Artículo no encontrado con ID: " + idArticulo));
-
+            OrigenMovimiento origen, String referencia, String lote, java.time.LocalDate vencimiento) {
         Almacen almacen = almacenRepository.findById(idAlmacen)
                 .orElseThrow(() -> new NotFoundException("Almacén no encontrado con ID: " + idAlmacen));
 
@@ -285,7 +392,10 @@ public class InventoryService {
 
             MovimientoInventario mov = nuevoMovimiento(articulo, almacen, usuario, ubicacion, tipo, cantidad, motivo,
                     origen, referencia);
+            mov.setLote(lote);
+            mov.setFechaVencimiento(vencimiento);
             MovimientoInventario savedMov = movimientoInventarioRepository.saveAndFlush(mov);
+            moverLote(articulo, almacen, tipo, cantidad, lote, vencimiento);
             BigDecimal saldo = stockRepository.obtenerDisponible(articulo.getId(), almacen.getId());
             notificacionService.evaluarStockBajo(savedMov.getId(), articulo);
             return InventoryDtos.MovimientoResponse.from(savedMov, saldo == null ? BigDecimal.ZERO : saldo);
@@ -313,7 +423,10 @@ public class InventoryService {
 
         MovimientoInventario mov = nuevoMovimiento(articulo, almacen, usuario, ubicacion, tipo, cantidad, motivo,
                 origen, referencia);
+        mov.setLote(lote);
+        mov.setFechaVencimiento(vencimiento);
         MovimientoInventario savedMov = movimientoInventarioRepository.save(mov);
+        moverLote(articulo, almacen, tipo, cantidad, lote, vencimiento);
         notificacionService.evaluarStockBajo(savedMov.getId(), articulo);
         return InventoryDtos.MovimientoResponse.from(savedMov, stock.getCantidadDisponible());
     }

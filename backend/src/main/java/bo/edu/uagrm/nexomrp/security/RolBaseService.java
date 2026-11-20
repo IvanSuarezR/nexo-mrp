@@ -80,6 +80,12 @@ public class RolBaseService {
             new String[]{"PROVEEDORES", "EDITAR"},
             new String[]{"PROVEEDORES", "DESACTIVAR"},
 
+            // Órdenes de compra (Sprint 3, HU-26 a HU-29)
+            new String[]{"COMPRAS", "CONSULTAR"},
+            new String[]{"COMPRAS", "CREAR"},
+            new String[]{"COMPRAS", "APROBAR"},
+            new String[]{"COMPRAS", "RECIBIR"},
+
             // Órdenes de producción (Sprint 3, HU-30 a HU-33)
             new String[]{"PRODUCCION", "CONSULTAR"},
             new String[]{"PRODUCCION", "CREAR"},

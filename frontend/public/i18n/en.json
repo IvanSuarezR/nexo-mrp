@@ -43,7 +43,8 @@
     "Ajustes de la plataforma": "Platform settings",
     "Usuarios de plataforma": "Platform users",
     "Configuración": "Preferences",
-    "Órdenes de producción": "Production orders"
+    "Órdenes de producción": "Production orders",
+    "Órdenes de compra": "Purchase orders"
   },
   "CUSTOMIZATION": {
     "title": "Personalization",

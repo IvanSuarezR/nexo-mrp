@@ -66,6 +66,18 @@
     </div>
   }
 
+  <div class="flex gap-1 border-b border-line" role="tablist">
+    <button type="button" role="tab" [attr.aria-selected]="pestana() === 'saldos'" (click)="pestana.set('saldos')"
+      class="px-3 py-2 text-xs font-semibold border-b-2 -mb-px cursor-pointer"
+      [class]="pestana() === 'saldos' ? 'border-brand text-brand' : 'border-transparent text-muted hover:text-ink'">Saldos</button>
+    <button type="button" role="tab" [attr.aria-selected]="pestana() === 'lotes'" (click)="pestana.set('lotes')"
+      class="px-3 py-2 text-xs font-semibold border-b-2 -mb-px cursor-pointer"
+      [class]="pestana() === 'lotes' ? 'border-brand text-brand' : 'border-transparent text-muted hover:text-ink'">Lotes y vencimientos</button>
+  </div>
+
+  @if (pestana() === 'lotes') {
+    <app-lotes-panel />
+  } @else {
   <!-- ========================================================================= -->
   <!-- TARJETA DE FILTROS -->
   <!-- ========================================================================= -->
@@ -145,6 +157,8 @@
     (limpiarFiltros)="limpiarFiltros()"
     (crearNuevo)="abrirNuevoMovimiento()"
   />
+  }
+
 
   <!-- ========================================================================= -->
   <!-- MODALES FLOTANTES -->

@@ -21,6 +21,9 @@ import bo.edu.uagrm.nexomrp.security.UsuarioRepository;
 @Service
 @Transactional
 public class NotificacionService {
+    /** Cada aviso llega a quien puede abrir lo que avisa (el almacenero no ve el MRP, pero sí el stock). */
+    private static final String PERMISO_MRP = "MRP_CONSULTAR";
+    private static final String PERMISO_INVENTARIO = "INVENTARIO_CONSULTAR";
     /** Cada salida bajo el umbral deja un aviso en la lista; el teléfono suena una vez cada 12 horas por artículo. */
     private static final java.time.Duration SILENCIO_POR_ARTICULO = java.time.Duration.ofHours(12);
     private final NotificacionRepository notificacionRepository;
@@ -141,9 +144,10 @@ public class NotificacionService {
         String detalle = "El artículo %s tiene %s%s disponibles y su umbral de planificación es %s%s."
                 .formatted(articulo.getCodigo(), bo.edu.uagrm.nexomrp.common.Formato.numero(disponible), unidad,
                         bo.edu.uagrm.nexomrp.common.Formato.numero(umbral), unidad);
+        // Llega a quien ve el inventario: el almacén, compras, producción, planificación.
         crearParaDestinatarios(TipoNotificacion.STOCK_BAJO, severidad,
                 "Stock bajo: " + articulo.getCodigo(), detalle, articulo,
-                "INVENTARIO", referencia, "/articulos?articuloId=" + articulo.getId());
+                "INVENTARIO", referencia, "/articulos?articuloId=" + articulo.getId(), PERMISO_INVENTARIO, true);
     }
 
     /** Punto de integración con el cálculo MRP; admite reintentos sin duplicar el mismo mensaje. */
@@ -153,7 +157,7 @@ public class NotificacionService {
         String referencia = "MRP:" + corridaId + ":" + excepcionId;
         // Una corrida deja decenas de excepciones: van a la lista, y al teléfono llega un solo resumen.
         crearParaDestinatarios(TipoNotificacion.EXCEPCION_MRP, severidad, titulo, detalle,
-                articulo, "MRP", referencia, rutaDestino, null, false);
+                articulo, "MRP", referencia, rutaDestino, PERMISO_MRP, false);
     }
 
     /**
@@ -172,7 +176,7 @@ public class NotificacionService {
                 : "Revisa los mensajes de excepción de la corrida antes de liberar las órdenes.";
         crearParaDestinatarios(TipoNotificacion.EXCEPCION_MRP,
                 vencidas > 0 ? SeveridadNotificacion.CRITICA : SeveridadNotificacion.ADVERTENCIA,
-                titulo, detalle, null, "MRP", "MRP:" + corridaId + ":RESUMEN", "/mrp/ejecucion", null, true);
+                titulo, detalle, null, "MRP", "MRP:" + corridaId + ":RESUMEN", "/mrp/ejecucion", PERMISO_MRP, true);
     }
 
     /**
@@ -183,12 +187,6 @@ public class NotificacionService {
             String origen, String referencia, String rutaDestino, String permisoRequerido, boolean push) {
         crearParaDestinatarios(tipo, severidad, titulo, detalle, null, origen, referencia, rutaDestino,
                 permisoRequerido, push);
-    }
-
-    private void crearParaDestinatarios(TipoNotificacion tipo, SeveridadNotificacion severidad,
-            String titulo, String detalle, Articulo articulo, String origen,
-            String referencia, String rutaDestino) {
-        crearParaDestinatarios(tipo, severidad, titulo, detalle, articulo, origen, referencia, rutaDestino, null, true);
     }
 
     /**

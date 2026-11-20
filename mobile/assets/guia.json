@@ -184,13 +184,11 @@
       "preguntas": ["¿Cómo activo las notificaciones en el celular?", "No me llegan los avisos al teléfono"],
       "claves": ["aviso", "avisos", "notificacion", "notificaciones", "push", "llegan", "telefono", "celular", "activar", "prueba", "quiebre"],
       "pasos": [
-        "Toca **Ajustes** en la barra de abajo y busca **Avisos en este teléfono**.",
-        "Enciende **Recibir avisos** y, cuando Android lo pregunte, toca **Permitir**.",
-        "Toca **Enviar un aviso de prueba**: llega en unos segundos, aunque la app esté cerrada.",
-        "Te llegan los quiebres de stock, un resumen de cada corrida MRP oficial y, si apruebas compras, las órdenes por aprobar. El detalle queda en **Alertas**.",
-        "Si no llega, revisa que el teléfono no esté en **No molestar** y que la app tenga permiso de notificaciones. Al cerrar sesión el teléfono deja de recibir tus avisos."
+        "Los avisos se encienden solos al iniciar sesión. En Android 13 o más, la primera vez el teléfono pregunta si NexoMRP puede mostrar notificaciones: toca **Permitir**.",
+        "Te llega lo de tu rol: quiebres de stock y lotes por vencer si ves el inventario, el resumen de cada corrida MRP oficial si ves el MRP y las compras por aprobar si las apruebas. El detalle queda en **Alertas**.",
+        "Para probarlo, toca **Ajustes › Avisos en este teléfono › Enviar un aviso de prueba**: llega en unos segundos, aunque la app esté cerrada. Ahí también puedes apagarlos.",
+        "Si no llega, revisa que el teléfono no esté en **No molestar** y que la app tenga permiso de notificaciones. Si tu rol no ve alertas, Ajustes te lo dice. Al cerrar sesión el teléfono deja de recibir tus avisos."
       ],
-      "permisos": ["NOTIFICACIONES_CONSULTAR"],
       "modulo": "NOTIFICACIONES"
     },
     {

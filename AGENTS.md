@@ -7,7 +7,7 @@ comentarios y respuestas deben ir en español.
 > **Estado al 20/11/2026.** `main` es producción y `staging-main` la integración; cada paso a producción es un PR
 > `staging-main` → `main`. Están completos el Sprint 1, el Sprint 2, el Sprint Especial (HU-48…54) y el **Sprint 3** (todo el
 > alcance que faltaba: compras, producción, lotes, inventario físico, versiones de BOM, KPIs, IA, recepción y push en el celular,
-> librería de Python e inglés completo), con manual de usuario, app móvil y datos de demostración. Migraciones hasta `V63`.
+> librería de Python e inglés completo), con manual de usuario, app móvil y datos de demostración. Migraciones hasta `V65`.
 > Ver "Qué está hecho" abajo.
 
 ## Para retomar el trabajo (personas y asistentes de IA)

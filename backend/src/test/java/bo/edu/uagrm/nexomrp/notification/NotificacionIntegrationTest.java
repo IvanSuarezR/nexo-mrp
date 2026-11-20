@@ -86,8 +86,11 @@ class NotificacionIntegrationTest {
 
         Permiso consultar = permisoRepository.save(new Permiso("NOTIFICACIONES", "CONSULTAR"));
         Permiso editar = permisoRepository.save(new Permiso("NOTIFICACIONES", "EDITAR"));
+        // Cada aviso llega a quien puede abrir lo que avisa: el stock pide ver el inventario y el MRP, ver el MRP.
+        Permiso inventario = permisoRepository.save(new Permiso("INVENTARIO", "CONSULTAR"));
+        Permiso mrp = permisoRepository.save(new Permiso("MRP", "CONSULTAR"));
         Rol planificador = new Rol("PLANIFICADOR");
-        planificador.setPermisos(Set.of(consultar, editar));
+        planificador.setPermisos(Set.of(consultar, editar, inventario, mrp));
         planificador = rolRepository.save(planificador);
         Rol comprador = rolRepository.save(new Rol("COMPRADOR"));
 

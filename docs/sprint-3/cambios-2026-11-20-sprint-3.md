@@ -76,6 +76,7 @@ inglés), la [ruta de presentación](../entregables/ruta-sprint-2-y-especial.md)
   de prueba desde producción: hay que iniciar sesión en la app con una cuenta que vea alertas (el asistente no escribe claves
   en producción). Contra el backend local, los avisos llegaron al teléfono (ver
   [hu45-46](movil/hu45-46-recepcion-y-push.md#app-131-20112026-tras-probar-contra-la-nube)).
-- **App 1.3.1:** líneas por semana con su fecha, confirmación antes de descartar lo anotado e ícono de los avisos.
+- **App 1.3.1 y 1.3.2:** líneas por semana con su fecha, confirmación antes de descartar lo anotado, ícono de los avisos y
+  avisos para todas las cuentas: se encienden al iniciar sesión y están en los Ajustes de todos (`V65`).
 - Mensajes armados por el servidor (errores de validación, respuestas del asistente) siguen en español con la web en inglés.
 - Jira: mover las tarjetas SCRUM-140 a SCRUM-174 (el conector no tiene permiso desde aquí).

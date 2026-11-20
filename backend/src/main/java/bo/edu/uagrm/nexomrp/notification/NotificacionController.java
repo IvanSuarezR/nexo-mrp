@@ -38,9 +38,12 @@ public class NotificacionController {
         this.usuarioRepository = usuarioRepository;
     }
 
-    /** HU-46: el teléfono se registra al iniciar sesión para recibir los avisos de esta cuenta. */
+    /**
+     * HU-46: el teléfono se registra al iniciar sesión para recibir los avisos de esta cuenta. Cualquier cuenta puede
+     * registrarlo, como en cualquier app; qué avisos le llegan lo deciden sus permisos (ver alertas y el tema).
+     */
     @PostMapping("/dispositivos")
-    @PreAuthorize("hasAuthority('PERMISO_NOTIFICACIONES_CONSULTAR')")
+    @PreAuthorize("isAuthenticated()")
     public PushService.EstadoPush registrarDispositivo(Authentication auth,
             @Valid @RequestBody NotificacionDtos.DispositivoRequest request) {
         return pushService.registrar(resolverUsuarioId(auth), request.token(), request.plataforma());
@@ -48,20 +51,20 @@ public class NotificacionController {
 
     /** Al cerrar sesión o apagar los avisos en el teléfono. El token va en el cuerpo, nunca en la dirección. */
     @PostMapping("/dispositivos/quitar")
-    @PreAuthorize("hasAuthority('PERMISO_NOTIFICACIONES_CONSULTAR')")
+    @PreAuthorize("isAuthenticated()")
     public PushService.EstadoPush quitarDispositivo(Authentication auth,
             @Valid @RequestBody NotificacionDtos.DispositivoRequest request) {
         return pushService.quitar(resolverUsuarioId(auth), request.token());
     }
 
     @GetMapping("/dispositivos")
-    @PreAuthorize("hasAuthority('PERMISO_NOTIFICACIONES_CONSULTAR')")
+    @PreAuthorize("isAuthenticated()")
     public PushService.EstadoPush estadoDispositivos(Authentication auth) {
         return pushService.estado(resolverUsuarioId(auth));
     }
 
     @PostMapping("/dispositivos/prueba")
-    @PreAuthorize("hasAuthority('PERMISO_NOTIFICACIONES_CONSULTAR')")
+    @PreAuthorize("isAuthenticated()")
     public PushService.PruebaPush probarDispositivos(Authentication auth) {
         return pushService.probar(resolverUsuarioId(auth));
     }

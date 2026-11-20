@@ -22,8 +22,10 @@ Antes no había ningún aviso fuera de la pantalla, y las alertas solo llegaban 
 - **Firebase Cloud Messaging (API HTTP v1)**. La app pide el permiso de Android y registra el token del teléfono en la cuenta
   (**Ajustes › Avisos en este teléfono › Recibir avisos**); al cerrar sesión lo quita, y el teléfono deja de recibir los avisos de
   esa persona. **Enviar un aviso de prueba** comprueba la cadena completa.
-- **Quién recibe**: por permiso, no por nombre de rol (las empresas crean roles propios): quien tiene `NOTIFICACIONES_CONSULTAR` y,
-  según el aviso, el permiso del tema (por ejemplo `COMPRAS_APROBAR` para *Compra por aprobar*, `INVENTARIO_CONSULTAR` para lotes).
+- **Quién recibe**: por permiso, no por nombre de rol (las empresas crean roles propios): quien tiene `NOTIFICACIONES_CONSULTAR` y
+  el permiso del tema, para que cada aviso llegue a quien puede abrir lo que avisa: `INVENTARIO_CONSULTAR` para el stock bajo y los
+  lotes, `MRP_CONSULTAR` para el resumen de la corrida, `COMPRAS_APROBAR` para *Compra por aprobar*. Desde el 20/11 (`V65`) el
+  Almacenero, el Comprador y el Jefe de producción también ven alertas (antes solo el Administrador y el Planificador).
 - **Qué llega al teléfono**: quiebres de stock (con 12 horas de silencio por artículo), **un solo resumen por corrida oficial del
   MRP** (no una notificación por excepción: antes eran decenas), compras por aprobar, lotes por vencer y anomalías. El detalle de
   cada excepción sigue en **Alertas**.
@@ -65,6 +67,24 @@ en el teléfono de Rosa al enviarla Carla; al cerrar sesión se borra el registr
 del mismo artículo, una por semana. En producción, la app 1.3.0 inicia sesión, lista y abre las órdenes y anota (sin
 registrar); el envío push desde la nube queda listo con el permiso de Firebase dado el 20/11, pero no se probó en el
 teléfono porque requiere iniciar sesión allí.
+
+## App 1.3.2: avisos para todas las cuentas, sin pasos a mano
+
+Pedido del Scrum Master: el permiso debe aparecer como en cualquier app, y los avisos deben estar en los Ajustes de todos.
+
+- Al iniciar sesión, la app registra el teléfono con cualquier cuenta (antes, solo si el rol veía alertas). En Android 13 o más
+  el sistema pregunta una vez si NexoMRP puede mostrar notificaciones; en Android 12 o menos ya están permitidas (el teléfono
+  del equipo es Android 11: no pregunta y el registro ocurre solo).
+- **Avisos en este teléfono** aparece en los Ajustes de todas las cuentas. Si el plan no incluye avisos, lo dice; si el rol no
+  ve alertas, explica que el administrador puede darle el permiso.
+- El backend acepta el registro y el aviso de prueba de cualquier cuenta (`isAuthenticated()`); lo que llega lo siguen
+  decidiendo los permisos.
+- `V65__avisos_para_todos_los_roles.sql` da `NOTIFICACIONES_CONSULTAR` y `_EDITAR` al Almacenero, el Comprador y el Jefe de
+  producción. Es `V65` y no `V62` (el número reservado de HU-46) porque en producción ya estaba aplicada `V63`.
+
+Probado en el teléfono contra el backend local, con la app instalada de cero: Luis (Almacenero) quedó registrado al entrar, sin
+tocar nada; no recibió el resumen de una corrida MRP (no ve el MRP) y sí **Stock bajo: MP-ESP-002**; Mónica (rol propio sin
+alertas) ve la sección con la explicación y recibe el aviso de prueba.
 
 ## Datos y API
 

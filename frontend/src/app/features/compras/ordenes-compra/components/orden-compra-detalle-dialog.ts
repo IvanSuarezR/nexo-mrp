@@ -20,6 +20,7 @@ interface LineaRecepcion {
   unidad: string | null;
   pendiente: number;
   cantidad: number;
+  controlaLote: boolean;
   lote: string;
   vence: string;
 }
@@ -150,7 +151,7 @@ interface LineaRecepcion {
                   class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink" />
               </div>
             </div>
-            <p class="text-meta text-muted">Viene con lo pendiente; corrige lo que llegó. El lote es obligatorio en los artículos que se controlan por lote.</p>
+            <p class="text-meta text-muted">Viene con lo pendiente; corrige lo que llegó. Lote y vencimiento solo en los artículos que se controlan por lote.</p>
             <div class="rounded-xl border border-line overflow-hidden">
               <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-[0.8125rem] min-w-[660px]">
@@ -166,10 +167,14 @@ interface LineaRecepcion {
                         <td class="py-2 px-3"><p-inputnumber [inputId]="'rc-cant-' + l.lineaId" [ngModel]="l.cantidad" (ngModelChange)="cambiar(i, 'cantidad', $event)"
                           [min]="0" [max]="l.pendiente" [maxFractionDigits]="4" locale="es-BO" size="small" inputStyleClass="w-28 text-right"
                           [ariaLabel]="'Cantidad recibida de ' + l.codigo" /></td>
-                        <td class="py-2 px-3"><input type="text" maxlength="60" [ngModel]="l.lote" (ngModelChange)="cambiar(i, 'lote', $event)"
-                          [attr.aria-label]="'Lote de ' + l.codigo" class="w-28 h-8 px-2 bg-slate-50 border border-line rounded-lg text-xs uppercase" /></td>
-                        <td class="py-2 px-3"><input type="date" [ngModel]="l.vence" (ngModelChange)="cambiar(i, 'vence', $event)"
-                          [attr.aria-label]="'Vencimiento de ' + l.codigo" class="w-32 h-8 px-2 bg-slate-50 border border-line rounded-lg text-xs font-mono" /></td>
+                        @if (l.controlaLote) {
+                          <td class="py-2 px-3"><input type="text" maxlength="60" [ngModel]="l.lote" (ngModelChange)="cambiar(i, 'lote', $event)"
+                            [attr.aria-label]="'Lote de ' + l.codigo" placeholder="Obligatorio" class="w-28 h-8 px-2 bg-slate-50 border border-line rounded-lg text-xs uppercase" /></td>
+                          <td class="py-2 px-3"><input type="date" [ngModel]="l.vence" (ngModelChange)="cambiar(i, 'vence', $event)"
+                            [attr.aria-label]="'Vencimiento de ' + l.codigo" class="w-32 h-8 px-2 bg-slate-50 border border-line rounded-lg text-xs font-mono" /></td>
+                        } @else {
+                          <td colspan="2" class="py-2 px-3 text-meta text-muted">Sin control de lote</td>
+                        }
                       </tr>
                     }
                   </tbody>
@@ -324,6 +329,7 @@ export class OrdenCompraDetalleDialog {
           unidad: l.unidad,
           pendiente: l.cantidadPendiente,
           cantidad: l.cantidadPendiente,
+          controlaLote: l.controlaLote,
           lote: '',
           vence: '',
         })),

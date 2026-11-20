@@ -29,6 +29,9 @@ String formatoCantidad(double cantidad) {
   return '${cantidad < 0 ? '-' : ''}$miles$decimales';
 }
 
+/// Total para un resumen, redondeado a dos decimales: 25.018,9562 → 25.018,96.
+String formatoTotal(double cantidad) => formatoCantidad((cantidad * 100).roundToDouble() / 100);
+
 /// "1 usuario", "3 usuarios"; el plural se indica cuando no basta con agregar "s".
 String contar(int cantidad, String singular, [String? plural]) =>
     '$cantidad ${cantidad == 1 ? singular : plural ?? '${singular}s'}';
@@ -46,6 +49,11 @@ String etiqueta(String codigo) {
     'JEFE_PRODUCCION': 'Jefe de producción',
     'SIMULACION': 'Simulación',
     'PRODUCCION': 'Producción',
+    'CRITICA': 'Crítica',
+    'EXCEPCION_MRP': 'Excepción MRP',
+    'ANOMALIA': 'Anomalía',
+    'RECEPCION_COMPRA': 'Recepción de compra',
+    'INVENTARIO_FISICO': 'Inventario físico',
   };
   final conocida = conocidas[codigo];
   if (conocida != null) return conocida;
@@ -249,7 +257,10 @@ class VistaRemotaState<T> extends State<VistaRemota<T>> {
 
   Future<void> recargar() async {
     final futuro = _pedir();
-    setState(() => _futuro = futuro);
+    // Con llaves: una flecha devolvería el Future y, en depuración, setState lo rechaza sin redibujar.
+    setState(() {
+      _futuro = futuro;
+    });
     try {
       await futuro;
     } catch (_) {

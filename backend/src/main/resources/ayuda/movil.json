@@ -163,6 +163,37 @@
       "modulo": "NOTIFICACIONES"
     },
     {
+      "id": "recibir-compra",
+      "titulo": "Recibir una compra escaneando",
+      "preguntas": ["¿Cómo recibo una orden de compra?", "Llegó el pedido del proveedor, ¿cómo lo registro?", "¿Dónde pongo el lote y el vencimiento de lo que llegó?"],
+      "claves": ["recibir", "recibo", "recepcion", "compra", "orden", "proveedor", "llego", "llegada", "lote", "vencimiento", "parcial"],
+      "pasos": [
+        "En el inicio toca **Recibir compras**: están las órdenes aprobadas que esperan mercadería, con las atrasadas marcadas.",
+        "Toca la orden y elige el **Almacén que recibe**.",
+        "Toca **Escanear** y apunta a la etiqueta de cada artículo (o **Escribir** su código). Si no es de la orden, el teléfono vibra y te avisa.",
+        "Corrige la **Cantidad recibida** si llegó menos. En los artículos con lote escribe el **Lote** y, si tiene, la **Fecha de vencimiento**; toca **Anotar**.",
+        "Si llegó todo, **Recibir todo** anota lo pendiente de los artículos sin lote. Toca **Registrar recepción**: entra al inventario y la orden queda recibida completa o en parte."
+      ],
+      "pantalla": "recepciones",
+      "permisos": ["COMPRAS_RECIBIR"],
+      "modulo": "PROVEEDORES"
+    },
+    {
+      "id": "avisos-telefono",
+      "titulo": "Recibir avisos en el teléfono",
+      "preguntas": ["¿Cómo activo las notificaciones en el celular?", "No me llegan los avisos al teléfono"],
+      "claves": ["aviso", "avisos", "notificacion", "notificaciones", "push", "llegan", "telefono", "celular", "activar", "prueba", "quiebre"],
+      "pasos": [
+        "Toca **Ajustes** en la barra de abajo y busca **Avisos en este teléfono**.",
+        "Enciende **Recibir avisos** y, cuando Android lo pregunte, toca **Permitir**.",
+        "Toca **Enviar un aviso de prueba**: llega en unos segundos, aunque la app esté cerrada.",
+        "Te llegan los quiebres de stock, un resumen de cada corrida MRP oficial y, si apruebas compras, las órdenes por aprobar. El detalle queda en **Alertas**.",
+        "Si no llega, revisa que el teléfono no esté en **No molestar** y que la app tenga permiso de notificaciones. Al cerrar sesión el teléfono deja de recibir tus avisos."
+      ],
+      "permisos": ["NOTIFICACIONES_CONSULTAR"],
+      "modulo": "NOTIFICACIONES"
+    },
+    {
       "id": "preguntar-reportes",
       "titulo": "Preguntar a los reportes con tus palabras",
       "preguntas": ["¿Cómo pregunto qué me falta comprar?", "¿Cómo saco un reporte hablando?", "¿Cuánto vale mi inventario?"],
@@ -499,8 +530,9 @@
       "claves": ["celular", "telefono", "movil", "app", "aplicacion", "web", "diferencia", "ventaja", "funciones"],
       "pasos": [
         "Escanear códigos de barras y QR con la cámara, o leerlos desde una foto, sin escribir códigos a mano.",
-        "Registrar entradas, salidas y ajustes en el mismo almacén; el teléfono vibra al leer y al fallar.",
+        "Registrar entradas, salidas y ajustes en el mismo almacén, y recibir las compras del proveedor escaneando cada artículo; el teléfono vibra al leer y al fallar.",
         "Consultar existencias, artículos, pedidos, corridas MRP y alertas donde estés, y preguntar por tus datos con Preguntar (plan Avanzado).",
+        "Recibir avisos aunque la app esté cerrada: quiebres de stock, el resumen de cada corrida MRP y las compras por aprobar.",
         "Registrar artículos y pedidos y ejecutar el MRP, si tu rol lo permite.",
         "Tu sesión queda guardada cifrada en el teléfono; la app usa los colores y el logo de tu empresa y tiene su propio modo oscuro."
       ],

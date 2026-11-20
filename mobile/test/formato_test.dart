@@ -8,6 +8,10 @@ void main() {
     expect(formatoCantidad(12.5), '12,5');
     expect(formatoCantidad(0.125), '0,125');
     expect(formatoCantidad(-1500.5), '-1.500,5');
+    expect(formatoTotal(25018.9562), '25.018,96');
+    expect(etiqueta('CRITICA'), 'Crítica');
+    expect(etiqueta('ADVERTENCIA'), 'Advertencia');
+    expect(formatoTotal(24657.05), '24.657,05');
   });
 
   test('en un campo van sin separador de miles, para poder editarlas', () {

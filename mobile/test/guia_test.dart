@@ -49,6 +49,9 @@ void main() {
     expect(guia.buscar('como cargo la receta de un producto', admin).first.id, 'crear-bom');
     // Gana el tema que explica más de la pregunta: "logo" pesa más que el verbo "cambiar".
     expect(guia.buscar('como cambio el logo', admin).first.id, 'personalizar');
+    expect(guia.buscar('llegó el pedido del proveedor, como lo recibo', admin).first.id, 'recibir-compra');
+    expect(guia.buscar('donde pongo el lote de lo que llego', admin).first.id, 'recibir-compra');
+    expect(guia.buscar('no me llegan las notificaciones al celular', admin).first.id, 'avisos-telefono');
   });
 
   test('la bienvenida sugiere tareas del usuario y lo propio del celular', () {

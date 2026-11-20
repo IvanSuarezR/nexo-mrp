@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'pantallas/inicio.dart';
 import 'pantallas/login.dart';
@@ -62,6 +63,8 @@ class _NexoMrpAppState extends State<NexoMrpApp> {
       SnackBar(
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 8),
+        // Con "Ver", Flutter la dejaría fija hasta tocarla y taparía la pantalla; el aviso sigue en Alertas.
+        persist: false,
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -96,6 +99,10 @@ class _NexoMrpAppState extends State<NexoMrpApp> {
           navigatorKey: _navegador,
           scaffoldMessengerKey: _mensajes,
           debugShowCheckedModeBanner: false,
+          // Español de Bolivia: fechas, "Cancelar/Aceptar" del selector y textos de accesibilidad.
+          locale: const Locale('es', 'BO'),
+          supportedLocales: const [Locale('es', 'BO'), Locale('es')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
           theme: temaDe(sesion.apariencia, Brightness.light),
           darkTheme: temaDe(sesion.apariencia, Brightness.dark),
           themeMode: sesion.modoTema,

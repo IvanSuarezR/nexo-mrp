@@ -227,3 +227,60 @@ class Empresa {
   /// Espera algo del Super Admin: un pago por verificar o una suscripción que no está activa.
   bool get porAtender => pagoPorVerificar || estado != 'ACTIVA';
 }
+
+/// Línea de una orden de compra aprobada que falta recibir.
+class LineaOrdenCompra {
+  LineaOrdenCompra.desdeJson(Map<String, dynamic> json)
+      : id = json['id'] as int,
+        articuloId = json['articuloId'] as int,
+        codigo = (json['articuloCodigo'] ?? '').toString(),
+        descripcion = (json['articuloDescripcion'] ?? '').toString(),
+        unidad = (json['unidad'] ?? '').toString(),
+        cantidad = _numero(json['cantidad']),
+        recibida = _numero(json['cantidadRecibida']),
+        pendiente = _numero(json['cantidadPendiente']),
+        controlaLote = json['controlaLote'] == true;
+
+  final int id;
+  final int articuloId;
+  final String codigo;
+  final String descripcion;
+  final String unidad;
+  final double cantidad;
+  final double recibida;
+  final double pendiente;
+  final bool controlaLote;
+}
+
+/// Orden de compra aprobada o recibida en parte: lo que el almacén espera.
+class OrdenCompra {
+  OrdenCompra.desdeJson(Map<String, dynamic> json)
+      : id = json['id'] as int,
+        codigo = (json['codigo'] ?? '').toString(),
+        proveedor = (json['proveedor'] ?? '').toString(),
+        estado = (json['estado'] ?? '').toString(),
+        fechaEntrega = _fecha(json['fechaEntrega']),
+        atrasada = json['atrasada'] == true,
+        lineas = ((json['lineas'] as List?) ?? const [])
+            .map((l) => LineaOrdenCompra.desdeJson(l as Map<String, dynamic>))
+            .toList();
+
+  final int id;
+  final String codigo;
+  final String proveedor;
+  final String estado;
+  final DateTime? fechaEntrega;
+  final bool atrasada;
+  final List<LineaOrdenCompra> lineas;
+
+  List<LineaOrdenCompra> get pendientes => lineas.where((l) => l.pendiente > 0).toList();
+
+  /// La línea del artículo escaneado, por código (sin distinguir mayúsculas ni espacios).
+  LineaOrdenCompra? lineaDe(String codigo) {
+    final buscado = codigo.trim().toUpperCase();
+    for (final linea in pendientes) {
+      if (linea.codigo.toUpperCase() == buscado) return linea;
+    }
+    return null;
+  }
+}

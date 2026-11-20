@@ -20,14 +20,14 @@ public final class ComprasDtos {
     public record LineaResponse(Long id, Long articuloId, String articuloCodigo, String articuloDescripcion,
             String unidad, BigDecimal cantidad, BigDecimal precioUnitario, BigDecimal importe,
             BigDecimal cantidadRecibida, BigDecimal cantidadPendiente, LocalDate fechaRequerida,
-            Long ordenPlanificadaId) {
+            Long ordenPlanificadaId, boolean controlaLote) {
 
         static LineaResponse from(OrdenCompraLinea l) {
             return new LineaResponse(l.getId(), l.getArticulo().getId(), l.getArticulo().getCodigo(),
                     l.getArticulo().getDescripcion(),
                     l.getArticulo().getUnidadMedida() != null ? l.getArticulo().getUnidadMedida().getSimbolo() : null,
                     l.getCantidad(), l.getPrecioUnitario(), l.importe(), l.getCantidadRecibida(), l.pendiente(),
-                    l.getFechaRequerida(), l.getOrdenPlanificadaId());
+                    l.getFechaRequerida(), l.getOrdenPlanificadaId(), l.getArticulo().isControlaLote());
         }
     }
 

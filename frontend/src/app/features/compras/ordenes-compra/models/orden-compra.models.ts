@@ -20,6 +20,8 @@ export interface LineaOrdenCompra {
   cantidadPendiente: number;
   fechaRequerida: string | null;
   ordenPlanificadaId: number | null;
+  /** El artículo se controla por lote: al recibirlo hay que indicar el lote. */
+  controlaLote: boolean;
 }
 
 export interface OrdenCompra {

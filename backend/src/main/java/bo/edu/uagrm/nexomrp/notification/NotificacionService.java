@@ -136,9 +136,11 @@ public class NotificacionService {
         SeveridadNotificacion severidad = disponible.compareTo(parametros.getStockSeguridad()) <= 0
                 ? SeveridadNotificacion.CRITICA : SeveridadNotificacion.ADVERTENCIA;
         String referencia = "MOVIMIENTO_INVENTARIO:" + movimientoId;
-        String detalle = "El artículo %s tiene %s unidades disponibles y su umbral de planificación es %s."
-                .formatted(articulo.getCodigo(), disponible.stripTrailingZeros().toPlainString(),
-                        umbral.stripTrailingZeros().toPlainString());
+        // Cifras como se leen en Bolivia (0,2 y no 0.2), con la unidad del artículo.
+        String unidad = articulo.getUnidadMedida() != null ? " " + articulo.getUnidadMedida().getSimbolo() : " unidades";
+        String detalle = "El artículo %s tiene %s%s disponibles y su umbral de planificación es %s%s."
+                .formatted(articulo.getCodigo(), bo.edu.uagrm.nexomrp.common.Formato.numero(disponible), unidad,
+                        bo.edu.uagrm.nexomrp.common.Formato.numero(umbral), unidad);
         crearParaDestinatarios(TipoNotificacion.STOCK_BAJO, severidad,
                 "Stock bajo: " + articulo.getCodigo(), detalle, articulo,
                 "INVENTARIO", referencia, "/articulos?articuloId=" + articulo.getId());

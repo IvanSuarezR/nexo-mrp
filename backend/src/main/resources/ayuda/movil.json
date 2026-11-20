@@ -221,6 +221,18 @@
       "alcance": "plataforma"
     },
     {
+      "id": "avisos-plataforma",
+      "titulo": "Avisos del Super Admin en el teléfono",
+      "preguntas": ["¿Me llega un aviso cuando hay un pago por verificar?", "¿Cómo sé que se registró una empresa nueva?"],
+      "claves": ["aviso", "avisos", "notificacion", "notificaciones", "push", "llega", "telefono", "nueva", "registro", "verificar"],
+      "pasos": [
+        "Los avisos se encienden solos al iniciar sesión. En Android 13 o más, toca **Permitir** cuando el teléfono lo pregunte.",
+        "Te llega **Pago por verificar** cuando una empresa paga con QR o transferencia y falta aprobarlo, y **Empresa nueva** cuando una empresa se registra.",
+        "Tocar el aviso abre **Pagos** o **Empresas**. Para probarlo: **Ajustes › Avisos en este teléfono › Enviar un aviso de prueba**."
+      ],
+      "alcance": "plataforma"
+    },
+    {
       "id": "crear-empresa",
       "titulo": "Crear una empresa con su Admin",
       "preguntas": ["¿Cómo creo una empresa?", "¿Cómo doy de alta a un cliente?"],

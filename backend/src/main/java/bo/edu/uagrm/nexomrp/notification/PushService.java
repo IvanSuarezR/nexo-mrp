@@ -44,6 +44,16 @@ public class PushService {
     /** Registra el teléfono para la cuenta; si el token ya era de otra cuenta, pasa a esta. */
     @Transactional
     public EstadoPush registrar(Long idUsuario, String token, String plataforma) {
+        return registrarEn(TenantContext.requireTenantId(), idUsuario, token, plataforma);
+    }
+
+    /** El teléfono del Super Admin, que recibe los avisos de la plataforma y no es de ninguna empresa. */
+    @Transactional
+    public EstadoPush registrarPlataforma(Long idUsuario, String token, String plataforma) {
+        return registrarEn(null, idUsuario, token, plataforma);
+    }
+
+    private EstadoPush registrarEn(Long empresa, Long idUsuario, String token, String plataforma) {
         String limpio = token == null ? "" : token.trim();
         if (limpio.length() < 20 || limpio.length() > 512) {
             throw new BadRequestException("El identificador del teléfono no es válido.");
@@ -52,7 +62,6 @@ public class PushService {
         if (!PLATAFORMAS.contains(tipo)) {
             throw new BadRequestException("Plataforma no reconocida: " + plataforma);
         }
-        Long empresa = TenantContext.requireTenantId();
         dispositivos.findByToken(limpio).ifPresentOrElse(
                 existente -> existente.reasignar(empresa, idUsuario, tipo),
                 () -> dispositivos.save(new DispositivoPush(empresa, idUsuario, limpio, tipo)));
@@ -75,12 +84,15 @@ public class PushService {
 
     /** Aviso de prueba a los teléfonos de la propia cuenta; responde cuántos lo recibieron de Firebase. */
     public PruebaPush probar(Long idUsuario) {
+        return probar(idUsuario, "Si lo ves, este teléfono recibe las alertas de quiebres y del MRP.", "/notificaciones");
+    }
+
+    public PruebaPush probar(Long idUsuario, String cuerpo, String ruta) {
         List<DispositivoPush> propios = dispositivos.findByIdUsuarioIn(List.of(idUsuario));
         if (!enviador.activo() || propios.isEmpty()) {
             return new PruebaPush(enviador.activo(), propios.size(), 0);
         }
-        int enviados = entregar(propios, new MensajePush("Aviso de prueba de NexoMRP",
-                "Si lo ves, este teléfono recibe las alertas de quiebres y del MRP.", "/notificaciones", true));
+        int enviados = entregar(propios, new MensajePush("Aviso de prueba de NexoMRP", cuerpo, ruta, true));
         return new PruebaPush(true, propios.size(), enviados);
     }
 

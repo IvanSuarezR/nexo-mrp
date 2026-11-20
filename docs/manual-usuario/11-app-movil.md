@@ -110,7 +110,8 @@ muestra el precio, los límites y las empresas de cada plan; se editan en la web
 
 
 El Super Admin ve en el Inicio las cifras de la plataforma (**Empresas**, **Activas** y **Pagos por
-verificar**) y la opción **Empresas**: la cantidad de empresas, las activas y las **por atender**
+verificar**; cada pago por verificar y cada empresa nueva le llegan también como aviso al teléfono,
+[11.12](#1112-avisos-en-el-teléfono)) y la opción **Empresas**: la cantidad de empresas, las activas y las **por atender**
 (con un pago por verificar o una suscripción que no está activa), y cada empresa con su NIT, plan,
 estado, vencimiento y consumo. Las que esperan algo de ti aparecen primero.
 
@@ -190,7 +191,12 @@ En **Ajustes › Avisos en este teléfono** puedes apagarlos o tocar **Enviar un
 unos segundos. Si tu rol no tiene el permiso de ver alertas, ahí mismo te lo dice: el administrador puede
 dártelo en **Roles y permisos**.
 
-Si la app está abierta, el aviso aparece abajo con **Ver**, que abre las alertas. Si no llega, revisa que
-el teléfono no esté en **No molestar** y que la app tenga permiso de notificaciones. Al cerrar sesión, el
-teléfono deja de recibir tus avisos.
+El aviso aparece igual con la app abierta o cerrada: arriba de la pantalla y en la bandeja del teléfono. Tocarlo
+abre **Alertas** (al Super Admin, **Pagos** o **Empresas**). Si no llega, revisa que el teléfono no esté en
+**No molestar** y que la app tenga permiso de notificaciones. Al cerrar sesión, el teléfono deja de recibir tus
+avisos.
+
+**El Super Admin** también recibe avisos, los de la plataforma: **Pago por verificar** cuando una empresa paga con
+QR o transferencia y falta aprobarlo, y **Empresa nueva** cuando una empresa se registra. Se encienden igual al
+iniciar sesión, y su **Enviar un aviso de prueba** está en los mismos Ajustes.
 

@@ -77,5 +77,8 @@ inglés), la [ruta de presentación](../entregables/ruta-sprint-2-y-especial.md)
   Android, canal `nexomrp_alertas`, con la "N" en la barra de estado).
 - **App 1.3.1 y 1.3.2:** líneas por semana con su fecha, confirmación antes de descartar lo anotado, ícono de los avisos y
   avisos para todas las cuentas: se encienden al iniciar sesión y están en los Ajustes de todos (`V65`).
+- **App 1.3.3:** el aviso aparece en la bandeja también con la app abierta, se limpia al cerrar sesión, y el Super Admin
+  recibe **Pago por verificar** y **Empresa nueva** (`V66`). Probado por rol en el teléfono
+  ([hu45-46](movil/hu45-46-recepcion-y-push.md#app-133-el-aviso-con-la-app-abierta-el-super-admin-y-prueba-por-roles)).
 - Mensajes armados por el servidor (errores de validación, respuestas del asistente) siguen en español con la web en inglés.
 - Jira: mover las tarjetas SCRUM-140 a SCRUM-174 (el conector no tiene permiso desde aquí).

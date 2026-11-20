@@ -180,7 +180,7 @@ class _AvisosTelefonoState extends State<_AvisosTelefono> {
     final sesion = SesionAlcance.leer(context);
     setState(() => _ocupado = true);
     try {
-      final r = await sesion.api.post('/api/notificaciones/dispositivos/prueba', {}) as Map<String, dynamic>;
+      final r = await sesion.api.post('${sesion.rutaAvisos}/prueba', {}) as Map<String, dynamic>;
       if (!mounted) return;
       final enviados = (r['enviados'] as num?)?.toInt() ?? 0;
       avisar(
@@ -211,8 +211,10 @@ class _AvisosTelefonoState extends State<_AvisosTelefono> {
         Text('Avisos en este teléfono', style: tema.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
         const SizedBox(height: 4),
         Text(
-          'Quiebres de stock, el resumen de cada corrida MRP y las compras por aprobar, según tu rol, aunque la app '
-          'esté cerrada.',
+          sesion.usuario?.esSuperAdmin == true
+              ? 'Pagos por verificar y empresas nuevas, aunque la app esté cerrada.'
+              : 'Quiebres de stock, el resumen de cada corrida MRP y las compras por aprobar, según tu rol, aunque la '
+                  'app esté cerrada.',
           style: TextStyle(color: esquema.onSurfaceVariant, fontSize: 13),
         ),
         const SizedBox(height: 10),
@@ -257,7 +259,7 @@ class _AvisosTelefonoState extends State<_AvisosTelefono> {
             ],
           ),
         ),
-        if (sesion.planConAvisos && !sesion.puedeRecibirAvisos)
+        if (sesion.planConAvisos && !sesion.puedeRecibirAvisos && sesion.usuario?.esSuperAdmin != true)
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
             child: Text(

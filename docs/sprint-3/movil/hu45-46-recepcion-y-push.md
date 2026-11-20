@@ -62,3 +62,6 @@ lo borra, `GET` lista los del usuario y `POST /prueba` envía el aviso de prueba
   sin almacén, lista vacía, modo oscuro. Push: aviso de prueba con la app abierta y cerrada, resumen de la corrida
   MRP-20261120-024853 (35 excepciones en un solo aviso) y quiebre de MP-HIL-001, comprobados en la bandeja de Android
   (`dumpsys notification`, canal `nexomrp_alertas`).
+- En producción (20/11/2026): el backend arranca con los avisos activos en `grupo8-mrp-895d3`. Para que Firebase acepte los
+  envíos, la cuenta de servicio de Cloud Run necesita el rol de envío en ese proyecto; el comando está en
+  [deploy-gcp.md](../../despliegue/deploy-gcp.md#servicio-de-ia-y-avisos-push-sprint-3).

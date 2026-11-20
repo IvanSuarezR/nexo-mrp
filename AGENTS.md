@@ -64,7 +64,7 @@ comentarios y respuestas deben ir en español.
 | Sprint 2 (HU-16…23, 25, 37, 38, 40, 42) | Completo, backend y UI |
 | Sprint Especial (HU-48…54) | Completo; la librería de Python del requisito 4 (`scripts/analitica/`) se integró en el Sprint 3 y usa la corrida oficial vigente |
 | Consola del Super Admin | Empresas, miembros, planes, pagos, ajustes y bitácoras (04/11) |
-| Sprint 3 (HU-09, 14, 15, 24, 26–36, 39, 45, 46; requisitos 4 y 5) | Completo en las ramas `feature/sp3-…`: órdenes de compra con aprobación, recepción y evaluación; órdenes de producción con liberación, cierre y mermas; lotes FEFO e inventario físico; versiones de BOM; KPIs; simulación comparada; pronóstico, parámetros y anomalías con IA (servicio de Python); recepción y avisos push en el celular; búsqueda con IA ampliada; la web completa en inglés |
+| Sprint 3 (HU-09, 14, 15, 24, 26–36, 39, 45, 46; requisitos 4 y 5) | Completo y en producción desde el 20/11/2026: órdenes de compra con aprobación, recepción y evaluación; órdenes de producción con liberación, cierre y mermas; lotes FEFO e inventario físico; versiones de BOM; KPIs; simulación comparada; pronóstico, parámetros y anomalías con IA (servicio de Python); recepción y avisos push en el celular; búsqueda con IA ampliada; la web completa en inglés |
 | Fuera de alcance | Módulo 7 (CRP), Módulo 11 (Integración), RBAC por componente, RLS de PostgreSQL (comentada en `V14`) |
 
 Lo pendiente con detalle, al final de `docs/sprint-3/cambios-2026-11-20-sprint-3.md`.

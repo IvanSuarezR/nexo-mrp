@@ -24,7 +24,8 @@ env:
 
 jobs:
   recorrer:
-    runs-on: ubuntu-latest
+    # Fijo: desde noviembre de 2026 ubuntu-latest es la 26.04 y Playwright 1.56.1 no instala Chromium en ella.
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
       SUPER_ADMIN_EMAIL: ${{ secrets.SUPER_ADMIN_EMAIL }}

@@ -625,11 +625,12 @@ public class CatalogoReportesService {
 
     public byte[] exportarReporteGeneralPdf(String codigoReporte, Map<String, String> filtros) {
         exigirExportable(codigoReporte);
-        Document document = new Document(PageSize.A4.rotate(), 20, 20, 25, 25);
+        Document document = new Document(PageSize.A4.rotate(), 20, 20, 25, 36);
         ByteArrayOutputStream out = new ByteArrayOutputStream();
 
         try {
-            PdfWriter.getInstance(document, out);
+            PdfWriter writer = PdfWriter.getInstance(document, out);
+            PdfPiePaginaHelper.instalar(writer);
             document.open();
 
             Font fontTitulo = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14, new Color(15, 23, 42));

@@ -92,9 +92,10 @@ final class QbeExportador {
     }
 
     static byte[] pdf(String titulo, String descripcion, List<String> titulos, List<List<String>> filas) {
-        Document documento = new Document(PageSize.A4.rotate(), 20, 20, 25, 25);
+        Document documento = new Document(PageSize.A4.rotate(), 20, 20, 25, 36);
         ByteArrayOutputStream salida = new ByteArrayOutputStream();
-        PdfWriter.getInstance(documento, salida);
+        PdfWriter writer = PdfWriter.getInstance(documento, salida);
+        PdfPiePaginaHelper.instalar(writer);
         documento.open();
         Font fuenteTitulo = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14, new Color(15, 23, 42));
         Font fuenteDescripcion = FontFactory.getFont(FontFactory.HELVETICA, 9, new Color(71, 85, 105));

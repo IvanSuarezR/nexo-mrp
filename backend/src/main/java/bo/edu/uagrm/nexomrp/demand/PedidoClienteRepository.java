@@ -9,6 +9,13 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+/** Cantidades pedidas por artículo y fecha comprometida (HU-34: historia de la demanda). */
+interface DemandaPorFecha {
+    Long getArticuloId();
+    java.time.LocalDate getFecha();
+    java.math.BigDecimal getCantidad();
+}
+
 public interface PedidoClienteRepository extends JpaRepository<PedidoCliente, Long> {
 
     @Query("""
@@ -49,4 +56,16 @@ public interface PedidoClienteRepository extends JpaRepository<PedidoCliente, Lo
         @Param("hasta") LocalDate hasta);
 
     boolean existsByIdEmpresaAndCodigoPedidoIgnoreCase(Long idEmpresa, String codigoPedido);
+
+    @org.springframework.data.jpa.repository.Query("""
+        SELECT d.articulo.id AS articuloId, p.fechaComprometida AS fecha, SUM(d.cantidad) AS cantidad
+          FROM PedidoClienteDetalle d JOIN d.pedido p
+         WHERE p.estado <> bo.edu.uagrm.nexomrp.demand.EstadoPedido.CANCELADO
+           AND p.estado <> bo.edu.uagrm.nexomrp.demand.EstadoPedido.BORRADOR
+           AND p.fechaComprometida >= :desde AND p.fechaComprometida <= :hasta
+         GROUP BY d.articulo.id, p.fechaComprometida
+        """)
+    java.util.List<DemandaPorFecha> demandaPorFecha(
+            @org.springframework.data.repository.query.Param("desde") java.time.LocalDate desde,
+            @org.springframework.data.repository.query.Param("hasta") java.time.LocalDate hasta);
 }

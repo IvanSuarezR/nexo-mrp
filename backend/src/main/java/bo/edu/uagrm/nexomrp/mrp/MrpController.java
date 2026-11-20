@@ -80,6 +80,14 @@ public class MrpController {
         return ResponseEntity.ok(mrpService.obtenerExcepciones(id));
     }
 
+    /** HU-24: compara la corrida con otra (por defecto, la oficial vigente). */
+    @GetMapping("/corridas/{id}/comparar")
+    @PreAuthorize("hasAuthority('PERMISO_MRP_CONSULTAR')")
+    public MrpDtos.ComparacionResponse comparar(@PathVariable Long id,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) Long con) {
+        return mrpService.compararCorridas(id, con);
+    }
+
     @GetMapping("/corridas/{id}/pegging")
     @PreAuthorize("hasAuthority('PERMISO_MRP_CONSULTAR')")
     public ResponseEntity<List<PeggingFilaResponse>> obtenerPegging(

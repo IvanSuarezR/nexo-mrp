@@ -1,11 +1,14 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, effect, inject, input, output, signal } from '@angular/core';
 import { DialogModule } from 'primeng/dialog';
+import { CALIFICACION_CLASE, EvaluacionProveedor } from '../../ordenes-compra/models/orden-compra.models';
+import { OrdenesCompraService } from '../../ordenes-compra/services/ordenes-compra.service';
 import { ProveedorResponse } from '../models/proveedor.models';
 
 @Component({
   selector: 'app-proveedor-detalle-dialog',
   standalone: true,
-  imports: [DialogModule],
+  imports: [DialogModule, DecimalPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <p-dialog
@@ -60,6 +63,24 @@ import { ProveedorResponse } from '../models/proveedor.models';
             </div>
           </dl>
 
+          <!-- HU-29: cumplimiento del proveedor según sus recepciones -->
+          <div class="rounded-xl border border-line p-3">
+            <h3 class="text-xs font-bold text-ink">Evaluación del proveedor</h3>
+            @if (evaluacion(); as e) {
+              <div class="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-meta font-bold border" [class]="claseCalificacion(e)">
+                  {{ e.calificacion }} · {{ e.puntaje | number: '1.0-1' }} de 100
+                </span>
+                <span>A tiempo: <strong class="font-mono">{{ e.cumplimientoFecha | number: '1.1-1' }} %</strong></span>
+                <span>Completo: <strong class="font-mono">{{ e.cumplimientoCantidad | number: '1.1-1' }} %</strong></span>
+                <span>Atraso medio: <strong class="font-mono">{{ e.diasAtrasoPromedio | number: '1.0-1' }} días</strong></span>
+                <span class="text-muted">{{ e.ordenesEvaluadas }} órdenes · {{ e.recepciones }} entregas</span>
+              </div>
+            } @else {
+              <p class="text-xs text-muted mt-1">{{ evaluacionCargada() ? 'Sin entregas registradas todavía: se evalúa con las recepciones de sus órdenes de compra.' : 'Calculando…' }}</p>
+            }
+          </div>
+
           <div class="flex items-center justify-end pt-3 border-t border-line">
             <button
               type="button"
@@ -78,6 +99,30 @@ export class ProveedorDetalleDialog {
   readonly proveedor = input<ProveedorResponse | null>(null);
 
   readonly visibleChange = output<boolean>();
+
+  private readonly compras = inject(OrdenesCompraService);
+  readonly evaluacion = signal<EvaluacionProveedor | null>(null);
+  readonly evaluacionCargada = signal(false);
+
+  constructor() {
+    effect(() => {
+      const p = this.proveedor();
+      if (!this.visible() || !p) return;
+      this.evaluacion.set(null);
+      this.evaluacionCargada.set(false);
+      this.compras.evaluacion(p.id).subscribe({
+        next: (lista) => {
+          this.evaluacion.set(lista.find((e) => e.proveedorId === p.id) ?? null);
+          this.evaluacionCargada.set(true);
+        },
+        error: () => this.evaluacionCargada.set(true),
+      });
+    });
+  }
+
+  claseCalificacion(e: EvaluacionProveedor): string {
+    return CALIFICACION_CLASE[e.calificacion];
+  }
 
   onVisibleChange(v: boolean): void {
     this.visibleChange.emit(v);

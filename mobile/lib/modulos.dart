@@ -8,6 +8,7 @@ import 'pantallas/notificaciones.dart';
 import 'pantallas/pedidos.dart';
 import 'pantallas/plataforma.dart';
 import 'pantallas/preguntar.dart';
+import 'pantallas/recepciones.dart';
 import 'servicios/sesion.dart';
 
 /// Opción del menú principal. Se muestra solo si el usuario tiene los permisos que exige la API y
@@ -61,6 +62,15 @@ final modulosMoviles = <ModuloMovil>[
     permisos: const ['INVENTARIO_CONSULTAR'],
     moduloPlan: 'INVENTARIOS',
     pantalla: () => const ExistenciasPantalla(),
+  ),
+  ModuloMovil(
+    id: 'recepciones',
+    titulo: 'Recibir compras',
+    descripcion: 'Lo que llega de los proveedores, escaneando',
+    icono: Icons.local_shipping_outlined,
+    permisos: const ['COMPRAS_RECIBIR'],
+    moduloPlan: 'PROVEEDORES',
+    pantalla: () => const RecepcionesPantalla(),
   ),
   ModuloMovil(
     id: 'articulos',

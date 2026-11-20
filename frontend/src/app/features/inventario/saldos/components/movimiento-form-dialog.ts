@@ -217,6 +217,30 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
           }
         </div>
 
+        <!-- 5b. LOTE (HU-14): solo para artículos que se controlan por lote -->
+        @if (controlaLote()) {
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <label for="movimiento-form-dialog-lote" class="block text-xs font-semibold text-ink">
+                Lote @if (esEntrada()) { <span class="text-red-500">*</span> }
+              </label>
+              <input id="movimiento-form-dialog-lote" type="text" formControlName="lote" maxlength="60"
+                [placeholder]="esEntrada() ? 'Ej. L-2026-11' : 'Vacío: sale el que vence primero'"
+                class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs text-ink uppercase placeholder:normal-case focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand focus:bg-white" />
+              @if (loteFaltante()) {
+                <p class="text-meta text-red-600">Este artículo se controla por lote: escribe el lote que entra.</p>
+              }
+            </div>
+            @if (esEntrada()) {
+              <div class="space-y-1">
+                <label for="movimiento-form-dialog-vence" class="block text-xs font-semibold text-ink">Vence <span class="text-muted font-normal">(opcional)</span></label>
+                <input id="movimiento-form-dialog-vence" type="date" formControlName="fechaVencimiento"
+                  class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink" />
+              </div>
+            }
+          </div>
+        }
+
         <!-- 6. MOTIVO -->
         <div class="space-y-1">
           <div class="flex items-center justify-between">
@@ -318,7 +342,25 @@ export class MovimientoFormDialog {
     idUbicacion: [null],
     cantidad: [null, [Validators.required, Validators.min(0.01)]],
     motivo: ['', [Validators.required, Validators.maxLength(255)]],
+    lote: [''],
+    fechaVencimiento: [''],
   });
+
+  /** HU-14: el artículo elegido se controla por lote. */
+  controlaLote(): boolean {
+    const artId = this.form.get('idArticulo')?.value;
+    return Boolean(this.articulos().find((a) => a.id === artId)?.controlaLote);
+  }
+
+  esEntrada(): boolean {
+    const tipo = this.form.get('tipo')?.value;
+    return tipo === 'ENTRADA' || tipo === 'AJUSTE_POSITIVO';
+  }
+
+  loteFaltante(): boolean {
+    return this.controlaLote() && this.esEntrada() && !String(this.form.get('lote')?.value ?? '').trim()
+      && Boolean(this.form.get('lote')?.touched || this.form.get('cantidad')?.touched);
+  }
 
   readonly ubicaciones = signal<UbicacionResponse[]>([]);
   readonly cargandoUbicaciones = signal<boolean>(false);
@@ -487,7 +529,8 @@ export class MovimientoFormDialog {
   }
 
   solicitarEnvio(): void {
-    if (this.form.invalid || this.errorStockInsuficiente()) {
+    const sinLote = this.controlaLote() && this.esEntrada() && !String(this.form.get('lote')?.value ?? '').trim();
+    if (this.form.invalid || this.errorStockInsuficiente() || sinLote) {
       this.form.markAllAsTouched();
       return;
     }
@@ -531,6 +574,8 @@ export class MovimientoFormDialog {
       tipo: formVal.tipo,
       cantidad: Math.abs(Number(formVal.cantidad)),
       motivo: formVal.motivo.trim(),
+      lote: this.controlaLote() ? String(formVal.lote ?? '').trim() || null : null,
+      fechaVencimiento: this.controlaLote() && this.esEntrada() ? formVal.fechaVencimiento || null : null,
     };
 
     this.movimientosService.registrarMovimiento(request).subscribe({

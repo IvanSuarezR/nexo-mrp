@@ -112,6 +112,7 @@ export class Bom implements OnInit {
     { label: 'Activa', value: 'ACTIVO' },
     { label: 'Inactiva', value: 'INACTIVO' },
     { label: 'Borrador', value: 'BORRADOR' },
+    { label: 'Programada', value: 'PROGRAMADA' },
   ];
 
   // Opciones de formulario
@@ -748,8 +749,71 @@ export class Bom implements OnInit {
     return `${year}-${month}-${day}`;
   }
 
-  getEstadoSeverity(estado: EstadoBom | string | null | undefined): 'success' | 'secondary' | 'warn' | 'danger' {
+  // --- HU-09: versiones ---
+  readonly versionDialogo = signal<{ modo: 'nueva' | 'activar'; bom: BomResponse } | null>(null);
+  readonly guardandoVersion = signal(false);
+  notaVersion = '';
+  vigenteDesde = this.hoyIso();
+
+  private hoyIso(): string {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  vigencia(bom: BomResponse): string {
+    if (bom.estado === 'BORRADOR') return 'En preparación';
+    const desde = bom.vigenteDesde ?? (bom.estado === 'ACTIVO' ? bom.fecha : null);
+    if (!desde) return '—';
+    const hasta = bom.vigenteHasta ? ` al ${this.formatDisplayDate(bom.vigenteHasta)}` : '';
+    return `Desde ${this.formatDisplayDate(desde)}${hasta}`;
+  }
+
+  maxVersion(bom: BomResponse): number {
+    return Math.max(...this.boms().filter((b) => b.idArticulo === bom.idArticulo).map((b) => b.version ?? 1));
+  }
+
+  abrirNuevaVersion(bom: BomResponse): void {
+    this.notaVersion = '';
+    this.versionDialogo.set({ modo: 'nueva', bom });
+  }
+
+  abrirActivar(bom: BomResponse): void {
+    this.vigenteDesde = this.hoyIso();
+    this.versionDialogo.set({ modo: 'activar', bom });
+  }
+
+  confirmarVersion(): void {
+    const v = this.versionDialogo();
+    if (!v) return;
+    this.guardandoVersion.set(true);
+    const peticion = v.modo === 'nueva'
+      ? this.bomService.nuevaVersion(v.bom.id, this.notaVersion.trim() || null)
+      : this.bomService.activarVersion(v.bom.id, this.vigenteDesde || this.hoyIso());
+    peticion.subscribe({
+      next: (r) => {
+        this.guardandoVersion.set(false);
+        this.versionDialogo.set(null);
+        this.messageService.add({
+          severity: 'success',
+          summary: v.modo === 'nueva' ? `Versión ${r.version} creada` : r.estado === 'PROGRAMADA' ? 'Versión programada' : 'Versión activa',
+          detail: v.modo === 'nueva'
+            ? `${r.codigoArticulo}: edítala y actívala cuando esté lista.`
+            : `${r.codigoArticulo} v${r.version} ${this.vigencia(r).toLowerCase()}.`,
+        });
+        this.cargarListado();
+        this.seleccionarBom(r, false);
+      },
+      error: (err) => {
+        this.guardandoVersion.set(false);
+        this.messageService.add({ severity: 'error', summary: 'No se pudo', detail: this.backendMessage(err, 'Inténtalo de nuevo.'), life: 6000 });
+      },
+    });
+  }
+
+  getEstadoSeverity(estado: EstadoBom | string | null | undefined): 'success' | 'secondary' | 'warn' | 'danger' | 'info' {
     switch (estado) {
+      case 'PROGRAMADA':
+        return 'info';
       case 'ACTIVO':
         return 'success';
       case 'INACTIVO':
@@ -769,6 +833,8 @@ export class Bom implements OnInit {
         return 'Inactiva';
       case 'BORRADOR':
         return 'Borrador';
+      case 'PROGRAMADA':
+        return 'Programada';
       default:
         return estado || '—';
     }

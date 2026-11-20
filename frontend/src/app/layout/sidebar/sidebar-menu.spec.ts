@@ -40,7 +40,12 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
       .filter((item) => item.roles?.length !== 1 || item.roles[0] !== 'SUPER_ADMIN')
       .map((item) => item.label);
     expect(labels).toEqual(allExpectedLabels);
-    expect(labels.length).toBe(23);
+    // 23 de los Sprint 1 a Especial y 4 del Sprint 3: órdenes de compra y de producción, inventario físico e IA.
+    expect(labels.length).toBe(27);
+    expect(routes).toContain('/compras/ordenes');
+    expect(routes).toContain('/produccion/ordenes');
+    expect(routes).toContain('/inventario/fisico');
+    expect(routes).toContain('/ia');
     expect(routes).toContain('/respaldos');
     expect(routes).toContain('/bitacora');
     expect(labels).not.toContain('Consola SaaS (Superadmin)');
@@ -105,8 +110,8 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
     const labels = getVisibleLabels(roles, permissions);
     const routes = getVisibleRoutes(roles, permissions);
 
-    expect(labels).toEqual(['Tablero', 'Configuración', 'Almacenes', 'Saldos de inventario']);
-    expect(labels.length).toBe(4);
+    expect(labels).toEqual(['Tablero', 'Configuración', 'Almacenes', 'Saldos de inventario', 'Inventario físico']);
+    expect(labels.length).toBe(5);
     expect(routes).toContain('/inventario/almacenes');
     expect(routes).toContain('/inventario/saldos');
 
@@ -163,8 +168,9 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
       'Políticas de lote',
       'Pegging',
       'Reportes',
+      'Inteligencia artificial',
     ]);
-    expect(labels.length).toBe(10);
+    expect(labels.length).toBe(11);
 
     // El bypass de ADMINISTRADOR no se filtra a PLANIFICADOR
     expect(labels).not.toContain('Almacenes');
@@ -206,8 +212,15 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
     const permissions = ['PEDIDOS_CONSULTAR', 'MPS_CONSULTAR'];
     const labels = getVisibleLabels(roles, permissions);
 
-    expect(labels).toEqual(['Tablero', 'Configuración', 'Pedidos Clientes', 'Demanda y MPS', 'ATP (Promesa)']);
-    expect(labels.length).toBe(5);
+    expect(labels).toEqual([
+      'Tablero',
+      'Configuración',
+      'Pedidos Clientes',
+      'Demanda y MPS',
+      'ATP (Promesa)',
+      'Inteligencia artificial',
+    ]);
+    expect(labels.length).toBe(6);
     expect(labels).not.toContain('Artículos');
     expect(labels).not.toContain('Almacenes');
     expect(labels).not.toContain('Usuarios');
@@ -276,8 +289,9 @@ describe('Sidebar Menu Configuration & Visibility Rules (Fase 5d - Permisos y Ro
       'Políticas de lote',
       'Pegging',
       'Reportes',
+      'Inteligencia artificial',
     ]);
-    expect(labels.length).toBe(11);
+    expect(labels.length).toBe(12);
   });
 
   it('Grupos vacíos no son visibles', () => {

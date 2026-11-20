@@ -61,6 +61,16 @@ export class BomService {
     return this.http.delete<void>(`${this.baseUrl}/boms/${id}`);
   }
 
+  /** HU-09: copia la versión como borrador con el número siguiente. */
+  nuevaVersion(id: number, nota: string | null): Observable<BomResponse> {
+    return this.http.post<BomResponse>(`${this.baseUrl}/boms/${id}/versiones`, { nota });
+  }
+
+  /** HU-09: activa desde una fecha; si es futura queda programada. */
+  activarVersion(id: number, vigenteDesde: string): Observable<BomResponse> {
+    return this.http.post<BomResponse>(`${this.baseUrl}/boms/${id}/activar`, { vigenteDesde });
+  }
+
   /**
    * Explosión multinivel de materiales del artículo (árbol jerárquico).
    * GET /api/articulos/{id}/explosion

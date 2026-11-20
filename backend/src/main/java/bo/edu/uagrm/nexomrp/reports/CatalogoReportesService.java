@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
+import java.util.function.Function;
 
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.FillPatternType;
@@ -41,6 +42,7 @@ import com.lowagie.text.Phrase;
 import com.lowagie.text.pdf.PdfPCell;
 import com.lowagie.text.pdf.PdfPTable;
 import java.math.RoundingMode;
+import bo.edu.uagrm.nexomrp.common.BadRequestException;
 import bo.edu.uagrm.nexomrp.common.NotFoundException;
 import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
 import bo.edu.uagrm.nexomrp.mrp.MrpCorrida;
@@ -511,14 +513,14 @@ public class CatalogoReportesService {
                 }
                 case "KARDEX_VALORIZADO", "KARDEX_MOVIMIENTOS" -> {
                     headers = List.of("Fecha", "Tipo", "Código", "Artículo", "Almacén", "Cantidad", "Motivo", "Usuario");
-                    var res = obtenerKardexMovimientos(null, null, filtros.get("tipoMovimiento"), filtros.get("fechaInicio"), filtros.get("fechaFin"), 0, MAX_FILAS_EXCEL);
+                    var res = kardexParaExportar(filtros, MAX_FILAS_EXCEL);
                     for (var it : res.datos()) {
                         rows.add(List.of(TextoLegible.fecha(it.fecha()), TextoLegible.de(it.tipoMovimiento()), it.codigoArticulo(), it.nombreArticulo(), it.nombreAlmacen(), it.cantidad(), it.motivo(), it.usuarioNombre()));
                     }
                 }
                 case "MPS_CUMPLIMIENTO" -> {
                     headers = List.of("Semana", "Año", "Código", "Artículo", "Pronóstico", "Pedidos Firmes", "MPS Final", "ATP");
-                    var res = obtenerMpsCumplimiento(anioDe(filtros), null, 0, MAX_FILAS_EXCEL);
+                    var res = mpsParaExportar(filtros, MAX_FILAS_EXCEL);
                     for (var it : res.datos()) {
                         rows.add(List.of(it.semana(), it.anio(), it.codigoArticulo(), it.nombreArticulo(), it.pronostico(), it.pedidosFirmes(), it.mpsFinal(), it.disponibleParaPrometer()));
                     }
@@ -563,6 +565,8 @@ public class CatalogoReportesService {
 
             workbook.write(out);
             return out.toByteArray();
+        } catch (BadRequestException e) {
+            throw e;
         } catch (Exception e) {
             throw new RuntimeException("Error al generar reporte Excel para " + codigoReporte + ": " + e.getMessage(), e);
         }
@@ -586,9 +590,37 @@ public class CatalogoReportesService {
         };
     }
 
-    private static Integer anioDe(Map<String, String> filtros) {
-        String anio = filtros.get("anio");
-        return anio != null && !anio.isBlank() ? Integer.valueOf(anio.trim()) : null;
+    /** Excel y PDF leen los filtros aquí, para que un formato no respete lo que el otro ignora. */
+    private ReportePaginadoResponse<KardexMovimientoItem> kardexParaExportar(Map<String, String> filtros, int maxFilas) {
+        return obtenerKardexMovimientos(
+                numeroDe(filtros, "almacenId", Long::valueOf),
+                numeroDe(filtros, "articuloId", Long::valueOf),
+                filtros.get("tipoMovimiento"),
+                filtros.get("fechaInicio"),
+                filtros.get("fechaFin"),
+                0,
+                maxFilas);
+    }
+
+    private ReportePaginadoResponse<MpsCumplimientoItem> mpsParaExportar(Map<String, String> filtros, int maxFilas) {
+        return obtenerMpsCumplimiento(
+                numeroDe(filtros, "anio", Integer::valueOf),
+                numeroDe(filtros, "articuloId", Long::valueOf),
+                0,
+                maxFilas);
+    }
+
+    /** Vacío es "todos". Un valor que no es número se rechaza, igual que en la consulta: nunca se ignora en silencio. */
+    private static <T> T numeroDe(Map<String, String> filtros, String filtro, Function<String, T> convertir) {
+        String valor = filtros.get(filtro);
+        if (valor == null || valor.isBlank()) {
+            return null;
+        }
+        try {
+            return convertir.apply(valor.trim());
+        } catch (NumberFormatException e) {
+            throw new BadRequestException("Revisa los filtros del reporte: \"" + valor.trim() + "\" no es un número.");
+        }
     }
 
     public byte[] exportarReporteGeneralPdf(String codigoReporte, Map<String, String> filtros) {
@@ -624,7 +656,7 @@ public class CatalogoReportesService {
                 }
                 case "KARDEX_VALORIZADO", "KARDEX_MOVIMIENTOS" -> {
                     headers = List.of("Fecha", "Tipo", "Código", "Artículo", "Almacén", "Cantidad", "Motivo", "Usuario");
-                    var res = obtenerKardexMovimientos(null, null, filtros.get("tipoMovimiento"), filtros.get("fechaInicio"), filtros.get("fechaFin"), 0, MAX_FILAS_PDF);
+                    var res = kardexParaExportar(filtros, MAX_FILAS_PDF);
                     totalRegistros = res.totalRegistros();
                     for (var it : res.datos()) {
                         rows.add(List.of(TextoLegible.fecha(it.fecha()), TextoLegible.de(it.tipoMovimiento()), it.codigoArticulo(), it.nombreArticulo(), it.nombreAlmacen(), it.cantidad(), it.motivo(), it.usuarioNombre()));
@@ -632,7 +664,7 @@ public class CatalogoReportesService {
                 }
                 case "MPS_CUMPLIMIENTO" -> {
                     headers = List.of("Sem.", "Año", "Código", "Artículo", "Pronóstico", "Firmes", "MPS", "ATP");
-                    var res = obtenerMpsCumplimiento(anioDe(filtros), null, 0, MAX_FILAS_PDF);
+                    var res = mpsParaExportar(filtros, MAX_FILAS_PDF);
                     totalRegistros = res.totalRegistros();
                     for (var it : res.datos()) {
                         rows.add(List.of(it.semana(), it.anio(), it.codigoArticulo(), it.nombreArticulo(), it.pronostico(), it.pedidosFirmes(), it.mpsFinal(), it.disponibleParaPrometer()));
@@ -676,6 +708,8 @@ public class CatalogoReportesService {
             }
             document.close();
             return out.toByteArray();
+        } catch (BadRequestException e) {
+            throw e;
         } catch (Exception e) {
             throw new RuntimeException("Error al generar reporte PDF para " + codigoReporte + ": " + e.getMessage(), e);
         }

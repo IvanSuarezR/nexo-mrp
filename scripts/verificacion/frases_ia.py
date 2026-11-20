@@ -10,7 +10,8 @@ import urllib.request
 API = os.environ.get('API', 'http://localhost:8080')
 EMAIL = os.environ.get('NL_EMAIL', 'rosa.justiniano@muebleschiquitanos.test')
 CLAVE = os.environ.get('NL_CLAVE', '12345678')
-ESPERA = 15  # El proveedor de IA limita los tokens por minuto; con menos, algunas las responde el intérprete local.
+ESPERA = int(os.environ.get('ESPERA', '15'))  # El proveedor de IA limita los tokens por minuto; con menos, responde el intérprete local.
+# MODO=qbe prueba la traducción de Consultas (/qbe/interpretar) y muestra qué motor respondió (IA o LOCAL).
 
 FRASES = [
     '¿qué me falta comprar esta semana?',
@@ -48,6 +49,30 @@ FRASES = [
     'órdenes de compra de más de cien unidades',
     'artículos de clase A que se compran',
     'stock del almacén de terminados',
+    # Compras, producción, lotes y lista de materiales (Sprint 3)
+    'qué lleva la silla',
+    'en qué productos se usa el barniz',
+    'órdenes de compra por aprobar',
+    'qué compras están atrasadas',
+    'cuánto gastamos en compras este mes',
+    'qué falta recibir de barniz',
+    'compras por proveedor',
+    'órdenes de producción en proceso',
+    'qué se está fabricando esta semana',
+    'qué producción está atrasada',
+    'lotes por vencer',
+    'qué lotes vencen el próximo mes',
+    # Agrupaciones, fechas y sinónimos
+    'stock por almacén',
+    'cuántos pedidos hay por cliente',
+    'total de salidas por almacén este mes',
+    'movimientos de los últimos treinta días',
+    'pedidos del 1 al 15 de diciembre',
+    'entradas desde el 1 de noviembre',
+    'los diez artículos con más stock',
+    'qué materiales están agotados',
+    'kardex del barniz',
+    'quién es el proveedor más barato de tornillos',
 ]
 
 
@@ -68,8 +93,17 @@ e, r = pedir('POST', '/api/auth/login', cuerpo={'email': EMAIL, 'password': CLAV
 assert e == 200, e
 t = r.get('accessToken') or r.get('token')
 malas = 0
+MODO = os.environ.get('MODO', 'asistente')
 for frase in sys.argv[1:] or FRASES:
     ini = time.time()
+    if MODO == 'qbe':
+        e, a = pedir('POST', '/api/reportes/qbe/interpretar', t, {'prompt': frase})
+        ms = int((time.time() - ini) * 1000)
+        c = a.get('consulta') or {} if e == 200 else {}
+        filtros = '; '.join(f"{f['campo']} {f['operador']} {f['valor']}{'..' + f['valorHasta'] if f.get('valorHasta') else ''}" for f in c.get('filtros') or [])
+        print(f"«{frase}» {ms} ms {a.get('motor') if e == 200 else e} entendido={a.get('entendido') if e == 200 else '-'}\n   {c.get('entidad', '')} [{filtros}] agrupacion={c.get('agrupacion')}")
+        time.sleep(ESPERA)
+        continue
     e, a = pedir('POST', '/api/reportes/asistente-ia/consultar', t, {'pregunta': frase})
     ms = int((time.time() - ini) * 1000)
     if e != 200:
@@ -78,6 +112,6 @@ for frase in sys.argv[1:] or FRASES:
         continue
     consulta = (a.get('metadata') or {}).get('consulta') or {}
     filtros = '; '.join(f"{f['campo']} {f['operador']} {f['valor']}{'..' + f['valorHasta'] if f.get('valorHasta') else ''}" for f in consulta.get('filtros') or [])
-    print(f"«{frase}» {ms} ms\n   {a['intencion']} {consulta.get('entidad', '')} [{filtros}] orden={consulta.get('ordenCampo')} {consulta.get('ordenDireccion')} tam={consulta.get('tamano')} total={(a.get('metadata') or {}).get('totalResultados')}\n   {a['mensajeTexto'][:210]!r}")
+    print(f"«{frase}» {ms} ms\n   {a['intencion']} {consulta.get('entidad', '')} [{filtros}] agrupacion={consulta.get('agrupacion')} orden={consulta.get('ordenCampo')} {consulta.get('ordenDireccion')} tam={consulta.get('tamano')} total={(a.get('metadata') or {}).get('totalResultados')}\n   {a['mensajeTexto'][:210]!r}")
     time.sleep(ESPERA)
 print('errores', malas)

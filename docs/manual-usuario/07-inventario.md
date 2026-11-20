@@ -46,6 +46,17 @@ En el celular, el mismo registro se hace escaneando la etiqueta del artículo
 la **cantidad reservada**. Filtra por almacén con **Filtrar por almacén** o busca por código o
 descripción. **Recargar saldos** vuelve a consultar.
 
+**Lotes y vencimientos**
+
+Un artículo marcado **Se controla por lote y vencimiento** en su ficha (alimentos, químicos, pinturas)
+pide el **Lote** en cada entrada (y la fecha de vencimiento, si tiene). Las salidas toman primero el lote
+que vence antes; en un movimiento manual puedes elegir otro, o dejarlo vacío para que salga el que vence
+primero.
+
+La pestaña **Lotes y vencimientos** de esta pantalla lista cada lote con saldo, su almacén y su
+vencimiento. **Solo vencidos o por vencer en 30 días** deja lo urgente. NexoMRP avisa una vez por lote
+cuando le faltan 30 días para vencer, y otra si llega a vencer.
+
 ## 7.4 Kárdex
 
 El kárdex es el historial de movimientos de un artículo.
@@ -56,3 +67,19 @@ El kárdex es el historial de movimientos de un artículo.
 3. Revisa cada movimiento con su fecha y hora, tipo, ubicación, cantidad, saldo acumulado, motivo y
    usuario. Al pie están los totales de entradas, de salidas y el saldo del período.
 4. **Exportar CSV** descarga el historial; **+ Registrar movimiento** registra uno nuevo.
+
+## 7.5 Inventario físico
+
+**Inventarios › Inventario físico** sirve para contar lo que hay en un almacén y ajustar el sistema a lo
+contado, con aprobación.
+
+1. Pulsa **Nueva toma**, elige el almacén y pulsa **Abrir toma**. NexoMRP guarda el saldo de cada artículo en ese
+   momento. Solo puede haber una toma abierta por almacén.
+2. Cuenta y anota lo **Contado** de cada artículo; pulsa **Guardar conteo** (puedes guardar varias veces).
+   La columna **Diferencia** muestra lo que no cuadra.
+3. Quien tiene permiso de ajustar (el Administrador) pulsa **Aprobar ajuste**: cada diferencia se registra
+   como **Ajuste (+)** o **Ajuste (−)**, con origen *Inventario físico* en el Kárdex. El ajuste se calcula
+   contra el saldo de hoy (columna **Hoy**), así que los movimientos posteriores a la apertura ya cuentan.
+   Lo que no se cuenta no se ajusta.
+4. **Anular toma** la descarta sin ajustar nada.
+

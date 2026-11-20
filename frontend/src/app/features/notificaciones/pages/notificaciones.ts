@@ -8,6 +8,7 @@ import {
   PreferenciaNotificacion,
   SeveridadNotificacion,
   TipoNotificacion,
+  TIPO_NOTIFICACION_LABEL,
 } from '../models/notificacion.model';
 import { NotificacionesService } from '../services/notificaciones.service';
 import { NotificacionesStore } from '../services/notificaciones.store';
@@ -89,7 +90,7 @@ export class NotificacionesPage implements OnInit {
   }
 
   tipoLabel(tipo: TipoNotificacion): string {
-    return tipo === 'STOCK_BAJO' ? 'Stock bajo' : 'Excepción MRP';
+    return TIPO_NOTIFICACION_LABEL[tipo] ?? tipo;
   }
 
   severidadClass(severidad: SeveridadNotificacion): string {

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "613850418160",
+    "project_id": "grupo8-mrp-895d3",
+    "storage_bucket": "grupo8-mrp-895d3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:613850418160:android:c20c5f8d12c0299fc02b35",
+        "android_client_info": {
+          "package_name": "bo.edu.uagrm.nexomrp_movil"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC2xPmI2_yXDOmYDD7uNVbMjU_gmE0DVBg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

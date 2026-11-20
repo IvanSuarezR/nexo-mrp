@@ -158,10 +158,12 @@ class MrpIntegrationTest {
         Permiso mrpConsultar = permisoRepository.save(new Permiso("MRP", "CONSULTAR"));
         Permiso otrosConsultar = permisoRepository.save(new Permiso("INVENTARIO", "CONSULTAR"));
         Permiso reportesConsultar = permisoRepository.save(new Permiso("REPORTES", "CONSULTAR"));
+        Permiso notificacionesConsultar = permisoRepository.save(new Permiso("NOTIFICACIONES", "CONSULTAR"));
 
         // 2. Roles
         Rol rolPlanificador = new Rol("PLANIFICADOR");
-        rolPlanificador.setPermisos(Set.of(mrpEjecutar, mrpConsultar));
+        // Como en V11: el planificador ve las notificaciones (las recibe por el permiso, no por el nombre del rol).
+        rolPlanificador.setPermisos(Set.of(mrpEjecutar, mrpConsultar, notificacionesConsultar));
         rolPlanificador = rolRepository.save(rolPlanificador);
 
         Rol rolOperador = new Rol("OPERADOR");
@@ -207,6 +209,8 @@ class MrpIntegrationTest {
         excepcionRepository.deleteAll();
         corridaRepository.deleteAll();
         pedidoClienteRepository.deleteAll();
+        // El plan maestro también: si queda, otras clases no pueden borrar sus artículos.
+        mpsRepository.deleteAll();
     }
 
     private String obtenerToken(String email, String password) throws Exception {
@@ -321,7 +325,8 @@ class MrpIntegrationTest {
         TenantContext.setTenantId(1L);
         long excepciones = excepcionRepository.count();
         assertTrue(excepciones > 0, "El escenario debe generar al menos una excepción LEAD_TIME_VENCIDO");
-        assertEquals(excepciones, notificacionRepository.findAll().stream()
+        // Una notificación por excepción y, desde HU-46, una más con el resumen de la corrida oficial.
+        assertEquals(excepciones + 1, notificacionRepository.findAll().stream()
                 .filter(n -> n.getTipo() == TipoNotificacion.EXCEPCION_MRP)
                 .count());
 

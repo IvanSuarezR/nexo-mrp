@@ -96,6 +96,21 @@ public class InventoryController {
         return inventoryService.listSaldos(articuloId, almacenId);
     }
 
+    // --- HU-14: lotes ---
+    @GetMapping("/lotes")
+    @PreAuthorize("hasAuthority('PERMISO_INVENTARIO_CONSULTAR')")
+    public List<InventoryDtos.LoteResponse> listarLotes(
+            @RequestParam(required = false) Long articuloId,
+            @RequestParam(required = false) Long almacenId) {
+        return inventoryService.listarLotes(articuloId, almacenId);
+    }
+
+    @GetMapping("/lotes/por-vencer")
+    @PreAuthorize("hasAuthority('PERMISO_INVENTARIO_CONSULTAR')")
+    public List<InventoryDtos.LoteResponse> lotesPorVencer(@RequestParam(defaultValue = "30") int dias) {
+        return inventoryService.lotesPorVencer(dias);
+    }
+
     // --- Movimientos (Kardex y Registro) ---
     @PostMapping("/movimientos")
     @ResponseStatus(HttpStatus.CREATED)

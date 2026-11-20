@@ -1,7 +1,7 @@
 /**
  * Estados BOM oficiales del backend (EstadoBom.java): ACTIVO | INACTIVO | BORRADOR.
  */
-export type EstadoBom = 'ACTIVO' | 'INACTIVO' | 'BORRADOR';
+export type EstadoBom = 'ACTIVO' | 'INACTIVO' | 'BORRADOR' | 'PROGRAMADA';
 
 export interface ExplosionNodoResponse {
   nivel: number;

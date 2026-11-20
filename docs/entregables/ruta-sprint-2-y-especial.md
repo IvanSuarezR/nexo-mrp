@@ -1,4 +1,4 @@
-# Ruta para explicar y probar NexoMRP: Sprint 2 y Sprint Especial
+# Ruta para explicar y probar NexoMRP: Sprint 2, Sprint Especial y Sprint 3
 
 Módulo por módulo: con qué cuenta entrar, qué pantalla abrir, qué hacer, qué debe verse y qué decir. Son unos 45 minutos.
 
@@ -334,7 +334,7 @@ En el orden del enunciado del docente. Cada estación dice con qué cuenta entra
 - El asistente responde con texto, tabla y **Ver y exportar en Consultas**. **Escuchar** lo lee en voz alta.
 - Elena (Intermedio) no tiene la pestaña 4. Delfín (Gratis) no tiene Reportes.
 
-**Di:** El modelo de lenguaje traduce la frase a una consulta validada; nunca genera SQL. Si no responde, contesta un intérprete local. La librería de Python para análisis está hecha aparte y todavía sin integrar.
+**Di:** El modelo de lenguaje traduce la frase a una consulta validada; nunca genera SQL. Si no responde, contesta un intérprete local. La librería de Python para análisis (`scripts/analitica/`) lee la misma API y usa la corrida oficial vigente.
 
 ### 5. Personalización (Requisito 5 · HU-52)
 
@@ -353,7 +353,7 @@ En el orden del enunciado del docente. Cada estación dice con qué cuenta entra
 - El menú reordenado para toda la empresa.
 - Ana Suárez ya usa modo oscuro: cada persona elige el suyo.
 
-**Di:** Es por empresa, y Mónica lo hace con un rol propio: no hace falta ser Admin. El idioma inglés hoy cubre el menú, la barra superior, el inicio de sesión y Personalización.
+**Di:** Es por empresa, y Mónica lo hace con un rol propio: no hace falta ser Admin. Con **English** toda la web se ve en inglés (2.388 de 2.394 textos); los datos de la empresa quedan como se escribieron.
 
 ### 6. Copias de seguridad (Requisito 6 · HU-53)
 
@@ -415,14 +415,78 @@ En el orden del enunciado del docente. Cada estación dice con qué cuenta entra
 
 **Di:** Todo lo configurable de la plataforma está aquí, sin desplegar. Lo que vive en secretos, como las claves de Stripe o de la IA, solo se muestra en **Servicios conectados**.
 
+## Sprint 3: compras, producción, inventario e IA (15 minutos)
+
+Los datos de demostración dejan una compra en cada estado, órdenes de producción, un lote por vencer, una toma de inventario
+abierta, una versión de BOM en borrador y sugerencias de la IA.
+
+### 1. Órdenes de compra (HU-26 a HU-29)
+
+- **Cuenta:** Carla Rojas (Comprador), `carla.rojas@muebleschiquitanos.test`; para aprobar, Rosa.
+- **Pantalla:** Compras › Órdenes de compra
+
+**Haz:** mira los contadores (**Borradores**, **Por aprobar**, **Por recibir**, **Recibidas**); abre la orden en borrador y pulsa
+**Enviar a aprobar**; con Rosa, **Aprobar**; abre la que está **Recibida en parte** y mira sus recepciones; **Descargar PDF**;
+pestaña **Evaluación de proveedores**.
+
+**Debe verse:** cada orden con su proveedor, total en BOB y estado; el puntaje de cada proveedor.
+
+**Di:** Las órdenes salen del MRP agrupadas por el proveedor predeterminado y su precio. Quien compra no aprueba: lo hace quien
+tiene el permiso. La recepción mete la mercadería al almacén con su origen y su lote.
+
+### 2. Recibir en el celular (HU-45) y avisos push (HU-46)
+
+- **Cuenta:** Luis Vaca (Almacenero) en la app; Ana Suárez para los avisos.
+
+**Haz:** en la app, **Recibir compras**, abre la orden aprobada, **Escanear** (o **Escribir** el código), **Anotar** y
+**Registrar recepción**. Con Ana: **Ajustes › Avisos en este teléfono › Enviar un aviso de prueba**.
+
+**Debe verse:** el aviso de que el código no es de la orden si se escanea otro; el aviso de prueba en la bandeja del teléfono.
+
+**Di:** Al teléfono llega un solo resumen por corrida del MRP, no una notificación por excepción.
+
+### 3. Órdenes de producción (HU-30 a HU-33)
+
+- **Cuenta:** Marco Gutiérrez (Jefe de producción), `marco.gutierrez@muebleschiquitanos.test`
+- **Pantalla:** Producción › Órdenes de producción
+
+**Haz:** abre una orden **Planificada** y pulsa **Revisar y liberar**; abre la **Liberada** y **Registrar producción**; pestaña
+**Merma real vs. teórica**.
+
+**Debe verse:** qué falta de cada componente si no alcanza; al cerrar, la salida de componentes y la entrada del terminado en el
+Kárdex con origen *Producción*.
+
+### 4. Lotes, inventario físico y versiones de BOM (HU-14, HU-15, HU-09)
+
+- **Cuentas:** Luis (lotes e inventario físico), Rosa (aprobar el ajuste), Marco (versiones).
+
+**Haz:** **Saldos de inventario › Lotes y vencimientos** con **Solo vencidos o por vencer en 30 días**; **Inventario físico**,
+abre la toma, mira la **Diferencia**; con Rosa, **Aprobar ajuste**. En **Estructuras (BOM)**, la versión 2 en borrador y
+**Activar desde una fecha**.
+
+**Di:** El lote que vence primero sale primero. El ajuste se calcula contra el saldo de hoy. El MRP explota cada semana con la
+versión de la BOM que rige esa semana.
+
+### 5. Simulación, IA e indicadores (HU-24, HU-34 a HU-36, HU-39)
+
+- **Cuentas:** Ana (simulación e IA), Rosa (indicadores y consultas).
+
+**Haz:** en **Ejecución MRP**, explora **SIM-2026-S45** y pulsa **Comparar con la oficial**. En **Inteligencia artificial**, el
+**Pronóstico de demanda** de un producto, **Parámetros sugeridos** y **Anomalías**. En **Reportes › Tablero BI**, **Indicadores
+clave**; en **Consultas QBE**, *stock por almacén* y *qué compras están atrasadas*.
+
+**Debe verse:** la diferencia de órdenes y costo entre la simulación y la oficial; el pronóstico con su banda y qué lo calculó
+(servicio de Python o cálculo local); el semáforo de cada indicador; el **Resumen por** nombre almacén.
+
+**Di:** La IA corre en un servicio de Python aparte; si no responde, el servidor calcula lo mismo. El modelo de lenguaje solo
+traduce la pregunta a una consulta validada.
+
 ## Lo que no está, y cómo responder
 
 | Si preguntan por | Respuesta |
 |---|---|
-| Librería de Python para análisis dinámico (requisito 4) | Hecha en la rama `claude/wonderful-liskov-32697f`, carpeta `scripts/analitica/`, y todavía sin integrar. El análisis dinámico en la web está en QBE y el Tablero BI. |
-| Idioma (requisito 5) | Cubre menú, barra superior, inicio de sesión y Personalización: unos 104 de 740 textos. |
-| Órdenes de compra reales, recepción y producción (HU-26 a 33) | Sin implementar. Liberar marca la orden; no genera una orden de compra. |
-| Simulación de escenarios (HU-24) y pronóstico con IA (HU-34 a 36) | Sin implementar. La corrida de tipo Simulación calcula sin ser la oficial, pero no compara escenarios. |
+| Mensajes del servidor en inglés | Con el idioma en inglés, la pantalla entera cambia; los mensajes que arma el servidor (errores de validación, respuestas del asistente) siguen en español. |
+| CRP y capacidad de planta (Módulo 7) e integración con otros sistemas (Módulo 11) | Fuera del alcance del semestre, según el documento del grupo. |
 | Permisos por componente y RLS de PostgreSQL | Fuera de alcance. Los permisos llegan a módulo y acción; el aislamiento lo hacen `@TenantId` y el token. |
 | Renovación automática con tarjeta | No hay cobro recurrente: al vencer, la empresa renueva desde Mi suscripción. |
 

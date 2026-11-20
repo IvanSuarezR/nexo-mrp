@@ -105,7 +105,10 @@ deshace lo que no guardaste.
   empresa**; cada persona puede elegir otro en su **Configuración** ([1.10](01-primeros-pasos.md#110-configuración-y-modo-oscuro)).
 - **Logotipo de empresa**: arrastra tu logotipo (PNG, JPG o SVG) o haz clic para elegirlo.
 - **Idioma y menú**: **Idioma predeterminado** (Español o English), **Disposición del menú**
-  (lateral izquierdo o superior) e **Iniciar con el menú contraído**.
+  (lateral izquierdo o superior) e **Iniciar con el menú contraído**. Con **English**, toda la web
+  (menús, pantallas, botones, avisos y calendarios) se ve en inglés para el equipo; los datos de la
+  empresa (artículos, clientes, roles propios) y los mensajes que arma el servidor quedan como se
+  escribieron, y las fechas y números siguen el formato de Bolivia.
 - **Elementos del menú**: arrastra cada opción por su asa (los seis puntos) para cambiar su lugar
   dentro del grupo, o usa las flechas. Apaga el interruptor de una opción para ocultarla a toda la
   empresa; **Mostrar todas** las vuelve a mostrar.

@@ -26,6 +26,7 @@ import {
   OrdenPlanificadaResponse,
 } from '../../models/mrp.models';
 import { NuevaCorridaDialog } from '../components/nueva-corrida-dialog';
+import { CompararCorridasDialog } from '../components/comparar-corridas-dialog';
 import { LegiblePipe } from '@shared/pipes/legible.pipe';
 
 interface OpcionSelect {
@@ -38,7 +39,7 @@ type TabConsola = 'matriz' | 'ordenes' | 'excepciones';
 @Component({
   selector: 'app-ejecucion-mrp',
   standalone: true,
-  imports: [LegiblePipe, 
+  imports: [LegiblePipe, CompararCorridasDialog, 
     CommonModule,
     DatePipe,
     DecimalPipe,
@@ -80,6 +81,8 @@ export class EjecucionMrpPage implements OnInit {
 
   // Consola integrada de la corrida seleccionada
   readonly corridaSeleccionada = signal<MrpCorridaResponse | null>(null);
+  /** HU-24: diálogo de comparación con la oficial. */
+  readonly compararVisible = signal(false);
   readonly tabConsola = signal<TabConsola>('matriz');
   readonly cargandoConsola = signal(false);
 

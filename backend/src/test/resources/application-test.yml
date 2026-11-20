@@ -19,10 +19,21 @@ app:
   # Las pruebas no llaman a un proveedor de lenguaje aunque el equipo tenga una clave configurada.
   asistente-ia:
     api-key: ""
+  # Ni avisos push reales aunque el equipo tenga FCM_PROYECTO o PUSH_TOKEN_ACCESO definidos.
+  push:
+    proyecto: ""
+    token-acceso: ""
   # Sin reloj de respaldos ("-" desactiva el cron): los contextos de prueba comparten la base en
   # memoria y, al dar el cuarto de hora, el reloj corría mientras otro contexto recreaba el esquema.
   # RespaldoIntegrationTest llama a ejecutarPendientes() directamente.
   respaldos:
+    cron: "-"
+  # Sin reloj de vencimientos de lotes: LotesIntegrationTest llama a revisar() directamente.
+  lotes:
+    cron: "-"
+  # Sin servicio de Python ni reloj de anomalías: las pruebas usan el cálculo del servidor.
+  ia:
+    url: ""
     cron: "-"
 
 stripe:

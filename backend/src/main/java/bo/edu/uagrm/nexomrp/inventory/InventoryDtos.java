@@ -93,8 +93,15 @@ public final class InventoryDtos {
         Long idUbicacion,
         @NotNull TipoMovimiento tipo,
         @NotNull @DecimalMin(value = "0.0001") BigDecimal cantidad,
-        @NotBlank @Size(max = 255) String motivo
+        @NotBlank @Size(max = 255) String motivo,
+        @Size(max = 60) String lote,
+        java.time.LocalDate fechaVencimiento
     ) {
+        /** Sin lote: los artículos que no controlan lote, o una salida que toma el que vence primero. */
+        public CreateMovimientoRequest(Long idArticulo, Long idAlmacen, Long idUbicacion, TipoMovimiento tipo,
+                BigDecimal cantidad, String motivo) {
+            this(idArticulo, idAlmacen, idUbicacion, tipo, cantidad, motivo, null, null);
+        }
     }
 
     public record MovimientoResponse(
@@ -113,7 +120,11 @@ public final class InventoryDtos {
         BigDecimal cantidad,
         Instant fecha,
         String motivo,
-        BigDecimal saldoResultante
+        BigDecimal saldoResultante,
+        OrigenMovimiento origen,
+        String referencia,
+        String lote,
+        java.time.LocalDate fechaVencimiento
     ) {
         public static MovimientoResponse from(MovimientoInventario m, BigDecimal saldo) {
             return new MovimientoResponse(
@@ -133,8 +144,27 @@ public final class InventoryDtos {
                 m.getCantidad(),
                 m.getFecha(),
                 m.getMotivo(),
-                saldo
+                saldo,
+                m.getOrigen(),
+                m.getReferencia(),
+                m.getLote(),
+                m.getFechaVencimiento()
             );
+        }
+    }
+
+    /** HU-14: saldo de un lote. {@code diasParaVencer} negativo: ya venció. */
+    public record LoteResponse(Long id, Long idArticulo, String codigoArticulo, String descripcionArticulo,
+            String unidadMedida, Long idAlmacen, String nombreAlmacen, String lote,
+            java.time.LocalDate fechaVencimiento, BigDecimal cantidad, Long diasParaVencer) {
+
+        public static LoteResponse from(LoteStock l, java.time.LocalDate hoy) {
+            return new LoteResponse(l.getId(), l.getArticulo().getId(), l.getArticulo().getCodigo(),
+                    l.getArticulo().getDescripcion(),
+                    l.getArticulo().getUnidadMedida() != null ? l.getArticulo().getUnidadMedida().getSimbolo() : null,
+                    l.getAlmacen().getId(), l.getAlmacen().getNombre(), l.getLote(), l.getFechaVencimiento(),
+                    l.getCantidad(), l.getFechaVencimiento() == null ? null
+                            : java.time.temporal.ChronoUnit.DAYS.between(hoy, l.getFechaVencimiento()));
         }
     }
 }

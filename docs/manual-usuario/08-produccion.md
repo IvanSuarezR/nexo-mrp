@@ -62,3 +62,42 @@ El ATP responde "¿cuánto puedo prometer a un cliente nuevo y para cuándo?".
 Verás el stock inicial, lo que entra por el plan maestro, los pedidos firmes y el ATP de cada semana.
 Un ATP negativo significa que los pedidos firmes superan lo planificado (sobreventa): conviene subir
 el MPS o negociar la fecha.
+
+## 8.4 Órdenes de producción
+
+**Producción › Órdenes de producción** fabrica con la lista de materiales vigente: libera cuando hay
+componentes y cierra con lo producido. Arriba cuenta las órdenes **Por liberar**, **En planta**,
+**Atrasadas** y **Cerradas**.
+
+**Crear una orden**
+
+- **Generar desde el MRP**: elige las órdenes planificadas de producción de la última corrida oficial
+  que todavía no tienen orden. Al generarlas quedan liberadas en el MRP.
+- **Nueva orden**: elige el **Artículo a fabricar** (fabricado y con lista de materiales activa), la
+  cantidad, el inicio y la entrega, de qué almacén salen los componentes (uno o **Cualquier almacén con
+  stock**) y a qué almacén entra el terminado.
+
+**Liberar**
+
+1. Abre la orden y pulsa **Revisar y liberar**. NexoMRP calcula, con la versión vigente de la lista de
+   materiales, cuánto hace falta de cada componente y cuánto hay.
+2. Si alcanza, pulsa **Liberar orden**: la orden pasa a la planta. Si no, la pantalla muestra qué falta y no
+   la libera.
+
+**Registrar producción y cerrar**
+
+1. En una orden liberada pulsa **Registrar producción**.
+2. Escribe la **Cantidad producida**. Cada componente viene con lo teórico de la lista de materiales:
+   corrige lo que realmente salió del almacén.
+3. Si se produjo todo, la orden se cierra. Si falta, queda **En proceso** hasta completar; marca
+   **Cerrar la orden aunque falte producir** para cerrarla con lo hecho.
+4. En una sola operación salen los componentes (del lote que vence primero) y entra el terminado. En el
+   Kárdex se ven con origen *Producción* y el código de la orden.
+
+**Anular** quita una orden que no se va a fabricar; si ya se produjo una parte, la cierra con lo hecho.
+
+**Merma real vs. teórica**
+
+La pestaña compara, por artículo y período, la merma de la lista de materiales con la que salió al cerrar
+las órdenes. Un desvío positivo es material que se pierde de más.
+

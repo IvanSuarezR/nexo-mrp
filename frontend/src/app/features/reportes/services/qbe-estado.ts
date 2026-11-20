@@ -27,6 +27,7 @@ const CATEGORIAS_EN_GRAFICO = 30;
 const CAMPOS_NUMERICOS = [
   'cantidad', 'cantidadDisponible', 'cantidadReservada', 'cantidadSugerida', 'cantidadMpsFinal',
   'cantidadPronosticada', 'cantidadPedidosFirmes', 'disponibleParaPrometer', 'leadTime', 'precioUnitario', 'tiempoEntrega',
+  'total', 'cantidadRecibida', 'pendiente', 'cantidadPlanificada', 'cantidadProducida', 'merma',
 ];
 
 /** Valor con el que se agrupa una fila en el gráfico del tablero. */
@@ -154,6 +155,11 @@ export class QbeEstado {
   readonly qbeCampoMetrica = signal<string>('');
 
   readonly qbeTipoAgregacion = signal<TipoAgregacionQbe>('CONTEO');
+
+  /** La pregunta pidió un resumen ("stock por almacén"): Consultas lo muestra sobre la tabla. */
+  readonly qbeResumenPedido = signal(false);
+
+  readonly qbeResumenGrupos = computed(() => this.qbeDatosGrafico().slice(0, 10));
 
   readonly qbeFiltroSeleccionGrafico = signal<string | null>(null);
 
@@ -367,6 +373,13 @@ export class QbeEstado {
   }
 
   private aplicarConsulta(consulta: QbeConsultaRequest, entidad: string): void {
+    const agrupacion = consulta.agrupacion ?? null;
+    this.qbeResumenPedido.set(!!agrupacion);
+    if (agrupacion) {
+      this.qbeCampoAgrupacion.set(agrupacion.campo);
+      this.qbeTipoAgregacion.set(agrupacion.tipo);
+      if (agrupacion.metrica) this.qbeCampoMetrica.set(agrupacion.metrica);
+    }
     this.qbeEntidadSeleccionada.set(entidad);
     this.qbeFiltros.set(consulta.filtros || []);
     this.qbeOrden.set({
@@ -398,6 +411,7 @@ export class QbeEstado {
 
   limpiarFiltrosQbe(): void {
     this.qbeFiltros.set([]);
+    this.qbeResumenPedido.set(false);
     this.qbeOrden.set({});
     this.qbeExplicacionIa.set(null);
     this.qbeMotor.set(null);

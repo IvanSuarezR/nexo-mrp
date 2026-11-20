@@ -10,7 +10,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { SelectModule } from 'primeng/select';
 import { ToastModule } from 'primeng/toast';
@@ -23,6 +23,7 @@ import { SEARCH_DEBOUNCE_MS } from '@shared/constants/ui.constants';
 import { Almacen } from '@shared/models/almacen.model';
 import { ArticuloResponse } from '@shared/models/articulo.models';
 import { KardexDialog } from '../components/kardex-dialog';
+import { LotesPanel } from '../components/lotes-panel';
 import { MovimientoFormDialog } from '../components/movimiento-form-dialog';
 import { SaldosInventarioTabla } from '../components/saldos-inventario-tabla';
 import { CampoOrdenacionSaldos, SaldoInventario } from '@shared/models/saldos-inventario.model';
@@ -33,6 +34,7 @@ import { SaldosInventarioStore } from '../services/saldos-inventario.store';
   selector: 'app-saldos-inventario-page',
   standalone: true,
   imports: [
+    LotesPanel,
     CommonModule,
     FormsModule,
     RouterModule,
@@ -77,6 +79,11 @@ export class SaldosInventarioPage implements OnInit {
   // Nota de diseño: La entidad Stock del backend no tiene campo idUbicacion.
   // Por especificación del requerimiento, esta columna permanece oculta hasta confirmación.
   readonly mostrarColumnaUbicacion = signal<boolean>(false);
+
+  /** HU-14: saldos por almacén o existencias por lote y vencimiento (el aviso de vencimiento abre los lotes). */
+  readonly pestana = signal<'saldos' | 'lotes'>(
+    inject(ActivatedRoute).snapshot.queryParamMap.get('pestana') === 'lotes' ? 'lotes' : 'saldos',
+  );
 
   ngOnInit(): void {
     this.titleService.setTitle('Saldos de inventario | NexoMRP');

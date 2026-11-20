@@ -4,7 +4,24 @@ Tres semanas. Este sprint toma **todo lo que falta del Product Backlog** (§10.1
 planificados para el Sprint 3 (5 Compras, 6 Órdenes de producción, 8 IA), los del Sprint 4 (9 Reportes y 12 App móvil),
 las historias que quedaron atrás y los dos pendientes del Sprint Especial. Al terminarlo no queda nada del alcance del semestre.
 
-## Qué ya está hecho y qué falta
+## Estado al 20/11/2026
+
+**Todo el alcance está desarrollado**, probado y documentado en ramas `feature/sp3-…` apiladas (cada una sale de la anterior),
+con PR hacia `staging-main`. Detalle, verificación y pendientes en [cambios-2026-11-20-sprint-3.md](cambios-2026-11-20-sprint-3.md).
+
+| Módulo | Documento |
+|---|---|
+| Compras (HU-26 a HU-29) | [compras/hu26-29-ordenes-de-compra.md](compras/hu26-29-ordenes-de-compra.md) |
+| Producción (HU-30 a HU-33) | [produccion/hu30-33-ordenes-de-produccion.md](produccion/hu30-33-ordenes-de-produccion.md) |
+| Lotes e inventario físico (HU-14, HU-15) | [inventario/hu14-15-lotes-e-inventario-fisico.md](inventario/hu14-15-lotes-e-inventario-fisico.md) |
+| Versiones de BOM y KPIs (HU-09, HU-39) | [bom-y-kpis/hu09-39-versiones-de-bom-y-kpis.md](bom-y-kpis/hu09-39-versiones-de-bom-y-kpis.md) |
+| IA y simulación (HU-24, HU-34 a HU-36) | [ia/hu24-34-36-ia-y-simulacion.md](ia/hu24-34-36-ia-y-simulacion.md) |
+| Celular: recepción y push (HU-45, HU-46) | [movil/hu45-46-recepcion-y-push.md](movil/hu45-46-recepcion-y-push.md) |
+| Librería de Python (requisito 4) | [../sprint-especial/reportes/libreria-python-analitica.md](../sprint-especial/reportes/libreria-python-analitica.md) |
+| Inglés en toda la web (requisito 5) | [idioma/requisito-5-ingles.md](idioma/requisito-5-ingles.md) |
+| Búsqueda con IA ampliada | [reportes-avanzados-qbe-bi.md, 3.1.1](../sprint-especial/reportes/reportes-avanzados-qbe-bi.md#311-búsqueda-ampliada-sprint-3-20112026) |
+
+## Qué faltaba al empezar
 
 Comprobado en el código el 17/11/2026.
 

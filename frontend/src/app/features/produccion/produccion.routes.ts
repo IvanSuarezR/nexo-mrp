@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 import { planModuleGuard } from '@core/guards/plan-module.guard';
 
 /**
- * Dominio de Producción: pedidos de clientes, MPS y ATP.
+ * Dominio de Producción: pedidos de clientes, MPS, ATP y órdenes de producción (Sprint 3).
  * Mantiene alias de URL compatibles con los placeholders previos.
  */
 export const PRODUCCION_ROUTES: Routes = [
@@ -20,6 +20,13 @@ export const PRODUCCION_ROUTES: Routes = [
     canActivate: [planModuleGuard],
     data: { requiredModule: 'MPS' },
     loadChildren: () => import('./mps/mps.routes').then((m) => m.MPS_ROUTES),
+  },
+  {
+    path: 'produccion/ordenes',
+    canActivate: [planModuleGuard],
+    data: { requiredModule: 'PRODUCCION_BASICA' },
+    loadChildren: () =>
+      import('./ordenes-produccion/ordenes-produccion.routes').then((m) => m.ORDENES_PRODUCCION_ROUTES),
   },
   {
     path: 'mps',

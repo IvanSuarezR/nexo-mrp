@@ -312,6 +312,17 @@
             <span class="font-mono font-bold text-amber-400">{{ excepciones().length }}</span>
           </div>
 
+          @if (corridaActiva.tipo === 'SIMULACION') {
+            <button
+              type="button"
+              (click)="compararVisible.set(true)"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/30 rounded-lg text-xs font-semibold transition cursor-pointer"
+            >
+              <i class="pi pi-arrows-h text-xs"></i>
+              <span>Comparar con la oficial</span>
+            </button>
+          }
+
           <a
             [routerLink]="['/mrp/pegging']"
             [queryParams]="{ corrida: corridaActiva.id }"
@@ -751,6 +762,10 @@
   }
 
 </div>
+
+<!-- HU-24: simulación frente a la corrida oficial -->
+<app-comparar-corridas-dialog [visible]="compararVisible()" (visibleChange)="compararVisible.set($event)"
+  [corridaId]="corridaSeleccionada()?.id ?? null" />
 
 <!-- Modal para Lanzar Nueva Corrida -->
 <app-nueva-corrida-dialog

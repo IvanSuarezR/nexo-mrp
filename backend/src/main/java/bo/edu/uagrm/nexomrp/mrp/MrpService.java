@@ -66,6 +66,13 @@ public class MrpService {
     private final ParametroSistemaRepository parametroSistemaRepository;
     private final PedidoClienteService pedidoClienteService;
     private final NotificacionService notificacionService;
+    private final bo.edu.uagrm.nexomrp.bom.BomService bomService;
+    private bo.edu.uagrm.nexomrp.costos.CostoUnitarioService costoUnitarioService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void setCostoUnitarioService(bo.edu.uagrm.nexomrp.costos.CostoUnitarioService costoUnitarioService) {
+        this.costoUnitarioService = costoUnitarioService;
+    }
 
     public MrpService(
             MrpCorridaRepository corridaRepository,
@@ -81,7 +88,8 @@ public class MrpService {
             BomDetalleRepository bomDetalleRepository,
             ParametroSistemaRepository parametroSistemaRepository,
             PedidoClienteService pedidoClienteService,
-            NotificacionService notificacionService) {
+            NotificacionService notificacionService,
+            bo.edu.uagrm.nexomrp.bom.BomService bomService) {
         this.corridaRepository = corridaRepository;
         this.matrizRepository = matrizRepository;
         this.ordenRepository = ordenRepository;
@@ -96,6 +104,7 @@ public class MrpService {
         this.parametroSistemaRepository = parametroSistemaRepository;
         this.pedidoClienteService = pedidoClienteService;
         this.notificacionService = notificacionService;
+        this.bomService = bomService;
     }
 
     private Long resolveTenantId() {
@@ -171,6 +180,109 @@ public class MrpService {
                 .stream().map(OrdenPlanificadaResponse::from).toList();
     }
 
+    /**
+     * Sprint 3: órdenes de la última corrida OFICIAL completada, para convertirlas en órdenes de compra o de
+     * producción. Una simulación nunca se convierte en una orden real.
+     */
+    @Transactional(readOnly = true)
+    public List<OrdenPlanificadaResponse> ordenesOficialesVigentes(TipoOrdenMrp tipo) {
+        Long empresaId = resolveTenantId();
+        return corridaRepository.findFirstByEmpresaIdAndEstadoAndTipoOrderByFechaEjecucionDesc(
+                        empresaId, EstadoCorrida.COMPLETADA, TipoCorrida.OFICIAL)
+                .map(corrida -> ordenRepository.findByCorridaIdAndFilters(corrida.getId(), empresaId, tipo, null)
+                        .stream()
+                        .filter(o -> o.getEstado() != EstadoOrdenMrp.CANCELADA)
+                        .map(OrdenPlanificadaResponse::from)
+                        .toList())
+                .orElse(List.of());
+    }
+
+    /** Las órdenes pedidas, de esta empresa; las que no existen se omiten. */
+    @Transactional(readOnly = true)
+    public List<OrdenPlanificadaResponse> ordenesPorIds(java.util.Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return ordenRepository.findAllById(ids).stream().map(OrdenPlanificadaResponse::from).toList();
+    }
+
+    /** Las órdenes convertidas en órdenes reales quedan liberadas (ya se ejecutan). */
+    @Transactional
+    public void marcarLiberadas(java.util.Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return;
+        }
+        ordenRepository.findAllById(ids).forEach(o -> o.setEstado(EstadoOrdenMrp.LIBERADA));
+    }
+
+    /**
+     * HU-24: compara una corrida (normalmente una simulación) con otra (por defecto, la oficial vigente): órdenes,
+     * cantidades, alertas y costo estimado de las órdenes de compra a precio de proveedor o costo de la BOM.
+     */
+    @Transactional(readOnly = true)
+    public MrpDtos.ComparacionResponse compararCorridas(Long corridaId, Long contraId) {
+        Long empresaId = resolveTenantId();
+        MrpCorrida base = corridaRepository.findByIdAndEmpresaId(corridaId, empresaId)
+                .orElseThrow(() -> new NotFoundException("Corrida MRP no encontrada: " + corridaId));
+        MrpCorrida contra = contraId != null
+                ? corridaRepository.findByIdAndEmpresaId(contraId, empresaId)
+                        .orElseThrow(() -> new NotFoundException("Corrida MRP no encontrada: " + contraId))
+                : corridaRepository.findFirstByEmpresaIdAndEstadoAndTipoOrderByFechaEjecucionDesc(empresaId,
+                        EstadoCorrida.COMPLETADA, TipoCorrida.OFICIAL)
+                        .orElseThrow(() -> new NotFoundException("No hay una corrida oficial para comparar."));
+        if (base.getId().equals(contra.getId())) {
+            throw new bo.edu.uagrm.nexomrp.common.BadRequestException("Elige dos corridas distintas para comparar.");
+        }
+        Map<Long, BigDecimal> costos = costoUnitarioService.costosUnitarios(empresaId);
+        MrpDtos.ResumenCorrida resumenBase = resumir(base, empresaId, costos);
+        MrpDtos.ResumenCorrida resumenContra = resumir(contra, empresaId, costos);
+        Map<Long, BigDecimal[]> porArticulo = new HashMap<>();
+        Map<Long, String[]> nombres = new HashMap<>();
+        for (OrdenPlanificadaMrp o : ordenRepository.findByCorridaIdAndFilters(base.getId(), empresaId, null, null)) {
+            porArticulo.computeIfAbsent(o.getArticulo().getId(), k -> new BigDecimal[] {BigDecimal.ZERO, BigDecimal.ZERO})[0] =
+                    porArticulo.get(o.getArticulo().getId())[0].add(o.getCantidad());
+            nombres.putIfAbsent(o.getArticulo().getId(), new String[] {o.getArticulo().getCodigo(),
+                    o.getArticulo().getDescripcion(), o.getTipoOrden().name()});
+        }
+        for (OrdenPlanificadaMrp o : ordenRepository.findByCorridaIdAndFilters(contra.getId(), empresaId, null, null)) {
+            porArticulo.computeIfAbsent(o.getArticulo().getId(), k -> new BigDecimal[] {BigDecimal.ZERO, BigDecimal.ZERO})[1] =
+                    porArticulo.get(o.getArticulo().getId())[1].add(o.getCantidad());
+            nombres.putIfAbsent(o.getArticulo().getId(), new String[] {o.getArticulo().getCodigo(),
+                    o.getArticulo().getDescripcion(), o.getTipoOrden().name()});
+        }
+        List<MrpDtos.DiferenciaArticulo> diferencias = porArticulo.entrySet().stream()
+                .filter(e -> e.getValue()[0].compareTo(e.getValue()[1]) != 0)
+                .map(e -> {
+                    String[] n = nombres.get(e.getKey());
+                    BigDecimal diferencia = e.getValue()[0].subtract(e.getValue()[1]);
+                    BigDecimal costo = costos.getOrDefault(e.getKey(), BigDecimal.ZERO);
+                    return new MrpDtos.DiferenciaArticulo(e.getKey(), n[0], n[1], n[2], e.getValue()[0], e.getValue()[1],
+                            diferencia, diferencia.multiply(costo).setScale(2, java.math.RoundingMode.HALF_UP));
+                })
+                .sorted(Comparator.comparing((MrpDtos.DiferenciaArticulo d) -> d.diferenciaCosto().abs()).reversed()
+                        .thenComparing(d -> d.diferencia().abs(), Comparator.reverseOrder()))
+                .limit(50)
+                .toList();
+        return new MrpDtos.ComparacionResponse(resumenBase, resumenContra, diferencias);
+    }
+
+    private MrpDtos.ResumenCorrida resumir(MrpCorrida corrida, Long empresaId, Map<Long, BigDecimal> costos) {
+        List<OrdenPlanificadaMrp> ordenes = ordenRepository.findByCorridaIdAndFilters(corrida.getId(), empresaId, null, null);
+        long compras = ordenes.stream().filter(o -> o.getTipoOrden() == TipoOrdenMrp.COMPRA).count();
+        BigDecimal cantidad = ordenes.stream().map(OrdenPlanificadaMrp::getCantidad).reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal costoCompras = ordenes.stream().filter(o -> o.getTipoOrden() == TipoOrdenMrp.COMPRA)
+                .map(o -> o.getCantidad().multiply(costos.getOrDefault(o.getArticulo().getId(), BigDecimal.ZERO)))
+                .reduce(BigDecimal.ZERO, BigDecimal::add).setScale(2, java.math.RoundingMode.HALF_UP);
+        BigDecimal costoTotal = ordenes.stream()
+                .map(o -> o.getCantidad().multiply(costos.getOrDefault(o.getArticulo().getId(), BigDecimal.ZERO)))
+                .reduce(BigDecimal.ZERO, BigDecimal::add).setScale(2, java.math.RoundingMode.HALF_UP);
+        List<MensajeExcepcionMrp> excepciones = excepcionRepository.findByCorridaIdOrderByFechaGeneracionAsc(corrida.getId(), empresaId);
+        long vencidas = excepciones.stream().filter(e -> "LEAD_TIME_VENCIDO".equals(e.getTipoExcepcion())).count();
+        return new MrpDtos.ResumenCorrida(corrida.getId(), corrida.getCodigo(), corrida.getTipo().name(),
+                corrida.getFechaEjecucion(), ordenes.size(), compras, ordenes.size() - compras, cantidad,
+                excepciones.size(), vencidas, costoCompras, costoTotal);
+    }
+
     /** El Hibernate multi-tenant ya limita la orden a la empresa de la sesión: la de otra da 404. */
     @Transactional
     public OrdenPlanificadaResponse cambiarEstadoOrden(Long ordenId, EstadoOrdenMrp estado) {
@@ -205,6 +317,8 @@ public class MrpService {
     @Transactional
     public MrpCorridaResponse ejecutarMrp(EjecutarMrpRequest request) {
         Long empresaId = resolveTenantId();
+        // HU-09: una versión programada cuya fecha ya llegó pasa a ser la activa antes de calcular.
+        bomService.promoverProgramadas();
 
         String codigo = (request != null && request.codigo() != null && !request.codigo().isBlank())
                 ? request.codigo().trim()
@@ -448,9 +562,13 @@ public class MrpService {
 
             // Paso 8: Explosión hacia abajo si el artículo tiene BOM activo
             // Las liberaciones LOP del artículo generan Necesidades Brutas en sus componentes
-            Bom bomActivo = bomRepository.findByArticuloIdAndEstado(artId, EstadoBom.ACTIVO).orElse(null);
-            if (bomActivo != null) {
-                explotarHaciaComponentes(bomActivo, lop, necesidadesBrutasExplosion);
+            // HU-09 (Sp3-25): cada semana explota con la versión de la BOM que rige ese lunes; una versión programada
+            // entra desde su fecha y las semanas anteriores siguen con la activa.
+            List<Bom> versiones = bomService.versionesQueRigen(artId);
+            if (versiones.size() == 1) {
+                explotarHaciaComponentes(versiones.getFirst(), lop, necesidadesBrutasExplosion);
+            } else if (versiones.size() > 1) {
+                explotarPorVersiones(versiones, lop, lunesBase, necesidadesBrutasExplosion);
             }
         }
 
@@ -471,6 +589,14 @@ public class MrpService {
             }
         }
 
+        // HU-46: un solo aviso por corrida oficial (en la lista y en el teléfono); una simulación no avisa a nadie.
+        if (corrida.getTipo() == TipoCorrida.OFICIAL && !excepcionesAGuardar.isEmpty()) {
+            int vencidas = (int) excepcionesAGuardar.stream()
+                    .filter(e -> "LEAD_TIME_VENCIDO".equals(e.getTipoExcepcion())).count();
+            notificacionService.notificarCorridaMrp(corrida.getId(), corrida.getCodigo(),
+                    excepcionesAGuardar.size(), vencidas);
+        }
+
         // HU-23: pegging como pasada posterior sobre las órdenes ya persistidas.
         generarPegging(periodos, lunesBase, horizonteSemanas, articulos, mpsMap, ordenesPersistidas);
 
@@ -482,6 +608,32 @@ public class MrpService {
                 .filter(articulo -> articulo.getOrigen() != OrigenArticulo.FANTASMA)
                 .count();
         return MrpCorridaResponse.from(corrida, articulosPlanificados, ordenesAGuardar.size());
+    }
+
+    /** Reparte las liberaciones de cada semana entre las versiones de la BOM según cuál rige ese lunes. */
+    private void explotarPorVersiones(List<Bom> versiones, BigDecimal[] demanda, LocalDate lunesBase,
+            Map<Long, BigDecimal[]> necesidadesBrutasExplosion) {
+        Map<Long, BigDecimal[]> porVersion = new HashMap<>();
+        Bom activa = versiones.stream().filter(b -> b.getEstado() == EstadoBom.ACTIVO).findFirst()
+                .orElse(versiones.getFirst());
+        for (int t = 0; t < demanda.length; t++) {
+            LocalDate lunes = lunesBase.plusWeeks(t);
+            Bom rige = versiones.stream().filter(b -> b.rigeEl(lunes))
+                    .max(java.util.Comparator.comparing(b -> b.getVigenteDesde() != null ? b.getVigenteDesde() : b.getFecha()))
+                    .orElse(activa);
+            BigDecimal[] parte = porVersion.computeIfAbsent(rige.getId(), k -> {
+                BigDecimal[] ceros = new BigDecimal[demanda.length];
+                java.util.Arrays.fill(ceros, BigDecimal.ZERO);
+                return ceros;
+            });
+            parte[t] = demanda[t];
+        }
+        for (Bom version : versiones) {
+            BigDecimal[] parte = porVersion.get(version.getId());
+            if (parte != null) {
+                explotarHaciaComponentes(version, parte, necesidadesBrutasExplosion);
+            }
+        }
     }
 
     /** Suma la demanda por período de un artículo a las necesidades brutas de los componentes de su BOM. */

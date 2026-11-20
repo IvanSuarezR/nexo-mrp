@@ -29,7 +29,8 @@ public final class CatalogDtos {
         boolean activo,
         BigDecimal consumoAnual,
         boolean abcManual,
-        Instant creadoEn
+        Instant creadoEn,
+        boolean controlaLote
     ) {
         public static ArticuloResponse from(Articulo a) {
             return new ArticuloResponse(
@@ -47,7 +48,8 @@ public final class CatalogDtos {
                 a.isActivo(),
                 a.getConsumoAnual(),
                 a.isAbcManual(),
-                a.getCreadoEn()
+                a.getCreadoEn(),
+                a.isControlaLote()
             );
         }
     }
@@ -59,8 +61,14 @@ public final class CatalogDtos {
         @NotNull TipoArticulo tipo,
         OrigenArticulo origen,
         @NotNull @Min(0) Integer leadTime,
-        @DecimalMin("0.0") BigDecimal consumoAnual
+        @DecimalMin("0.0") BigDecimal consumoAnual,
+        Boolean controlaLote
     ) {
+        /** Compatibilidad con quien no envía el control de lotes (HU-14): queda sin lotes. */
+        public CreateArticuloRequest(Long idUnidad, String codigo, String descripcion, TipoArticulo tipo,
+                OrigenArticulo origen, Integer leadTime, BigDecimal consumoAnual) {
+            this(idUnidad, codigo, descripcion, tipo, origen, leadTime, consumoAnual, null);
+        }
     }
 
     public record UpdateArticuloRequest(
@@ -71,8 +79,13 @@ public final class CatalogDtos {
         OrigenArticulo origen,
         @NotNull @Min(0) Integer leadTime,
         Boolean activo,
-        @DecimalMin("0.0") BigDecimal consumoAnual
+        @DecimalMin("0.0") BigDecimal consumoAnual,
+        Boolean controlaLote
     ) {
+        public UpdateArticuloRequest(Long idUnidad, String codigo, String descripcion, TipoArticulo tipo,
+                OrigenArticulo origen, Integer leadTime, Boolean activo, BigDecimal consumoAnual) {
+            this(idUnidad, codigo, descripcion, tipo, origen, leadTime, activo, consumoAnual, null);
+        }
     }
 
     public record UpdateClaseAbcRequest(

@@ -10,6 +10,9 @@ cuenta, los mismos permisos y la misma apariencia que la web.
 - **Linterna** y cambio de cámara para leer en lugares oscuros.
 - **Vibración** al leer un código, al registrar y cuando algo falla.
 - Registro de entradas, salidas y ajustes en el mismo almacén, con la existencia a la vista.
+- **Recibir compras** escaneando cada artículo que llega del proveedor ([11.11](#1111-recibir-compras)).
+- **Avisos** en el teléfono aunque la app esté cerrada: quiebres de stock, el resumen de cada corrida
+  MRP y las compras por aprobar ([11.12](#1112-avisos-en-el-teléfono)).
 - La sesión queda guardada **cifrada** en el teléfono; si el Admin desactiva tu usuario, la app
   vuelve al inicio de sesión.
 - La pestaña **Ayuda**, un asistente que responde cómo hacer cada tarea ([11.9](#119-ayuda-el-asistente-de-la-app)).
@@ -144,6 +147,41 @@ permiso** o **No incluido en tu plan**, y la respuesta dice a quién pedirla.
 - **Apariencia**: **Como la empresa** (el modo que eligió tu empresa; para el Super Admin,
   **Predeterminado**), **Claro**, **Oscuro** o **Según el teléfono**. Solo cambia tu pantalla y se
   guarda en tu cuenta, así que la web usa la misma elección.
+- **Avisos en este teléfono**: **Recibir avisos** y **Enviar un aviso de prueba**
+  ([11.12](#1112-avisos-en-el-teléfono)). Aparece si tu rol ve las notificaciones.
 - **Cambiar mi contraseña**: se cambia en la web, en tu nombre › **Mi Perfil** › **Editar perfil**;
   la app usará la nueva.
 - **Cerrar sesión**: toca y confirma con **Salir**. La sesión se anula también en el servidor.
+
+## 11.11 Recibir compras
+
+**Recibir compras** (con permiso para recibir y el plan con Proveedores; el Almacenero lo tiene) lista las
+órdenes de compra aprobadas que esperan mercadería, con su entrega y las marcas **Atrasada** y **Recibida
+en parte**.
+
+1. Toca la orden y elige el **Almacén que recibe**.
+2. Toca **Escanear** y apunta a la etiqueta de cada artículo que llegó (o **Escribir** su código). Si el
+   código no es de la orden, o ya se recibió completo, el teléfono vibra y te lo dice.
+3. En la hoja del artículo corrige la **Cantidad recibida** (viene con lo pendiente). Si se controla por
+   lote, escribe el **Lote** y, si tiene, la **Fecha de vencimiento**. Toca **Anotar**: la fila queda con ✓
+   y lo que recibes. Tocar una fila la corrige.
+4. Si llegó todo, **Recibir todo** anota lo pendiente de los artículos sin lote (los que llevan lote se
+   anotan uno por uno).
+5. Escribe **Observaciones** si hace falta y toca **Registrar recepción**. La mercadería entra al almacén y
+   la app te dice si la orden quedó completa o sigue abierta.
+
+## 11.12 Avisos en el teléfono
+
+Con los avisos encendidos, el teléfono te avisa aunque la app esté cerrada: los quiebres de stock, un
+resumen de cada corrida oficial del MRP (cuántas excepciones dejó), las compras por aprobar (si apruebas
+compras), los lotes por vencer y las anomalías que encuentra la inteligencia artificial. El detalle queda
+en **Alertas**.
+
+1. Toca **Ajustes** y busca **Avisos en este teléfono**.
+2. Enciende **Recibir avisos** y, cuando Android lo pregunte, toca **Permitir**.
+3. Toca **Enviar un aviso de prueba**: llega en unos segundos.
+
+Si la app está abierta, el aviso aparece abajo con **Ver**, que abre las alertas. Si no llega, revisa que
+el teléfono no esté en **No molestar** y que la app tenga permiso de notificaciones. Al cerrar sesión, el
+teléfono deja de recibir tus avisos.
+

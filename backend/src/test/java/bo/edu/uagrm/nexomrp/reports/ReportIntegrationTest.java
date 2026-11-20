@@ -9,11 +9,27 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.time.temporal.WeekFields;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+
+import com.lowagie.text.pdf.PdfReader;
+import com.lowagie.text.pdf.parser.PdfTextExtractor;
 
 import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
 
@@ -50,15 +66,24 @@ import bo.edu.uagrm.nexomrp.compras.Proveedor;
 import bo.edu.uagrm.nexomrp.compras.ProveedorRepository;
 import bo.edu.uagrm.nexomrp.inventory.Almacen;
 import bo.edu.uagrm.nexomrp.inventory.AlmacenRepository;
+import bo.edu.uagrm.nexomrp.inventory.MovimientoInventario;
+import bo.edu.uagrm.nexomrp.inventory.MovimientoInventarioRepository;
 import bo.edu.uagrm.nexomrp.inventory.Stock;
 import bo.edu.uagrm.nexomrp.inventory.StockRepository;
+import bo.edu.uagrm.nexomrp.inventory.TipoMovimiento;
+import bo.edu.uagrm.nexomrp.mrp.EstadoCorrida;
+import bo.edu.uagrm.nexomrp.mrp.MensajeExcepcionMrp;
 import bo.edu.uagrm.nexomrp.mrp.MensajeExcepcionMrpRepository;
+import bo.edu.uagrm.nexomrp.mrp.MrpCorrida;
 import bo.edu.uagrm.nexomrp.mrp.MrpCorridaRepository;
 import bo.edu.uagrm.nexomrp.mrp.MrpMatrizPeriodoRepository;
 import bo.edu.uagrm.nexomrp.mrp.MrpService;
+import bo.edu.uagrm.nexomrp.mrp.OrdenPlanificadaMrp;
 import bo.edu.uagrm.nexomrp.mrp.OrdenPlanificadaMrpRepository;
 import bo.edu.uagrm.nexomrp.mrp.PlanMaestroProduccion;
 import bo.edu.uagrm.nexomrp.mrp.PlanMaestroProduccionRepository;
+import bo.edu.uagrm.nexomrp.mrp.TipoCorrida;
+import bo.edu.uagrm.nexomrp.mrp.TipoOrdenMrp;
 import bo.edu.uagrm.nexomrp.security.Permiso;
 import bo.edu.uagrm.nexomrp.security.PermisoRepository;
 import bo.edu.uagrm.nexomrp.security.Rol;
@@ -144,7 +169,12 @@ class ReportIntegrationTest {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private MovimientoInventarioRepository movimientoRepository;
+
     private Articulo materiaPrima;
+    private Articulo productoTerminado;
+    private Almacen almacenPrincipal;
     private String tokenReportes;
     private String tokenSinPermisos;
     private Long corridaIdGenerada;
@@ -152,6 +182,7 @@ class ReportIntegrationTest {
     @BeforeEach
     void setUp() throws Exception {
         TenantContext.setTenantId(1L);
+        movimientoRepository.deleteAll();
         articuloProveedorRepository.deleteAll();
         proveedorRepository.deleteAll();
         pedidoClienteRepository.deleteAll();
@@ -201,6 +232,7 @@ class ReportIntegrationTest {
         Almacen almacen = new Almacen("Almacen Principal");
         almacen.setActivo(true);
         almacen = almacenRepository.save(almacen);
+        almacenPrincipal = almacen;
 
         // PT: Silla
         Articulo ptSilla = new Articulo(uPza, "PT-SILLA", "Silla Ergonómica", TipoArticulo.PRODUCTO_TERMINADO,
@@ -208,6 +240,7 @@ class ReportIntegrationTest {
         ptSilla.setLowLevelCode(0);
         ptSilla.setClasificacionAbc(ClasificacionAbc.A);
         ptSilla = articuloRepository.save(ptSilla);
+        productoTerminado = ptSilla;
 
         // MP: Madera
         Articulo mpMadera = new Articulo(uPza, "MP-MADERA", "Madera Pino 2x2", TipoArticulo.MATERIA_PRIMA,
@@ -558,6 +591,118 @@ class ReportIntegrationTest {
     }
 
     @Test
+    void testQbeEntidadesDeComprasProduccionLotesYListaDeMaterialesConsultanLaBase() throws Exception {
+        // Cada entidad nueva arma un SQL válido, también con los campos calculados (atrasada, porRecibir).
+        for (String consulta : List.of(
+                "{\"entidad\": \"ORDENES_COMPRA\", \"filtros\": [{\"campo\": \"atrasada\", \"operador\": \"IGUAL\", \"valor\": \"true\"}, {\"campo\": \"total\", \"operador\": \"MAYOR_QUE\", \"valor\": \"10\"}]}",
+                "{\"entidad\": \"LINEAS_COMPRA\", \"filtros\": [{\"campo\": \"porRecibir\", \"operador\": \"IGUAL\", \"valor\": \"true\"}, {\"campo\": \"pendiente\", \"operador\": \"MAYOR_QUE\", \"valor\": \"0\"}]}",
+                "{\"entidad\": \"ORDENES_PRODUCCION\", \"filtros\": [{\"campo\": \"atrasada\", \"operador\": \"IGUAL\", \"valor\": \"false\"}], \"ordenCampo\": \"fechaEntrega\"}",
+                "{\"entidad\": \"LOTES\", \"filtros\": [{\"campo\": \"fechaVencimiento\", \"operador\": \"ENTRE\", \"valor\": \"2026-01-01\", \"valorHasta\": \"2026-12-31\"}]}")) {
+            mockMvc.perform(post("/api/reportes/qbe/consultar")
+                            .header("Authorization", "Bearer " + tokenReportes)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(consulta))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.totalRegistros").value(0));
+        }
+        mockMvc.perform(post("/api/reportes/qbe/consultar")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"entidad\": \"LISTA_MATERIALES\", \"filtros\": [{\"campo\": \"producto\", \"operador\": \"CONTIENE\", \"valor\": \"silla\"}]}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalRegistros").value(1))
+                .andExpect(jsonPath("$.filas[0].componente").value("Madera Pino 2x2"));
+    }
+
+    @Test
+    void testQbeEntiendeComprasProduccionLotesFechasYAgrupaciones() throws Exception {
+        java.time.LocalDate hoy = java.time.LocalDate.now();
+        record Frase(String texto, String entidad, String campo, String valor) { }
+        for (Frase frase : List.of(
+                new Frase("qué lleva la silla", "LISTA_MATERIALES", "producto", "silla"),
+                new Frase("en qué productos se usa el pino", "LISTA_MATERIALES", "componente", "pino"),
+                new Frase("órdenes de compra por aprobar", "ORDENES_COMPRA", "estado", "POR_APROBAR"),
+                new Frase("qué compras están atrasadas", "ORDENES_COMPRA", "atrasada", "true"),
+                new Frase("órdenes de compra de más de mil", "ORDENES_COMPRA", "total", "1000"),
+                new Frase("qué falta recibir de madera", "LINEAS_COMPRA", "porRecibir", "true"),
+                new Frase("qué falta recibir de madera", "LINEAS_COMPRA", "descripcionArticulo", "madera"),
+                new Frase("órdenes de producción en proceso", "ORDENES_PRODUCCION", "estado", "EN_PROCESO"),
+                new Frase("lotes por vencer", "LOTES", "fechaVencimiento", hoy.toString()),
+                new Frase("movimientos de los últimos treinta días", "MOVIMIENTOS_INVENTARIO", "fecha", hoy.minusDays(30).toString()),
+                new Frase("pedidos del 1 al 15 de noviembre", "PEDIDOS_CLIENTE", "fechaComprometida", hoy.getYear() + "-11-01"),
+                new Frase("salidas desde el 3 de octubre", "MOVIMIENTOS_INVENTARIO", "fecha", hoy.getYear() + "-10-02"),
+                new Frase("qué hay sin stock en el almacén principal", "INVENTARIO_STOCK", "nombreAlmacen", "Almacen Principal"),
+                new Frase("qué materiales están agotados", "INVENTARIO_STOCK", "cantidadDisponible", "0"),
+                new Frase("a cuánto compramos el barniz", "PROVEEDORES", "descripcionArticulo", "barniz"),
+                new Frase("quién es el proveedor más barato de tornillos", "PROVEEDORES", "descripcionArticulo", "tornillo"),
+                new Frase("qué producción está atrasada", "ORDENES_PRODUCCION", "atrasada", "true"),
+                new Frase("órdenes de compra de más de cien unidades", "LINEAS_COMPRA", "cantidad", "100"))) {
+            mockMvc.perform(post("/api/reportes/qbe/interpretar")
+                            .header("Authorization", "Bearer " + tokenReportes)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"prompt\": \"" + frase.texto() + "\"}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.entendido").value(true))
+                    .andExpect(jsonPath("$.consulta.entidad").value(frase.entidad()))
+                    .andExpect(jsonPath("$.consulta.filtros[?(@.campo == '" + frase.campo() + "')].valor")
+                            .value(org.hamcrest.Matchers.hasItem(frase.valor())));
+        }
+
+        // "Por almacén" suma la cantidad; "cuántos ... por cliente" cuenta.
+        mockMvc.perform(post("/api/reportes/qbe/interpretar")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"prompt\": \"stock por almacén\"}"))
+                .andExpect(jsonPath("$.consulta.entidad").value("INVENTARIO_STOCK"))
+                .andExpect(jsonPath("$.consulta.agrupacion.campo").value("nombreAlmacen"))
+                .andExpect(jsonPath("$.consulta.agrupacion.tipo").value("SUMA"))
+                .andExpect(jsonPath("$.consulta.agrupacion.metrica").value("cantidadDisponible"))
+                .andExpect(jsonPath("$.explicacion").value(org.hamcrest.Matchers.containsString("Agrupado por nombre almacén")));
+        mockMvc.perform(post("/api/reportes/qbe/interpretar")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"prompt\": \"total de salidas por almacén este mes\"}"))
+                .andExpect(jsonPath("$.consulta.entidad").value("MOVIMIENTOS_INVENTARIO"))
+                .andExpect(jsonPath("$.consulta.filtros[?(@.campo == 'nombreAlmacen')]").isEmpty())
+                .andExpect(jsonPath("$.consulta.agrupacion.metrica").value("cantidad"));
+        mockMvc.perform(post("/api/reportes/qbe/interpretar")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"prompt\": \"compras por proveedor\"}"))
+                .andExpect(jsonPath("$.consulta.entidad").value("ORDENES_COMPRA"))
+                .andExpect(jsonPath("$.consulta.agrupacion.campo").value("proveedor"))
+                .andExpect(jsonPath("$.consulta.agrupacion.metrica").value("total"));
+        mockMvc.perform(post("/api/reportes/qbe/interpretar")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"prompt\": \"cuántos pedidos hay por cliente\"}"))
+                .andExpect(jsonPath("$.consulta.entidad").value("PEDIDOS_CLIENTE"))
+                .andExpect(jsonPath("$.consulta.agrupacion.campo").value("cliente"))
+                .andExpect(jsonPath("$.consulta.agrupacion.tipo").value("CONTEO"));
+
+        // Una "receta" que no es de ningún producto de la empresa no se convierte en consulta.
+        mockMvc.perform(post("/api/reportes/qbe/interpretar")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"prompt\": \"receta de cocina para el domingo\"}"))
+                .andExpect(jsonPath("$.entendido").value(false));
+    }
+
+    @Test
+    void testAsistenteRespondeLasAgrupacionesEnPalabras() throws Exception {
+        mockMvc.perform(post("/api/reportes/asistente-ia/consultar")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"pregunta\": \"stock por almacén\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.intencion").value("CONSULTA"))
+                .andExpect(jsonPath("$.mensajeTexto").value(org.hamcrest.Matchers.containsString("1 grupo")))
+                .andExpect(jsonPath("$.mensajeTexto").value(org.hamcrest.Matchers.containsString("Almacen Principal")))
+                .andExpect(jsonPath("$.datos[0]['Nombre Almacén']").value("Almacen Principal"))
+                .andExpect(jsonPath("$.datos[0]['Registros']").value(2));
+    }
+
+    @Test
     void testQbeSugerenciasYExportacionEnExcelYPdf() throws Exception {
         mockMvc.perform(get("/api/reportes/qbe/sugerencias")
                         .header("Authorization", "Bearer " + tokenReportes))
@@ -727,6 +872,121 @@ class ReportIntegrationTest {
         assertEquals(oficial.getId(), corridaRepository.corridaVigente(empresa).orElseThrow().getId());
     }
 
+    /** Una corrida con sus órdenes y una alerta, con una cantidad propia para saber de cuál sale cada fila. */
+    private MrpCorrida corridaCon(String codigo, TipoCorrida tipo, EstadoCorrida estado, int ordenes, String cantidad) {
+        TenantContext.setTenantId(1L);
+        MrpCorrida corrida = corridaRepository.save(new MrpCorrida(1L, codigo, tipo, estado, null));
+        Articulo articulo = articuloRepository.findAll().get(0);
+        LocalDate hoy = LocalDate.now();
+        for (int i = 0; i < ordenes; i++) {
+            ordenRepository.save(new OrdenPlanificadaMrp(corrida, 1L, articulo, TipoOrdenMrp.COMPRA,
+                    new BigDecimal(cantidad), hoy.plusWeeks(1), hoy, 1));
+        }
+        excepcionRepository.save(new MensajeExcepcionMrp(1L, corrida, articulo, "LEAD_TIME_VENCIDO", "Alerta de " + codigo));
+        return corrida;
+    }
+
+    private String consultarQbe(String entidad, String filtros) throws Exception {
+        return mockMvc.perform(post("/api/reportes/qbe/consultar")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{ \"entidad\": \"" + entidad + "\", \"filtros\": " + filtros + ", \"pagina\": 0, \"tamano\": 5000 }"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+    }
+
+    private int totalQbe(String entidad) throws Exception {
+        return JsonPath.read(consultarQbe(entidad, "[]"), "$.totalRegistros");
+    }
+
+    private long ordenesDe(Long corrida) {
+        TenantContext.setTenantId(1L);
+        return ordenRepository.countByCorridaIdAndEmpresaId(corrida, 1L);
+    }
+
+    @Test
+    void testQbeOrdenesYAlertasSoloDeLaCorridaVigente() throws Exception {
+        long ordenesOficial = ordenesDe(corridaIdGenerada);
+        assertTrue(ordenesOficial > 0, "La corrida de la preparación debe generar órdenes");
+        int alertasOficial = totalQbe("EXCEPCIONES_MRP");
+
+        // Una simulación o una corrida fallida posteriores no cambian lo vigente.
+        corridaCon("SIMULACION-2", TipoCorrida.SIMULACION, EstadoCorrida.COMPLETADA, 3, "7");
+        corridaCon("FALLIDA-2", TipoCorrida.OFICIAL, EstadoCorrida.FALLIDA, 4, "8");
+        assertEquals(ordenesOficial, totalQbe("ORDENES_MRP"));
+        assertEquals(alertasOficial, totalQbe("EXCEPCIONES_MRP"));
+
+        // Una oficial nueva reemplaza a la anterior: el total y cada fila son solo suyos, también al filtrar.
+        corridaCon("OFICIAL-2", TipoCorrida.OFICIAL, EstadoCorrida.COMPLETADA, 5, "9");
+        String ordenes = consultarQbe("ORDENES_MRP", "[]");
+        assertEquals(Integer.valueOf(5), JsonPath.read(ordenes, "$.totalRegistros"));
+        List<Number> cantidades = JsonPath.read(ordenes, "$.filas[*].cantidadSugerida");
+        assertEquals(5, cantidades.size());
+        cantidades.forEach(c -> assertEquals(0, new BigDecimal(c.toString()).compareTo(new BigDecimal("9"))));
+
+        String compras = "[{ \"campo\": \"tipoOrden\", \"operador\": \"IGUAL\", \"valor\": \"COMPRA\" }]";
+        String produccion = compras.replace("COMPRA", "PRODUCCION");
+        assertEquals(Integer.valueOf(5), JsonPath.read(consultarQbe("ORDENES_MRP", compras), "$.totalRegistros"));
+        assertEquals(Integer.valueOf(0), JsonPath.read(consultarQbe("ORDENES_MRP", produccion), "$.totalRegistros"));
+
+        String alertas = consultarQbe("EXCEPCIONES_MRP", "[]");
+        assertEquals(Integer.valueOf(1), JsonPath.read(alertas, "$.totalRegistros"));
+        assertEquals("Alerta de OFICIAL-2", JsonPath.read(alertas, "$.filas[0].mensaje"));
+
+        // La descarga trae las mismas filas que la pantalla: los títulos y cinco órdenes.
+        String csv = mockMvc.perform(post("/api/reportes/qbe/exportar").param("formato", "csv")
+                        .header("Authorization", "Bearer " + tokenReportes)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{ \"entidad\": \"ORDENES_MRP\", \"filtros\": [] }"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertEquals(6, csv.strip().split("\\R").length);
+    }
+
+    @Test
+    void testQbeUsaLaMismaCorridaQueLosDemasReportes() throws Exception {
+        // El Catálogo y el tablero eligen por fecha de ejecución; las consultas no pueden contar de otra corrida.
+        TenantContext.setTenantId(1L);
+        MrpCorrida masReciente = corridaRepository.findById(corridaIdGenerada).orElseThrow();
+        masReciente.setFechaEjecucion(Instant.now().plus(1, ChronoUnit.DAYS));
+        corridaRepository.save(masReciente);
+        corridaCon("OFICIAL-ANTERIOR", TipoCorrida.OFICIAL, EstadoCorrida.COMPLETADA, 5, "9");
+
+        TenantContext.setTenantId(1L);
+        assertEquals(corridaIdGenerada, corridaRepository.corridaVigente(1L).orElseThrow().getId());
+        assertTrue(ordenesDe(corridaIdGenerada) != 5, "Las dos corridas deben tener cantidades distintas");
+        assertEquals(ordenesDe(corridaIdGenerada), totalQbe("ORDENES_MRP"));
+    }
+
+    @Test
+    void testQbeSinOficialCuentaLaSimulacionYSinCorridasNoHayOrdenes() throws Exception {
+        TenantContext.setTenantId(1L);
+        ordenRepository.deleteAll();
+        matrizRepository.deleteAll();
+        excepcionRepository.deleteAll();
+        corridaRepository.deleteAll();
+        assertEquals(0, totalQbe("ORDENES_MRP"));
+        assertEquals(0, totalQbe("EXCEPCIONES_MRP"));
+
+        corridaCon("SIMULACION-UNICA", TipoCorrida.SIMULACION, EstadoCorrida.COMPLETADA, 3, "7");
+        assertEquals(3, totalQbe("ORDENES_MRP"));
+        assertEquals(1, totalQbe("EXCEPCIONES_MRP"));
+    }
+
+    @Test
+    void testQbeLaCorridaDeOtraEmpresaNoCambiaLaVigente() throws Exception {
+        long ordenesOficial = ordenesDe(corridaIdGenerada);
+        TenantContext.setTenantId(2L);
+        corridaRepository.save(new MrpCorrida(2L, "OTRA-EMPRESA", TipoCorrida.OFICIAL, EstadoCorrida.COMPLETADA, null));
+        try {
+            assertEquals(ordenesOficial, totalQbe("ORDENES_MRP"));
+        } finally {
+            TenantContext.setTenantId(2L);
+            corridaRepository.deleteAll();
+            TenantContext.setTenantId(1L);
+        }
+    }
+
     @Test
     void testExportarKardexDesdeLaWebTraeSusColumnas() throws Exception {
         // La web lo llama KARDEX_MOVIMIENTOS; sin este caso salía un archivo sin datos.
@@ -739,6 +999,161 @@ class ReportIntegrationTest {
         try (var libro = new org.apache.poi.xssf.usermodel.XSSFWorkbook(
                 new java.io.ByteArrayInputStream(res.getResponse().getContentAsByteArray()))) {
             assertEquals("Fecha", libro.getSheetAt(0).getRow(0).getCell(0).getStringCellValue());
+        }
+    }
+
+    /** El catálogo ofrece estos filtros: la descarga traía todos los almacenes y artículos aunque se pidiera uno. */
+    @Test
+    void testExportarKardexRespetaAlmacenYArticulo() throws Exception {
+        TenantContext.setTenantId(1L);
+        Almacen secundario = new Almacen("Almacen Secundario");
+        secundario.setActivo(true);
+        secundario = almacenRepository.save(secundario);
+        Usuario usuario = usuarioRepository.findByEmailIgnoreCase("lucia@nexomrp.com").orElseThrow();
+        // Un movimiento por cada cruce de almacén y artículo: el motivo dice cuál es cada fila.
+        movimientoRepository.saveAll(List.of(
+                new MovimientoInventario(productoTerminado, almacenPrincipal, usuario, null, TipoMovimiento.ENTRADA, BigDecimal.valueOf(5), "MOTIVOPS"),
+                new MovimientoInventario(materiaPrima, almacenPrincipal, usuario, null, TipoMovimiento.ENTRADA, BigDecimal.valueOf(7), "MOTIVOPM"),
+                new MovimientoInventario(productoTerminado, secundario, usuario, null, TipoMovimiento.SALIDA, BigDecimal.valueOf(3), "MOTIVOSS"),
+                new MovimientoInventario(materiaPrima, secundario, usuario, null, TipoMovimiento.ENTRADA, BigDecimal.valueOf(9), "MOTIVOSM")));
+
+        String principal = almacenPrincipal.getId().toString();
+        String otro = secundario.getId().toString();
+        String silla = productoTerminado.getId().toString();
+        String madera = materiaPrima.getId().toString();
+        Set<String> todos = Set.of("MOTIVOPS", "MOTIVOPM", "MOTIVOSS", "MOTIVOSM");
+        Map<Map<String, String>, Set<String>> casos = Map.of(
+                Map.of(), todos,
+                Map.of("almacenId", ""), todos,
+                Map.of("almacenId", principal), Set.of("MOTIVOPS", "MOTIVOPM"),
+                Map.of("almacenId", otro), Set.of("MOTIVOSS", "MOTIVOSM"),
+                Map.of("articuloId", silla), Set.of("MOTIVOPS", "MOTIVOSS"),
+                Map.of("almacenId", otro, "articuloId", madera), Set.of("MOTIVOSM"),
+                Map.of("almacenId", otro, "tipoMovimiento", "SALIDA"), Set.of("MOTIVOSS"),
+                Map.of("almacenId", "999999"), Set.of());
+
+        Pattern motivo = Pattern.compile("MOTIVO[PS][SM]");
+        for (String codigo : List.of("KARDEX_VALORIZADO", "KARDEX_MOVIMIENTOS")) {
+            for (var caso : casos.entrySet()) {
+                List<String> enExcel = columnaDelExcel(descargar(codigo, "xlsx", caso.getKey()), 6);
+                assertEquals(caso.getValue(), new HashSet<>(enExcel), codigo + " Excel " + caso.getKey());
+                assertEquals(caso.getValue().size(), enExcel.size(), codigo + " Excel, filas de más " + caso.getKey());
+                assertEquals(caso.getValue(), encontradosEnPdf(descargar(codigo, "pdf", caso.getKey()), motivo),
+                        codigo + " PDF " + caso.getKey());
+            }
+        }
+    }
+
+    @Test
+    void testExportarKardexConAlmacenDeOtraEmpresaNoTraeSusMovimientos() throws Exception {
+        TenantContext.setTenantId(1L);
+        Usuario usuario = usuarioRepository.findByEmailIgnoreCase("lucia@nexomrp.com").orElseThrow();
+
+        TenantContext.setTenantId(2L);
+        Articulo ajeno = articuloRepository.save(new Articulo(productoTerminado.getUnidadMedida(), "AJENO-1", "Artículo de otra empresa",
+                TipoArticulo.MATERIA_PRIMA, OrigenArticulo.COMPRADO, 1, BigDecimal.ONE));
+        Almacen almacenAjeno = new Almacen("Almacen de otra empresa");
+        almacenAjeno.setActivo(true);
+        almacenAjeno = almacenRepository.save(almacenAjeno);
+        movimientoRepository.save(new MovimientoInventario(ajeno, almacenAjeno, usuario, null,
+                TipoMovimiento.ENTRADA, BigDecimal.TEN, "MOTIVOAJENO"));
+        Map<String, String> filtros = Map.of("almacenId", almacenAjeno.getId().toString());
+
+        try {
+            assertEquals(List.of(), columnaDelExcel(descargar("KARDEX_MOVIMIENTOS", "xlsx", filtros), 6));
+            assertEquals(Set.of(), encontradosEnPdf(descargar("KARDEX_MOVIMIENTOS", "pdf", filtros), Pattern.compile("MOTIVOAJENO")));
+        } finally {
+            TenantContext.setTenantId(2L);
+            movimientoRepository.deleteAll();
+            almacenRepository.deleteAll();
+            articuloRepository.deleteAll();
+        }
+    }
+
+    /** El mismo caso del Kárdex: el catálogo ofrece el artículo, y la descarga del plan maestro traía todos. */
+    @Test
+    void testExportarMpsRespetaElArticulo() throws Exception {
+        TenantContext.setTenantId(1L);
+        WeekFields iso = WeekFields.ISO;
+        LocalDate lunes = LocalDate.now().with(iso.dayOfWeek(), 1).plusWeeks(1);
+        int semana = lunes.get(iso.weekOfWeekBasedYear());
+        int anio = lunes.get(iso.weekBasedYear());
+        Articulo mesa = articuloRepository.save(new Articulo(productoTerminado.getUnidadMedida(), "PT-MESA", "Mesa de Comedor",
+                TipoArticulo.PRODUCTO_TERMINADO, OrigenArticulo.FABRICADO, 5, BigDecimal.valueOf(300)));
+        mpsRepository.save(new PlanMaestroProduccion(1L, mesa, semana, anio, BigDecimal.valueOf(20)));
+        mpsRepository.save(new PlanMaestroProduccion(1L, mesa, semana, anio + 1, BigDecimal.valueOf(25)));
+
+        String idMesa = mesa.getId().toString();
+        String idSilla = productoTerminado.getId().toString();
+        String siguiente = String.valueOf(anio + 1);
+        Map<Map<String, String>, List<String>> casos = Map.of(
+                Map.of("anio", String.valueOf(anio)), List.of("PT-MESA", "PT-SILLA"),
+                Map.of("articuloId", idMesa), List.of("PT-MESA", "PT-MESA"),
+                Map.of("articuloId", idSilla), List.of("PT-SILLA"),
+                Map.of("articuloId", idMesa, "anio", siguiente), List.of("PT-MESA"),
+                Map.of("articuloId", idSilla, "anio", siguiente), List.of());
+
+        Pattern codigo = Pattern.compile("PT-(MESA|SILLA)");
+        for (var caso : casos.entrySet()) {
+            List<String> enExcel = columnaDelExcel(descargar("MPS_CUMPLIMIENTO", "xlsx", caso.getKey()), 2);
+            enExcel.sort(null);
+            assertEquals(caso.getValue(), enExcel, "MPS Excel " + caso.getKey());
+            assertEquals(new HashSet<>(caso.getValue()), encontradosEnPdf(descargar("MPS_CUMPLIMIENTO", "pdf", caso.getKey()), codigo),
+                    "MPS PDF " + caso.getKey());
+        }
+    }
+
+    /** La consulta en pantalla responde 400 a estos valores: la descarga no puede responder 500 ni ignorarlos. */
+    @Test
+    void testExportarConFiltroQueNoEsNumeroResponde400() throws Exception {
+        Map<String, List<String>> filtrosPorReporte = Map.of(
+                "KARDEX_MOVIMIENTOS", List.of("almacenId", "articuloId"),
+                "MPS_CUMPLIMIENTO", List.of("articuloId", "anio"));
+        for (var reporte : filtrosPorReporte.entrySet()) {
+            for (String filtro : reporte.getValue()) {
+                for (String formato : List.of("xlsx", "pdf")) {
+                    mockMvc.perform(get("/api/reportes/catalogo/exportar")
+                                    .header("Authorization", "Bearer " + tokenReportes)
+                                    .param("codigoReporte", reporte.getKey())
+                                    .param("formato", formato)
+                                    .param(filtro, "abc"))
+                            .andExpect(status().isBadRequest())
+                            .andExpect(jsonPath("$.message").value("Revisa los filtros del reporte: \"abc\" no es un número."));
+                }
+            }
+        }
+    }
+
+    private byte[] descargar(String codigoReporte, String formato, Map<String, String> filtros) throws Exception {
+        var peticion = get("/api/reportes/catalogo/exportar")
+                .header("Authorization", "Bearer " + tokenReportes)
+                .param("codigoReporte", codigoReporte)
+                .param("formato", formato);
+        filtros.forEach((nombre, valor) -> peticion.param(nombre, valor));
+        return mockMvc.perform(peticion)
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsByteArray();
+    }
+
+    private static List<String> columnaDelExcel(byte[] archivo, int columna) throws Exception {
+        try (var libro = new XSSFWorkbook(new ByteArrayInputStream(archivo))) {
+            Sheet hoja = libro.getSheetAt(0);
+            List<String> valores = new ArrayList<>();
+            for (int fila = 1; fila <= hoja.getLastRowNum(); fila++) {
+                valores.add(hoja.getRow(fila).getCell(columna).getStringCellValue());
+            }
+            return valores;
+        }
+    }
+
+    private static Set<String> encontradosEnPdf(byte[] archivo, Pattern buscado) throws Exception {
+        try (PdfReader lector = new PdfReader(archivo)) {
+            PdfTextExtractor extractor = new PdfTextExtractor(lector);
+            StringBuilder texto = new StringBuilder();
+            for (int pagina = 1; pagina <= lector.getNumberOfPages(); pagina++) {
+                texto.append(extractor.getTextFromPage(pagina)).append('\n');
+            }
+            return buscado.matcher(texto).results().map(MatchResult::group).collect(Collectors.toSet());
         }
     }
 
@@ -803,6 +1218,7 @@ class ReportIntegrationTest {
     @org.junit.jupiter.api.AfterEach
     void tearDown() {
         TenantContext.setTenantId(1L);
+        movimientoRepository.deleteAll();
         articuloProveedorRepository.deleteAll();
         proveedorRepository.deleteAll();
         consultaGuardadaRepository.deleteAll();

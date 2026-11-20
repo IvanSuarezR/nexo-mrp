@@ -189,8 +189,11 @@ def cargar_todo(servidor, super_admin, planes, con_sql):
     for carga in cargas:
         corridas = carga.cargar_final()
         liberadas = carga.liberar_ordenes()
+        # Sprint 3: compras en cada estado, producción, lote por vencer, toma abierta, versión de BOM e IA
+        sprint3 = carga.cargar_sprint3()
         contar(f"{carga.e['razon']}: lista" + (f" ({'; '.join(corridas)})." if corridas else '.')
-               + (f" {liberadas} órdenes liberadas." if liberadas else ''))
+               + (f" {liberadas} órdenes liberadas." if liberadas else '')
+               + (f" {'; '.join(sprint3)}." if sprint3 else ''))
 
     # 5. Cada empresa en su estado final
     filas = empresas_registradas(super_admin)

@@ -57,6 +57,22 @@ public class MovimientoInventario extends TenantEntity {
     @Column(name = "motivo", nullable = false)
     private String motivo;
 
+    /** Sprint 3: quién originó el movimiento (Kárdex con el origen). Los manuales quedan como MANUAL. */
+    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
+    @Column(name = "origen", nullable = false, length = 30)
+    private OrigenMovimiento origen = OrigenMovimiento.MANUAL;
+
+    /** Código del documento que lo originó: OP-2026-0004, OC-2026-0012, TI-2026-0001. */
+    @Column(name = "referencia", length = 60)
+    private String referencia;
+
+    /** HU-14: lote del movimiento (artículos que controlan lote) y su vencimiento. */
+    @Column(name = "lote", length = 60)
+    private String lote;
+
+    @Column(name = "fecha_vencimiento")
+    private java.time.LocalDate fechaVencimiento;
+
     public MovimientoInventario() {
     }
 
@@ -148,5 +164,37 @@ public class MovimientoInventario extends TenantEntity {
 
     public void setMotivo(String motivo) {
         this.motivo = motivo;
+    }
+
+    public OrigenMovimiento getOrigen() {
+        return origen;
+    }
+
+    public void setOrigen(OrigenMovimiento origen) {
+        this.origen = origen;
+    }
+
+    public String getReferencia() {
+        return referencia;
+    }
+
+    public String getLote() {
+        return lote;
+    }
+
+    public void setLote(String lote) {
+        this.lote = lote;
+    }
+
+    public java.time.LocalDate getFechaVencimiento() {
+        return fechaVencimiento;
+    }
+
+    public void setFechaVencimiento(java.time.LocalDate fechaVencimiento) {
+        this.fechaVencimiento = fechaVencimiento;
+    }
+
+    public void setReferencia(String referencia) {
+        this.referencia = referencia;
     }
 }

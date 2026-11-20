@@ -1,5 +1,4 @@
 <div class="min-h-[calc(100vh-64px)] w-full bg-app-bg p-4 sm:p-5 lg:p-6 space-y-4">
-  
   <!-- Notificaciones Toast -->
   <p-toast position="top-right" />
 
@@ -11,10 +10,10 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
         <div class="flex items-center gap-2">
-          <h1 class="text-lg sm:text-xl font-bold text-ink tracking-tight">
-            Saldos de inventario
-          </h1>
-          <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-muted border border-slate-200 font-mono">
+          <h1 class="text-lg sm:text-xl font-bold text-ink tracking-tight">Saldos de inventario</h1>
+          <span
+            class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-muted border border-slate-200 font-mono"
+          >
             {{ store.totalFiltrados() }}
           </span>
         </div>
@@ -32,7 +31,8 @@
           pTooltip="Recargar saldos"
           tooltipPosition="bottom"
           aria-label="Recargar saldos"
-          class="inline-flex items-center justify-center w-8 h-8 bg-white hover:bg-slate-50 border border-line text-muted hover:text-ink rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer shrink-0">
+          class="inline-flex items-center justify-center w-8 h-8 bg-white hover:bg-slate-50 border border-line text-muted hover:text-ink rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer shrink-0"
+        >
           <i class="pi pi-refresh text-xs" [class.animate-spin]="store.loading()"></i>
         </button>
 
@@ -41,7 +41,8 @@
           <button
             type="button"
             (click)="abrirNuevoMovimiento()"
-            class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-brand hover:bg-brand-strong active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0">
+            class="inline-flex items-center gap-1.5 h-8 px-3.5 bg-brand hover:bg-brand-strong active:scale-98 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0"
+          >
             <i class="pi pi-plus text-xs"></i>
             <span>Registrar nuevo movimiento</span>
           </button>
@@ -52,7 +53,9 @@
 
   <!-- Mensaje de error general con opción de reintentar -->
   @if (store.error(); as err) {
-    <div class="flex items-center justify-between gap-3 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-2.5 text-xs shadow-2xs">
+    <div
+      class="flex items-center justify-between gap-3 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-2.5 text-xs shadow-2xs"
+    >
       <div class="flex items-center gap-2">
         <i class="pi pi-exclamation-circle text-red-600 text-sm"></i>
         <span>{{ err }}</span>
@@ -60,7 +63,8 @@
       <button
         type="button"
         (click)="recargar()"
-        class="font-semibold underline hover:text-red-900 cursor-pointer">
+        class="font-semibold underline hover:text-red-900 cursor-pointer"
+      >
         Reintentar
       </button>
     </div>
@@ -71,13 +75,13 @@
   <!-- ========================================================================= -->
   <div class="bg-white rounded-xl border border-line p-3 shadow-xs">
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
-      
       <!-- Filtrar por Almacén -->
       <div class="lg:col-span-4 space-y-1">
-        <label class="block text-[11px] font-semibold text-ink">
+        <label for="filtro-almacen-select" class="block text-[11px] font-semibold text-ink">
           Filtrar por almacén
         </label>
         <p-select
+          inputId="filtro-almacen-select"
           [options]="almacenes()"
           [ngModel]="store.almacenId()"
           (ngModelChange)="onAlmacenFiltroChange($event)"
@@ -92,12 +96,15 @@
 
       <!-- Buscar por código o descripción -->
       <div class="lg:col-span-6 space-y-1">
-        <label class="block text-[11px] font-semibold text-ink">
+        <label for="filtro-buscar-input" class="block text-[11px] font-semibold text-ink">
           Buscar
         </label>
         <div class="relative">
-          <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <i
+            class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"
+          ></i>
           <input
+            id="filtro-buscar-input"
             type="text"
             [ngModel]="searchInput()"
             (ngModelChange)="onSearchChange($event)"
@@ -113,13 +120,13 @@
           <button
             type="button"
             (click)="limpiarFiltros()"
-            class="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-semibold text-brand hover:text-brand-strong hover:bg-blue-50 border border-blue-200 rounded-lg transition-all cursor-pointer">
+            class="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-semibold text-brand hover:text-brand-strong hover:bg-blue-50 border border-blue-200 rounded-lg transition-all cursor-pointer"
+          >
             <i class="pi pi-filter-slash text-xs"></i>
             <span>Limpiar filtros</span>
           </button>
         }
       </div>
-
     </div>
   </div>
 
@@ -140,6 +147,7 @@
     [mostrarColumnaUbicacion]="mostrarColumnaUbicacion()"
     (registrarMovimiento)="abrirMovimientoParaFila($event)"
     (verKardex)="abrirKardex($event)"
+    (verLotes)="abrirLotes($event)"
     (sortChange)="onSortChange($event)"
     (pageChange)="onPageChange($event)"
     (limpiarFiltros)="limpiarFiltros()"
@@ -172,4 +180,13 @@
     (abrirRegistrarMovimiento)="abrirMovimientoParaFila($event)"
   />
 
+  <!-- 3. Modal Trazabilidad de Lotes y Vencimientos (HU-14) -->
+  <app-lotes-dialog
+    [visible]="showLotesModal()"
+    (visibleChange)="showLotesModal.set($event)"
+    [itemSaldo]="saldoSeleccionado()"
+    [almacenes]="almacenes()"
+    [canCrear]="canCrear()"
+    (loteActualizado)="onLotesActualizados()"
+  />
 </div>

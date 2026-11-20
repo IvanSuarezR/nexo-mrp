@@ -23,6 +23,7 @@ import { SEARCH_DEBOUNCE_MS } from '@shared/constants/ui.constants';
 import { Almacen } from '@shared/models/almacen.model';
 import { ArticuloResponse } from '@shared/models/articulo.models';
 import { KardexDialog } from '../components/kardex-dialog';
+import { LotesDialog } from '../components/lotes-dialog';
 import { MovimientoFormDialog } from '../components/movimiento-form-dialog';
 import { SaldosInventarioTabla } from '../components/saldos-inventario-tabla';
 import { CampoOrdenacionSaldos, SaldoInventario } from '@shared/models/saldos-inventario.model';
@@ -42,6 +43,7 @@ import { SaldosInventarioStore } from '../services/saldos-inventario.store';
     SaldosInventarioTabla,
     MovimientoFormDialog,
     KardexDialog,
+    LotesDialog,
   ],
   providers: [SaldosInventarioStore, MessageService],
   templateUrl: './saldos-inventario.html',
@@ -68,6 +70,7 @@ export class SaldosInventarioPage implements OnInit {
   // Modales
   readonly showMovimientoModal = signal<boolean>(false);
   readonly showKardexModal = signal<boolean>(false);
+  readonly showLotesModal = signal<boolean>(false);
   readonly saldoSeleccionado = signal<SaldoInventario | null>(null);
 
   // Buscador con debounce de 300 ms
@@ -166,6 +169,16 @@ export class SaldosInventarioPage implements OnInit {
     if (!this.canConsultar()) return;
     this.saldoSeleccionado.set(saldo);
     this.showKardexModal.set(true);
+  }
+
+  abrirLotes(saldo: SaldoInventario): void {
+    if (!this.canConsultar()) return;
+    this.saldoSeleccionado.set(saldo);
+    this.showLotesModal.set(true);
+  }
+
+  onLotesActualizados(): void {
+    this.store.cargar();
   }
 
   onMovimientoGuardado(event: { movimientoId: number; articuloId: number; almacenId: number }): void {

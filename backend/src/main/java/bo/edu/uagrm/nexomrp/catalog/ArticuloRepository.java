@@ -4,10 +4,21 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import jakarta.persistence.LockModeType;
+
 public interface ArticuloRepository extends JpaRepository<Articulo, Long> {
+
+    @Lock(LockModeType.PESSIMISTIC_READ)
+    @Query("SELECT a FROM Articulo a WHERE a.id = :id")
+    Optional<Articulo> findByIdForShare(@Param("id") Long id);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT a FROM Articulo a WHERE a.id = :id")
+    Optional<Articulo> findByIdForUpdate(@Param("id") Long id);
 
     @Query("SELECT a FROM Articulo a JOIN FETCH a.unidadMedida WHERE a.id = :id")
     Optional<Articulo> findWithUnidadById(@Param("id") Long id);

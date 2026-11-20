@@ -32,6 +32,10 @@ export interface Movimiento {
   fecha: string;
   motivo: string;
   saldoResultante?: number;
+  idLote?: number;
+  numeroLote?: string;
+  subtipo?: string;
+  referenciaGrupo?: string;
   /** Propiedad auxiliar de UI extraída del texto de motivo (no devuelta directamente por la API) */
   documentoReferencia?: string;
 }
@@ -43,6 +47,8 @@ export interface CreateMovimientoRequest {
   tipo: TipoMovimiento;
   cantidad: number;
   motivo: string;
+  idLote?: number | null;
+  subtipo?: string;
 }
 
 export type CreateMovimientoDto = CreateMovimientoRequest;

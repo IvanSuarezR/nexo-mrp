@@ -10,6 +10,7 @@ export interface SaldoInventario {
   nombreUbicacion?: string | null;
   cantidadDisponible: number;
   cantidadReservada: number;
+  manejaLotes?: boolean;
 }
 
 export type CampoOrdenacionSaldos =

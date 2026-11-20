@@ -225,6 +225,13 @@ export class ArticulosPage implements OnInit, OnDestroy {
     }
   }
 
+  onArticuloActualizado(actualizado: ArticuloResponse): void {
+    this.store.actualizarArticuloLocal(actualizado);
+    if (this.detalleArticulo()?.id === actualizado.id) {
+      this.detalleArticulo.set(actualizado);
+    }
+  }
+
   // Recálculo masivo ABC
   abrirCalcularAbc(): void {
     this.showCalcularAbcModal.set(true);

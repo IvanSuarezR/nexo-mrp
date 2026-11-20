@@ -17,6 +17,7 @@ export interface ArticuloResponse {
   activo: boolean;
   consumoAnual: number;
   abcManual: boolean;
+  manejaLotes?: boolean;
   creadoEn: string;
 }
 
@@ -31,6 +32,7 @@ export interface CreateArticuloRequest {
   origen: OrigenArticulo;
   leadTime: number;
   consumoAnual: number;
+  manejaLotes?: boolean;
 }
 
 export interface UpdateArticuloRequest {
@@ -42,6 +44,7 @@ export interface UpdateArticuloRequest {
   leadTime: number;
   activo: boolean;
   consumoAnual: number;
+  manejaLotes?: boolean;
 }
 
 export interface ArticuloFiltros {
@@ -52,4 +55,4 @@ export interface ArticuloFiltros {
 
 export interface UpdateClaseAbcRequest {
   clase: ClasificacionAbc;
-}
+}

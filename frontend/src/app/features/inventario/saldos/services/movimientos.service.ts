@@ -55,6 +55,8 @@ export class MovimientosService {
       tipo: dto.tipo,
       cantidad: Math.abs(Number(dto.cantidad)),
       motivo: dto.motivo ? dto.motivo.trim() : '',
+      idLote: dto.idLote != null ? Number(dto.idLote) : null,
+      subtipo: dto.subtipo || 'ORDINARIO',
     };
 
     return this.http.post<Movimiento>(this.baseUrl, payload);

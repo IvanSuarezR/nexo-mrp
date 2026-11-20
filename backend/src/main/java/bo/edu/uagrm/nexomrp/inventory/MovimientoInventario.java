@@ -2,6 +2,7 @@ package bo.edu.uagrm.nexomrp.inventory;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.UUID;
 
 import bo.edu.uagrm.nexomrp.catalog.Articulo;
 import bo.edu.uagrm.nexomrp.config.tenant.TenantEntity;
@@ -56,6 +57,16 @@ public class MovimientoInventario extends TenantEntity {
 
     @Column(name = "motivo", nullable = false)
     private String motivo;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_lote")
+    private Lote lote;
+
+    @Column(name = "subtipo", nullable = false, length = 30)
+    private String subtipo = "ORDINARIO";
+
+    @Column(name = "referencia_grupo")
+    private UUID referenciaGrupo;
 
     public MovimientoInventario() {
     }
@@ -148,5 +159,29 @@ public class MovimientoInventario extends TenantEntity {
 
     public void setMotivo(String motivo) {
         this.motivo = motivo;
+    }
+
+    public Lote getLote() {
+        return lote;
+    }
+
+    public void setLote(Lote lote) {
+        this.lote = lote;
+    }
+
+    public String getSubtipo() {
+        return subtipo;
+    }
+
+    public void setSubtipo(String subtipo) {
+        this.subtipo = subtipo;
+    }
+
+    public UUID getReferenciaGrupo() {
+        return referenciaGrupo;
+    }
+
+    public void setReferenciaGrupo(UUID referenciaGrupo) {
+        this.referenciaGrupo = referenciaGrupo;
     }
 }

@@ -217,10 +217,34 @@ type TabTipo = 'general' | 'planificacion' | 'donde-se-usa';
                     {{ (art.creadoEn | date:'dd/MM/yyyy') ?? '—' }}
                   </span>
                 </div>
+
+                <div class="p-3 bg-white rounded-xl border border-line">
+                  <span class="block text-[11px] text-muted font-medium">Trazabilidad (HU-14)</span>
+                  @if (art.manejaLotes) {
+                    <span class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 mt-0.5">
+                      <i class="pi pi-tags text-[11px]"></i>
+                      Lotes y vencimientos
+                    </span>
+                  } @else {
+                    <span class="block text-xs font-semibold text-slate-500 mt-0.5">
+                      Sin seguimiento por lotes
+                    </span>
+                  }
+                </div>
               </div>
 
               <!-- Pie de Pestaña General -->
               <div class="flex items-center justify-end gap-2 pt-3 border-t border-line">
+                @if (!art.manejaLotes && canEditar()) {
+                  <button
+                    type="button"
+                    (click)="activarSeguimientoLotes()"
+                    [disabled]="activandoLotes()"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg text-xs font-semibold transition cursor-pointer">
+                    <i class="pi pi-tags text-xs" [class.animate-spin]="activandoLotes()"></i>
+                    <span>Activar seguimiento por lotes</span>
+                  </button>
+                }
                 @if (canEditar()) {
                   <button
                     type="button"
@@ -567,6 +591,7 @@ export class ArticuloDetalleDialog {
 
   readonly tabActiva = signal<TabTipo>('general');
   readonly vistaBom = signal<'implosion' | 'explosion'>('implosion');
+  readonly activandoLotes = signal<boolean>(false);
 
   // Planificación
   readonly loadingPlanificacion = signal<boolean>(false);
@@ -818,6 +843,32 @@ export class ArticuloDetalleDialog {
       this.editar.emit(art);
       this.cerrar();
     }
+  }
+
+  activarSeguimientoLotes(): void {
+    const art = this.articulo();
+    if (!art || art.manejaLotes) return;
+    this.activandoLotes.set(true);
+    this.articulosService.activarSeguimientoLotes(art.id).subscribe({
+      next: (actualizado) => {
+        this.activandoLotes.set(false);
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Seguimiento por lotes activado',
+          detail: `Se habilitó el control por lotes para ${art.codigo}. Si existía stock previo, se asignó al lote de transición UNBATCHED.`,
+          life: 4000,
+        });
+        this.articuloActualizado.emit(actualizado);
+      },
+      error: (err) => {
+        this.activandoLotes.set(false);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: err.error?.message || 'No se pudo activar el seguimiento por lotes.',
+        });
+      },
+    });
   }
 
   onVisibleChange(v: boolean): void {

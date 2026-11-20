@@ -29,6 +29,7 @@ public final class CatalogDtos {
         boolean activo,
         BigDecimal consumoAnual,
         boolean abcManual,
+        boolean manejaLotes,
         Instant creadoEn
     ) {
         public static ArticuloResponse from(Articulo a) {
@@ -47,6 +48,7 @@ public final class CatalogDtos {
                 a.isActivo(),
                 a.getConsumoAnual(),
                 a.isAbcManual(),
+                a.isManejaLotes(),
                 a.getCreadoEn()
             );
         }
@@ -59,8 +61,13 @@ public final class CatalogDtos {
         @NotNull TipoArticulo tipo,
         OrigenArticulo origen,
         @NotNull @Min(0) Integer leadTime,
-        @DecimalMin("0.0") BigDecimal consumoAnual
+        @DecimalMin("0.0") BigDecimal consumoAnual,
+        Boolean manejaLotes
     ) {
+        public CreateArticuloRequest(Long idUnidad, String codigo, String descripcion, TipoArticulo tipo,
+                                     OrigenArticulo origen, Integer leadTime, BigDecimal consumoAnual) {
+            this(idUnidad, codigo, descripcion, tipo, origen, leadTime, consumoAnual, false);
+        }
     }
 
     public record UpdateArticuloRequest(
@@ -71,8 +78,13 @@ public final class CatalogDtos {
         OrigenArticulo origen,
         @NotNull @Min(0) Integer leadTime,
         Boolean activo,
-        @DecimalMin("0.0") BigDecimal consumoAnual
+        @DecimalMin("0.0") BigDecimal consumoAnual,
+        Boolean manejaLotes
     ) {
+        public UpdateArticuloRequest(Long idUnidad, String codigo, String descripcion, TipoArticulo tipo,
+                                     OrigenArticulo origen, Integer leadTime, Boolean activo, BigDecimal consumoAnual) {
+            this(idUnidad, codigo, descripcion, tipo, origen, leadTime, activo, consumoAnual, null);
+        }
     }
 
     public record UpdateClaseAbcRequest(

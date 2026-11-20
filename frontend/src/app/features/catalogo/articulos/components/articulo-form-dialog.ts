@@ -222,6 +222,34 @@ import {
 
         </div>
 
+        <!-- Control de Lotes y Vencimientos (HU-14) -->
+        <div class="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200 flex items-center justify-between">
+          <div>
+            <span class="block text-xs font-semibold text-indigo-950 flex items-center gap-1.5">
+              <i class="pi pi-tags text-indigo-600"></i>
+              Seguimiento por lotes y vencimientos (HU-14)
+            </span>
+            <span class="block text-[11px] text-indigo-800 mt-0.5">
+              @if (form.controls.manejaLotes.value) {
+                El artículo exige registrar lote, fechas y salida FEFO en cada movimiento.
+              } @else {
+                Existencias globales sin control individual de lote ni vencimiento.
+              }
+            </span>
+          </div>
+
+          <label class="inline-flex items-center cursor-pointer select-none">
+            <input
+              type="checkbox"
+              formControlName="manejaLotes"
+              class="sr-only peer"
+            />
+            <div
+              class="w-10 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:width-5 after:w-5 after:transition-all peer-checked:bg-indigo-600 relative">
+            </div>
+          </label>
+        </div>
+
         <!-- En modo edición: Toggle Activo -->
         @if (esEdicion()) {
           <div class="p-3 bg-slate-50 rounded-xl border border-line flex items-center justify-between">
@@ -349,6 +377,7 @@ export class ArticuloFormDialog {
       validators: [Validators.required, Validators.min(0)],
     }),
     activo: new FormControl<boolean>(true, { nonNullable: true }),
+    manejaLotes: new FormControl<boolean>(false, { nonNullable: true }),
   });
 
   constructor() {
@@ -370,6 +399,7 @@ export class ArticuloFormDialog {
             leadTime: art.leadTime ?? 0,
             consumoAnual: art.consumoAnual ?? 0,
             activo: art.activo,
+            manejaLotes: Boolean(art.manejaLotes),
           });
           this.form.controls.codigo.disable();
           if (!this.canDesactivar()) {
@@ -388,6 +418,7 @@ export class ArticuloFormDialog {
             leadTime: 0,
             consumoAnual: 0,
             activo: true,
+            manejaLotes: false,
           });
           this.form.controls.codigo.enable();
           this.form.controls.activo.enable();
@@ -444,6 +475,7 @@ export class ArticuloFormDialog {
         leadTime: Math.round(raw.leadTime),
         consumoAnual: Number(raw.consumoAnual),
         activo: raw.activo,
+        manejaLotes: raw.manejaLotes,
       };
 
       this.articulosService.updateArticulo(art.id, updateReq).subscribe({
@@ -469,6 +501,7 @@ export class ArticuloFormDialog {
         idUnidad: raw.idUnidad!,
         leadTime: Math.round(raw.leadTime),
         consumoAnual: Number(raw.consumoAnual),
+        manejaLotes: raw.manejaLotes,
       };
 
       this.articulosService.createArticulo(createReq).subscribe({

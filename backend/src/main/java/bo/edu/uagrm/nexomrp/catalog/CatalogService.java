@@ -1,7 +1,6 @@
 package bo.edu.uagrm.nexomrp.catalog;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -22,17 +21,23 @@ public class CatalogService {
     private final UnidadMedidaRepository unidadMedidaRepository;
     private final ParametroPlanificacionRepository parametroPlanificacionRepository;
     private final bo.edu.uagrm.nexomrp.saas.service.LimiteService limiteService;
+    private final bo.edu.uagrm.nexomrp.inventory.InventoryService inventoryService;
+    private final bo.edu.uagrm.nexomrp.inventory.LoteRepository loteRepository;
     private final AbcClassificationCalculator abcClassificationCalculator = new AbcClassificationCalculator();
 
     public CatalogService(
             ArticuloRepository articuloRepository,
             UnidadMedidaRepository unidadMedidaRepository,
             ParametroPlanificacionRepository parametroPlanificacionRepository,
-            bo.edu.uagrm.nexomrp.saas.service.LimiteService limiteService) {
+            bo.edu.uagrm.nexomrp.saas.service.LimiteService limiteService,
+            bo.edu.uagrm.nexomrp.inventory.InventoryService inventoryService,
+            bo.edu.uagrm.nexomrp.inventory.LoteRepository loteRepository) {
         this.articuloRepository = articuloRepository;
         this.unidadMedidaRepository = unidadMedidaRepository;
         this.parametroPlanificacionRepository = parametroPlanificacionRepository;
         this.limiteService = limiteService;
+        this.inventoryService = inventoryService;
+        this.loteRepository = loteRepository;
     }
 
     @Transactional(readOnly = true)
@@ -43,7 +48,7 @@ public class CatalogService {
                         || a.getDescripcion().toLowerCase().contains(query.trim().toLowerCase()))
                 .filter(a -> tipo == null || a.getTipo() == tipo)
                 .filter(a -> clase == null || a.getClasificacionAbc() == clase)
-                .map(CatalogDtos.ArticuloResponse::from)
+                .map(a -> CatalogDtos.ArticuloResponse.from(a))
                 .toList();
     }
 
@@ -84,6 +89,9 @@ public class CatalogService {
                 request.consumoAnual()
         );
         articulo.setIdEmpresa(idEmpresa);
+        if (Boolean.TRUE.equals(request.manejaLotes())) {
+            articulo.setManejaLotes(true);
+        }
 
         Articulo saved = articuloRepository.save(articulo);
         return CatalogDtos.ArticuloResponse.from(saved);
@@ -129,6 +137,23 @@ public class CatalogService {
             articulo.setConsumoAnual(request.consumoAnual());
         }
 
+        if (request.manejaLotes() != null) {
+            if (request.manejaLotes() && !articulo.isManejaLotes()) {
+                String userEmail = "sistema";
+                var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+                if (auth != null && auth.getName() != null) {
+                    userEmail = auth.getName();
+                }
+                articulo = inventoryService.activarSeguimientoLotes(id, userEmail);
+                articulo.setManejaLotes(true);
+            } else if (!request.manejaLotes() && articulo.isManejaLotes()) {
+                if (loteRepository.existsByArticuloId(id)) {
+                    throw new ConflictException("No es posible desactivar el seguimiento por lotes porque el artículo ya posee lotes registrados.");
+                }
+                articulo.setManejaLotes(false);
+            }
+        }
+
         return CatalogDtos.ArticuloResponse.from(articuloRepository.save(articulo));
     }
 
@@ -155,8 +180,8 @@ public class CatalogService {
         List<Articulo> articulos = articuloRepository.findActivosForAbcRecalculation(
                 TenantContext.requireTenantId());
         BigDecimal totalConsumption = articulos.stream()
-                .map(Articulo::getConsumoAnual)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+                .map(a -> a.getConsumoAnual() != null ? a.getConsumoAnual() : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, (b1, b2) -> b1.add(b2));
         if (articulos.isEmpty()) {
             throw new BadRequestException(
                     "No se puede realizar la clasificación ABC. No existen artículos activos y elegibles para realizar el cálculo.");

@@ -21,6 +21,7 @@ import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.stereotype.Component;
 
 import bo.edu.uagrm.nexomrp.common.BadRequestException;
@@ -69,7 +70,7 @@ class MotorRespaldo {
                 String pk = llavePrimaria(tabla.nombre());
                 String llavePadre = tabla.esHija() ? llavePrimaria(tabla.tablaPadre()) : null;
                 jdbc.query("SELECT * FROM " + tabla.nombre() + " WHERE " + tabla.filtro(llavePadre) + " ORDER BY " + pk,
-                        rs -> {
+                        (RowCallbackHandler) rs -> {
                             ResultSetMetaData meta = rs.getMetaData();
                             if (columnas.isEmpty()) {
                                 for (int i = 1; i <= meta.getColumnCount(); i++) {
@@ -213,7 +214,7 @@ class MotorRespaldo {
         Map<String, String> tipos = new LinkedHashMap<>();
         jdbc.query("SELECT column_name, udt_name FROM information_schema.columns "
                         + "WHERE table_schema = current_schema() AND table_name = ?",
-                rs -> {
+                (RowCallbackHandler) rs -> {
                     tipos.put(rs.getString(1), rs.getString(2));
                 }, tabla);
         return tipos;

@@ -127,13 +127,23 @@ import {
                     {{ a.descripcion }}
                   </td>
 
-                  <!-- TIPO (Pill suave legible) -->
+                  <!-- TIPO (Pill suave legible + Indicador de Lotes) -->
                   <td class="py-2.5 px-3.5">
-                    <span
-                      class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border"
-                      [ngClass]="getTipoClass(a.tipo)">
-                      {{ getTipoLabel(a.tipo) }}
-                    </span>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span
+                        class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border"
+                        [ngClass]="getTipoClass(a.tipo)">
+                        {{ getTipoLabel(a.tipo) }}
+                      </span>
+                      @if (a.manejaLotes) {
+                        <span
+                          class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200"
+                          title="Artículo con seguimiento por lotes y vencimientos (HU-14)">
+                          <i class="pi pi-tags text-[9px]"></i>
+                          <span>Lotes</span>
+                        </span>
+                      }
+                    </div>
                   </td>
 
                   <!-- ORIGEN (Capitalizado) -->

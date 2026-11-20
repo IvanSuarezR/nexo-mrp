@@ -91,10 +91,11 @@ import { SaldosInventarioService } from '../services/saldos-inventario.service';
             
             <!-- Selector de Rango de Fechas -->
             <div class="space-y-1 sm:w-64">
-              <label class="block text-[11px] font-semibold text-ink">
+              <label class="block text-[11px] font-semibold text-ink" for="kardexRangoFechas">
                 Rango de fechas
               </label>
               <p-datepicker
+                inputId="kardexRangoFechas"
                 [(ngModel)]="rangoFechas"
                 selectionMode="range"
                 [readonlyInput]="true"
@@ -108,11 +109,13 @@ import { SaldosInventarioService } from '../services/saldos-inventario.service';
 
             <!-- Selector de Almacén (si se desea cambiar) -->
             <div class="space-y-1 sm:w-56">
-              <label class="block text-[11px] font-semibold text-ink">
+              <label class="block text-[11px] font-semibold text-ink" for="kardexAlmacenSelect">
                 Almacén
               </label>
               <p-select
-                [(ngModel)]="selectedAlmacenId"
+                inputId="kardexAlmacenSelect"
+                [ngModel]="selectedAlmacenId()"
+                (ngModelChange)="onAlmacenChange($event)"
                 [options]="almacenes()"
                 optionLabel="nombre"
                 optionValue="id"
@@ -169,6 +172,7 @@ import { SaldosInventarioService } from '../services/saldos-inventario.service';
                 <tr>
                   <th class="py-2.5 px-3 min-w-[130px]">Fecha y hora</th>
                   <th class="py-2.5 px-3 w-28 text-center">Tipo</th>
+                  <th class="py-2.5 px-3 min-w-[110px]">Lote</th>
                   <th class="py-2.5 px-3 min-w-[100px]">Ubicación</th>
                   <th class="py-2.5 px-3 min-w-[110px] text-right">Cantidad</th>
                   <th class="py-2.5 px-3 min-w-[120px] text-right">Saldo acum.</th>
@@ -180,14 +184,14 @@ import { SaldosInventarioService } from '../services/saldos-inventario.service';
                 @if (cargando()) {
                   @for (i of [1, 2, 3, 4]; track i) {
                     <tr class="h-10">
-                      <td colspan="7" class="py-2.5 px-3 text-center text-xs text-slate-400">
+                      <td colspan="8" class="py-2.5 px-3 text-center text-xs text-slate-400">
                         Cargando movimientos...
                       </td>
                     </tr>
                   }
                 } @else if (movimientos().length === 0) {
                   <tr>
-                    <td colspan="7" class="py-12 px-4 text-center">
+                    <td colspan="8" class="py-12 px-4 text-center">
                       <div class="max-w-xs mx-auto flex flex-col items-center gap-1.5">
                         <i class="pi pi-history text-slate-300 text-2xl"></i>
                         <p class="text-xs font-semibold text-slate-800">
@@ -217,6 +221,18 @@ import { SaldosInventarioService } from '../services/saldos-inventario.service';
                         </span>
                       </td>
 
+                      <!-- LOTE -->
+                      <td class="py-2 px-3 text-xs">
+                        @if (m.numeroLote) {
+                          <span class="inline-flex items-center gap-1 font-mono font-medium text-indigo-700 bg-indigo-50/80 px-1.5 py-0.5 rounded border border-indigo-200">
+                            <i class="pi pi-tag text-[9px]"></i>
+                            <span>{{ m.numeroLote }}</span>
+                          </span>
+                        } @else {
+                          <span class="text-slate-400 font-mono text-[11px]">—</span>
+                        }
+                      </td>
+
                       <!-- UBICACIÓN -->
                       <td class="py-2 px-3 text-xs text-slate-600">
                         {{ m.nombreUbicacion || '—' }}
@@ -234,13 +250,18 @@ import { SaldosInventarioService } from '../services/saldos-inventario.service';
                       </td>
 
                       <!-- MOTIVO -->
-                      <td class="py-2 px-3 text-xs text-slate-700 truncate max-w-xs" [title]="m.motivo">
-                        {{ m.motivo }}
+                      <td class="py-2 px-3 text-xs text-slate-700 max-w-xs" [title]="m.motivo">
+                        @if (m.subtipo && m.subtipo !== 'ORDINARIO') {
+                          <span class="mr-1 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                            {{ m.subtipo }}
+                          </span>
+                        }
+                        <span>{{ m.motivo }}</span>
                       </td>
 
                       <!-- USUARIO -->
                       <td class="py-2 px-3 text-[11px] text-slate-500 font-mono truncate max-w-[130px]" [title]="m.emailUsuario || ''">
-                        {{ m.emailUsuario ? (m.emailUsuario.split('@')[0]) : '—' }}
+                        {{ getUsuarioDisplay(m.emailUsuario) }}
                       </td>
                     </tr>
                   }
@@ -316,7 +337,7 @@ export class KardexDialog {
   readonly error = signal<string | null>(null);
 
   readonly selectedAlmacenId = signal<number | null>(null);
-  rangoFechas: Date[] = [];
+  rangoFechas: (Date | null)[] = [];
 
   readonly disponibleActual = signal<number>(0);
   readonly reservadoActual = signal<number>(0);
@@ -374,6 +395,10 @@ export class KardexDialog {
         this.consultarKardex();
       }
     });
+  }
+
+  onAlmacenChange(id: number | null): void {
+    this.selectedAlmacenId.set(id);
   }
 
   consultarKardex(): void {
@@ -479,6 +504,12 @@ export class KardexDialog {
 
   getSignoCantidad(tipo: TipoMovimiento): string {
     return tipo === 'ENTRADA' || tipo === 'AJUSTE_POSITIVO' ? '+' : '−';
+  }
+
+  getUsuarioDisplay(email?: string): string {
+    if (!email) return '—';
+    const partes = email.split('@');
+    return partes[0] || '—';
   }
 
   exportarCsv(): void {

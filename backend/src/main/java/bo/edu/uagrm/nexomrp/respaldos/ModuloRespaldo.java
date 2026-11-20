@@ -24,7 +24,10 @@ public enum ModuloRespaldo {
             TablaRespaldo.deEmpresa("almacen"),
             TablaRespaldo.deEmpresa("ubicacion"),
             TablaRespaldo.deEmpresa("stock"),
-            TablaRespaldo.deEmpresa("movimiento_inventario"))),
+            TablaRespaldo.deEmpresa("lote"),
+            TablaRespaldo.deEmpresa("stock_lote"),
+            TablaRespaldo.deEmpresa("movimiento_inventario"),
+            TablaRespaldo.deEmpresa("registro_regularizacion_lote"))),
 
     DEMANDA("Pedidos de clientes", List.of(
             TablaRespaldo.deEmpresa("pedido_cliente"),

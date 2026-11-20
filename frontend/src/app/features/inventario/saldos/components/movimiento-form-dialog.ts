@@ -8,6 +8,7 @@ import {
   input,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import {
   FormBuilder,
@@ -21,6 +22,7 @@ import { SelectModule } from 'primeng/select';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { Almacen } from '@shared/models/almacen.model';
 import { ArticuloResponse } from '@shared/models/articulo.models';
+import { LoteResponse, StockLoteResponse } from '@shared/models/lote.model';
 import {
   CreateMovimientoRequest,
   TipoMovimiento,
@@ -29,6 +31,7 @@ import { UbicacionResponse } from '@shared/models/ubicacion.model';
 import { SaldoInventario } from '@shared/models/saldos-inventario.model';
 import { SaldosInventarioService } from '../services/saldos-inventario.service';
 import { MovimientosService } from '../services/movimientos.service';
+import { LoteService } from '../services/lote.service';
 import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-movimiento-dialog';
 
 @Component({
@@ -59,18 +62,17 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
     >
       <form [formGroup]="form" (ngSubmit)="solicitarEnvio()" class="space-y-4 pt-1">
         
-        <!-- 1. TIPO DE MOVIMIENTO (SelectButton semántico) -->
+        <!-- 1. TIPO DE MOVIMIENTO (Selector semántico por pestañas) -->
         <div class="space-y-1.5">
-          <label class="block text-xs font-semibold text-ink">
+          <span class="block text-xs font-semibold text-ink">
             Tipo de movimiento <span class="text-red-500">*</span>
-          </label>
+          </span>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-slate-100 rounded-xl">
             @for (opt of opcionesTipo; track opt.value) {
               <button
                 type="button"
                 (click)="setTipo(opt.value)"
                 [class]="getTipoBtnClass(opt.value)"
-                class="py-1.5 px-2 text-center text-xs font-semibold rounded-lg transition-all cursor-pointer"
               >
                 {{ opt.label }}
               </button>
@@ -96,10 +98,11 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
 
         <!-- 2. ARTÍCULO -->
         <div class="space-y-1">
-          <label class="block text-xs font-semibold text-ink">
+          <label for="articulo-select" class="block text-xs font-semibold text-ink">
             Artículo <span class="text-red-500">*</span>
           </label>
           <p-select
+            inputId="articulo-select"
             formControlName="idArticulo"
             [options]="articulos()"
             optionValue="id"
@@ -116,6 +119,11 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
                   <span class="font-mono font-semibold text-blue-600">{{ selected.codigo }}</span>
                   <span class="text-slate-400">—</span>
                   <span class="truncate text-slate-800">{{ selected.descripcion }}</span>
+                  @if (selected.manejaLotes) {
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 ml-1">
+                      Lotes
+                    </span>
+                  }
                 </div>
               }
             </ng-template>
@@ -124,6 +132,11 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
                 <div class="flex items-center gap-2">
                   <span class="font-mono font-semibold text-blue-600 text-xs">{{ item.codigo }}</span>
                   <span class="text-xs text-slate-800 truncate">{{ item.descripcion }}</span>
+                  @if (item.manejaLotes) {
+                    <span class="px-1.5 py-0.2 rounded text-[9px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                      Lotes
+                    </span>
+                  }
                 </div>
                 <span class="text-[10px] text-slate-400">Unidad: {{ item.simboloUnidad || item.nombreUnidad || 'un' }}</span>
               </div>
@@ -138,10 +151,11 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <!-- Almacén -->
           <div class="space-y-1">
-            <label class="block text-xs font-semibold text-ink">
+            <label for="almacen-select" class="block text-xs font-semibold text-ink">
               Almacén <span class="text-red-500">*</span>
             </label>
             <p-select
+              inputId="almacen-select"
               formControlName="idAlmacen"
               [options]="almacenes()"
               optionLabel="nombre"
@@ -159,24 +173,131 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
 
           <!-- Ubicación (dependiente del almacén) -->
           <div class="space-y-1">
-            <label class="block text-xs font-semibold text-ink">
+            <label for="ubicacion-select" class="block text-xs font-semibold text-ink">
               Ubicación <span class="text-slate-400 font-normal">(Opcional)</span>
             </label>
             <p-select
+              inputId="ubicacion-select"
               formControlName="idUbicacion"
               [options]="ubicacionesOpciones()"
               optionLabel="label"
               optionValue="value"
               [placeholder]="placeholderUbicacion()"
-              [disabled]="cargandoUbicaciones() || !form.get('idAlmacen')?.value"
+              [disabled]="cargandoUbicaciones() || !selectedAlmacenId()"
               styleClass="w-full !h-9 text-xs flex items-center"
               size="small"
             />
           </div>
         </div>
 
+        <!-- 3.1. SECCIÓN DE TRAZABILIDAD POR LOTES (HU-14) -->
+        @if (articuloManejaLotes()) {
+          <div class="p-3.5 bg-indigo-50/70 border border-indigo-200/90 rounded-xl space-y-2.5 text-xs">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5 text-indigo-950 font-semibold">
+                <i class="pi pi-tags text-indigo-600"></i>
+                <span>Trazabilidad por Lotes (HU-14)</span>
+              </div>
+              @if (selectedTipo() === 'SALIDA') {
+                <label class="flex items-center gap-1.5 text-[11px] text-indigo-900 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    formControlName="usarFefo"
+                    (change)="onUsarFefoToggle()"
+                    class="rounded border-indigo-300 text-indigo-600 focus:ring-indigo-500"
+                  />
+                  <span class="font-medium">Despacho automático FEFO</span>
+                </label>
+              }
+            </div>
+
+            <!-- Caso 1: SALIDA con FEFO automático (distribución multilote) -->
+            @if (selectedTipo() === 'SALIDA' && usarFefo()) {
+              <div class="p-2.5 bg-white/95 rounded-lg border border-indigo-100 space-y-1">
+                <div class="flex items-center gap-1.5 text-indigo-900 font-medium">
+                  <i class="pi pi-bolt text-indigo-600 text-xs"></i>
+                  <span>Despacho automatizado FEFO (First-Expired, First-Out)</span>
+                </div>
+                <p class="text-[11px] text-indigo-700 leading-relaxed">
+                  El sistema asignará automáticamente las existencias de los lotes aptos según su fecha de vencimiento más próxima (FEFO), distribuyendo la cantidad solicitada entre varios lotes de forma atómica si es necesario.
+                </p>
+              </div>
+            } @else {
+              <!-- Caso 2: ENTRADA, AJUSTE_POSITIVO, AJUSTE_NEGATIVO o SALIDA Manual (Selección de lote existente requerida) -->
+              <div class="space-y-1">
+                <div class="flex items-center justify-between">
+                  <label for="lote-select" class="block text-[11px] font-semibold text-indigo-950">
+                    @if (selectedTipo() === 'ENTRADA' || selectedTipo() === 'AJUSTE_POSITIVO') {
+                      Lote de recepción <span class="text-red-500">*</span>
+                    } @else {
+                      Lote de origen <span class="text-red-500">*</span>
+                    }
+                  </label>
+                  @if (cargandoLotes()) {
+                    <span class="text-[10px] text-indigo-500 flex items-center gap-1">
+                      <i class="pi pi-spinner animate-spin text-[10px]"></i> Cargando lotes...
+                    </span>
+                  }
+                </div>
+
+                @if (opcionesLotes().length > 0) {
+                  <p-select
+                    inputId="lote-select"
+                    formControlName="idLote"
+                    [options]="opcionesLotes()"
+                    optionLabel="label"
+                    optionValue="value"
+                    [filter]="true"
+                    filterBy="label"
+                    placeholder="Seleccionar lote existente..."
+                    styleClass="w-full !h-9 text-xs flex items-center"
+                    size="small"
+                    (onChange)="onLoteChange($event.value)"
+                  />
+                } @else if (!cargandoLotes()) {
+                  <div class="p-2.5 bg-amber-50 border border-amber-200 rounded-lg text-amber-900 text-[11px] flex items-start gap-2">
+                    <i class="pi pi-exclamation-triangle text-amber-600 mt-0.5 shrink-0"></i>
+                    <div>
+                      <p class="font-semibold">No hay lotes registrados para este artículo.</p>
+                      <p class="text-amber-700 mt-0.5">
+                        @if (selectedTipo() === 'ENTRADA' || selectedTipo() === 'AJUSTE_POSITIVO') {
+                          Cree primero un lote desde la opción "Trazabilidad por Lotes" en la tabla de saldos para poder recepcionar unidades.
+                        } @else {
+                          No existen existencias por lote en este almacén para el movimiento seleccionado.
+                        }
+                      </p>
+                    </div>
+                  </div>
+                }
+
+                @if (form.get('idLote')?.touched && form.get('idLote')?.invalid && !(selectedTipo() === 'SALIDA' && usarFefo())) {
+                  <p class="text-[11px] text-red-600 font-medium">Debe seleccionar un lote existente para este artículo.</p>
+                }
+              </div>
+            }
+
+            <!-- Subtipo de movimiento para AJUSTE_NEGATIVO -->
+            @if (selectedTipo() === 'AJUSTE_NEGATIVO') {
+              <div class="space-y-1 pt-1 border-t border-indigo-100">
+                <label for="subtipo-select" class="block text-[11px] font-semibold text-indigo-950">
+                  Causa de baja / ajuste <span class="text-red-500">*</span>
+                </label>
+                <p-select
+                  inputId="subtipo-select"
+                  formControlName="subtipo"
+                  [options]="opcionesSubtipo"
+                  optionLabel="label"
+                  optionValue="value"
+                  styleClass="w-full !h-9 text-xs flex items-center"
+                  size="small"
+                />
+              </div>
+            }
+          </div>
+        }
+
         <!-- 4. PANEL INFORMATIVO DE DISPONIBILIDAD -->
-        @if (form.get('idArticulo')?.value && form.get('idAlmacen')?.value) {
+        @if (selectedArticuloId() && selectedAlmacenId()) {
           <div class="p-3 bg-blue-50/70 border border-blue-200/80 rounded-xl flex items-center justify-between text-xs">
             <div class="flex items-center gap-2 text-blue-900">
               <i class="pi pi-box text-blue-600"></i>
@@ -194,10 +315,11 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
 
         <!-- 5. CANTIDAD -->
         <div class="space-y-1">
-          <label class="block text-xs font-semibold text-ink">
+          <label for="cantidad-input" class="block text-xs font-semibold text-ink">
             Cantidad <span class="text-red-500">*</span>
           </label>
           <p-inputnumber
+            inputId="cantidad-input"
             formControlName="cantidad"
             [min]="0.01"
             [minFractionDigits]="2"
@@ -206,6 +328,7 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
             placeholder="0.00"
             styleClass="w-full !h-9 text-xs"
             [inputStyleClass]="'w-full !h-9 text-xs font-mono font-semibold'"
+            (onInput)="onCantidadInput($event.value)"
           />
           @if (errorStockInsuficiente()) {
             <p class="text-[11px] text-red-600 font-medium flex items-center gap-1">
@@ -220,7 +343,7 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
         <!-- 6. MOTIVO -->
         <div class="space-y-1">
           <div class="flex items-center justify-between">
-            <label class="block text-xs font-semibold text-ink">
+            <label for="motivo-textarea" class="block text-xs font-semibold text-ink">
               Motivo <span class="text-red-500">*</span>
             </label>
             <span class="text-[10px] text-slate-400 font-mono">
@@ -228,6 +351,7 @@ import { ConfirmarMovimientoData, ConfirmarMovimientoDialog } from './confirmar-
             </span>
           </div>
           <textarea
+            id="motivo-textarea"
             formControlName="motivo"
             rows="2"
             maxlength="255"
@@ -293,6 +417,7 @@ export class MovimientoFormDialog {
   private readonly fb = inject(FormBuilder);
   private readonly saldosService = inject(SaldosInventarioService);
   private readonly movimientosService = inject(MovimientosService);
+  private readonly loteService = inject(LoteService);
 
   readonly visible = input<boolean>(false);
   readonly saldoInicial = input<SaldoInventario | null>(null);
@@ -311,6 +436,12 @@ export class MovimientoFormDialog {
     { label: 'Ajuste (−)', value: 'AJUSTE_NEGATIVO' },
   ];
 
+  readonly opcionesSubtipo = [
+    { label: 'Ordinario (Operación normal)', value: 'ORDINARIO' },
+    { label: 'Baja por Vencimiento (Lote vencido)', value: 'BAJA_VENCIMIENTO' },
+    { label: 'Baja por Cuarentena / Merma', value: 'BAJA_CUARENTENA' },
+  ];
+
   readonly form: FormGroup = this.fb.group({
     tipo: ['ENTRADA', [Validators.required]],
     idArticulo: [null, [Validators.required]],
@@ -318,7 +449,17 @@ export class MovimientoFormDialog {
     idUbicacion: [null],
     cantidad: [null, [Validators.required, Validators.min(0.01)]],
     motivo: ['', [Validators.required, Validators.maxLength(255)]],
+    idLote: [null],
+    subtipo: ['ORDINARIO'],
+    usarFefo: [false],
   });
+
+  // Señales reactivas explícitas para sincronización con signals/computed de Angular
+  readonly selectedArticuloId = signal<number | null>(null);
+  readonly selectedAlmacenId = signal<number | null>(null);
+  readonly selectedTipo = signal<TipoMovimiento>('ENTRADA');
+  readonly usarFefo = signal<boolean>(false);
+  readonly cantidadIngresada = signal<number>(0);
 
   readonly ubicaciones = signal<UbicacionResponse[]>([]);
   readonly cargandoUbicaciones = signal<boolean>(false);
@@ -327,9 +468,49 @@ export class MovimientoFormDialog {
   readonly guardando = signal<boolean>(false);
   readonly serverError = signal<string | null>(null);
 
+  readonly lotes = signal<LoteResponse[]>([]);
+  readonly stockLotes = signal<StockLoteResponse[]>([]);
+  readonly cargandoLotes = signal<boolean>(false);
+
   // Confirm dialog state
   readonly showConfirmDialog = signal<boolean>(false);
   readonly confirmDialogData = signal<ConfirmarMovimientoData | null>(null);
+
+  // Variables privadas para detectar cambios reales de apertura de modal
+  private lastVisible = false;
+  private lastSaldoInicial: SaldoInventario | null = null;
+
+  readonly selectedArticulo = computed(() => {
+    const id = this.selectedArticuloId();
+    if (!id) return null;
+    return this.articulos().find((a) => a.id === id) ?? null;
+  });
+
+  readonly articuloManejaLotes = computed(() => {
+    const art = this.selectedArticulo();
+    if (art && art.manejaLotes !== undefined) {
+      return !!art.manejaLotes;
+    }
+    const ini = this.saldoInicial();
+    if (ini && ini.idArticulo === this.selectedArticuloId() && ini.manejaLotes !== undefined) {
+      return !!ini.manejaLotes;
+    }
+    return false;
+  });
+
+  readonly opcionesLotes = computed(() => {
+    const tipo = this.selectedTipo();
+    if (tipo === 'ENTRADA' || tipo === 'AJUSTE_POSITIVO') {
+      return this.lotes().map((l) => ({
+        label: `${l.numeroLote} (${l.estado}${l.fechaVencimiento ? ' — Vence: ' + l.fechaVencimiento : ''})`,
+        value: l.id,
+      }));
+    }
+    return this.stockLotes().map((sl) => ({
+      label: `${sl.numeroLote} — Disponible: ${sl.cantidadDisponible} (${sl.estadoLote}${sl.fechaVencimiento ? ' — Vence: ' + sl.fechaVencimiento : ''})`,
+      value: sl.idLote,
+    }));
+  });
 
   readonly ubicacionesOpciones = computed(() => {
     const list = this.ubicaciones();
@@ -343,7 +524,7 @@ export class MovimientoFormDialog {
   });
 
   readonly placeholderUbicacion = computed(() => {
-    if (!this.form.get('idAlmacen')?.value) {
+    if (!this.selectedAlmacenId()) {
       return 'Selecciona un almacén primero';
     }
     if (this.cargandoUbicaciones()) {
@@ -356,18 +537,16 @@ export class MovimientoFormDialog {
   });
 
   readonly unidadArticulo = computed(() => {
-    const artId = this.form.get('idArticulo')?.value;
-    if (!artId) return 'un';
-    const found = this.articulos().find((a) => a.id === artId);
-    return found?.simboloUnidad || found?.nombreUnidad || 'un';
+    const art = this.selectedArticulo();
+    return art?.simboloUnidad || art?.nombreUnidad || 'un';
   });
 
   readonly errorStockInsuficiente = computed(() => {
-    const tipo: TipoMovimiento = this.form.get('tipo')?.value;
+    const tipo: TipoMovimiento = this.selectedTipo();
     if (tipo !== 'SALIDA' && tipo !== 'AJUSTE_NEGATIVO') {
       return null;
     }
-    const cant = Number(this.form.get('cantidad')?.value) || 0;
+    const cant = this.cantidadIngresada();
     const disp = this.disponibleActual();
     if (cant > 0 && cant > disp) {
       return `La cantidad (${cant.toFixed(2)}) supera las existencias disponibles (${disp.toFixed(2)} ${this.unidadArticulo()}).`;
@@ -376,84 +555,287 @@ export class MovimientoFormDialog {
   });
 
   constructor() {
+    // Sincronización del diálogo al abrirse o cambiar saldoInicial
+    // IMPORTANTE: el cuerpo de inicialización se ejecuta bajo untracked(...)
+    // para evitar que señales internas (como selectedTipo) queden registradas como dependencias del effect.
     effect(() => {
       const isVis = this.visible();
       const inicial = this.saldoInicial();
 
-      if (isVis) {
-        this.serverError.set(null);
-        if (inicial) {
-          this.form.reset({
-            tipo: 'ENTRADA',
-            idArticulo: inicial.idArticulo,
-            idAlmacen: inicial.idAlmacen,
-            idUbicacion: inicial.idUbicacion ?? null,
-            cantidad: null,
-            motivo: '',
-          });
-          this.cargarUbicaciones(inicial.idAlmacen);
-          this.consultarSaldo(inicial.idArticulo, inicial.idAlmacen);
-        } else {
-          this.form.reset({
-            tipo: 'ENTRADA',
-            idArticulo: null,
-            idAlmacen: null,
-            idUbicacion: null,
-            cantidad: null,
-            motivo: '',
-          });
-          this.ubicaciones.set([]);
-          this.disponibleActual.set(0);
-        }
+      if (isVis && (!this.lastVisible || inicial !== this.lastSaldoInicial)) {
+        this.lastVisible = true;
+        this.lastSaldoInicial = inicial;
+        untracked(() => {
+          this.inicializarFormulario(inicial);
+        });
+      } else if (!isVis && this.lastVisible) {
+        this.lastVisible = false;
+        this.lastSaldoInicial = null;
+      }
+    });
+
+    // Carga reactiva de lotes ante cambios de artículo o almacén
+    effect(() => {
+      const isVis = this.visible();
+      const artId = this.selectedArticuloId();
+      const almId = this.selectedAlmacenId();
+      const maneja = this.articuloManejaLotes();
+
+      if (isVis && artId && maneja) {
+        untracked(() => {
+          this.cargarLotes(artId, almId ?? undefined);
+        });
+      } else if (!maneja) {
+        untracked(() => {
+          this.lotes.set([]);
+          this.stockLotes.set([]);
+        });
       }
     });
   }
 
+  private inicializarFormulario(inicial: SaldoInventario | null): void {
+    this.serverError.set(null);
+    if (inicial) {
+      this.selectedArticuloId.set(inicial.idArticulo);
+      this.selectedAlmacenId.set(inicial.idAlmacen);
+      this.selectedTipo.set('ENTRADA');
+      this.usarFefo.set(false);
+      this.cantidadIngresada.set(0);
+
+      this.form.reset({
+        tipo: 'ENTRADA',
+        idArticulo: inicial.idArticulo,
+        idAlmacen: inicial.idAlmacen,
+        idUbicacion: inicial.idUbicacion ?? null,
+        cantidad: null,
+        motivo: '',
+        idLote: null,
+        subtipo: 'ORDINARIO',
+        usarFefo: false,
+      });
+
+      this.actualizarValidadores();
+      this.cargarUbicaciones(inicial.idAlmacen);
+      this.consultarSaldo(inicial.idArticulo, inicial.idAlmacen);
+      this.cargarLotes(inicial.idArticulo, inicial.idAlmacen);
+    } else {
+      this.selectedArticuloId.set(null);
+      this.selectedAlmacenId.set(null);
+      this.selectedTipo.set('ENTRADA');
+      this.usarFefo.set(false);
+      this.cantidadIngresada.set(0);
+
+      this.form.reset({
+        tipo: 'ENTRADA',
+        idArticulo: null,
+        idAlmacen: null,
+        idUbicacion: null,
+        cantidad: null,
+        motivo: '',
+        idLote: null,
+        subtipo: 'ORDINARIO',
+        usarFefo: false,
+      });
+
+      this.actualizarValidadores();
+      this.ubicaciones.set([]);
+      this.disponibleActual.set(0);
+      this.lotes.set([]);
+      this.stockLotes.set([]);
+    }
+  }
+
   setTipo(tipo: TipoMovimiento): void {
-    this.form.patchValue({ tipo });
+    this.confirmDialogData.set(null);
+    this.selectedTipo.set(tipo);
+    const fefoDefault = tipo === 'SALIDA';
+    this.usarFefo.set(fefoDefault);
+
+    this.form.patchValue({
+      tipo,
+      idLote: null,
+      usarFefo: fefoDefault,
+    });
+
+    this.actualizarValidadores();
+  }
+
+  onUsarFefoToggle(): void {
+    this.confirmDialogData.set(null);
+    const val = !!this.form.get('usarFefo')?.value;
+    this.usarFefo.set(val);
+    if (val) {
+      this.form.patchValue({ idLote: null });
+    }
+    this.actualizarValidadores();
   }
 
   getTipoBtnClass(tipo: TipoMovimiento): string {
-    const current = this.form.get('tipo')?.value;
-    const isSelected = current === tipo;
+    const base = 'py-1.5 px-2 text-center text-xs rounded-lg transition-all cursor-pointer ';
+    const isSelected = this.selectedTipo() === tipo;
 
     if (!isSelected) {
-      return 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 bg-transparent';
+      return base + 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 bg-transparent font-medium';
     }
 
     switch (tipo) {
       case 'ENTRADA':
-        return 'bg-emerald-600 text-white shadow-xs font-bold';
+        return base + 'bg-emerald-600 text-white shadow-xs font-bold';
       case 'SALIDA':
-        return 'bg-red-600 text-white shadow-xs font-bold';
+        return base + 'bg-red-600 text-white shadow-xs font-bold';
       case 'AJUSTE_POSITIVO':
-        return 'bg-blue-600 text-white shadow-xs font-bold';
+        return base + 'bg-blue-600 text-white shadow-xs font-bold';
       case 'AJUSTE_NEGATIVO':
-        return 'bg-amber-600 text-white shadow-xs font-bold';
+        return base + 'bg-amber-600 text-white shadow-xs font-bold';
       default:
-        return 'bg-slate-900 text-white';
+        return base + 'bg-slate-900 text-white font-bold';
     }
   }
 
   onArticuloChange(): void {
-    const artId = this.form.get('idArticulo')?.value;
-    const almId = this.form.get('idAlmacen')?.value;
-    if (artId && almId) {
-      this.consultarSaldo(artId, almId);
+    this.confirmDialogData.set(null);
+    const artId = this.form.get('idArticulo')?.value ?? null;
+    this.selectedArticuloId.set(artId);
+    this.form.patchValue({ idLote: null });
+    this.actualizarValidadores();
+
+    if (artId && this.selectedAlmacenId()) {
+      this.consultarSaldo(artId, this.selectedAlmacenId()!);
     }
   }
 
   onAlmacenChange(): void {
-    const almId = this.form.get('idAlmacen')?.value;
+    this.confirmDialogData.set(null);
+    const almId = this.form.get('idAlmacen')?.value ?? null;
+    this.selectedAlmacenId.set(almId);
     this.form.patchValue({ idUbicacion: null });
+
+    const tipo = this.selectedTipo();
+    if (tipo === 'SALIDA' || tipo === 'AJUSTE_NEGATIVO') {
+      if (!this.usarFefo()) {
+        const currentLote = this.extraerIdLote(this.form.get('idLote')?.value);
+        if (currentLote && !this.stockLotes().some((sl) => sl.idLote === currentLote)) {
+          this.form.patchValue({ idLote: null });
+        }
+      }
+    }
+    this.actualizarValidadores();
+
     if (almId) {
       this.cargarUbicaciones(almId);
-      const artId = this.form.get('idArticulo')?.value;
-      if (artId) {
-        this.consultarSaldo(artId, almId);
+      if (this.selectedArticuloId()) {
+        this.consultarSaldo(this.selectedArticuloId()!, almId);
       }
     } else {
       this.ubicaciones.set([]);
+      this.disponibleActual.set(0);
+    }
+  }
+
+  extraerIdLote(rawVal: unknown): number | null {
+    if (rawVal === null || rawVal === undefined || rawVal === '') {
+      return null;
+    }
+    if (typeof rawVal === 'number') {
+      return isNaN(rawVal) || rawVal <= 0 ? null : rawVal;
+    }
+    if (typeof rawVal === 'object' && rawVal !== null) {
+      const obj = rawVal as Record<string, unknown>;
+      if (obj['value'] !== undefined && obj['value'] !== null) {
+        const num = Number(obj['value']);
+        return isNaN(num) || num <= 0 ? null : num;
+      }
+      if (obj['id'] !== undefined && obj['id'] !== null) {
+        const num = Number(obj['id']);
+        return isNaN(num) || num <= 0 ? null : num;
+      }
+      if (obj['idLote'] !== undefined && obj['idLote'] !== null) {
+        const num = Number(obj['idLote']);
+        return isNaN(num) || num <= 0 ? null : num;
+      }
+    }
+    const parsed = Number(rawVal);
+    return isNaN(parsed) || parsed <= 0 ? null : parsed;
+  }
+
+  onLoteChange(val: unknown): void {
+    const id = this.extraerIdLote(val);
+    this.form.patchValue({ idLote: id }, { emitEvent: false });
+    this.actualizarValidadores();
+  }
+
+  onCantidadInput(val: number | null | undefined): void {
+    this.confirmDialogData.set(null);
+    this.cantidadIngresada.set(Number(val) || 0);
+  }
+
+  private actualizarValidadores(): void {
+    const idLoteCtrl = this.form.get('idLote');
+    const maneja = this.articuloManejaLotes();
+    const tipo = this.selectedTipo();
+    const fefo = this.usarFefo();
+
+    if (maneja) {
+      if (tipo === 'SALIDA' && fefo) {
+        idLoteCtrl?.clearValidators();
+      } else {
+        idLoteCtrl?.setValidators([Validators.required]);
+      }
+    } else {
+      idLoteCtrl?.clearValidators();
+    }
+    idLoteCtrl?.updateValueAndValidity({ emitEvent: false });
+  }
+
+  private cargarLotes(articuloId: number, almacenId?: number): void {
+    this.cargandoLotes.set(true);
+    this.loteService.listLotes(articuloId).subscribe({
+      next: (lots) => {
+        this.lotes.set(lots);
+        this.cargandoLotes.set(false);
+
+        const tipo = this.selectedTipo();
+        if (tipo === 'ENTRADA' || tipo === 'AJUSTE_POSITIVO') {
+          const currentId = this.extraerIdLote(this.form.get('idLote')?.value);
+          const existe = currentId && lots.some((l) => l.id === currentId);
+          if (!existe) {
+            const activos = lots.filter((l) => l.estado === 'ACTIVO');
+            if (activos.length === 1) {
+              this.form.patchValue({ idLote: activos[0].id });
+            } else {
+              this.form.patchValue({ idLote: null });
+            }
+          }
+        }
+      },
+      error: () => {
+        this.lotes.set([]);
+        this.cargandoLotes.set(false);
+      },
+    });
+
+    if (almacenId) {
+      this.loteService.listStockLotes(articuloId, almacenId).subscribe({
+        next: (sls) => {
+          this.stockLotes.set(sls);
+          const tipo = this.selectedTipo();
+          if ((tipo === 'SALIDA' || tipo === 'AJUSTE_NEGATIVO') && !this.usarFefo()) {
+            const currentId = this.extraerIdLote(this.form.get('idLote')?.value);
+            const existe = currentId && sls.some((s) => s.idLote === currentId);
+            if (!existe) {
+              if (sls.length === 1 && sls[0].cantidadDisponible > 0) {
+                this.form.patchValue({ idLote: sls[0].idLote });
+              } else {
+                this.form.patchValue({ idLote: null });
+              }
+            }
+          }
+        },
+        error: () => this.stockLotes.set([]),
+      });
+    } else {
+      this.stockLotes.set([]);
     }
   }
 
@@ -487,20 +869,66 @@ export class MovimientoFormDialog {
   }
 
   solicitarEnvio(): void {
+    this.actualizarValidadores();
     if (this.form.invalid || this.errorStockInsuficiente()) {
       this.form.markAllAsTouched();
       return;
     }
 
     const val = this.form.value;
-    const tipo: TipoMovimiento = val.tipo;
+
+    // Validación de lote obligatorio si maneja lotes
+    if (this.articuloManejaLotes()) {
+      const tipo = this.selectedTipo();
+      const fefo = this.usarFefo();
+      const idLoteVal = this.extraerIdLote(val.idLote);
+      if (!(tipo === 'SALIDA' && fefo) && !idLoteVal) {
+        this.serverError.set('Debe seleccionar un lote existente para registrar el movimiento de este artículo.');
+        return;
+      }
+    }
+
+    const tipo: TipoMovimiento = this.selectedTipo();
     const cantidad = Number(val.cantidad);
 
-    // Modal 3: Confirmación de riesgo para SALIDA o AJUSTE_NEGATIVO
+    // Modal de confirmación de riesgo para SALIDA o AJUSTE_NEGATIVO
     if ((tipo === 'SALIDA' || tipo === 'AJUSTE_NEGATIVO') && cantidad > 0) {
-      const art = this.articulos().find((a) => a.id === val.idArticulo);
+      const art = this.selectedArticulo();
       const alm = this.almacenes().find((a) => a.id === val.idAlmacen);
       const disp = this.disponibleActual();
+      const esFefo = this.articuloManejaLotes() && tipo === 'SALIDA' && this.usarFefo();
+
+      if (esFefo) {
+        this.guardando.set(true);
+        this.serverError.set(null);
+        this.loteService.previsualizarSalidaFefo(
+          Number(val.idArticulo),
+          Number(val.idAlmacen),
+          cantidad
+        ).subscribe({
+          next: (preview) => {
+            this.guardando.set(false);
+            this.confirmDialogData.set({
+              tipo,
+              cantidad,
+              unidad: this.unidadArticulo(),
+              codigoArticulo: art?.codigo || `#${val.idArticulo}`,
+              nombreAlmacen: alm?.nombre || `#${val.idAlmacen}`,
+              saldoActual: disp,
+              saldoResultante: disp - cantidad,
+              fefoActivo: true,
+              previewFefo: preview,
+            });
+            this.showConfirmDialog.set(true);
+          },
+          error: (err) => {
+            this.guardando.set(false);
+            const msg = err.error?.message || err.error?.error || 'No se pudo obtener la vista previa FEFO.';
+            this.serverError.set(msg);
+          },
+        });
+        return;
+      }
 
       this.confirmDialogData.set({
         tipo,
@@ -510,6 +938,8 @@ export class MovimientoFormDialog {
         nombreAlmacen: alm?.nombre || `#${val.idAlmacen}`,
         saldoActual: disp,
         saldoResultante: disp - cantidad,
+        fefoActivo: false,
+        previewFefo: null,
       });
       this.showConfirmDialog.set(true);
       return;
@@ -524,13 +954,56 @@ export class MovimientoFormDialog {
     this.serverError.set(null);
 
     const formVal = this.form.value;
+    const tipo = this.selectedTipo();
+
+    // Despacho automatizado FEFO
+    if (this.articuloManejaLotes() && tipo === 'SALIDA' && this.usarFefo()) {
+      this.loteService.salidaFefo({
+        idArticulo: Number(formVal.idArticulo),
+        idAlmacen: Number(formVal.idAlmacen),
+        idUbicacion: formVal.idUbicacion ? Number(formVal.idUbicacion) : undefined,
+        cantidadTotal: Math.abs(Number(formVal.cantidad)),
+        motivo: formVal.motivo.trim(),
+      }).subscribe({
+        next: (res) => {
+          this.guardando.set(false);
+          this.guardadoExitoso.emit({
+            movimientoId: res.movimientosGenerados?.[0] || 0,
+            articuloId: Number(formVal.idArticulo),
+            almacenId: Number(formVal.idAlmacen),
+          });
+          this.cerrar();
+        },
+        error: (err) => {
+          this.guardando.set(false);
+          console.error('Error al registrar salida FEFO:', err);
+          if (err.status === 409) {
+            this.serverError.set(
+              'La disponibilidad de los lotes cambió concurrentemente mientras confirmabas la operación. ' +
+              'Se han actualizado los saldos disponibles. Por favor revisa la nueva asignación y vuelve a confirmar.'
+            );
+            if (formVal.idArticulo && formVal.idAlmacen) {
+              this.consultarSaldo(Number(formVal.idArticulo), Number(formVal.idAlmacen));
+              this.cargarLotes(Number(formVal.idArticulo), Number(formVal.idAlmacen));
+            }
+          } else {
+            const msg = err.error?.message || err.error?.error || 'Error al ejecutar despacho FEFO.';
+            this.serverError.set(msg);
+          }
+        },
+      });
+      return;
+    }
+
     const request: CreateMovimientoRequest = {
       idArticulo: Number(formVal.idArticulo),
       idAlmacen: Number(formVal.idAlmacen),
       idUbicacion: formVal.idUbicacion ? Number(formVal.idUbicacion) : null,
-      tipo: formVal.tipo,
+      tipo: tipo,
       cantidad: Math.abs(Number(formVal.cantidad)),
       motivo: formVal.motivo.trim(),
+      idLote: this.articuloManejaLotes() ? this.extraerIdLote(formVal.idLote) : null,
+      subtipo: tipo === 'AJUSTE_NEGATIVO' ? formVal.subtipo : 'ORDINARIO',
     };
 
     this.movimientosService.registrarMovimiento(request).subscribe({
@@ -554,7 +1027,15 @@ export class MovimientoFormDialog {
 
   cerrar(): void {
     this.visibleChange.emit(false);
-    this.form.reset({ tipo: 'ENTRADA' });
+    this.lastVisible = false;
+    this.lastSaldoInicial = null;
+    this.selectedArticuloId.set(null);
+    this.selectedAlmacenId.set(null);
+    this.selectedTipo.set('ENTRADA');
+    this.usarFefo.set(false);
+    this.cantidadIngresada.set(0);
+    this.form.reset({ tipo: 'ENTRADA', subtipo: 'ORDINARIO', usarFefo: false });
+    this.actualizarValidadores();
     this.serverError.set(null);
   }
 

@@ -20,10 +20,8 @@ import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(
-    name = "articulo",
-    uniqueConstraints = @UniqueConstraint(name = "uq_articulo_empresa_codigo", columnNames = {"id_empresa", "codigo"})
-)
+@Table(name = "articulo", uniqueConstraints = @UniqueConstraint(name = "uq_articulo_empresa_codigo", columnNames = {
+        "id_empresa", "codigo" }))
 public class Articulo {
 
     @Id
@@ -72,13 +70,17 @@ public class Articulo {
     @Column(name = "abc_manual", nullable = false)
     private boolean abcManual = false;
 
+    @Column(name = "maneja_lotes", nullable = false)
+    private boolean manejaLotes = false;
+
     @Column(name = "creado_en")
     private Instant creadoEn;
 
     public Articulo() {
     }
 
-    public Articulo(UnidadMedida unidadMedida, String codigo, String descripcion, TipoArticulo tipo, OrigenArticulo origen, Integer leadTime, BigDecimal consumoAnual) {
+    public Articulo(UnidadMedida unidadMedida, String codigo, String descripcion, TipoArticulo tipo,
+            OrigenArticulo origen, Integer leadTime, BigDecimal consumoAnual) {
         this.unidadMedida = unidadMedida;
         this.codigo = codigo;
         this.descripcion = descripcion;
@@ -89,7 +91,8 @@ public class Articulo {
         this.idEmpresa = TenantContext.getTenantId();
     }
 
-    public Articulo(Long idEmpresa, UnidadMedida unidadMedida, String codigo, String descripcion, TipoArticulo tipo, OrigenArticulo origen, Integer leadTime, BigDecimal consumoAnual) {
+    public Articulo(Long idEmpresa, UnidadMedida unidadMedida, String codigo, String descripcion, TipoArticulo tipo,
+            OrigenArticulo origen, Integer leadTime, BigDecimal consumoAnual) {
         this.idEmpresa = idEmpresa != null ? idEmpresa : TenantContext.getTenantId();
         this.unidadMedida = unidadMedida;
         this.codigo = codigo;
@@ -230,6 +233,14 @@ public class Articulo {
 
     public void setAbcManual(boolean abcManual) {
         this.abcManual = abcManual;
+    }
+
+    public boolean isManejaLotes() {
+        return manejaLotes;
+    }
+
+    public void setManejaLotes(boolean manejaLotes) {
+        this.manejaLotes = manejaLotes;
     }
 
     public Instant getCreadoEn() {

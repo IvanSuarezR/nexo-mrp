@@ -120,6 +120,17 @@ export class ArticulosService {
   }
 
   /**
+   * Activa el seguimiento por lotes para un artículo histórico con stock existente (HU-14).
+   * POST /api/inventario/articulos/{id}/activar-lotes
+   */
+  activarSeguimientoLotes(id: number): Observable<ArticuloResponse> {
+    return this.http.post<ArticuloResponse>(
+      `${environment.apiUrl}/api/inventario/articulos/${id}/activar-lotes`,
+      {},
+    );
+  }
+
+  /**
    * Obtiene la estructura multinivel (explosión) de un artículo.
    * GET /api/articulos/{id}/explosion
    */

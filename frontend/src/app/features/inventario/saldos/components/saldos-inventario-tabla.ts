@@ -98,7 +98,7 @@ import {
                 </tr>
               }
             } @else {
-              @for (s of saldos(); track (s.id || (s.idArticulo + '-' + s.idAlmacen))) {
+              @for (s of saldos(); track trackBySaldo(s)) {
                 <tr
                   (click)="onFilaClick(s)"
                   tabindex="0"
@@ -115,9 +115,17 @@ import {
                   <!-- ARTÍCULO -->
                   <td class="py-2.5 px-3.5">
                     <div class="flex flex-col">
-                      <span class="font-mono text-xs font-semibold text-ink group-hover:text-brand transition-colors">
-                        {{ s.codigoArticulo }}
-                      </span>
+                      <div class="flex items-center gap-1.5">
+                        <span class="font-mono text-xs font-semibold text-ink group-hover:text-brand transition-colors">
+                          {{ s.codigoArticulo }}
+                        </span>
+                        @if (s.manejaLotes) {
+                          <span class="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[9px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                            <i class="pi pi-tags text-[9px]"></i>
+                            <span>Lotes</span>
+                          </span>
+                        }
+                      </div>
                       <span class="text-xs text-muted leading-tight truncate max-w-xs sm:max-w-md">
                         {{ s.descripcionArticulo }}
                       </span>
@@ -138,7 +146,14 @@ import {
 
                   <!-- CANT. DISPONIBLE -->
                   <td class="py-2.5 px-3.5 text-right font-mono text-xs font-medium">
-                    @if (s.cantidadDisponible <= 0) {
+                    @if (tieneStockDisponible(s)) {
+                      <span class="text-ink">
+                        {{ s.cantidadDisponible | number:'1.2-2' }}
+                      </span>
+                      <span class="text-slate-400 font-normal ml-1 text-[11px]">
+                        {{ s.unidadMedida || 'un' }}
+                      </span>
+                    } @else {
                       <div class="inline-flex items-center gap-1.5 justify-end">
                         <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-red-50 text-red-600 border border-red-200">
                           Sin stock
@@ -147,19 +162,12 @@ import {
                           0.00 <span class="text-[10px]">{{ s.unidadMedida || 'un' }}</span>
                         </span>
                       </div>
-                    } @else {
-                      <span class="text-ink">
-                        {{ s.cantidadDisponible | number:'1.2-2' }}
-                      </span>
-                      <span class="text-slate-400 font-normal ml-1 text-[11px]">
-                        {{ s.unidadMedida || 'un' }}
-                      </span>
                     }
                   </td>
 
                   <!-- CANT. RESERVADA -->
                   <td class="py-2.5 px-3.5 text-right font-mono text-xs">
-                    @if (s.cantidadReservada > 0) {
+                    @if (tieneStockReservado(s)) {
                       <span class="text-amber-600 font-semibold">
                         {{ s.cantidadReservada | number:'1.2-2' }}
                       </span>
@@ -190,6 +198,19 @@ import {
                         </button>
                       }
 
+                      <!-- Ver Lotes (icono pi pi-tags) -->
+                      @if (canConsultar()) {
+                        <button
+                          type="button"
+                          (click)="verLotes.emit(s)"
+                          pTooltip="Trazabilidad por Lotes (HU-14)"
+                          tooltipPosition="top"
+                          aria-label="Trazabilidad por Lotes"
+                          class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-muted hover:text-indigo-600 hover:bg-indigo-50 transition cursor-pointer">
+                          <i class="pi pi-tags text-xs"></i>
+                        </button>
+                      }
+
                       <!-- Ver Kardex (icono de historial) -->
                       @if (canConsultar()) {
                         <button
@@ -206,13 +227,11 @@ import {
                     </div>
                   </td>
                 </tr>
-              }
-
-              <!-- Estado Vacío -->
-              @if (saldos().length === 0) {
+              } @empty {
+                <!-- Estado Vacío -->
                 <tr>
                   <td
-                    [attr.colspan]="mostrarColumnaUbicacion() ? 7 : 6"
+                    [colSpan]="mostrarColumnaUbicacion() ? 7 : 6"
                     class="py-12 px-4 text-center">
                     <div class="max-w-sm mx-auto flex flex-col items-center gap-2">
                       <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-1">
@@ -280,10 +299,23 @@ export class SaldosInventarioTabla {
 
   readonly registrarMovimiento = output<SaldoInventario>();
   readonly verKardex = output<SaldoInventario>();
+  readonly verLotes = output<SaldoInventario>();
   readonly sortChange = output<CampoOrdenacionSaldos>();
   readonly pageChange = output<{ page: number; pageSize: number }>();
   readonly limpiarFiltros = output<void>();
   readonly crearNuevo = output<void>();
+
+  trackBySaldo(s: SaldoInventario): string | number {
+    return s.id ?? `${s.idArticulo}_${s.idAlmacen}`;
+  }
+
+  tieneStockDisponible(s: SaldoInventario): boolean {
+    return (s.cantidadDisponible ?? 0) > 0;
+  }
+
+  tieneStockReservado(s: SaldoInventario): boolean {
+    return (s.cantidadReservada ?? 0) > 0;
+  }
 
   onSort(field: CampoOrdenacionSaldos): void {
     this.sortChange.emit(field);

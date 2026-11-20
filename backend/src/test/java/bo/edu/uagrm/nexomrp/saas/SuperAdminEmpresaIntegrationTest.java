@@ -16,6 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.concurrent.atomic.AtomicLong;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -29,6 +30,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 import com.jayway.jsonpath.JsonPath;
 
+import bo.edu.uagrm.nexomrp.auth.PasswordRecoveryTokenRepository;
 import bo.edu.uagrm.nexomrp.saas.model.Empresa;
 import bo.edu.uagrm.nexomrp.saas.model.PlanSuscripcion;
 import bo.edu.uagrm.nexomrp.saas.repository.EmpresaRepository;
@@ -52,6 +54,7 @@ class SuperAdminEmpresaIntegrationTest {
     @Autowired private PlanSuscripcionRepository planes;
     @Autowired private EmpresaRepository empresas;
     @Autowired private UsuarioRepository usuarios;
+    @Autowired private PasswordRecoveryTokenRepository enlacesRecuperacion;
 
     private Empresa empresa;
     private String adminEmail;
@@ -71,6 +74,12 @@ class SuperAdminEmpresaIntegrationTest {
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         tokenAdmin = JsonPath.read(cuerpo, "$.accessToken");
         empresa = empresas.findByNit("NIT-CONSOLA-" + n).orElseThrow();
+    }
+
+    @AfterEach
+    void borrarEnlacesDeRecuperacion() {
+        // La base en memoria es la misma para todos los contextos: un enlace que quede impide a otras pruebas borrar usuarios.
+        enlacesRecuperacion.deleteAll();
     }
 
     @Test

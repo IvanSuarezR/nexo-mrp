@@ -471,6 +471,14 @@ public class MrpService {
             }
         }
 
+        // HU-46: un solo aviso por corrida oficial (en la lista y en el teléfono); una simulación no avisa a nadie.
+        if (corrida.getTipo() == TipoCorrida.OFICIAL && !excepcionesAGuardar.isEmpty()) {
+            int vencidas = (int) excepcionesAGuardar.stream()
+                    .filter(e -> "LEAD_TIME_VENCIDO".equals(e.getTipoExcepcion())).count();
+            notificacionService.notificarCorridaMrp(corrida.getId(), corrida.getCodigo(),
+                    excepcionesAGuardar.size(), vencidas);
+        }
+
         // HU-23: pegging como pasada posterior sobre las órdenes ya persistidas.
         generarPegging(periodos, lunesBase, horizonteSemanas, articulos, mpsMap, ordenesPersistidas);
 

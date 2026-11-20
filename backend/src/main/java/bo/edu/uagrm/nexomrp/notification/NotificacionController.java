@@ -8,6 +8,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -27,11 +28,42 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/notificaciones")
 public class NotificacionController {
     private final NotificacionService service;
+    private final PushService pushService;
     private final UsuarioRepository usuarioRepository;
 
-    public NotificacionController(NotificacionService service, UsuarioRepository usuarioRepository) {
+    public NotificacionController(NotificacionService service, PushService pushService,
+            UsuarioRepository usuarioRepository) {
         this.service = service;
+        this.pushService = pushService;
         this.usuarioRepository = usuarioRepository;
+    }
+
+    /** HU-46: el teléfono se registra al iniciar sesión para recibir los avisos de esta cuenta. */
+    @PostMapping("/dispositivos")
+    @PreAuthorize("hasAuthority('PERMISO_NOTIFICACIONES_CONSULTAR')")
+    public PushService.EstadoPush registrarDispositivo(Authentication auth,
+            @Valid @RequestBody NotificacionDtos.DispositivoRequest request) {
+        return pushService.registrar(resolverUsuarioId(auth), request.token(), request.plataforma());
+    }
+
+    /** Al cerrar sesión o apagar los avisos en el teléfono. El token va en el cuerpo, nunca en la dirección. */
+    @PostMapping("/dispositivos/quitar")
+    @PreAuthorize("hasAuthority('PERMISO_NOTIFICACIONES_CONSULTAR')")
+    public PushService.EstadoPush quitarDispositivo(Authentication auth,
+            @Valid @RequestBody NotificacionDtos.DispositivoRequest request) {
+        return pushService.quitar(resolverUsuarioId(auth), request.token());
+    }
+
+    @GetMapping("/dispositivos")
+    @PreAuthorize("hasAuthority('PERMISO_NOTIFICACIONES_CONSULTAR')")
+    public PushService.EstadoPush estadoDispositivos(Authentication auth) {
+        return pushService.estado(resolverUsuarioId(auth));
+    }
+
+    @PostMapping("/dispositivos/prueba")
+    @PreAuthorize("hasAuthority('PERMISO_NOTIFICACIONES_CONSULTAR')")
+    public PushService.PruebaPush probarDispositivos(Authentication auth) {
+        return pushService.probar(resolverUsuarioId(auth));
     }
 
     @GetMapping

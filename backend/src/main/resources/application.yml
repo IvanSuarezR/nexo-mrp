@@ -92,6 +92,11 @@ app:
     endpoint: ${ASISTENTE_IA_ENDPOINT:}
     api-key: ${ASISTENTE_IA_API_KEY:}
     modelo: ${ASISTENTE_IA_MODELO:openai/gpt-oss-120b}
+  # HU-46: avisos push con Firebase Cloud Messaging. Sin proyecto quedan apagados (las alertas siguen en la web
+  # y en la app). En Cloud Run el token sale de la cuenta de servicio; en desarrollo, de gcloud.
+  push:
+    proyecto: ${FCM_PROYECTO:}
+    token-acceso: ${PUSH_TOKEN_ACCESO:}
   password-recovery:
     mail-enabled: ${PASSWORD_RECOVERY_MAIL_ENABLED:false}
     from: ${PASSWORD_RECOVERY_FROM:}

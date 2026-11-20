@@ -14,28 +14,34 @@ import bo.edu.uagrm.nexomrp.common.BadRequestException;
 import bo.edu.uagrm.nexomrp.common.NotFoundException;
 import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
 import bo.edu.uagrm.nexomrp.inventory.StockRepository;
+import bo.edu.uagrm.nexomrp.notification.push.EnviadorPush.MensajePush;
 import bo.edu.uagrm.nexomrp.security.Usuario;
 import bo.edu.uagrm.nexomrp.security.UsuarioRepository;
 
 @Service
 @Transactional
 public class NotificacionService {
+    /** Cada salida bajo el umbral deja un aviso en la lista; el teléfono suena una vez cada 12 horas por artículo. */
+    private static final java.time.Duration SILENCIO_POR_ARTICULO = java.time.Duration.ofHours(12);
     private final NotificacionRepository notificacionRepository;
     private final PreferenciaNotificacionRepository preferenciaRepository;
     private final UsuarioRepository usuarioRepository;
     private final ParametroPlanificacionRepository parametroRepository;
     private final StockRepository stockRepository;
+    private final PushService pushService;
 
     public NotificacionService(NotificacionRepository notificacionRepository,
             PreferenciaNotificacionRepository preferenciaRepository,
             UsuarioRepository usuarioRepository,
             ParametroPlanificacionRepository parametroRepository,
-            StockRepository stockRepository) {
+            StockRepository stockRepository,
+            PushService pushService) {
         this.notificacionRepository = notificacionRepository;
         this.preferenciaRepository = preferenciaRepository;
         this.usuarioRepository = usuarioRepository;
         this.parametroRepository = parametroRepository;
         this.stockRepository = stockRepository;
+        this.pushService = pushService;
     }
 
     @Transactional(readOnly = true)
@@ -143,25 +149,87 @@ public class NotificacionService {
             SeveridadNotificacion severidad, String titulo, String detalle,
             Articulo articulo, String rutaDestino) {
         String referencia = "MRP:" + corridaId + ":" + excepcionId;
+        // Una corrida deja decenas de excepciones: van a la lista, y al teléfono llega un solo resumen.
         crearParaDestinatarios(TipoNotificacion.EXCEPCION_MRP, severidad, titulo, detalle,
-                articulo, "MRP", referencia, rutaDestino);
+                articulo, "MRP", referencia, rutaDestino, null, false);
+    }
+
+    /**
+     * HU-46: un aviso por corrida oficial con excepciones, en la lista y en el teléfono. Las excepciones una por
+     * una siguen en la lista ({@link #registrarExcepcionMrp}); al teléfono no se mandan para no ahogar los quiebres.
+     */
+    public void notificarCorridaMrp(Long corridaId, String codigoCorrida, int excepciones, int vencidas) {
+        if (excepciones <= 0) {
+            return;
+        }
+        String titulo = "Corrida " + codigoCorrida + ": " + excepciones
+                + (excepciones == 1 ? " excepción" : " excepciones");
+        String detalle = vencidas > 0
+                ? vencidas + (vencidas == 1 ? " orden debía liberarse" : " órdenes debían liberarse")
+                        + " antes de hoy. Revisa los mensajes de excepción de la corrida."
+                : "Revisa los mensajes de excepción de la corrida antes de liberar las órdenes.";
+        crearParaDestinatarios(TipoNotificacion.EXCEPCION_MRP,
+                vencidas > 0 ? SeveridadNotificacion.CRITICA : SeveridadNotificacion.ADVERTENCIA,
+                titulo, detalle, null, "MRP", "MRP:" + corridaId + ":RESUMEN", "/mrp/ejecucion", null, true);
+    }
+
+    /**
+     * Aviso para quienes, además de ver notificaciones, tienen {@code permisoRequerido} (por ejemplo, aprobar
+     * compras). Lo usan otros dominios; {@code referencia} evita duplicarlo si el evento se repite.
+     */
+    public void notificar(TipoNotificacion tipo, SeveridadNotificacion severidad, String titulo, String detalle,
+            String origen, String referencia, String rutaDestino, String permisoRequerido, boolean push) {
+        crearParaDestinatarios(tipo, severidad, titulo, detalle, null, origen, referencia, rutaDestino,
+                permisoRequerido, push);
     }
 
     private void crearParaDestinatarios(TipoNotificacion tipo, SeveridadNotificacion severidad,
             String titulo, String detalle, Articulo articulo, String origen,
             String referencia, String rutaDestino) {
+        crearParaDestinatarios(tipo, severidad, titulo, detalle, articulo, origen, referencia, rutaDestino, null, true);
+    }
+
+    /**
+     * Destinatarios por permiso, no por nombre de rol: las empresas crean roles propios (AGENTS.md). Antes solo
+     * recibían avisos los roles llamados ADMINISTRADOR o PLANIFICADOR, aunque otro rol tuviera el permiso.
+     */
+    private void crearParaDestinatarios(TipoNotificacion tipo, SeveridadNotificacion severidad,
+            String titulo, String detalle, Articulo articulo, String origen,
+            String referencia, String rutaDestino, String permisoRequerido, boolean push) {
+        List<Long> nuevos = new java.util.ArrayList<>();
         usuarioRepository.findAllWithRolesByIdEmpresa(TenantContext.requireTenantId()).stream()
                 .filter(Usuario::isActivo)
-                .filter(u -> u.getRoles().stream().anyMatch(r ->
-                        "ADMINISTRADOR".equals(r.getNombre()) || "PLANIFICADOR".equals(r.getNombre())))
+                .filter(u -> tienePermiso(u, "NOTIFICACIONES", "CONSULTAR"))
+                .filter(u -> permisoRequerido == null || tienePermiso(u, permisoRequerido))
                 .filter(u -> estaHabilitada(u, tipo))
                 .forEach(u -> {
                     String clave = tipo + ":" + referencia;
                     if (!notificacionRepository.existsByUsuarioIdAndClaveDeduplicacion(u.getId(), clave)) {
+                        boolean repetido = articulo != null && notificacionRepository.avisadoDesde(u.getId(), tipo,
+                                articulo.getId(), Instant.now().minus(SILENCIO_POR_ARTICULO));
                         notificacionRepository.save(new Notificacion(u, tipo, severidad, titulo,
                                 detalle, articulo, origen, referencia, clave, rutaDestino));
+                        if (!repetido) {
+                            nuevos.add(u.getId());
+                        }
                     }
                 });
+        if (push && !nuevos.isEmpty()) {
+            pushService.enviarA(nuevos, new MensajePush(titulo, detalle, rutaDestino == null ? "/notificaciones"
+                    : rutaDestino, severidad == SeveridadNotificacion.CRITICA));
+        }
+    }
+
+    /** {@code permiso} como en el token: {@code MODULO_ACCION}. El Admin de la empresa tiene todos. */
+    private static boolean tienePermiso(Usuario usuario, String permiso) {
+        int corte = permiso.lastIndexOf('_');
+        return tienePermiso(usuario, permiso.substring(0, corte), permiso.substring(corte + 1));
+    }
+
+    private static boolean tienePermiso(Usuario usuario, String modulo, String accion) {
+        return usuario.getRoles().stream().anyMatch(rol -> "ADMINISTRADOR".equalsIgnoreCase(rol.getNombre())
+                || rol.getPermisos().stream().anyMatch(p -> modulo.equalsIgnoreCase(p.getModulo())
+                        && accion.equalsIgnoreCase(p.getAccion())));
     }
 
     private boolean estaHabilitada(Usuario usuario, TipoNotificacion tipo) {

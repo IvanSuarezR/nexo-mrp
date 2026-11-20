@@ -3,6 +3,8 @@
     <!-- Escaneo de códigos de barras y QR de los artículos. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- HU-46: avisos push de quiebres, corridas MRP y compras por aprobar (Android 13 o superior lo pide). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <!-- Sin copia de seguridad automática: el token de sesión no debe salir del teléfono. -->
@@ -34,6 +36,13 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Los avisos que llegan con la app cerrada usan el mismo canal que crea la app (prioridad alta). -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="nexomrp_alertas" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@mipmap/ic_launcher" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

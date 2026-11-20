@@ -501,11 +501,15 @@ traduce la pregunta a una consulta validada.
 | Una empresa dice que está suspendida o vencida | Es a propósito en Imprenta Gráfica Sucre y Plásticos del Sur. |
 | El asistente responde sin **Traducido con IA** | El proveedor de IA llegó a su límite de la cuenta gratuita y contestó el intérprete local, que también entiende las frases de esta ruta. Vuelve solo en unos minutos. |
 | La app no tiene conexión | La versión publicada apunta a la nube: revisa los datos del teléfono. La guía de Ayuda sigue funcionando. |
+| El aviso de prueba no llega al teléfono | En producción, la cuenta de servicio de Cloud Run necesita el permiso de envío de Firebase ([deploy-gcp.md](../despliegue/deploy-gcp.md#servicio-de-ia-y-avisos-push-sprint-3)). Mientras tanto, el aviso queda en **Alertas** de la web y de la app. |
+| Una pantalla dice «No se pudo cargar» justo después de desplegar | Pulsa **Reintentar**: durante un par de minutos Cloud Run puede responder un error suelto mientras retira la versión anterior. |
 
 ## Cómo se comprueba esta ruta
 
 - `scripts/e2e-web/ruta.mjs` entra con cada cuenta y verifica lo que esta ruta promete. Solo mira, así que corre también en
   producción: **Actions › Recorrido de la web** la ejecuta al terminar. Deja `ruta/resumen.md` y una captura por paso.
+  Con **solo** puesto en un nombre que no es de ninguna cuenta (por ejemplo `solo-la-ruta`), se salta el recorrido completo y
+  corre solo la ruta, en unos 4 minutos.
 - `scripts/verificacion/ruta_en_vivo.mjs` hace en cadena las acciones en vivo, y por eso solo corre en local: pedido, plan
   maestro, MRP, liberar una orden, pegging hasta ese pedido, rol nuevo para Luis y restaurar un respaldo.
 

@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../servicios/api.dart';
+import '../servicios/avisos.dart';
 import '../servicios/sesion.dart';
 import '../tema.dart';
 import '../widgets/comunes.dart';
@@ -111,6 +113,10 @@ class AjustesPantalla extends StatelessWidget {
               ),
             ),
           ),
+          if (sesion.puedeRecibirAvisos) ...[
+            const SizedBox(height: 20),
+            const _AvisosTelefono(),
+          ],
           const SizedBox(height: 20),
           Text('Cuenta', style: tema.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: 10),
@@ -146,6 +152,103 @@ class AjustesPantalla extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+
+/// HU-46: avisos push en este teléfono. Encender pide el permiso de Android y registra el teléfono en la cuenta.
+class _AvisosTelefono extends StatefulWidget {
+  const _AvisosTelefono();
+
+  @override
+  State<_AvisosTelefono> createState() => _AvisosTelefonoState();
+}
+
+class _AvisosTelefonoState extends State<_AvisosTelefono> {
+  bool _ocupado = false;
+
+  Future<void> _cambiar(bool encendidos) async {
+    final sesion = SesionAlcance.leer(context);
+    setState(() => _ocupado = true);
+    final estado = await sesion.cambiarAvisos(encendidos);
+    if (!mounted) return;
+    setState(() => _ocupado = false);
+    if (encendidos && estado?.mensaje != null) avisar(context, estado!.mensaje!);
+  }
+
+  Future<void> _probar() async {
+    final sesion = SesionAlcance.leer(context);
+    setState(() => _ocupado = true);
+    try {
+      final r = await sesion.api.post('/api/notificaciones/dispositivos/prueba', {}) as Map<String, dynamic>;
+      if (!mounted) return;
+      final enviados = (r['enviados'] as num?)?.toInt() ?? 0;
+      avisar(
+        context,
+        r['servicioActivo'] != true
+            ? 'El servidor todavía no envía avisos push.'
+            : enviados > 0
+                ? 'Aviso enviado. Llega en unos segundos.'
+                : 'Este teléfono no está registrado. Apaga y enciende los avisos.',
+      );
+    } on ApiError catch (e) {
+      if (mounted) avisar(context, e.mensaje);
+    } finally {
+      if (mounted) setState(() => _ocupado = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final sesion = SesionAlcance.de(context);
+    final tema = Theme.of(context);
+    final esquema = tema.colorScheme;
+    final EstadoAvisos? estado = sesion.estadoAvisos;
+    final encendidos = sesion.avisosEncendidos;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Avisos en este teléfono', style: tema.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 4),
+        Text(
+          'Quiebres de stock, el resumen de cada corrida MRP y las compras por aprobar, aunque la app esté cerrada.',
+          style: TextStyle(color: esquema.onSurfaceVariant, fontSize: 13),
+        ),
+        const SizedBox(height: 10),
+        Card(
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              SwitchListTile(
+                secondary: const Icon(Icons.notifications_active_outlined),
+                title: const Text('Recibir avisos'),
+                subtitle: Text(
+                  !encendidos
+                      ? 'Apagados en este teléfono'
+                      : estado == null
+                          ? 'Registrando el teléfono…'
+                          : estado.activos
+                              ? 'Activos'
+                              : (estado.mensaje ?? 'Sin avisos por ahora'),
+                ),
+                value: encendidos,
+                onChanged: _ocupado ? null : _cambiar,
+              ),
+              if (encendidos) ...[
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.send_outlined),
+                  title: const Text('Enviar un aviso de prueba'),
+                  subtitle: const Text('Comprueba que este teléfono recibe las alertas'),
+                  enabled: !_ocupado,
+                  onTap: _probar,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

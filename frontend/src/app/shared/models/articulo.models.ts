@@ -18,6 +18,8 @@ export interface ArticuloResponse {
   consumoAnual: number;
   abcManual: boolean;
   creadoEn: string;
+  /** HU-14: se recibe y se despacha por lote, primero el que vence antes. */
+  controlaLote?: boolean;
 }
 
 /** Alias para compatibilidad en todo el frontend */
@@ -31,6 +33,7 @@ export interface CreateArticuloRequest {
   origen: OrigenArticulo;
   leadTime: number;
   consumoAnual: number;
+  controlaLote?: boolean;
 }
 
 export interface UpdateArticuloRequest {
@@ -42,6 +45,7 @@ export interface UpdateArticuloRequest {
   leadTime: number;
   activo: boolean;
   consumoAnual: number;
+  controlaLote?: boolean;
 }
 
 /** Cómo se clasificó: por consumo por costo o, sin ningún precio registrado, por unidades. */
@@ -58,4 +62,4 @@ export interface ArticuloFiltros {
 
 export interface UpdateClaseAbcRequest {
   clase: ClasificacionAbc;
-}
+}

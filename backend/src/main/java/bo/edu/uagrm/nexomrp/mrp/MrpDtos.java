@@ -168,4 +168,18 @@ public final class MrpDtos {
             );
         }
     }
+
+    /** HU-24: resumen de una corrida para compararla. Costos a precio de proveedor o costo de la BOM. */
+    public record ResumenCorrida(Long id, String codigo, String tipo, java.time.Instant fechaEjecucion, int ordenes,
+            long ordenesCompra, long ordenesProduccion, BigDecimal cantidadTotal, int alertas, long liberacionesVencidas,
+            BigDecimal costoCompras, BigDecimal costoTotal) {
+    }
+
+    public record DiferenciaArticulo(Long articuloId, String codigo, String descripcion, String tipoOrden,
+            BigDecimal cantidadSimulacion, BigDecimal cantidadOficial, BigDecimal diferencia, BigDecimal diferenciaCosto) {
+    }
+
+    public record ComparacionResponse(ResumenCorrida corrida, ResumenCorrida contra,
+            java.util.List<DiferenciaArticulo> diferencias) {
+    }
 }

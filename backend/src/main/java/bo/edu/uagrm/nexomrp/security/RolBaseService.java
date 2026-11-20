@@ -49,6 +49,8 @@ public class RolBaseService {
             // Inventario
             new String[]{"INVENTARIO", "CONSULTAR"},
             new String[]{"INVENTARIO", "CREAR"},
+            // Aprobar el ajuste de un inventario físico (Sprint 3, HU-15)
+            new String[]{"INVENTARIO", "AJUSTAR"},
 
             // MRP
             new String[]{"MRP", "CONSULTAR"},
@@ -79,6 +81,18 @@ public class RolBaseService {
             new String[]{"PROVEEDORES", "CREAR"},
             new String[]{"PROVEEDORES", "EDITAR"},
             new String[]{"PROVEEDORES", "DESACTIVAR"},
+
+            // Órdenes de compra (Sprint 3, HU-26 a HU-29)
+            new String[]{"COMPRAS", "CONSULTAR"},
+            new String[]{"COMPRAS", "CREAR"},
+            new String[]{"COMPRAS", "APROBAR"},
+            new String[]{"COMPRAS", "RECIBIR"},
+
+            // Órdenes de producción (Sprint 3, HU-30 a HU-33)
+            new String[]{"PRODUCCION", "CONSULTAR"},
+            new String[]{"PRODUCCION", "CREAR"},
+            new String[]{"PRODUCCION", "LIBERAR"},
+            new String[]{"PRODUCCION", "CERRAR"},
 
             // Personalización de la empresa (colores, logo, idioma y menú)
             new String[]{"PERSONALIZACION", "EDITAR"}

@@ -4,6 +4,12 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// HU-46: con android/app/google-services.json la app recibe avisos push de Firebase; sin él compila igual y
+// funciona sin avisos (la app lo dice en Ajustes).
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "bo.edu.uagrm.nexomrp_movil"
     compileSdk = flutter.compileSdkVersion

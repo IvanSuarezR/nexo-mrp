@@ -1,0 +1,100 @@
+Issue Id,Parent Id,Issue Type,Summary,Description,Priority,Story Points,Assignee,Sprint,Labels
+1,,Story,HU-30 Generación de órdenes de producción,"Como jefe de producción, quiero convertir las órdenes planificadas de producción en órdenes de trabajo para iniciar la fabricación.
+
+Al terminar: pruebas, capítulo del manual, tema del asistente y documento en docs/sprint-3/. Ver docs/sprint-3/README.md.",High,5,Suarez Rosales Ivan Joel,Sprint 3,Modulo-6-Produccion
+2,1,Sub-task,Sp3-01 Modelo y migración orden_produccion,,High,,Suarez Rosales Ivan Joel,,Modulo-6-Produccion
+3,1,Sub-task,Sp3-02 Convertir órdenes planificadas de producción en órdenes de producción,,High,,Suarez Rosales Ivan Joel,,Modulo-6-Produccion
+4,1,Sub-task,Sp3-03 Pantalla Órdenes de producción,,High,,Suarez Rosales Ivan Joel,,Modulo-6-Produccion
+5,,Story,HU-31 Liberación de órdenes de producción,"Como jefe de producción, quiero liberar una orden verificando la disponibilidad de los materiales para no iniciar una fabricación que se detendrá por falta de insumos.
+
+Al terminar: pruebas, capítulo del manual, tema del asistente y documento en docs/sprint-3/. Ver docs/sprint-3/README.md.",High,5,Suarez Rosales Ivan Joel,Sprint 3,Modulo-6-Produccion
+6,5,Sub-task,Sp3-04 Verificar existencias de cada componente según la BOM vigente,,High,,Suarez Rosales Ivan Joel,,Modulo-6-Produccion
+7,5,Sub-task,Sp3-05 Liberar la orden o mostrar qué falta,,High,,Suarez Rosales Ivan Joel,,Modulo-6-Produccion
+8,,Story,HU-32 Cierre de orden con consumo automático,"Como jefe de producción, quiero cerrar una orden de producción descontando automáticamente los materiales consumidos e ingresando el producto terminado al inventario.
+
+Al terminar: pruebas, capítulo del manual, tema del asistente y documento en docs/sprint-3/. Ver docs/sprint-3/README.md.",High,8,Suarez Rosales Ivan Joel,Sprint 3,Modulo-6-Produccion
+9,8,Sub-task,Sp3-06 Salida de componentes y entrada del terminado en una sola transacción,,High,,Suarez Rosales Ivan Joel,,Modulo-6-Produccion
+10,8,Sub-task,Sp3-07 Cierre parcial y anulación,,High,,Suarez Rosales Ivan Joel,,Modulo-6-Produccion
+11,8,Sub-task,Sp3-08 Kárdex con el origen del movimiento,,High,,Suarez Rosales Ivan Joel,,Modulo-6-Produccion
+12,,Story,HU-26 Generación de órdenes de compra,"Como comprador, quiero convertir las órdenes planificadas de compra en órdenes de compra reales, agrupadas por proveedor, para formalizar la adquisición.
+
+Al terminar: pruebas, capítulo del manual, tema del asistente y documento en docs/sprint-3/. Ver docs/sprint-3/README.md.",High,8,Martinez Bonilla Daniel Efrain,Sprint 3,Modulo-5-Compras
+13,12,Sub-task,Sp3-09 Modelo y migración orden_compra y sus líneas,,High,,Martinez Bonilla Daniel Efrain,,Modulo-5-Compras
+14,12,Sub-task,"Sp3-10 Convertir órdenes planificadas agrupadas por proveedor, con su precio",,High,,Martinez Bonilla Daniel Efrain,,Modulo-5-Compras
+15,12,Sub-task,Sp3-11 Pantalla Órdenes de compra,,High,,Martinez Bonilla Daniel Efrain,,Modulo-5-Compras
+16,12,Sub-task,Sp3-12 PDF de la orden de compra,,High,,Martinez Bonilla Daniel Efrain,,Modulo-5-Compras
+17,,Story,HU-28 Flujo de aprobación de compras,"Como gerente, quiero aprobar o rechazar las órdenes de compra antes de su emisión para controlar el uso de los recursos de la empresa.
+
+Al terminar: pruebas, capítulo del manual, tema del asistente y documento en docs/sprint-3/. Ver docs/sprint-3/README.md.",Medium,5,Martinez Bonilla Daniel Efrain,Sprint 3,Modulo-5-Compras
+18,17,Sub-task,"Sp3-13 Estados borrador, por aprobar, aprobada y rechazada, con motivo",,Medium,,Martinez Bonilla Daniel Efrain,,Modulo-5-Compras
+19,17,Sub-task,Sp3-14 Permiso de aprobador y alerta,,Medium,,Martinez Bonilla Daniel Efrain,,Modulo-5-Compras
+20,,Story,REQ-5 Idioma de la interfaz (requisito 5),"Como usuario, quiero usar el sistema en español o en inglés. Hoy están traducidos unos 104 de 740 textos.
+
+Al terminar: pruebas, capítulo del manual, tema del asistente y documento en docs/sprint-3/. Ver docs/sprint-3/README.md.",Medium,3,Martinez Bonilla Daniel Efrain,Sprint 3,Sprint-Especial
+21,20,Sub-task,"Sp3-15 Traducir al inglés los textos que faltan, empezando por los módulos de este sprint",,Medium,,Martinez Bonilla Daniel Efrain,,Sprint-Especial
+22,,Story,HU-27 Recepción de órdenes de compra,"Como almacenero, quiero registrar la recepción de una orden de compra para que el inventario disponible se actualice automáticamente.
+
+Al terminar: pruebas, capítulo del manual, tema del asistente y documento en docs/sprint-3/. Ver docs/sprint-3/README.md.",High,5,Huarachi Layme Eva Maribel,Sprint 3,Modulo-5-Compras
+23,22,Sub-task,Sp3-16 Recepción total o parcial que crea la entrada al almacén,,High,,Huarachi Layme Eva Maribel,,Modulo-5-Compras
+24,22,Sub-task,Sp3-17 Estado de la orden según lo recibido,,High,,Huarachi Layme Eva Maribel,,Modulo-5-Compras
+25,,Story,HU-29 Evaluación de proveedores,"Como comprador, quiero evaluar a los proveedores por su cumplimiento de fechas y cantidades para tomar mejores decisiones de abastecimiento.
+
+Al terminar: pruebas, capítulo del manual, tema del asistente y documento en docs/sprint-3/. Ver docs/sprint-3/README.md.",Low,3,Huarachi Layme Eva Maribel,Sprint 3,Modulo-5-Compras
+26,25,Sub-task,Sp3-18 Puntaje por cumplimiento de fecha y cantidad en la ficha del proveedor,,Low,,Huarachi Layme Eva Maribel,,Modulo-5-Compras
+27,,Story,HU-14 Trazabilidad por lotes y vencimientos,"Como almacenero, quiero registrar el lote y la fecha de vencimiento de los materiales perecederos para evitar pérdidas por caducidad.
+
+Al terminar: pruebas, capítulo del manual, tema del asistente y documento en docs/sprint-3/. Ver docs/sprint-3/README.md.",Medium,5,Huarachi Layme Eva Maribel,Sprint 3,Modulo-2-Inventarios
+28,27,Sub-task,Sp3-19 Lote y vencimiento en entradas y saldos,,Medium,,Huarachi Layme Eva Maribel,,Modulo-2-Inventarios
+29,27,Sub-task,Sp3-20 Salida por el lote que vence primero,,Medium,,Huarachi Layme Eva Maribel,,Modulo-2-Inventarios
+30,27,Sub-task,Sp3-21 Alerta de vencimiento,,Medium,,Huarachi Layme Eva Maribel,,Modulo-2-Inventarios
+31,,Story,HU-15 Inventario físico y conciliación,"Como almacenero, quiero ejecutar inventarios físicos y conciliar las diferencias encontradas para asegurar la exactitud del inventario.
+
+Al terminar: pruebas, capítulo del manual, tema del asistente y documento en docs/sprint-3/. Ver docs/sprint-3/README.md.",Medium,5,Huarachi Layme Eva Maribel,Sprint 3,Modulo-2-Inventarios
+32,31,Sub-task,Sp3-22 Toma de inventario por almacén,,Medium,,Huarachi Layme Eva Maribel,,Modulo-2-Inventarios
+33,31,Sub-task,Sp3-23 Diferencias y ajuste aprobado,,Medium,,Huarachi Layme Eva Maribel,,Modulo-2-Inventarios
+34,,Story,HU-09 Versionado de listas de materiales,"Como planificador, quiero versionar las listas de materiales con fechas de vigencia para mantener el histórico de los cambios de ingeniería.
+
+Al terminar: pruebas, capítulo del manual, tema del asistente y documento en docs/sprint-3/. Ver docs/sprint-3/README.md.",Medium,5,Hidalgo Bruno Rodrigo Alberto,Sprint 3,Modulo-1-BOM
+35,34,Sub-task,Sp3-24 Versión de la BOM con fechas de vigencia,,Medium,,Hidalgo Bruno Rodrigo Alberto,,Modulo-1-BOM
+36,34,Sub-task,Sp3-25 El MRP y la producción usan la versión vigente,,Medium,,Hidalgo Bruno Rodrigo Alberto,,Modulo-1-BOM
+37,,Story,HU-33 Registro de consumo real y mermas,"Como operador de planta, quiero registrar el consumo real de materiales de una orden para que el sistema calcule la merma frente al consumo teórico.
+
+Al terminar: pruebas, capítulo del manual, tema del asistente y documento en docs/sprint-3/. Ver docs/sprint-3/README.md.",Medium,5,Hidalgo Bruno Rodrigo Alberto,Sprint 3,Modulo-6-Produccion
+38,37,Sub-task,Sp3-26 Registrar el consumo real de una orden de producción,,Medium,,Hidalgo Bruno Rodrigo Alberto,,Modulo-6-Produccion
+39,37,Sub-task,Sp3-27 Reporte de merma real contra la teórica,,Medium,,Hidalgo Bruno Rodrigo Alberto,,Modulo-6-Produccion
+40,,Story,HU-39 Tablero de indicadores (KPIs),"Como gerente, quiero visualizar un tablero con indicadores de rotación de inventario, nivel de servicio y cumplimiento de proveedores para evaluar el desempeño del abastecimiento.
+
+Al terminar: pruebas, capítulo del manual, tema del asistente y documento en docs/sprint-3/. Ver docs/sprint-3/README.md.",Medium,5,Hidalgo Bruno Rodrigo Alberto,Sprint 3,Modulo-9-Reportes
+41,40,Sub-task,"Sp3-28 Rotación de inventario, nivel de servicio y cumplimiento de proveedores en el Tablero BI",,Medium,,Hidalgo Bruno Rodrigo Alberto,,Modulo-9-Reportes
+42,,Story,REQ-4 Librería de Python para análisis de datos (requisito 4),"Como analista, quiero una librería de Python que lea los reportes del sistema para analizarlos. Está hecha en la rama claude/wonderful-liskov-32697f, sin integrar.
+
+Al terminar: pruebas, capítulo del manual, tema del asistente y documento en docs/sprint-3/. Ver docs/sprint-3/README.md.",Medium,2,Hidalgo Bruno Rodrigo Alberto,Sprint 3,Sprint-Especial
+43,42,Sub-task,Sp3-29 Integrar scripts/analitica/ y que use la última corrida oficial,,Medium,,Hidalgo Bruno Rodrigo Alberto,,Sprint-Especial
+44,,Story,HU-45 App móvil: recepción de compras,"Como almacenero, quiero confirmar la recepción de una orden de compra desde el celular para actualizar el inventario en el momento de la descarga.
+
+Al terminar: pruebas, capítulo del manual, tema del asistente y documento en docs/sprint-3/. Ver docs/sprint-3/README.md.",High,3,Pizarro Limpias Carlos,Sprint 3,Modulo-12-App-movil
+45,44,Sub-task,Sp3-30 Recibir una orden de compra desde el celular escaneando el artículo,,High,,Pizarro Limpias Carlos,,Modulo-12-App-movil
+46,,Story,HU-46 App móvil: notificaciones push,"Como planificador, quiero recibir notificaciones push de quiebres de stock y excepciones del MRP para enterarme, aunque no esté en el sistema.
+
+Al terminar: pruebas, capítulo del manual, tema del asistente y documento en docs/sprint-3/. Ver docs/sprint-3/README.md.",Medium,5,Pizarro Limpias Carlos,Sprint 3,Modulo-12-App-movil
+47,46,Sub-task,Sp3-31 Firebase Cloud Messaging en la app y en el backend,,Medium,,Pizarro Limpias Carlos,,Modulo-12-App-movil
+48,46,Sub-task,Sp3-32 Enviar quiebres y excepciones del MRP,,Medium,,Pizarro Limpias Carlos,,Modulo-12-App-movil
+49,,Story,HU-35 Recomendación de parámetros con IA,"Como planificador, quiero recibir recomendaciones automáticas de stock de seguridad y tamaño de lote basadas en el historial de consumo para optimizar el inventario.
+
+Al terminar: pruebas, capítulo del manual, tema del asistente y documento en docs/sprint-3/. Ver docs/sprint-3/README.md.",Medium,5,Pizarro Limpias Carlos,Sprint 3,Modulo-8-IA
+50,49,Sub-task,"Sp3-33 Stock de seguridad y lote sugeridos con el historial de consumo, usando el servicio de Python",,Medium,,Pizarro Limpias Carlos,,Modulo-8-IA
+51,49,Sub-task,Sp3-34 Aceptar o descartar la sugerencia,,Medium,,Pizarro Limpias Carlos,,Modulo-8-IA
+52,,Story,HU-24 Simulación de escenarios,"Como planificador, quiero simular escenarios alternativos de plan maestro sin afectar el plan vigente para evaluar el impacto de un cambio antes de aplicarlo.
+
+Al terminar: pruebas, capítulo del manual, tema del asistente y documento en docs/sprint-3/. Ver docs/sprint-3/README.md.",Low,5,Pizarro Limpias Carlos,Sprint 3,Modulo-4-MRP
+53,52,Sub-task,"Sp3-35 Comparar una simulación con la corrida oficial: órdenes, faltantes y costo",,Low,,Pizarro Limpias Carlos,,Modulo-4-MRP
+54,,Story,HU-34 Pronóstico de demanda con IA,"Como jefe de producción, quiero que el sistema pronostique la demanda de cada producto mediante inteligencia artificial para apoyar la elaboración del plan maestro.
+
+Al terminar: pruebas, capítulo del manual, tema del asistente y documento en docs/sprint-3/. Ver docs/sprint-3/README.md.",High,8,Yavita Cardozo Jose Daniel,Sprint 3,Modulo-8-IA
+55,54,Sub-task,Sp3-36 Servicio de Python (FastAPI) desplegado en Cloud Run,,High,,Yavita Cardozo Jose Daniel,,Modulo-8-IA
+56,54,Sub-task,Sp3-37 Pronóstico por producto y semana con el historial de pedidos,,High,,Yavita Cardozo Jose Daniel,,Modulo-8-IA
+57,54,Sub-task,Sp3-38 Llevar el pronóstico al MPS como propuesta,,High,,Yavita Cardozo Jose Daniel,,Modulo-8-IA
+58,,Story,HU-36 Detección de anomalías con IA,"Como planificador, quiero que el sistema detecte anomalías en los consumos y en los tiempos de entrega de proveedores para actuar antes de que afecten la producción.
+
+Al terminar: pruebas, capítulo del manual, tema del asistente y documento en docs/sprint-3/. Ver docs/sprint-3/README.md.",Medium,5,Yavita Cardozo Jose Daniel,Sprint 3,Modulo-8-IA
+59,58,Sub-task,"Sp3-39 Consumos y plazos de proveedores fuera de lo normal, como alerta",,Medium,,Yavita Cardozo Jose Daniel,,Modulo-8-IA

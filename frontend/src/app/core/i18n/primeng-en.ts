@@ -1,0 +1,37 @@
+import { Translation } from 'primeng/api';
+
+/** Textos propios de PrimeNG en inglés, con las mismas claves que la versión en español. */
+export const PRIMENG_EN: Translation = {
+  firstDayOfWeek: 1,
+  dayNames: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  dayNamesShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+  dayNamesMin: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
+  monthNames: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  monthNamesShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  today: 'Today',
+  clear: 'Clear',
+  weekHeader: 'Wk',
+  emptyMessage: 'No results',
+  emptyFilterMessage: 'No results',
+  searchMessage: '{0} results available',
+  selectionMessage: '{0} items selected',
+  emptySelectionMessage: 'No selection',
+  emptySearchMessage: 'No results',
+  aria: {
+    close: 'Close',
+    firstPageLabel: 'First page',
+    lastPageLabel: 'Last page',
+    nextPageLabel: 'Next page',
+    prevPageLabel: 'Previous page',
+    pageLabel: 'Page {page}',
+    rowsPerPageLabel: 'Rows per page',
+    jumpToPageDropdownLabel: 'Go to page',
+    previous: 'Previous',
+    next: 'Next',
+    navigation: 'Navigation',
+    selectAll: 'Select all',
+    unselectAll: 'Clear selection',
+    expandRow: 'Expand row',
+    collapseRow: 'Collapse row',
+  },
+};

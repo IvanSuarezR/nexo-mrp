@@ -40,6 +40,14 @@ public interface NotificacionRepository extends JpaRepository<Notificacion, Long
 
     boolean existsByUsuarioIdAndClaveDeduplicacion(Long usuarioId, String claveDeduplicacion);
 
+    /** HU-46: si ya se avisó de ese artículo hace poco, el nuevo aviso queda en la lista pero no suena otra vez. */
+    @Query("""
+        SELECT COUNT(n) > 0 FROM Notificacion n
+        WHERE n.usuario.id = :usuarioId AND n.tipo = :tipo AND n.articulo.id = :articuloId AND n.creadaEn > :desde
+        """)
+    boolean avisadoDesde(@Param("usuarioId") Long usuarioId, @Param("tipo") TipoNotificacion tipo,
+            @Param("articuloId") Long articuloId, @Param("desde") Instant desde);
+
     @Modifying
     @Query("UPDATE Notificacion n SET n.leida = TRUE, n.leidaEn = :ahora WHERE n.usuario.id = :usuarioId AND n.leida = FALSE")
     int marcarTodasLeidas(@Param("usuarioId") Long usuarioId, @Param("ahora") Instant ahora);

@@ -222,6 +222,16 @@ import {
         </div>
 
         <!-- En modo edición: Toggle Activo -->
+        <label class="p-3 bg-slate-50 rounded-xl border border-line flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" formControlName="controlaLote" class="mt-0.5 cursor-pointer" />
+          <span>
+            <span class="block text-xs font-semibold text-ink">Se controla por lote y vencimiento</span>
+            <span class="block text-meta text-muted">
+              Cada entrada pide su lote y la salida toma primero el que vence antes. Para alimentos, químicos o pinturas.
+            </span>
+          </span>
+        </label>
+
         @if (esEdicion()) {
           <div class="p-3 bg-slate-50 rounded-xl border border-line flex items-center justify-between">
             <div>
@@ -349,6 +359,7 @@ export class ArticuloFormDialog {
       validators: [Validators.required, Validators.min(0)],
     }),
     activo: new FormControl<boolean>(true, { nonNullable: true }),
+    controlaLote: new FormControl<boolean>(false, { nonNullable: true }),
   });
 
   constructor() {
@@ -370,6 +381,7 @@ export class ArticuloFormDialog {
             leadTime: art.leadTime ?? 0,
             consumoAnual: art.consumoAnual ?? 0,
             activo: art.activo,
+            controlaLote: art.controlaLote ?? false,
           });
           this.form.controls.codigo.disable();
           if (!this.canDesactivar()) {
@@ -388,6 +400,7 @@ export class ArticuloFormDialog {
             leadTime: 0,
             consumoAnual: 0,
             activo: true,
+            controlaLote: false,
           });
           this.form.controls.codigo.enable();
           this.form.controls.activo.enable();
@@ -444,6 +457,7 @@ export class ArticuloFormDialog {
         leadTime: Math.round(raw.leadTime),
         consumoAnual: Number(raw.consumoAnual),
         activo: raw.activo,
+        controlaLote: raw.controlaLote,
       };
 
       this.articulosService.updateArticulo(art.id, updateReq).subscribe({
@@ -469,6 +483,7 @@ export class ArticuloFormDialog {
         idUnidad: raw.idUnidad!,
         leadTime: Math.round(raw.leadTime),
         consumoAnual: Number(raw.consumoAnual),
+        controlaLote: raw.controlaLote,
       };
 
       this.articulosService.createArticulo(createReq).subscribe({

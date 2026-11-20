@@ -39,4 +39,9 @@ public final class NotificacionDtos {
 
     public record ActualizarPreferenciasRequest(@NotNull List<@Valid PreferenciaItemRequest> preferencias) {
     }
+
+    /** Token de Firebase Cloud Messaging del teléfono (HU-46). */
+    public record DispositivoRequest(@NotNull @jakarta.validation.constraints.Size(min = 20, max = 512) String token,
+            String plataforma) {
+    }
 }

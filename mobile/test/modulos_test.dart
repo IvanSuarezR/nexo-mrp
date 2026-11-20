@@ -38,6 +38,16 @@ void main() {
     expect(visibles(u), ['Movimientos', 'Existencias', 'Artículos']);
   });
 
+  test('el almacenero recibe compras si el plan incluye proveedores', () {
+    final u = usuario(
+      roles: ['ALMACENERO'],
+      permisos: ['INVENTARIO_CREAR', 'INVENTARIO_CONSULTAR', 'ALMACENES_CONSULTAR', 'COMPRAS_RECIBIR'],
+      modulos: [...planCompleto, 'PROVEEDORES'],
+    );
+    expect(visibles(u), ['Movimientos', 'Existencias', 'Recibir compras']);
+    expect(visibles(usuario(permisos: ['COMPRAS_RECIBIR'], modulos: planCompleto)), isEmpty);
+  });
+
   test('registrar movimientos exige también consultar almacenes', () {
     final u = usuario(permisos: ['INVENTARIO_CREAR'], modulos: planCompleto);
     expect(visibles(u), isNot(contains('Movimientos')));

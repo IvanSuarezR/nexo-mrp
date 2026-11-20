@@ -75,6 +75,10 @@ public class Articulo {
     @Column(name = "creado_en")
     private Instant creadoEn;
 
+    /** HU-14: el artículo se recibe y se despacha por lote, con su vencimiento (primero el que vence antes). */
+    @Column(name = "controla_lote", nullable = false)
+    private boolean controlaLote = false;
+
     public Articulo() {
     }
 
@@ -226,6 +230,14 @@ public class Articulo {
 
     public boolean isAbcManual() {
         return abcManual;
+    }
+
+    public boolean isControlaLote() {
+        return controlaLote;
+    }
+
+    public void setControlaLote(boolean controlaLote) {
+        this.controlaLote = controlaLote;
     }
 
     public void setAbcManual(boolean abcManual) {

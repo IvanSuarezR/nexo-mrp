@@ -44,6 +44,19 @@ public class Bom extends TenantEntity {
     @OneToMany(mappedBy = "bom", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<BomDetalle> componentes = new ArrayList<>();
 
+    /** HU-09: número de versión dentro del artículo (1, 2, 3…). */
+    @Column(name = "version", nullable = false)
+    private Integer version = 1;
+
+    @Column(name = "vigente_desde")
+    private LocalDate vigenteDesde;
+
+    @Column(name = "vigente_hasta")
+    private LocalDate vigenteHasta;
+
+    @Column(name = "nota_version", length = 300)
+    private String notaVersion;
+
     public Bom() {
     }
 
@@ -93,6 +106,45 @@ public class Bom extends TenantEntity {
 
     public void setEstado(EstadoBom estado) {
         this.estado = estado;
+    }
+
+    public Integer getVersion() {
+        return version;
+    }
+
+    public void setVersion(Integer version) {
+        this.version = version;
+    }
+
+    public LocalDate getVigenteDesde() {
+        return vigenteDesde;
+    }
+
+    public void setVigenteDesde(LocalDate vigenteDesde) {
+        this.vigenteDesde = vigenteDesde;
+    }
+
+    public LocalDate getVigenteHasta() {
+        return vigenteHasta;
+    }
+
+    public void setVigenteHasta(LocalDate vigenteHasta) {
+        this.vigenteHasta = vigenteHasta;
+    }
+
+    public String getNotaVersion() {
+        return notaVersion;
+    }
+
+    public void setNotaVersion(String notaVersion) {
+        this.notaVersion = notaVersion;
+    }
+
+    /** Si rige en esa fecha: activa o programada, desde su inicio y hasta su fin. */
+    public boolean rigeEl(LocalDate dia) {
+        boolean vigente = estado == EstadoBom.ACTIVO || estado == EstadoBom.PROGRAMADA;
+        LocalDate desde = vigenteDesde != null ? vigenteDesde : fecha;
+        return vigente && (desde == null || !desde.isAfter(dia)) && (vigenteHasta == null || !vigenteHasta.isBefore(dia));
     }
 
     public List<BomDetalle> getComponentes() {

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -6,6 +7,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../tema.dart';
 import 'api.dart';
+import 'avisos.dart';
 
 /// Servidores conocidos. En el emulador o en un teléfono por cable, `adb reverse tcp:8080 tcp:8080`
 /// expone el backend local en 127.0.0.1.
@@ -128,6 +130,16 @@ class Sesion extends ChangeNotifier {
   /// Apariencia propia: se guarda en el teléfono y en la cuenta (la comparte con la web).
   TemaPropio temaPropio = TemaPropio.empresa;
 
+  /// HU-46: si este teléfono recibe los avisos push de la cuenta. Encendido salvo que la persona lo apague.
+  bool avisosEncendidos = true;
+
+  /// Último resultado al registrar el teléfono para avisos (null mientras no se intentó).
+  EstadoAvisos? estadoAvisos;
+
+  /// Si la cuenta recibe alertas: módulo del plan y permiso de notificaciones.
+  bool get puedeRecibirAvisos =>
+      usuario != null && usuario!.tieneModulo('NOTIFICACIONES') && usuario!.tienePermiso('NOTIFICACIONES_CONSULTAR');
+
   bool get iniciada => token != null && usuario != null;
 
   ThemeMode get modoTema => temaPropio.modo(apariencia);
@@ -139,6 +151,7 @@ class Sesion extends ChangeNotifier {
       // Versiones anteriores guardaban el servidor elegido en pantalla; ya no se usa.
       await _seguro.delete(key: 'servidor');
       temaPropio = TemaPropio.desdeCodigo(await _seguro.read(key: 'tema'));
+      avisosEncendidos = (await _seguro.read(key: 'avisos')) != 'no';
       final aparienciaGuardada = await _seguro.read(key: 'apariencia');
       if (aparienciaGuardada != null) {
         apariencia = Apariencia.desdeJson(jsonDecode(aparienciaGuardada) as Map<String, dynamic>);
@@ -153,7 +166,10 @@ class Sesion extends ChangeNotifier {
       // Si el almacén no se puede leer (p. ej. se restauró en otro equipo), se empieza sin sesión.
     }
     notifyListeners();
-    if (iniciada) await actualizarApariencia();
+    if (iniciada) {
+      await actualizarApariencia();
+      unawaited(sincronizarAvisos());
+    }
   }
 
   Future<void> iniciar(String email, String clave) async {
@@ -170,6 +186,40 @@ class Sesion extends ChangeNotifier {
     await _seguro.write(key: 'tema', value: temaPropio.codigo);
     await actualizarApariencia();
     notifyListeners();
+    // El registro del teléfono no demora la entrada: si Firebase tarda, se termina en segundo plano.
+    unawaited(sincronizarAvisos());
+  }
+
+  /// Registra el teléfono para recibir los avisos de esta cuenta, si la persona no los apagó.
+  Future<EstadoAvisos?> sincronizarAvisos() async {
+    if (!iniciada || !avisosEncendidos || !puedeRecibirAvisos) return null;
+    try {
+      estadoAvisos = await Avisos.instancia.activar(api);
+    } on ApiError catch (e) {
+      estadoAvisos = EstadoAvisos(telefonoListo: true, permitidos: true, mensaje: e.mensaje);
+    } catch (_) {
+      estadoAvisos = const EstadoAvisos(
+        telefonoListo: false,
+        permitidos: false,
+        mensaje: 'No se pudo preparar el teléfono para recibir avisos.',
+      );
+    }
+    notifyListeners();
+    return estadoAvisos;
+  }
+
+  /// Enciende o apaga los avisos push en este teléfono.
+  Future<EstadoAvisos?> cambiarAvisos(bool encendidos) async {
+    avisosEncendidos = encendidos;
+    notifyListeners();
+    try {
+      await _seguro.write(key: 'avisos', value: encendidos ? 'si' : 'no');
+    } catch (_) {}
+    if (encendidos) return sincronizarAvisos();
+    await Avisos.instancia.desactivar(api);
+    estadoAvisos = null;
+    notifyListeners();
+    return null;
   }
 
   /// Cambia la apariencia al instante y la guarda en el teléfono y en la cuenta.
@@ -224,6 +274,9 @@ class Sesion extends ChangeNotifier {
       // abajo y la app lo descarta con el primer 401.
     }
     if (anterior != null && !tokenVencido(anterior)) {
+      // Este teléfono deja de recibir los avisos de la cuenta que salió.
+      await Avisos.instancia.desactivar(ApiCliente(baseUrl: servidor, token: anterior));
+      estadoAvisos = null;
       // Revoca el token en el servidor; si no hay red, igual se cierra la sesión local.
       try {
         await ApiCliente(baseUrl: servidor, token: anterior).post('/api/auth/logout', {});

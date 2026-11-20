@@ -411,6 +411,46 @@
         </form>
       }
 
+      <!-- Resumen que pidió la pregunta: "stock por almacén", "pedidos por cliente" -->
+      @if (q.qbeResumenPedido() && q.qbeResumenGrupos().length > 0) {
+        <div class="px-4 py-3 border-b border-line bg-card" data-testid="qbe-resumen">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <p class="text-xs font-bold text-ink">
+              Resumen por {{ q.qbeAgrupacionEtiqueta().toLowerCase() }}
+              <span class="font-normal text-muted">· {{ q.qbeCalculoTexto() }}</span>
+            </p>
+            <button type="button" (click)="q.irATableroBi('barras')"
+              class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold text-brand hover:bg-subtle cursor-pointer">
+              <i class="pi pi-chart-bar text-xs"></i>Ver gráfico
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left min-w-[320px]">
+              <thead class="text-meta font-semibold text-muted uppercase">
+                <tr>
+                  <th class="py-1.5 pr-3">{{ q.qbeAgrupacionEtiqueta() }}</th>
+                  <th class="py-1.5 px-3 text-right">Registros</th>
+                  @if (q.qbeTipoAgregacion() !== 'CONTEO') {
+                    <th class="py-1.5 pl-3 text-right">{{ q.qbeTipoAgregacion() === 'SUMA' ? 'Total' : 'Promedio' }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (g of q.qbeResumenGrupos(); track g.clave) {
+                  <tr class="border-t border-line">
+                    <td class="py-1.5 pr-3 text-ink font-semibold">{{ g.etiqueta }}</td>
+                    <td class="py-1.5 px-3 text-right font-mono text-ink">{{ g.registros | number: '1.0-0' }}</td>
+                    @if (q.qbeTipoAgregacion() !== 'CONTEO') {
+                      <td class="py-1.5 pl-3 text-right font-mono text-ink">{{ g.valor | number: '1.0-2' }}</td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+
       <!-- Tabla de Datos Relacionales Pura -->
       <div class="overflow-x-auto max-h-[500px]">
         <table class="w-full text-xs text-left">

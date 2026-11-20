@@ -81,4 +81,4 @@ jobs:
         with:
           name: recorrido-web
           path: e2e-salida
-          retention-days: 14
+          retention-days: 7

@@ -133,7 +133,7 @@
             <tr class="border-b border-line bg-subtle text-meta font-semibold text-muted uppercase tracking-wider">
               <th class="py-2.5 px-3.5">Artículo</th>
               <th class="py-2.5 px-3.5">Descripción</th>
-              <th class="py-2.5 px-3.5">Fecha</th>
+              <th class="py-2.5 px-3.5">Vigencia</th>
               <th class="py-2.5 px-3.5 text-center">Componentes</th>
               <th class="py-2.5 px-3.5">Estado</th>
               <th class="py-2.5 px-3.5 text-right">Acciones</th>
@@ -161,12 +161,13 @@
                   
                   <td class="py-2 px-3.5 font-mono font-bold text-ink whitespace-nowrap">
                     {{ bom.codigoArticulo }}
+                    <span class="ml-1 text-meta font-semibold text-muted">v{{ bom.version ?? 1 }}</span>
                   </td>
                   <td class="py-2 px-3.5 text-slate-700">
                     {{ bom.descripcionArticulo }}
                   </td>
                   <td class="py-2 px-3.5 text-muted whitespace-nowrap">
-                    {{ formatDisplayDate(bom.fecha) }}
+                    {{ vigencia(bom) }}
                   </td>
                   <td class="py-2 px-3.5 text-center font-mono font-medium text-ink">
                     {{ bom.componentes.length }}
@@ -197,6 +198,28 @@
                           tooltipPosition="top"
                           class="w-7 h-7 inline-flex items-center justify-center rounded-md text-muted hover:text-amber-600 hover:bg-amber-50 transition-colors cursor-pointer">
                           <i class="pi pi-pencil text-xs"></i>
+                        </button>
+                      }
+
+                      @if (canCrear()) {
+                        <button
+                          type="button"
+                          (click)="abrirNuevaVersion(bom)"
+                          aria-label="Nueva versión" pTooltip="Nueva versión (copia como borrador)"
+                          tooltipPosition="top"
+                          class="w-7 h-7 inline-flex items-center justify-center rounded-md text-muted hover:text-brand hover:bg-brand-soft transition-colors cursor-pointer">
+                          <i class="pi pi-copy text-xs"></i>
+                        </button>
+                      }
+
+                      @if (canEditar() && bom.estado !== 'ACTIVO') {
+                        <button
+                          type="button"
+                          (click)="abrirActivar(bom)"
+                          aria-label="Activar versión" pTooltip="Activar desde una fecha"
+                          tooltipPosition="top"
+                          class="w-7 h-7 inline-flex items-center justify-center rounded-md text-muted hover:text-emerald-700 hover:bg-emerald-50 transition-colors cursor-pointer">
+                          <i class="pi pi-calendar-plus text-xs"></i>
                         </button>
                       }
 
@@ -531,11 +554,21 @@
               />
             </div>
 
-            <!-- Fila: Fecha -->
+            <!-- Fila: Versión y vigencia (HU-09) -->
             <div class="flex items-center justify-between">
-              <span class="text-muted">Fecha</span>
-              <span class="text-ink font-medium">{{ formatDisplayDate(bom.fecha) }}</span>
+              <span class="text-muted">Versión</span>
+              <span class="text-ink font-medium">v{{ bom.version ?? 1 }}</span>
             </div>
+            <div class="flex items-center justify-between">
+              <span class="text-muted">Vigencia</span>
+              <span class="text-ink font-medium text-right">{{ vigencia(bom) }}</span>
+            </div>
+            @if (bom.notaVersion) {
+              <div class="flex items-center justify-between gap-3">
+                <span class="text-muted">Cambio</span>
+                <span class="text-ink font-medium text-right">{{ bom.notaVersion }}</span>
+              </div>
+            }
 
             <!-- Fila: Componentes directos -->
             <div class="flex items-center justify-between">
@@ -796,3 +829,35 @@
   </p-dialog>
 
 </div>
+
+<!-- HU-09: nueva versión y activación por fecha -->
+<p-dialog [visible]="versionDialogo() !== null" (visibleChange)="!$event && versionDialogo.set(null)" [modal]="true"
+  [draggable]="false" [style]="{ width: '28rem', maxWidth: '95vw' }"
+  [header]="versionDialogo()?.modo === 'nueva' ? 'Nueva versión de ' + (versionDialogo()?.bom?.codigoArticulo ?? '') : 'Activar versión ' + (versionDialogo()?.bom?.version ?? '')">
+  @if (versionDialogo(); as v) {
+    <div class="space-y-3 pt-1">
+      @if (v.modo === 'nueva') {
+        <p class="text-xs text-muted">Se copia la versión {{ v.bom.version ?? 1 }} como borrador. Cámbiala y actívala cuando esté lista: la vigente no se toca.</p>
+        <div>
+          <label for="bom-nota-version" class="block text-xs font-semibold text-ink mb-1">Qué cambia <span class="text-muted font-normal">(opcional)</span></label>
+          <input id="bom-nota-version" type="text" maxlength="300" [(ngModel)]="notaVersion"
+            class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs text-ink" placeholder="Ej. Cambio de pino a cedro" />
+        </div>
+      } @else {
+        <p class="text-xs text-muted">Desde hoy reemplaza a la activa, que queda inactiva hasta ayer. Con una fecha futura queda programada y el MRP la usa desde esa semana.</p>
+        <div>
+          <label for="bom-vigente-desde" class="block text-xs font-semibold text-ink mb-1">Rige desde</label>
+          <input id="bom-vigente-desde" type="date" [(ngModel)]="vigenteDesde"
+            class="w-full h-9 px-3 bg-slate-50 border border-line rounded-lg text-xs font-mono text-ink" />
+        </div>
+      }
+      <div class="flex justify-end gap-2 pt-3 border-t border-line">
+        <button type="button" (click)="versionDialogo.set(null)" class="px-3.5 py-2 text-xs font-semibold text-muted hover:text-ink hover:bg-slate-100 rounded-lg cursor-pointer">Cancelar</button>
+        <button type="button" (click)="confirmarVersion()" [disabled]="guardandoVersion()"
+          class="px-3.5 py-2 text-xs font-semibold bg-brand hover:bg-brand-strong text-brand-contrast rounded-lg cursor-pointer disabled:opacity-60">
+          {{ v.modo === 'nueva' ? 'Crear versión ' + ((maxVersion(v.bom) ?? 1) + 1) : 'Activar' }}
+        </button>
+      </div>
+    </div>
+  }
+</p-dialog>

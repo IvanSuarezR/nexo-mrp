@@ -5,6 +5,11 @@ const CON_TILDE: Record<string, string> = {
   PRODUCCION: 'Producción',
   SIMULACION: 'Simulación',
   LEAD_TIME_VENCIDO: 'Plazo de entrega vencido',
+  CRITICA: 'Crítica',
+  EXCEPCION_MRP: 'Excepción MRP',
+  ANOMALIA: 'Anomalía',
+  RECEPCION_COMPRA: 'Recepción de compra',
+  INVENTARIO_FISICO: 'Inventario físico',
 };
 
 /** Código interno en texto para las personas: PRODUCTO_TERMINADO → Producto terminado; las siglas quedan igual. */

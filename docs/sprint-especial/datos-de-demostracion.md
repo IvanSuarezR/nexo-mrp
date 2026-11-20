@@ -31,7 +31,11 @@ orígenes, 41 BOM (activas, un borrador, una inactiva y juegos fantasma), 7 alma
 17 proveedores con precios en bolivianos y alternativos (uno dado de baja), 81 pedidos en todos los estados (hay dos
 atrasados), unos 1370 movimientos de Kardex, 25 semanas de plan maestro que cruzan el fin de año, una simulación y
 una corrida oficial del MRP, 6 consultas QBE guardadas, respaldos, colores y logo propios, feriados de Bolivia en el
-calendario, alertas leídas y sin leer, y un equipo de 15 personas con correo y teléfono:
+calendario, alertas leídas y sin leer, y un equipo de 15 personas con correo y teléfono. Del Sprint 3
+(`Carga.cargar_sprint3`): cuatro órdenes de compra generadas del MRP (una recibida en parte, una aprobada, una por aprobar y
+una en borrador), cuatro órdenes de producción (una liberada), el barniz con lote y un lote que vence en 25 días, una toma de
+inventario físico abierta con una diferencia para aprobar, la versión 2 de una BOM en borrador y las sugerencias y
+anomalías de la IA:
 
 | Persona | Rol | Correo (clave `12345678`) |
 |---|---|---|

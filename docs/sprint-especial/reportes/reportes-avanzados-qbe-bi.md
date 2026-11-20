@@ -20,7 +20,7 @@ El módulo de Reportes Avanzados cubre los requerimientos analíticos del Sprint
    - Consultas con filtros combinados (campo, operador, valor, límite y ordenamiento) sobre:
      - `ARTICULOS`: Catálogo, clasificación ABC, origen y tipos.
      - `PEDIDOS`: Pedidos de clientes, clientes, fechas comprometidas y estados.
-     - `ORDENES_MRP`: Órdenes planificadas de producción y compra generadas por el motor MRP.
+     - `ORDENES_MRP`: Órdenes planificadas de producción y compra de la corrida vigente (regla abajo).
    - **Aislamiento Multi-Tenant estricto**: Cada consulta incluye forzosamente `WHERE id_empresa = :tenantId`.
 3. **Panel Analítico de Business Intelligence (BI)**:
    - Endpoint consolidado `/api/reportes/bi/dashboard`.
@@ -185,8 +185,26 @@ cuántos segundos); mientras tanto contesta el intérprete local, sin la marca *
 hacer nada: vuelve solo.
 
 Entidades: artículos, existencias, pedidos, productos pedidos (`LINEAS_PEDIDO`), plan maestro, órdenes y
-alertas de la **última corrida oficial**: una simulación solo cuenta si no hay otra (`ORDENES_MRP`, `EXCEPCIONES_MRP`; antes repetía las de todas las corridas),
-movimientos y proveedores. `CONTIENE` no distingue mayúsculas ni tildes.
+alertas de la corrida vigente (`ORDENES_MRP`, `EXCEPCIONES_MRP`), movimientos y proveedores. `CONTIENE` no distingue
+mayúsculas ni tildes.
+
+**Qué corrida cuentan `ORDENES_MRP` y `EXCEPCIONES_MRP`.** Solo la vigente, con la regla de
+`MrpCorridaRepository.corridaVigente`: entre las corridas `COMPLETADA` de la empresa, la `OFICIAL` más reciente por
+`fecha_ejecucion`; una `SIMULACION` solo cuenta si no hay ninguna oficial, y sin corridas no hay filas. No se expone la
+corrida como columna ni como filtro: cada corrida repite casi las mismas órdenes, así que sumarlas nunca da un total con
+sentido, y otra corrida se consulta en **Explorar corrida** (`GET /api/mrp/corridas/{id}/ordenes`).
+
+`QbeReportService` resuelve la corrida con ese mismo método y la pasa como parámetro, así que no hay una segunda regla en SQL.
+La usan, y por eso coinciden, Consultas QBE (pantalla y descarga), Tablero BI (grafica el resultado de la consulta), las
+consultas guardadas (guardan los filtros, no las filas: al abrirlas ven la corrida del momento) y el asistente de reportes.
+Los indicadores del tablero y el Catálogo de Reportes sin corrida elegida resuelven la misma con `corridaVigente`, y el
+selector **Ejecución MRP** del Catálogo abre en la primera oficial por fecha.
+`ReportIntegrationTest` lo comprueba con varias corridas (`testQbe…Corrida…`).
+
+Hasta el 04/11 (PR #23) estas dos entidades juntaban todas las corridas, así que las pantallas de arriba mostraban totales
+inflados. En la demostración local, Muebles Chiquitanos, con tres corridas: 1398 órdenes en vez de 466, 300 de compra en vez de
+100 y 152.090,00 de cantidad en vez de 50.696,67. No hay nada que corregir en la base: ningún total se guarda, se calculan al
+consultar. Quien exportó o anotó una cifra antes de esa fecha debe volver a sacarla.
 
 La respuesta trae `motor` (`IA` o `LOCAL`, que la pantalla muestra como **Traducido con IA**) y
 `entendido`: si la frase no se relaciona con ninguna entidad, la pantalla dice **No entendimos la
@@ -205,6 +223,27 @@ Otros endpoints:
 Al proveedor solo le llegan la frase, la descripción de las entidades y los nombres de los
 almacenes. Pruebas: `QbeTraductorIaTest` (validación, respaldo y proveedor caído) y
 `ReportIntegrationTest` (intérprete local, `entendido`, ejemplos, exportaciones y nombre obligatorio).
+
+### 3.1.1 Búsqueda ampliada (Sprint 3, 20/11/2026)
+
+Rama `feature/sp3-reportes-ia-e-idioma`. El modelo y el intérprete local entienden ahora muchas más preguntas:
+
+| Qué | Ejemplos |
+|---|---|
+| **Entidades nuevas** | `ORDENES_COMPRA` ("órdenes de compra por aprobar", "qué compras están atrasadas", "cuánto gastamos en compras este mes"), `LINEAS_COMPRA` ("qué falta recibir de barniz", "compras de más de cien unidades"), `ORDENES_PRODUCCION` ("órdenes de producción en proceso", "qué producción está atrasada"), `LOTES` ("lotes por vencer", "qué lotes vencen el próximo mes") y `LISTA_MATERIALES` vigente ("qué lleva la silla", "en qué productos se usa el barniz"). Los campos `atrasada` y `porRecibir` se calculan en SQL como texto `'true'`/`'false'`, igual en PostgreSQL y H2 |
+| **Agrupaciones** | "stock por almacén" (suma de la cantidad disponible), "cuántos pedidos hay por cliente" (conteo), "compras por proveedor" (suma del total), "total de salidas por almacén este mes". La consulta lleva `agrupacion` (`campo`, `tipo` CONTEO/SUMA/PROMEDIO y `metrica`); Consultas muestra el **Resumen por…** sobre la tabla con **Ver gráfico**, y el asistente lo dice en palabras ("6 grupos… los mayores: Almacén de Materia Prima (19.139,56)…") con una tabla corta |
+| **Fechas** | mañana, este año, el año pasado, el próximo mes, los últimos/próximos N días, semanas o meses, "del 1 al 15 de diciembre", "desde el 3 de octubre", "antes del 20 de noviembre", "octubre de 2025", "15/11/2026". Al modelo se le dan esos rangos ya calculados |
+| **Sinónimos y dictado** | bodega o depósito por almacén, kárdex, ingresos y egresos, encargos y ventas, agotados (stock en cero), "el proveedor más barato de…", "a cuánto compramos" (precio, no órdenes). Las cantidades dictadas pasan a cifras ("más de cien", "los diez"), pero no los nombres ("Base de cinco puntas") |
+| **Singular** | El texto de búsqueda va en singular ("mesas" → "mesa"): como el filtro es CONTIENE, encuentra también el plural |
+
+La validación de lo que propone el modelo sigue igual de estricta: una agrupación mal armada (agrupar por una cantidad, sumar un
+texto) se descarta o queda en conteo, sin invalidar la consulta. Un título con fecha ISO se muestra como 19/11/2026.
+
+**Frases reales probadas** (`scripts/verificacion/frases_ia.py`, 57 frases; `MODO=qbe` muestra qué motor respondió): con el
+modelo (Groq, local) todas dieron la entidad y los filtros esperados tras los ajustes; con el intérprete local, sin clave, las
+mismas 57, y las que fallaban al principio (precio frente a compras, "producción atrasada", "agotados", plural de "mesas")
+quedaron como casos en `ReportIntegrationTest` y `QbeTraductorIaTest`. Groq gratuito responde `429` si se le pregunta seguido; en ese
+momento contesta el intérprete local.
 
 ---
 
@@ -280,6 +319,22 @@ llamaba a la API directamente con los nombres correctos; ahora pulsa los botones
 | El Kárdex exportado no traía datos | La web lo llama `KARDEX_MOVIMIENTOS` y la exportación solo conocía `KARDEX_VALORIZADO` | Acepta los dos |
 | Faltantes Críticos descargaba el inventario si el interruptor estaba apagado | Miraba el interruptor, no el reporte elegido | Mira también el reporte |
 | Las exportaciones ignoraban Solo Artículos Activos y el año del plan maestro | No leían esos filtros | Los leen |
+| Las descargas de Kárdex y MPS ignoraban el almacén y el artículo | Excel y PDF pasaban `null` en esos filtros, aunque `GET /api/reportes/catalogo` los ofrece | Los leen, en un solo lugar para los dos formatos. Un filtro que no es número responde 400, también `anio`, que daba 500 |
+
+Comprobado el 04/11 en local, con la carga de demostración de Muebles Chiquitanos, leyendo los archivos por dentro:
+
+| Descarga en Excel y PDF | Antes | Ahora, igual que la consulta |
+|---|---|---|
+| Kárdex con `almacenId` del Showroom Equipetrol | 1372 filas, de 6 almacenes | 50 |
+| Kárdex con `articuloId` de `PT-MES-001` | 1372 filas | 29 |
+| Kárdex con los dos filtros | 1372 filas | 10 |
+| MPS de 2026 con `articuloId` de `PT-BIB-001` | 462 filas, de 22 artículos | 21 |
+
+Un almacén de otra empresa no trae filas: la consulta siempre filtra por la empresa del token. Pruebas en
+`ReportIntegrationTest` (`testExportarKardexRespetaAlmacenYArticulo`, `testExportarMpsRespetaElArticulo` y las que le siguen).
+
+**Estos dos filtros solo se piden por la API.** La pantalla de Reportes no tiene selector de almacén ni de artículo: en Kárdex
+ofrece tipo y fechas, y en MPS el año. Por eso lo que se baja con los botones **Excel** y **PDF** no cambió.
 
 ## 4. Notas de Seguridad y Multi-Tenant
 

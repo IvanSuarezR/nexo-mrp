@@ -37,4 +37,9 @@ export interface BomResponse {
   fecha: string;
   estado: EstadoBom;
   componentes: BomDetalleResponse[];
+  /** HU-09: número de versión y vigencia. */
+  version?: number;
+  vigenteDesde?: string | null;
+  vigenteHasta?: string | null;
+  notaVersion?: string | null;
 }

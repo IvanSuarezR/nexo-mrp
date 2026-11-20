@@ -367,7 +367,7 @@ class _TableroState extends State<_Tablero> {
         _Cifra(
           icono: Icons.inventory_2_outlined,
           titulo: 'Stock disponible',
-          valor: resumen?.stock == null ? null : formatoCantidad(resumen!.stock!),
+          valor: resumen?.stock == null ? null : formatoTotal(resumen!.stock!),
           detalle: resumen?.articulosConStock == null ? null : contar(resumen!.articulosConStock!, 'artículo'),
           alTocar: () => _abrir(() => const ExistenciasPantalla()),
         ),
@@ -564,12 +564,18 @@ class _Cifra extends StatelessWidget {
                 ],
               ),
               const Spacer(),
-              Text(
-                valor ?? '—',
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w800,
-                  color: destacada ? acento : esquema.onSurface,
+              // Una sola línea: si la cifra es larga, se achica en vez de desbordar la tarjeta.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  valor ?? '—',
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w800,
+                    color: destacada ? acento : esquema.onSurface,
+                  ),
                 ),
               ),
               if (detalle != null)

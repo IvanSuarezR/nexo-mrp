@@ -73,7 +73,9 @@ el requisito de que el Super Admin no vea los datos de las empresas.
 - La instrucción lleva cómo interpretar frases habladas y los **rangos de fecha ya calculados**: el modelo se
   equivocaba de semana. Sin modelo, el intérprete local entiende las frases más comunes.
 - Consultas nuevas: productos pedidos (quién pidió qué), movimientos, proveedores y alertas de la corrida.
-- `ORDENES_MRP` traía las órdenes de **todas** las corridas repetidas: ahora solo las de la última.
+- `ORDENES_MRP` traía las órdenes de **todas** las corridas repetidas: ahora solo las de la vigente, con la misma regla que el
+  Catálogo y el tablero, y con pruebas de varias corridas. Regla y consumidores en
+  [reportes/reportes-avanzados-qbe-bi.md](reportes/reportes-avanzados-qbe-bi.md).
 - Con un `429` del proveedor (límite por minuto) se espera lo que pide y se reintenta una vez.
 - Formato de Bolivia en lo que se lee: `432.010,27` y `04/11/2026`.
 
@@ -185,3 +187,8 @@ backend no pasó de unos 560 MiB de su nuevo límite de 1 GiB ni se reinició.
 - Firefox, análisis de dependencias del backend y prueba de penetración.
 - El correo de recuperación necesita SMTP (`SMTP_HOST`, `SMTP_USERNAME`, `SMTP_PASSWORD`); mientras tanto, enlaces.
 - El valor del inventario no incluye mano de obra.
+- Reportes › Kárdex, en pantalla y al descargar: **Ajuste de Inventario** no trae nada (se guarda como `AJUSTE_POSITIVO` o
+  `AJUSTE_NEGATIVO`), **Transferencia entre Almacenes** tampoco (no existe ese tipo: un traspaso es una salida y una entrada), y
+  **Fecha Hasta** deja fuera ese mismo día, porque compara la fecha como texto. Comprobado en local el 04/11.
+- Reportes no tiene selector de almacén ni de artículo en Kárdex y MPS, aunque el catálogo de la API los ofrece y la descarga ya
+  los respeta (ver `reportes/reportes-avanzados-qbe-bi.md`).

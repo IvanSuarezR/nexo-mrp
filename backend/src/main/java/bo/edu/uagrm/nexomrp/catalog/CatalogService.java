@@ -90,6 +90,7 @@ public class CatalogService {
                 request.consumoAnual()
         );
         articulo.setIdEmpresa(idEmpresa);
+        articulo.setControlaLote(Boolean.TRUE.equals(request.controlaLote()));
 
         Articulo saved = articuloRepository.save(articulo);
         return CatalogDtos.ArticuloResponse.from(saved);
@@ -133,6 +134,9 @@ public class CatalogService {
         }
         if (request.consumoAnual() != null) {
             articulo.setConsumoAnual(request.consumoAnual());
+        }
+        if (request.controlaLote() != null) {
+            articulo.setControlaLote(request.controlaLote());
         }
 
         return CatalogDtos.ArticuloResponse.from(articuloRepository.save(articulo));

@@ -65,6 +65,23 @@ lee los secretos con `roles/secretmanager.secretAccessor` del proyecto y escribe
   [../sprint-especial/respaldos/hu53-respaldo-y-restauracion.md](../sprint-especial/respaldos/hu53-respaldo-y-restauracion.md)
   (requiere habilitar la API `cloudscheduler.googleapis.com`).
 
+## Cupo de GitHub Actions
+
+El repositorio es privado y la cuenta usa el plan Free: 500 MB de artefactos, medidos por hora durante el mes (unos 360 GB-hora),
+y 12 USD de computo, unos 2000 minutos de Linux a 0,006 USD. Sin metodo de pago, al agotarlo GitHub bloquea el uso hasta el mes
+siguiente: sin computo no corre ningun flujo, tampoco el despliegue. La cache tiene su propio limite de 10 GB y no cuenta aqui.
+
+| Flujo | Minutos medidos (noviembre de 2026) |
+|---|---|
+| Verificar integracion (backend, web y app, antes de separarlos) | 18 |
+| Deploy Google Cloud | 15 |
+| Recorrido de la web | 14 |
+| Datos de demostracion | 6,5 |
+
+- Consumo real: <https://github.com/settings/billing/usage>.
+- Liberar artefactos: `python scripts/limpiar-artefactos.py --simular` muestra que borraria; sin `--simular`, borra todo salvo el mas reciente de cada tipo. Lo ya acumulado en el mes no se descuenta, y GitHub tarda de 6 a 12 horas en actualizar el uso.
+- Para gastar menos, el CI no corre dos veces en el PR `staging-main` -> `main`, se salta si solo cambian documentos o scripts, la app se prueba aparte, el APK se guarda 3 dias y el recorrido 7.
+
 ## Costos aproximados
 
 Durante las presentaciones del 12 y 13 de octubre de 2026, la variable de GitHub Actions `CLOUD_RUN_MIN_INSTANCES` vale `1` y Cloud Run mantiene una instancia de cada servicio lista. Ambos usan facturacion por solicitud: las instancias inactivas se cobran a la tarifa reducida de reposo. Con 1 vCPU y 1 GiB para el backend, la tarifa de reposo es aproximadamente **0,43 USD por dia antes de la capa gratuita**; con 1 vCPU y 256 MiB para el frontend es aproximadamente **0,27 USD por dia antes de la capa gratuita**. El cargo real depende de los creditos gratuitos disponibles y del trafico. Cloud Build y Artifact Registry tienen cuotas gratuitas pequenas, pero pueden cobrar si se exceden.

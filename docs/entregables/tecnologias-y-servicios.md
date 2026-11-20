@@ -15,7 +15,8 @@ que conviene confirmarla con el equipo antes de presentarla.
 | [Groq](https://groq.com), modelo `openai/gpt-oss-120b` | Reportes en lenguaje natural y asistente del manual<br>`reports/QbeTraductorIa`, `ayuda/RedactorAyudaIa` | Convertir frases en consultas y redactar respuestas | Cuenta gratuita y formato compatible con OpenAI: cambiar de proveedor es cambiar tres variables*. Nunca genera SQL; si falla o llega a su límite, responde el intérprete local |
 | [Stripe](https://stripe.com), en modo de pruebas | Suscripciones<br>`saas/service/StripePaymentService`, `pago-saas.ts` | Cobrar con tarjeta | La tarjeta no pasa por nuestro servidor y se pueden mostrar cobros sin dinero real* |
 | [Link](https://www.link.com), de Stripe | Pantalla de pago<br>lo dibuja el formulario de tarjeta de Stripe | Guardar y autocompletar los datos de pago de quien paga | No lo elegimos ni lo programamos: Stripe lo activa solo, sin costo aparte. Se oculta con `disableLink` |
-| [Cloud Run](https://cloud.google.com/run) | Producción<br>`nexomrp-backend`, `nexomrp-frontend` | Ejecutar la API y la web | Se paga por solicitud y puede bajar a cero instancias |
+| [Cloud Run](https://cloud.google.com/run) | Producción<br>`nexomrp-backend`, `nexomrp-frontend`, `nexomrp-ia` | Ejecutar la API, la web y el servicio de IA | Se paga por solicitud y puede bajar a cero instancias |
+| [Firebase Cloud Messaging](https://firebase.google.com/docs/cloud-messaging), API HTTP v1 | Avisos push (HU-46)<br>`notification/push/FcmEnviadorPush`, `mobile/lib/servicios/avisos.dart`, proyecto `grupo8-mrp-895d3` | Avisar al teléfono aunque la app esté cerrada | Gratis y nativo de Android. El backend se autentica con la cuenta de servicio de Cloud Run, sin una clave guardada; `google-services.json` se versiona porque solo trae identificadores públicos |
 | [Cloud SQL](https://cloud.google.com/sql), PostgreSQL 17 | Producción<br>`nexomrp-db` (`db-f1-micro`, 10 GB) | Base de datos | Copias diarias durante siete días; el disco de Cloud Run se borra |
 | [Cloud Storage](https://cloud.google.com/storage) | Bitácora y respaldos<br>`grupo8-mrp-bitacora`, `grupo8-mrp-respaldos` | Guardar la copia cifrada y los respaldos por empresa | Deben sobrevivir a un daño de la base o a un reinicio* |
 | [Cloud Scheduler](https://cloud.google.com/scheduler) | Respaldos<br>`nexomrp-respaldos` | Dispararlos cada hora | Sin instancias activas, la tarea interna no corre |
@@ -34,7 +35,7 @@ que conviene confirmarla con el equipo antes de presentarla.
 | Spring Security y OAuth2 Resource Server | Inicio de sesión y permisos<br>`config/SecurityConfig`, `auth/JwtTokenService` | JWT HS256, roles, permisos y BCrypt | Contraseñas solo como hash; la empresa sale del token, nunca de una cabecera |
 | Bean Validation | Entradas de la API<br>DTO de cada módulo | Validar lo que llega | Rechaza datos inválidos antes de tocar la base* |
 | [PostgreSQL](https://www.postgresql.org) (controlador) | Producción y perfil `postgres` | Base real: 17 en producción, 18.6 en local | Transacciones, disparadores y bloqueos, que usan el stock y la bitácora* |
-| [Flyway](https://flywaydb.org) | Migraciones<br>`db/migration`, `V1` a `V46` | Versionar el esquema | El esquema lo manda Flyway; Hibernate solo lo valida |
+| [Flyway](https://flywaydb.org) | Migraciones<br>`db/migration`, `V1` a `V63` (el Sprint 3 usa los números reservados a cada integrante) | Versionar el esquema | El esquema lo manda Flyway; Hibernate solo lo valida |
 | Cloud SQL Socket Factory 1.30.2 | Conexión a la base<br>`DB_URL` en `deploy-gcp.yml` | Unir Cloud Run con Cloud SQL | Es el conector de Google para esa conexión* |
 | [H2](https://h2database.com) y su consola | Desarrollo y pruebas<br>perfiles `local` y `test` | Trabajar sin instalar una base | En Cloud Run se perderían los datos |
 | Actuator | Estado del servicio<br>`/actuator/health` | Saber si el servicio está sano | Lo consultan el despliegue y `compose.yaml` |
@@ -52,7 +53,8 @@ que conviene confirmarla con el equipo antes de presentarla.
 | [Angular](https://angular.dev) 22, RxJS y TypeScript 6 | Toda la web<br>`frontend/` | La aplicación | Web separada de la API, que comparte con el celular. La elección de Angular en sí no está escrita |
 | [PrimeNG](https://primeng.org) 22, PrimeIcons y `@primeuix/themes` | Toda la interfaz<br>`core/theme/nexo-preset.ts` | Tablas, diálogos, formularios, íconos y tema | Componentes listos, con un tema que sigue el color de cada empresa*. Usa la clave `PRIMEUI_LICENSE` |
 | [Tailwind CSS](https://tailwindcss.com) 4 con PostCSS | Estilos<br>`styles.scss` y plantillas | Tokens de color | Siguen el color de la empresa y el modo oscuro |
-| [ngx-translate](https://github.com/ngx-translate/core) 18 | Español e inglés<br>`public/i18n/es.json`, `en.json` | Cambiar de idioma | Requisito 5. **Hoy cubre unos 104 de 740 textos** |
+| [ngx-translate](https://github.com/ngx-translate/core) 18 | Español e inglés<br>`public/i18n/es.json`, `en.json` | Cambiar de idioma del menú, la barra y el inicio de sesión | Requisito 5 |
+| Diccionario de pantalla propio | Inglés en toda la web<br>`core/i18n/traduccion-pantalla.ts`, `public/i18n/textos.en.json`, `scripts/i18n/` | Traducir cada texto fijo y atributo con un `MutationObserver` | Requisito 5 sin reescribir más de cien plantillas: 2.388 de 2.394 textos, medidos por el extractor |
 | Angular CDK (`drag-drop`) | Personalización<br>`personalizacion.ts` | Arrastrar | Requisito 5; es la utilidad de Angular para arrastrar* |
 | [`@stripe/stripe-js`](https://github.com/stripe/stripe-js) | Pantalla de pago<br>`pago-saas.ts` | Formulario de tarjeta | Los datos van directo a Stripe* |
 | [`qrcode`](https://www.npmjs.com/package/qrcode) | Pantalla de pago<br>`pago-saas.ts` | Dibujar el QR | Medio de pago habitual en Bolivia*. No hay conexión con el banco: se aprueba solo y se revisa después |
@@ -70,6 +72,8 @@ que conviene confirmarla con el equipo antes de presentarla.
 | [`mobile_scanner`](https://pub.dev/packages/mobile_scanner) | Escáner<br>`pantallas/escaner.dart` | Leer códigos con la cámara | CameraX y ML Kit van dentro de la app, sin depender de Google Play Services |
 | [`image_picker`](https://pub.dev/packages/image_picker) | Escáner<br>`pantallas/escaner.dart` | Leer un código desde una foto | Sirve con cámaras sin enfoque y emuladores sin cámara |
 | [`flutter_secure_storage`](https://pub.dev/packages/flutter_secure_storage) | Sesión<br>`servicios/sesion.dart` | Guardarla cifrada | AES-GCM con llave en el Android Keystore, nunca en texto plano |
+| [`firebase_core`](https://pub.dev/packages/firebase_core) 5.2 y [`firebase_messaging`](https://pub.dev/packages/firebase_messaging) 17.1 | Avisos push<br>`servicios/avisos.dart`, `MainActivity.kt` | Recibir avisos y registrar el teléfono | El canal de Android se crea en Kotlin: así no hace falta `flutter_local_notifications`, que pedía otro SDK de compilación |
+| `flutter_localizations` | Toda la app<br>`main.dart` | Textos de Material en español de Bolivia (calendario, accesibilidad) | Viene con Flutter* |
 | Micrófono del teclado | Preguntar<br>`pantallas/preguntar.dart` | Dictar la pregunta | No pide otro permiso |
 
 ## Pruebas, datos y automatización
@@ -82,7 +86,8 @@ que conviene confirmarla con el equipo antes de presentarla.
 | [Prettier](https://prettier.io) | Web<br>`frontend/` | Dar un formato único | Evita diferencias de estilo entre integrantes* |
 | [Playwright](https://playwright.dev) 1.56.1 | Recorrido de la web<br>`scripts/e2e-web/`, `scripts/verificacion/` | Recorrerla con cada cuenta, como una persona | Los fallos del proyecto casi nunca los ven las pruebas unitarias |
 | [axe-core](https://github.com/dequelabs/axe-core) | Accesibilidad<br>`scripts/verificacion/accesibilidad.mjs` | Revisar WCAG 2.1 AA en claro y oscuro | Encuentra contrastes y nombres faltantes que a simple vista se escapan* |
-| Python 3, solo biblioteca estándar | Datos de demostración y requisitos<br>`scripts/demo/`, `poblar-produccion.py`, `requisitos_api.py` | Cargar empresas y comprobar por la API | Sin instalar nada, corre igual en local y en CI* |
+| Python 3, solo biblioteca estándar | Datos de demostración y requisitos<br>`scripts/demo/`, `poblar-produccion.py`, `requisitos_api.py`, `scripts/i18n/` | Cargar empresas, comprobar por la API y medir el diccionario de inglés | Sin instalar nada, corre igual en local y en CI* |
+| [FastAPI](https://fastapi.tiangolo.com) con Uvicorn | Servicio de IA (HU-34 a HU-36)<br>`servicio-ia/` | Pronóstico (Holt), parámetros sugeridos y anomalías | Los algoritmos están en Python puro, sin numpy: imagen pequeña y el mismo cálculo replicado en Java (`AlgoritmosLocales`) por si el servicio no responde |
 | [Cloud SQL Auth Proxy](https://github.com/GoogleCloudPlatform/cloud-sql-proxy) 2.14 y `psql` | Datos de demostración<br>`datos-demo.yml`, `scripts/demo/sql.py` | Poner fechas pasadas y estados | La API fecha todo con el día de la carga, a propósito |
 | [`cryptography`](https://cryptography.io) | Lector de la bitácora<br>`scripts/leer-bitacora.py` | Descifrar y verificar la copia | Está cifrada con AES-256-GCM |
 | [`pypdf`](https://pypi.org/project/pypdf/) | Revisión de exportaciones<br>`scripts/verificacion/exportes.py` | Leer los PDF por dentro | Encontró fechas mal escritas que ninguna prueba veía |
@@ -102,9 +107,8 @@ que conviene confirmarla con el equipo antes de presentarla.
 ## Apagado, sin usar o sin integrar
 
 - **Correo SMTP:** el código está listo, pero en producción no está configurado; la recuperación de contraseña usa enlaces.
-- **`pandas` y `openpyxl`:** solo están en la librería de Python del requisito 4, en la rama `claude/wonderful-liskov-32697f`,
-  sin integrar.
+- **`pandas` y `openpyxl`:** solo los usa la librería de Python del requisito 4 (`scripts/analitica/`), integrada en el Sprint 3.
 - **`cupertino_icons`:** quedó de la plantilla de Flutter y la app no lo usa.
 - **Cloud Build:** el flujo de despliegue habilita su API, pero las imágenes se construyen con Docker dentro de GitHub Actions.
-- **Python/FastAPI para pronósticos:** [arquitectura.md](../arquitectura/arquitectura.md) lo deja como posible evolución;
-  HU-34…36 no están implementadas.
+- **Servicio de IA sin URL:** si `ANALITICA_URL` está vacía o el servicio no responde, el backend calcula lo mismo en Java;
+  la pantalla dice qué motor respondió.

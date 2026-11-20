@@ -1,3 +1,4 @@
+import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TooltipModule } from 'primeng/tooltip';
@@ -8,7 +9,7 @@ import { QbeEstado } from '../../services/qbe-estado';
 @Component({
   selector: 'app-consultas-qbe',
   standalone: true,
-  imports: [FormsModule, TooltipModule],
+  imports: [DecimalPipe, FormsModule, TooltipModule],
   templateUrl: './consultas-qbe.html',
   host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,

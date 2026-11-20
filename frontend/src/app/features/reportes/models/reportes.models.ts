@@ -96,6 +96,14 @@ export interface QbeConsultaRequest {
   ordenDireccion?: 'ASC' | 'DESC';
   pagina: number;
   tamano: number;
+  /** "Stock por almacén": cómo resumir las filas; lo propone el intérprete. */
+  agrupacion?: QbeAgrupacion | null;
+}
+
+export interface QbeAgrupacion {
+  campo: string;
+  tipo: TipoAgregacionQbe;
+  metrica?: string | null;
 }
 
 export interface QbeResultadoResponse {

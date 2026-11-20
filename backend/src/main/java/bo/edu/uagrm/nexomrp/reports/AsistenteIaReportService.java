@@ -302,8 +302,8 @@ public class AsistenteIaReportService {
         List<QbeReportService.Grupo> grupos = qbe.agrupar(resultado, agrupacion);
         String porCampo = qbe.etiquetaDe(resultado.entidad(), agrupacion.campo());
         String columnaValor = switch (agrupacion.tipo()) {
-            case "SUMA" -> "Total de " + qbe.etiquetaDe(resultado.entidad(), agrupacion.metrica()).toLowerCase();
-            case "PROMEDIO" -> "Promedio de " + qbe.etiquetaDe(resultado.entidad(), agrupacion.metrica()).toLowerCase();
+            case "SUMA" -> "Total de " + QbeReportService.nombreNatural(qbe.etiquetaDe(resultado.entidad(), agrupacion.metrica()));
+            case "PROMEDIO" -> "Promedio de " + QbeReportService.nombreNatural(qbe.etiquetaDe(resultado.entidad(), agrupacion.metrica()));
             default -> null;
         };
         long total = resultado.totalRegistros();
@@ -311,13 +311,13 @@ public class AsistenteIaReportService {
                 .map(g -> "**" + g.etiqueta() + "** (" + numero(g.valor()) + ")")
                 .collect(java.util.stream.Collectors.joining(", "));
         String mensaje = "**" + nombre + ":** " + numero(BigDecimal.valueOf(total)) + " " + (total == 1 ? nombres[0] : nombres[1])
-                + " en **" + grupos.size() + (grupos.size() == 1 ? " grupo" : " grupos") + "** por " + porCampo.toLowerCase()
+                + " en **" + grupos.size() + (grupos.size() == 1 ? " grupo" : " grupos") + "** por " + QbeReportService.nombreNatural(porCampo)
                 + (columnaValor != null ? " (" + columnaValor.toLowerCase() + ")" : "") + ". "
                 + (grupos.size() == 1 ? "Es " : "Los mayores: ") + primeros + "."
                 + (sinCriterios(criterios) ? "" : "\nCriterios: " + criterios + ".");
         QbeReportService.Grupo mayor = grupos.get(0);
         String voz = "Encontré " + grupos.size() + (grupos.size() == 1 ? " grupo" : " grupos") + " por "
-                + porCampo.toLowerCase() + ". El mayor es " + mayor.etiqueta() + " con " + numero(mayor.valor()) + ".";
+                + QbeReportService.nombreNatural(porCampo) + ". El mayor es " + mayor.etiqueta() + " con " + numero(mayor.valor()) + ".";
         List<Map<String, Object>> filas = new ArrayList<>();
         for (QbeReportService.Grupo g : grupos.subList(0, Math.min(FILAS_EN_RESPUESTA, grupos.size()))) {
             Map<String, Object> fila = new java.util.LinkedHashMap<>();

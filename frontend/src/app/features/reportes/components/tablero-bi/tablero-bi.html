@@ -85,7 +85,7 @@
           {{ q.qbeKpiSumaMetrica() | number:'1.0-2' }}
           <span class="text-xs font-normal text-muted">{{ q.qbeTipoAgregacion() === 'CONTEO' ? 'Casos' : 'Uds' }}</span>
         </p>
-        <p class="text-meta text-muted mt-0.5">Cálculo: {{ q.qbeCalculoTexto() }}</p>
+        <p class="text-meta text-muted mt-0.5">Cálculo: <span>{{ q.qbeCalculoTexto() }}</span></p>
       </div>
 
       <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">

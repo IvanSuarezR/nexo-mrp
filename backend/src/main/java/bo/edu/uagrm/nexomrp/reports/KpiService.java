@@ -114,7 +114,8 @@ public class KpiService {
         }
         BigDecimal valor = porcentaje(completos, total);
         return new Kpi("NIVEL_SERVICIO", "Nivel de servicio", valor, "%", semaforo(valor, 95, 85),
-                completos + " de " + total + " pedidos comprometidos hasta hoy están completados.", "95 % o más");
+                completos + " de " + total + plural(total, " pedido comprometido hasta hoy está completado.",
+                        " pedidos comprometidos hasta hoy están completados."), "95 % o más");
     }
 
     /** Promedio del puntaje de los proveedores evaluados (HU-29), ponderado por sus órdenes. */
@@ -131,7 +132,8 @@ public class KpiService {
         BigDecimal valor = suma.divide(BigDecimal.valueOf(ordenes), 1, RoundingMode.HALF_UP);
         long enA = evaluaciones.stream().filter(e -> "A".equals(e.calificacion())).count();
         return new Kpi("CUMPLIMIENTO_PROVEEDORES", "Cumplimiento de proveedores", valor, "%", semaforo(valor, 90, 75),
-                evaluaciones.size() + " proveedores evaluados con " + ordenes + " órdenes; " + enA + " con calificación A.",
+                evaluaciones.size() + plural(evaluaciones.size(), " proveedor evaluado", " proveedores evaluados") + " con " + ordenes
+                        + plural(ordenes, " orden", " órdenes") + "; " + enA + " con calificación A.",
                 "90 % o más");
     }
 
@@ -153,7 +155,13 @@ public class KpiService {
         }
         BigDecimal valor = porcentaje(aTiempo, total);
         return new Kpi("PRODUCCION_A_TIEMPO", "Producción a tiempo", valor, "%", semaforo(valor, 90, 75),
-                aTiempo + " de " + total + " órdenes de producción se cerraron hasta su fecha de entrega.", "90 % o más");
+                aTiempo + " de " + total + plural(total, " orden de producción se cerró", " órdenes de producción se cerraron")
+                        + " hasta su fecha de entrega.", "90 % o más");
+    }
+
+    /** "1 proveedor evaluado", "2 proveedores evaluados": el texto concuerda con la cifra. */
+    private static String plural(long cantidad, String uno, String varios) {
+        return cantidad == 1 ? uno : varios;
     }
 
     private static BigDecimal porcentaje(long parte, long total) {

@@ -30,6 +30,24 @@ const CAMPOS_NUMERICOS = [
   'total', 'cantidadRecibida', 'pendiente', 'cantidadPlanificada', 'cantidadProducida', 'merma',
 ];
 
+/**
+ * El campo como se diría en una frase: "Nombre Almacén" → "almacén", "Descripción Artículo" → "artículo",
+ * "Clase ABC" → "clase ABC". Es la misma regla que usa el servidor al explicar la consulta.
+ */
+export function nombreNatural(etiqueta: string): string {
+  let texto = etiqueta.trim();
+  for (const prefijo of ['nombre de ', 'nombre del ', 'nombre ', 'descripción de ', 'descripción del ', 'descripción ']) {
+    if (texto.length > prefijo.length && texto.toLowerCase().startsWith(prefijo)) {
+      texto = texto.slice(prefijo.length);
+      break;
+    }
+  }
+  return texto
+    .split(' ')
+    .map((p) => (p.length > 1 && p === p.toUpperCase() && p !== p.toLowerCase() ? p : p.toLowerCase()))
+    .join(' ');
+}
+
 /** Valor con el que se agrupa una fila en el gráfico del tablero. */
 function claveGrupoQbe(valor: unknown): string {
   return valor !== undefined && valor !== null && String(valor).trim() !== '' ? String(valor) : SIN_ASIGNAR;
@@ -295,12 +313,15 @@ export class QbeEstado {
     return campo ? this.etiquetaCampoQbe(campo) : '';
   });
 
+  /** "Resumen por almacén": el campo agrupado dicho en una frase. */
+  readonly qbeAgrupacionNombre = computed(() => nombreNatural(this.qbeAgrupacionEtiqueta()));
+
   readonly qbeCalculoTexto = computed(() => {
     const tipo = this.qbeTipoAgregacion();
     if (tipo === 'CONTEO') return 'conteo de registros';
     const calculo = tipo === 'SUMA' ? 'suma' : 'promedio';
     const campo = this.qbeCampoMetrica();
-    return campo ? `${calculo} de ${this.etiquetaCampoQbe(campo)}` : calculo;
+    return campo ? `${calculo} de ${nombreNatural(this.etiquetaCampoQbe(campo))}` : calculo;
   });
 
   // KPIs Dinámicos de BI calculados en vivo a partir de la consulta QBE

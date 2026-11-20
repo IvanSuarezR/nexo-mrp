@@ -215,7 +215,7 @@ await conSesion('Marco, órdenes de producción', cuenta(MUEBLES, 'JEFE_PRODUCCI
 });
 
 await conSesion('Luis, lotes e inventario físico', cuenta(MUEBLES, 'ALMACENERO'), async (s) => {
-  await s.ver('Lotes y vencimientos', '/inventario/saldos?pestana=lotes', [/Lotes y vencimientos/, /Vence/]);
+  await s.ver('Lotes y vencimientos', '/inventario/saldos?pestana=lotes', [/Lotes y vencimientos/, /vence/i, /En \d+ días|Vencido/i]);
   await s.ver('Inventario físico', '/inventario/fisico', [/Nueva toma/, /TI-2026-\d+/]);
 });
 

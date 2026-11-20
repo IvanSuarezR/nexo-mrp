@@ -1,6 +1,9 @@
 spring:
   datasource:
-    url: jdbc:h2:mem:nexomrp-test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    # Una base en memoria por contexto de Spring (random.uuid cambia en cada uno). Compartida, un contexto que se
+    # cerraba vaciaba con create-drop la base de otro todavía en caché, y las filas que dejaba una clase rompían la
+    # limpieza de otra; según el orden de las clases, que cambia de una máquina a otra, el despliegue fallaba.
+    url: jdbc:h2:mem:nexomrp-test-${random.uuid};MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
     username: sa
     password:
   flyway:
@@ -23,8 +26,8 @@ app:
   push:
     proyecto: ""
     token-acceso: ""
-  # Sin reloj de respaldos ("-" desactiva el cron): los contextos de prueba comparten la base en
-  # memoria y, al dar el cuarto de hora, el reloj corría mientras otro contexto recreaba el esquema.
+  # Sin reloj de respaldos ("-" desactiva el cron): cuando los contextos de prueba compartían la base en
+  # memoria, al dar el cuarto de hora el reloj corría mientras otro contexto recreaba el esquema.
   # RespaldoIntegrationTest llama a ejecutarPendientes() directamente.
   respaldos:
     cron: "-"

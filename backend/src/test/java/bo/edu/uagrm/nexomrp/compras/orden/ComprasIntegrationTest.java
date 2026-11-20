@@ -201,7 +201,12 @@ class ComprasIntegrationTest {
         mockMvc.perform(post("/api/compras/ordenes/" + id + "/enviar").with(como(COMPRADORA, "COMPRAS_CREAR")))
                 .andExpect(status().isOk());
         TenantContext.setTenantId(1L);
-        assertThat(notificacionRepository.findAll()).singleElement().satisfies(n -> {
+        // Solo los avisos de las cuentas de esta prueba: otra clase del mismo contexto puede dejar quien también aprueba.
+        Long gerenteId = usuarioRepository.findByEmailIgnoreCase(GERENTE).orElseThrow().getId();
+        Long compradoraId = usuarioRepository.findByEmailIgnoreCase(COMPRADORA).orElseThrow().getId();
+        assertThat(notificacionRepository.findAll()).noneMatch(n -> n.getUsuario().getId().equals(compradoraId));
+        assertThat(notificacionRepository.findAll()).filteredOn(n -> n.getUsuario().getId().equals(gerenteId))
+                .singleElement().satisfies(n -> {
             assertThat(n.getTipo()).isEqualTo(TipoNotificacion.COMPRA_POR_APROBAR);
             assertThat(n.getTitulo()).startsWith("Compra por aprobar: OC-");
             assertThat(n.getDetalle()).contains("1.250,00");

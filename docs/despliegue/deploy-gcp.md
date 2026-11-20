@@ -89,10 +89,14 @@ La API `fcm.googleapis.com` ya esta activa en los dos proyectos. Para ver si un 
 
 ## Si "Probar backend" falla en el despliegue y no en el CI
 
-Las pruebas comparten una base H2 en memoria aunque usen contextos de Spring distintos, y el orden de las clases depende del
-sistema de archivos de cada maquina. Una clase que deja filas puede romper la limpieza de otra solo en algunas maquinas: el
-20/11/2026 el CI del PR paso y el despliegue se detuvo (PR #30). Para reproducirlo en local, cambia el orden con
-`-Dsurefire.runOrder=reversealphabetical`. Cada clase debe borrar al terminar lo que crea, sobre todo lo que apunta a usuarios.
+El orden de las clases de prueba depende del sistema de archivos de cada maquina, y en GitHub cambia de una corrida a otra.
+Hasta el 20/11/2026 todos los contextos de Spring compartian una sola base H2 en memoria: una clase que dejaba filas rompia la
+limpieza de otra, y un contexto que se cerraba vaciaba con `create-drop` la base de otro todavia en cache. El CI del PR
+pasaba y el despliegue se detenia (PR #30 y #36). Desde entonces cada contexto tiene su propia base
+(`jdbc:h2:mem:nexomrp-test-${random.uuid}` en `application-test.yml`), y las clases que comparten contexto borran al terminar
+los articulos y saldos que crearon (`@AfterEach`), no solo al empezar. Al escribir una prueba nueva, haz lo mismo. Para
+comprobar que la suite no depende del orden: `./mvnw test -Dsurefire.runOrder=reversealphabetical` y
+`-Dsurefire.runOrder=random`.
 
 ## Cupo de GitHub Actions
 

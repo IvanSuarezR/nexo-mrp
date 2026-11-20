@@ -211,6 +211,13 @@ class MrpIntegrationTest {
         pedidoClienteRepository.deleteAll();
         // El plan maestro también: si queda, otras clases no pueden borrar sus artículos.
         mpsRepository.deleteAll();
+        // Sin dejar artículos ni saldos: otras clases del mismo contexto borran sus artículos y no los esperan.
+        bomDetalleRepository.deleteAll();
+        bomRepository.deleteAll();
+        parametroPlanificacionRepository.deleteAll();
+        stockRepository.deleteAll();
+        almacenRepository.deleteAll();
+        articuloRepository.deleteAll();
     }
 
     private String obtenerToken(String email, String password) throws Exception {

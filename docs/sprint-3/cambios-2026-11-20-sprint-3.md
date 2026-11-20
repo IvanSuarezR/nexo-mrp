@@ -1,8 +1,8 @@
 # Cambios del 17 al 20/11/2026 — Sprint 3 completo
 
 Todo el alcance que faltaba del semestre, desarrollado, probado y documentado. Ramas `feature/sp3-…` apiladas sobre
-`staging-main` (cada una sale de la anterior, en este orden), con PR hacia `staging-main`. **Nada pasó a `main`**: el paso a
-producción espera la aprobación del Scrum Master.
+`staging-main` (cada una sale de la anterior, en este orden), fusionadas con el PR #28. **En producción desde el 20/11/2026**
+(PR #29 y #31 hacia `main`, con la aprobación del Scrum Master): ver [En producción](#en-producción).
 
 | # | Rama | Qué trae | Migraciones |
 |---|---|---|---|
@@ -55,14 +55,23 @@ inglés), la [ruta de presentación](../entregables/ruta-sprint-2-y-especial.md)
 | Teléfono (TECNO, Android, contra el backend local) | Recepción en tres partes con lote, códigos ajenos, cantidad de más, lista vacía, modo oscuro; push de prueba, resumen de corrida y quiebre, con la app abierta y cerrada |
 | Web en pantalla (local, Muebles Chiquitanos) | Órdenes de compra y de producción, lotes, inventario físico, simulación comparada, IA, indicadores, consultas agrupadas; toda la web en inglés y vuelta al español; 375 px |
 
+## En producción
+
+| Paso | Resultado |
+|---|---|
+| Migraciones en orden sobre un PostgreSQL vacío (antes de fusionar) | `V47` a `V63` aplicadas; las 4 pruebas `*PostgresIntegrationTest` con `ddl-auto=validate` pasan |
+| Primer despliegue (PR #29, `b930921`) | Se detuvo en **Probar backend** sin publicar nada: 34 errores en `ReportIntegrationTest` por un enlace de recuperación que otra clase de prueba dejaba en la base compartida. El orden de las clases cambia de una máquina a otra: el CI del PR había pasado |
+| Arreglo (PR #30 y #31, `7fc9c65`) | La prueba de la consola del Super Admin borra sus enlaces y la de reportes los quita antes de borrar usuarios. Suite completa en orden inverso: 354 pruebas sin fallos |
+| Segundo despliegue | Todos los pasos en verde, también el del servicio de IA. Flyway aplicó las 10 migraciones (`V47` a `V63`) en Cloud SQL |
+| Servicio de IA `nexomrp-ia` | Publicado; `GET /salud` responde 200 en 0,5 s; el backend lo usa con `ANALITICA_URL` |
+| Avisos push | El backend arranca con `FCM_PROYECTO=grupo8-mrp-895d3`. Falta el permiso de envío de la cuenta de Cloud Run en ese proyecto ([deploy-gcp.md](../despliegue/deploy-gcp.md#servicio-de-ia-y-avisos-push-sprint-3)) |
+
 ## Pendiente
 
-- **PR hacia `staging-main`** y, con la aprobación del Scrum Master, el PR `staging-main` → `main` (despliega).
-- **Producción, después del despliegue:** dar a la cuenta de servicio de Cloud Run el permiso de enviar mensajes de Firebase en
-  el proyecto `grupo8-mrp-895d3` (rol *Firebase Cloud Messaging API Admin*) si el envío responde 403; volver a correr **Datos de
-  demostración** para cargar lo del Sprint 3; recorrer la ruta en producción (`e2e-web.yml`, con la sección nueva de
-  `ruta.mjs`).
-- **APK 1.3.0 publicado:** el CI de la app lo genera al subir la rama; el probado en el teléfono fue el de depuración contra el
-  backend local.
+- **Permiso de Firebase:** dar a la cuenta de servicio de Cloud Run el rol *Firebase Cloud Messaging Admin* en
+  `grupo8-mrp-895d3` (un comando, en [deploy-gcp.md](../despliegue/deploy-gcp.md#servicio-de-ia-y-avisos-push-sprint-3)). El
+  asistente no puede cambiar permisos de Google Cloud: lo hace el propietario. Hasta entonces los avisos quedan en la web y la app.
+- **App 1.3.0 contra la nube:** instalada en el teléfono del equipo; falta que alguien inicie sesión en ella para registrar el
+  teléfono y probar el aviso de prueba en producción (el asistente no escribe claves en producción).
 - Mensajes armados por el servidor (errores de validación, respuestas del asistente) siguen en español con la web en inglés.
 - Jira: mover las tarjetas SCRUM-140 a SCRUM-174 (el conector no tiene permiso desde aquí).

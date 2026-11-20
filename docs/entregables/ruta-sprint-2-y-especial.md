@@ -11,7 +11,7 @@ Módulo por módulo: con qué cuenta entrar, qué pantalla abrir, qué hacer, qu
 2. Usa **Chrome o Edge**: el dictado por voz depende del navegador.
 3. Ten una ventana normal y otra privada, para pasar de una cuenta a otra sin cerrar sesión.
 4. Instala la app en un teléfono Android: casi todos usan el APK `arm64-v8a`.
-5. Pide a quien administra el proyecto la **cuenta del Super Admin** y la **Clave de la bitácora**. No usan la clave de ejemplo y no están en este documento.
+5. La **Clave de la bitácora** para presentar es `bitacora-demo-2026` (abre las bitácoras desde la cuenta del Super Admin). La **cuenta del Super Admin** se pide a quien administra el proyecto: no usa la clave de ejemplo.
 6. Si alguien cambió los datos, el flujo **Actions › Datos de demostración** completa lo que falte. No borra lo que se haya creado.
 
 ## Cuentas
@@ -436,14 +436,18 @@ tiene el permiso. La recepción mete la mercadería al almacén con su origen y 
 
 ### 2. Recibir en el celular (HU-45) y avisos push (HU-46)
 
-- **Cuenta:** Luis Vaca (Almacenero) en la app; Ana Suárez para los avisos.
+- **Cuenta:** Luis Vaca (Almacenero) en la app; Ana Suárez para el MRP; el Super Admin para la plataforma.
 
 **Haz:** en la app, **Recibir compras**, abre la orden aprobada, **Escanear** (o **Escribir** el código), **Anotar** y
-**Registrar recepción**. Con Ana: **Ajustes › Avisos en este teléfono › Enviar un aviso de prueba**.
+**Registrar recepción**. Luego **Ajustes › Avisos en este teléfono › Enviar un aviso de prueba**, con la app abierta.
 
-**Debe verse:** el aviso de que el código no es de la orden si se escanea otro; el aviso de prueba en la bandeja del teléfono.
+**Debe verse:** el aviso de que el código no es de la orden si se escanea otro; cada línea de una orden del MRP con su
+fecha (**Para el**); el aviso de prueba arriba de la pantalla y en la bandeja, también con la app abierta; tocarlo abre
+**Alertas**.
 
-**Di:** Al teléfono llega un solo resumen por corrida del MRP, no una notificación por excepción.
+**Di:** Los avisos se encienden solos al iniciar sesión, con cualquier cuenta, y a cada uno le llega lo de su rol: al
+almacén, el stock bajo y los lotes por vencer; a planificación, un solo resumen por corrida del MRP (no una notificación por
+excepción); a quien aprueba, las compras por aprobar; al Super Admin, los pagos por verificar y las empresas nuevas.
 
 ### 3. Órdenes de producción (HU-30 a HU-33)
 
@@ -501,7 +505,7 @@ traduce la pregunta a una consulta validada.
 | Una empresa dice que está suspendida o vencida | Es a propósito en Imprenta Gráfica Sucre y Plásticos del Sur. |
 | El asistente responde sin **Traducido con IA** | El proveedor de IA llegó a su límite de la cuenta gratuita y contestó el intérprete local, que también entiende las frases de esta ruta. Vuelve solo en unos minutos. |
 | La app no tiene conexión | La versión publicada apunta a la nube: revisa los datos del teléfono. La guía de Ayuda sigue funcionando. |
-| El aviso de prueba no llega al teléfono | En producción, la cuenta de servicio de Cloud Run necesita el permiso de envío de Firebase ([deploy-gcp.md](../despliegue/deploy-gcp.md#servicio-de-ia-y-avisos-push-sprint-3)). Mientras tanto, el aviso queda en **Alertas** de la web y de la app. |
+| El aviso de prueba no llega al teléfono | Revisa que el teléfono no esté en **No molestar** y que NexoMRP tenga permiso de notificaciones (en Android 13 o más lo pide al entrar). El aviso queda igual en **Alertas** de la web y de la app. |
 | Una pantalla dice «No se pudo cargar» justo después de desplegar | Pulsa **Reintentar**: durante un par de minutos Cloud Run puede responder un error suelto mientras retira la versión anterior. |
 
 ## Cómo se comprueba esta ruta

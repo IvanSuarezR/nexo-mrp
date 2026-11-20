@@ -262,6 +262,9 @@ jobs:
           CONNECTION_NAME="${PROJECT_ID}:${REGION}:${SQL_INSTANCE}"
           SECRETOS="DB_PASSWORD=nexomrp-db-password:latest,JWT_SECRET=nexomrp-jwt-secret:latest,NEXO_ADMIN_PASSWORD=nexomrp-admin-password:latest,STRIPE_SECRET_KEY=nexomrp-stripe-secret-key:latest,STRIPE_PUBLIC_KEY=nexomrp-stripe-public-key:latest,SUPER_ADMIN_EMAIL=nexomrp-super-admin-email:latest,SUPER_ADMIN_PASSWORD=nexomrp-super-admin-password:latest,BITACORA_CLAVE=nexomrp-bitacora-clave:latest,RESPALDOS_TOKEN_PROGRAMADOR=nexomrp-respaldos-token:latest"
           # HU-46: el proyecto de Firebase sale del google-services.json de la app (es distinto del de Google Cloud).
+          # Clave de acceso fácil a las bitácoras, a pedido del Scrum Master para presentar el proyecto (20/11/2026). Solo
+          # sirve dentro de la cuenta del Super Admin; la clave que cifra los archivos (secreto) no cambia.
+          BITACORA_CLAVE_ACCESO="bitacora-demo-2026"
           FCM_PROYECTO="$(python3 -c "import json; print(json.load(open('mobile/android/app/google-services.json'))['project_info']['project_id'])" 2>/dev/null || true)"
           VARIABLES_IA=""
           if gcloud secrets describe nexomrp-asistente-ia-key >/dev/null 2>&1; then
@@ -281,7 +284,7 @@ jobs:
             --allow-unauthenticated \
             --add-cloudsql-instances "$CONNECTION_NAME" \
             --min "$CLOUD_RUN_MIN_INSTANCES" --max 1 --cpu 1 --memory 1Gi --timeout 300 --cpu-throttling \
-            --set-env-vars "^|^SPRING_PROFILES_ACTIVE=postgres|DB_URL=jdbc:postgresql:///nexomrp?socketFactory=com.google.cloud.sql.postgres.SocketFactory&cloudSqlInstance=${CONNECTION_NAME}&ipTypes=PUBLIC|DB_USERNAME=${SQL_USER}|NEXO_ADMIN_EMAIL=${NEXO_ADMIN_EMAIL}|STRIPE_MOCK_ENABLED=false|STRIPE_MOCK_ALLOWED=false|CORS_ALLOWED_ORIGINS=${DEPLOY_CORS_ORIGINS}|ALMACENAMIENTO_PROVEEDOR=gcs|BITACORA_BUCKET=${BITACORA_BUCKET}|RESPALDOS_BUCKET=${RESPALDOS_BUCKET}|FCM_PROYECTO=${FCM_PROYECTO}|ANALITICA_URL=${ANALITICA_URL:-}${VARIABLES_IA}${VARIABLES_CORREO}" \
+            --set-env-vars "^|^SPRING_PROFILES_ACTIVE=postgres|DB_URL=jdbc:postgresql:///nexomrp?socketFactory=com.google.cloud.sql.postgres.SocketFactory&cloudSqlInstance=${CONNECTION_NAME}&ipTypes=PUBLIC|DB_USERNAME=${SQL_USER}|NEXO_ADMIN_EMAIL=${NEXO_ADMIN_EMAIL}|STRIPE_MOCK_ENABLED=false|STRIPE_MOCK_ALLOWED=false|CORS_ALLOWED_ORIGINS=${DEPLOY_CORS_ORIGINS}|ALMACENAMIENTO_PROVEEDOR=gcs|BITACORA_BUCKET=${BITACORA_BUCKET}|RESPALDOS_BUCKET=${RESPALDOS_BUCKET}|FCM_PROYECTO=${FCM_PROYECTO}|ANALITICA_URL=${ANALITICA_URL:-}|BITACORA_CLAVE_ACCESO=${BITACORA_CLAVE_ACCESO}${VARIABLES_IA}${VARIABLES_CORREO}" \
             --set-secrets "$SECRETOS"
           echo "BACKEND_URL=$(gcloud run services describe nexomrp-backend --region "$REGION" --format='value(status.url)')" >> "$GITHUB_ENV"
 

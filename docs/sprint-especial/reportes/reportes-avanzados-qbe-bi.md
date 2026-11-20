@@ -280,6 +280,22 @@ llamaba a la API directamente con los nombres correctos; ahora pulsa los botones
 | El Kárdex exportado no traía datos | La web lo llama `KARDEX_MOVIMIENTOS` y la exportación solo conocía `KARDEX_VALORIZADO` | Acepta los dos |
 | Faltantes Críticos descargaba el inventario si el interruptor estaba apagado | Miraba el interruptor, no el reporte elegido | Mira también el reporte |
 | Las exportaciones ignoraban Solo Artículos Activos y el año del plan maestro | No leían esos filtros | Los leen |
+| Las descargas de Kárdex y MPS ignoraban el almacén y el artículo | Excel y PDF pasaban `null` en esos filtros, aunque `GET /api/reportes/catalogo` los ofrece | Los leen, en un solo lugar para los dos formatos. Un filtro que no es número responde 400, también `anio`, que daba 500 |
+
+Comprobado el 04/11 en local, con la carga de demostración de Muebles Chiquitanos, leyendo los archivos por dentro:
+
+| Descarga en Excel y PDF | Antes | Ahora, igual que la consulta |
+|---|---|---|
+| Kárdex con `almacenId` del Showroom Equipetrol | 1372 filas, de 6 almacenes | 50 |
+| Kárdex con `articuloId` de `PT-MES-001` | 1372 filas | 29 |
+| Kárdex con los dos filtros | 1372 filas | 10 |
+| MPS de 2026 con `articuloId` de `PT-BIB-001` | 462 filas, de 22 artículos | 21 |
+
+Un almacén de otra empresa no trae filas: la consulta siempre filtra por la empresa del token. Pruebas en
+`ReportIntegrationTest` (`testExportarKardexRespetaAlmacenYArticulo`, `testExportarMpsRespetaElArticulo` y las que le siguen).
+
+**Estos dos filtros solo se piden por la API.** La pantalla de Reportes no tiene selector de almacén ni de artículo: en Kárdex
+ofrece tipo y fechas, y en MPS el año. Por eso lo que se baja con los botones **Excel** y **PDF** no cambió.
 
 ## 4. Notas de Seguridad y Multi-Tenant
 

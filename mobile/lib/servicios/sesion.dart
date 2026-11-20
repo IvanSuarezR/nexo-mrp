@@ -137,8 +137,12 @@ class Sesion extends ChangeNotifier {
   EstadoAvisos? estadoAvisos;
 
   /// Si la cuenta recibe alertas: módulo del plan y permiso de notificaciones.
+  /// Ve las alertas: los avisos que le llegan son de su rol (stock, MRP, compras), y "Ver" abre Alertas.
   bool get puedeRecibirAvisos =>
       usuario != null && usuario!.tieneModulo('NOTIFICACIONES') && usuario!.tienePermiso('NOTIFICACIONES_CONSULTAR');
+
+  /// El plan de la empresa incluye avisos: el teléfono se registra para cualquier cuenta, como en cualquier app.
+  bool get planConAvisos => usuario != null && usuario!.tieneModulo('NOTIFICACIONES');
 
   bool get iniciada => token != null && usuario != null;
 
@@ -192,7 +196,8 @@ class Sesion extends ChangeNotifier {
 
   /// Registra el teléfono para recibir los avisos de esta cuenta, si la persona no los apagó.
   Future<EstadoAvisos?> sincronizarAvisos() async {
-    if (!iniciada || !avisosEncendidos || !puedeRecibirAvisos) return null;
+    // Al entrar, Android pregunta si la app puede mostrar notificaciones (una sola vez); no hay que ir a Ajustes.
+    if (!iniciada || !avisosEncendidos || !planConAvisos) return null;
     try {
       estadoAvisos = await Avisos.instancia.activar(api);
     } on ApiError catch (e) {

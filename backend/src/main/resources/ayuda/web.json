@@ -995,12 +995,11 @@
       "preguntas": ["¿Cómo recibo las alertas en el celular?", "¿Me pueden llegar notificaciones al teléfono?"],
       "claves": ["avisos", "push", "celular", "telefono", "notificaciones", "llegan", "movil"],
       "pasos": [
-        "Abre la app de NexoMRP, toca **Ajustes** y enciende **Recibir avisos** en **Avisos en este teléfono**; acepta el permiso de Android.",
-        "Toca **Enviar un aviso de prueba** para comprobarlo.",
-        "Te llegan los quiebres de stock, un resumen de cada corrida MRP oficial y, si apruebas compras, las órdenes por aprobar."
+        "Instala la app de NexoMRP en el celular e inicia sesión con tu cuenta: los avisos se encienden solos. En Android 13 o más, toca **Permitir** cuando el teléfono lo pregunte.",
+        "Te llega lo de tu rol: quiebres de stock y lotes por vencer si ves el inventario, el resumen de cada corrida MRP oficial si ves el MRP y las compras por aprobar si las apruebas.",
+        "En la app, **Ajustes › Avisos en este teléfono › Enviar un aviso de prueba** lo comprueba; ahí también se apagan."
       ],
       "alcance": "empresa",
-      "permisos": ["NOTIFICACIONES_CONSULTAR"],
       "modulo": "NOTIFICACIONES"
     },
     {

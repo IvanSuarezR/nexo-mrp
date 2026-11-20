@@ -209,7 +209,9 @@ class IaIntegrationTest {
         mockMvc.perform(post("/api/ia/anomalias/detectar").with(con("REPORTES_CONSULTAR")))
                 .andExpect(jsonPath("$.nuevas").value(0));
         TenantContext.setTenantId(1L);
-        assertThat(notificacionRepository.findAll()).singleElement()
-                .satisfies(n -> assertThat(n.getTipo()).isEqualTo(TipoNotificacion.ANOMALIA));
+        // Solo los avisos de la planificadora: otra clase del mismo contexto puede dejar cuentas con el mismo permiso.
+        Long planificadoraId = usuarioRepository.findByEmailIgnoreCase(PLANIFICADORA).orElseThrow().getId();
+        assertThat(notificacionRepository.findAll()).filteredOn(n -> n.getUsuario().getId().equals(planificadoraId))
+                .singleElement().satisfies(n -> assertThat(n.getTipo()).isEqualTo(TipoNotificacion.ANOMALIA));
     }
 }

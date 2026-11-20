@@ -157,6 +157,18 @@ class MrpPoliticaLoteIntegrationTest {
     void limpiarNotificaciones() {
         TenantContext.setTenantId(1L);
         notificacionRepository.deleteAll();
+        // Sin dejar artículos ni saldos: otras clases del mismo contexto borran sus artículos y no los esperan.
+        ordenRepository.deleteAll();
+        matrizRepository.deleteAll();
+        excepcionRepository.deleteAll();
+        corridaRepository.deleteAll();
+        mpsRepository.deleteAll();
+        bomDetalleRepository.deleteAll();
+        bomRepository.deleteAll();
+        parametroPlanificacionRepository.deleteAll();
+        stockRepository.deleteAll();
+        almacenRepository.deleteAll();
+        articuloRepository.deleteAll();
     }
 
     private String obtenerToken(String email, String password) throws Exception {

@@ -65,6 +65,10 @@ inglés), la [ruta de presentación](../entregables/ruta-sprint-2-y-especial.md)
 | Segundo despliegue | Todos los pasos en verde, también el del servicio de IA. Flyway aplicó las 10 migraciones (`V47` a `V63`) en Cloud SQL |
 | Servicio de IA `nexomrp-ia` | Publicado; `GET /salud` responde 200 en 0,5 s; el backend lo usa con `ANALITICA_URL` |
 | Avisos push | El backend arranca con `FCM_PROYECTO=grupo8-mrp-895d3`. Falta el permiso de envío de la cuenta de Cloud Run en ese proyecto ([deploy-gcp.md](../despliegue/deploy-gcp.md#servicio-de-ia-y-avisos-push-sprint-3)) |
+| **Datos de demostración** | Las 8 empresas activas con datos del Sprint 3: órdenes de compra en cada estado, 4 órdenes de producción, lote del barniz por vencer, toma TI-2026-0001 abierta, versión 2 de una BOM en borrador. Avisos esperados: la IA da 403 fuera del plan Avanzado y liberar una orden sin material da 409 |
+| **Recorrido de la web** | La primera vez no abrió el navegador: `ubuntu-latest` pasó a la 26.04 y Playwright 1.56.1 no instala Chromium en ella; el flujo quedó fijo en `ubuntu-24.04` (PR #32 y #33). Después: 25 cuentas, 0 problemas; ruta, 59 de 60 pasos (el de lotes buscaba "Vence" y la columna se ve "VENCE") |
+| Detalles vistos en las capturas | "Agrupado por nombre almacén", "Resumen por nombre almacén · suma de Cantidad Disponible" y "1 proveedores evaluados con 1 órdenes": corregidos (PR #34 y #35) |
+| Tercer despliegue | Se detuvo otra vez en **Probar backend**, sin publicar nada, por la misma causa de fondo: todos los contextos de prueba compartían la base en memoria, y cuatro clases (`MrpIntegrationTest`, `MrpPoliticaLoteIntegrationTest`, `MpsIntegrationTest`, `Sprint1BusinessFlowIntegrationTest`) dejaban artículos y saldos al terminar. Ahora cada contexto tiene su base y esas clases limpian al terminar. Un orden aleatorio mostró además que las pruebas de compras e IA contaban todos los avisos de la base y no solo los de sus cuentas: corregidas |
 
 ## Pendiente
 

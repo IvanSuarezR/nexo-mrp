@@ -181,6 +181,12 @@ class MpsIntegrationTest {
         mpsRepository.deleteAll();
         pedidoClienteRepository.deleteAll();
         stockRepository.deleteAll();
+        // Sin dejar artículos ni saldos: otras clases del mismo contexto borran sus artículos y no los esperan.
+        almacenRepository.deleteAll();
+        parametroPlanificacionRepository.deleteAll();
+        bomDetalleRepository.deleteAll();
+        bomRepository.deleteAll();
+        articuloRepository.deleteAll();
     }
 
     // ---------------------------------------------------------------- creación

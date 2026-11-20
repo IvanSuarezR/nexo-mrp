@@ -1176,6 +1176,20 @@ class Sprint1BusinessFlowIntegrationTest {
     }
     @AfterEach
     void limpiarTenantContextTest() {
+        TenantContext.setTenantId(1L);
+        // Sin dejar artículos ni saldos: otras clases del mismo contexto borran sus artículos y no los esperan.
+        if (ordenPlanificadaMrpRepository != null) ordenPlanificadaMrpRepository.deleteAll();
+        if (mrpMatrizPeriodoRepository != null) mrpMatrizPeriodoRepository.deleteAll();
+        if (mensajeExcepcionMrpRepository != null) mensajeExcepcionMrpRepository.deleteAll();
+        if (mrpCorridaRepository != null) mrpCorridaRepository.deleteAll();
+        if (planMaestroProduccionRepository != null) planMaestroProduccionRepository.deleteAll();
+        movimientoInventarioRepository.deleteAll();
+        stockRepository.deleteAll();
+        bomRepository.deleteAll();
+        parametroPlanificacionRepository.deleteAll();
+        ubicacionRepository.deleteAll();
+        articuloRepository.deleteAll();
+        almacenRepository.deleteAll();
         TenantContext.clear();
     }
 

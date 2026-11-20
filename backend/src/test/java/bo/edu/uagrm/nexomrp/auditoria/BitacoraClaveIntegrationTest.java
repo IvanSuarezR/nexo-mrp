@@ -34,6 +34,7 @@ import com.jayway.jsonpath.JsonPath;
  */
 @SpringBootTest(properties = {
         "app.auditoria.clave=" + BitacoraClaveIntegrationTest.CLAVE,
+        "app.auditoria.clave-acceso=bitacora-demo-2026",
         "app.auditoria.bucket=bitacora-clave-prueba",
         "app.auditoria.prefijo=",
         "app.auditoria.intervalo-volcado=PT1H",
@@ -94,6 +95,20 @@ class BitacoraClaveIntegrationTest {
         mockMvc.perform(comoSuperAdmin("sa.uno@nexomrp.test", get("/api/auditoria/empresas/{id}", empresa))
                         .header(AuditoriaController.CABECERA_PASE, pase + "x"))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("La clave de acceso fácil también abre la bitácora; la de cifrado sigue sirviendo")
+    void abreConLaClaveDeAcceso() throws Exception {
+        mockMvc.perform(comoSuperAdmin("sa.acceso@nexomrp.test", post("/api/auditoria/desbloquear"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"clave\":\"bitacora-demo-2025\"}"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(comoSuperAdmin("sa.acceso@nexomrp.test", post("/api/auditoria/desbloquear"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"clave\":\" bitacora-demo-2026 \"}"))
+                .andExpect(status().isOk());
+        mockMvc.perform(comoSuperAdmin("sa.acceso@nexomrp.test", post("/api/auditoria/desbloquear"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"clave\":\"" + CLAVE + "\"}"))
+                .andExpect(status().isOk());
     }
 
     @Test

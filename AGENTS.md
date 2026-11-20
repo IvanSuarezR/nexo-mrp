@@ -28,8 +28,10 @@ comentarios y respuestas deben ir en español.
    `scripts/i18n/agregar_traducciones.py` lo suma a `public/i18n/textos.en.json`.
 6. PrimeNG 22: `class`, no `styleClass`, en `p-select` (ver `docs/arquitectura/frontend-guia.md`).
 7. Credenciales solo por nombre de variable (`.env.verify.local` es local y está ignorado por git). Anula en las pruebas
-   las variables locales que puedan filtrarse (`application-test.yml`). **Única excepción:** la clave pública de las
-   empresas de ejemplo (`CLAVE_EJEMPLO`, `scripts/demo/modelo.py`), a pedido del equipo; nunca la del Super Admin.
+   las variables locales que puedan filtrarse (`application-test.yml`). **Excepciones:** la clave pública de las
+   empresas de ejemplo (`CLAVE_EJEMPLO`, `scripts/demo/modelo.py`), a pedido del equipo, y la clave de acceso a las
+   bitácoras `bitacora-demo-2026` (`BITACORA_CLAVE_ACCESO`, a pedido del Scrum Master); nunca la del Super Admin ni la que
+   cifra la bitácora (`BITACORA_CLAVE`).
 8. Documenta cada cambio en el `.md` de su módulo (`docs/<sprint>/<módulo>/`) y verifica viendo la pantalla en modo claro y
    oscuro, a 375 y 1280 px, no solo con pruebas.
 

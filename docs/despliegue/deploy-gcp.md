@@ -67,6 +67,14 @@ lee los secretos con `roles/secretmanager.secretAccessor` del proyecto y escribe
   [../sprint-especial/respaldos/hu53-respaldo-y-restauracion.md](../sprint-especial/respaldos/hu53-respaldo-y-restauracion.md)
   (requiere habilitar la API `cloudscheduler.googleapis.com`).
 
+## Clave de acceso a las bitácoras
+
+`BITACORA_CLAVE` cifra los archivos de la bitácora (AES-256, secreto `nexomrp-bitacora-clave`) y no cambia: si cambiara, los
+archivos ya guardados no se podrían leer. Para presentar el proyecto, el despliegue pone además
+`BITACORA_CLAVE_ACCESO=bitacora-demo-2026`, una clave fácil de escribir que también abre las bitácoras en la consola del
+Super Admin (Plataforma › Bitácoras). Sin la cuenta del Super Admin no sirve de nada. Para quitarla, borra esa variable en
+`deploy-gcp.yml`.
+
 ## Servicio de IA y avisos push (Sprint 3)
 
 El workflow pone dos variables nuevas en el backend:

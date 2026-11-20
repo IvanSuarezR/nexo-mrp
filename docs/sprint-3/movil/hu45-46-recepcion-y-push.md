@@ -36,7 +36,8 @@ Antes no había ningún aviso fuera de la pantalla, y las alertas solo llegaban 
 `mobile/android/app/google-services.json` (proyecto Firebase `grupo8-mrp-895d3`, paquete `bo.edu.uagrm.nexomrp_movil`) **está en
 git a propósito**: la app no compila sin él y no es un secreto. Trae identificadores públicos que viajan dentro del APK; lo que
 protege el envío es la cuenta de servicio del backend, que nunca sale de Google Cloud. El despliegue lee de ese archivo el
-`FCM_PROYECTO`.
+`FCM_PROYECTO`. Buena práctica pendiente: en la consola de Google Cloud, restringir esa clave de API a la app Android
+(paquete `bo.edu.uagrm.nexomrp_movil` y huella SHA-1 del certificado con que se firma el APK).
 
 ## Arreglos que salieron al probar en el teléfono
 

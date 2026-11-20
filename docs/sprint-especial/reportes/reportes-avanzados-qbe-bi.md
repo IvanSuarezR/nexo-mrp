@@ -224,6 +224,27 @@ Al proveedor solo le llegan la frase, la descripción de las entidades y los nom
 almacenes. Pruebas: `QbeTraductorIaTest` (validación, respaldo y proveedor caído) y
 `ReportIntegrationTest` (intérprete local, `entendido`, ejemplos, exportaciones y nombre obligatorio).
 
+### 3.1.1 Búsqueda ampliada (Sprint 3, 20/11/2026)
+
+Rama `feature/sp3-reportes-ia-e-idioma`. El modelo y el intérprete local entienden ahora muchas más preguntas:
+
+| Qué | Ejemplos |
+|---|---|
+| **Entidades nuevas** | `ORDENES_COMPRA` ("órdenes de compra por aprobar", "qué compras están atrasadas", "cuánto gastamos en compras este mes"), `LINEAS_COMPRA` ("qué falta recibir de barniz", "compras de más de cien unidades"), `ORDENES_PRODUCCION` ("órdenes de producción en proceso", "qué producción está atrasada"), `LOTES` ("lotes por vencer", "qué lotes vencen el próximo mes") y `LISTA_MATERIALES` vigente ("qué lleva la silla", "en qué productos se usa el barniz"). Los campos `atrasada` y `porRecibir` se calculan en SQL como texto `'true'`/`'false'`, igual en PostgreSQL y H2 |
+| **Agrupaciones** | "stock por almacén" (suma de la cantidad disponible), "cuántos pedidos hay por cliente" (conteo), "compras por proveedor" (suma del total), "total de salidas por almacén este mes". La consulta lleva `agrupacion` (`campo`, `tipo` CONTEO/SUMA/PROMEDIO y `metrica`); Consultas muestra el **Resumen por…** sobre la tabla con **Ver gráfico**, y el asistente lo dice en palabras ("6 grupos… los mayores: Almacén de Materia Prima (19.139,56)…") con una tabla corta |
+| **Fechas** | mañana, este año, el año pasado, el próximo mes, los últimos/próximos N días, semanas o meses, "del 1 al 15 de diciembre", "desde el 3 de octubre", "antes del 20 de noviembre", "octubre de 2025", "15/11/2026". Al modelo se le dan esos rangos ya calculados |
+| **Sinónimos y dictado** | bodega o depósito por almacén, kárdex, ingresos y egresos, encargos y ventas, agotados (stock en cero), "el proveedor más barato de…", "a cuánto compramos" (precio, no órdenes). Las cantidades dictadas pasan a cifras ("más de cien", "los diez"), pero no los nombres ("Base de cinco puntas") |
+| **Singular** | El texto de búsqueda va en singular ("mesas" → "mesa"): como el filtro es CONTIENE, encuentra también el plural |
+
+La validación de lo que propone el modelo sigue igual de estricta: una agrupación mal armada (agrupar por una cantidad, sumar un
+texto) se descarta o queda en conteo, sin invalidar la consulta. Un título con fecha ISO se muestra como 19/11/2026.
+
+**Frases reales probadas** (`scripts/verificacion/frases_ia.py`, 57 frases; `MODO=qbe` muestra qué motor respondió): con el
+modelo (Groq, local) todas dieron la entidad y los filtros esperados tras los ajustes; con el intérprete local, sin clave, las
+mismas 57, y las que fallaban al principio (precio frente a compras, "producción atrasada", "agotados", plural de "mesas")
+quedaron como casos en `ReportIntegrationTest` y `QbeTraductorIaTest`. Groq gratuito responde `429` si se le pregunta seguido; en ese
+momento contesta el intérprete local.
+
 ---
 
 ## 3.2 Asistente por voz y lectura en voz alta

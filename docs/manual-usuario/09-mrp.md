@@ -49,8 +49,9 @@ consola con los artículos procesados, las órdenes planificadas y las excepcion
 - **Matriz MRP por Artículo**: por artículo y semana, las necesidades brutas, recepciones programadas,
   inventario proyectado, necesidades netas y recepciones planificadas. Filtra por artículo.
 - **Mensajes de Excepción**: avisos que requieren atención; por ejemplo, una orden cuya fecha de liberación ya
-  pasó (hay que acelerarla). Cada excepción también llega como alerta
-  ([1.7](01-primeros-pasos.md#17-notificaciones-y-alertas)).
+  pasó (hay que acelerarla). Cada excepción también queda en las alertas
+  ([1.7](01-primeros-pasos.md#17-notificaciones-y-alertas)); al celular llega un solo aviso por corrida oficial
+  con cuántas excepciones dejó ([11.12](11-app-movil.md#1112-avisos-en-el-teléfono)).
 
 Un artículo con origen **Fantasma** (por ejemplo, un juego de herrajes que se arma junto con el
 producto) no se compra ni se fabrica por separado y no tiene stock. El MRP pasa su necesidad a sus
@@ -65,6 +66,15 @@ el MRP.
 En **Órdenes Planificadas**, quien puede ejecutar el MRP tiene en cada orden **Liberar** (pasa a Liberada:
 ya se puede comprar o fabricar) y **Cancelar**; en una cancelada, **Reabrir**. Quien solo consulta ve el
 estado. El filtro de estado muestra cada grupo.
+
+**Comparar una simulación con la corrida oficial**
+
+Una corrida de tipo **Simulación** sirve para probar un cambio (más demanda, otra política de lote) sin
+tocar el plan. En su consola pulsa **Comparar con la oficial**: verás lado a lado las órdenes planificadas
+(de compra y de producción), la cantidad total, las alertas del MRP, las liberaciones vencidas, el costo de
+las compras y el costo total, con la diferencia. Debajo, **Artículos que cambian** lista lo que pide de más o
+de menos cada artículo y cuánto cuesta. El costo usa el precio del proveedor predeterminado o el costo de la
+lista de materiales.
 
 ## 9.4 Pegging (rastreo)
 

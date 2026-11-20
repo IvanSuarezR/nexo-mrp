@@ -1,0 +1,63 @@
+# HU-45 y HU-46 — Recibir compras en el celular y avisos push
+
+Ramas `feature/sp3-hu46-notificaciones-push` (push, backend y app) y `feature/sp3-hu45-recepcion-movil` (recepción, app 1.3.0).
+Migración `V60__dispositivos_push.sql`. Probado en el teléfono del equipo (TECNO, Android) contra el backend local.
+
+## HU-45 Recibir compras escaneando
+
+Módulo **Recibir compras** del celular (permiso `COMPRAS_RECIBIR`, plan con `PROVEEDORES`; el Almacenero lo tiene).
+
+1. La lista muestra las órdenes aprobadas o recibidas en parte, con la fecha de entrega y las marcas *Atrasada* y *Recibida en parte*.
+2. En la orden se elige el **Almacén que recibe** y se toca **Escanear** (o **Escribir** el código). Si el código no es de la orden,
+   o ya se recibió completo, el teléfono vibra y lo dice.
+3. Se abre la hoja del artículo con lo pendiente: se corrige la **Cantidad recibida** y, si se controla por lote, el **Lote** y la
+   **Fecha de vencimiento**; **Anotar**. **Recibir todo** anota lo pendiente de los artículos sin lote (respeta lo ya anotado).
+4. **Registrar recepción** crea la recepción en el servidor (la misma API que la web) y avisa si la orden quedó completa o abierta.
+
+## HU-46 Avisos push
+
+Antes no había ningún aviso fuera de la pantalla, y las alertas solo llegaban a los roles llamados *Administrador* o
+*Planificador*. Ahora:
+
+- **Firebase Cloud Messaging (API HTTP v1)**. La app pide el permiso de Android y registra el token del teléfono en la cuenta
+  (**Ajustes › Avisos en este teléfono › Recibir avisos**); al cerrar sesión lo quita, y el teléfono deja de recibir los avisos de
+  esa persona. **Enviar un aviso de prueba** comprueba la cadena completa.
+- **Quién recibe**: por permiso, no por nombre de rol (las empresas crean roles propios): quien tiene `NOTIFICACIONES_CONSULTAR` y,
+  según el aviso, el permiso del tema (por ejemplo `COMPRAS_APROBAR` para *Compra por aprobar*, `INVENTARIO_CONSULTAR` para lotes).
+- **Qué llega al teléfono**: quiebres de stock (con 12 horas de silencio por artículo), **un solo resumen por corrida oficial del
+  MRP** (no una notificación por excepción: antes eran decenas), compras por aprobar, lotes por vencer y anomalías. El detalle de
+  cada excepción sigue en **Alertas**.
+- Con la app abierta, el aviso aparece abajo con **Ver**, que abre las alertas; se cierra solo.
+- El token de acceso a FCM sale de la cuenta de servicio de Cloud Run (servidor de metadatos); en desarrollo, de
+  `gcloud auth print-access-token` (`PUSH_TOKEN_ACCESO`). Sin `FCM_PROYECTO` los avisos push quedan apagados y todo lo demás sigue igual.
+
+### `google-services.json` se versiona
+
+`mobile/android/app/google-services.json` (proyecto Firebase `grupo8-mrp-895d3`, paquete `bo.edu.uagrm.nexomrp_movil`) **está en
+git a propósito**: la app no compila sin él y no es un secreto. Trae identificadores públicos que viajan dentro del APK; lo que
+protege el envío es la cuenta de servicio del backend, que nunca sale de Google Cloud. El despliegue lee de ese archivo el
+`FCM_PROYECTO`.
+
+## Arreglos que salieron al probar en el teléfono
+
+| Qué se veía | Causa y arreglo |
+|---|---|
+| Al volver de recibir, la lista seguía con lo anterior | `setState(() => _futuro = futuro)` devolvía un Future y, en depuración, Flutter no redibujaba. Afectaba a todas las listas que se recargan. |
+| El aviso con la app abierta tapaba **Cerrar sesión** y no se iba | En Flutter reciente un aviso con acción queda fijo; ahora se cierra solo (`persist: false`). |
+| Selector de fecha y textos de accesibilidad en inglés | Faltaba la localización de Material: la app usa español de Bolivia. |
+| El total de **Stock disponible** desbordaba la tarjeta | Se redondea a dos decimales y se achica si no cabe. |
+| "Critica" sin tilde y "0.2 unidades" en el aviso de stock | Severidad con tilde en la web y la app; cifras bolivianas y la unidad del artículo ("0,15 rll"). |
+
+## Datos y API
+
+Tabla `dispositivo_push` (token, plataforma, usuario, empresa). `/api/notificaciones/dispositivos`: `POST` registra, `POST /quitar`
+lo borra, `GET` lista los del usuario y `POST /prueba` envía el aviso de prueba.
+
+## Pruebas y verificación
+
+- `NotificacionPushIntegrationTest`, `FcmEnviadorPushTest`; en la app, `compras_test.dart`, `vista_remota_test.dart`,
+  `modulos_test.dart`, `formato_test.dart` y `guia_test.dart` (39 pruebas).
+- En el teléfono: recepción de OC-2026-0001 en tres partes (con lote del barniz), código ajeno, cantidad mayor que lo pendiente,
+  sin almacén, lista vacía, modo oscuro. Push: aviso de prueba con la app abierta y cerrada, resumen de la corrida
+  MRP-20261120-024853 (35 excepciones en un solo aviso) y quiebre de MP-HIL-001, comprobados en la bandeja de Android
+  (`dumpsys notification`, canal `nexomrp_alertas`).

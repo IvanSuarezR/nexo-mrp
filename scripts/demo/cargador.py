@@ -308,6 +308,130 @@ class Carga:
             self.llamar('mrp', 'PATCH', f"/api/mrp/ordenes/{orden['id']}/estado", {'estado': 'LIBERADA'})
         return min(len(por_liberar), MAX_ORDENES_LIBERADAS)
 
+    # --- Sprint 3: compras, producción, lotes, inventario físico, versiones de BOM e IA ------------------
+    def _intentar(self, tarea, metodo, ruta, cuerpo=None):
+        """Un paso del Sprint 3 que el plan o el stock pueden impedir: se anota y la carga sigue."""
+        try:
+            return self.llamar(tarea, metodo, ruta, cuerpo)
+        except ErrorApi as error:
+            if error.estado not in (400, 402, 403, 404, 409):
+                raise
+            self.avisos.append(f'{tarea}: {metodo} {ruta} → {error.estado}')
+            return None
+
+    def _almacen(self, *pistas):
+        for pista in pistas:
+            for nombre, ident in self.almacenes.items():
+                if pista.lower() in nombre.lower():
+                    return ident
+        return next(iter(self.almacenes.values()), None)
+
+    def cargar_sprint3(self):
+        """Una compra en cada estado, órdenes de producción, un lote por vencer, una toma abierta y una versión en borrador.
+
+        Idempotente: si la empresa ya tiene órdenes de compra, no vuelve a cargar nada de esto.
+        """
+        resumen = []
+        modulos = self.e['modulos']
+        if 'proveedores' in modulos and 'mrp' in modulos and not self._intentar('compras', 'GET', '/api/compras/ordenes'):
+            resumen.append(self._compras_demo())
+        if 'mrp' in modulos:
+            resumen.append(self._produccion_demo())
+        resumen.append(self._lote_demo())
+        resumen.append(self._toma_demo())
+        resumen.append(self._version_demo())
+        if 'reportes' in modulos:
+            self._intentar('parametros', 'POST', '/api/ia/parametros/calcular')
+            self._intentar('mrp', 'POST', '/api/ia/anomalias/detectar')
+        return [r for r in resumen if r]
+
+    def _compras_demo(self):
+        candidatas = self._intentar('compras', 'GET', '/api/compras/candidatas-mrp') or []
+        por_proveedor = {}
+        for c in candidatas:
+            if c.get('proveedorId'):
+                por_proveedor.setdefault(c['proveedorId'], []).append(c['ordenPlanificadaId'])
+        elegidas = [ids[:3] for ids in list(por_proveedor.values())[:4]]
+        if not elegidas:
+            return None
+        conversion = self._intentar('compras', 'POST', '/api/compras/ordenes/desde-mrp',
+                                    {'ordenesPlanificadas': [i for ids in elegidas for i in ids]}) or {}
+        ordenes = conversion.get('creadas', [])
+        # La primera llega en parte, la segunda espera la mercadería, la tercera espera la aprobación; la cuarta, borrador.
+        for posicion, orden in enumerate(ordenes[:3]):
+            self._intentar('compras', 'POST', f"/api/compras/ordenes/{orden['id']}/enviar")
+            if posicion < 2:
+                self._intentar('admin', 'POST', f"/api/compras/ordenes/{orden['id']}/aprobar")
+        if ordenes:
+            detalle = self._intentar('almacenes', 'GET', f"/api/compras/ordenes/{ordenes[0]['id']}") or {}
+            lineas = [l for l in detalle.get('orden', {}).get('lineas', []) if l['cantidadPendiente'] > 0]
+            vence = (dt.date.today() + dt.timedelta(days=180)).isoformat()
+            if lineas:
+                self._intentar('almacenes', 'POST', f"/api/compras/ordenes/{ordenes[0]['id']}/recepciones", {
+                    'almacenId': self._almacen('materia', 'herraje'),
+                    'observaciones': 'Llegó la primera parte; el resto, la próxima semana',
+                    'lineas': [{'lineaId': l['id'], 'cantidad': round(l['cantidadPendiente'] / 2, 4) or l['cantidadPendiente'],
+                                'lote': f"L-{dt.date.today():%y%m}-{i + 1}" if l.get('controlaLote') else None,
+                                'fechaVencimiento': vence if l.get('controlaLote') else None}
+                               for i, l in enumerate(lineas)]})
+        return f'{len(ordenes)} órdenes de compra'
+
+    def _produccion_demo(self):
+        if self._intentar('bom', 'GET', '/api/produccion/ordenes'):
+            return None
+        candidatas = [c for c in (self._intentar('bom', 'GET', '/api/produccion/candidatas-mrp') or []) if c.get('tieneEstructura')]
+        if not candidatas:
+            return None
+        destino = self._almacen('terminado', 'producto')
+        conversion = self._intentar('bom', 'POST', '/api/produccion/ordenes/desde-mrp', {
+            'ordenesPlanificadas': [c['ordenPlanificadaId'] for c in candidatas[:4]], 'almacenComponentesId': None,
+            'almacenDestinoId': destino}) or {}
+        creadas = conversion.get('creadas', [])
+        liberadas = 0
+        for orden in creadas[:2]:
+            if self._intentar('bom', 'POST', f"/api/produccion/ordenes/{orden['id']}/liberar"):
+                liberadas += 1
+        return f'{len(creadas)} órdenes de producción ({liberadas} liberadas)'
+
+    def _lote_demo(self):
+        """Un material con lote (el barniz, si existe) y una entrada que vence en 25 días: aparece en "por vencer"."""
+        articulos = self.admin.listar('/api/articulos')
+        barniz = next((a for a in articulos if 'barniz' in a['descripcion'].lower() and a['activo']), None)
+        if not barniz or barniz.get('controlaLote'):
+            return None
+        cuerpo = {k: barniz.get(k) for k in ('idUnidad', 'codigo', 'descripcion', 'tipo', 'origen', 'leadTime', 'activo', 'consumoAnual')}
+        cuerpo['controlaLote'] = True
+        self._intentar('catalogo', 'PUT', f"/api/articulos/{barniz['id']}", cuerpo)
+        self._intentar('almacenes', 'POST', '/api/movimientos', {
+            'idArticulo': barniz['id'], 'idAlmacen': self._almacen('materia'), 'tipo': 'ENTRADA', 'cantidad': 12,
+            'motivo': 'Compra de barniz con lote', 'lote': f"B-{dt.date.today():%y%m}-01",
+            'fechaVencimiento': (dt.date.today() + dt.timedelta(days=25)).isoformat()})
+        return f"lote de {barniz['codigo']} por vencer"
+
+    def _toma_demo(self):
+        if self._intentar('almacenes', 'GET', '/api/inventario-fisico'):
+            return None
+        toma = self._intentar('almacenes', 'POST', '/api/inventario-fisico', {
+            'almacenId': self._almacen('herraje', 'materia'), 'observaciones': 'Conteo de fin de mes'})
+        if not toma:
+            return None
+        lineas = toma.get('lineas', [])[:6]
+        conteos = [{'lineaId': l['id'], 'cantidadContada': max(0, float(l['cantidadSistema']) - (1 if i == 0 else 0))}
+                   for i, l in enumerate(lineas)]
+        if conteos:
+            self._intentar('almacenes', 'PUT', f"/api/inventario-fisico/{toma['id']}/conteos", conteos)
+        return f"toma {toma['codigo']} abierta para aprobar"
+
+    def _version_demo(self):
+        boms = self.admin.listar('/api/boms')
+        if any((b.get('version') or 1) > 1 for b in boms):
+            return None
+        activa = next((b for b in boms if b.get('estado') == 'ACTIVO'), None)
+        if not activa:
+            return None
+        nueva = self._intentar('bom', 'POST', f"/api/boms/{activa['id']}/versiones", {'nota': 'Cambio de proveedor de la madera'})
+        return 'versión 2 en borrador' if nueva else None
+
     # --- Reportes y apariencia ------------------------------------------------------------------------
     def cargar_consultas(self):
         if 'reportes' not in self.e['modulos'] or not self.e.get('consultas'):

@@ -202,6 +202,43 @@ await conSesion('Mónica, imagen y marca (rol propio)', cuenta(MUEBLES, 'IMAGEN_
   await s.ver('Personalización con rol propio', '/personalizacion', [/Logo/], []);
 });
 
+// ------------------------------------------------ Sprint 3: compras, producción, inventario e IA -------------------------
+await conSesion('Carla, órdenes de compra', cuenta(MUEBLES, 'COMPRADOR'), async (s) => {
+  await s.ver('Órdenes de compra', '/compras/ordenes', [/Generar desde el MRP/, /OC-2026-\d+/, /Por aprobar|Recibida en parte|Aprobada/]);
+  await s.pulsar(/Evaluación de proveedores/);
+  await s.comprobar('Evaluación de proveedores', [/Puntaje/i]);
+});
+
+await conSesion('Marco, órdenes de producción', cuenta(MUEBLES, 'JEFE_PRODUCCION'), async (s) => {
+  await s.ver('Órdenes de producción', '/produccion/ordenes', [/Generar desde el MRP/, /OP-2026-\d+/]);
+  await s.ver('Versiones de la BOM', '/bom', [/Versión/]);
+});
+
+await conSesion('Luis, lotes e inventario físico', cuenta(MUEBLES, 'ALMACENERO'), async (s) => {
+  await s.ver('Lotes y vencimientos', '/inventario/saldos?pestana=lotes', [/Lotes y vencimientos/, /Vence/]);
+  await s.ver('Inventario físico', '/inventario/fisico', [/Nueva toma/, /TI-2026-\d+/]);
+});
+
+await conSesion('Ana, simulación e IA', cuenta(MUEBLES, 'PLANIFICADOR'), async (s) => {
+  await s.abrir('/mrp/ejecucion');
+  await s.page.locator('main tr', { hasText: 'SIM-2026' }).getByRole('button', { name: 'Explorar corrida' }).first().click({ timeout: 10000 });
+  await s.page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
+  await s.pulsar(/Comparar con la oficial/);
+  await s.comprobar('Simulación frente a la oficial', [/Simulación frente a la corrida oficial/, /Costo total de las órdenes/]);
+  await s.ver('Inteligencia artificial', '/ia', [/Pronóstico de demanda/, /Parámetros sugeridos/, /Anomalías/]);
+});
+
+await conSesion('Rosa, indicadores y consultas', cuenta(MUEBLES, 'ADMINISTRADOR'), async (s) => {
+  await s.abrir('/reportes');
+  await s.pulsar(/Tablero BI/);
+  await s.comprobar('Indicadores clave', [/Indicadores clave/, /Rotación de inventario/, /Nivel de servicio/]);
+  await s.pulsar(/Consultas QBE/);
+  await s.page.locator('main input[placeholder^="Escribe tu consulta"]').fill('stock por almacén');
+  await s.pulsar('Consultar');
+  await s.page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
+  await s.comprobar('Resumen por almacén', [/Resumen por/i, /Almacén de/]);
+});
+
 // ------------------------------------------------ Otras empresas: planes y estados ----------------------------------------
 await conSesion('Delfín, plan Gratis', cuenta('Café', 'ADMINISTRADOR'), async (s) => {
   await s.ver('MRP en el plan Gratis', '/mrp/ejecucion', [/Ejecutar MRP/, /MRP-/]);

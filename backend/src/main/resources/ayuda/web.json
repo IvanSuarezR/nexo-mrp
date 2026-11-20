@@ -259,7 +259,7 @@
       "pasos": [
         "Abre **Administración › Personalización** (o tu nombre › **Configuración** › **Abrir personalización**).",
         "Elige un **Tema de color** o **Ajustar colores**; la **Vista previa** muestra el resultado al momento.",
-        "En **Logotipo de empresa** arrastra tu logo (PNG, JPG o SVG). En **Idioma y menú** eliges el idioma y la disposición del menú.",
+        "En **Logotipo de empresa** arrastra tu logo (PNG, JPG o SVG). En **Idioma y menú** eliges el idioma (con **English** toda la web se ve en inglés) y la disposición del menú.",
         "Pulsa **Guardar cambios** (al pie): se aplica a todos los usuarios de la empresa, también en la app móvil."
       ],
       "ruta": "/personalizacion",
@@ -443,6 +443,22 @@
       "modulo": "CATALOGO"
     },
     {
+      "id": "version-bom",
+      "titulo": "Crear una nueva versión de una estructura (BOM)",
+      "preguntas": ["¿Cómo cambio la receta de un producto sin perder la anterior?", "¿Cómo programo una versión de la BOM para una fecha?"],
+      "claves": ["version", "versiones", "vigencia", "vigente", "programada", "activar", "receta", "anterior"],
+      "pasos": [
+        "En **Productos y BOM › Estructuras (BOM)**, en la fila de la versión activa, pulsa **Nueva versión (copia como borrador)**.",
+        "Escribe **Qué cambia** y pulsa **Crear versión**. Edita el borrador: la vigente no se toca.",
+        "Pulsa **Activar desde una fecha**, elige **Rige desde** y pulsa **Activar**. Desde hoy reemplaza a la activa; con una fecha futura queda **Programada**.",
+        "El MRP usa en cada semana la versión que rige esa semana."
+      ],
+      "ruta": "/bom",
+      "alcance": "empresa",
+      "permisos": ["BOM_CREAR"],
+      "modulo": "CATALOGO"
+    },
+    {
       "id": "registrar-proveedor",
       "titulo": "Registrar un proveedor",
       "preguntas": ["¿Cómo registro un proveedor?"],
@@ -470,6 +486,64 @@
       "ruta": "/compras/proveedores",
       "alcance": "empresa",
       "permisos": ["PROVEEDORES_EDITAR"],
+      "modulo": "PROVEEDORES"
+    },
+    {
+      "id": "crear-orden-compra",
+      "titulo": "Crear una orden de compra",
+      "preguntas": ["¿Cómo creo una orden de compra?", "¿Cómo convierto las compras sugeridas por el MRP en órdenes?"],
+      "claves": ["orden", "ordenes", "compra", "compras", "oc", "comprar", "sugeridas", "generar", "borrador", "pdf"],
+      "pasos": [
+        "Abre **Compras › Órdenes de compra**.",
+        "**Generar desde el MRP**: elige las órdenes planificadas de compra; se arma un borrador por proveedor con su precio. O pulsa **Nueva orden**, elige el proveedor y los artículos y pulsa **Crear borrador**.",
+        "Abre la orden y pulsa **Enviar a aprobar**. **Descargar PDF** baja la orden para el proveedor."
+      ],
+      "ruta": "/compras/ordenes",
+      "alcance": "empresa",
+      "permisos": ["COMPRAS_CREAR"],
+      "modulo": "PROVEEDORES"
+    },
+    {
+      "id": "aprobar-orden-compra",
+      "titulo": "Aprobar o rechazar una orden de compra",
+      "preguntas": ["¿Cómo apruebo una orden de compra?", "¿Dónde están las compras por aprobar?"],
+      "claves": ["aprobar", "apruebo", "rechazar", "rechazo", "aprobacion", "compra", "compras", "pendientes"],
+      "pasos": [
+        "Abre **Compras › Órdenes de compra**; arriba ves cuántas hay **Por aprobar** (también llega una alerta).",
+        "Abre la orden y pulsa **Aprobar**, o **Rechazar** con el motivo: vuelve a quien la armó para que la **Corrija**."
+      ],
+      "ruta": "/compras/ordenes",
+      "alcance": "empresa",
+      "permisos": ["COMPRAS_APROBAR"],
+      "modulo": "PROVEEDORES"
+    },
+    {
+      "id": "recibir-orden-compra",
+      "titulo": "Recibir lo que llegó de una orden de compra",
+      "preguntas": ["¿Cómo recibo una orden de compra?", "¿Cómo registro lo que llegó del proveedor?"],
+      "claves": ["recibir", "recibo", "recepcion", "llego", "llegada", "proveedor", "compra", "parcial", "lote"],
+      "pasos": [
+        "En **Compras › Órdenes de compra** abre una orden aprobada y pulsa **Recibir**.",
+        "Elige el almacén y la fecha. Cada línea viene con lo pendiente: corrige lo que llegó y, en los artículos con lote, escribe el **Lote** y el vencimiento.",
+        "Pulsa **Registrar recepción**: la mercadería entra al almacén y la orden queda **Recibida en parte** o **Recibida**. En el celular se recibe escaneando (**Recibir compras**)."
+      ],
+      "ruta": "/compras/ordenes",
+      "alcance": "empresa",
+      "permisos": ["COMPRAS_RECIBIR"],
+      "modulo": "PROVEEDORES"
+    },
+    {
+      "id": "evaluar-proveedores",
+      "titulo": "Ver la evaluación de los proveedores",
+      "preguntas": ["¿Qué proveedores cumplen mejor?", "¿Cómo se calcula el puntaje de un proveedor?"],
+      "claves": ["evaluacion", "evaluar", "puntaje", "cumplen", "cumplimiento", "proveedor", "proveedores", "calificacion", "atraso"],
+      "pasos": [
+        "Abre **Compras › Órdenes de compra › Evaluación de proveedores** (o el detalle de un proveedor).",
+        "Cada proveedor tiene un puntaje de 0 a 100: la mitad por entregar a tiempo y la mitad por entregar lo pedido. Clase **A** desde 90, **B** desde 75."
+      ],
+      "ruta": "/compras/ordenes",
+      "alcance": "empresa",
+      "permisos": ["COMPRAS_CONSULTAR"],
       "modulo": "PROVEEDORES"
     },
     {
@@ -531,6 +605,36 @@
       "ruta": "/inventario/saldos",
       "alcance": "empresa",
       "permisos": ["INVENTARIO_CONSULTAR"],
+      "modulo": "INVENTARIOS"
+    },
+    {
+      "id": "lotes-vencimientos",
+      "titulo": "Controlar lotes y vencimientos",
+      "preguntas": ["¿Cómo controlo los lotes y vencimientos?", "¿Qué lotes están por vencer?"],
+      "claves": ["lote", "lotes", "vencimiento", "vencimientos", "vencer", "vencidos", "caducidad", "fefo"],
+      "pasos": [
+        "En la ficha del artículo marca **Se controla por lote y vencimiento**: cada entrada pedirá el **Lote** y su vencimiento.",
+        "Las salidas toman primero el lote que vence antes.",
+        "En **Inventarios › Saldos de inventario**, la pestaña **Lotes y vencimientos** lista cada lote; **Solo vencidos o por vencer en 30 días** deja lo urgente. NexoMRP avisa 30 días antes."
+      ],
+      "ruta": "/inventario/saldos",
+      "alcance": "empresa",
+      "permisos": ["INVENTARIO_CONSULTAR"],
+      "modulo": "INVENTARIOS"
+    },
+    {
+      "id": "inventario-fisico",
+      "titulo": "Hacer un inventario físico",
+      "preguntas": ["¿Cómo hago un inventario físico?", "¿Cómo ajusto el stock a lo que conté?"],
+      "claves": ["inventario", "fisico", "conteo", "contar", "toma", "conte", "diferencia", "diferencias", "conciliacion", "ajustar"],
+      "pasos": [
+        "Abre **Inventarios › Inventario físico** y pulsa **Nueva toma**; elige el almacén y pulsa **Abrir toma**.",
+        "Anota lo **Contado** de cada artículo y pulsa **Guardar conteo**; la **Diferencia** muestra lo que no cuadra.",
+        "El Administrador pulsa **Aprobar ajuste**: cada diferencia se registra como ajuste contra el saldo de hoy. **Anular toma** la descarta."
+      ],
+      "ruta": "/inventario/fisico",
+      "alcance": "empresa",
+      "permisos": ["INVENTARIO_CREAR"],
       "modulo": "INVENTARIOS"
     },
     {
@@ -596,6 +700,50 @@
       "modulo": "MPS"
     },
     {
+      "id": "orden-produccion",
+      "titulo": "Crear y liberar una orden de producción",
+      "preguntas": ["¿Cómo creo una orden de producción?", "¿Cómo libero una orden de producción?"],
+      "claves": ["orden", "ordenes", "produccion", "fabricar", "fabricacion", "liberar", "libero", "op", "faltantes"],
+      "pasos": [
+        "Abre **Producción › Órdenes de producción**.",
+        "**Generar desde el MRP** convierte las órdenes planificadas de producción, o **Nueva orden** la crea a mano con el **Artículo a fabricar**, la cantidad, las fechas y los almacenes.",
+        "Abre la orden y pulsa **Revisar y liberar**: si hay componentes, **Liberar orden**; si no, ves qué falta."
+      ],
+      "ruta": "/produccion/ordenes",
+      "alcance": "empresa",
+      "permisos": ["PRODUCCION_CREAR"],
+      "modulo": "PRODUCCION_BASICA"
+    },
+    {
+      "id": "cerrar-produccion",
+      "titulo": "Registrar lo producido y cerrar una orden",
+      "preguntas": ["¿Cómo registro lo que se produjo?", "¿Cómo cierro una orden de producción?"],
+      "claves": ["registrar", "producido", "produjo", "cerrar", "cierre", "consumo", "componentes", "terminado", "anular"],
+      "pasos": [
+        "En **Producción › Órdenes de producción** abre una orden liberada y pulsa **Registrar producción**.",
+        "Escribe la **Cantidad producida** y corrige lo que realmente salió de cada componente.",
+        "Si falta producir, queda **En proceso**; marca **Cerrar la orden aunque falte producir** para cerrarla con lo hecho. Salen los componentes y entra el terminado en una sola operación."
+      ],
+      "ruta": "/produccion/ordenes",
+      "alcance": "empresa",
+      "permisos": ["PRODUCCION_CERRAR"],
+      "modulo": "PRODUCCION_BASICA"
+    },
+    {
+      "id": "mermas",
+      "titulo": "Comparar la merma real con la teórica",
+      "preguntas": ["¿Cuánto material se pierde de más en producción?", "¿Dónde veo las mermas?"],
+      "claves": ["merma", "mermas", "desperdicio", "pierde", "real", "teorica", "desvio"],
+      "pasos": [
+        "Abre **Producción › Órdenes de producción** y la pestaña **Merma real vs. teórica**.",
+        "Por artículo y período compara la merma de la lista de materiales con la que salió al cerrar las órdenes. Un desvío positivo es material que se pierde de más."
+      ],
+      "ruta": "/produccion/ordenes",
+      "alcance": "empresa",
+      "permisos": ["PRODUCCION_CONSULTAR"],
+      "modulo": "PRODUCCION_BASICA"
+    },
+    {
       "id": "politicas-lote",
       "titulo": "Configurar la política de lote de un artículo",
       "preguntas": ["¿Cómo cambio la política de lote?", "¿Dónde pongo el stock de seguridad?"],
@@ -640,6 +788,20 @@
         "**Mensajes de Excepción**: avisos que requieren atención, como una orden que debió liberarse antes.",
         "Un artículo **Fantasma** no aparece en las órdenes ni en la matriz: su necesidad pasa en la misma semana a sus componentes. Si no tiene una estructura activa, la corrida avisa con la excepción **Fantasma sin estructura**.",
         "Si puedes ejecutar el MRP, cada orden tiene **Liberar** y **Cancelar** (y **Reabrir** en una cancelada)."
+      ],
+      "ruta": "/mrp/ejecucion",
+      "alcance": "empresa",
+      "permisos": ["MRP_CONSULTAR"],
+      "modulo": "MOTOR_MRP"
+    },
+    {
+      "id": "comparar-simulacion",
+      "titulo": "Comparar una simulación con la corrida oficial",
+      "preguntas": ["¿Cómo comparo una simulación con la corrida oficial?", "¿Cuánto cambia el costo si sube la demanda?"],
+      "claves": ["simulacion", "simular", "escenario", "comparar", "oficial", "diferencia", "costo"],
+      "pasos": [
+        "En **Motor MRP › Ejecución MRP** ejecuta una corrida de tipo **Simulación** y ábrela con **Explorar corrida**.",
+        "Pulsa **Comparar con la oficial**: verás órdenes, alertas, liberaciones vencidas y costo de las dos corridas, con la diferencia, y los artículos que cambian."
       ],
       "ruta": "/mrp/ejecucion",
       "alcance": "empresa",
@@ -740,6 +902,20 @@
       "modulo": "REPORTES"
     },
     {
+      "id": "indicadores-clave",
+      "titulo": "Ver los indicadores clave (KPI)",
+      "preguntas": ["¿Dónde veo los indicadores clave?", "¿Cómo va la rotación de inventario?"],
+      "claves": ["indicadores", "kpi", "kpis", "rotacion", "nivel", "servicio", "cumplimiento", "tiempo", "metas"],
+      "pasos": [
+        "Abre **Informes › Reportes › 3. Tablero BI**: arriba está **Indicadores clave**.",
+        "Rotación de inventario, nivel de servicio, cumplimiento de proveedores y producción a tiempo de los últimos 90 días, con su semáforo y cómo se calcularon."
+      ],
+      "ruta": "/reportes",
+      "alcance": "empresa",
+      "permisos": ["REPORTES_CONSULTAR"],
+      "modulo": "REPORTES"
+    },
+    {
       "id": "asistente-voz",
       "titulo": "Preguntar a los reportes con tus palabras o por voz",
       "preguntas": ["¿Cómo uso el asistente por voz?", "¿Puedo preguntar por voz cuánto vale mi inventario?", "¿Cómo saco un reporte hablando?", "¿Qué me falta comprar?"],
@@ -756,6 +932,51 @@
       "modulo": "REPORTES_IA"
     },
     {
+      "id": "pronostico-ia",
+      "titulo": "Pronosticar la demanda con inteligencia artificial",
+      "preguntas": ["¿Cómo pronostico la demanda?", "¿Cuánto me van a pedir las próximas semanas?"],
+      "claves": ["pronostico", "pronosticar", "demanda", "prediccion", "ia", "inteligencia", "artificial", "proximas"],
+      "pasos": [
+        "Abre **Informes › Inteligencia artificial**, pestaña **Pronóstico de demanda**.",
+        "Elige el **Producto** y cuántas semanas: ves los pedidos de las últimas 26 semanas y el pronóstico con su banda.",
+        "**Llevar al plan maestro** copia el pronóstico a **Demanda y MPS** como propuesta."
+      ],
+      "ruta": "/ia",
+      "alcance": "empresa",
+      "permisos": ["MPS_CONSULTAR"],
+      "modulo": "REPORTES_IA"
+    },
+    {
+      "id": "parametros-ia",
+      "titulo": "Revisar los parámetros sugeridos por la IA",
+      "preguntas": ["¿Qué stock de seguridad me recomienda NexoMRP?", "¿Cómo acepto los parámetros sugeridos?"],
+      "claves": ["parametros", "sugeridos", "sugerencia", "recomienda", "stock", "seguridad", "reorden", "aceptar"],
+      "pasos": [
+        "Abre **Informes › Inteligencia artificial**, pestaña **Parámetros sugeridos**, y pulsa **Calcular sugerencias**.",
+        "Cada artículo muestra su stock de seguridad, punto de reorden y lote mínimo actual y sugerido, y por qué.",
+        "**Aceptar** lo guarda en los parámetros de planificación; **Descartar** lo quita."
+      ],
+      "ruta": "/ia",
+      "alcance": "empresa",
+      "permisos": ["ARTICULOS_EDITAR"],
+      "modulo": "REPORTES_IA"
+    },
+    {
+      "id": "anomalias-ia",
+      "titulo": "Revisar las anomalías de consumo y de proveedores",
+      "preguntas": ["¿Qué consumos están fuera de lo normal?", "¿Qué es una anomalía?"],
+      "claves": ["anomalia", "anomalias", "raro", "normal", "habitual", "consumo", "plazo", "revisar"],
+      "pasos": [
+        "Abre **Informes › Inteligencia artificial**, pestaña **Anomalías**.",
+        "Cada mañana se revisan los consumos semanales fuera de lo habitual y las entregas que tardaron más del doble de lo pactado. **Revisar ahora** lo hace en el momento.",
+        "**Marcar revisada** saca el hallazgo de la lista."
+      ],
+      "ruta": "/ia",
+      "alcance": "empresa",
+      "permisos": ["REPORTES_CONSULTAR"],
+      "modulo": "REPORTES_IA"
+    },
+    {
       "id": "app-movil",
       "titulo": "Usar NexoMRP en el celular",
       "preguntas": ["¿Hay app para el celular?", "¿Cómo instalo la app móvil?"],
@@ -763,10 +984,24 @@
       "pasos": [
         "Instala el APK de NexoMRP que te entregue el Admin y ábrelo.",
         "Entra con el mismo **Correo** y **Contraseña** de la web.",
-        "Verás solo lo que tu rol permite: movimientos con escáner, existencias, artículos, pedidos, MRP y alertas.",
+        "Verás solo lo que tu rol permite: movimientos con escáner, existencias, artículos, recepción de compras, pedidos, MRP y alertas, y avisos en el teléfono.",
         "La app toma los colores y el logo de tu empresa y tiene su propio modo oscuro en **Ajustes**."
       ],
       "alcance": "todos"
+    },
+    {
+      "id": "avisos-celular",
+      "titulo": "Recibir avisos en el celular",
+      "preguntas": ["¿Cómo recibo las alertas en el celular?", "¿Me pueden llegar notificaciones al teléfono?"],
+      "claves": ["avisos", "push", "celular", "telefono", "notificaciones", "llegan", "movil"],
+      "pasos": [
+        "Abre la app de NexoMRP, toca **Ajustes** y enciende **Recibir avisos** en **Avisos en este teléfono**; acepta el permiso de Android.",
+        "Toca **Enviar un aviso de prueba** para comprobarlo.",
+        "Te llegan los quiebres de stock, un resumen de cada corrida MRP oficial y, si apruebas compras, las órdenes por aprobar."
+      ],
+      "alcance": "empresa",
+      "permisos": ["NOTIFICACIONES_CONSULTAR"],
+      "modulo": "NOTIFICACIONES"
     },
     {
       "id": "sa-empresas",

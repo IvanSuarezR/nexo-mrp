@@ -4,14 +4,16 @@ NexoMRP: monolito modular (Spring Boot 4 + Angular 22) para planificación de re
 de materiales (MRP). **El idioma de trabajo del proyecto es español**: documentación, commits,
 comentarios y respuestas deben ir en español.
 
-> **Estado al 04/11/2026.** `main` es producción y `staging-main` la integración; cada paso a producción es un PR
-> `staging-main` → `main`. Están completos el Sprint 1, el Sprint 2 y el Sprint Especial (HU-48…54), con manual de usuario,
-> app móvil y datos de demostración. Migraciones hasta `V46`. Ver "Qué está hecho" abajo.
+> **Estado al 20/11/2026.** `main` es producción y `staging-main` la integración; cada paso a producción es un PR
+> `staging-main` → `main`. Están completos el Sprint 1, el Sprint 2, el Sprint Especial (HU-48…54) y el **Sprint 3** (todo el
+> alcance que faltaba: compras, producción, lotes, inventario físico, versiones de BOM, KPIs, IA, recepción y push en el celular,
+> librería de Python e inglés completo), con manual de usuario, app móvil y datos de demostración. Migraciones hasta `V63`.
+> Ver "Qué está hecho" abajo.
 
 ## Para retomar el trabajo (personas y asistentes de IA)
 
 1. **Antes de tocar nada**: este archivo y el último registro de cambios,
-   [docs/sprint-especial/cambios-2026-11-04-plataforma.md](docs/sprint-especial/cambios-2026-11-04-plataforma.md). Después, el
+   [docs/sprint-3/cambios-2026-11-20-sprint-3.md](docs/sprint-3/cambios-2026-11-20-sprint-3.md). Después, el
    capítulo del manual (`docs/manual-usuario/`) de la pantalla que vas a tocar.
 2. **Reproduce antes de arreglar y mira la pantalla antes de afirmar**: los fallos del proyecto casi nunca los ven las
    pruebas unitarias. Sigue el skill `verificar-nexomrp` (`.claude/skills/`), con `scripts/verificacion/`.
@@ -21,7 +23,9 @@ comentarios y respuestas deben ir en español.
    `backend/src/main/resources/ayuda/web.json` (web) y, si la tarea existe en el celular, `mobile/assets/guia.json`,
    copiándolo sobre `backend/src/main/resources/ayuda/movil.json` (una prueba falla si difieren). Guía en
    `docs/sprint-especial/ayuda/asistente-del-manual.md`.
-5. En la interfaz no van etiquetas de proceso ("HU-xx", "Sprint") ni códigos internos: nombres legibles.
+5. En la interfaz no van etiquetas de proceso ("HU-xx", "Sprint") ni códigos internos: nombres legibles. Un texto nuevo de la
+   web también se traduce: `python scripts/i18n/extraer_textos.py --faltan` lista lo que falta y
+   `scripts/i18n/agregar_traducciones.py` lo suma a `public/i18n/textos.en.json`.
 6. PrimeNG 22: `class`, no `styleClass`, en `p-select` (ver `docs/arquitectura/frontend-guia.md`).
 7. Credenciales solo por nombre de variable (`.env.verify.local` es local y está ignorado por git). Anula en las pruebas
    las variables locales que puedan filtrarse (`application-test.yml`). **Única excepción:** la clave pública de las
@@ -39,7 +43,8 @@ comentarios y respuestas deben ir en español.
 | Índice técnico | `docs/README.md` |
 | Sprint 2 por módulo | `docs/sprint-2/README.md` |
 | Sprint Especial por HU | `docs/sprint-especial/README.md` |
-| Sprint 3: HU que faltan, quién hace cada una, tareas y migraciones reservadas | `docs/sprint-3/README.md` |
+| Sprint 3: reparto, tareas y migraciones reservadas | `docs/sprint-3/README.md` |
+| Sprint 3 por módulo: compras, producción, lotes e inventario físico, BOM y KPIs, IA, celular, idioma | `docs/sprint-3/<modulo>/` |
 | Consola del Super Admin, planes, pagos, ajustes | `docs/sprint-especial/saas/consola-super-admin.md` |
 | Reportes, QBE, IA y BI | `docs/sprint-especial/reportes/reportes-avanzados-qbe-bi.md` |
 | Respaldos | `docs/sprint-especial/respaldos/hu53-respaldo-y-restauracion.md` |
@@ -57,11 +62,12 @@ comentarios y respuestas deben ir en español.
 |---|---|
 | Sprint 1 (HU-01…08, 10…13) | Completo. HU-09 (versionado de BOM) excluida por decisión de alcance |
 | Sprint 2 (HU-16…23, 25, 37, 38, 40, 42) | Completo, backend y UI |
-| Sprint Especial (HU-48…54) | Completo, salvo la librería de Python del requisito 4: hecha en la rama `claude/wonderful-liskov-32697f` (`scripts/analitica/`), sin integrar |
+| Sprint Especial (HU-48…54) | Completo; la librería de Python del requisito 4 (`scripts/analitica/`) se integró en el Sprint 3 y usa la corrida oficial vigente |
 | Consola del Super Admin | Empresas, miembros, planes, pagos, ajustes y bitácoras (04/11) |
-| Sin implementar | HU-24 simulación de escenarios, HU-26…33 órdenes de compra reales, recepción y producción, HU-34…36 pronóstico con IA. **Fuera de alcance**: RBAC por componente, RLS de PostgreSQL (comentada en `V14`) |
+| Sprint 3 (HU-09, 14, 15, 24, 26–36, 39, 45, 46; requisitos 4 y 5) | Completo en las ramas `feature/sp3-…`: órdenes de compra con aprobación, recepción y evaluación; órdenes de producción con liberación, cierre y mermas; lotes FEFO e inventario físico; versiones de BOM; KPIs; simulación comparada; pronóstico, parámetros y anomalías con IA (servicio de Python); recepción y avisos push en el celular; búsqueda con IA ampliada; la web completa en inglés |
+| Fuera de alcance | Módulo 7 (CRP), Módulo 11 (Integración), RBAC por componente, RLS de PostgreSQL (comentada en `V14`) |
 
-Lo pendiente con detalle, al final de `docs/sprint-especial/cambios-2026-11-04-plataforma.md`.
+Lo pendiente con detalle, al final de `docs/sprint-3/cambios-2026-11-20-sprint-3.md`.
 
 ## UI/UX skills
 
@@ -107,6 +113,14 @@ npm run build
 npm run lint             # ESLint con las reglas de fronteras (eslint.config.js)
 ```
 
+Servicio de IA (Python 3, FastAPI; HU-34 a HU-36). Sin él el backend calcula lo mismo en Java:
+
+```bash
+cd servicio-ia
+python -m unittest -v                  # algoritmos, sin dependencias
+pip install -r requirements.txt && uvicorn main:app --port 8090   # y ANALITICA_URL=http://localhost:8090 en el backend
+```
+
 App móvil (Flutter 3.47, Android):
 
 ```bash
@@ -133,7 +147,7 @@ adb reverse tcp:8080 tcp:8080                 # el emulador o el teléfono usan 
   `@ActiveProfiles("test")`.
 - `postgres`: Flyway **on** y `ddl-auto=validate` (el esquema lo manda Flyway).
 - Verificación previa a merge (lo que corre CI): `./mvnw -B -ntp verify` en backend,
-  `npm test && npm run build` en frontend y `flutter analyze && flutter test` en `mobile/`.
+  `npm test && npm run build` en frontend, `python3 -m unittest` en `servicio-ia/` y `flutter analyze && flutter test` en `mobile/`.
 - Las pruebas sobre PostgreSQL (`*PostgresIntegrationTest`) solo corren con
   `NEXOMRP_TEST_POSTGRES_URL`, `…_USERNAME` y `…_PASSWORD` definidas.
 
@@ -144,7 +158,9 @@ adb reverse tcp:8080 tcp:8080                 # el emulador o el teléfono usan 
   `settings`, `security`, `system`, `common`, `config`; Sprint 2: `mrp`, `reports`,
   `notification`, `demand`, `compras`; Sprint Especial: `saas`, `config/tenant`, `auditoria`,
   `respaldos` y `common/almacenamiento` (archivos locales o Google Cloud Storage); `costos` (costo
-  unitario con precio de proveedor y BOM, para la clase ABC y el valor del inventario).
+  unitario con precio de proveedor y BOM, para la clase ABC y el valor del inventario). Sprint 3: `compras/orden`
+  (órdenes de compra y recepciones), `produccion`, `inventory/fisico` (inventario físico), `ia` (pronóstico, parámetros y
+  anomalías, con el servicio `servicio-ia/` o `AlgoritmosLocales`) y `notification/push` (Firebase Cloud Messaging).
 - Un dominio puede usar servicios públicos de otro, pero **no** acceder directamente a sus
   repositorios ni tablas.
 - Migraciones Flyway en `backend/src/main/resources/db/migration/V{n}__nombre.sql`. No edites
@@ -166,7 +182,11 @@ adb reverse tcp:8080 tcp:8080                 # el emulador o el teléfono usan 
   (`ASISTENTE_IA_ENDPOINT`, `ASISTENTE_IA_API_KEY`, `ASISTENTE_IA_MODELO`; en local, Groq en `.env.verify.local`); nunca
   genera SQL. Sin clave o si falla, responde el intérprete local.
 - Interceptores de plan: `SuscripcionInterceptor` (402 sin suscripción activa) y
-  `PlanModuleInterceptor` (403 si el plan no incluye el módulo).
+  `PlanModuleInterceptor` (403 si el plan no incluye el módulo; `/api/compras` → `PROVEEDORES`, `/api/produccion` →
+  `PRODUCCION_BASICA`, `/api/ia` → `REPORTES_IA`).
+- **Avisos push** (HU-46): `FCM_PROYECTO` (lo toma el despliegue de `mobile/android/app/google-services.json`, que se versiona: solo
+  trae identificadores públicos). En Cloud Run el token sale de la cuenta de servicio; en local, `PUSH_TOKEN_ACCESO` con
+  `gcloud auth print-access-token`. Destinatarios por permiso, nunca por nombre de rol.
 - Convenciones de código: `.editorconfig` (Java 4 espacios, resto 2). Prettier del frontend:
   `printWidth 100`, `singleQuote`. Commits `feat(mrp): ...`, `fix(users): ...`, `docs: ...`.
 - Frontend: colores con los tokens del tema (`text-ink`, `bg-card`, `border-line`, `bg-brand`…), nunca

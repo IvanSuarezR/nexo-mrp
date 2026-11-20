@@ -20,6 +20,8 @@ export const Permissions = {
   // Inventario y Saldos
   INVENTARIO_CONSULTAR: 'INVENTARIO_CONSULTAR',
   INVENTARIO_CREAR: 'INVENTARIO_CREAR',
+  /** HU-15: aprobar el ajuste de un inventario físico. */
+  INVENTARIO_AJUSTAR: 'INVENTARIO_AJUSTAR',
 
   // Parámetros y Configuración del Sistema
   PARAMETROS_SISTEMA_CONSULTAR: 'PARAMETROS_SISTEMA_CONSULTAR',

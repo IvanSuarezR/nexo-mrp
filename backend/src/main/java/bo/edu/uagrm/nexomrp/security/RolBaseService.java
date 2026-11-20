@@ -49,6 +49,8 @@ public class RolBaseService {
             // Inventario
             new String[]{"INVENTARIO", "CONSULTAR"},
             new String[]{"INVENTARIO", "CREAR"},
+            // Aprobar el ajuste de un inventario físico (Sprint 3, HU-15)
+            new String[]{"INVENTARIO", "AJUSTAR"},
 
             // MRP
             new String[]{"MRP", "CONSULTAR"},

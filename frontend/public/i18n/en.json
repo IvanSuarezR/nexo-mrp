@@ -44,7 +44,8 @@
     "Usuarios de plataforma": "Platform users",
     "Configuración": "Preferences",
     "Órdenes de producción": "Production orders",
-    "Órdenes de compra": "Purchase orders"
+    "Órdenes de compra": "Purchase orders",
+    "Inventario físico": "Physical inventory"
   },
   "CUSTOMIZATION": {
     "title": "Personalization",

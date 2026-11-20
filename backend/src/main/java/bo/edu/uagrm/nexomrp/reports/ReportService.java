@@ -510,8 +510,9 @@ public class ReportService {
 
         try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             // Formato Horizontal (Landscape) para albergar 12 semanas + metadatos
-            Document document = new Document(PageSize.A4.rotate(), 15, 15, 20, 20);
-            PdfWriter.getInstance(document, out);
+            Document document = new Document(PageSize.A4.rotate(), 15, 15, 20, 36);
+            PdfWriter writer = PdfWriter.getInstance(document, out);
+            PdfPiePaginaHelper.instalar(writer);
             document.open();
 
             // Tipografías
@@ -590,8 +591,9 @@ public class ReportService {
 
         try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             // Formato Vertical (Portrait) para faltantes críticos
-            Document document = new Document(PageSize.A4, 20, 20, 25, 25);
-            PdfWriter.getInstance(document, out);
+            Document document = new Document(PageSize.A4, 20, 20, 25, 36);
+            PdfWriter writer = PdfWriter.getInstance(document, out);
+            PdfPiePaginaHelper.instalar(writer);
             document.open();
 
             Font titleFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 15, new Color(185, 28, 28));

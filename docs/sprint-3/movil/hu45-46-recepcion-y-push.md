@@ -89,6 +89,35 @@ Probado antes en el teléfono contra el backend local, con la app instalada de c
 tocar nada; no recibió el resumen de una corrida MRP (no ve el MRP) y sí **Stock bajo: MP-ESP-002**; Mónica (rol propio sin
 alertas) ve la sección con la explicación y recibe el aviso de prueba.
 
+## App 1.3.3: el aviso con la app abierta, el Super Admin y prueba por roles
+
+- **Con la app abierta**, Firebase entrega el aviso a la app y Android no lo muestra; antes salía como un mensaje abajo. Ahora
+  `MainActivity` lo pone en la bandeja y arriba de la pantalla (mismo canal, ícono y color), sin dependencias nuevas
+  (`flutter_local_notifications` exige compilar con el SDK 37). Tocarlo abre **Alertas**; al Super Admin, **Pagos** o
+  **Empresas**.
+- **Al cerrar sesión** se quitan de la bandeja los avisos de esa cuenta: quien entre después no los ve.
+- **Super Admin**: recibe **Pago por verificar** (una empresa pagó con QR o transferencia y falta aprobarlo, al registrarse o
+  al mejorar de plan) y **Empresa nueva**. Su teléfono se registra en `/api/saas/superadmin/dispositivos`, sin empresa
+  (`V66__avisos_del_super_admin.sql` deja `id_empresa` vacío); el servicio `AvisosPlataforma` avisa a todas las cuentas
+  activas de la plataforma.
+
+Probado en el teléfono contra el backend local, un rol por vez, con la app abierta salvo donde se indica:
+
+| Cuenta | Aviso | Resultado |
+|---|---|---|
+| Luis, Almacenero | Stock bajo: SE-PUE-001 | Llegó arriba con la app abierta; tocarlo abre Alertas |
+| Luis | Lote por vencer: MP-BAR-001 · B-PRUEBA-01 (vence en 10 días) | Llegó con la revisión de vencimientos |
+| Ana, Planificadora | Corrida MRP-20261120-151008: 34 excepciones | Llegó arriba con la app abierta (modo oscuro) |
+| Ana | Consumo fuera de lo normal: MP-TEL-001 | Llegó al detectar anomalías |
+| Rosa, Administradora | Compra por aprobar: OC-2026-0006 | Llegó; al cerrar sesión la bandeja quedó vacía |
+| Carla, Compradora | Stock bajo: MP-TAJ-001 | Llegó |
+| Marco, Jefe de producción | Stock bajo: CP-REG-001 | Llegó; el resumen del MRP no (no ve el MRP) |
+| Super Admin | Empresa nueva: Carpintería El Cedro 745 | Llegó al registrarse una empresa en el plan Gratis |
+| Super Admin | Pago por verificar: Muebles Don Pedro 814 (Básico, 19,00 BOB por QR) | Llegó con la aprobación automática apagada; tocarlo abre Pagos |
+
+Un mismo artículo hace sonar el teléfono una vez cada 12 horas por persona (el aviso igual queda en Alertas): por eso una
+segunda salida de MP-TAJ-001 no volvió a sonar en el teléfono de Marco.
+
 ## Datos y API
 
 Tabla `dispositivo_push` (token, plataforma, usuario, empresa). `/api/notificaciones/dispositivos`: `POST` registra, `POST /quitar`

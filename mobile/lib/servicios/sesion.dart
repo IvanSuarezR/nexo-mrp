@@ -142,7 +142,11 @@ class Sesion extends ChangeNotifier {
       usuario != null && usuario!.tieneModulo('NOTIFICACIONES') && usuario!.tienePermiso('NOTIFICACIONES_CONSULTAR');
 
   /// El plan de la empresa incluye avisos: el teléfono se registra para cualquier cuenta, como en cualquier app.
-  bool get planConAvisos => usuario != null && usuario!.tieneModulo('NOTIFICACIONES');
+  /// El Super Admin no tiene plan: recibe los avisos de la plataforma (pagos por verificar, empresas nuevas).
+  bool get planConAvisos => usuario != null && (usuario!.esSuperAdmin || usuario!.tieneModulo('NOTIFICACIONES'));
+
+  /// Dónde se registra el teléfono de esta cuenta.
+  String get rutaAvisos => usuario?.esSuperAdmin == true ? Avisos.rutaPlataforma : Avisos.rutaEmpresa;
 
   bool get iniciada => token != null && usuario != null;
 
@@ -199,7 +203,7 @@ class Sesion extends ChangeNotifier {
     // Al entrar, Android pregunta si la app puede mostrar notificaciones (una sola vez); no hay que ir a Ajustes.
     if (!iniciada || !avisosEncendidos || !planConAvisos) return null;
     try {
-      estadoAvisos = await Avisos.instancia.activar(api);
+      estadoAvisos = await Avisos.instancia.activar(api, ruta: rutaAvisos);
     } on ApiError catch (e) {
       estadoAvisos = EstadoAvisos(telefonoListo: true, permitidos: true, mensaje: e.mensaje);
     } catch (_) {
@@ -221,7 +225,7 @@ class Sesion extends ChangeNotifier {
       await _seguro.write(key: 'avisos', value: encendidos ? 'si' : 'no');
     } catch (_) {}
     if (encendidos) return sincronizarAvisos();
-    await Avisos.instancia.desactivar(api);
+    await Avisos.instancia.desactivar(api, ruta: rutaAvisos);
     estadoAvisos = null;
     notifyListeners();
     return null;
@@ -266,6 +270,8 @@ class Sesion extends ChangeNotifier {
   Future<void> cerrar() async {
     final anterior = token;
     if (anterior == null && usuario == null) return;
+    final rutaAnterior = rutaAvisos;
+    unawaited(Avisos.instancia.limpiarBandeja());
     token = null;
     usuario = null;
     apariencia = const Apariencia();
@@ -280,7 +286,7 @@ class Sesion extends ChangeNotifier {
     }
     if (anterior != null && !tokenVencido(anterior)) {
       // Este teléfono deja de recibir los avisos de la cuenta que salió.
-      await Avisos.instancia.desactivar(ApiCliente(baseUrl: servidor, token: anterior));
+      await Avisos.instancia.desactivar(ApiCliente(baseUrl: servidor, token: anterior), ruta: rutaAnterior);
       estadoAvisos = null;
       // Revoca el token en el servidor; si no hay red, igual se cierra la sesión local.
       try {

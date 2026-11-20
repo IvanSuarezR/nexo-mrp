@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
 import 'api.dart';
 
@@ -73,8 +74,15 @@ class Avisos {
       return;
     }
     FirebaseMessaging.onBackgroundMessage(_alRecibirEnSegundoPlano);
-    // Con la app abierta Android no muestra el aviso: lo muestra la app.
+    // Con la app abierta Firebase no pone el aviso en la bandeja: lo pone la app (MainActivity), igual que cerrada.
     FirebaseMessaging.onMessage.listen(_mostrar);
+    _canalAndroid.setMethodCallHandler((llamada) async {
+      if (llamada.method == 'abrir') _abrir(llamada.arguments as String?);
+    });
+    try {
+      final rutaLocal = await _canalAndroid.invokeMethod<String>('rutaInicial');
+      if (rutaLocal != null) rutaPendiente = rutaLocal;
+    } catch (_) {}
     FirebaseMessaging.onMessageOpenedApp.listen((m) => _abrir(m.data['ruta'] as String?));
     final inicial = await FirebaseMessaging.instance.getInitialMessage();
     if (inicial != null) rutaPendiente = (inicial.data['ruta'] as String?) ?? '/notificaciones';
@@ -89,18 +97,28 @@ class Avisos {
     }
   }
 
-  void _mostrar(RemoteMessage mensaje) {
+  Future<void> _mostrar(RemoteMessage mensaje) async {
     final aviso = mensaje.notification;
     if (aviso == null) return;
-    alLlegarConLaAppAbierta?.call(
-      aviso.title ?? 'NexoMRP',
-      aviso.body ?? '',
-      (mensaje.data['ruta'] as String?) ?? '/notificaciones',
-    );
+    final titulo = aviso.title ?? 'NexoMRP';
+    final cuerpo = aviso.body ?? '';
+    final ruta = (mensaje.data['ruta'] as String?) ?? '/notificaciones';
+    try {
+      // Notificación de Android con la app abierta: suena, aparece arriba y queda en la bandeja.
+      await _canalAndroid.invokeMethod('mostrar', {'titulo': titulo, 'cuerpo': cuerpo, 'ruta': ruta});
+    } catch (_) {
+      alLlegarConLaAppAbierta?.call(titulo, cuerpo, ruta);
+    }
   }
 
+  /// Dónde se registra el teléfono: las cuentas de una empresa y el Super Admin (avisos de la plataforma).
+  static const rutaEmpresa = '/api/notificaciones/dispositivos';
+  static const rutaPlataforma = '/api/saas/superadmin/dispositivos';
+
+  static const _canalAndroid = MethodChannel('nexomrp/avisos');
+
   /// Pide permiso, obtiene el token del teléfono y lo registra en la cuenta.
-  Future<EstadoAvisos> activar(ApiCliente api) async {
+  Future<EstadoAvisos> activar(ApiCliente api, {String ruta = rutaEmpresa}) async {
     if (!_firebaseListo) {
       return const EstadoAvisos(
         telefonoListo: false,
@@ -134,11 +152,10 @@ class Avisos {
     _renovacion = FirebaseMessaging.instance.onTokenRefresh.listen((nuevo) async {
       _token = nuevo;
       try {
-        await api.post('/api/notificaciones/dispositivos', {'token': nuevo, 'plataforma': 'ANDROID'});
+        await api.post(ruta, {'token': nuevo, 'plataforma': 'ANDROID'});
       } catch (_) {}
     });
-    final respuesta = await api.post('/api/notificaciones/dispositivos', {'token': _token, 'plataforma': 'ANDROID'})
-        as Map<String, dynamic>;
+    final respuesta = await api.post(ruta, {'token': _token, 'plataforma': 'ANDROID'}) as Map<String, dynamic>;
     final servidorActivo = respuesta['servicioActivo'] == true;
     return EstadoAvisos(
       telefonoListo: true,
@@ -149,15 +166,22 @@ class Avisos {
     );
   }
 
+  /// Quita de la bandeja los avisos de la cuenta que salió, para que no los vea quien entre después.
+  Future<void> limpiarBandeja() async {
+    try {
+      await _canalAndroid.invokeMethod('limpiar');
+    } catch (_) {}
+  }
+
   /// Deja de recibir avisos de esta cuenta en este teléfono (al apagarlos o al cerrar sesión).
-  Future<void> desactivar(ApiCliente api) async {
+  Future<void> desactivar(ApiCliente api, {String ruta = rutaEmpresa}) async {
     await _renovacion?.cancel();
     _renovacion = null;
     if (!_firebaseListo) return;
     final token = _token ?? await _tokenActual();
     if (token != null) {
       try {
-        await api.post('/api/notificaciones/dispositivos/quitar', {'token': token});
+        await api.post('$ruta/quitar', {'token': token});
       } catch (_) {}
     }
     try {

@@ -25,7 +25,8 @@ public class DispositivoPush {
     @Column(name = "id_dispositivo")
     private Long id;
 
-    @Column(name = "id_empresa", nullable = false)
+    /** Vacío para el Super Admin, que no pertenece a ninguna empresa (V66). */
+    @Column(name = "id_empresa")
     private Long idEmpresa;
 
     @Column(name = "id_usuario", nullable = false)

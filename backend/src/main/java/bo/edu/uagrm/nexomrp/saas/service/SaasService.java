@@ -39,6 +39,7 @@ import bo.edu.uagrm.nexomrp.common.ConflictException;
 import bo.edu.uagrm.nexomrp.common.NotFoundException;
 import bo.edu.uagrm.nexomrp.config.tenant.TenantContext;
 import bo.edu.uagrm.nexomrp.inventory.AlmacenRepository;
+import bo.edu.uagrm.nexomrp.notification.AvisosPlataforma;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.ConsumoRecursoDto;
 import bo.edu.uagrm.nexomrp.saas.dto.SaasDtos.CambiarEstadoTenantRequest;
@@ -105,6 +106,8 @@ public class SaasService {
     private final AlmacenRepository almacenRepository;
     private final TransactionTemplate transactionTemplate;
     private final AjustesPlataformaService ajustes;
+    /** HU-46: el teléfono del Super Admin avisa de las empresas nuevas y de los pagos por verificar. */
+    private final AvisosPlataforma avisosPlataforma;
 
     @Value("${stripe.currency:USD}")
     private String monedaCobro;
@@ -127,8 +130,10 @@ public class SaasService {
             ArticuloRepository articuloRepository,
             AlmacenRepository almacenRepository,
             PlatformTransactionManager transactionManager,
-            AjustesPlataformaService ajustes) {
+            AjustesPlataformaService ajustes,
+            AvisosPlataforma avisosPlataforma) {
         this.ajustes = ajustes;
+        this.avisosPlataforma = avisosPlataforma;
         this.transactionTemplate = new TransactionTemplate(transactionManager);
         this.empresaRepository = empresaRepository;
         this.planSuscripcionRepository = planSuscripcionRepository;
@@ -747,6 +752,9 @@ public class SaasService {
                     pago.referencia()));
             LOGGER.info("Solicitud de upgrade SaaS registrada para empresa {}: plan {} ({}).",
                     empresaId, nuevoPlan.getNombre(), periodicidad);
+            avisosPlataforma.mejoraPorVerificar(
+                    empresaRepository.findById(empresaId).map(Empresa::getRazonSocial).orElse("Empresa " + empresaId),
+                    AvisosPlataforma.plan(nuevoPlan.getNombre()), monto, pago.metodo());
             return obtenerMiSuscripcion(empresaId);
         }
 
@@ -1007,6 +1015,9 @@ public class SaasService {
         Long[] ids = crearEmpresaYAdmin(request, plan, fechaInicio, fechaFin, periodicidad, metodoPago,
                 montoACobrar, pagoValidado);
         Long adminId = ids[1];
+        avisosPlataforma.empresaNueva(request.razonSocial().trim(), AvisosPlataforma.plan(plan.getNombre()),
+                montoACobrar, metodoPago,
+                pagoValidado != null && "PENDIENTE_VERIFICACION".equalsIgnoreCase(pagoValidado.estadoPago()));
 
         // 11. Generar token y respuesta de autenticación
         return transactionTemplate.execute(status -> {

@@ -1003,6 +1003,18 @@
       "modulo": "NOTIFICACIONES"
     },
     {
+      "id": "avisos-celular-plataforma",
+      "titulo": "Avisos del Super Admin en el celular",
+      "preguntas": ["¿Me llegan avisos al celular como Super Admin?", "¿Recibo notificaciones push de la plataforma?"],
+      "claves": ["avisos", "push", "celular", "telefono", "notificaciones", "llegan", "movil"],
+      "pasos": [
+        "Instala la app de NexoMRP en el celular e inicia sesión: los avisos se encienden solos. En Android 13 o más, toca **Permitir** cuando el teléfono lo pregunte.",
+        "Te llega **Pago por verificar** cuando una empresa paga con QR o transferencia y falta aprobarlo, y **Empresa nueva** cuando una empresa se registra; tocarlo abre **Pagos** o **Empresas**.",
+        "En la app, **Ajustes › Avisos en este teléfono › Enviar un aviso de prueba** lo comprueba."
+      ],
+      "alcance": "plataforma"
+    },
+    {
       "id": "sa-empresas",
       "titulo": "Supervisar las empresas y sus suscripciones",
       "preguntas": ["¿Dónde veo todas las empresas?", "¿Cuántas empresas tienen plan activo?"],

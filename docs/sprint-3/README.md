@@ -137,7 +137,7 @@ Semana 3  HU-45 y HU-46 app · HU-29 evaluación · HU-33 mermas · HU-35 y HU-3
 - **Ramas:** `feature/sp3-huXX-descripcion`, con PR hacia `staging-main` y revisión de otro integrante.
 - **Migraciones reservadas**, para que dos personas no usen el mismo número: Ivan `V47`–`V49`, Martinez `V50`–`V52`,
   Eva `V53`–`V56`, Bruno `V57`–`V59`, Pizarro `V60`–`V62`, Yavita `V63`–`V64`. Nunca edites una migración ya aplicada.
-  Después de desplegar `V63`, lo nuevo usa el número siguiente al último aplicado (`V65`, avisos para todos los roles): una
+  Después de desplegar `V63`, lo nuevo usa el número siguiente al último aplicado (`V65`, avisos para todos los roles; `V66`, avisos del Super Admin): una
   versión menor que la última aplicada en producción no entra.
 - **Permisos y menú** por permiso, no por rol fijo (`AGENTS.md`). Un módulo nuevo se agrega a los planes con una migración
   propia; `V45`, que definió los módulos de cada plan, no se edita.

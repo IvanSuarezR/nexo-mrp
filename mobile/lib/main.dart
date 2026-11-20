@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'pantallas/empresas.dart';
 import 'pantallas/inicio.dart';
 import 'pantallas/login.dart';
 import 'pantallas/notificaciones.dart';
+import 'pantallas/plataforma.dart';
 import 'servicios/avisos.dart';
 import 'servicios/sesion.dart';
 import 'tema.dart';
@@ -78,13 +80,21 @@ class _NexoMrpAppState extends State<NexoMrpApp> {
     );
   }
 
-  /// Tocar un aviso abre las notificaciones de la cuenta, donde está el detalle y el enlace a la pantalla.
+  /// Tocar un aviso abre las notificaciones de la cuenta, donde está el detalle y el enlace a la pantalla. Al
+  /// Super Admin, los pagos por verificar o las empresas.
   void _abrirAviso(String ruta) {
     Avisos.instancia.rutaPendiente = null;
     final navegador = _navegador.currentState;
-    if (navegador == null || !widget.sesion.iniciada || !widget.sesion.puedeRecibirAvisos) return;
+    final sesion = widget.sesion;
+    if (navegador == null || !sesion.iniciada) return;
+    final Widget? pantalla = sesion.usuario!.esSuperAdmin
+        ? (ruta.contains('pagos') ? const PagosPantalla() : const EmpresasPantalla())
+        : sesion.puedeRecibirAvisos
+            ? const NotificacionesPantalla()
+            : null;
+    if (pantalla == null) return;
     navegador.popUntil((r) => r.isFirst);
-    navegador.push(MaterialPageRoute(builder: (_) => const NotificacionesPantalla()));
+    navegador.push(MaterialPageRoute(builder: (_) => pantalla));
   }
 
   @override

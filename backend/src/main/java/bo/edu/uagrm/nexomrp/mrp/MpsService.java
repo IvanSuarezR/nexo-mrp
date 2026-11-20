@@ -131,6 +131,44 @@ public class MpsService {
         return MpsResponse.from(mpsRepository.saveAndFlush(mps));
     }
 
+    /**
+     * HU-34 (Sp3-38): lleva un pronóstico al plan maestro como propuesta: solo cambia la cantidad pronosticada. El MPS
+     * final se recalcula (máximo entre pronóstico y pedidos firmes) salvo que el planificador lo haya fijado a mano.
+     * @return filas creadas o actualizadas.
+     */
+    @Transactional
+    public int aplicarPronostico(Long idArticulo, java.util.List<SemanaPronostico> semanas) {
+        Long idEmpresa = idEmpresaActual();
+        Articulo articulo = validarArticulo(idArticulo);
+        int cambios = 0;
+        for (SemanaPronostico s : semanas) {
+            PlanMaestroProduccion mps = mpsRepository
+                    .findByClave(idEmpresa, idArticulo, s.semana(), s.anio())
+                    .orElseGet(() -> {
+                        PlanMaestroProduccion nueva = new PlanMaestroProduccion();
+                        nueva.setEmpresaId(idEmpresa);
+                        nueva.setArticulo(articulo);
+                        nueva.setAnio(s.anio());
+                        nueva.setSemanaPeriodo(s.semana());
+                        return nueva;
+                    });
+            BigDecimal firmes = ceroSiNulo(mps.getCantidadPedidosFirmes());
+            boolean finalAutomatico = mps.getId() == null || ceroSiNulo(mps.getCantidadMpsFinal())
+                    .compareTo(ceroSiNulo(mps.getCantidadPronosticada()).max(firmes)) == 0;
+            BigDecimal cantidad = s.cantidad().setScale(4, java.math.RoundingMode.HALF_UP);
+            mps.setCantidadPronosticada(cantidad);
+            if (finalAutomatico) {
+                mps.setCantidadMpsFinal(cantidad.max(firmes));
+            }
+            mpsRepository.save(mps);
+            cambios++;
+        }
+        return cambios;
+    }
+
+    public record SemanaPronostico(int anio, int semana, BigDecimal cantidad) {
+    }
+
     public void eliminar(Long id) {
         mpsRepository.delete(buscarPorId(id));
     }

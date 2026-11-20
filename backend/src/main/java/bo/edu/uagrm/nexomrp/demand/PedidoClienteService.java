@@ -37,6 +37,22 @@ public class PedidoClienteService {
     private final PedidoClienteRepository pedidoRepository;
     private final ArticuloRepository articuloRepository;
 
+    /**
+     * HU-34: demanda pedida por artículo y semana (lunes de la fecha comprometida), sin cancelados ni borradores.
+     * Las semanas sin pedidos no aparecen: quien la usa completa con cero.
+     */
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public java.util.Map<Long, java.util.Map<LocalDate, java.math.BigDecimal>> demandaSemanal(LocalDate desde,
+            LocalDate hasta) {
+        java.util.Map<Long, java.util.Map<LocalDate, java.math.BigDecimal>> resultado = new java.util.HashMap<>();
+        for (var fila : pedidoRepository.demandaPorFecha(desde, hasta)) {
+            LocalDate lunes = fila.getFecha().with(java.time.DayOfWeek.MONDAY);
+            resultado.computeIfAbsent(fila.getArticuloId(), k -> new java.util.TreeMap<>())
+                    .merge(lunes, fila.getCantidad(), java.math.BigDecimal::add);
+        }
+        return resultado;
+    }
+
     public PedidoClienteService(PedidoClienteRepository pedidoRepository, ArticuloRepository articuloRepository) {
         this.pedidoRepository = pedidoRepository;
         this.articuloRepository = articuloRepository;

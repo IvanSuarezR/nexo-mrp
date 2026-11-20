@@ -169,6 +169,14 @@ export const routes: Routes = [
         redirectTo: 'reportes',
         pathMatch: 'full',
       },
+      // Sprint 3 (HU-34 a HU-36): pronóstico, parámetros sugeridos y anomalías, con el plan Avanzado.
+      {
+        path: 'ia',
+        canActivate: [permissionGuard, planModuleGuard],
+        data: { permission: Permissions.MPS_CONSULTAR, requiredModule: 'REPORTES_IA' },
+        loadComponent: () =>
+          import('./features/reportes/pages/inteligencia-artificial').then((m) => m.InteligenciaArtificialPage),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

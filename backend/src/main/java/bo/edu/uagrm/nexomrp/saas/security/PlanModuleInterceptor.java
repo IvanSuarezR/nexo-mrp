@@ -98,6 +98,10 @@ public class PlanModuleInterceptor implements HandlerInterceptor {
         if (uri.startsWith("/api/compras")) {
             return "PROVEEDORES";
         }
+        // Sprint 3: pronóstico, parámetros sugeridos y anomalías con IA (Avanzado).
+        if (uri.startsWith("/api/ia")) {
+            return "REPORTES_IA";
+        }
         // Sprint 3: órdenes de producción con la producción básica (todos los planes).
         if (uri.startsWith("/api/produccion")) {
             return "PRODUCCION_BASICA";

@@ -39,4 +39,8 @@ public interface MovimientoInventarioRepository extends JpaRepository<Movimiento
             @Param("articuloId") Long articuloId,
             @Param("almacenId") Long almacenId,
             @Param("desde") Instant desde);
+
+    /** HU-35 y HU-36: salidas (consumo) por artículo con su fecha, desde un instante. */
+    @Query("SELECT m.articulo.id, m.fecha, m.cantidad FROM MovimientoInventario m WHERE m.tipo = 'SALIDA' AND m.fecha >= :desde")
+    List<Object[]> salidasDesde(@org.springframework.data.repository.query.Param("desde") java.time.Instant desde);
 }

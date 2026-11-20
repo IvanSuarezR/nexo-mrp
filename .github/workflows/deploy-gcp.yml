@@ -225,6 +225,19 @@ jobs:
           docker build --tag "$IMAGE" backend
           docker push "$IMAGE"
 
+      # Sprint 3 (HU-34 a HU-36): servicio de IA en Python. Si falla, el despliegue sigue y el backend calcula lo
+      # mismo en Java (ANALITICA_URL vacia). No guarda datos ni ve personas: recibe series de numeros agregadas.
+      - name: Desplegar servicio de IA
+        shell: bash
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          IMAGE="${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/ia:${GITHUB_SHA}"
+          docker build --tag "$IMAGE" servicio-ia
+          docker push "$IMAGE"
+          gcloud run deploy nexomrp-ia             --image "$IMAGE"             --region "$REGION"             --platform managed             --allow-unauthenticated             --min 0 --max 1 --cpu 1 --memory 512Mi --timeout 60 --cpu-throttling
+          echo "ANALITICA_URL=$(gcloud run services describe nexomrp-ia --region "$REGION" --format='value(status.url)')" >> "$GITHUB_ENV"
+
       - name: Conservar origenes del frontend durante el despliegue
         shell: bash
         run: |
@@ -268,7 +281,7 @@ jobs:
             --allow-unauthenticated \
             --add-cloudsql-instances "$CONNECTION_NAME" \
             --min "$CLOUD_RUN_MIN_INSTANCES" --max 1 --cpu 1 --memory 1Gi --timeout 300 --cpu-throttling \
-            --set-env-vars "^|^SPRING_PROFILES_ACTIVE=postgres|DB_URL=jdbc:postgresql:///nexomrp?socketFactory=com.google.cloud.sql.postgres.SocketFactory&cloudSqlInstance=${CONNECTION_NAME}&ipTypes=PUBLIC|DB_USERNAME=${SQL_USER}|NEXO_ADMIN_EMAIL=${NEXO_ADMIN_EMAIL}|STRIPE_MOCK_ENABLED=false|STRIPE_MOCK_ALLOWED=false|CORS_ALLOWED_ORIGINS=${DEPLOY_CORS_ORIGINS}|ALMACENAMIENTO_PROVEEDOR=gcs|BITACORA_BUCKET=${BITACORA_BUCKET}|RESPALDOS_BUCKET=${RESPALDOS_BUCKET}|FCM_PROYECTO=${FCM_PROYECTO}${VARIABLES_IA}${VARIABLES_CORREO}" \
+            --set-env-vars "^|^SPRING_PROFILES_ACTIVE=postgres|DB_URL=jdbc:postgresql:///nexomrp?socketFactory=com.google.cloud.sql.postgres.SocketFactory&cloudSqlInstance=${CONNECTION_NAME}&ipTypes=PUBLIC|DB_USERNAME=${SQL_USER}|NEXO_ADMIN_EMAIL=${NEXO_ADMIN_EMAIL}|STRIPE_MOCK_ENABLED=false|STRIPE_MOCK_ALLOWED=false|CORS_ALLOWED_ORIGINS=${DEPLOY_CORS_ORIGINS}|ALMACENAMIENTO_PROVEEDOR=gcs|BITACORA_BUCKET=${BITACORA_BUCKET}|RESPALDOS_BUCKET=${RESPALDOS_BUCKET}|FCM_PROYECTO=${FCM_PROYECTO}|ANALITICA_URL=${ANALITICA_URL:-}${VARIABLES_IA}${VARIABLES_CORREO}" \
             --set-secrets "$SECRETOS"
           echo "BACKEND_URL=$(gcloud run services describe nexomrp-backend --region "$REGION" --format='value(status.url)')" >> "$GITHUB_ENV"
 

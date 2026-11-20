@@ -92,6 +92,10 @@ app:
     endpoint: ${ASISTENTE_IA_ENDPOINT:}
     api-key: ${ASISTENTE_IA_API_KEY:}
     modelo: ${ASISTENTE_IA_MODELO:openai/gpt-oss-120b}
+  # Sprint 3 (HU-34 a HU-36): servicio de IA en Python. Sin URL, el backend calcula lo mismo.
+  ia:
+    url: ${ANALITICA_URL:}
+    cron: ${IA_CRON:0 30 6 * * *}
   # HU-46: avisos push con Firebase Cloud Messaging. Sin proyecto quedan apagados (las alertas siguen en la web
   # y en la app). En Cloud Run el token sale de la cuenta de servicio; en desarrollo, de gcloud.
   push:

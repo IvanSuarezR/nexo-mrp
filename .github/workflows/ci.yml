@@ -44,6 +44,11 @@ jobs:
         working-directory: backend
         run: ./mvnw -B -ntp verify
 
+      # Sprint 3: los algoritmos del servicio de IA (Python puro, sin dependencias para las pruebas).
+      - name: Probar servicio de IA
+        working-directory: servicio-ia
+        run: python3 -m unittest -v
+
       - name: Instalar frontend
         working-directory: frontend
         run: npm ci

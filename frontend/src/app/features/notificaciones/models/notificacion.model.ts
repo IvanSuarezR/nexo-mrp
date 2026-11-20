@@ -1,10 +1,11 @@
-export type TipoNotificacion = 'STOCK_BAJO' | 'EXCEPCION_MRP' | 'COMPRA_POR_APROBAR' | 'LOTE_POR_VENCER';
+export type TipoNotificacion = 'STOCK_BAJO' | 'EXCEPCION_MRP' | 'COMPRA_POR_APROBAR' | 'LOTE_POR_VENCER' | 'ANOMALIA';
 
 export const TIPO_NOTIFICACION_LABEL: Record<TipoNotificacion, string> = {
   STOCK_BAJO: 'Stock bajo',
   EXCEPCION_MRP: 'Excepción MRP',
   COMPRA_POR_APROBAR: 'Compra por aprobar',
   LOTE_POR_VENCER: 'Lote por vencer',
+  ANOMALIA: 'Anomalía',
 };
 export type SeveridadNotificacion = 'INFORMATIVA' | 'ADVERTENCIA' | 'CRITICA';
 

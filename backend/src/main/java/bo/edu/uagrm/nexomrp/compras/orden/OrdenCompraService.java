@@ -463,6 +463,25 @@ public class OrdenCompraService {
         return resultado;
     }
 
+    /** HU-36: días de entrega reales de cada recepción contra los pactados, por proveedor. */
+    public record PlazoReal(Long proveedorId, String proveedor, String orden, LocalDate recepcion, long diasReales,
+            long diasPactados) {
+    }
+
+    @Transactional(readOnly = true)
+    public List<PlazoReal> plazosReales() {
+        List<PlazoReal> plazos = new ArrayList<>();
+        for (RecepcionCompra r : recepciones.todasConOrden()) {
+            OrdenCompra o = r.getOrden();
+            long pactados = Math.max(1, ChronoUnit.DAYS.between(o.getFechaEmision(), o.getFechaEntrega()));
+            long reales = Math.max(0, ChronoUnit.DAYS.between(o.getFechaEmision(), r.getFecha()));
+            plazos.add(new PlazoReal(o.getProveedor().getId(), o.getProveedor().getRazonSocial(), o.getCodigo(),
+                    r.getFecha(), reales, pactados));
+        }
+        plazos.sort(Comparator.comparing(PlazoReal::recepcion));
+        return plazos;
+    }
+
     // --- Apoyo ---
 
     OrdenCompra buscar(Long id) {

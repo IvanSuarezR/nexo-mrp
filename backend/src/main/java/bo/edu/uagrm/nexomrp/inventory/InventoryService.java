@@ -238,6 +238,22 @@ public class InventoryService {
         }
     }
 
+    /**
+     * HU-35 y HU-36: consumo (salidas) por artículo y semana (lunes), desde una fecha. Las semanas sin salidas no
+     * aparecen: quien lo usa completa con cero.
+     */
+    @Transactional(readOnly = true)
+    public java.util.Map<Long, java.util.Map<java.time.LocalDate, BigDecimal>> salidasSemanales(java.time.LocalDate desde) {
+        java.util.Map<Long, java.util.Map<java.time.LocalDate, BigDecimal>> resultado = new java.util.HashMap<>();
+        for (Object[] fila : movimientoInventarioRepository.salidasDesde(desde.atStartOfDay(ZONA_NEGOCIO).toInstant())) {
+            java.time.LocalDate lunes = ((Instant) fila[1]).atZone(ZONA_NEGOCIO).toLocalDate()
+                    .with(java.time.DayOfWeek.MONDAY);
+            resultado.computeIfAbsent((Long) fila[0], k -> new java.util.TreeMap<>())
+                    .merge(lunes, (BigDecimal) fila[2], BigDecimal::add);
+        }
+        return resultado;
+    }
+
     // --- HU-14: lotes ---
 
     @Transactional(readOnly = true)

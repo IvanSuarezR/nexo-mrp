@@ -110,7 +110,8 @@ const METODO: Record<PronosticoArticulo['metodo'], string> = {
             <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
               <div>
                 <h2 class="text-sm font-bold text-ink"><span class="font-mono">{{ p.codigo }}</span> · {{ p.descripcion }}</h2>
-                <p class="text-meta text-muted">{{ metodo(p) }}{{ p.errorMedio !== null ? ' · error medio ±' + (p.errorMedio | number: '1.0-2') : '' }} · {{ motor() }}</p>
+                <!-- Cada parte en su propio nodo: así el idioma inglés traduce el método, el error y el motor. -->
+                <p class="text-meta text-muted"><span>{{ metodo(p) }}</span>@if (p.errorMedio !== null) {<span> · error medio ±{{ p.errorMedio | number: '1.0-2' }}</span>} · <span>{{ motor() }}</span></p>
               </div>
               @if (puedeEditarMps()) {
                 <button type="button" (click)="aplicar(p)" [disabled]="aplicando() || p.metodo === 'SIN_HISTORIA'"
